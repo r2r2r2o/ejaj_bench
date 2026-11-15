@@ -4566,7 +4566,7 @@ rpc:            62/62 x 3 rundy = 186/186, 21/21 ataków, V3 → False
 runspec:        7 kontrprzykładów #86; 4 odmowy resume, 0 skażonych plików
 schema:         schema_version = 2, AST 132 plików bez błędów
 markery:        25 toolchain / 367 bez / 392 razem
-git:            224 pliki, 2 commity; CI 3 joby (quick/packaging/full)
+git:            224 pliki, 3 commity; CI 3 joby (quick/packaging/full)
 ```
 
 **Uwaga środowiskowa (#86):** pierwsza pełna bramka biegła równolegle z
@@ -4583,6 +4583,98 @@ Wzorzec partii: **„kontrolka mierzy samą siebie"** — #76 (werdykt z wyjści
 kandydata), #78/#79 (obecność słów zamiast relacji), #80 (hash z próbek, które
 nie potrafią odróżnić zmiany). #77 to natomiast **mój własny błędny pomiar**,
 który trzeba było wycofać, a nie „korygować ocenę".
+
+---
+
+## §(88) P2 cd — podział `quality.py` / CLI bez zmiany zachowania
+
+**Decyzja użytkownika po #87:** `split` — „Wyciągnąć scheduling, summarize
+i progress z quality.py; rozdzielić cli.py. 392 testy muszą zostać zielone".
+Odrzucone w tym wyborze: `izolacja`, `kwarantanna`, `stop`.
+
+Ocena zewnętrzna, pkt 5: „Consolidate the source tree, packaging and CI;
+**then** split quality.py and CLI by responsibility **while preserving working
+behavior**". #87 domknął konsolidację i storage; #88 domyka resztę podziału.
+Nie dotknięto treści zadań, rubryk, gradera RPC DANYCH, RunSpecu, manifestu
+ani `tools/gates.sh`.
+
+| moduł | linie | z `quality.py` / `cli.py` |
+|---|---:|---|
+| `scoring.py` | 335 | `PASS_THRESHOLD`, `LEVEL_WEIGHT`, `level_weight`, `weight_factor`, `_level_of`, `_score_of`, `effective_score`, `score_pct`, `weighted_pct`, `_count_infra`, `_skip_reasons`, `summarize`, `_avg` |
+| `progress.py` | 461 | ANSI/256 kolorów, `_fmt_dur`, `_fmt_eta`, `_ansi_pad`, `MARK_*`, `_mark`, `PROGRESS_COLUMNS`, `_progress_header`, `_progress_line`, `_print_run_summary` |
+| `scheduling.py` | 77 | `Plan`, `przygotuj_plan()` — filtry → `interleave` → `EtaModel` → `build_runspec` → `initial_states` → `save_runspec` |
+| `merge_utils.py` | 152 | `_klucz_modelu`, `_scal_wpisy`, `_odswiez_wersje_zestawu`, `_scal_metadane`, `_entry_layers` |
+
+`quality.py` 1623 → **875**, `cli.py` 1410 → **1283**. `quality.py` zostaje
+orchestratorem (`_evaluate`, `_run_one_task`, pętla serial/parallel,
+checkpoint, `cancel`, liczniki wykonania); `cli.py` zostaje przy parserze
+i komendach. **Stan wykonania celowo nie wszedł do planu:** `records`,
+`model_errors`, `infra_skips`, `slow_streak`, `partial_abort`,
+`przerwane_zadania` są mutowane po każdym zadaniu i muszą zostać w
+`run_quality()`, podczas gdy `Plan.spec` jest zamrożony. Przy pierwszej próbie
+podpięcia `scheduling.py` te siedem inicjalizacji wycięto razem z blokiem
+planowania — `NameError: name 'records' is not defined` w 6 testach;
+przywrócone dosłownie, po czym ten sam subset wrócił do `22 passed`.
+
+**Dlaczego alias, a nie wrapper.** `test_progress_columns_aligned_with_and_
+without_color` (#44) robi `monkeypatch.setattr(quality, "_use_color", ...)`.
+Gdyby `progress.py` wołał własną `_use_color()`, patch przestałby działać.
+Dlatego `progress._kolor()` wykonuje leniwy `from . import quality` i woła
+`quality._use_color()` w momencie renderu (moduł jest wtedy już w pełni
+załadowany, więc nie ma cyklu importu). To **jedyna** zmiana techniczna w
+całym przeniesionym kodzie; reszta to wycięty tekst źródłowy bez przepisywania
+logiki. Analogicznie `run_quality()` woła nazwy z własnego `globals`, więc
+patch `q._progress_line` w teście równoległym i `cli._odswiez_wersje_zestawu`
+w testach #86/#87 nadal trafiają w właściwe obiekty.
+
+`quality.summarize is scoring.summarize`, `quality._progress_line is
+progress._progress_line`, `cli._scal_metadane is merge_utils._scal_metadane`,
+`quality._zapisz_checkpoint is result_store.zapisz_checkpoint` — nowy test
+#88 sprawdza 14 takich par. Dzięki temu `tools/validate_tasks.py` i
+`tools/audit_klucze.py` (`from localbench.quality import PASS_THRESHOLD`) oraz
+`tools/tasks_version.py` (`from localbench.quality import summarize`) nie
+wymagały ani jednej zmiany.
+
+**Kontrprzykłady (7 testów #88):** tożsamość aliasów i `PASS_THRESHOLD == 2/3`;
+`summarize()` na brzydkich danych (`level: "4"`, `score: "0.5"`, błąd LLM vs
+pominięcie toolchainu); patch `_use_color` faktycznie dociera do
+`progress.py` i szerokość kolumn jest identyczna; `przygotuj_plan()` daje inny
+`spec_id` dla innego seedu/`concurrency`/capu/planu, zapisuje RunSpec tylko z
+`checkpoint_path` i odrzuca pusty filtr; `merge_utils` nie nadpisuje
+zmierzonej warstwy i rozróżnia dwa serwery o tej samej nazwie modelu;
+mierzalny efekt podziału (rozmiary plików, brak `def summarize` w
+`quality.py`); end-to-end `run_quality()` nadal zwraca `run_spec_id`,
+`planned_keys`, `states`, `schema_version = 2` i
+`run_spec_ref.grader_version = rpc-danych-v1`.
+
+**Nadal nierozwiązane (bez zmian):** kontaminacja testów (hardkod oczekiwanych
+danych jako DANE), 1489 zadań podatnych na zaprzeczenie, piaskownica ≠ granica
+hosta (#71), `runner._settings_dict()`/`autobench.meta.settings` (6 pól),
+`merge` bez fail-closed, brak `runspec-*.json` bez `checkpoint_path`, 1489
+zadań w kwarantannie, CI nie wykonany na GitHub Actions. `quality.py` ma
+nadal 875 linii: `_evaluate()` i pętla wykonania to jedna odpowiedzialność
+„uruchom i oceń zadanie"; dalsze dzielenie wymagałoby zmiany kontraktu
+`_evaluate`, od którego zależy 12 narzędzi i manifest — wykracza poza
+„preserving working behavior". Szczegóły: `RAPORT-88.md`.
+
+### Bramki po §(88)
+
+```
+GATES_EXIT=0, 0 błędów, stderr pusty — `bash tools/gates.sh` (full, szeregowo)
+AST:             136 plików, 0 błędów (132 z #87 + 4 nowe moduły)
+pytest:          399 passed in 886.31s (0:14:46) = 392 z #87 + 7 z #88
+markery:         25 toolchain / 374 bez / 399 razem
+sandbox:         7/7 OK                     list --tasks: 1810 linii
+manifest:        ts-85e7b059969f e5d076191582 e3484909bb32 1786 ZGODNY True
+validate:        1786/1786 OK, 0 problemów, 0 fałszywych punktów
+audit:           297 / 1489 / 11990, INFRASTRUKTURA=0
+packaging:       pip install --dry-run -e . -> Would install localbench-1.0.0
+bash -n:         OK                        ci.yml: quick/packaging/full
+zadania:         0 zmian w localbench/tasks/ i manifest/
+```
+
+Ciąg smoke'ów i jeden celowo naprawiony regres (`NameError: records`) opisuje
+`RAPORT-88.md`. **Trzynaście** pozycji domkniętych (#76–#88).
 
 **Nadal nierozwiązane (bez zmian, do decyzji użytkownika):** kontaminacja
 testów (hardkod oczekiwanych danych), 1489 zadań podatnych na zaprzeczenie,

@@ -1,0 +1,461 @@
+"""PRESENTATION warstwy jakości (#88, P2 oceny zewnętrznej).
+
+Ocena: „quality.py combines grading dispatch, scheduling, persistence,
+summaries and progress output" i „gradually extract scheduling/storage/
+presentation ... while preserving working behavior".
+
+Kod przeniesiono DOSŁOWNIE (bez przepisywania logiki). `quality.py` zachowuje
+wszystkie dotychczasowe nazwy jako aliasy, więc `run_quality()` i testy
+patchujące `quality._progress_line` widzą identyczne API.
+
+Jedyna świadoma zmiana: `_kolor()` woła `quality._use_color()` zamiast
+lokalnej `_use_color()`. Dzięki temu `monkeypatch.setattr(quality,
+"_use_color", ...)` (test wyrównania kolumn z kolorami) nadal działa, mimo że
+implementacja mieszka tutaj. Import jest leniwy, więc nie ma cyklu.
+"""
+from __future__ import annotations
+
+import os
+import re
+import sys
+import time
+
+from .scoring import (PASS_THRESHOLD, _level_of, _score_of, effective_score,
+                      score_pct, weight_factor)
+from .util import median
+
+
+def _kolor() -> bool:
+    # Leniwy import: quality importuje progress na górze, więc w czasie
+    # wywołania moduł quality jest już w pełni załadowany.
+    from . import quality
+    return bool(quality._use_color())
+
+
+_ansi_re = __import__("re").compile(r"\x1b\[[0-9;]*m")
+
+
+def _fmt_eta(seconds: float | None) -> str:
+    """Szacowany czas do końca przebiegu: 45s / 12m 30s / 1h 05m."""
+    if seconds is None or seconds != seconds or seconds == float("inf"):
+        return "—"
+    return _fmt_dur(seconds)
+
+
+def _fmt_dur(seconds: float | None) -> str:
+    """Czas w formie 12s / 3m 05s / 1h 07m."""
+    if seconds is None:
+        return "—"
+    seconds = max(0, int(round(seconds)))
+    if seconds < 60:
+        return f"{seconds}s"
+    if seconds < 3600:
+        return f"{seconds // 60}m {seconds % 60:02d}s"
+    return f"{seconds // 3600}h {seconds % 3600 // 60:02d}m"
+
+
+# Znaczniki zaliczenia: + pełny punkt, ± częściowy, - zero, ! błąd, ~ pominięte.
+MARK_PASS, MARK_PART, MARK_FAIL = "+", "±", "-"
+
+MARK_ERR, MARK_SKIP = "!", "~"
+COLOR = {
+    MARK_PASS: "\033[92m",     # zielony
+    MARK_PART: "\033[93m",     # żółty
+    MARK_FAIL: "\033[91m",     # czerwony
+    MARK_ERR: "\033[95m",      # magenta
+    MARK_SKIP: "\033[90m",     # szary
+}
+RESET = "\033[0m"
+
+# Kolory poziomów trudności — gradient od „spokojnego" do „alarmowego".
+# Dobór nie jest przypadkowy: B/E to zieleń i turkus („model to potrafi”),
+# M/H żółć i pomarańcz („tu się zaczyna robota”), V/U czerwień i magenta
+# („tu modele padają”). Dzięki temu łamią się one w tym samym miejscu,
+# w którym łamie się wynik — na H/V.
+LEVEL_COLOR = {
+    "B": "\033[92m",   # jasny zielony
+    "E": "\033[36m",   # turkus / cyjan
+    "M": "\033[93m",   # żółty
+    "H": "\033[38;5;208m",   # pomarańcz (256 kolorów; fallback niżej)
+    "V": "\033[91m",   # czerwony
+    "U": "\033[95m",   # magenta
+}
+LEVEL_COLOR_FALLBACK = {
+    "H": "\033[33m",   # gdy terminal nie zna 256 kolorów — zwykły żółty
+}
+
+
+def _level_paint(letter: str) -> str:
+    """Koloruje literę poziomu. W razie braku kolorów zwraca literę bez zmian."""
+    if not _kolor():
+        return letter
+    code = LEVEL_COLOR.get(letter)
+    if not code:
+        return letter
+    if letter == "H" and not _supports_256():
+        code = LEVEL_COLOR_FALLBACK["H"]
+    return f"{code}{letter}{RESET}"
+
+
+def _supports_256() -> bool:
+    """Czy terminal obsługuje 256 kolorów (Windows Terminal tak, stare cmd nie)."""
+    term = (os.environ.get("TERM") or "").lower()
+    if os.environ.get("COLORTERM"):
+        return True
+    if os.environ.get("WT_SESSION") or os.environ.get("TERM_PROGRAM"):
+        return True                      # Windows Terminal / VS Code / iTerm
+    return "256" in term or term.startswith(("xterm", "screen", "tmux"))
+
+# Kolumna `test` = wynik TEGO zadania (+, ± NN%, -, !, ~),
+# kolumna `wynik` = ocena modelu ze WSZYSTKICH ukończonych zadań (średnia narastająca).
+# Jedno źródło prawdy dla szerokości: nagłówek i wiersze buduje TA SAMA lista.
+# Wcześniej nagłówek i wiersz miały szerokości wpisane osobno i „wynik śr” (8 znaków)
+# przekraczał założone 7 — nagłówek był o znak dłuższy od danych i tabela się rozjeżdżała.
+def _ansi_pad(text: str, width: int, align: str = "<") -> str:
+    """Dopełnia tekst do `width` licząc WIDOCZNE znaki, nie kody ANSI.
+
+    Bez tego `f"{kolorowany_tekst:<5}"` liczy sekwencje \x1b[92m i \x1b[0m jako znaki;
+    kolumna robi się szersza niż nagłówek i cała tabela się rozjeżdża (dokładnie ten
+    błąd zgłosił użytkownik: brak odstępu i wyrównania przy `test`).
+    """
+    visible = _ansi_re.sub("", text)
+    pad = max(0, width - len(visible))
+    if align == ">":
+        return " " * pad + text
+    if align == "^":
+        left = pad // 2
+        return " " * left + text + " " * (pad - left)
+    return text + " " * pad
+
+
+def _use_color() -> bool:
+    """Kolory tylko na prawdziwym terminalu — do pliku logu i w testach leci czysty tekst.
+
+    Na Windows 10+ ANSI działa po włączeniu trybu VT; starsze konsole (i cmd.exe bez
+    tej flagi) pokazywałyby `←[92m` zamiast koloru, więc sprawdzamy system i terminal.
+    """
+    if os.environ.get("NO_COLOR"):
+        return False
+    if os.environ.get("FORCE_COLOR"):
+        return True
+    if os.name == "nt" and not os.environ.get("WT_SESSION") and not os.environ.get("TERM_PROGRAM"):
+        return False          # stara konsola Windows bez obsługi ANSI
+    try:
+        return sys.stdout.isatty()
+    except Exception:
+        return False
+
+
+def _mark(record: dict | None) -> str:
+    if not record:
+        return " "
+    detail = str(record.get("detail") or "")
+    if detail.startswith("POMINIĘTO"):
+        return MARK_SKIP
+    if record.get("error"):
+        return MARK_ERR
+    score = record.get("score") or 0.0
+    # Próg PASS_THRESHOLD: poniżej 67% nie ma „częściowego sukcesu” — to porażka.
+    # Dzięki temu czerwony w logu == zero w wyniku całkowitym (spójność wizualna).
+    if score < PASS_THRESHOLD:
+        return MARK_FAIL
+    if score >= 0.999:
+        return MARK_PASS
+    return MARK_PART
+
+
+# Szerokość kolumny „#” musi pomieścić: index/total + spację + 3 znaki procentu.
+# Liczymy ją z liczby ZADAŃ w rejestrze (z zapasem 10×), bo `_progress_render`
+# obcina komórki do szerokości — przy 760+ zadaniach 12 znaków już nie wystarczało
+# i początek wiersza ucinał się do „1352/1455  9”.
+def _szerokosc_numeru() -> int:
+    try:
+        from .tasks import TASKS
+
+        n = len(TASKS) or 999
+    except Exception:            # import w trakcie rejestracji
+        n = 999
+    d = len(str(n * 10))
+    return 2 * d + 1 + 4       # index/total + spacja + „100%”
+
+
+PROGRESS_COLUMNS = [
+    ("#", _szerokosc_numeru(), ">"),
+    ("poz", 3, "^"),
+    ("zadanie", 24, "<"),
+    ("dziedzina", 12, "<"),
+    ("test", 7, "^"),
+    ("wynik śr", 9, ">"),
+    ("tok/s", 8, ">"),     # realny Bielik: 26.4; artefakty atrapy: 6 cyfr — musi się mieścić
+    ("tok wy", 6, ">"),    # `123` dokładne / `~7` oszacowane / `—` brak
+    ("czas", 6, ">"),
+    ("łącznie", 7, ">"),
+    ("ETA", 8, ">"),
+]
+
+
+def _progress_render(cells: list[str]) -> str:
+    """Składa wiersz z komórek według PROGRESS_COLUMNS.
+
+    Każda komórka jest **obcinana** do swojej szerokości i dopełniana do niej, więc
+    wiersz ma zawsze tyle samo znaków co nagłówek — niezależnie od długości danych.
+    Bez obcinania jeden długi klucz zadania rozjeżdżałby całą tabelę.
+    """
+    import re as _re
+
+    out = []
+    for text, (_, width, align) in zip(cells, PROGRESS_COLUMNS):
+        text = str(text)
+        visible = _ansi_re.sub("", text)
+        if len(visible) > width:
+            codes = _ansi_re.findall(text)
+            body = visible[:width]
+            if codes:
+                # zachowaj kolor: pierwszy kod przed treścią, reset po niej.
+                # Wcześniej sklejałem WSZYSTKIE kody na początek (kolor+reset+treść),
+                # przez co reset gasił kolor, zanim tekst się pojawił.
+                kolor = codes[0] if codes[0] != RESET else ""
+                text = f"{kolor}{body}{RESET}" if kolor else body
+            else:
+                text = body
+        out.append(_ansi_pad(text, width, align))
+    return "  " + "  ".join(out)
+
+
+PROGRESS_HEADER = _progress_render([label for label, _, _ in PROGRESS_COLUMNS])
+
+
+def _progress_header() -> None:
+    """Nagłówek kolumn — raz na starcie i cyklicznie z `_progress_line`."""
+    print(PROGRESS_HEADER, flush=True)
+
+
+def _progress_line(index: int, total: int, task, records: list[dict],
+                   t_start: float, csum_sq: float, last: dict | None = None,
+                   header_every: int = 25, eta_model=None) -> None:
+    """Jedna linia na UKOŃCZONE zadanie (drukowana po jego wykonaniu).
+
+    Kolumny: numer, poziom (litera), klucz, dziedzina, **wynik testu** (+, ±, -, !, ~),
+    **ocena modelu w %**, tok/s TEGO zadania, tokeny, czas.
+
+    Kolejność ma znaczenie: wcześniejsza wersja drukowała wiersz PRZED uruchomieniem
+    zadania, więc kolumny `test`/`tok/s` opisywały zadanie poprzednie, a pierwszy
+    wiersz był pusty. Teraz wiersz powstaje po ocenie i dotyczy tego samego zadania.
+    """
+    from .tasks import level_letter
+
+    done = [r for r in records if not r.get("error")]
+    errs = len(records) - len(done)
+    # narastająca ocena modelu — ta sama definicja co w summarize(): suma ocen /
+    # liczba ukończonych zadań (błędy infrastruktury nie liczą się do mianownika)
+    incl = score_pct(done) if done else None       # ten sam wzór co summarize()
+    elapsed = time.perf_counter() - t_start
+    color = _kolor()
+
+    # nagłówek cyklicznie: co `header_every` UKOŃCZONYCH zadań (nie co indeks),
+    # bo wiersz drukujemy po wykonaniu — inaczej ostatni wiersz wypadałby bez nagłówka
+    if index <= total and len(records) > 1 and (len(records) - 1) % max(1, header_every) == 0:
+        print("", flush=True)
+        print(PROGRESS_HEADER, flush=True)
+
+    if index > total or task is None:            # linia domykająca
+        avg = score_pct(done) if done else None
+        print("  " + "─" * 116, flush=True)
+        print(f"  [{total}/{total}]  ukończono"
+              + (f"  |  średnia {avg:.2f}%" if avg is not None else "")
+              + f"  |  {_fmt_dur(elapsed)}"
+              + (f"  |  błędów: {errs}" if errs else ""), flush=True)
+        return
+
+    lvl = getattr(task, "level", 0) or 0
+    letter = _level_paint(level_letter(lvl))
+    mark = _mark(last)
+    rec = last or {}
+    score = rec.get("score")
+
+    # Kolumna „test”: wynik TEGO zadania. Procent tylko przy częściowym — przy `+`
+    # i `-` sam znak wystarcza, a „+ 100%” to szum w każdej linii.
+    # Kolumna „wynik śr.”: **średnia narastająca ze wszystkich ukończonych zadań**.
+    # Rekordy z error=True nie wchodzą do mianownika — identycznie jak w summarize(),
+    # żeby ostatni wiersz zgadzał się z podsumowaniem przebiegu co do 0,1%.
+    if score is not None and 0 < (score or 0) < PASS_THRESHOLD:
+        # częściowo poprawna, ale poniżej progu: pokazujemy ile% (diagnostyka),
+        # jednak wynik wchodzi do całości jako 0 i wiersz jest CZERWONY
+        test_raw = f"<67% {100 * (score or 0):.0f}%"
+    elif mark == MARK_PART:
+        test_raw = f"± {100 * (score or 0):.0f}%"
+    else:
+        test_raw = mark
+    # Kolor nakładamy DOPIERO po dopełnieniu do szerokości — inaczej ANSI psuje wyrównanie.
+    test_txt = f"{COLOR[mark]}{test_raw}{RESET}" if (color and mark in COLOR) else test_raw
+
+    if incl is not None:
+        wynik_txt = f"{incl:.2f}%"            # narastająca ocena modelu, 2 miejsca (także 0.00%!)
+    else:
+        wynik_txt = "—"                        # nic jeszcze nie ukończono
+
+    tps = rec.get("decode_tps")
+    tok = rec.get("tokens_out")
+    wall = rec.get("wall_s")
+
+    # ── czas łączny i ETA ────────────────────────────────────────────────
+    walls = [r.get("wall_s") for r in records if r.get("wall_s") is not None]
+    total_s = sum(walls)
+    left = max(0, total - index)
+
+    # ETA liczone z MODELU KOSZTU, nie z „średniej z tego, co już poszło”.
+    # Stara metoda (średnia × ile zostało) myliła przy nierównej kolejności:
+    # na starcie trafiały się same tanie zadania → ETA zaniżona, pod koniec
+    # (blok C/C++ i SQL) → ETA zawyżona. Tu mnożymy koszt POZOSTAŁYCH zadań
+    # przez skalibrowane sekundy-na-jednostkę, więc zmiana rodzaju zadań
+    # przesuwa obie strony ułamka i ETA się nie rozjeżdża.
+    eta_s = eta_model.eta_s() if eta_model is not None else None
+    if eta_s is None:
+        # fallback (brak modelu): stara metoda, ale z zegara — nigdy nie „0”
+        eta_s = (total_s / len(walls) * left) if walls else None
+        if eta_s is None and elapsed > 0 and index:
+            eta_s = elapsed / index * left
+
+    # kolumna „#”: numer/total ORAZ procent ukończenia wszystkich zadań przebiegu,
+    # np. `136/681  20%` — od razu widać, jak daleko jesteś w CAŁYM benchmarku
+    pct_done = round(100.0 * index / total) if total else 0
+    # Szerokość kolumny MUSI wystarczyć na pełny numer, bo `_progress_render` obcina
+    # do `width` znaków: przy 1573 zadaniach i 12 znakach szerokości „1352/1573 100%”
+    # (14 znaków) ucinało się do „1352/1455  9” — czyli pokazywało ZŁY numer i procent.
+    # Dobieramy szerokość do `total`, a nie odwrotnie.
+    num_txt = f"{index:>{len(str(total))}}/{total:<{len(str(total))}} {pct_done:>3}%"
+
+    # tokeny: `123` = dokładne z serwera, `~7` = oszacowane (serwer nie podał usage),
+    # `—` = brak danych. Rozróżnienie ma znaczenie: oszacowanie to liczba fragmentów SSE,
+    # a nie tokenów modelu — może być zawyżone nawet kilkukrotnie.
+    if tok is None:
+        tok_txt = "—"
+    elif rec.get("tokens_estimated"):
+        tok_txt = f"~{tok}"
+    else:
+        tok_txt = str(tok)
+
+    print(_progress_render([
+        num_txt,
+        letter,
+        task.key[:24],
+        task.domain[:12],
+        test_txt,
+        wynik_txt,
+        (f"{tps:.1f}" if tps is not None else "—"),
+        tok_txt,
+        _fmt_dur(wall),
+        _fmt_dur(total_s),
+        (_fmt_eta(eta_s) if left else "—"),
+    ]), flush=True)
+
+
+def _print_run_summary(records: list[dict], elapsed_s: float) -> None:
+    """Podsumowanie po przebiegu: wydajność, tokeny, czas i rozbicie na dziedziny/poziomy.
+
+    To jest miejsce na „ETA” i „średnią” — w logu wierszowym tylko by się powtarzały.
+    """
+    from .tasks import level_letter, level_name
+
+    answered = [r for r in records if not r.get("error")]
+    if not answered:
+        print("  Brak zaliczonych odpowiedzi — nie ma czego podsumować.", flush=True)
+        return
+
+    # wagi poziomów: trudniejsze zadania ważą więcej (pierwiastek wagi)
+    # `.get()` — ta funkcja jest wołana także na rekordach Z PLIKU, gdzie pola
+    # mogą brakować (`KeyError: 'score'` kładł całe podsumowanie).
+    suma = sum(effective_score(r.get("score"), r.get("level")) for r in answered)
+    mozliwe = sum(weight_factor(r.get("level")) for r in answered)
+    pct = 100.0 * suma / mozliwe if mozliwe else 0.0
+    suma_bez_wag = sum(effective_score(r.get("score")) for r in answered)
+    # `passed`/`partial`/`failed` to kubełki PO PROGU: ± oznacza >= 67%, ale < 100%
+    # Normalizacja jak w `effective_score`: „0.999" w pliku to nie błąd, tylko inny zapis.
+    _s = _score_of
+    passed = sum(1 for r in answered if _s(r) >= 0.999)
+    partial = sum(1 for r in answered if PASS_THRESHOLD <= _s(r) < 0.999)
+    failed = len(answered) - passed - partial
+    errs = sum(1 for r in records if r.get("error") and not str(r.get("detail", "")).startswith("POMINIĘTO"))
+    skips = sum(1 for r in records if str(r.get("detail", "")).startswith("POMINIĘTO"))
+
+    tok_in = sum(int(r.get("tokens_in") or 0) for r in records)
+    tok_out = sum(int(r.get("tokens_out") or 0) for r in records)
+    n_in = sum(1 for r in records if r.get("tokens_in") is not None)
+    tps = [r["decode_tps"] for r in answered if r.get("decode_tps")]
+    avg_tps = sum(tps) / len(tps) if tps else None
+    med_tps = median(tps) if tps else None
+    tps_out = (tok_out / elapsed_s) if elapsed_s > 0 else None
+
+    print("", flush=True)
+    print("  " + "═" * 76, flush=True)
+    print("  PODSUMOWANIE PRZEBIEGU (szczegóły modelu — tabela porównawcza na końcu)", flush=True)
+    print("  " + "═" * 76, flush=True)
+    # Jedna definicja: `score`/`max` = sumy WAŻONE, `pct` = 100·score/max.
+    # „Ocena (zwykla)” zostaje jako wiersz PORÓWNAWCZY (bez wag poziomów),
+    # żeby dało się zestawić wynik z archiwalnymi przebiegami.
+    print(f"  Ocena (wazona):   {pct:.2f}%   ({suma:.2f} / {mozliwe:.2f} pkt)", flush=True)
+    print(f"  Ocena (bez wag):  {100.0 * suma_bez_wag / len(answered):.2f}%"
+          f"   ({suma_bez_wag:.2f} / {len(answered)} zad.)", flush=True)
+    print(f"  Zaliczone:        + {passed}    ± {partial}    - {failed}"
+          + (f"    ! {errs}" if errs else "") + (f"    ~ {skips}" if skips else ""), flush=True)
+    print("", flush=True)
+    print("  Wydajność", flush=True)
+    print(f"    średnia generacji:  {(f'{avg_tps:.1f}' if avg_tps else '—')} tok/s"
+          f"   (mediana {f'{med_tps:.1f}' if med_tps else '—'} tok/s)", flush=True)
+    print(f"    efektywne:          {(f'{tps_out:.1f}' if tps_out else '—')} tok/s"
+          f"   (wszystkie wyjściowe / cały czas)", flush=True)
+    print(f"    tokeny wejściowe:   {tok_in:,}".replace(",", " ")
+          + (f"   (z {n_in}/{len(records)} zadań)" if n_in < len(records) else ""), flush=True)
+    print(f"    tokeny wyjściowe:   {tok_out:,}".replace(",", " "), flush=True)
+    ttft = [r["ttft_s"] for r in answered if r.get("ttft_s")]
+    if ttft:
+        print(f"    TTFT:               średnio {sum(ttft) / len(ttft):.2f} s, "
+              f"mediana {median(ttft):.2f} s", flush=True)
+    print(f"    czas łączny:        {_fmt_dur(elapsed_s)}"
+          f"   ({elapsed_s / len(answered):.1f} s / zadanie)", flush=True)
+
+    # dziedziny
+    aggr: dict[str, dict] = {}
+    for r in answered:
+        d = aggr.setdefault(r.get("domain") or "?", {"score": 0.0, "n": 0, "tok_out": 0, "tps": [], "wall": 0.0})
+        d["score"] += effective_score(r.get("score"), r.get("level"))
+        d["mozliwe"] = d.get("mozliwe", 0.0) + weight_factor(r.get("level"))
+        d["n"] += 1
+        d["tok_out"] += int(r.get("tokens_out") or 0)
+        d["wall"] += r.get("wall_s") or 0
+        if r.get("decode_tps"):
+            d["tps"].append(r["decode_tps"])
+    print("", flush=True)
+    print("  Dziedziny (posortowane po ocenie malejąco)", flush=True)
+    print(f"    {'dziedzina':<17} {'ocena':>8}  {'zadań':>5}  {'tok/s':>6}  {'tok wyj':>8}  {'czas':>7}",
+          flush=True)
+    for dom, d in sorted(aggr.items(), key=lambda kv: -kv[1]["score"] / kv[1]["n"]):
+        sr = 100.0 * d["score"] / d["mozliwe"] if d["mozliwe"] else 0.0
+        mtps = sum(d["tps"]) / len(d["tps"]) if d["tps"] else None
+        print(f"    {dom:<17} {sr:>7.2f}%  {d['n']:>5}  "
+              f"{(f'{mtps:.1f}' if mtps else '—'):>6}  {d['tok_out']:>8,}  {_fmt_dur(d['wall']):>7}"
+              .replace(",", " "), flush=True)
+
+    # poziomy trudności
+    lv: dict[int, dict] = {}
+    for r in answered:
+        k = _level_of(r)
+        e = lv.setdefault(k, {"score": 0.0, "n": 0, "tok_out": 0, "wall": 0.0})
+        e["score"] += effective_score(r.get("score"), r.get("level"))
+        e["mozliwe"] = e.get("mozliwe", 0.0) + weight_factor(r.get("level"))
+        e["n"] += 1
+        e["tok_out"] += int(r.get("tokens_out") or 0)
+        e["wall"] += r.get("wall_s") or 0
+    print("", flush=True)
+    print("  Poziomy trudności", flush=True)
+    print(f"    {'poz':<3} {'nazwa':<12} {'ocena':>8}  {'zadań':>5}  {'zaliczone':>9}  {'tok wyj':>8}",
+          flush=True)
+    for k in sorted(lv):
+        e = lv[k]
+        sr = 100.0 * e["score"] / e["mozliwe"] if e["mozliwe"] else 0.0
+        zal = sum(1 for r in answered if _level_of(r) == k and _s(r) >= 0.999)
+        print(f"    {level_letter(k):<3} {level_name(k):<12} {sr:>7.2f}%  {e['n']:>5}  "
+              f"{zal:>4}/{e['n']:<4}  {e['tok_out']:>8,}".replace(",", " "), flush=True)
+    print("  " + "═" * 76, flush=True)
+
+

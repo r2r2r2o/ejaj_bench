@@ -11269,3 +11269,235 @@ def test_87_manifest_zestawu_jest_wersjonowany_nie_w_ignorowanym_results():
     assert 'os.path.join("manifest", "tasks-manifest.json")' in kli
     bramka = (root / "tools" / "gates.sh").read_text(encoding="utf-8")
     assert "manifest/tasks-manifest.json" in bramka
+
+
+# ============================================================================
+# (#88) P2 cd: scheduling / summaries / progress / merge-utils
+# ----------------------------------------------------------------------------
+# Ocena: „quality.py combines grading dispatch, scheduling, persistence,
+# summaries and progress output" + „gradually extract scheduling/storage/
+# presentation ... **while preserving working behavior**".
+# #87 wydzielił storage. #88 wydziela pozostałe trzy i logikę scalania CLI.
+# Kluczowe: to ALIASY, nie kopie — monkeypatch na `quality._progress_line`
+# i `quality._use_color` (test #2208) oraz `cli._odswiez_wersje_zestawu`
+# (testy #86/#87) muszą nadal działać.
+# ============================================================================
+
+def _88_korzen():
+    import pathlib
+    return pathlib.Path(__file__).resolve().parent.parent
+
+
+def test_88_wydzielone_moduly_to_aliasy_nie_kopie():
+    from localbench import (cli, merge_utils, progress, quality, result_store,
+                            scoring)
+    pary = [
+        (quality, scoring, "summarize"),
+        (quality, scoring, "effective_score"),
+        (quality, scoring, "weight_factor"),
+        (quality, scoring, "score_pct"),
+        (quality, scoring, "_count_infra"),
+        (quality, scoring, "_avg"),
+        (quality, progress, "_progress_line"),
+        (quality, progress, "_print_run_summary"),
+        (quality, progress, "_use_color"),
+        (cli, merge_utils, "_klucz_modelu"),
+        (cli, merge_utils, "_scal_wpisy"),
+        (cli, merge_utils, "_scal_metadane"),
+        (cli, merge_utils, "_odswiez_wersje_zestawu"),
+        (cli, merge_utils, "_entry_layers"),
+    ]
+    for stary, nowy, nazwa in pary:
+        assert getattr(stary, nazwa) is getattr(nowy, nazwa), \
+            f"{stary.__name__}.{nazwa} to KOPIA, nie alias"
+    # #87: storage też jest jednym obiektem.
+    assert quality._zapisz_checkpoint is result_store.zapisz_checkpoint
+    assert quality.PASS_THRESHOLD == scoring.PASS_THRESHOLD == 2 / 3
+
+
+def test_88_summarize_po_wydzieleniu_liczy_identycznie():
+    """Wzory, progi i odporność na brzydkie pliki wyników bez zmian."""
+    from localbench import quality, scoring
+    recs = [
+        {"key": "a", "domain": "python", "difficulty": 1, "level": 1,
+         "score": 1.0, "detail": "ok", "wall_s": 2.0, "tokens_out": 10},
+        {"key": "b", "domain": "python", "difficulty": 4, "level": "4",
+         "score": "0.5", "detail": "częściowo", "wall_s": 3.0},
+        {"key": "c", "domain": "git", "difficulty": 2, "level": 2,
+         "score": 1.0, "error": True, "detail": "BLAD: serwer"},
+        {"key": "d", "domain": "git", "difficulty": 2, "level": 2,
+         "score": 1.0, "error": True,
+         "detail": "POMINIĘTO: INFRASTRUKTURA (brak kompilatora)"},
+    ]
+    a = quality.summarize(recs, planned=4)
+    b = scoring.summarize(recs, planned=4)
+    assert a == b
+    assert a["expected_tasks"] == 4 and a["coverage_pct"] == 50.0
+    assert a["infra_skips"] == 1, a["infra_skips"]
+    # Próg 2/3: 0.5 wpada do zera, „level": "4" nie wywraca ważenia.
+    assert scoring.effective_score(0.5, 4) == 0.0
+    assert scoring.effective_score(0.7, 4) > 0.7
+    assert scoring.weight_factor("x") == 1.0 and scoring.weight_factor(None) == 1.0
+    assert scoring._count_infra(recs, "llm") == 1
+    assert scoring._count_infra(recs, "toolchain") == 1
+
+
+def test_88_patch_quality_use_color_nadal_steruje_wydzielonym_progressem(monkeypatch, capsys):
+    """Najbardziej kruchy punkt podziału: test #2208 patchuje quality._use_color.
+
+    Implementacja mieszka w `progress.py`, ale `_kolor()` celowo woła
+    `quality._use_color()` (leniwy import), więc szerokość kolumn z ANSI i bez
+    pozostaje identyczna.
+    """
+    import re
+    from localbench import quality
+    from localbench.quality import _progress_header, _progress_line
+
+    class _T:
+        def __init__(self, key, domain, level):
+            self.key, self.domain, self.level = key, domain, level
+
+    def _render():
+        _progress_header()
+        recs = []
+        for i, (k, d, l, sc) in enumerate(
+            [("mat-dzialania", "matematyka", 1, 1.0),
+             ("log-sprzecznosc-klamcy", "logika", 4, 0.5),
+             ("mat-godzina", "matematyka", 2, 0.0)], start=1):
+            rec = {"score": sc, "decode_tps": 25.0 + i,
+                   "tokens_out": 90 * i, "wall_s": 3.0 * i}
+            recs.append(rec)
+            _progress_line(i, 3, _T(k, d, l), recs, 9.0, 1.0, last=rec)
+        return capsys.readouterr().out
+
+    monkeypatch.setattr(quality, "_use_color", lambda: False)
+    plain = _render()
+    dl_plain = {len(ln) for ln in _rows(plain) + [plain.splitlines()[0]]}
+    monkeypatch.setattr(quality, "_use_color", lambda: True)
+    colored = _render()
+    ansi = re.compile(r"\x1b\[[0-9;]*m")
+    dl_color = {len(ansi.sub("", ln)) for ln in _rows(colored)
+                + [ansi.sub("", colored.splitlines()[0])]}
+    assert dl_plain == dl_color, f"kolory rozjechały kolumny: {dl_plain} vs {dl_color}"
+    assert len(dl_plain) == 1
+    # Patch musi faktycznie dotrzeć do implementacji (nie tylko istnieć).
+    monkeypatch.setattr(quality, "_use_color", lambda: False)
+    assert "\x1b[" not in _render()
+
+
+def test_88_scheduling_rozroznia_kolejnosc_i_concurrency(tmp_path):
+    """Plan jest zamrożony: inny seed, inny --jobs, inny filtr = inny RunSpec."""
+    from localbench.config import ModelConfig
+    from localbench.scheduling import przygotuj_plan
+    from localbench.tasks import get_tasks
+
+    # Rozgrzej cache manifestu raz (compute_manifest trwa ~18 s).
+    from localbench.runspec import _manifest_snapshot
+    _manifest_snapshot()
+    klucze = [t.key for t in get_tasks()[:6]]
+    baza = dict(model=ModelConfig(name="m"), settings=Settings(),
+                categories=None, keys=klucze, domains=None, cs_compile=False,
+                max_tokens_cap=2400, concurrency=1, shuffle=False,
+                shuffle_seed=42, checkpoint_path=None)
+    p0 = przygotuj_plan(**baza)
+    assert [t.key for t in p0.tasks] == klucze, "shuffle=False ma zostawić rejestr"
+    assert p0.total == len(klucze)
+    assert p0.spec.planned_keys == tuple(klucze)
+    assert set(p0.states.values()) == {"pending"} and len(p0.states) == len(klucze)
+    assert p0.runspec_path is None and not list(tmp_path.glob("runspec-*.json"))
+
+    rozne = {
+        "inny shuffle_seed": {**baza, "shuffle_seed": 7},
+        "inny concurrency": {**baza, "concurrency": 3},
+        "inny plan": {**baza, "keys": klucze[:4]},
+        "inny cap": {**baza, "max_tokens_cap": 64},
+    }
+    for opis, kw in rozne.items():
+        assert przygotuj_plan(**kw).spec.spec_id != p0.spec.spec_id, opis
+    # Inny seed rzeczywiście zmienia KOLEJNOŚĆ WYSYŁANIA, nie tylko hash.
+    # `plan.interleave` tasuje grupy równego kosztu dopiero powyżej 8 zadań
+    # (len(uporządkowane) > 8) — przy 6 zadaniach seed celowo nie przestawia
+    # planu, więc bierzemy 12. To udokumentowane zachowanie, nie regresja.
+    klucze12 = [t.key for t in get_tasks()[:12]]
+    p1 = przygotuj_plan(**{**baza, "keys": klucze12, "shuffle": True,
+                           "shuffle_seed": 1})
+    p2 = przygotuj_plan(**{**baza, "keys": klucze12, "shuffle": True,
+                           "shuffle_seed": 2})
+    assert [t.key for t in p1.tasks] != [t.key for t in p2.tasks]
+    assert p1.spec.spec_id != p2.spec.spec_id
+    # Checkpoint => pełny RunSpec zapisany RAZ, obok checkpointu.
+    sciezka = str(tmp_path / "checkpoint.json")
+    p3 = przygotuj_plan(**{**baza, "checkpoint_path": sciezka})
+    assert p3.runspec_path and os.path.exists(p3.runspec_path)
+    import json as _json
+    assert _json.load(open(p3.runspec_path, encoding="utf-8"))["spec_id"] == p3.spec.spec_id
+    with pytest.raises(ValueError, match="Brak zadan"):
+        przygotuj_plan(**{**baza, "keys": ["nie-ma-takiego-zadania"]})
+
+
+def test_88_merge_utils_zachowuje_reguly_scalania():
+    """Dwa serwery o tej samej nazwie to NIE ten sam model (wada #35/#39)."""
+    from localbench import cli, merge_utils
+    a = {"name": "bielik", "config": {"base_url": "http://a:1"}}
+    b = {"name": "bielik", "config": {"base_url": "http://b:1/"}}
+    assert merge_utils._klucz_modelu(a) != merge_utils._klucz_modelu(b)
+    assert merge_utils._klucz_modelu(a) == merge_utils._klucz_modelu(
+        {"name": "BIELIK", "config": {"base_url": "http://a:1/"}})
+
+    merged = [{"name": "m", "config": {"base_url": "http://a:1"},
+               "quality": {"pct": 10.0}, "errors": ["pad"]}]
+    nowe, uzup = merge_utils._scal_wpisy(merged, [
+        {"name": "m", "config": {"base_url": "http://a:1"},
+         "quality": {"pct": 99.0}, "speed": {"summary": {}}}])
+    assert nowe == 0 and uzup == 1
+    assert merged[0]["quality"]["pct"] == 10.0, "pomiary się zmieszały!"
+    assert merged[0]["speed"]["summary"] == {}
+
+    meta = merge_utils._scal_metadane(
+        [{"started": "2026-01-01T08:00", "settings": {"temperature": 0.0}},
+         {"started": "2026-01-01T20:00", "settings": {"temperature": 0.7}}],
+        {"started": "2026-01-01T08:00", "settings": {"temperature": 0.0}})
+    assert meta["settings_variants"] == 2 and meta["started"] == "2026-01-01T08:00"
+    # `_entry_layers` sprawdza truthiness: pusty `{}` to warstwa NIEZMIERZONA.
+    assert merge_utils._entry_layers({"speed": {"summary": {}}, "quality": None}) == ["speed"]
+    assert merge_utils._entry_layers({"speed": {}, "quality": {"pct": 1.0}}) == ["quality"]
+    # Alias w cli musi być podmienialny (testy #86/#87 to robią).
+    assert cli._odswiez_wersje_zestawu is merge_utils._odswiez_wersje_zestawu
+
+
+def test_88_podzial_zmniejszyl_quality_i_cli_bez_utraty_api():
+    """Mierzalny efekt: orchestrator, nie monolit; API bez zmian."""
+    root = _88_korzen()
+    rozmiary = {p.name: len((root / "localbench" / p.name).read_text(
+        encoding="utf-8").splitlines())
+        for p in (root / "localbench").glob("*.py")}
+    assert rozmiary["quality.py"] < 1000, rozmiary["quality.py"]
+    assert rozmiary["cli.py"] < 1350, rozmiary["cli.py"]
+    for nazwa in ("scoring.py", "progress.py", "scheduling.py",
+                  "merge_utils.py", "result_store.py", "runspec.py"):
+        assert rozmiary.get(nazwa, 0) > 50, nazwa
+    zrodlo_q = (root / "localbench" / "quality.py").read_text(encoding="utf-8")
+    zrodlo_c = (root / "localbench" / "cli.py").read_text(encoding="utf-8")
+    assert "def run_quality(" in zrodlo_q and "def _evaluate(" in zrodlo_q
+    assert "def main(" in zrodlo_c and "def cmd_resume(" in zrodlo_c
+    assert "def summarize(" not in zrodlo_q and "def _progress_line(" not in zrodlo_q
+    assert "def _scal_metadane(" not in zrodlo_c
+    from localbench import quality, cli
+    assert callable(quality.run_quality) and callable(quality.summarize)
+    assert callable(cli.main) and callable(cli._scal_metadane)
+
+
+def test_88_run_quality_po_podziale_nadal_zwraca_runspec_i_stany():
+    """„Preserving working behavior": kontrakt #86 nie mógł zniknąć."""
+    from localbench import quality
+    from localbench.config import ModelConfig
+    klucze = [t.key for t in _86_zadania()]
+    out = quality.run_quality(_86Klient(), ModelConfig(name="m"), Settings(),
+                              keys=klucze, progress=False, shuffle=False)
+    assert len(out["run_spec_id"]) == 64
+    assert out["planned_keys"] == klucze
+    assert set(out["states"]) == set(klucze)
+    assert set(out["states"].values()) <= {"scored", "error", "skipped"}
+    assert out["schema_version"] == 2
+    assert out["run_spec_ref"]["grader_version"] == "rpc-danych-v1"
+    assert out["expected_tasks"] == len(klucze)

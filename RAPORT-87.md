@@ -202,7 +202,7 @@ python -m pip install --dry-run --no-deps --no-build-isolation -e .
     -> Would install localbench-1.0.0, rc=0
 yaml.safe_load(.github/workflows/ci.yml) -> joby quick / packaging / full
 bash -n tools/gates.sh                   -> rc=0
-git log --oneline                        -> 2 commity (#87)
+git log --oneline                        -> 3 commity (#87)
 ```
 
 **392 = 384 (po #86) + 8 kontrprzykładów #87.** Manifest bez zmian: partia

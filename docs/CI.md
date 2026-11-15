@@ -1,4 +1,12 @@
-# Bramki i CI (#87)
+# Bramki i CI (#87, zaktualizowane po #88)
+
+> **#88 nie zmienił bramki.** `tools/gates.sh` i `.github/workflows/ci.yml`
+> pozostały nietknięte. Wydzielone moduły `scoring.py`, `progress.py`,
+> `scheduling.py`, `merge_utils.py` wchodzą w krok AST (`localbench/`), a ich
+> kontrakt jest sprawdzany przez 7 nowych testów `test_88_*` w kroku `pytest`.
+> Jedyna bramka nadal jest jedna i nadal szeregowa. Po #88: **AST 136 plików,
+> 0 błędów**, `399 passed in 886.31s`, `GATES_EXIT=0`, stderr pusty. Collect:
+> 399 wszystkich / 25 `toolchain` / 374 bez. Szczegóły: `RAPORT-88.md`.
 
 ## Jedna komenda
 

@@ -468,6 +468,35 @@ równoległe bramki produkowały fałszywe `TIMEOUT po 60s`), a
 ignorowanym katalogu, choć wymagają ich testy i bramka. Szczegóły:
 `RAPORT-87.md`, `docs/CI.md`, `docs/code-review.md` §(87).
 
+### Bramki po #88 (2026-11-15)
+
+**#88 — P2 cd: podział `quality.py` / CLI (decyzja użytkownika `split`).**
+Z `quality.py` wydzielono dosłownym przeniesieniem kodu `scoring.py`
+(`summarize`, wagi, progi), `progress.py` (ANSI, kolumny, ETA) i
+`scheduling.py` (`przygotuj_plan`: plany, `RunSpec`, stany); z `cli.py`
+wydzielono `merge_utils.py` (tożsamość modelu przy scalaniu, reguła
+„pomiary nigdy się nie mieszają", metadane). `quality.py`: 1623 → **875**
+linii, `cli.py`: 1410 → **1283**. To **aliasy, nie kopie** — dotychczasowe
+`monkeypatch.setattr(quality, "_use_color", ...)` i
+`monkeypatch.setattr(cli, "_odswiez_wersje_zestawu", ...)` nadal działają,
+a `tools/validate_tasks.py`, `tools/audit_klucze.py` i `tasks_version.py`
+widzą to samo API. Jedyna świadoma zmiana techniczna: `progress._kolor()`
+woła `quality._use_color()` przez leniwy import, żeby kolumny z ANSI i bez
+nich miały identyczną szerokość. Treść zadań, rubryki, ocenianie, manifest
+`ts-85e7b059969f` i `tools/gates.sh` **bez zmian**; doszło 7 kontrprzykładów
+#88 (399 testów razem, 392 z #87 pozostają zielone). Szczegóły:
+`RAPORT-88.md`, `docs/code-review.md` §(88).
+
+```
+gates.sh:        GATES_EXIT=0, 0 błędów, stderr pusty (full, SZEREGOWO)
+pytest:          399 passed in 886.31s (392 z #87 + 7 kontrprzykładów #88)
+AST:             136 plików, 0 błędów   |   sandbox 7/7   |   list 1810 linii
+manifest:        ts-85e7b059969f — BEZ ZMIAN, ZGODNY True, 1786 zadań
+validate:        1786/1786, 0 problemów   |   audit 297/1489/11990, INFRA 0
+markery:         25 toolchain / 374 platform-independent / 399 razem
+packaging:       Would install localbench-1.0.0   |   bash -n / YAML OK
+```
+
 ### Rekategoryzacja: 5 poziomów → 6
 
 
