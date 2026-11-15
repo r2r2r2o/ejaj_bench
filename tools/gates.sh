@@ -50,7 +50,8 @@ zle()  { printf '  [FAIL] %s\n' "$1" >&2; BLADY=$((BLADY + 1)); }
 krok() { printf '\n=== %s ===\n' "$1"; }
 
 krok "0. AST: localbench/ + tests/ + aktywne narzedzia"
-"$PY" - "$TMP/ast.out" <<'PY' 2>"$TMP/ast.err"
+"$PY" - > "$TMP/ast.out" 2>"$TMP/ast.err" <<'PY'
+
 import ast, pathlib, sys
 pliki = (list(pathlib.Path("localbench").rglob("*.py"))
          + list(pathlib.Path("tests").glob("*.py"))
