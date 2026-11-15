@@ -168,3 +168,31 @@ Wyniki lokalnych symulacji: `quick` → **`GATES_QUICK_EXIT=0`,
 407 passed in 986.50s**, oba stderr puste, manifest bez zmian, 1786/1786
 validate, 297/1489/11990 audit, `INFRASTRUKTURA=0`. Szczegóły:
 `RAPORT-89.md`.
+
+---
+
+## #90 — izolacja hosta jest warunkiem bramki
+
+`gates.sh` krok 2 (`localbench sandbox`) sprawdza teraz **politykę**, nie
+tylko obecność `unshare`:
+
+| `exec_policy()["mode"]` | krok 2 | pełny `pytest` |
+|---|---|---|
+| `isolated` | 9/9 kontrolnych ataków, `wszystkie testy izolacji przeszły` | działa |
+| `refused` | 4 odmowy, `ocena wykonawcza ZABLOKOWANA (fail-closed)` | testy wykonawcze odrzucają → bramka czerwona |
+| `unsafe` | rc=1, `tryb UNSAFE — izolacja hosta wyłączona` | bramka czerwona |
+
+`gates.sh` akceptuje obie poprawne frazy sukcesu; **nigdy** nie ustawia
+`LOCALBENCH_UNSAFE_EXEC`. `ci.yml` ma w `quick` i `full` krok wypisujący
+`exec_policy()` i przerywający job w trybie `unsafe`.
+
+Przełączniki do audytu:
+
+```bash
+LOCALBENCH_FORCE_NO_ISOLATION=1 localbench sandbox   # rc=0, 4 odmowy
+LOCALBENCH_FORCE_NO_ISOLATION=1 LOCALBENCH_UNSAFE_EXEC=1 localbench sandbox  # rc=1
+```
+
+Pełna bramka **wymaga zweryfikowanej izolacji hosta** (`unshare -rn -m` +
+tmpfs). Na runnerze bez niej `pytest` nie przejdzie — to zamierzone
+fail-closed, a nie błąd konfiguracji CI. Wyniki: `RAPORT-90.md`.

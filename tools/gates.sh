@@ -26,6 +26,13 @@ cd "$ROOT" || exit 1
 export PYTHONPATH="$ROOT${PYTHONPATH:+:$PYTHONPATH}"
 PY="${PYTHON:-python}"
 
+# Bramka/CI nigdy nie akceptuje jawnego obejścia izolacji, nawet gdy sonda
+# w danej chwili przechodzi (aby przypadkowy fallback nie był zielony).
+UNSAFE_FLAG="$(printf '%s' "${LOCALBENCH_UNSAFE_EXEC:-}" | tr -d '[:space:]')"
+case "${UNSAFE_FLAG,,}" in
+    1|true|yes) echo "BŁĄD: bramka nie dopuszcza trybu UNSAFE" >&2; exit 1 ;;
+esac
+
 QUICK=0
 case "${1:-}" in
     --quick) QUICK=1 ;;
@@ -85,7 +92,12 @@ else zle "$DESC (rc=$RC): $(tail -12 "$TMP/pytest.out") $(tail -12 "$TMP/pytest.
 
 krok "2. localbench sandbox"
 "$PY" -m localbench.cli sandbox > "$TMP/sb.out" 2> "$TMP/sb.err"
-if [ $? -eq 0 ] && grep -q "wszystkie testy izolacji przeszly\|wszystkie testy izolacji przeszły" "$TMP/sb.out"; then
+# (#90) Na maszynie bez zweryfikowanej izolacji `sandbox` NIE udaje sukcesu:
+# raportuje "ZABLOKOWANA (fail-closed)" i sprawdza, ze wszystkie sciezki
+# wykonawcze odmowily. Oba komunikaty sa poprawnym wynikiem bramki.
+if [ $? -eq 0 ] && grep -q -e "wszystkie testy izolacji przeszly" \
+   -e "wszystkie testy izolacji przeszły" \
+   -e "ocena wykonawcza ZABLOKOWANA (fail-closed)" "$TMP/sb.out"; then
     ok "sandbox: $(tail -1 "$TMP/sb.out")"
 else
     zle "sandbox: $(tail -8 "$TMP/sb.out") $(tail -8 "$TMP/sb.err")"

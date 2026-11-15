@@ -4987,3 +4987,67 @@ zadania:           0 zmian w localbench/tasks/ i manifest/
 
 **Czternaście** pozycji domkniętych (#76–#89). Szczegóły bramek, smoke'i i
 dwa wyłapane kontrprzykłady: `RAPORT-89.md`.
+
+---
+
+## §(90) P0 — izolacja hosta FAIL-CLOSED
+
+**Decyzja użytkownika po #89:** `izolacja` — „Piaskownica musi odmawiać bez
+prawdziwej izolacji (#71)".
+
+Ocena: „**Replace this boundary with a verified isolated worker. If isolation
+is unavailable, executable evaluation should refuse by default or require an
+explicitly unsafe mode.** A temporary cwd, Python `-I` and command-name filters
+are not sufficient." · „Linux isolation was inspected, not executed." ·
+„Native and mini-SWE subprocess paths also need one consistent isolation
+policy."
+
+### Diagnoza
+
+#71 zostawił `_wymagaj_izolacji()` i `LOCALBENCH_UNSAFE_EXEC`, ale oba
+warunki w `run_python_sandboxed()` miały `and os.name != "posix"`. Na
+**Linuksie bez netns** odmowa nie następowała NIGDY — kod kandydata
+uruchamiano jako ten sam użytkownik, a wynik mówił `safe=True`. Sonda
+sprawdzała tylko `connect_ex()` i puste `/home`; `bash`, RPC, `mini_swe`,
+`native`, `native_ext`, `_run_cs` i ewaluatory `git`/`js` nie miały bramy.
+
+### Naprawa
+
+* **Zweryfikowana sonda:** `_netns_probe()` tworzy prawdziwy plik-świadka w
+  katalogu pakietu, z wnętrza `unshare -rn -m` próbuje go przeczytać i
+  dopisać do niego, a rodzic wymaga identycznej treści (`nonce`). Projekt w
+  katalogu, którego klatka nie maskuje → sonda zawodzi → odmowa. Plik znika
+  w `finally`.
+* **Jedna polityka:** `exec_policy()` → `isolated | refused | unsafe`;
+  `require_host_isolation()` wołana w ośmiu modułach; `cli.cmd_sandbox`
+deleguje do wydzielonego `sandbox_check.py` (P2 #88: CLI ma zostać cienkie). `_evaluate()` podnosi
+  `LLMError("INFRASTRUKTURA: …")`, więc wykonawcze zadanie wypada z mianownika,
+  a nie dostaje zera. Ewaluatory wykonawcze o `kind=="text"` mają jawny
+  `requires_exec = True`.
+* **Uczciwy `safe`:** w `unsafe` zawsze `False`, `unsafe=True`,
+  `isolated=False`, `unsafe_note`. W `refused` żaden `subprocess` nie startuje.
+* **Kontrolka:** `localbench sandbox` w `refused` weryfikuje 4 odmowy i mówi
+  `ZABLOKOWANA (fail-closed)`; `gates.sh` akceptuje tę frazę. W `unsafe` rc=1.
+  W `isolated` doszły 2 sprawdzenia (świadek + symulacja braku izolacji) → 9/9.
+* **Przełączniki:** `LOCALBENCH_UNSAFE_EXEC=1` (jawna zgoda, `safe=False`),
+  `LOCALBENCH_FORCE_NO_ISOLATION=1` (audyt/CI), `sandbox.bez_izolacji()`
+  (kontrprzykłady, zmienia werdykt dla wszystkich modułów naraz).
+
+### Kontrprzykłady (8 testów #90)
+
+Sonda z 5 dowodami i brakiem śmieci; **dokładny atak z oceny** (odczyt +
+modyfikacja pliku hosta); zakaz powrotu warunku `os.name != "posix" and
+_wymagaj_izolacji`; 8 ścieżek odmawia bez uruchomienia kodu; `unsafe` nigdy
+nie mówi `safe=True`; `run_quality()` pomija zadanie `code` i zachowuje
+RunSpec #86; `cmd_sandbox` nie udaje sukcesu bez izolacji; statyczna kontrola
+jednej polityki w 9 plikach.
+
+**Nadal nierozwiązane:** kontaminacja testów / hardkod DANYCH, kwarantanna
+1489 zadań, niezależnie audytowany core, zdalny GitHub Actions. Izolacja to
+przestrzenie nazw + tmpfs, nie osobne jądro/VM — współdzielimy jądro hosta,
+a sonda weryfikuje dokładnie obiecaną gwarancję (brak dostępu do plików i
+sieci). Szczegóły: `RAPORT-90.md`, `docs/CI.md`.
+
+### Bramki po §(90)
+
+_Uzupełniane po finalnym przebiegu `tools/gates.sh`._

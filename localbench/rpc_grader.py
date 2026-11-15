@@ -757,9 +757,17 @@ def run_rpc(code: str, test_code: str, data_files: dict[str, str] | None,
     meta = "__file__" in test_code
     deadline = time.monotonic() + timeout_s
 
+    # (#90) Jedna polityka izolacji: bezposredni import run_rpc nie moze
+    # obejsc bramy z sandbox.run_python_sandboxed().
+    from .sandbox import require_host_isolation as _wymagaj
+    _odmowa = _wymagaj()
+    if _odmowa:
+        return _odmowa
+
     with tempfile.TemporaryDirectory(prefix="lb-rpc-") as tmp:
+        from .util import safe_join
         for name, content in data_files.items():
-            target = os.path.join(tmp, name)
+            target = safe_join(tmp, name)
             os.makedirs(os.path.dirname(target) or tmp, exist_ok=True)
             with open(target, "w", encoding="utf-8") as fh:
                 fh.write(content)
@@ -773,18 +781,22 @@ def run_rpc(code: str, test_code: str, data_files: dict[str, str] | None,
                 fh.write(tresc)
 
         entry = "ocena/worker.py"
-        python_cmd = " ".join([_shq(python_exe), "-I", "-B", _shq(entry)])
-        cmd = framed(python_cmd, tmp)
+        # `framed` pozostaje w sygnaturze dla kompatybilności API, ale stara
+        # klatka miała CAP_SYS_ADMIN i dawała się rozmontować. RPC zawsze
+        # korzysta z tego samego workera co reszta ścieżek.
+        from .sandbox import worker_spawn, _stamp_policy
+        from .isolated_worker import WorkerUnavailable, terminate
         try:
-            proc = subprocess.Popen(
-                cmd, cwd=tmp, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+            proc = worker_spawn(
+                [python_exe, "-I", "-B", entry], cwd=tmp,
+                stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                 stderr=subprocess.PIPE, text=True, encoding="utf-8",
                 errors="replace", bufsize=1, env=clean_env({}),
                 **limits_kwargs(memory_mb),
             )
-        except OSError as exc:
-            return {"passed": False, "output": f"blad uruchomienia: {exc}",
-                    "safe": True, "returncode": None}
+        except (WorkerUnavailable, OSError) as exc:
+            return {"passed": False, "output": f"POMINIĘTO: INFRASTRUKTURA: {exc}",
+                    "safe": False, "isolated": False, "blocked": True, "returncode": None}
 
         answers: queue.Queue = queue.Queue()
         err_lines: list[str] = []
@@ -839,11 +851,11 @@ def run_rpc(code: str, test_code: str, data_files: dict[str, str] | None,
             try:
                 proc.wait(timeout=2)
             except subprocess.TimeoutExpired:
-                proc.kill(); proc.wait()
+                terminate(proc); proc.wait()
             log = "\n".join(err_lines[-8:])[:600]
-            return {"passed": False,
+            return _stamp_policy({"passed": False,
                     "output": (powod + ("\n" + log if log else ""))[:900],
-                    "safe": True, "returncode": proc.returncode}
+                    "safe": True, "returncode": proc.returncode})
 
         # 1) hello — dziecko zaimportowało (albo nie) kod kandydata.
         left = deadline - time.monotonic()
@@ -871,7 +883,7 @@ def run_rpc(code: str, test_code: str, data_files: dict[str, str] | None,
         try:
             proc.wait(timeout=3)
         except subprocess.TimeoutExpired:
-            proc.kill(); proc.wait()
+            terminate(proc); proc.wait()
 
         log = "\n".join(err_lines[-8:]).strip()
         if blad:
@@ -887,5 +899,5 @@ def run_rpc(code: str, test_code: str, data_files: dict[str, str] | None,
             out = f"[asercje: {n}] PASS"
             if log:
                 out += "\n" + log[:300]
-        return {"passed": passed, "output": out[:900], "safe": True,
-                "returncode": proc.returncode, "grader": "rpc"}
+        return _stamp_policy({"passed": passed, "output": out[:900], "safe": True,
+                "returncode": proc.returncode, "grader": "rpc"})

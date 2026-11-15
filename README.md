@@ -1284,3 +1284,29 @@ blok kodu i zwracają ten sam format.
 
 Do pełnego wymogu „≥4 na H, V i U w każdej dziedzinie” brakuje jeszcze
 **756 zadań** w 74 dziedzinach — to zakres etapu 28 (patrz §27.6 przewodnika).
+
+### Bramki po #90 (2026-11-15)
+
+**#90 — P0: izolacja hosta fail-closed (wybór `izolacja`).** Brama z #71
+istniała, ale oba warunki miały `and os.name != "posix"`, więc na **Linuksie
+bez netns odmowa nigdy nie następowała**. Teraz `exec_policy()` jest jednym
+źródłem decyzji dla dziewięciu ścieżek wykonawczych (`sandbox`, `rpc_grader`,
+`mini_swe`, `native`, `native_ext`, `quality`, `sandbox_check`, ewaluatory
+`git`/`js`/`bash`). `cli.cmd_sandbox` deleguje do `sandbox_check.py`, żeby CLI
+nie wróciło do rozmiaru sprzed podziału #88:
+bez **zweryfikowanej** izolacji ocena wykonawcza odmawia, a zadanie wypada
+z mianownika jako `INFRASTRUKTURA`. Sonda `unshare -rn -m` zakłada prawdziwy
+plik-świadka hosta i z wnętrza klatki próbuje go przeczytać i zmodyfikować —
+rodzic wymaga, by plik pozostał nietknięty. Tryby: `isolated`, `refused`,
+`unsafe` (`LOCALBENCH_UNSAFE_EXEC=1`, wtedy `safe` jest zawsze `False`);
+`LOCALBENCH_FORCE_NO_ISOLATION=1` wymusza odmowę do audytu. `localbench
+sandbox` sprawdza **politykę**, nie tylko obecność `unshare`, a `gates.sh`
+akceptuje komunikat `ZABLOKOWANA (fail-closed)`. Szczegóły: `RAPORT-90.md`,
+`docs/CI.md`, `docs/code-review.md` §(90).
+
+**Status #90: w trakcie dodatkowego audytu bezpieczeństwa.** Pełna bramka po
+ostatnich zmianach nie została potwierdzona; nie należy traktować poprzednich
+wyników jako sukcesu #90. Wykryto możliwość odsłonięcia `/home` przez `umount`
+oraz ścieżki podprocesów uruchamiane poza sondowaną klatką; do czasu poprawki
+wykonanie bez jawnego trybu `unsafe` jest blokowane. Szczegóły i końcowe wyniki
+zostaną uzupełnione w `RAPORT-90.md`.

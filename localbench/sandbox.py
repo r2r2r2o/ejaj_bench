@@ -6,11 +6,20 @@ Zasady (obowiązkowe):
   * Kod nie dostaje dostępu do katalogu użytkownika: wykonywany jest z `cwd` = tmpdir,
     a w skrypcie-sondażu sprawdzamy, czy da się czytać/zapisać poza tmpdir.
   * Twardy limit czasu (zabicie procesu) i limit pamięci (RLIMIT_AS), brak rdzeni.
-  * Sieć: jeśli system pozwala na `unshare -n`, proces działa **bez sieci** (weryfikowane
-    testem kontrolnym); jeśli nie — kod nieprocesowy nie może wykonać żadnego żądania HTTP,
-    a skrypty powłoki przechodzą przez allowlistę poleceń.
-  * Kod Pythona uruchamiany jest z `-I` (izolowany tryb: bez PYTHONPATH, bez site, bez
-    katalogu użytkownika), a zmienne środowiskowe są czyszczone (brak tokenów, brak proxy).
+  * Sieć: `unshare -rn -m` + prywatne montowania tmpfs. Sonda (#90) ZAKŁADA
+    prawdziwy plik-świadka w katalogu pakietu i z wnętrza klatki próbuje go
+    przeczytać ORAZ zmodyfikować; rodzic sprawdza, że plik jest nietknięty.
+    Sama obecność `unshare`, puste `/home` i zablokowany `connect_ex()` nie
+    wystarczają — to „inspected, not executed" z oceny zewnętrznej.
+  * **FAIL-CLOSED (#90, P0):** bez ZWERYFIKOWANEJ izolacji hosta ocena
+    wykonawcza ODMawia we WSZYSTKICH ścieżkach (Python/RPC/bash/native/
+    mini-SWE/`_evaluate`). Zadanie wypada z mianownika jako INFRASTRUKTURA,
+    a nie dostaje zera za „złą odpowiedź". Jawna zgoda operatora:
+    `LOCALBENCH_UNSAFE_EXEC=1` — wtedy `safe` jest zawsze `False`.
+    `LOCALBENCH_FORCE_NO_ISOLATION=1` wymusza odmowę do audytu/CI.
+  * Tymczasowy katalog, `python -I`, czyste env i allowlista poleceń to
+    WYGODA, nie granica bezpieczeństwa — ocena zewnętrzna wprost: „A temporary
+    cwd, Python -I and command-name filters are not sufficient".
   * Skrypty bash: allowlista poleceń + uruchomienie z `--noprofile --norc` w tmpdir.
   * `git`: wyłącznie w świeżym repo w tmpdir, z `GIT_CONFIG_GLOBAL=/dev/null` i allowlistą.
 
@@ -104,6 +113,8 @@ def _limits(memory_mb: int):
 # --------------------------------------------------- izolacja (netns + tmpfs)
 _NETNS_CACHE: bool | None = None
 _NETNS_LOCK = threading.Lock()
+# (#90) Pelny werdykt sondy — nie tylko bool "unshare dziala".
+_IZOLACJA_CACHE: dict | None = None
 
 # Skrypt, który w prywatnej przestrzeni montowań zasłania dane użytkownika/systemu pustym
 # tmpfs. Wykonywany WEWNĄTRZ klatki — nigdy nie dotyka prawdziwego systemu.
@@ -134,17 +145,21 @@ def _mask_abs_paths(tokens: list[str]) -> list[str]:
 
 
 def _netns_available() -> bool:
-    """Sprawdza RAZ, czy `unshare -rn -m` działa, odcina sieć i pozwala maskować katalogi.
+    """Czy `unshare -rn -m` działa ORAZ klatka naprawdę zasłania hosta.
 
-    Kod sondy podajemy przez stdin (bez żmudnego cytowania), a wynik weryfikujemy twardo:
-    (1) połączenie sieciowe musi być zablokowane, (2) `/home` musi być puste.
+    Wynik jest cache'owany (sonda kosztuje do 25 s). Wymuszenie testowe
+    (`bez_izolacji()`) ma pierwszeństwo — dzięki temu jedna polityka widzi
+    ten sam werdykt w `sandbox`, `quality`, `rpc_grader` i `mini_swe`.
     """
     global _NETNS_CACHE
+    if _WYMUSZONA_IZOLACJA is not None:
+        return bool(_WYMUSZONA_IZOLACJA["isolated"])
+    if _wymuszenie_srodowiskowe() is not None:
+        return False
     if _NETNS_CACHE is not None:
         return _NETNS_CACHE
-    # Sonda kosztuje do 25 s (unshare + python w środku). Bez locka przy
-    # `--jobs 2` kilka wątków robiło ją NARAZ — zmierzone: 6 wątków = 6 sond
-    # zamiast 1. To nie tylko marnuje czas, ale i wyścig o `_NETNS_CACHE`.
+    # Bez locka przy `--jobs 2` kilka wątków robiło sondę NARAZ (zmierzone:
+    # 6 wątków = 6 sond). To nie tylko marnuje czas, ale i wyścig o cache.
     with _NETNS_LOCK:
         if _NETNS_CACHE is not None:      # podwójne sprawdzenie
             return _NETNS_CACHE
@@ -153,32 +168,163 @@ def _netns_available() -> bool:
 
 
 def _netns_probe() -> bool:
-    """Jednorazowa sonda — wołana WYŁĄCZNIE spod `_NETNS_LOCK`."""
-    if not (shutil.which("unshare") and shutil.which("bash")):
-        return False
-    probe = (
-        "import socket, sys, os, json\n"
-        "s = socket.socket(); s.settimeout(2)\n"
-        "rc = s.connect_ex(('1.1.1.1', 443))\n"
-        "try:\n"
-        "    home = os.listdir('/home')\n"
-        "except OSError:\n"
-        "    home = []\n"
-        "print('PROBE ' + json.dumps({'blocked': rc != 0, 'home': home}))\n"
-    )
-    inner = (GUARD_SCRIPT
-             + "\nmount -t tmpfs -o size=8m none /mnt 2>/dev/null || true\nmkdir -p /mnt/work && cd /mnt/work && "
-             + _shq(sys.executable) + " -I -B -")
+    """Sonda RZECZYWISTEGO workera: chroot, Landlock, seccomp i świadkowie.
+
+    Wcześniejsza sonda maskowała /home, ale kandydat mógł wykonać `umount`,
+    a native/mini-SWE w ogóle nie korzystały z sondowanej klatki. Testujemy
+    teraz dokładnie ten launcher, którego używają wszystkie ścieżki.
+    """
+    global _IZOLACJA_CACHE
+    from .isolated_worker import probe
+    _IZOLACJA_CACHE = probe()
+    return bool(_IZOLACJA_CACHE.get("isolated"))
+
+
+def _werdykt(izolacja: bool, siec: bool, ukryty: bool, intact: bool,
+             powod: str) -> dict:
+    return {"isolated": bool(izolacja), "network_blocked": bool(siec),
+            "host_sentinel_hidden": bool(ukryty),
+            "host_sentinel_intact": bool(intact),
+            "verified": bool(izolacja), "reason": powod}
+
+
+# ── #90: JEDNA polityka wykonania dla calego projektu ─────────────────────
+_WYMUSZONA_IZOLACJA: dict | None = None       # tylko do testow / audytu
+
+
+def _wymuszenie_srodowiskowe() -> dict | None:
+    """`LOCALBENCH_FORCE_NO_ISOLATION=1` = audyt fail-closed na dowolnej maszynie.
+
+    To nie jest obejscie zabezpieczen (przeciwnie: wylacza mozliwosc
+    wykonania kodu). Pozwala uzytkownikowi i CI sprawdzic ODMOWE nawet tam,
+    gdzie `unshare` dziala.
+    """
+    if os.environ.get("LOCALBENCH_FORCE_NO_ISOLATION", "").strip().lower() in (
+            "1", "true", "yes"):
+        return _werdykt(False, False, False, False,
+                        "brak izolacji wymuszony przez LOCALBENCH_FORCE_NO_ISOLATION")
+    return None
+
+
+@__import__("contextlib").contextmanager
+def bez_izolacji(powod: str = "wymuszone w tescie"):
+    """Tymczasowo udaje brak izolacji hosta (kontrprzyklady, audyt, CI).
+
+    Uzywane WYLACZNIE przez testy: pozwala sprawdzic fail-closed na maszynie,
+    na ktorej `unshare` dziala. Zmienia werdykt dla WSZYSTKICH wywolan
+    (`_netns_available`, `host_isolation`, `exec_policy`), wiec nie da sie
+    obejsc bramy przez inny modul.
+    """
+    global _WYMUSZONA_IZOLACJA
+    poprzedni = _WYMUSZONA_IZOLACJA
+    _WYMUSZONA_IZOLACJA = _werdykt(False, False, False, False, powod)
     try:
-        proc = subprocess.run(
-            ["unshare", "-rn", "-m", "--propagation", "private", "bash", "-c", inner],
-            input=probe, capture_output=True, text=True, timeout=25, env=_clean_env(),
-        )
-        line = next((ln for ln in (proc.stdout or "").splitlines() if ln.startswith("PROBE ")), "")
-        data = __import__("json").loads(line[6:] or "{}")
-        return bool(data.get("blocked")) and data.get("home") == []
-    except Exception:
-        return False
+        yield _WYMUSZONA_IZOLACJA
+    finally:
+        _WYMUSZONA_IZOLACJA = poprzedni
+
+
+def host_isolation() -> dict:
+    """Werdykt o faktycznej izolacji hosta (z prawdziwa sonda, cache'owany)."""
+    if _WYMUSZONA_IZOLACJA is not None:
+        return dict(_WYMUSZONA_IZOLACJA)
+    _srodowisko = _wymuszenie_srodowiskowe()
+    if _srodowisko is not None:
+        return _srodowisko
+    available = _netns_available()  # zapewnia, że sonda się wykonała
+    if _IZOLACJA_CACHE is not None:
+        result = _werdykt(False, False, False, False, "brak zweryfikowanego workera")
+        result.update(_IZOLACJA_CACHE)
+        if available != bool(result.get("isolated")):
+            return _werdykt(False, False, False, False, "niespójny cache sondy izolacji")
+        return result
+    return _werdykt(False, False, False, False,
+                    "brak wyniku sondy izolacji")
+
+
+def unsafe_exec_enabled() -> bool:
+    """Jawna, swiadoma zgoda operatora na uruchomienie kodu BEZ izolacji."""
+    return os.environ.get("LOCALBENCH_UNSAFE_EXEC", "").strip().lower() in (
+        "1", "true", "yes")
+
+
+def exec_policy() -> dict:
+    """JEDYNE zrodlo decyzji: czy wolno wykonac kod kandydata."""
+    iz = host_isolation()
+    unsafe = unsafe_exec_enabled()
+    if iz["isolated"]:
+        tryb, dozwolone, powod = "isolated", True, iz["reason"]
+    elif unsafe:
+        tryb, dozwolone = "unsafe", True
+        powod = ("UWAGA: kod kandydata dziala BEZ izolacji hosta, z pelnym "
+                 "dostepem do dysku (LOCALBENCH_UNSAFE_EXEC). Wynik NIE jest "
+                 "bezpiecznym pomiarem; `safe` jest zawsze False.")
+    else:
+        tryb, dozwolone = "refused", False
+        powod = ("brak zweryfikowanej izolacji hosta — ocena wykonawcza "
+                 "ZABLOKOWANA (fail-closed). " + iz["reason"])
+    return {"isolated": bool(iz["isolated"]), "exec_allowed": bool(dozwolone),
+            "mode": tryb, "unsafe_override": bool(unsafe),
+            "unsafe": bool(unsafe and not iz["isolated"]),
+            "reason": powod, "probe": iz}
+
+
+def require_host_isolation() -> dict | None:
+    """Brama: zwraca gotowy wynik ODMOWY albo None, gdy wolno wykonac kod.
+
+    Wada #71: poprzedni warunek mial `and os.name != "posix"`, wiec na
+    LINUKSIE bez netns odmowa nigdy nie nastepowala — dokladnie ta luka,
+    ktora ocena zewnetrzna nazwala P0. Teraz jedno miejsce decyduje o
+    WSZYSTKICH sciezkach wykonawczych.
+    """
+    pol = exec_policy()
+    if pol["exec_allowed"]:
+        return None
+    return {
+        "passed": False,
+        "output": ("POMINIĘTO: INFRASTRUKTURA — brak zweryfikowanej izolacji "
+                   "hosta. " + pol["reason"] +
+                   " Swiadoma zgoda: LOCALBENCH_UNSAFE_EXEC=1."),
+        "safe": False, "isolated": False, "blocked": True,
+        "returncode": None, "unsafe": False, "policy": pol,
+    }
+
+
+def _stamp_policy(wynik: dict) -> dict:
+    """Nigdy nie raportuj `safe: True`, gdy kod nie byl odizolowany."""
+    pol = exec_policy()
+    wynik.setdefault("isolated", pol["isolated"])
+    if pol["unsafe"]:
+        wynik["isolated"] = False
+        wynik["unsafe"] = True
+        wynik["safe"] = False
+        wynik["unsafe_note"] = pol["reason"]
+    return wynik
+
+
+def _wymagaj_izolacji() -> bool:
+    """Alias dla starej nazwy (#71): True = odmawiaj bez izolacji."""
+    return not unsafe_exec_enabled()
+
+
+def worker_run(cmd, *, cwd, timeout, env=None, readonly=(), **kwargs):
+    """Jedyna ścieżka synchroniczna do workera; bez cichego fallbacku."""
+    from .isolated_worker import WorkerUnavailable, run
+    policy = exec_policy()
+    if not policy["exec_allowed"]:
+        raise WorkerUnavailable(policy["reason"])
+    return run(cmd, cwd=cwd, timeout=timeout, env=env, readonly=readonly,
+               isolated=policy["mode"] == "isolated", **kwargs)
+
+
+def worker_spawn(cmd, *, cwd, env=None, readonly=(), **kwargs):
+    """Jedyna ścieżka interaktywna (RPC) do tego samego workera."""
+    from .isolated_worker import WorkerUnavailable, spawn
+    policy = exec_policy()
+    if not policy["exec_allowed"]:
+        raise WorkerUnavailable(policy["reason"])
+    return spawn(cmd, cwd=cwd, env=env, readonly=readonly,
+                 isolated=policy["mode"] == "isolated", **kwargs)
 
 
 def sandbox_status() -> dict:
@@ -194,7 +340,8 @@ def sandbox_status() -> dict:
     #   * `memory_limit`  — czy `RLIMIT_AS` jest w ogóle dostępny (POSIX),
     #   * `fs_isolation`  — czy kod nie widzi dysku hosta,
     #   * `host_security` — JEDNO zdanie: czy to granica bezpieczeństwa.
-    netns = _netns_available()
+    pol = exec_policy()
+    netns = bool(pol["isolated"])
     posix = os.name == "posix"
     return {
         "os_isolation": netns,
@@ -208,12 +355,16 @@ def sandbox_status() -> dict:
         # NAJWAŻNIEJSZE POLE: bez tego użytkownik czytał `safe: True` w wyniku
         # i wierzył, że kod nie wyszedł poza piaskownicę.
         "host_security": (netns and posix),
+        # (#90) Jedna polityka: czy wolno W OGÓLE uruchomić kod kandydata.
+        "host_sentinel_verified": bool(host_isolation()["host_sentinel_intact"]
+                                       and host_isolation()["host_sentinel_hidden"]),
+        "exec_allowed": pol["exec_allowed"],
+        "exec_mode": pol["mode"],
+        "unsafe_override": pol["unsafe_override"],
         "honest_note": (
-            "Pełna izolacja (przestrzeń nazw + limity + tmpfs)."
-            if (netns and posix) else
-            "UWAGA: BEZ izolacji hosta — kod oceniany działa jako ten sam "
-            "użytkownik i widzi system plików. `safe: True` znaczy tylko "
-            "„nie wykryto próby wyjścia”, NIE „nie ma dostępu”."
+            "Izolacja workera (rootfs + Landlock + seccomp + namespace), "
+            "zweryfikowana plikami-świadkami; współdzieli jądro hosta."
+            if pol["mode"] == "isolated" else pol["reason"]
         ),
     }
 
@@ -224,46 +375,16 @@ def _shq(value: str) -> str:
 
 
 def _framed_command(inner: str, workdir: str) -> list[str]:
-    """Polecenie uruchamiane w klatce: netns + prywatne montowania + puste /home, /etc...
+    """Historyczny interfejs: stara klatka była podatna na `umount`.
 
-    Katalog roboczy zadania jest kopiowany do `/tmp/work` (tmpfs), więc kod widzi
-    wyłącznie własne pliki.
+    Nie można bezpiecznie zwrócić listy argv bez kanału potwierdzenia setupu.
+    Wywołujący ma użyć `worker_run` lub `worker_spawn`.
     """
-    script = (
-        GUARD_SCRIPT
-        + "mount -t tmpfs -o size=64m,mode=1777 none /mnt 2>/dev/null || true\n"
-        + "mkdir -p /mnt/work\n"
-        + f"cp -a {_shq(workdir)}/. /mnt/work/ 2>/dev/null || true\n"
-        # /tmp musi być zasłonięty: bez tego kod z zadania tworzył w PRAWDZIWYM /tmp
-        # pliki widoczne po zakończeniu oceny (wada #45). Kopiujemy pracę do
-        # /mnt/work PRZED montowaniem, więc dane zadania zostają nietknięte.
-        + "mount -t tmpfs -o size=64m,mode=1777 none /tmp 2>/dev/null || true\n"
-        + "cd /mnt/work\n"
-        + inner
-    )
-    return ["unshare", "-rn", "-m", "--propagation", "private", "bash", "-c", script]
+    from .isolated_worker import WorkerUnavailable
+    raise WorkerUnavailable("stara klatka jest wyłączona; użyj wspólnego workera")
 
 
 # --------------------------------------------------------------- kod Python
-def _wymagaj_izolacji() -> bool:
-    """Czy wykonawcza ocena ma ODMÓWIĆ bez izolacji hosta (domyślnie: tak)?
-
-    Wada #71: bez przestrzeni nazw kod oceniany działa jako ten sam użytkownik
-    i widzi cały dysk. Zmierzone: przeczytał plik poza katalogiem zadania,
-    a wynik zwrócił `safe=True`. README obiecywało izolację hosta.
-
-    Zasada „fail closed”: lepiej powiedzieć „nie mogę bezpiecznie ocenić”
-    (zadanie wypada z mianownika), niż udawać pomiar i ryzykować dostęp do
-    plików użytkownika. Wyjście awaryjne dla świadomej decyzji:
-        LOCALBENCH_UNSAFE_EXEC=1
-    Zmienna jest czytana PRZY KAŻDYM wywołaniu, żeby dało się ją ustawić
-    w trakcie pracy bez restartu importu.
-    """
-    if os.environ.get("LOCALBENCH_UNSAFE_EXEC", "").strip() in ("1", "true", "yes"):
-        return False
-    return True
-
-
 def run_python_sandboxed(code: str, test_code: str | None = None,
                          data_files: dict[str, str] | None = None,
                          timeout_s: int = DEFAULT_TIMEOUT_S,
@@ -282,16 +403,9 @@ def run_python_sandboxed(code: str, test_code: str | None = None,
     # ── WADA #85: TRUSTED GRADER POZA PROCESEM KANDYDATA (decyzja użytkownika) ──
     if test_code:
         # Fail-closed z #71 obowiązuje też nową ścieżkę — jeden wspólny warunek.
-        if not _netns_available() and os.name != "posix" and _wymagaj_izolacji():
-            return {
-                "passed": False,
-                "output": ("POMINIĘTO: INFRASTRUKTURA — brak izolacji hosta "
-                           "(przestrzeń nazw niedostępna na tym systemie). "
-                           "Kod oceniany działałby z pełnym dostępem do dysku. "
-                           "Świadome ryzyko: LOCALBENCH_UNSAFE_EXEC=1."),
-                "safe": False, "isolated": False, "blocked": True,
-                "returncode": None,
-            }
+        _odmowa = require_host_isolation()
+        if _odmowa:
+            return _odmowa
         from .rpc_grader import run_rpc
         wynik = run_rpc(
             code, test_code, data_files, timeout_s, memory_mb,
@@ -304,7 +418,7 @@ def run_python_sandboxed(code: str, test_code: str | None = None,
             wynik["safe"] = False
             wynik["escape_reason"] = ucieczka
         wynik.setdefault("isolated", _netns_available() and os.name == "posix")
-        return wynik
+        return _stamp_policy(wynik)
 
     # Poniżej pozostaje WYŁĄCZNIE ścieżka bez `test_code` (zadania z
     # `expected_stdout`): prosty `python -I -B answer.py` w świeżym tmpdirze.
@@ -324,8 +438,9 @@ def run_python_sandboxed(code: str, test_code: str | None = None,
     # mechanizm co w #44 (bash), z tą różnicą, że tutaj montowania były — brakowało
     # tylko /tmp. `_framed_command` sam to załatwia (patrz niżej).
     with tempfile.TemporaryDirectory(prefix="lb-py-") as tmp:
+        from .util import safe_join
         for name, content in (data_files or {}).items():
-            target = os.path.join(tmp, name)
+            target = safe_join(tmp, name)
             os.makedirs(os.path.dirname(target) or tmp, exist_ok=True)
             with open(target, "w", encoding="utf-8") as fh:
                 fh.write(content)
@@ -341,32 +456,23 @@ def run_python_sandboxed(code: str, test_code: str | None = None,
         # Zwracamy wynik w tym samym kształcie, więc wołający nie musi się zmieniać:
         # `passed=False` + `zmierzone=False` → zadanie wypada z mianownika
         # (tak samo jak brak kompilatora), a nie jest liczone jako zła odpowiedź.
-        if not _netns_available() and os.name != "posix" and _wymagaj_izolacji():
-            return {
-                "passed": False,
-                "output": ("POMINIĘTO: INFRASTRUKTURA — brak izolacji hosta "
-                           "(przestrzeń nazw niedostępna na tym systemie). "
-                           "Kod oceniany działałby z pełnym dostępem do dysku. "
-                           "Świadome ryzyko: LOCALBENCH_UNSAFE_EXEC=1."),
-                "safe": False, "isolated": False, "blocked": True,
-                "returncode": None,
-            }
-        # Ścieżka bez `test_code`: brak kanału stdin, brak klucza, brak testów.
-        python_cmd = " ".join([_shq(sys.executable), "-I", "-B", _shq(entry)])
-        if _netns_available():
-            cmd = _framed_command(python_cmd, tmp)
-        else:
-            cmd = [sys.executable, "-I", "-B", path]
+        _odmowa = require_host_isolation()
+        if _odmowa:
+            return _odmowa
+        # Ten sam worker co RPC/native/mini-SWE; bez starej klatki i bez
+        # przejścia do podprocesu hosta w razie błędu konfiguracji.
+        from .isolated_worker import WorkerUnavailable
         try:
-            proc = subprocess.run(
-                cmd, cwd=tmp, capture_output=True, text=True,
+            proc = worker_run(
+                [sys.executable, "-I", "-B", path], cwd=tmp,
                 timeout=timeout_s, env=_clean_env({}),
                 **_limits_kwargs(memory_mb),
             )
         except subprocess.TimeoutExpired:
-            return {"passed": False, "output": f"TIMEOUT po {timeout_s}s", "safe": True}
-        except OSError as exc:
-            return {"passed": False, "output": f"blad uruchomienia: {exc}", "safe": True}
+            return _stamp_policy({"passed": False, "output": f"TIMEOUT po {timeout_s}s", "safe": True})
+        except (WorkerUnavailable, OSError) as exc:
+            return _stamp_policy({"passed": False, "output": f"POMINIĘTO: INFRASTRUKTURA: {exc}",
+                                  "safe": False, "isolated": False, "blocked": True})
         out = ((proc.stdout or "") + (proc.stderr or ""))[:MAX_OUTPUT_CHARS]
         # Bez `test_code` sukces = czysty kod wyjścia + marker z zadania.
         passed = proc.returncode == 0 and "PASS" in out
@@ -380,9 +486,10 @@ def run_python_sandboxed(code: str, test_code: str | None = None,
         # `safe` = „nie wykryto PRÓBY wyjścia”. Przy braku izolacji nie jest to
         # gwarancja bezpieczeństwa (wada #71) — raport musi to nazywać wprost,
         # dlatego dokładamy `isolated` z prawdziwym stanem wymuszenia.
-        return {"passed": passed, "output": out.strip()[:900], "safe": not escaped,
-                "escape_reason": escaped or "", "returncode": proc.returncode,
-                "isolated": _netns_available() and os.name == "posix"}
+        return _stamp_policy({
+            "passed": passed, "output": out.strip()[:900], "safe": not escaped,
+            "escape_reason": escaped or "", "returncode": proc.returncode,
+            "isolated": _netns_available() and os.name == "posix"})
 
 
 # #85: marker sukcesu gradera (#69) i podpisany rejestr (#76) zostały
@@ -446,81 +553,41 @@ def run_bash_sandboxed(script: str, data_files: dict[str, str] | None = None,
                        checks: list[tuple[str, str]] | None = None,
                        timeout_s: int = 30, memory_mb: int = DEFAULT_MEMORY_MB) -> tuple[float, str]:
     """Uruchamia skrypt bash w tmpdir; sprawdza warunki. Zwraca (score, opis)."""
+    _odmowa = require_host_isolation()
+    if _odmowa:
+        return 0.0, _odmowa["output"]
     risk = bash_script_risk(script)
     if risk:
         return 0.0, f"ODRZUCONO (bezpieczeństwo): {risk}"
     checks = checks or []
     with tempfile.TemporaryDirectory(prefix="lb-bash-") as tmp:
+        from .util import safe_join
         for name, content in (data_files or {}).items():
-            target = os.path.join(tmp, name)
+            target = safe_join(tmp, name)
             os.makedirs(os.path.dirname(target) or tmp, exist_ok=True)
             with open(target, "w", encoding="utf-8") as fh:
                 fh.write(content)
         with open(os.path.join(tmp, "solution.sh"), "w", encoding="utf-8") as fh:
             fh.write(script)
-        harness = 'cd "$1" || exit 1; bash --noprofile --norc solution.sh > out.txt 2> err.txt; echo "EXIT=$?"'
-        cmd = ["bash", "--noprofile", "--norc", "-c", harness, "_", tmp]
-        # UWAGA (wada #44): było tu WYŁĄCZNIE `unshare -rn` (tylko sieć), bez warstwy
-        # montowań. Kod z zadania mógł pisać poza katalogiem — zmierzone:
-        #   printf 'WYCIEKLO' > /tmp/confirm_escape.txt
-        # tworzył plik w PRAWDZIWYM /tmp, wspólny dla wszystkich zadań i widoczny
-        # po zakończeniu oceny. `run_python_sandboxed` miał `-m` + GUARD_SCRIPT,
-        # `run_bash_sandboxed` nie miał ich wcale.
-        #
-        # Ograniczenia zmierzone w tym środowisku (wszystkie trzy wywróciły
-        # pierwszą wersję poprawki):
-        #   * tmpfs na całym /tmp zasłania dane zadania — katalog roboczy leży tam,
-        #     więc wszystkie legalne testy bash spadały do 0% (`wynik.txt` znikał),
-        #   * `/mnt` jest niezapisywalny (`mkdir: Permission denied`), więc nie ma
-        #     gdzie przenieść pracy,
-        #   * `_shq()` na całym `bash -c '…'` łamie `$1` (`cd: /nonexistent`).
-        # Rozwiązanie: maski katalogów systemowych + tmpfs na /tmp, ale katalog
-        # zadania jest NAJPIERW kopiowany do prywatnego katalogu poza /tmp
-        # (pod /dev/shm), a wynik wraca po zakończeniu.
-        if _netns_available():
-            # UWAGA na /etc: NIE WOLNO maskować go w całości. W tym obrazie
-            # `/usr/bin/awk` jest symlinkiem przez `/etc/alternatives/awk`, więc
-            # tmpfs na /etc robił `awk: command not found` (EXIT=127) i dwa zadania
-            # bash spadały do 0% — zmierzone na pełnych bramkach (7 porażek).
-            # Zamiast tego zasłaniamy POSZCZEGÓLNE wrażliwe pliki.
-            # `/usr/src` też nie jest maskowany — leży pod /usr z binarkami.
-            maski = [d for d in ("/home", "/root", "/var", "/opt", "/srv",
-                                 "/run", "/boot") if d != tmp.rstrip("/")]
-            montowanie = "".join(
-                f"[ -d {_shq(d)} ] && mount -t tmpfs -o size=1m none {_shq(d)} 2>/dev/null || true\n"
-                for d in maski)
-            montowanie += "".join(
-                f'[ -e {_shq(f)} ] && mount --bind /dev/null {_shq(f)} 2>/dev/null || true\n'
-                for f in ("/etc/passwd", "/etc/shadow", "/etc/sudoers", "/etc/hosts",
-                          "/etc/resolv.conf", "/etc/gshadow", "/etc/group"))
-            montowanie += "mount -t tmpfs -o size=64m,mode=1777 tmpfs /tmp 2>/dev/null || true\n"
-            # kopia zadania MUSI powstać przed zamontowaniem tmpfs na /tmp
-            srodek = (
-                "P=$(mktemp -d /dev/shm/lb-XXXXXX) || exit 1\n"
-                f"cp -a {_shq(tmp)}/. \"$P\"/ 2>/dev/null || true\n"
-                + montowanie
-                + 'cd "$P" || exit 1\n'
-                + 'bash --noprofile --norc solution.sh > out.txt 2> err.txt; echo "EXIT=$?"\n'
-                # KONIECZNE: katalog zadania leży w /tmp, więc po zamontowaniu tmpfs
-                # jest ZASŁONIĘTY — kopiowanie „z powrotem" pisało do nowej, pustej
-                # warstwy (zmierzone: `powrot OK`, a plik nie pojawiał się w katalogu
-                # oceny, więc wszystkie testy `file_*` widziały pustkę). Najpierw
-                # zdejmujemy montowanie, potem kopiujemy.
-                + 'umount /tmp 2>/dev/null || true\n'
-                + f'cp -a "$P"/. {_shq(tmp)}/ 2>/dev/null || true\n'
-                + 'rm -rf "$P"\n'
-            )
-            cmd = ["unshare", "-rn", "-m", "--propagation", "private", "bash", "-c", srodek]
+        # Skrypt i jego pliki pozostają w katalogu zadania. Worker udostępnia
+        # go jako jedyny zapisywalny bind-mount; /tmp workera jest prywatny.
+        from .isolated_worker import WorkerUnavailable
+        harness = 'bash --noprofile --norc solution.sh > out.txt 2> err.txt; echo "EXIT=$?"'
         try:
-            proc = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout_s,
-                                  env=_clean_env(), **_limits_kwargs(memory_mb))
+            proc = worker_run(["bash", "--noprofile", "--norc", "-c", harness],
+                              cwd=tmp, timeout=timeout_s, env=_clean_env(),
+                              **_limits_kwargs(memory_mb))
         except subprocess.TimeoutExpired:
-            return 0.0, f"TIMEOUT skryptu po {timeout_s}s"
+            note = " [UNSAFE]" if exec_policy()["unsafe"] else ""
+            return 0.0, f"TIMEOUT skryptu po {timeout_s}s{note}"
+        except (WorkerUnavailable, OSError) as exc:
+            return 0.0, f"POMINIĘTO: INFRASTRUKTURA: {exc}"
         output = (proc.stdout or "") + (proc.stderr or "")
+        from .util import safe_join
         try:
-            output += open(os.path.join(tmp, "out.txt"), encoding="utf-8", errors="replace").read()
-            output += open(os.path.join(tmp, "err.txt"), encoding="utf-8", errors="replace").read()
-        except OSError:
+            output += open(safe_join(tmp, "out.txt"), encoding="utf-8", errors="replace").read()
+            output += open(safe_join(tmp, "err.txt"), encoding="utf-8", errors="replace").read()
+        except (OSError, ValueError):
             pass
 
         # Skrypt, który się NIE WYKONAŁ (składnia / brak polecenia), nie może zbierać
@@ -537,11 +604,17 @@ def run_bash_sandboxed(script: str, data_files: dict[str, str] | None = None,
             if kind == "out_contains":
                 ok = expected in output
             elif kind == "file_exists":
-                ok = os.path.exists(os.path.join(tmp, expected))
+                try:
+                    ok = os.path.exists(safe_join(tmp, expected))
+                except ValueError:
+                    ok = False
             elif kind == "file_contains":
                 name, _, needle = expected.partition("::")
-                p = os.path.join(tmp, name)
-                ok = os.path.exists(p) and needle in open(p, encoding="utf-8", errors="replace").read()
+                try:
+                    p = safe_join(tmp, name)
+                    ok = os.path.exists(p) and needle in open(p, encoding="utf-8", errors="replace").read()
+                except (ValueError, OSError):
+                    ok = False
             elif kind == "exit_zero":
                 ok = "EXIT=0" in output
             else:
@@ -549,7 +622,8 @@ def run_bash_sandboxed(script: str, data_files: dict[str, str] | None = None,
             hits += bool(ok)
             notes.append(f"{expected[:40]}={'ok' if ok else 'NIE'}")
         score = hits / len(checks) if checks else 0.0
-        return score, f"{score:.0%} | " + " | ".join(notes) + f"\n{output[:400]}"
+        note = " [UNSAFE: safe=False]" if exec_policy()["unsafe"] else ""
+        return score, f"{score:.0%}{note} | " + " | ".join(notes) + f"\n{output[:400]}"
 
 
 # ------------------------------------------------------------------ notatka

@@ -81,20 +81,55 @@ def extract_sql(text: str) -> str:
     return m.group(0).strip() if m else ""
 
 
-def _run_sql(query: str, setup: str, expected: list[tuple], timeout_s: int = 30) -> dict:
+def _run_sql_impl(query: str, setup: str, expected: list[tuple], timeout_s: int = 30) -> dict:
     if not query.strip():
         return {"passed": False, "output": "brak zapytania SQL"}
     if re.search(r"\b(drop|delete|update|insert|alter|create|attach|pragma)\b", query, re.I):
         return {"passed": False, "output": "zapytanie musi być tylko do odczytu (SELECT)"}
-    conn = sqlite3.connect(":memory:")
+    # SQLite parsuje SQL kandydata w procesie interpretera C. Nawet SELECT
+    # musi mieć ten sam worker i limit czasu co pozostałe ścieżki wykonawcze.
+    import json
+    from .sandbox import _clean_env, _limits_kwargs, require_host_isolation, worker_run
+    from .isolated_worker import WorkerUnavailable
+    odmowa = require_host_isolation()
+    if odmowa:
+        return odmowa
+    source = r"""
+import json, sqlite3, sys
+payload = json.loads(sys.stdin.read())
+conn = sqlite3.connect(':memory:')
+try:
+    conn.executescript(payload['setup'])
+    cur = conn.execute(payload['query'])
+    rows = [tuple(str(v) if isinstance(v, bytes) else v for v in row)
+            for row in cur.fetchall()]
+    print(json.dumps({'rows': rows}, ensure_ascii=False))
+except sqlite3.Error as exc:
+    print(json.dumps({'error': str(exc)}, ensure_ascii=False))
+finally:
+    conn.close()
+"""
+    with tempfile.TemporaryDirectory(prefix="lb-sql-") as tmp:
+        try:
+            proc = worker_run([sys.executable, "-I", "-B", "-c", source],
+                              cwd=tmp, timeout=timeout_s,
+                              input=json.dumps({"setup": setup, "query": query}),
+                              env=_clean_env(), **_limits_kwargs(512))
+        except subprocess.TimeoutExpired:
+            return {"passed": False, "output": f"TIMEOUT SQL po {timeout_s}s"}
+        except (WorkerUnavailable, OSError) as exc:
+            return {"passed": False, "blocked": True, "safe": False,
+                    "output": f"POMINIĘTO: INFRASTRUKTURA: {exc}"}
+    if proc.returncode != 0:
+        return {"passed": False, "output": f"błąd SQL workera: {(proc.stderr or '')[:400]}"}
     try:
-        conn.executescript(setup)
-        cur = conn.execute(query)
-        rows = [tuple(r) for r in cur.fetchall()]
-    except sqlite3.Error as exc:
-        return {"passed": False, "output": f"błąd SQL: {exc}"}
-    finally:
-        conn.close()
+        result = json.loads((proc.stdout or "").strip().splitlines()[-1])
+    except (ValueError, IndexError):
+        return {"passed": False, "blocked": True,
+                "output": "POMINIĘTO: INFRASTRUKTURA: nieczytelna odpowiedź workera SQL"}
+    if "error" in result:
+        return {"passed": False, "output": f"błąd SQL: {result['error']}"}
+    rows = result.get("rows", [])
 
     def _norm_rows(data: list[tuple]) -> list[tuple]:
         out = []
@@ -119,22 +154,37 @@ def _run_sql(query: str, setup: str, expected: list[tuple], timeout_s: int = 30)
     return {"passed": False, "output": f"oczekiwano {want[:5]}\notrzymano {got[:5]}"}
 
 
+def _run_sql(query: str, setup: str, expected: list[tuple], timeout_s: int = 30) -> dict:
+    from .sandbox import _stamp_policy
+    return _stamp_policy(_run_sql_impl(query, setup, expected, timeout_s))
+
+
 def _run_cs(code: str, timeout_s: int = 120) -> dict:
     """Realna kompilacja C# przez `dotnet` (tylko jesli dostepne)."""
+    from .sandbox import require_host_isolation as _wymagaj
+    _odmowa = _wymagaj()
+    if _odmowa:
+        return {"passed": False, "output": _odmowa["output"],
+                "blocked": True, "isolated": False, "safe": False}
     dotnet = shutil.which("dotnet")
     if not dotnet:
         return {"passed": False, "output": "brak `dotnet` w PATH — pomiń lub użyj oceny statycznej"}
     with tempfile.TemporaryDirectory(prefix="localbench-cs-") as tmp:
         with open(os.path.join(tmp, "answer.cs"), "w", encoding="utf-8") as fh:
             fh.write(code)
+        from .sandbox import _clean_env, _stamp_policy, worker_run
+        from .isolated_worker import WorkerUnavailable
         try:
-            proc = subprocess.run(
-                [dotnet, "build", "--nologo", "-v", "q"], cwd=tmp, capture_output=True, text=True, timeout=timeout_s
-            )
+            proc = worker_run([dotnet, "build", "--nologo", "-v", "q"], cwd=tmp,
+                              timeout=timeout_s, env=_clean_env(),
+                              readonly=(os.path.dirname(os.path.realpath(dotnet)),))
         except subprocess.TimeoutExpired:
-            return {"passed": False, "output": f"TIMEOUT kompilacji {timeout_s}s"}
+            return _stamp_policy({"passed": False, "output": f"TIMEOUT kompilacji {timeout_s}s", "safe": True})
+        except (WorkerUnavailable, OSError) as exc:
+            return {"passed": False, "blocked": True, "isolated": False, "safe": False,
+                    "output": f"POMINIĘTO: INFRASTRUKTURA: {exc}"}
         out = ((proc.stdout or "") + (proc.stderr or "")).strip()
-        return {"passed": proc.returncode == 0, "output": truncate(out, 900)}
+        return _stamp_policy({"passed": proc.returncode == 0, "output": truncate(out, 900), "safe": True})
 
 
 # ----------------------------------------------------------------- ocena
@@ -260,6 +310,8 @@ def _ocen_blok_python(task: Task, code: str) -> tuple[float, str]:
     if not code.strip():
         return 0.0, "pusty blok kodu"
     result = _run_python(code, task.test_code, task.data_files)
+    if result.get("blocked") or "POMINIĘTO: INFRASTRUKTURA" in result.get("output", ""):
+        raise LLMError("INFRASTRUKTURA: " + result.get("output", "worker nie wystartował"))
     # BRAK PAKIETU W ŚRODOWISKU TO NIE ZŁA ODPOWIEDŹ.
     # Zmierzone: 3 zadania `dane-pandas-*` w przebiegu 20261112-123120 — kod
     # modelu był poprawny (`import pandas as pd` wprost wymagane przez prompt
@@ -289,7 +341,24 @@ def _ocen_blok_python(task: Task, code: str) -> tuple[float, str]:
 
 
 def _evaluate(task: Task, text: str, cs_compile: bool = False) -> tuple[float, str]:
+    """JEDYNY punkt dyspozycji oceny — tutaj tez obowiazuje polityka #90.
+
+    Niskopoziome bramy w sandbox/rpc_grader/native/mini_swe sa obrona w
+    glebi; ta brama decyduje o calej WARSTWIE jakosci, zeby zadanie bez
+    izolacji wypadlo z mianownika (`INFRASTRUKTURA`) zamiast dostac zero
+    za „zla odpowiedz”.
+    """
     from .native_ext import ToolchainMissing as _ToolchainMissing
+    from .sandbox import require_host_isolation as _wymagaj
+
+    _odmowa = _wymagaj()
+    # `cs` bez --cs-compile to ocena STATYCZNA (zaden proces nie startuje).
+    _wykonawcze = {"code", "sql", "postgres", "cs", "c", "cpp", "java",
+                   "kotlin", "ts", "js", "tf", "logo", "bash"}
+    if _odmowa and ((task.kind in _wykonawcze
+                     and not (task.kind == "cs" and not cs_compile))
+                    or getattr(task.evaluator, "requires_exec", False)):
+        raise LLMError("INFRASTRUKTURA: " + _odmowa["output"])
 
     if task.kind == "code":
         # MODEL NIE MUSI MIEĆ JEDNEGO BLOKU. Odpowiedź „najpierw złe podejście,
@@ -334,6 +403,8 @@ def _evaluate(task: Task, text: str, cs_compile: bool = False) -> tuple[float, s
                          "w ogrodzeniu ```sql``` ani gołym SELECT")
         if task.kind == "sql":
             result = _run_sql(query, task.sql_setup or "", task.sql_expected or [])
+            if result.get("blocked"):
+                raise LLMError("INFRASTRUKTURA: " + result["output"])
             return (1.0 if result["passed"] else 0.0), result["output"][:600]
 
         from .native_ext import ToolchainMissing as ExtMissing, run_postgres
@@ -366,6 +437,8 @@ def _evaluate(task: Task, text: str, cs_compile: bool = False) -> tuple[float, s
         if cs_compile:
             code = extract_code(text) or text
             result = _run_cs(code)
+            if result.get("blocked"):
+                raise LLMError("INFRASTRUKTURA: " + result["output"])
             return (1.0 if result["passed"] else 0.0), f"kompilacja: {result['output'][:300]}"
         return static_score, static_detail
 
@@ -403,6 +476,11 @@ def _evaluate(task: Task, text: str, cs_compile: bool = False) -> tuple[float, s
         # inaczej punkt dostaje przepisanie polecenia, nie odpowiedź.
         text = "\n".join(ln for ln in (text or "").splitlines()
                          if not ln.strip().startswith("[Język:"))
+        # Ewaluatory tekstowe moga byc WYKONAWCZE (git/bash/js uruchamiaja
+        # podprocesy, mimo ze `kind == "text"`). Oznaczamy je wprost przy
+        # rejestracji; brama nie moze zalezec od zgadywania po nazwie modulu.
+        if _odmowa and getattr(task.evaluator, "requires_exec", False):
+            raise LLMError("INFRASTRUKTURA: " + _odmowa["output"])
         try:
             score, detail = task.evaluator(text, "")
         except _ToolchainMissing as exc:
@@ -429,6 +507,8 @@ def _evaluate(task: Task, text: str, cs_compile: bool = False) -> tuple[float, s
                 return 0.0, f"odpowiedź wyczerpała zasoby ewaluatora: {type(exc).__name__}"
             raise LLMError(f"INFRASTRUKTURA: błąd ewaluatora: {type(exc).__name__}: {exc}") from exc
 
+        if "POMINIĘTO: INFRASTRUKTURA" in str(detail):
+            raise LLMError("INFRASTRUKTURA: " + str(detail))
         return score, detail
     return 0.0, "brak evaluatora"
 
@@ -505,12 +585,17 @@ def _run_one_task(client: LLMClient, model, settings, task, *,
                 cleared = False
                 reset_unsupported = f"błąd: {exc}"[:200]
 
+    from .sandbox import exec_policy
+    policy = exec_policy()
     wspolne = {
         "key": task.key, "domain": task.domain, "title": task.title,
         "difficulty": task.difficulty, "level": getattr(task, "level", 0),
         "context_cleared": cleared,
         "context_reset_unsupported": reset_unsupported or None,
+        "execution_mode": policy["mode"], "unsafe_exec": policy["unsafe"],
     }
+    if policy["unsafe"]:
+        wspolne.update(safe=False, isolated=False)
 
     try:
         resp = client.chat(
@@ -858,6 +943,8 @@ def run_quality(
         "run_spec_id": spec.spec_id,
         "run_spec_ref": spec.ref(runspec_path),
         "runspec_path": runspec_path,
+        "execution_mode": spec.settings.get("execution_mode"),
+        "unsafe_exec": spec.settings.get("execution_mode") == "unsafe",
         "planned_keys": list(spec.planned_keys),
         "states": states,
     })

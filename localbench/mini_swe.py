@@ -137,6 +137,11 @@ class Sandbox:
         return env
 
     def run(self, command: str) -> str:
+        # Bezpośrednie wywołanie akcji agenta nie może ominąć bramy oceny.
+        from .sandbox import require_host_isolation
+        odmowa = require_host_isolation()
+        if odmowa:
+            return odmowa["output"]
         try:
             parts = shlex.split(command or "")
         except ValueError as exc:
@@ -151,16 +156,11 @@ class Sandbox:
             try:
                 env = self._env()
                 env["TMPDIR"] = tmp
-                proc = subprocess.run(
-                    parts,
-                    cwd=self.root,
-                    capture_output=True,
-                    text=True,
-                    timeout=60,
-                    env=env,
-                )
+                from .sandbox import worker_run, exec_policy
+                proc = worker_run(parts, cwd=self.root, timeout=60, env=env)
                 out = (proc.stdout or "") + (proc.stderr or "")
-                return truncate(f"exit={proc.returncode}\n{out.strip()}", 3000)
+                note = "UNSAFE (safe=False)\n" if exec_policy()["unsafe"] else ""
+                return truncate(f"{note}exit={proc.returncode}\n{out.strip()}", 3000)
             except subprocess.TimeoutExpired:
                 return "BŁĄD: polecenie przekroczyło limit 60 s."
             except Exception as exc:
@@ -245,13 +245,30 @@ def _env_oceny() -> dict:
 
 
 def grade_repo(sandbox_root: str, repo: MiniRepo, timeout_s: int = 120) -> dict:
+    # (#90) Ocena P0: grade_repo wola `python -m pytest` w katalogu, ktory
+    # kontrolowal agent. Bez zweryfikowanej izolacji hosta NIE wolno go
+    # uruchomic — inaczej kandydat czyta/zmienia pliki uzytkownika.
+    from .sandbox import require_host_isolation as _wymagaj, _stamp_policy
+    from .isolated_worker import WorkerUnavailable
+    _odmowa = _wymagaj()
+    if _odmowa:
+        return {"passed": False, "tests_passed": 0, "tests_failed": 0,
+                "tests_total": 0, "zmierzone": False,
+                "output": _odmowa["output"][:2500], "grade_wall_s": 0.0,
+                "blocked": True, "isolated": False, "safe": False}
     eval_root = tempfile.mkdtemp(prefix=f"miniswe-eval-{repo.name}-")
     try:
         # kopia pracy agenta bez plikow testowych, ktore sam utworzyl
         for dirpath, dirnames, filenames in os.walk(sandbox_root):
-            dirnames[:] = [d for d in dirnames if d not in ("__pycache__", ".pytest_cache", ".git")]
+            dirnames[:] = [d for d in dirnames
+                           if d not in ("__pycache__", ".pytest_cache", ".git")
+                           and not os.path.islink(os.path.join(dirpath, d))]
             for name in filenames:
                 src = os.path.join(dirpath, name)
+                # Kopiowanie symlinku przez rodzica mogłoby ujawnić plik
+                # hosta, choć proces kandydata nie miał do niego dostępu.
+                if os.path.islink(src):
+                    continue
                 rel = os.path.relpath(src, sandbox_root)
                 if re.match(r"(^|.*/)(test_.*\.py|.*_test\.py|conftest\.py)$", rel.replace("\\", "/")):
                     continue
@@ -269,7 +286,8 @@ def grade_repo(sandbox_root: str, repo: MiniRepo, timeout_s: int = 120) -> dict:
 
         started = time.perf_counter()
         try:
-            proc = subprocess.run(
+            from .sandbox import worker_run
+            proc = worker_run(
                 # ── WADA #70: agent mógł PODSZYĆ się pod pytest ──
                 # `python -m pytest` szuka modułu `pytest` NAJPIERW w cwd, a cwd to
                 # katalog z kodem agenta (kopia jego pracy). Zmierzone: dodanie pliku
@@ -291,10 +309,15 @@ def grade_repo(sandbox_root: str, repo: MiniRepo, timeout_s: int = 120) -> dict:
         except subprocess.TimeoutExpired:
             output = f"TIMEOUT testow po {timeout_s}s"
             passed = False
+        except (OSError, WorkerUnavailable) as exc:
+            return {"passed": False, "tests_passed": 0, "tests_failed": 0,
+                    "tests_total": 0, "zmierzone": False, "blocked": True,
+                    "safe": False, "isolated": False,
+                    "output": f"POMINIĘTO: INFRASTRUKTURA: {exc}", "grade_wall_s": 0.0}
 
         summary = _parse_pytest_counts(output)
-        return {
-            "passed": passed,
+        return _stamp_policy({
+            "passed": passed, "safe": True,
             "tests_passed": summary["passed"],
             "tests_failed": summary["failed"],
             "tests_total": summary["passed"] + summary["failed"],
@@ -304,7 +327,7 @@ def grade_repo(sandbox_root: str, repo: MiniRepo, timeout_s: int = 120) -> dict:
             "zmierzone": summary["zmierzone"],
             "output": truncate(output, 2500),
             "grade_wall_s": round(time.perf_counter() - started, 2),
-        }
+        })
     finally:
         shutil.rmtree(eval_root, ignore_errors=True)
 
@@ -365,6 +388,17 @@ def run_repo(
     verbose: bool = False,
 ) -> dict:
     steps_budget = max_steps or settings.swe_budget_steps
+    from .sandbox import require_host_isolation
+    odmowa = require_host_isolation()
+    if odmowa:
+        return {"repo": repo.name, "passed": False, "finished": False,
+                "finish_summary": "", "steps_used": 0, "steps_budget": steps_budget,
+                "tokens_out": 0, "wall_s": 0.0,
+                "grade": {"passed": False, "tests_passed": 0, "tests_failed": 0,
+                          "tests_total": 0, "zmierzone": False, "blocked": True,
+                          "safe": False, "isolated": False,
+                          "output": odmowa["output"], "grade_wall_s": 0.0},
+                "error": odmowa["output"], "error_infra": True, "trace": []}
     sandbox = Sandbox(repo)
     messages = [
         {"role": "system", "content": SYSTEM_PROMPT},
@@ -519,11 +553,11 @@ def run_repo(
         "tokens_out": token_total,
         "wall_s": round(wall_total, 1),
         "grade": grade,
-        "error": error,
+        "error": error or (grade.get("output") if grade.get("blocked") else None),
         # `error_infra` = błąd MODELU/SERWERA (timeout, pad połączenia, przerwany
         # strumień). Tylko to wyłączamy z mianownika. Błąd samego agenta (np.
         # `ocenił się na 0`) to nadal porażka modelu i liczy się normalnie.
-        "error_infra": bool(error),
+        "error_infra": bool(error or grade.get("blocked")),
         "trace": [
             {
                 "step": s.step,
@@ -578,8 +612,12 @@ def run_swe(
     tests_passed = sum(r["grade"]["tests_passed"] for r in ocenione)
     tests_total = sum(r["grade"]["tests_total"] for r in ocenione)
     niezmierzone = [r["repo"] for r in ocenione if not r["grade"].get("zmierzone", True)]
+    from .sandbox import exec_policy
+    policy = exec_policy()
     return {
         "ok": True,
+        "execution_mode": policy["mode"], "unsafe_exec": policy["unsafe"],
+        "safe": not policy["unsafe"] and policy["isolated"],
         "solved": solved,
         "total": len(ocenione),
         "pct": round(100.0 * solved / len(ocenione), 1) if ocenione else 0.0,

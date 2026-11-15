@@ -371,8 +371,11 @@ def safe_join(root: str, rel: str) -> str:
     rel = (rel or "").strip().replace("\\", "/").lstrip("/")
     if not rel:
         raise ValueError("pusta sciezka")
-    root_abs = os.path.abspath(root)
-    target = os.path.abspath(os.path.join(root_abs, rel))
+    # realpath sprawdza również istniejące dowiązania symboliczne. Samo
+    # abspath blokowało ../, ale agent mógł utworzyć symlink do pliku hosta,
+    # a następnie skłonić rodzica do odczytu lub nadpisania go poza workerem.
+    root_abs = os.path.realpath(root)
+    target = os.path.realpath(os.path.join(root_abs, rel))
     if target != root_abs and not target.startswith(root_abs + os.sep):
         raise ValueError(f"sciezka poza sandboxem: {rel}")
     return target

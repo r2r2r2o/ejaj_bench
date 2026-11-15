@@ -66,6 +66,7 @@ def _bash_evaluator(data_files: dict[str, str], checks: list[tuple[str, str]]):
             return 0.0, f"to nie jest skrypt bash: {script.strip()[:60]!r}"
         return _run_bash(script, data_files, checks)
 
+    _ev.requires_exec = True  # type: ignore[attr-defined]   # (#90) jedna polityka
     return _ev
 
 

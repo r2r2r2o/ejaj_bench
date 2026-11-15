@@ -53,6 +53,18 @@ jobs:
           python -m pytest --collect-only -q -m "not toolchain" | tail -2
       - name: Punkt wejścia konsoli
         run: localbench --help >/dev/null && python -m localbench --help >/dev/null
+      - name: Polityka izolacji hosta (#90)
+        # Bez zweryfikowanej izolacji `gates.sh` nadal przejdzie krok sandbox
+        # (sprawdza ODMOWĘ), ale pełny pytest wymaga izolacji. Wypisujemy
+        # werdykt na starcie, żeby porażka nie była zagadką.
+        run: |
+          python - <<'PY'
+          from localbench.sandbox import exec_policy
+          p = exec_policy()
+          print("tryb wykonania:", p["mode"], "|", p["reason"][:200])
+          if p["unsafe_override"] or p["mode"] == "unsafe":
+              raise SystemExit("CI nie moze dopuszczac LOCALBENCH_UNSAFE_EXEC")
+          PY
       - name: Szybka bramka (bez opcjonalnych toolchainów)
         run: bash tools/gates.sh --quick
 
@@ -114,6 +126,17 @@ jobs:
       - name: Odtwórz PGlite
         working-directory: tools/pg
         run: npm ci --no-audit --no-fund
+      - name: Polityka izolacji hosta (#90)
+        run: |
+          python - <<'PY'
+          from localbench.sandbox import exec_policy
+          p = exec_policy()
+          print("tryb wykonania:", p["mode"], "|", p["reason"][:200])
+          if p["unsafe_override"] or p["mode"] == "unsafe":
+              raise SystemExit("CI nie moze dopuszczac LOCALBENCH_UNSAFE_EXEC")
+          if not p["exec_allowed"]:
+              print("UWAGA: brak izolacji hosta — ocena wykonawcza bedzie ZABLOKOWANA")
+          PY
       - name: Pełna bramka (SZEREGOWO)
         # (#89) `tee` + pipefail zachowują rc bramki ORAZ jej pełny stdout.
         # `GATES_KEEP_LOGS=1` zostawia logi kroków w $TMP przy awarii.

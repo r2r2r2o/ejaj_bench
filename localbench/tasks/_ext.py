@@ -209,6 +209,7 @@ def py_eval(test_code: str) -> Callable[[str, str], tuple[float, str]]:
         ok, detail = _run_python(src, test_code)
         return (1.0 if ok else 0.0), detail[:600]
 
+    _ev.requires_exec = True  # type: ignore[attr-defined]
     return _ev
 
 
@@ -238,23 +239,26 @@ def js_eval(prompt_check: str, test_js: str) -> Callable[[str, str], tuple[float
             # a nastepnie dokladamy testy — nie wymagamy `export`.
             with open(os.path.join(tmp, "test.mjs"), "w", encoding="utf-8") as fh:
                 fh.write(src + "\n\n" + test_js + "\n")
-            from ..sandbox import _clean_env, _limits_kwargs, _netns_available, _framed_command
-
-            node_cmd = "node test.mjs"
-            if _netns_available():
-                cmd = _framed_command(node_cmd, tmp)
-            else:
-                cmd = ["node", os.path.join(tmp, "test.mjs")]
+            from ..sandbox import (_clean_env, _limits_kwargs, worker_run,
+                                   require_host_isolation as _wymagaj)
+            from ..isolated_worker import WorkerUnavailable
+            from ..native_ext import ToolchainMissing
+            _odmowa = _wymagaj()
+            if _odmowa:
+                raise ToolchainMissing(_odmowa["output"])
             try:
-                proc = subprocess.run(cmd, cwd=tmp, capture_output=True, text=True, timeout=25,
-                                      env=_clean_env(), **_limits_kwargs(1024))
+                proc = worker_run(["node", "test.mjs"], cwd=tmp, timeout=25,
+                                  env=_clean_env(), **_limits_kwargs(1024))
             except subprocess.TimeoutExpired:
                 return 0.0, "TIMEOUT node"
+            except (WorkerUnavailable, OSError) as exc:
+                raise ToolchainMissing(str(exc)) from exc
             out = (proc.stdout or "") + (proc.stderr or "")
             if "PASS" in out and proc.returncode == 0:
                 return 1.0, "testy node: PASS"
             return 0.0, "testy node: " + out.strip().splitlines()[-1][:300] if out.strip() else "brak wyjścia"
 
+    _ev.requires_exec = True  # type: ignore[attr-defined]
     return _ev
 
 
@@ -284,17 +288,26 @@ def git_eval(setup: list[str], answer: list[str], checks: list[str]) -> Callable
     def _run(cmds: list[str], cwd: str) -> tuple[int, str]:
         out = ""
         for cmd in cmds:
-            from ..sandbox import _clean_env, _limits_kwargs
-
-            proc = subprocess.run(["bash", "--noprofile", "--norc", "-c", cmd], cwd=cwd,
-                                  capture_output=True, text=True, timeout=40,
-                                  env={**_clean_env(), **ENV}, **_limits_kwargs(512))
+            from ..sandbox import _clean_env, _limits_kwargs, worker_run
+            from ..isolated_worker import WorkerUnavailable
+            from ..native_ext import ToolchainMissing
+            try:
+                proc = worker_run(["bash", "--noprofile", "--norc", "-c", cmd], cwd=cwd,
+                                  timeout=40, env={**_clean_env(), **ENV}, **_limits_kwargs(512))
+            except (WorkerUnavailable, OSError) as exc:
+                raise ToolchainMissing(str(exc)) from exc
             out += (proc.stdout or "") + (proc.stderr or "")
             if proc.returncode != 0:
                 return proc.returncode, out
         return 0, out
 
     def _ev(text: str, _r: str = "") -> tuple[float, str]:
+        # (#90) git uruchamia powloke w katalogu z odpowiedzia — bez
+        # zweryfikowanej izolacji hosta odmawiamy, nie zgadujemy po allowliscie.
+        from ..sandbox import require_host_isolation as _wymagaj
+        _odmowa = _wymagaj()
+        if _odmowa:
+            return 0.0, _odmowa["output"]
         body = text or ""
         if not body.strip():
             return 0.0, "pusta odpowiedź"
@@ -316,25 +329,29 @@ def git_eval(setup: list[str], answer: list[str], checks: list[str]) -> Callable
                 elif kind == "rc":
                     ok = rc == int(value or 0)
                 elif kind == "branch":
-                    sub = subprocess.run(["git", "rev-parse", "--abbrev-ref", "HEAD"], cwd=tmp,
-                                         capture_output=True, text=True)
-                    ok = sub.stdout.strip() == value
+                    _, got = _run(["git rev-parse --abbrev-ref HEAD"], tmp)
+                    ok = got.strip() == value
                 elif kind == "commit":
-                    sub = subprocess.run(["git", "log", "-1", "--pretty=%s"], cwd=tmp,
-                                         capture_output=True, text=True)
-                    ok = value in sub.stdout
+                    _, got = _run(["git log -1 --pretty=%s"], tmp)
+                    ok = value in got
                 elif kind == "file":
-                    ok = os.path.exists(os.path.join(tmp, value))
+                    from ..util import safe_join
+                    try:
+                        ok = os.path.exists(safe_join(tmp, value))
+                    except ValueError:
+                        ok = False
                 elif kind == "cmd":  # cmd:<polecenie bash>::<oczekiwany fragment wyniku>
                     cmd, _, want = value.partition("::")
-                    sub = subprocess.run(["bash", "-c", cmd], cwd=tmp, capture_output=True, text=True,
-                                         env={**os.environ, **ENV})
-                    got = (sub.stdout or "") + (sub.stderr or "")
+                    _, got = _run([cmd], tmp)
                     ok = (want in got) if want else (got.strip() == "")
                 elif kind == "grep":  # grep:<plik>::<tekst>
+                    from ..util import safe_join
                     name, _, needle = value.partition("::")
-                    path = os.path.join(tmp, name)
-                    ok = os.path.exists(path) and needle in open(path, encoding="utf-8", errors="replace").read()
+                    try:
+                        path = safe_join(tmp, name)
+                        ok = os.path.exists(path) and needle in open(path, encoding="utf-8", errors="replace").read()
+                    except (ValueError, OSError):
+                        ok = False
                 else:
                     ok = False
                 hits += ok
@@ -343,6 +360,7 @@ def git_eval(setup: list[str], answer: list[str], checks: list[str]) -> Callable
             return score, f"{score:.0%} | " + " | ".join(notes) + f"\n{out[:400]}"
 
     _ev.answer = answer  # type: ignore[attr-defined]
+    _ev.requires_exec = True  # type: ignore[attr-defined]
     return _ev
 
 
@@ -392,6 +410,7 @@ def sh_eval_from(evaluator: Callable[[str, str], tuple[float, str]]) -> Callable
         if "```" not in body and body.strip():
             body = "```bash\n" + body + "\n```"
         return evaluator(body)
+    _ev.requires_exec = True  # type: ignore[attr-defined]
     return _ev
 
 
@@ -405,6 +424,7 @@ def sh_eval(test_code: str) -> Callable[[str, str], tuple[float, str]]:
             return 0.0, "brak skryptu bash"
         return _run_bash(script, test_code.get("files", {}), test_code.get("checks", []))
 
+    _ev.requires_exec = True  # type: ignore[attr-defined]
     return _ev
 
 
@@ -944,6 +964,7 @@ def seq_eval(test_code: str):
         ok, detail = _run_python(src, test_code)
         return (1.0 if ok else 0.0), detail[:600]
 
+    _ev.requires_exec = True  # type: ignore[attr-defined]
     return _ev
 
 

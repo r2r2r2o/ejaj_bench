@@ -84,25 +84,41 @@ def toolchain_status() -> dict[str, dict]:
 
 
 def _run(cmd: list[str], cwd: str, timeout_s: int, stdin_data: str | None = None,
-         memory_mb: int | None = None) -> dict:
-    from .sandbox import _limits_kwargs
+         memory_mb: int | None = None, readonly: tuple[str, ...] = ()) -> dict:
+    # (#90) PGlite/Kotlin: ta sama brama izolacji co Python/bash/RPC.
+    from .sandbox import _limits_kwargs, require_host_isolation as _wymagaj
+    _odmowa = _wymagaj()
+    if _odmowa:
+        return {"returncode": -1, "output": _odmowa["output"],
+                "blocked": True, "isolated": False, "safe": False}
 
-    env = {**os.environ, "LANG": "C.UTF-8", "LC_ALL": "C.UTF-8", "PYTHONIOENCODING": "utf-8"}
-    env.pop("PYTHONPATH", None)
+    from .sandbox import _clean_env, _stamp_policy, worker_run
+    from .isolated_worker import WorkerUnavailable
+    env = _clean_env({"PATH": os.environ.get("PATH", ""), "PYTHONIOENCODING": "utf-8"})
+    ro = list(readonly)
+    if cmd and os.path.isabs(cmd[0]) and os.path.exists(cmd[0]):
+        executable = os.path.realpath(cmd[0])
+        directory = os.path.dirname(executable)
+        if os.path.basename(directory) == "bin" and not directory.startswith("/usr/"):
+            directory = os.path.dirname(directory)
+        if os.path.commonpath((directory, os.path.realpath(cwd))) != os.path.realpath(cwd):
+            ro.append(directory)
     limits = _limits_kwargs(memory_mb) if memory_mb else {}
     try:
-        proc = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True,
-                              timeout=timeout_s, env=env, input=stdin_data, **limits)
+        proc = worker_run(cmd, cwd=cwd, timeout=timeout_s, env=env, readonly=ro,
+                          input=stdin_data, **limits)
     except subprocess.TimeoutExpired:
-        return {"returncode": -1, "output": f"TIMEOUT po {timeout_s}s"}
-    except OSError as exc:
-        return {"returncode": -1, "output": f"błąd uruchomienia: {exc}"}
+        return _stamp_policy({"returncode": -1, "output": f"TIMEOUT po {timeout_s}s", "safe": True})
+    except (WorkerUnavailable, OSError) as exc:
+        return _stamp_policy({"returncode": -1, "output": f"POMINIĘTO: INFRASTRUKTURA: {exc}",
+                              "blocked": True, "isolated": False, "safe": False})
     out = ((proc.stdout or "") + (proc.stderr or "")).strip()
-    return {"returncode": proc.returncode, "output": truncate(out, MAX_OUTPUT)}
+    return _stamp_policy({"returncode": proc.returncode, "output": truncate(out, MAX_OUTPUT),
+                          "safe": True})
 
 
 # --------------------------------------------------------------- PostgreSQL
-def run_postgres(query: str, setup: str, expected: list[tuple], timeout_s: int = 60) -> dict:
+def _run_postgres_impl(query: str, setup: str, expected: list[tuple], timeout_s: int = 60) -> dict:
     """Wykonuje SELECT w prawdziwym PostgreSQL i porównuje wynik z oczekiwanym.
 
     `expected` to lista krotek — porównujemy wartości po normalizacji typów
@@ -124,8 +140,14 @@ def run_postgres(query: str, setup: str, expected: list[tuple], timeout_s: int =
     payload = json.dumps({"setup": setup, "query": query})
     # WASM rezerwuje duży obszar pamięci WIRTUALNEJ — RLIMIT_AS go ubija
     # ("WebAssembly.Memory(): could not allocate memory"). Jak przy JVM: sam timeout.
-    res = _run([node, runner], cwd=os.path.dirname(runner), timeout_s=timeout_s,
-               stdin_data=payload, memory_mb=None)
+    # Katalog runnera/PGlite to kod projektu, nie katalog zadania: worker
+    # dostaje go TYLKO do odczytu, a zapisuje w nowym katalogu tymczasowym.
+    with tempfile.TemporaryDirectory(prefix="lb-pg-") as tmp:
+        res = _run([node, runner], cwd=tmp, timeout_s=timeout_s,
+                   stdin_data=payload, memory_mb=None,
+                   readonly=(os.path.dirname(runner),))
+    if res.get("blocked"):
+        raise ToolchainMissing(res["output"])
     if res["returncode"] != 0:
         return {"passed": False, "output": res["output"][:600]}
 
@@ -171,7 +193,7 @@ def run_postgres(query: str, setup: str, expected: list[tuple], timeout_s: int =
 
 
 # ------------------------------------------------------------------- Kotlin
-def run_kotlin(code: str, timeout_s: int = 40) -> dict:
+def _run_kotlin_impl(code: str, timeout_s: int = 40) -> dict:
     """Kompiluje kod Kotlina przez kotlinc i uruchamia na JVM."""
     ktc = kotlinc_path()
     java = _which("java")
@@ -185,14 +207,28 @@ def run_kotlin(code: str, timeout_s: int = 40) -> dict:
             fh.write(code)
         comp = _run([ktc, src, "-include-runtime", "-d", jar, "-nowarn"],
                     cwd=tmp, timeout_s=max(timeout_s, 180), memory_mb=None)
+        if comp.get("blocked"):
+            raise ToolchainMissing(comp["output"])
         if comp["returncode"] != 0 or not os.path.isfile(jar):
             return {"passed": False, "stage": "kompilacja",
                     "output": f"KOMPILACJA NIEUDANA:\n{comp['output']}"}
         # JVM rezerwuje dużo pamięci wirtualnej — jak przy Javie, nie limitujemy RLIMIT_AS
         run = _run([java, "-XX:+UseSerialGC", "-Xmx256m", "-jar", jar],
                    cwd=tmp, timeout_s=timeout_s, memory_mb=None)
+        if run.get("blocked"):
+            raise ToolchainMissing(run["output"])
         return {"passed": run["returncode"] == 0, "stage": "uruchomienie",
                 "output": run["output"] or "(brak wyjścia)"}
+
+
+def run_postgres(query: str, setup: str, expected: list[tuple], timeout_s: int = 60) -> dict:
+    from .sandbox import _stamp_policy
+    return _stamp_policy(_run_postgres_impl(query, setup, expected, timeout_s))
+
+
+def run_kotlin(code: str, timeout_s: int = 40) -> dict:
+    from .sandbox import _stamp_policy
+    return _stamp_policy(_run_kotlin_impl(code, timeout_s))
 
 
 def check_stdout(result: dict, expected_lines: list[str]) -> tuple[bool, str]:

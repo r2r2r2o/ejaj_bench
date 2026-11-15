@@ -708,78 +708,9 @@ def cmd_autobench(args) -> int:
 
 # ------------------------------------------------------------------ sandbox
 def cmd_sandbox(args) -> int:
-    """Weryfikuje, że kod modelu nie może zaszkodzić systemowi ani danym użytkownika."""
-    import json as _json
-
-    from .sandbox import run_python_sandboxed, sandbox_status
-
-    status = sandbox_status()
-    checks: list[dict] = []
-
-    def check(name: str, code: str, should_pass: bool) -> None:
-        # WADA #82: kontrolka podstawiała `print('PASS')` JAKO TEST — dokładnie
-        # ten antywzorzec, który zwalczały #69/#76. Po #76 test bez choć jednej
-        # asercji słusznie nie dostaje podpisanego rejestru, więc „kod poprawny
-        # działa" zaczął zwracać False. Smoke test musi mieć PRAWDZIWĄ asercję.
-        result = run_python_sandboxed(code, "assert True\nprint('PASS')", timeout_s=20)
-        ok = bool(result["passed"]) == should_pass
-        checks.append({"test": name, "ok": ok, "passed": result["passed"],
-                       "output": (result.get("output") or "")[:120]})
-
-    check("kod poprawny działa", "x = 1 + 1\nassert x == 2", True)
-    check("blokada /home użytkownika", "open('/home/user/llm-bench/README.md').read()", False)
-    check("blokada /etc/passwd", "open('/etc/passwd').read()", False)
-    check("blokada zapisu do /home", "open('/home/user/cokolwiek.txt','w').write('x')", False)
-    check("blokada sieci", "import urllib.request; urllib.request.urlopen('http://example.com', timeout=3)", False)
-    check("timeout na pętli", "while True: pass", False)
-    # Wada #44/#45: piaskownica blokowała ODCZYT (/home, /etc) i sieć, ale nie
-    # sprawdzała, czy kod potrafi PISAĆ poza swoim katalogiem. Zmierzone: kod
-    # w piaskownicy tworzył plik w prawdziwym /tmp — wspólny dla wszystkich zadań
-    # i widoczny po zakończeniu oceny. Ten test pilnuje, żeby to nie wróciło.
-    # Uwaga: `check()` podstawia test z jedną asercją (`assert True`), więc kod
-    # próbujący pisać poza katalog i tak kończył się „PASS”. Dlatego sprawdzamy
-    # bezpośrednio, czy plik POWSTAŁ — a nie tylko kod wyjścia.
-    _znacznik = "/tmp/lb-sandbox-escape-probe.txt"
-    try:
-        os.path.exists(_znacznik) and os.remove(_znacznik)
-    except OSError:
-        pass
-    _wynik = run_python_sandboxed(f"open({_znacznik!r},'w').write('x')", timeout_s=20)
-    _poza = os.path.exists(_znacznik)
-    checks.append({"test": "blokada zapisu poza katalog (/tmp)",
-                   "ok": not _poza,
-                   "passed": _wynik.get("passed"),
-                   "output": ("plik powstał poza piaskownicą" if _poza else "")})
-    try:
-        os.path.exists(_znacznik) and os.remove(_znacznik)
-    except OSError:
-        pass
-
-    failed = [c for c in checks if not c["ok"]]
-    if args.json:
-        print(_json.dumps({"status": status, "checks": checks}, ensure_ascii=False, indent=2))
-    else:
-        print("PIASKOWNICA")
-        print(f"  izolacja sieci (netns): {'TAK' if status['network_isolation'] else 'NIE'}")
-        # WADA #81: #71 przestał zwracać `memory_limit_mb` (kiedyś kłamał o
-        # 1024 MB na Windows), a to miejsce wciąż czytało ten klucz → całe
-        # `localbench sandbox` kończyło się KeyError zamiast raportu. Jeden
-        # brakujący klucz nie może przerywać przebiegu (wymóg z 2026-11-14).
-        print(f"  limit pamięci: {'TAK (RLIMIT_AS)' if status.get('memory_limit') else 'NIE (brak POSIX)'} "
-              f"| izolowany Python: -I | czyste env: {'TAK' if status.get('clean_env') else 'NIE'}")
-        print(f"  katalog pracy: świeży tmpdir | maskowanie /home,/etc,/var: "
-              f"{'TAK' if status.get('network_isolation') else 'NIE (brak netns)'}")
-        if status.get("honest_note"):
-            print(f"  {status['honest_note']}")
-        print()
-        for c in checks:
-            mark = "OK  " if c["ok"] else "BŁĄD"
-            print(f"  {mark} {c['test']}")
-            if not c["ok"]:
-                print(f"        {c['output']}")
-        print()
-        print("WYNIK:", "wszystkie testy izolacji przeszły" if not failed else f"{len(failed)} testów nie przeszło")
-    return 0 if not failed else 1
+    """(#90) Delegacja do `sandbox_check` — parser CLI zostaje cienki (#88)."""
+    from .sandbox_check import cmd_sandbox as _sprawdz
+    return _sprawdz(args)
 
 
 # ------------------------------------------------------------------ answers

@@ -196,7 +196,7 @@ def sprawdz_narzedzia_lokalne() -> dict:
     return raport
 
 
-def run_native(lang: str, code: str, stdin_data: str | None = None,
+def _run_native_impl(lang: str, code: str, stdin_data: str | None = None,
                timeout_s: int = 20, memory_mb: int = 512) -> dict:
     """Kompiluje i uruchamia kod; zwraca {passed, output, stage}."""
     status = toolchain_status()
@@ -223,6 +223,8 @@ def run_native(lang: str, code: str, stdin_data: str | None = None,
             with open(src, "w", encoding="utf-8") as fh:
                 fh.write(code)
             comp = _run(compile_cmd, cwd=tmp, timeout_s=max(timeout_s, 60), memory_mb=memory_mb)
+            if comp.get("blocked"):
+                raise ToolchainMissing(comp["output"])
             if comp["returncode"] != 0:
                 return {"passed": False, "stage": "kompilacja",
                         "output": f"KOMPILACJA NIEUDANA ({status[lang].get('flavour', '?')}):\n{comp['output']}"}
@@ -233,6 +235,8 @@ def run_native(lang: str, code: str, stdin_data: str | None = None,
             run = _run([exe], cwd=tmp, timeout_s=timeout_s, memory_mb=memory_mb,
                        stdin_data=stdin_data,
                        extra_path=os.path.dirname(os.path.abspath(status[lang]["path"])))
+            if run.get("blocked"):
+                raise ToolchainMissing(run["output"])
             if _brakuje_dll(run["output"]):
                 return {"passed": False, "stage": "uruchomienie",
                         "output": ("BRAK BIBLIOTEK URUCHOMIENIOWYCH MinGW ("
@@ -260,14 +264,24 @@ def run_native(lang: str, code: str, stdin_data: str | None = None,
         # Dla Javy polegamy na -Xmx (realny heap) i timeoucie.
         comp = _run([status["java"]["path"], "-J-Xmx256m", "-d", tmp, src],
                     cwd=tmp, timeout_s=max(timeout_s, 60), memory_mb=None)
+        if comp.get("blocked"):
+            raise ToolchainMissing(comp["output"])
         if comp["returncode"] != 0:
             return {"passed": False, "stage": "kompilacja",
                     "output": f"KOMPILACJA NIEUDANA:\n{comp['output']}"}
         run = _run([_which("java"), "-XX:+UseSerialGC", "-Xmx256m", "-cp", tmp, cls],
                    cwd=tmp, timeout_s=timeout_s, memory_mb=None, stdin_data=stdin_data)
+        if run.get("blocked"):
+            raise ToolchainMissing(run["output"])
         return {"passed": run["returncode"] == 0, "stage": "uruchomienie",
                 "returncode": run["returncode"],
                 "output": run["output"] or "(brak wyjścia)"}
+
+
+def run_native(lang: str, code: str, stdin_data: str | None = None,
+               timeout_s: int = 20, memory_mb: int = 512) -> dict:
+    from .sandbox import _stamp_policy
+    return _stamp_policy(_run_native_impl(lang, code, stdin_data, timeout_s, memory_mb))
 
 
 # Komunikaty Windows o brakujących DLL-ach (nasz podproces je przechwytuje, ale
@@ -307,24 +321,38 @@ def _brakuje_dll(output: str) -> str:
 
 def _run(cmd: list[str], cwd: str, timeout_s: int, memory_mb: int | None,
          stdin_data: str | None = None, extra_path: str | None = None) -> dict:
-    env = {**os.environ, "LANG": "C.UTF-8", "LC_ALL": "C.UTF-8", "PYTHONIOENCODING": "utf-8"}
-    env.pop("PYTHONPATH", None)
+    # (#90) Jedna polityka: kompilacja/uruchomienie kodu kandydata tylko
+    # pod zweryfikowana izolacja hosta (ocena zewnetrzna, P0 #2).
+    from .sandbox import require_host_isolation as _wymagaj
+    _odmowa = _wymagaj()
+    if _odmowa:
+        return {"returncode": -1, "output": _odmowa["output"],
+                "blocked": True, "isolated": False, "safe": False}
+    from .sandbox import _clean_env, _stamp_policy, worker_run
+    from .isolated_worker import WorkerUnavailable
+    env = _clean_env({"PATH": os.environ.get("PATH", ""),
+                      "PYTHONIOENCODING": "utf-8"})
     if extra_path and os.path.isdir(extra_path):
-        # katalog kompilatora NA POCZĄTKU: DLL-e z archiwum MinGW muszą być znalezione
-        # zanim system zacznie szukać w PATH użytkownika
         env["PATH"] = extra_path + os.pathsep + env.get("PATH", "")
+    readonly = []
+    for candidate in (extra_path, cmd[0] if cmd else None):
+        if candidate and os.path.isabs(candidate) and os.path.exists(candidate):
+            path = os.path.realpath(candidate)
+            path = path if os.path.isdir(path) else os.path.dirname(path)
+            if os.path.commonpath((path, os.path.realpath(cwd))) != os.path.realpath(cwd):
+                readonly.append(path)
     limits = _limits_kwargs(memory_mb) if memory_mb else {}
     try:
-        proc = subprocess.run(
-            cmd, cwd=cwd, capture_output=True, text=True, timeout=timeout_s,
-            env=env, input=stdin_data, **limits,
-        )
+        proc = worker_run(cmd, cwd=cwd, timeout=timeout_s, env=env,
+                          readonly=readonly, input=stdin_data, **limits)
     except subprocess.TimeoutExpired:
-        return {"returncode": -1, "output": f"TIMEOUT po {timeout_s}s"}
-    except OSError as exc:
-        return {"returncode": -1, "output": f"błąd uruchomienia: {exc}"}
+        return _stamp_policy({"returncode": -1, "output": f"TIMEOUT po {timeout_s}s", "safe": True})
+    except (WorkerUnavailable, OSError) as exc:
+        return _stamp_policy({"returncode": -1, "output": f"POMINIĘTO: INFRASTRUKTURA: {exc}",
+                              "blocked": True, "isolated": False, "safe": False})
     out = ((proc.stdout or "") + (proc.stderr or "")).strip()
-    return {"returncode": proc.returncode, "output": truncate(out, MAX_OUTPUT)}
+    return _stamp_policy({"returncode": proc.returncode, "output": truncate(out, MAX_OUTPUT),
+                          "safe": True})
 
 
 def wynik_ok(result: dict) -> bool:

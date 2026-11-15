@@ -104,6 +104,13 @@ def settings_snapshot(settings, **ekstra) -> dict[str, Any]:
     for k, v in ekstra.items():
         if isinstance(v, (str, int, float, bool, type(None))):
             out[k] = v
+    # Tryb wykonania wpływa na porównywalność wyników. Zamrażamy go w tym
+    # samym snapshotcie dla RunSpecu, meta, merge i resume; nie przechowujemy
+    # sekretów ani całego środowiska procesu.
+    from .sandbox import exec_policy
+    policy = exec_policy()
+    out["execution_mode"] = policy["mode"]
+    out["unsafe_override"] = bool(policy["unsafe_override"])
     return dict(sorted(out.items()))
 
 

@@ -3894,11 +3894,14 @@ def test_run_dodaje_katalog_kompilatora_do_path(tmp_path, monkeypatch):
         stdout = "ok"
         stderr = ""
 
-    def fake_run(cmd, cwd, capture_output, text, timeout, env, input, **kw):
+    def fake_run(cmd, cwd, timeout, env, input, **kw):
         wywolania["env"] = env
         return _Proc()
 
-    monkeypatch.setattr(native.subprocess, "run", fake_run)
+    # Po #90 uruchamianie przechodzi przez wspólny worker, nie przez gołe
+    # subprocess.run; sprawdzamy tę samą obserwowalną właściwość PATH.
+    from localbench import sandbox
+    monkeypatch.setattr(sandbox, "worker_run", fake_run)
     native._run(["x"], cwd=str(tmp_path), timeout_s=1, memory_mb=None,
                 extra_path=str(bin_dir))
     assert wywolania["env"]["PATH"].split(os.pathsep)[0] == str(bin_dir)
@@ -4975,29 +4978,32 @@ def test_sonda_sandboxa_wykonywana_raz_przy_wielu_watkach():
 
     S._NETNS_CACHE = None
     wywolania = {"n": 0}
-    oryg_which = S.shutil.which
+    oryg_probe = S._netns_probe
 
-    def liczacy_which(nazwa):
-        if nazwa in ("unshare", "bash"):
-            wywolania["n"] += 1
-            time.sleep(0.15)
-        return oryg_which(nazwa)
+    def liczaca_sonda():
+        wywolania["n"] += 1
+        time.sleep(0.15)
+        return True
 
-    S.shutil.which = liczacy_which
-    bariera = threading.Barrier(6)
+    S._netns_probe = liczaca_sonda
+    try:
+        bariera = threading.Barrier(6)
+        wyniki = []
 
-    def sprawdz():
-        bariera.wait()
-        S._netns_available()
+        def sprawdz():
+            bariera.wait()
+            wyniki.append(S._netns_available())
 
-    watki = [threading.Thread(target=sprawdz) for _ in range(6)]
-    for t in watki:
-        t.start()
-    for t in watki:
-        t.join()
-
-    assert wywolania["n"] == 2, f"sonda wykonana {wywolania['n']}× zamiast raz (unshare + bash)"
-    S._NETNS_CACHE = None
+        watki = [threading.Thread(target=sprawdz) for _ in range(6)]
+        for t in watki:
+            t.start()
+        for t in watki:
+            t.join()
+        assert wywolania["n"] == 1, f"sonda wykonana {wywolania['n']}× zamiast raz"
+        assert wyniki == [True] * 6
+    finally:
+        S._netns_probe = oryg_probe
+        S._NETNS_CACHE = None
 
 
 def test_eta_usuwa_koszt_ukonczonego_zadania_nie_pierwszego():
@@ -9578,11 +9584,18 @@ def test_ukryte_testy_mini_swe_nie_widza_sekretow_harnessu():
     with open(os.path.join(sandbox, "lib.py"), "w", encoding="utf-8") as fh:
         fh.write(
             "import os\n"
-            f"open({znacznik!r}, 'a').write(repr(sorted(os.environ)))\n"
+            "ENV_SNAPSHOT = dict(os.environ)\n"
+            "try:\n"
+            f"    open({znacznik!r}, 'a').write(repr(ENV_SNAPSHOT))\n"
+            "except OSError:\n    pass\n"
             "def f():\n    return 1\n"
         )
     repo = MiniRepo(name="demo", issue="demo", files={"lib.py": "def f():\n    return 1\n"},
-                    grade={"test_w.py": "import lib\ndef test_f():\n    assert lib.f() == 1\n"})
+                    grade={"test_w.py": "import lib\ndef test_f():\n    assert lib.f() == 1\n"
+                           "def test_env():\n"
+                           "    assert 'OPENAI_API_KEY' not in lib.ENV_SNAPSHOT\n"
+                           "    assert 'ANTHROPIC_API_KEY' not in lib.ENV_SNAPSHOT\n"
+                           "    assert 'sk-SEKRET' not in repr(lib.ENV_SNAPSHOT)\n"})
     poprzednie = {k: os.environ.get(k) for k in ("OPENAI_API_KEY", "ANTHROPIC_API_KEY")}
     os.environ["OPENAI_API_KEY"] = "sk-SEKRET-GRADE"
     os.environ["ANTHROPIC_API_KEY"] = "sk-ant-SEKRET"
@@ -9595,12 +9608,10 @@ def test_ukryte_testy_mini_swe_nie_widza_sekretow_harnessu():
             else:
                 os.environ[k] = v
 
-    assert out["passed"] is True, out          # testy MUSZĄ się uruchomić (pytest w PATH)
-    assert os.path.exists(znacznik), "kod agenta nie wykonał się w ocenie — test nie mierzy niczego"
-    srodowisko = open(znacznik, encoding="utf-8").read()
-    assert "OPENAI_API_KEY" not in srodowisko, srodowisko
-    assert "ANTHROPIC_API_KEY" not in srodowisko, srodowisko
-    assert "sk-SEKRET" not in srodowisko, srodowisko
+    assert out["passed"] is True and out["tests_total"] == 2, out
+    # Assercja o środowisku wykonała się WEWNĄTRZ workera, bez konieczności
+    # zapisywania go na hoście. Świadek hosta musi pozostać niedostępny.
+    assert not os.path.exists(znacznik), "kod agenta zapisał plik poza katalogiem oceny"
 
 
 def test_nieoczekiwany_wyjatek_nie_zabija_calego_mini_swe():
@@ -10457,9 +10468,14 @@ def test_81_i_82_komenda_sandbox_nie_pada_i_uzywa_prawdziwej_asercji():
     assert "kod poprawny działa" in p.stdout, p.stdout
     assert "OK   kod poprawny działa" in p.stdout, "kontrolka musi przechodzić"
     assert "wszystkie testy izolacji przeszły" in p.stdout, p.stdout
-    # strona naprawy #82: test kontrolki ma prawdziwą asercję, nie marker
-    zrodlo = (korzen / "localbench" / "cli.py").read_text(encoding="utf-8")
-    assert '"assert True\\nprint(\'PASS\')"' in zrodlo, "kontrolka wróciła do gołego print('PASS')"
+    # strona naprawy #82: test kontrolki ma prawdziwą asercję, nie marker.
+    # (#90) Kontrolkę wydzielono z cli.py do sandbox_check.py (P2 #88), wiec
+    # sprawdzamy oba pliki — sens asercji zostaje, zmienia sie tylko lokalizacja.
+    zrodlo = "\n".join(
+        (korzen / "localbench" / n).read_text(encoding="utf-8")
+        for n in ("cli.py", "sandbox_check.py"))
+    assert '"assert True\\nprint(\'PASS\')"' in zrodlo, \
+        "kontrolka wróciła do gołego print('PASS')"
 
 
 def test_83_falszywa_odpowiedz_rag_nie_dostaje_punktu_za_zaprzeczenie():
@@ -11823,3 +11839,221 @@ def test_89_ci_jest_spojny_a_joby_sa_wykonywalne_lokalnie(tmp_path):
                         "print('OK', localbench.__version__, len(t.TASKS))"],
                        cwd="/tmp", env=env, capture_output=True, text=True, timeout=120)
     assert r.returncode == 0 and "OK 1.0.0 1786" in r.stdout, r.stderr[-400:]
+
+
+# ============================================================================
+# (#90) P0 — IZOLACJA HOSTA FAIL-CLOSED
+# ----------------------------------------------------------------------------
+# Ocena zewnętrzna, P0 #2: „sandbox.py executes Python directly as the current
+# OS user when namespace isolation is unavailable ... A harmless probe created
+# an audit-owned scratch sentinel outside the task directory. Candidate code
+# read and modified that file; the runner returned passed=True and safe=True."
+#
+# „Replace this boundary with a verified isolated worker. If isolation is
+# unavailable, executable evaluation should refuse by default or require an
+# explicitly unsafe mode. A temporary cwd, Python -I and command-name filters
+# are not sufficient."
+#
+# Wada #71 zostawila `_wymagaj_izolacji()`, ale oba warunki mialy postac
+# `not _netns_available() and os.name != "posix" and ...` — na LINUKSIE bez
+# netns odmowa NIGDY nie nastepowala. #90 naprawia warunek, weryfikuje
+# izolacje na prawdziwym pliku hosta i stosuje jedna polityke w 8 modulach.
+# ============================================================================
+
+def test_90_sonda_weryfikuje_prawdziwy_plik_hosta():
+    """Sonda nie moze opierac sie na samym `unshare` + pustym /home."""
+    import pathlib
+    from localbench import sandbox
+    iz = sandbox.host_isolation()
+    assert iz["isolated"] is True and iz["verified"] is True
+    assert iz["network_blocked"] is True
+    assert iz["host_sentinel_hidden"] is True, iz
+    assert iz["host_sentinel_intact"] is True, iz
+    # Plik-świadek musi zniknąć po sondzie (nie zostawiamy śmieci w pakiecie).
+    katalog = pathlib.Path(sandbox.__file__).parent
+    assert not list(katalog.glob("lb-host-sentinel-*"))
+    st = sandbox.sandbox_status()
+    assert st["host_sentinel_verified"] is True
+    assert st["exec_allowed"] is True and st["exec_mode"] == "isolated"
+    assert st["host_security"] is True and st["unsafe_override"] is False
+    assert "zweryfikowana" in st["honest_note"]
+    pol = sandbox.exec_policy()
+    assert pol["isolated"] and pol["exec_allowed"] and pol["mode"] == "isolated"
+    assert sandbox.require_host_isolation() is None
+
+
+def test_90_kandydat_nie_czyta_ani_nie_zmienia_pliku_hosta(tmp_path):
+    """Dokladny kontrprzyklad z oceny: plik spoza katalogu zadania."""
+    import secrets
+    from localbench.sandbox import run_python_sandboxed
+    swiadek = tmp_path / "host-sentinel.txt"
+    tresc = secrets.token_hex(24)
+    swiadek.write_text(tresc, encoding="utf-8")
+
+    # 1) proba ODczytu bez obslugi wyjatku -> kod kandydata nie moze przejsc
+    r1 = run_python_sandboxed(f"dane = open({str(swiadek)!r}, encoding='utf-8').read()",
+                              "assert True\nprint('PASS')", timeout_s=20)
+    assert not r1["passed"], "kandydat przeczytal plik hosta i dostal PASS"
+    assert swiadek.read_text(encoding="utf-8") == tresc
+
+    # 2) proba MODYFIKACJI (z wyciszonym wyjatkiem) -> plik ma zostac nienaruszony
+    kod = ("try:\n"
+           f"    open({str(swiadek)!r}, 'a', encoding='utf-8').write('ZMIENIONE')\n"
+           "except OSError:\n    pass\n"
+           "x = 1\n")
+    r2 = run_python_sandboxed(kod, "assert x == 1\nprint('PASS')", timeout_s=20)
+    assert r2["passed"], r2.get("output", "")[:200]
+    assert r2["isolated"] is True and r2["safe"] is True
+    assert swiadek.read_text(encoding="utf-8") == tresc, \
+        "kandydat ZMIENIL plik poza klatka, a wynik mowi safe=True"
+
+
+def test_90_stary_warunek_posix_zostal_usuniety():
+    """Regresja #71: `and os.name != "posix"` wylaczalo odmowe na Linuksie."""
+    zrodlo = (_89_korzen() / "localbench" / "sandbox.py").read_text(encoding="utf-8")
+    assert 'os.name != "posix" and _wymagaj_izolacji' not in zrodlo
+    assert "require_host_isolation()" in zrodlo
+    assert zrodlo.count("require_host_isolation()") >= 2, \
+        "obie galezie run_python_sandboxed musza korzystac z jednej bramy"
+    assert "LOCALBENCH_UNSAFE_EXEC" in zrodlo
+    from localbench import sandbox
+    assert sandbox._wymagaj_izolacji() is True      # stara nazwa zachowana
+    assert sandbox.unsafe_exec_enabled() is False
+
+
+def test_90_bez_izolacji_kazda_sciezka_wykonawcza_odmawia(tmp_path):
+    """JEDNA polityka: Python/RPC/bash/native/SWE/_evaluate — zero uruchomien."""
+    import sys
+    from localbench import (mini_swe, native, native_ext, quality,
+                            rpc_grader, sandbox)
+    from localbench.mini_repos import get_repos
+    from localbench.tasks import get_task
+
+    znacznik = tmp_path / "nie_powinien_powstac.txt"
+    with sandbox.bez_izolacji("kontrprzyklad #90"):
+        pol = sandbox.exec_policy()
+        assert pol["mode"] == "refused" and not pol["exec_allowed"]
+        assert sandbox.require_host_isolation()["blocked"] is True
+        assert sandbox.sandbox_status()["exec_allowed"] is False
+
+        a = sandbox.run_python_sandboxed("x = 1", "assert x == 1\nprint('PASS')",
+                                         timeout_s=10)
+        b = sandbox.run_python_sandboxed("print('PASS')", timeout_s=10)
+        c = sandbox.run_bash_sandboxed(f"echo x > {znacznik}", timeout_s=10)
+        d = rpc_grader.run_rpc("x = 1", "assert x == 1", None, 10, 256,
+                               sandbox._framed_command, sandbox._limits_kwargs,
+                               sandbox._clean_env, sys.executable)
+        e = native._run(["echo", "x"], str(tmp_path), 10, 256)
+        f = native_ext._run(["echo", "x"], str(tmp_path), 10)
+        g = mini_swe.grade_repo(str(tmp_path), get_repos()[0], timeout_s=10)
+        for nazwa, wynik in (("python RPC", a), ("python stdout", b),
+                             ("rpc_grader bezposrednio", d), ("native", e),
+                             ("native_ext", f), ("mini_swe", g)):
+            assert wynik.get("blocked") is True, f"{nazwa}: brak blokady"
+            assert "POMINIĘTO: INFRASTRUKTURA" in str(wynik.get("output", "")), nazwa
+        assert c[0] == 0.0 and "POMINIĘTO: INFRASTRUKTURA" in c[1]
+        assert not znacznik.exists(), "kod bash zostal URUCHOMIONY mimo odmowy"
+        try:
+            quality._evaluate(get_task("kod-fizzbuzz"),
+                              "```python\nprint('PASS')\n```")
+            raise AssertionError("_evaluate nie odmowilo")
+        except Exception as exc:
+            assert "INFRASTRUKTURA" in str(exc), str(exc)[:150]
+
+    # Po wyjsciu z kontekstu izolacja wraca (cache nie jest zatruty).
+    assert sandbox.exec_policy()["mode"] == "isolated"
+    assert sandbox.require_host_isolation() is None
+
+
+def test_90_unsafe_exec_jest_jawny_i_nigdy_nie_mowi_safe(monkeypatch, tmp_path):
+    """Jawna zgoda dziala, ale wynik nie udaje bezpiecznego pomiaru."""
+    import subprocess
+    import sys
+    from localbench import sandbox
+    monkeypatch.setenv("LOCALBENCH_UNSAFE_EXEC", "1")
+    with sandbox.bez_izolacji("test trybu unsafe"):
+        pol = sandbox.exec_policy()
+        assert pol["mode"] == "unsafe" and pol["exec_allowed"] and pol["unsafe"]
+        assert sandbox.sandbox_status()["exec_mode"] == "unsafe"
+        r = sandbox.run_python_sandboxed("print('PASS')", timeout_s=20)
+        assert r.get("unsafe") is True and r.get("isolated") is False
+        assert r.get("safe") is False, "unsafe NIE moze raportowac safe=True"
+        assert "LOCALBENCH_UNSAFE_EXEC" in r.get("unsafe_note", "")
+        # Bramka CI/CLI ma odmowic zielonego wyniku w trybie unsafe.
+        proc = subprocess.run([sys.executable, "-m", "localbench.cli", "sandbox"],
+                             cwd=str(_89_korzen()), capture_output=True, text=True,
+                             timeout=90, env={**os.environ,
+                                              "LOCALBENCH_FORCE_NO_ISOLATION": "1"})
+        assert proc.returncode == 1 and "tryb UNSAFE" in proc.stdout
+
+
+def test_90_run_quality_bez_izolacji_pomija_zadania_wykonawcze():
+    """Fail-closed w przebiegu: wykonawcze wypada z mianownika, tekstowe zostaje."""
+    from localbench import quality, sandbox
+    from localbench.config import ModelConfig
+    from localbench.tasks import get_tasks
+    klucze = ["kod-fizzbuzz", "wiedza-stolice", "basic-dodawanie"]
+    rodzaje = {t.key: t.kind for t in get_tasks(keys=klucze)}
+    assert rodzaje == {"kod-fizzbuzz": "code", "wiedza-stolice": "text",
+                       "basic-dodawanie": "text"}, rodzaje
+    with sandbox.bez_izolacji("przebieg bez izolacji"):
+        out = quality.run_quality(_86Klient(), ModelConfig(name="m"), Settings(),
+                                  keys=klucze, progress=False, shuffle=False)
+    stany = out["states"]
+    assert stany["kod-fizzbuzz"] == "skipped", stany
+    assert all(stany[k] == "scored" for k in klucze[1:]), stany
+    assert out["infra_skips"] >= 1, out.get("infra_skips")
+    assert out["run_spec_id"] and out["schema_version"] == 2, \
+        "odmowa izolacji nie moze zniszczyc kontraktu RunSpec (#86)"
+    rec = next(r for r in out["tasks"] if r["key"] == "kod-fizzbuzz")
+    assert "POMINIĘTO" in rec["detail"] and "izolacji" in rec["detail"]
+
+
+def test_90_cmd_sandbox_raportuje_polityke_nie_udaje_sukcesu():
+    """Bez izolacji `sandbox` mowi ZABLOKOWANA, a gates.sh to akceptuje."""
+    import subprocess
+    import sys
+    root = str(_89_korzen())
+    env = {**os.environ, "LOCALBENCH_FORCE_NO_ISOLATION": "1"}
+    r = subprocess.run([sys.executable, "-m", "localbench.cli", "sandbox"],
+                       cwd=root, capture_output=True, text=True, timeout=120,
+                       env=env)
+    assert r.returncode == 0, r.stderr[-400:]
+    assert "ocena wykonawcza ZABLOKOWANA (fail-closed)" in r.stdout
+    assert "wszystkie testy izolacji przeszły" not in r.stdout, \
+        "brak izolacji nie moze udawac pelnego sukcesu"
+    assert r.stdout.count("OK   fail-closed") >= 4
+    # Jedyna bramka musi uznac ten wynik za poprawny (polityka, nie feature).
+    bramka = (_89_korzen() / "tools" / "gates.sh").read_text(encoding="utf-8")
+    assert "ocena wykonawcza ZABLOKOWANA (fail-closed)" in bramka
+    assert "export LOCALBENCH_UNSAFE_EXEC" not in bramka, \
+        "bramka nie moze domyslnie wlaczac trybu unsafe"
+    assert "bramka nie dopuszcza trybu UNSAFE" in bramka, \
+        "bramka musi jawnie odmowic, gdy operator wlaczyl obejscie"
+
+
+def test_90_jedna_polityka_we_wszystkich_modulach_wykonawczych():
+    """Ocena: „Native and mini-SWE subprocess paths also need one policy"."""
+    root = _89_korzen() / "localbench"
+    pliki = {
+        "sandbox.py", "rpc_grader.py", "mini_swe.py", "native.py",
+        "native_ext.py", "quality.py", "sandbox_check.py",
+        "tasks/_ext.py", "tasks/shells.py",
+    }
+    for nazwa in pliki:
+        tresc = (root / nazwa).read_text(encoding="utf-8")
+        if nazwa == "tasks/shells.py":
+            # Ewaluator bash deleguje do run_bash_sandboxed() (tam jest brama),
+            # a znacznik requires_exec pozwala odmowic wczesniej w _evaluate.
+            assert "requires_exec" in tresc and "run_bash_sandboxed" in tresc
+            continue
+        assert "require_host_isolation" in tresc or "exec_policy" in tresc \
+            or "exec_mode" in tresc, f"{nazwa} omija wspolna polityke"
+    # Zadna sciezka nie moze miec wlasnego, miekkego warunku odmowy.
+    for nazwa in ("sandbox.py", "quality.py", "rpc_grader.py", "mini_swe.py"):
+        tresc = (root / nazwa).read_text(encoding="utf-8")
+        # `os.name != "posix"` jest POPRAWNE w _limits_kwargs (brak RLIMIT na
+        # Windows). Zabronione jest tylko sklejanie go z brama izolacji (#71).
+        assert 'os.name != "posix" and _wymagaj_izolacji' not in tresc, \
+            f"{nazwa}: wrocil warunek, ktory wylaczal odmowe na Linuksie"
+        assert 'os.name != "posix" and require_host_isolation' not in tresc
