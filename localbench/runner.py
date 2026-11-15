@@ -189,15 +189,14 @@ def _ram_gb_zrodlo() -> tuple[float | None, str]:
     return None, f"brak (nieobsługiwany system: {platform.system()})"
 
 
-def _settings_dict(settings: Settings) -> dict:
-    return {
-        "temperature": settings.temperature,
-        "seed": settings.seed,
-        "timeout_s": settings.timeout_s,
-        "max_tokens_quality": settings.max_tokens_quality,
-        "swe_budget_steps": settings.swe_budget_steps,
-        "swe_test_timeout_s": settings.swe_test_timeout_s,
-    }
+def _settings_dict(settings: Settings, **ekstra) -> dict:
+    """(#89) Pełny, kanoniczny obraz ustawień — to samo co w RunSpecu.
+
+    `ekstra` to fakty znane dopiero w `run_all()` (`cs_compile`). Wcześniej
+    `meta.settings` miało 6 pól i kłamało o warunkach pomiaru przez zamilczenie.
+    """
+    from .config import settings_snapshot
+    return settings_snapshot(settings, **ekstra)
 
 
 def _task_set_version() -> dict:
@@ -262,7 +261,8 @@ def run_all(
             "started": started,
             "finished": None,
             "layers": layers,
-            "settings": _settings_dict(settings),
+            "settings": _settings_dict(settings, cs_compile=bool(cs_compile)),
+            "settings_schema": 1,
             "host": host_info(),
             # WERSJA ZESTAWU PYTAŃ — bez tego dwa przebiegi są nieporównywalne.
             # `version` to wersja harnessu i była do tej pory JEDYNYM znacznikiem;
@@ -402,6 +402,7 @@ def run_all(
                     shuffle=getattr(settings, "shuffle", True),
                     shuffle_seed=getattr(settings, "shuffle_seed", 42),
                     checkpoint_path=_ckpt,
+                    runspec_dir=outdir,
                 )
                 entry["quality"]["checkpoint"] = _ckpt
                 q = entry["quality"]

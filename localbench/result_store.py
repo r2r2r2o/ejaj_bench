@@ -97,3 +97,15 @@ def sciezka_runspec(checkpoint_path: str, spec_id: str) -> str:
     """`runspec-<12 znaków hash>.json` obok checkpointu."""
     katalog = os.path.dirname(os.path.abspath(checkpoint_path))
     return os.path.join(katalog, f"runspec-{spec_id[:12]}.json")
+
+
+def sciezka_runspec_w_katalogu(outdir: str, spec_id: str) -> str:
+    """(#89) `runspec-<12 znaków>.json` w KATALOGU WYNIKÓW, bez checkpointu.
+
+    Do #89 pełny RunSpec powstawał wyłącznie jako sąsiad pliku checkpointu
+    (`checkpoint_path`). Kto wywołał `run_quality()` bez checkpointu — lub
+    wyłączył go — dostawał w wyniku tylko `spec_id` i `run_spec_ref`, a
+    dokładne prompty/limity znikały bez śladu. To ta sama nazwa co przy
+    checkpointcie, więc `resume` i raporty czytają oba warianty identycznie.
+    """
+    return os.path.join(os.path.abspath(outdir), f"runspec-{spec_id[:12]}.json")

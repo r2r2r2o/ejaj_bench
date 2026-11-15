@@ -522,7 +522,10 @@ def test_merge_command_builds_one_report(tmp_path):
         path.write_text(json.dumps({"meta": {"layers": ["quality"]}, "models": [entry(name, q)]}), encoding="utf-8")
         files.append(str(path))
     out = tmp_path / "scalony.md"
-    assert main(["merge", *files, "--out", str(out)]) == 0
+    # (#89) Te dwa pliki to celowo historyczne artefakty BEZ RunSpecu. `merge`
+    # jest teraz fail-closed, więc zestawienie wymaga jawnej zgody; sam test
+    # nadal sprawdza, że z dwóch plików powstaje JEDEN raport z oboma modelami.
+    assert main(["merge", *files, "--out", str(out), "--allow-legacy"]) == 0
     text = out.read_text(encoding="utf-8")
     assert "model-a" in text and "model-b" in text
 
@@ -11501,3 +11504,322 @@ def test_88_run_quality_po_podziale_nadal_zwraca_runspec_i_stany():
     assert out["schema_version"] == 2
     assert out["run_spec_ref"]["grader_version"] == "rpc-danych-v1"
     assert out["expected_tasks"] == len(klucze)
+
+
+# ============================================================================
+# (#89) P1 — domknięcie luk: pełne meta.settings, fail-closed merge,
+#         RunSpec bez checkpointu, wykonywalny CI
+# ----------------------------------------------------------------------------
+# Ocena zewnętrzna, P1: „Introduce one immutable effective RunSpec and
+# versioned result schema: complete planned task IDs, model/config identity,
+# exact submitted prompts and limits ... Preserve source provenance; do not
+# infer it from display strings or current registry state."
+#
+# #86 naprawił checkpoint/resume i tożsamość WEWNĄTRZ RunSpecu. Zostały trzy
+# dziury: `meta.settings` z 6 polami, `merge` bez jakiejkolwiek weryfikacji
+# oraz pełny `runspec-*.json` tylko jako sąsiad checkpointu. Do tego CI
+# opisany, ale nigdy nie wykonany na GitHub Actions.
+# ============================================================================
+
+_A89, _B89 = "a" * 64, "b" * 64
+
+
+def _89_korzen():
+    import pathlib
+    return pathlib.Path(__file__).resolve().parent.parent
+
+
+def _89_zapisz(tmp_path, nazwa, dokument):
+    p = tmp_path / nazwa
+    p.write_text(json.dumps(dokument, ensure_ascii=False), encoding="utf-8")
+    return str(p)
+
+
+def _89_v2(tmp_path, nazwa, *, sid=_A89, plan=None, grader="rpc-danych-v1",
+           temperature=0.0, schema=2, skroty=("set-1", "content-1", "rubric-1"),
+           model="m", pct=61.5):
+    """Plik `bench-*.json` z PEŁNĄ, zweryfikowaną tożsamością przebiegu (#86)."""
+    from localbench.config import Settings, settings_snapshot
+    plan = list(plan or ["k1", "k2"])
+    ust = settings_snapshot(Settings())
+    ust["temperature"] = temperature
+    ref = {"run_spec_id": sid, "schema_version": schema,
+           "planned_count": len(plan), "grader_version": grader,
+           "tasks_set_label": "ts-test"}
+    q = {"pct": pct, "score": pct / 100 * 16, "max": 16.0,
+         "coverage_pct": 100.0, "by_category": {}, "by_domain": {}, "tasks": [],
+         "schema_version": schema, "run_spec_id": sid,
+         "planned_keys": plan, "states": {k: "scored" for k in plan},
+         "run_spec_ref": ref}
+    meta = {"app": "localbench", "schema_version": schema,
+            "settings": ust, "settings_schema": 1,
+            "run_spec_ids": [sid], "run_specs": [ref],
+            "tasks_set_hash": skroty[0], "tasks_content_hash": skroty[1],
+            "tasks_rubric_hash": skroty[2], "layers": ["quality"]}
+    return _89_zapisz(tmp_path, nazwa, {
+        "meta": meta,
+        "models": [{"name": model, "config": {"base_url": "http://x:1"},
+                    "quality": q}],
+    })
+
+
+def _89_legacy(tmp_path, nazwa, *, model="m", pct=50.0):
+    """Historyczny artefakt sprzed #86: quality bezRunSpecu."""
+    return _89_zapisz(tmp_path, nazwa, {
+        "meta": {"layers": ["quality"]},
+        "models": [{"name": model, "config": {"base_url": "http://x:1"},
+                    "quality": {"pct": pct, "score": pct / 100 * 16,
+                                "max": 16.0, "by_category": {}, "tasks": []}}],
+    })
+
+
+def _89_merge(monkeypatch, tmp_path, tag, *pliki, flagi=()):
+    """`merge` w procesie (bez 20 s na subprocess), z wyciszonym manifestem."""
+    from localbench import cli
+    monkeypatch.setattr(cli, "_odswiez_wersje_zestawu", lambda *a, **k: None)
+    out_md, out_json = tmp_path / f"{tag}.md", tmp_path / f"{tag}.json"
+    rc = cli.main(["merge", *pliki, "--out", str(out_md),
+                   "--json-out", str(out_json), *flagi])
+    dane = json.loads(out_json.read_text(encoding="utf-8")) if out_json.exists() else None
+    return rc, dane, out_md
+
+
+def test_89_meta_settings_to_pelny_efektywny_obraz_nie_szesciopolowy():
+    """P1: 6 pól w `meta.settings` kłamało o warunkach pomiaru."""
+    import dataclasses
+    from localbench import autobench, config, runner, runspec
+    from localbench.config import Settings
+
+    # Jedna definicja dla RunSpecu, runnera i autobencha (ALIAS, nie kopia).
+    assert runspec.settings_snapshot is config.settings_snapshot
+    s = Settings(max_tokens_quality=64, concurrency=3, shuffle_seed=7,
+                 continue_on_errors=True, answer_chars=123)
+    pola = {f.name for f in dataclasses.fields(Settings)} - {"models"}
+    d = runner._settings_dict(s, cs_compile=True)
+    assert pola <= set(d), f"zginęły pola: {sorted(pola - set(d))}"
+    assert "models" not in d and "api_key" not in json.dumps(d)
+    assert d["max_tokens_quality"] == 64 and d["concurrency"] == 3
+    assert d["shuffle_seed"] == 7 and d["continue_on_errors"] is True
+    assert d["answer_chars"] == 123 and d["cs_compile"] is True
+    assert d["max_tokens_cap"] == 2400 and d["reset_context_per_task"] is True
+    assert list(d) == sorted(d), "snapshot musi być deterministyczny"
+    assert d == config.settings_snapshot(s, cs_compile=True)
+
+    # `autobench` nie może mieć własnej, krótszej listy pól.
+    m = autobench._meta("2026-11-15", ["quality"], s, [])
+    assert m["settings_schema"] == 1
+    assert m["settings"] == config.settings_snapshot(s)
+    assert pola <= set(m["settings"])
+
+    # To SAMO wchodzi do zamrożonego RunSpecu (i do jego spec_id).
+    kwargs, spec = _86_baza()
+    # `_86_baza` celowo prosi o `shuffle=False` przy `Settings(shuffle=True)`:
+    # RunSpec MUSI zamrozić argument WYWOŁANIA, nie pole obiektu. Dokładamy
+    # więc te same efektywne `ekstra` — jedna funkcja daje identyczny słownik.
+    efektywne = runner._settings_dict(
+        kwargs["settings"], cs_compile=False, max_tokens_cap=2400,
+        concurrency=1, shuffle=False, shuffle_seed=42)
+    assert spec.settings == efektywne
+    assert spec.settings["shuffle"] is False
+    assert "sandbox_memory_mb" in spec.settings
+    # `runner.run_all()` musi przekazywać `cs_compile` do meta.
+    zrodlo = (_89_korzen() / "localbench" / "runner.py").read_text(encoding="utf-8")
+    assert "_settings_dict(settings, cs_compile=bool(cs_compile))" in zrodlo
+    assert '"settings_schema": 1' in zrodlo
+
+
+def test_89_runspec_powstaje_bez_checkpointu(tmp_path):
+    """P1: pełna proweniencja nie może zależeć od włączonego checkpointu."""
+    import os
+    from localbench import quality, scheduling
+    from localbench.config import ModelConfig
+    from localbench.runspec import load_runspec, runspec_path_in_dir
+    from localbench.tasks import get_tasks
+
+    klucze = [t.key for t in get_tasks()[:3]]
+    baza = dict(model=ModelConfig(name="m"), settings=Settings(),
+                categories=None, keys=klucze, domains=None, cs_compile=False,
+                max_tokens_cap=2400, concurrency=1, shuffle=False,
+                shuffle_seed=42, checkpoint_path=None)
+    pusty = tmp_path / "pusty"
+    p0 = scheduling.przygotuj_plan(**baza)
+    assert p0.runspec_path is None and not pusty.exists(), \
+        "domyślne wywołanie nie może pisać plików (testy #86 bez I/O)"
+
+    katalog = tmp_path / "wyniki"
+    p1 = scheduling.przygotuj_plan(**baza, runspec_dir=str(katalog))
+    assert p1.runspec_path == runspec_path_in_dir(str(katalog), p1.spec)
+    assert os.path.basename(p1.runspec_path).startswith("runspec-")
+    zapisany = load_runspec(p1.runspec_path)
+    assert zapisany["spec_id"] == p1.spec.spec_id
+    assert zapisany["planned_keys"] == klucze
+    assert set(zapisany["prompts"]) == set(klucze)
+
+    # End-to-end przez orchestrator: bez checkpointu, Z plikiem RunSpecu.
+    out = quality.run_quality(_86Klient(), ModelConfig(name="m"), Settings(),
+                              keys=klucze, progress=False, shuffle=False,
+                              checkpoint_path=None, runspec_dir=str(katalog))
+    assert out["runspec_path"] and os.path.exists(out["runspec_path"])
+    assert out["run_spec_ref"]["runspec_path"] == out["runspec_path"]
+    assert load_runspec(out["runspec_path"])["spec_id"] == out["run_spec_id"]
+    # Checkpoint MA pierwszeństwo (#86): `resume` szuka pliku obok niego.
+    ckpt = str(tmp_path / "checkpoint.json")
+    out2 = quality.run_quality(_86Klient(), ModelConfig(name="m"), Settings(),
+                               keys=klucze, progress=False, shuffle=False,
+                               checkpoint_path=ckpt, runspec_dir=str(katalog))
+    assert os.path.dirname(out2["runspec_path"]) == str(tmp_path)
+    # CLI zawsze przekazuje katalog wyników, więc produkcyjny przebieg ma plik.
+    zrodlo = (_89_korzen() / "localbench" / "runner.py").read_text(encoding="utf-8")
+    assert "runspec_dir=outdir" in zrodlo
+
+
+def test_89_merge_odmawia_dwoch_historycznych_pomiarow(tmp_path, monkeypatch, capsys):
+    """FAIL-CLOSED: dwa pliki quality bez RunSpecu nie udają jednego pomiaru."""
+    a = _89_legacy(tmp_path, "a.json")
+    b = _89_legacy(tmp_path, "b.json", model="inny")
+    rc, dane, out_md = _89_merge(monkeypatch, tmp_path, "odmowa", a, b)
+    assert rc == 2 and dane is None and not out_md.exists(), \
+        "odmowa nie może zostawić skażonego raportu"
+    tekst = capsys.readouterr().out
+    assert "MERGE FAIL-CLOSED" in tekst and "a.json" in tekst and "b.json" in tekst
+    assert "--allow-legacy" in tekst
+
+    rc, dane, out_md = _89_merge(monkeypatch, tmp_path, "zgoda", a, b,
+                                 flagi=("--allow-legacy",))
+    assert rc == 0 and dane["meta"]["merge_identity"]["status"] == "legacy"
+    assert dane["meta"]["merge_identity"]["quality_files"] == 2
+    assert "Tożsamość przebiegów" in out_md.read_text(encoding="utf-8")
+    assert "UWAGA: scalenie bez pełnej weryfikacji" in capsys.readouterr().out
+
+
+def test_89_merge_odmawia_mieszania_v2_z_historycznym(tmp_path, monkeypatch, capsys):
+    """#86 zablokował to w `resume`; #89 blokuje też w `merge`."""
+    nowy = _89_v2(tmp_path, "nowy.json")
+    stary = _89_legacy(tmp_path, "stary.json")
+    rc, dane, _ = _89_merge(monkeypatch, tmp_path, "mieszanie", nowy, stary)
+    assert rc == 2 and dane is None
+    assert "historycznym plikiem bez RunSpecu" in capsys.readouterr().out
+    rc, dane, _ = _89_merge(monkeypatch, tmp_path, "mieszanie_ok", nowy, stary,
+                            flagi=("--allow-legacy",))
+    assert rc == 0 and dane["meta"]["merge_identity"]["allow_legacy"] is True
+
+
+def test_89_merge_odmawia_roznych_planow_graderow_i_ustawien(tmp_path, monkeypatch, capsys):
+    """Zweryfikowane pliki też nie są porównywalne, gdy różni się choć 1 wymiar."""
+    warianty = {
+        "inny spec_id": dict(sid=_B89),
+        "inny plan": dict(plan=["k1", "k2", "k3"]),
+        "inny grader": dict(grader="grader-v9"),
+        "inne ustawienia": dict(temperature=0.7),
+        "inny schemat": dict(schema=1),
+        "inny zestaw zadan": dict(skroty=("set-2", "content-2", "rubric-2")),
+    }
+    for i, (opis, zmiany) in enumerate(warianty.items()):
+        a = _89_v2(tmp_path, f"a{i}.json")
+        b = _89_v2(tmp_path, f"b{i}.json", **zmiany)
+        rc, dane, _ = _89_merge(monkeypatch, tmp_path, f"konflikt{i}", a, b)
+        assert rc == 2 and dane is None, f"{opis}: merge powinien odmówić"
+        tekst = capsys.readouterr().out
+        assert "MERGE FAIL-CLOSED" in tekst and "--allow-mixed" in tekst, opis
+        rc, dane, _ = _89_merge(monkeypatch, tmp_path, f"konflikt{i}_ok", a, b,
+                                flagi=("--allow-mixed",))
+        assert rc == 0, f"{opis}: jawna zgoda musi działać"
+        mi = dane["meta"]["merge_identity"]
+        assert mi["status"] == "mixed" and mi["allow_mixed"] is True
+        assert mi["wyjatki"], f"{opis}: wyjątek nieudokumentowany"
+
+
+def test_89_merge_pozwala_dolaczyc_warstwe_speed_bez_runspecu(tmp_path, monkeypatch, capsys):
+    """Warstwy speed/swe NIE mają RunSpecu — to wciąż legalne połączenie."""
+    jakosc = _89_v2(tmp_path, "jakosc.json")
+    predkosc = _89_zapisz(tmp_path, "predkosc.json", {
+        "meta": {"settings": {"temperature": 0.7}, "host": "maszyna-B",
+                 "started": "2026-11-15T20:00:00", "layers": ["speed"]},
+        "models": [{"name": "inny", "config": {"base_url": "http://y:1"},
+                    "speed": {"summary": {"decode_tps": 50.0}}}]})
+    rc, dane, _ = _89_merge(monkeypatch, tmp_path, "warstwy", jakosc, predkosc)
+    assert rc == 0, capsys.readouterr().out
+    mi = dane["meta"]["merge_identity"]
+    assert mi["status"] == "verified" and mi["quality_files"] == 1
+    assert mi["run_spec_ids"] == [_A89]
+    # Ostrzeżenia #39 o różnych warunkach musiały zostać.
+    assert dane["meta"]["settings_variants"] == 2
+    assert "różne zestawy ustawień" in dane["meta"]["settings_note"]
+
+    # Kontrprzykład na MUTACJĘ: `_scal_wpisy` dokłada `quality` do wpisu
+    # z pierwszego pliku. Migawka tożsamości powstaje PRZED scaleniem, inaczej
+    # plik speed wyglądałby na drugi, niezweryfikowany pomiar jakości.
+    from localbench import merge_utils
+    doc = {"meta": {}, "models": [{"name": "m", "speed": {"summary": {}}}]}
+    migawka = merge_utils.tozsamosc_pliku("s.json", doc)
+    assert migawka["status"] == "neutral"
+    doc["models"][0]["quality"] = {"pct": 99.0}
+    assert migawka["status"] == "neutral", "migawka została zmutowana"
+
+
+def test_89_merge_nie_miesza_dwoch_pomiarow_quality_tego_samego_modelu(tmp_path, monkeypatch, capsys):
+    """Wada #34: pierwszy wynik zostaje — ale teraz tylko za jawną zgodą."""
+    a = _89_v2(tmp_path, "pierwszy.json", pct=61.5)
+    b = _89_v2(tmp_path, "drugi.json", sid=_B89, pct=40.0)
+    rc, dane, _ = _89_merge(monkeypatch, tmp_path, "dwa_pomiary", a, b)
+    assert rc == 2 and dane is None
+    assert "dwa RÓŻNE RunSpeci" in capsys.readouterr().out
+    rc, dane, _ = _89_merge(monkeypatch, tmp_path, "dwa_pomiary_ok", a, b,
+                            flagi=("--allow-mixed",))
+    assert rc == 0
+    assert dane["models"][0]["quality"]["pct"] == 61.5, \
+        "późniejszy plik nadpisał zmierzony wynik"
+
+
+def test_89_ci_jest_spojny_a_joby_sa_wykonywalne_lokalnie(tmp_path):
+    """CI #89: workflow bez zaszytych liczb testów + lokalna symulacja jobów.
+
+    UWAGA: GitHub Actions NIE zostało uruchomione zdalnie — w tym workspace
+    nie ma repozytorium remote, `gh` ani połączonej aplikacji GitHub. Zamiast
+    udawać wykonanie, sprawdzamy strukturę workflowu i wykonujemy jego komendy
+    lokalnie; zdalny przebieg wymaga pusha przez użytkownika.
+    """
+    import os
+    import re
+    import subprocess
+    import sys
+    import yaml
+    root = str(_89_korzen())
+    wf = yaml.safe_load((_89_korzen() / ".github/workflows/ci.yml").read_text(
+        encoding="utf-8"))
+    assert set(wf["jobs"]) == {"quick", "packaging", "full"}
+    assert set(wf["jobs"]["full"]["needs"]) == {"quick", "packaging"}
+    nazwy = [j["name"] for j in wf["jobs"].values()]
+    assert not [n for n in nazwy if re.search(r"\b\d{3}\b", n)], \
+        "nazwa joba znowu kłamie o liczbie testów (359/384/399)"
+    szybki = str(wf["jobs"]["quick"]["steps"])
+    pelny = str(wf["jobs"]["full"]["steps"])
+    assert "tools/gates.sh --quick" in szybki and "pip install -e ." in szybki
+    assert "setuptools>=68" in szybki and "setuptools>=68" in pelny, \
+        "--no-build-isolation na czystym runnerze Python 3.13 wymaga setuptools"
+    assert "set -o pipefail" in szybki, "collect-only | tail połyka rc"
+    assert "tools/gates.sh" in pelny and "npm ci" in pelny
+    assert "GATES_KEEP_LOGS" in pelny and "set -o pipefail" in pelny
+    assert "actions/upload-artifact@v4" in pelny, "logi z awarii przepadają"
+
+    # Job `packaging`: sucha instalacja...
+    r = subprocess.run([sys.executable, "-m", "pip", "install", "--dry-run",
+                        "--no-deps", "--no-build-isolation", "-e", "."],
+                       cwd=root, capture_output=True, text=True, timeout=180)
+    assert r.returncode == 0 and "Would install localbench" in r.stdout, r.stderr[-300:]
+    # ...i PRAWDZIWA instalacja do osobnego katalogu + import z /tmp.
+    cel = str(tmp_path / "site")
+    r = subprocess.run([sys.executable, "-m", "pip", "install", "--no-deps",
+                        "--no-build-isolation", "--target", cel, "."],
+                       cwd=root, capture_output=True, text=True, timeout=300)
+    assert r.returncode == 0, r.stderr[-400:]
+    env = {k: v for k, v in os.environ.items() if k != "PYTHONPATH"}
+    env["PYTHONPATH"] = cel
+    r = subprocess.run([sys.executable, "-c",
+                        "import localbench, localbench.tasks as t; "
+                        "from localbench.merge_utils import sprawdz_tozsamosc_merge; "
+                        "from localbench.config import settings_snapshot; "
+                        "assert hasattr(t, '__path__'); assert len(t.TASKS) == 1786; "
+                        "print('OK', localbench.__version__, len(t.TASKS))"],
+                       cwd="/tmp", env=env, capture_output=True, text=True, timeout=120)
+    assert r.returncode == 0 and "OK 1.0.0 1786" in r.stdout, r.stderr[-400:]

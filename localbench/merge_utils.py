@@ -150,3 +150,204 @@ def _entry_layers(entry: dict) -> list[str]:
     ]
 
 
+
+# ============================================================================
+# (#89, P1) FAIL-CLOSED tożsamość przebiegów przy `merge`
+# ----------------------------------------------------------------------------
+# Ocena zewnętrzna: „Preserve source provenance; do not infer it from display
+# strings or current registry state" oraz „strict comparison on the same
+# assessed task set". #86 zrobił `resume` fail-closed. `merge` nadal łączył
+# DOWOLNE pliki quality i produkował tabelę porównawczą, w której 61,5% z
+# planu A stało obok 40,0% z planu B — bez jednej linii ostrzeżenia o
+# tożsamości. Różnica `settings`/`host` była tylko `settings_variants: 2`.
+#
+# Reguła: `merge` wolno łączyć WARSTWY (speed + quality + swe). Nie wolno mu
+# porównywać dwóch pomiarów jakości, co do których nie udowodniono, że mają
+# ten sam plan, gradera, schemat i ustawienia. Gdy dowodu nie ma — odmawiamy,
+# a nie zgadujemy po nazwie modelu czy aktualnym rejestrze zadań.
+# ============================================================================
+
+class MergeIdentityError(ValueError):
+    """`merge` nie może udowodnić, że pliki mierzą to samo. rc=2, bez raportu."""
+
+
+def _kanoniczny(obj) -> str:
+    return json.dumps(obj, sort_keys=True, ensure_ascii=False, default=str)
+
+
+def tozsamosc_pliku(sciezka: str, dokument: dict) -> dict:
+    """Wyciąga DOWODY tożsamości z jednego pliku, niczego nie odtwarzając.
+
+    UWAGA: `speed` i `swe` nie mają RunSpecu (#86 dotyczy warstwy quality),
+    więc plik bez `quality` jest NEUTRALNY — może dołożyć wydajność do
+    zweryfikowanego pomiaru jakości bez odmowy.
+    """
+    meta = dokument.get("meta") if isinstance(dokument.get("meta"), dict) else {}
+    wpisy = [m for m in (dokument.get("models") or []) if isinstance(m, dict)]
+    jakosci = [m["quality"] for m in wpisy if isinstance(m.get("quality"), dict)]
+
+    ids: set[str] = set()
+    gradery: set[str] = set()
+    schematy: set[int] = set()
+    plany: set[str] = set()
+    modele: dict[tuple, set[str]] = {}
+    for m in wpisy:
+        q = m.get("quality")
+        if not isinstance(q, dict):
+            continue
+        sid = q.get("run_spec_id")
+        if sid:
+            ids.add(str(sid))
+            modele.setdefault(_klucz_modelu(m), set()).add(str(sid))
+        ref = q.get("run_spec_ref") if isinstance(q.get("run_spec_ref"), dict) else {}
+        if ref.get("grader_version"):
+            gradery.add(str(ref["grader_version"]))
+        if isinstance(q.get("schema_version"), int):
+            schematy.add(q["schema_version"])
+        if isinstance(q.get("planned_keys"), list):
+            plany.add(_kanoniczny(q["planned_keys"]))
+    for sid in (meta.get("run_spec_ids") or []):
+        if isinstance(sid, str) and sid:
+            ids.add(sid)
+    for ref in (meta.get("run_specs") or []):
+        if isinstance(ref, dict):
+            if ref.get("grader_version"):
+                gradery.add(str(ref["grader_version"]))
+            if isinstance(ref.get("schema_version"), int):
+                schematy.add(ref["schema_version"])
+            if ref.get("run_spec_id"):
+                ids.add(str(ref["run_spec_id"]))
+    if isinstance(meta.get("schema_version"), int):
+        schematy.add(meta["schema_version"])
+
+    h = (meta.get("tasks_set_hash"), meta.get("tasks_content_hash"),
+         meta.get("tasks_rubric_hash"))
+    skroty = _kanoniczny(list(h)) if any(h) else None
+    ust = meta.get("settings")
+    ustawienia = _kanoniczny([meta.get("settings_schema"), ust]) if isinstance(ust, dict) else None
+
+    if not jakosci:
+        status = "neutral"
+    elif all(q.get("run_spec_id") for q in jakosci):
+        status = "identified"
+    elif not any(q.get("run_spec_id") for q in jakosci):
+        status = "legacy"
+    else:
+        status = "partial"
+
+    return {
+        "path": sciezka,
+        "name": os.path.basename(sciezka),
+        "status": status,
+        "has_quality": bool(jakosci),
+        "ids": ids,
+        "gradery": gradery,
+        "schematy": schematy,
+        "plany": plany,
+        "skroty": skroty,
+        "ustawienia": ustawienia,
+        "modele": modele,
+    }
+
+
+def sprawdz_tozsamosc_merge(dokumenty: list[tuple[str, dict]] | None = None, *,
+                            migawki: list[dict] | None = None,
+                            allow_legacy: bool = False,
+                            allow_mixed: bool = False) -> dict:
+    """Weryfikuje, czy wolno zestawić pomiary JAKOŚCI w jednym raporcie.
+
+    `dokumenty` to lista `(ścieżka, wczytany JSON)`. Rzuca
+    `MergeIdentityError` przy pierwszej grupie naruszeń — komunikat zawsze
+    wymienia pliki i podaje jawny przełącznik zgody. Zwraca skrót, który
+    trafia do `meta.merge_identity` wynikowego pliku.
+    """
+    # `migawki` pozwala zrobić zdjęcie tożsamości W MOMENCIE WCZYTANIA pliku.
+    # To konieczne: `_scal_wpisy()` dokłada brakujące warstwy do wpisu z
+    # pierwszego pliku, MUTUJĄC wczytany dokument. Gdyby gate czytał dokumenty
+    # po scaleniu, plik `speed` wyglądałby na drugi pomiar `quality` i odmawiał
+    # prawidłowego połączenia warstw (wykryte kontrprzykładem #89).
+    pliki = (list(migawki) if migawki is not None
+             else [tozsamosc_pliku(p, d) for p, d in (dokumenty or [])])
+    jakosciowe = [f for f in pliki if f["has_quality"]]
+    naruszenia: list[tuple[str, str]] = []       # (opis, nazwa_flaga)
+
+    for f in pliki:
+        if f["status"] == "partial":
+            naruszenia.append((
+                f"{f['name']}: część wpisów `quality` ma RunSpec, część nie — "
+                "plik jest wewnętrznie sprzeczny", "allow_legacy"))
+
+    statusy = {f["status"] for f in jakosciowe}
+    if len(jakosciowe) >= 2:
+        nazwy = ", ".join(f["name"] for f in jakosciowe)
+        if "identified" in statusy and "legacy" in statusy:
+            naruszenia.append((
+                f"mieszanie zweryfikowanego przebiegu (RunSpec) z historycznym "
+                f"plikiem bez RunSpecu: {nazwy}", "allow_legacy"))
+        elif statusy == {"legacy"}:
+            naruszenia.append((
+                f"{len(jakosciowe)} pliki z wynikami jakości BEZ RunSpecu ({nazwy}) — "
+                "nie da się udowodnić, że mierzyły ten sam plan, gradera i ustawienia. "
+                "Historyczne artefakty można zestawić tylko jawnie", "allow_legacy"))
+        elif statusy == {"identified"}:
+            def _rozne(pole: str, opis: str) -> None:
+                # `None` = plik nie podał tego dowodu; porównujemy tylko te,
+                # które go podały. Zbiór (gradery/schematy) kanonizujemy po
+                # sortowaniu — także wewnętrzna sprzeczność JEDNEGO pliku.
+                warianty = []
+                for f in jakosciowe:
+                    w = f[pole]
+                    if w is None:
+                        continue
+                    warianty.append(_kanoniczny(sorted(w) if isinstance(w, set) else w))
+                if len(set(warianty)) > 1:
+                    naruszenia.append((f"{opis} w plikach: {nazwy}", "allow_mixed"))
+
+            _rozne("ustawienia", "różne EFEKTYWNE ustawienia pomiaru")
+            _rozne("skroty", "różny zestaw zadań (CONTENT / RUBRIC / SET)")
+            _rozne("gradery", "różne wersje gradera")
+            _rozne("schematy", "różne wersje schematu wyniku")
+            _rozne("plany", "różny plan zadań (planned_keys)")
+            # Dwa pomiary tej samej warstwy `quality` jednego modelu: #34
+            # zachowuje pierwszy, ale teraz wymaga jawnej zgody na zestawienie.
+            per_model: dict[tuple, set[str]] = {}
+            for f in jakosciowe:
+                for k, sidy in f["modele"].items():
+                    per_model.setdefault(k, set()).update(sidy)
+            sprzeczne = [k for k, s in per_model.items() if len(s) > 1]
+            if sprzeczne:
+                naruszenia.append((
+                    f"dwa RÓŻNE RunSpeci dla tej samej warstwy quality modelu "
+                    f"{sprzeczne[0][0]!r} ({nazwy}) — raport porównywałby liczby "
+                    "z różnych przebiegów", "allow_mixed"))
+
+    dozwolone = {"allow_legacy": bool(allow_legacy), "allow_mixed": bool(allow_mixed)}
+    zablokowane = [(opis, fl) for opis, fl in naruszenia if not dozwolone[fl]]
+    if zablokowane:
+        tekst = "\n  - ".join(
+            f"{opis}  [wymaga --{fl.replace('_', '-')}]" for opis, fl in zablokowane)
+        raise MergeIdentityError(
+            f"MERGE FAIL-CLOSED: nie wolno zestawić tych wyników jakości.\n  - {tekst}\n"
+            "Użyj `resume` do dokończenia JEDNEGO przerwanego przebiegu.")
+
+    omijane = [opis for opis, fl in naruszenia if dozwolone[fl]]
+    if omijane:
+        status = "mixed" if allow_mixed else "legacy"
+    elif any(f["status"] == "identified" for f in jakosciowe):
+        status = "verified"
+    elif jakosciowe:
+        status = "unverified"
+    else:
+        status = "no-quality-layer"
+
+    return {
+        "status": status,
+        "files": len(pliki),
+        "quality_files": len(jakosciowe),
+        "run_spec_ids": sorted({i for f in pliki for i in f["ids"]}),
+        "allow_legacy": bool(allow_legacy),
+        "allow_mixed": bool(allow_mixed),
+        "wyjatki": omijane,
+        "zasada": ("jeden zweryfikowany plan/gradera/ustawienia na raport; "
+                   "warstwy speed/swe mogą pochodzić z osobnych przebiegów"),
+    }

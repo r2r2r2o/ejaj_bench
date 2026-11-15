@@ -497,6 +497,34 @@ markery:         25 toolchain / 374 platform-independent / 399 razem
 packaging:       Would install localbench-1.0.0   |   bash -n / YAML OK
 ```
 
+### Bramki po #89 (2026-11-15)
+
+**#89 — domknięcie luk P1 (wybór `p1`).** `meta.settings` przestało być
+6-polowym skrótem: `config.settings_snapshot()` jest jedną, kanoniczną
+definicją dla `runner`, `autobench` i zamrożonego `RunSpec` (`models` z
+`api_key` wyłączone, `settings_schema = 1`). `merge` jest teraz
+**fail-closed**: odmawia zestawienia dwóch pomiarów jakości bez
+udowodnionego wspólnego planu/gradera/ustawień (`--allow-legacy`,
+`--allow-mixed` to jawne zgody zapisane w `meta.merge_identity` i w raporcie);
+połączenie warstw `speed`/`swe` z jednym zweryfikowanym `quality` działa bez
+zmian. Pełny `runspec-*.json` powstaje **także bez checkpointu** —
+`run_quality(..., runspec_dir=...)`, a `runner.run_all()` zawsze przekazuje
+katalog wyników. CI: naprawiony `pipefail`, artefakt logów, jawny
+`setuptools>=68`, nazwy jobów bez przestarzałych liczb testów; komendy jobów
+wykonano lokalnie (`--quick` + pełna bramka + `pip install -e .`), bo w tym
+workspace nie ma remote/`gh`, więc **zdalny GitHub Actions nie był
+uruchomiony**. Szczegóły: `RAPORT-89.md`, `docs/CI.md`,
+`docs/code-review.md` §(89).
+
+```
+gates.sh:        GATES_EXIT=0, 0 błędów, stderr pusty (full, SZEREGOWO)
+gates.sh --quick:GATES_QUICK_EXIT=0, 382 passed / 25 deselected (symulacja jobu quick)
+pytest:          407 passed in 986.50s (399 z #88 + 8 kontrprzykładów #89)
+AST:             136 plików, 0 błędów   |   sandbox 7/7   |   list 1810 linii
+manifest:        ts-85e7b059969f — BEZ ZMIAN, 1786 zadań, 0 zmian w tasks/
+validate:        1786/1786   |   audit 297/1489/11990, INFRASTRUKTURA=0
+```
+
 ### Rekategoryzacja: 5 poziomów → 6
 
 

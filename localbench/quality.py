@@ -655,6 +655,7 @@ def run_quality(
     shuffle: bool = True,
     shuffle_seed: int | None = 42,
     checkpoint_path: str | None = None,
+    runspec_dir: str | None = None,
 ) -> dict:
     """Przebieg jakości. `concurrency > 1` wysyła kilka zadań naraz.
 
@@ -671,7 +672,7 @@ def run_quality(
         model=model, settings=settings, categories=categories, keys=keys,
         domains=domains, cs_compile=cs_compile, max_tokens_cap=max_tokens_cap,
         concurrency=concurrency, shuffle=shuffle, shuffle_seed=shuffle_seed,
-        checkpoint_path=checkpoint_path,
+        checkpoint_path=checkpoint_path, runspec_dir=runspec_dir,
     )
     tasks, eta, spec = plan.tasks, plan.eta, plan.spec
     states, runspec_path, total = plan.states, plan.runspec_path, plan.total

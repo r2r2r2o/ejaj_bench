@@ -34,7 +34,8 @@ def przygotuj_plan(*, model, settings, categories: list[str] | None,
                    keys: list[str] | None, domains: list[str] | None,
                    cs_compile: bool, max_tokens_cap: int, concurrency: int,
                    shuffle: bool, shuffle_seed: int | None,
-                   checkpoint_path: str | None) -> Plan:
+                   checkpoint_path: str | None,
+                   runspec_dir: str | None = None) -> Plan:
     """Buduje plan DOKŁADNIE tak, jak dotąd robił to `run_quality()`.
 
     Kolejność `tasks` to kolejność zapytań do serwera — po filtrach i po
@@ -43,7 +44,7 @@ def przygotuj_plan(*, model, settings, categories: list[str] | None,
     """
     from .plan import EtaModel, interleave
     from .runspec import (build_runspec, initial_states, runspec_path_for,
-                          save_runspec)
+                          runspec_path_in_dir, save_runspec)
     from .tasks import get_tasks
 
     tasks = get_tasks(domains=domains or categories, keys=keys)
@@ -67,7 +68,17 @@ def przygotuj_plan(*, model, settings, categories: list[str] | None,
         shuffle=shuffle, shuffle_seed=shuffle_seed,
     )
     states = initial_states(spec)
-    runspec_path = runspec_path_for(checkpoint_path, spec) if checkpoint_path else None
+    # (#89) PERSISTENCJA ODŁĄCZONA OD CHECKPOINTU. Priorytet ma sąsiad
+    # checkpointu (#86, żeby `resume` nadal znajdowało plik w tym samym
+    # miejscu), a gdy checkpointu nie ma — katalog wyników przekazany jawnie
+    # przez `run_all()` / wywołującego `run_quality()`. Bez obu: brak pliku,
+    # ale `spec_id` i `run_spec_ref` zostają w wyniku (bez I/O w testach).
+    if checkpoint_path:
+        runspec_path = runspec_path_for(checkpoint_path, spec)
+    elif runspec_dir:
+        runspec_path = runspec_path_in_dir(runspec_dir, spec)
+    else:
+        runspec_path = None
     if runspec_path:
         # Pełny RunSpec (~1,5 MB przy 1786 zadaniach) zapisujemy RAZ, nie po
         # każdym zadaniu — checkpoint niesie tylko `run_spec_id`.

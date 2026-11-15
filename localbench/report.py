@@ -269,6 +269,14 @@ def write_markdown(results: dict, out_path: str) -> str:
             "nie porównuj go z nowszymi bez zawężenia do wspólnych zadań  ")
     if meta.get("settings_note"):
         add(f"**⚠️ Różne warunki:** {meta['settings_note']}  ")
+    # (#89) Jawna zgoda na `merge --allow-legacy/--allow-mixed` musi być
+    # widoczna TAKŻE w Markdownie — inaczej raport udaje jednolity pomiar.
+    mi = _obiekt(meta.get("merge_identity"))
+    if mi.get("status") in ("legacy", "mixed", "unverified"):
+        wyjatki = mi.get("wyjatki") or []
+        add(f"**⚠️ Tożsamość przebiegów:** `{mi['status']}` — to zestawienie "
+            f"historycznych/różnych pomiarów, NIE jeden zweryfikowany przebieg"
+            + (f" ({len(wyjatki)} jawne wyjątki)" if wyjatki else "") + "  ")
     if meta.get("tasks_drift"):
         zrodla = ", ".join(f"`{k}`" for k in meta["tasks_drift"])
         add(f"**⚠️ Rozjazd zestawu:** scalony wynik zawiera zadania z innego wydania "

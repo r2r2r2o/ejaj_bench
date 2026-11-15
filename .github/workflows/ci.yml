@@ -19,7 +19,9 @@ concurrency:
 jobs:
   # ---------------------------------------------------------------- szybka
   quick:
-    name: Platform-independent (AST + 359 testów + packaging)
+    # (#89) Świadomie BEZ liczby testów w nazwie: po #87/#88/#89 było tu
+    # kolejno 359 / 384 / 399 i nazwa kłamała o stanie bramki.
+    name: Platform-independent (AST + pytest 'not toolchain' + packaging)
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -29,9 +31,17 @@ jobs:
           python-version: "3.13"
           cache: pip
       - name: Zainstaluj pakiet (reproducible environment)
-        run: python -m pip install --upgrade pip && python -m pip install -e .
+        # (#89) build-system wymaga setuptools>=68, a test #89 i lokalna bramka
+        # używają --no-build-isolation. Na czystym runnerze Python 3.13 nie ma
+        # setuptools w głównym środowisku, więc instalujemy go JAWNIE.
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install "setuptools>=68"
+          python -m pip install -e .
       - name: Walidacja pyproject.toml i konfiguracji pytest
         run: |
+          # (#89) Bez pipefail `| tail -2` połykało kod wyjścia collect-only.
+          set -o pipefail
           python - <<'PY'
           import tomllib
           d = tomllib.load(open("pyproject.toml", "rb"))
@@ -56,7 +66,9 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.13"
-      - run: python -m pip install -e .
+      - run: |
+          python -m pip install "setuptools>=68"
+          python -m pip install -e .
       - name: Import z dowolnego katalogu (nie z repo)
         working-directory: /tmp
         run: |
@@ -77,7 +89,7 @@ jobs:
 
   # ------------------------------------------------------------------- pełna
   full:
-    name: Pełna bramka szeregowa (384 testy + validate + audit)
+    name: Pełna bramka szeregowa (pytest + validate + audit)
     needs: [quick, packaging]
     runs-on: ubuntu-latest
     timeout-minutes: 60
@@ -92,7 +104,10 @@ jobs:
           node-version: "20"
           cache: npm
           cache-dependency-path: tools/pg/package-lock.json
-      - run: python -m pip install --upgrade pip && python -m pip install -e .
+      - run: |
+          python -m pip install --upgrade pip
+          python -m pip install "setuptools>=68"
+          python -m pip install -e .
       # PGlite jest wykluczone ze snapshotu workspace (node_modules w
       # .gitignore). Bez tego 8 zadań postgres zgłasza INFRASTRUKTURA, a
       # validate spada do 1782/1786 — to brak zależności, nie regresja kodu.
@@ -100,7 +115,18 @@ jobs:
         working-directory: tools/pg
         run: npm ci --no-audit --no-fund
       - name: Pełna bramka (SZEREGOWO)
-        run: bash tools/gates.sh
+        # (#89) `tee` + pipefail zachowują rc bramki ORAZ jej pełny stdout.
+        # `GATES_KEEP_LOGS=1` zostawia logi kroków w $TMP przy awarii.
+        env:
+          GATES_KEEP_LOGS: "1"
+        run: |
+          set -o pipefail
+          bash tools/gates.sh 2>&1 | tee gates.log
       - name: Zachowaj logi przy awarii
         if: failure()
-        run: 'echo "Uruchom lokalnie - ustaw GATES_KEEP_LOGS=1 i wywolaj bash tools/gates.sh"'
+        uses: actions/upload-artifact@v4
+        with:
+          name: gates-log
+          path: gates.log
+          if-no-files-found: ignore
+          retention-days: 7

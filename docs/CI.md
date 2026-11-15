@@ -1,4 +1,4 @@
-# Bramki i CI (#87, zaktualizowane po #88)
+# Bramki i CI (#87, zaktualizowane po #88 i #89)
 
 > **#88 nie zmienił bramki.** `tools/gates.sh` i `.github/workflows/ci.yml`
 > pozostały nietknięte. Wydzielone moduły `scoring.py`, `progress.py`,
@@ -116,3 +116,55 @@ ts-85e7b059969f ZGODNY True | sandbox 7/7 | list 1810 linii | AST 132 pliki
 Pierwszy suchy bieg miał kosmetyczną wadę w kroku AST (brak przekierowania
 stdout do logu). Zatrzymano go, poprawiono i uruchomiono pełną bramkę od nowa
 — powyższy wynik pochodzi z jednego, ostatecznego przebiegu.
+
+---
+
+## #89 — workflow wykonywalny i lokalna symulacja jobów
+
+### Co naprawiono w `ci.yml`
+
+1. **Nazwy jobów bez zaszytych liczb testów.** Po #87 było „359 testów", po
+   #88 „384 testy", po #89 jest 407 — nazwa kłamała przy każdej partii. Teraz
+   opisują komendy (`pytest 'not toolchain'`, `pytest + validate + audit`), a
+   test #89 pilnuje, by żadna trzycyfrowa liczba nie wróciła do `name`.
+2. **`set -o pipefail`.** `python -m pytest --collect-only -q -m "not
+   toolchain" | tail -2` połykało kod wyjścia collect-only. Pełna bramka
+   dostaje `| tee gates.log` z tym samym zabezpieczeniem.
+3. **Logi z awarii.** `GATES_KEEP_LOGS=1` + `actions/upload-artifact@v4`
+   (`gates.log`, 7 dni). Wcześniej krok `if: failure()` tylko wypisywał
+   „uruchom lokalnie".
+4. **`setuptools>=68` jawnie we wszystkich 3 jobach.** `pyproject.toml`
+   wymaga go w build-system; na czystym runnerze Python 3.13 nie ma go w
+   głównym środowisku, a `pip install --no-build-isolation` (test #89,
+   lokalna bramka) go potrzebuje.
+
+### Co znaczy „CI wykonany" w tym workspace
+
+**GitHub Actions nie został uruchomiony zdalnie.** Nie ma tu repozytorium
+remote, `gh` CLI ani połączonej aplikacji GitHub — nie ma czego wypchnąć.
+Udawanie zdalnego przebiegu byłoby gorsze niż jawne ograniczenie. Zamiast
+tego wykonano **komendy wszystkich trzech jobów lokalnie**:
+
+| job | lokalna symulacja |
+|---|---|
+| `quick` | `bash tools/gates.sh --quick` (AST + `pytest -m "not toolchain"` + sandbox + list + manifest + packaging) |
+| `packaging` | `pip install --dry-run -e .`, `pip install --no-deps --no-build-isolation --target <tmp> .`, import `localbench.tasks` (1786) z `/tmp` bez ścieżek repo |
+| `full` | `bash tools/gates.sh` (pełna bramka szeregowa, z `npm ci` dla PGlite) |
+
+`test_89_ci_jest_spojny_a_joby_sa_wykonywalne_lokalnie` sprawdza ponadto
+strukturę YAML (`needs`, `npm ci`, `pipefail`, artefakt, `setuptools>=68`)
+i wykonuje suchą oraz prawdziwą instalację pakietu.
+
+Aby uruchomić CI na GitHub Actions:
+
+```bash
+git remote add origin <URL-repozytorium>
+git push -u origin HEAD          # on: push → quick + packaging → full
+# albo: Actions → localbench gates → Run workflow (workflow_dispatch)
+```
+
+Wyniki lokalnych symulacji: `quick` → **`GATES_QUICK_EXIT=0`,
+382 passed / 25 deselected in 857.28s**, `full` → **`GATES_EXIT=0`,
+407 passed in 986.50s**, oba stderr puste, manifest bez zmian, 1786/1786
+validate, 297/1489/11990 audit, `INFRASTRUKTURA=0`. Szczegóły:
+`RAPORT-89.md`.

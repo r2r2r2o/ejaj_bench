@@ -60,23 +60,8 @@ def effective_max_tokens(task, settings, max_tokens_cap: int) -> int:
     return int(limit)
 
 
-def settings_snapshot(settings, **ekstra) -> dict[str, Any]:
-    """Zamrożony, sortowalny obraz ustawień. Bez `models` (zawiera api_key)."""
-    out: dict[str, Any] = {}
-    try:
-        pola = dataclasses.fields(settings)
-    except TypeError:
-        pola = ()
-    for f in pola:
-        if f.name == "models":
-            continue
-        wartosc = getattr(settings, f.name, None)
-        if isinstance(wartosc, (str, int, float, bool, type(None))):
-            out[f.name] = wartosc
-    for k, v in ekstra.items():
-        if isinstance(v, (str, int, float, bool, type(None))):
-            out[k] = v
-    return dict(sorted(out.items()))
+# (#89) Jedna definicja dla RunSpecu, runnera i autobencha — ALIAS, nie kopia.
+from .config import settings_snapshot                      # noqa: E402,F401
 
 
 def model_identity(model) -> dict[str, Any]:
@@ -230,6 +215,12 @@ def save_runspec(spec: RunSpec, path: str) -> bool:
 def runspec_path_for(checkpoint_path: str, spec: RunSpec) -> str:
     from .result_store import sciezka_runspec
     return sciezka_runspec(checkpoint_path, spec.spec_id)
+
+
+def runspec_path_in_dir(outdir: str, spec: RunSpec) -> str:
+    """(#89) Pełny RunSpec w katalogu wyników NIEZALEŻNIE od checkpointu."""
+    from .result_store import sciezka_runspec_w_katalogu
+    return sciezka_runspec_w_katalogu(outdir, spec.spec_id)
 
 
 def load_runspec(path: str) -> dict | None:

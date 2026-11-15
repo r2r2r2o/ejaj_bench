@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import os
+import dataclasses
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -67,6 +68,43 @@ class Settings:
     sandbox_timeout_s: int = 60
     sandbox_memory_mb: int = 1024
     models: list[ModelConfig] = field(default_factory=list)
+
+
+def settings_snapshot(settings, **ekstra) -> dict[str, Any]:
+    """(#89, P1) JEDYNY, PEŁNY obraz EFEKTYWNYCH ustawień przebiegu.
+
+    Ocena zewnętrzna, P1: „Introduce one immutable effective RunSpec ... model/
+    config identity, exact submitted prompts and limits ... Preserve source
+    provenance; do not infer it from display strings or current registry state".
+    Do #89 `runner._settings_dict()` i `autobench._meta()` zapisywały w `meta`
+    tylko 6 z ~20 pól `Settings`: znikały m.in. `max_tokens_cap`, `concurrency`,
+    `shuffle_seed`, `answer_chars`, `reset_context_per_task`,
+    `continue_on_errors` i limity piaskownicy. Dwa pliki wynikowe wyglądały na
+    identycznie skonfigurowane, choć mierzono je inną liczbą wątków, inną
+    kolejnością i innym sufitem tokenów — dokładnie ten sam błąd, który #86
+    naprawił wewnątrz RunSpecu.
+
+    Teraz `runspec.build_runspec`, `runner` i `autobench` wołają TĘ SAMĄ
+    funkcję. `models` jest wyłączone (zawiera `api_key`); wartości niebędące
+    skalarami są pomijane, a klucze sortowane, żeby hash i porównanie były
+    deterministyczne. `ekstra` dokłada fakty wyliczone w momencie wywołania
+    (np. `cs_compile`), których nie ma w obiekcie `Settings`.
+    """
+    out: dict[str, Any] = {}
+    try:
+        pola = dataclasses.fields(settings)
+    except TypeError:
+        pola = ()
+    for f in pola:
+        if f.name == "models":
+            continue
+        wartosc = getattr(settings, f.name, None)
+        if isinstance(wartosc, (str, int, float, bool, type(None))):
+            out[f.name] = wartosc
+    for k, v in ekstra.items():
+        if isinstance(v, (str, int, float, bool, type(None))):
+            out[k] = v
+    return dict(sorted(out.items()))
 
 
 class ConfigError(ValueError):

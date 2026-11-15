@@ -167,6 +167,12 @@ def build_parser() -> argparse.ArgumentParser:
     mg.add_argument("json_files", nargs="+", help="pliki JSON z wynikami")
     mg.add_argument("--out", default=None, help="docelowy plik .md (domyślnie ./results/scalony.md)")
     mg.add_argument("--json-out", default=None, help="opcjonalny scalony plik JSON")
+    mg.add_argument("--allow-legacy", action="store_true",
+                    help="(#89) pozwól zestawić historyczne pliki bez RunSpecu lub "
+                         "wymieszać je ze zweryfikowanym przebiegiem — domyślnie ZABRONIONE")
+    mg.add_argument("--allow-mixed", action="store_true",
+                    help="(#89) pozwól zestawić zweryfikowane przebiegi o RÓŻNYM planie, "
+                         "graderze, schemacie lub ustawieniach — domyślnie ZABRONIONE")
 
     # ---------------------------------------------------------------- report
     rp = sub.add_parser("report", parents=[common], help="wygeneruj raport Markdown z pliku wyników JSON")
@@ -1161,6 +1167,8 @@ def cmd_resume(args) -> int:
 from .merge_utils import (                                # noqa: E402,F401
     _klucz_modelu, _scal_wpisy, _odswiez_wersje_zestawu,
     _scal_metadane, _entry_layers,
+    sprawdz_tozsamosc_merge, MergeIdentityError,       # #89: fail-closed
+    tozsamosc_pliku,
 )
 
 
@@ -1171,6 +1179,7 @@ def cmd_merge(args) -> int:
     meta: dict | None = None
     metadane: list[dict] = []
     uzupelnionych = 0
+    migawki: list[dict] = []                     # #89: stan PRZED mutacją przez scalanie
     for path in args.json_files:
         if not os.path.exists(path):
             print(f"BŁĄD: nie ma pliku {path}")
@@ -1190,6 +1199,7 @@ def cmd_merge(args) -> int:
         if not isinstance(data, dict):
             print(f"BŁĄD: {path} zawiera {type(data).__name__}, oczekiwano obiektu z 'models'")
             return 2
+        migawki.append(tozsamosc_pliku(path, data))
         # Metadane zbieramy ze WSZYSTKICH plików (wada #39). Wcześniej było
         # `meta = meta or data.get("meta")` — obowiązywał wyłącznie plik pierwszy.
         # Przy `merge` przebiegu z rana i wieczornego raport twierdził, że wszystko
@@ -1223,11 +1233,31 @@ def cmd_merge(args) -> int:
         # Zmierzone: 2 pliki × 1 model → 2 puste wiersze i „Brak danych do werdyktu”.
         _, uzup = _scal_wpisy(merged, wpisy)
         uzupelnionych += uzup
+
+    # ── #89 (P1): MERGE FAIL-CLOSED ──
+    # #86 zablokował `resume`; `merge` wciąż składał tabelę z dowolnych plików
+    # `quality`. Teraz odmawiamy, gdy nie da się UDOWODNIĆ wspólnego planu,
+    # gradera, schematu i ustawień. Brama stoi PRZED zapisem: odmowa nie
+    # zostawia ani `scalony.md`, ani `scalony.json`.
+    try:
+        tozsamosc = sprawdz_tozsamosc_merge(
+            migawki=migawki,
+            allow_legacy=bool(getattr(args, "allow_legacy", False)),
+            allow_mixed=bool(getattr(args, "allow_mixed", False)),
+        )
+    except MergeIdentityError as exc:
+        print(f"BŁĄD: {exc}")
+        return 2
+    if tozsamosc["status"] in ("legacy", "mixed", "unverified"):
+        print(f"UWAGA: scalenie bez pełnej weryfikacji tożsamości "
+              f"({tozsamosc['status']}) — wynik jest zestawieniem historycznych artefaktów.")
+
     out_md = args.out or os.path.join("results", "scalony.md")
     # Zakres czasu i warunki: jeśli pliki się różnią, wynik NIE jest jednolitym
     # przebiegiem — raport musi to pokazać, a nie podstawić wartości z pliku #1.
     meta_scalona = _scal_metadane(metadane, meta or {})
-    results = {"meta": {**meta_scalona, "layers": sorted({l for m in merged for l in _entry_layers(m)})},
+    results = {"meta": {**meta_scalona, "layers": sorted({l for m in merged for l in _entry_layers(m)}),
+                        "merge_identity": tozsamosc},
                "models": merged}
     # ── #86: `merge` świadomie ŁĄCZY różne przebiegi (osobne warstwy), więc
     # nie blokuje jak `resume` — ale musi wymienić WSZYSTKIE RunSpeci, z

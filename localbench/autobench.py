@@ -15,7 +15,7 @@ from typing import Any
 
 from . import __version__
 from .client import LLMClient
-from .config import Settings
+from .config import Settings, settings_snapshot
 from .answers_report import write_csv, write_details
 from .report import console_summary, save_json, write_markdown
 from .runner import host_info
@@ -349,14 +349,9 @@ def _meta(started: str, layers: list[str], settings: Settings,
         "started": started,
         "finished": None,
         "layers": layers,
-        "settings": {
-            "temperature": settings.temperature,
-            "seed": settings.seed,
-            "timeout_s": settings.timeout_s,
-            "max_tokens_quality": settings.max_tokens_quality,
-            "swe_budget_steps": settings.swe_budget_steps,
-            "swe_test_timeout_s": settings.swe_test_timeout_s,
-        },
+        # (#89) Ten sam pełny obraz co w RunSpecu i runnerze — nie 6 wybranych pól.
+        "settings": settings_snapshot(settings),
+        "settings_schema": 1,
         "host": host_info(),
         "mode": "autobench (jeden serwer na raz)",
     }

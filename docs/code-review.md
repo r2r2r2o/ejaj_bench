@@ -4878,3 +4878,112 @@ w nagłówku. Po poprawieniu generatora parser czyta pełny układ: `arch=qwen3m
 `layers=48`, `ctx=262144`, `moe=128/8`, 5000 tokenów — wszystko zgodne z plikiem.
 Plik przywrócony z `/tmp/sc_before34.bak`; **żadnej zmiany w kodzie nie zostawiono**.
 Zapisane jako przykład, że „zmierzone” znaczy „zmierzone poprawnym narzędziem”.
+
+---
+
+## §(89) P1 cd — pełna proweniencja, fail-closed `merge`, wykonywalny CI
+
+**Decyzja użytkownika po #88:** `p1` — „meta.settings, merge fail-closed,
+runspec bez checkpointu, CI na GitHub Actions".
+
+Ocena zewnętrzna, P1: „**Preserve source provenance; do not infer it from
+display strings or current registry state**"; „Preserve old results as
+historical artifacts, but **do not mix them with corrected scoring releases
+as though they measured the same thing**". #86 naprawił checkpoint i
+`resume`; #88 wydzielił kod. Zostały cztery dziury.
+
+### 1. `meta.settings`: 6 pól → pełny obraz (16 pól)
+
+`runner._settings_dict()` i `autobench._meta()` powtarzały własną, sześciopolową
+listę. Znikały `max_tokens_cap`, `concurrency`, `shuffle_seed`, `answer_chars`,
+`reset_context_per_task`, `continue_on_errors`, `sandbox_timeout_s`,
+`sandbox_memory_mb` — czyli dokładnie te wymiary, które #86 wprowadził do
+`spec_id`. Plik wynikowy twierdził więc „to samo ustawienie", gdy wątki i
+kolejność się różniły. Teraz `config.settings_snapshot()` jest jedną
+definicją; `runspec.settings_snapshot is config.settings_snapshot` (**alias**),
+`runner`/`autobench` delegują, `meta.settings_schema = 1` odróżnia nowy plik
+od historycznego. `models` (z `api_key`) jest wyłączone, klucze sortowane,
+`**ekstra` niesie `cs_compile` i efektywne argumenty wywołania.
+
+### 2. `merge` fail-closed
+
+Nowa `merge_utils.sprawdz_tozsamosc_merge()` bada **wyłącznie warstwę
+`quality`** (warstwy `speed`/`swe` nie mają RunSpecu i pozostają neutralne):
+
+| przypadek | rc | zgoda |
+|---|---:|---|
+| ≥2 pliki `quality` bez RunSpecu | 2 | `--allow-legacy` |
+| RunSpec + plik bez RunSpecu | 2 | `--allow-legacy` |
+| plik częściowo zidentyfikowany | 2 | `--allow-legacy` |
+| różny `planned_keys`, `spec_id` tego samego modelu, `grader_version`, `schema_version`, `CONTENT/RUBRIC/SET`, efektywne `settings` | 2 | `--allow-mixed` |
+| `speed` + 1 zweryfikowany `quality` | 0 | — |
+
+Brama stoi **przed zapisem** (odmowa nie zostawia `scalony.md`/`.json`),
+wymienia pliki w komunikacie i zapisuje `meta.merge_identity`. `report.py`
+dopisuje `⚠️ Tożsamość przebiegów: legacy|mixed|unverified`, żeby jawna zgoda
+była widoczna także w Markdownzie. Reguły #34 (pierwszy wynik wygrywa) i #39
+(`settings_variants`, zakres czasu, różne maszyny) pozostały nienaruszone.
+
+**Pułapka wykryta kontrprzykładem:** `_scal_wpisy()` dokłada brakującą warstwę
+do wpisu z PIERWSZEGO pliku, mutując wczytany dokument. Gdyby brama czytała
+dokumenty po scaleniu, plik `speed` wyglądałby na drugi niezweryfikowany
+pomiar `quality` i odmawiał poprawnego połączenia warstw. Dlatego
+`tozsamosc_pliku()` robi **migawkę w momencie wczytania** (`migawki=`), a nie
+po `_scal_wpisy()`.
+
+### 3. `runspec-*.json` bez `checkpoint_path`
+
+`scheduling.przygotuj_plan()` i `quality.run_quality()` dostały
+`runspec_dir`. Priorytet: checkpoint (#86, `resume` szuka pliku obok niego) →
+katalog wyników → brak pliku (zero I/O w testach). `runner.run_all()`
+przekazuje `runspec_dir=outdir`, więc produkcyjny przebieg ma pełną
+proweniencję niezależnie od włączonego checkpointu; `run_spec_ref` dostaje
+`runspec_path`. `result_store.sciezka_runspec_w_katalogu()` trzyma tę samą
+konwencję nazw `runspec-<id12>.json`.
+
+### 4. CI
+
+`.github/workflows/ci.yml`: usunięto z nazw jobów zaszute liczby testów
+(359/384/399/407), dodano `set -o pipefail` do `collect-only | tail` i pełnej
+bramki, `GATES_KEEP_LOGS=1` + `actions/upload-artifact@v4` przy awarii oraz
+jawny `pip install "setuptools>=68"` we wszystkich jobach (Python 3.13 na
+czystym runnerze nie ma setuptools, a `--no-build-isolation` go wymaga).
+
+**GitHub Actions NIE został uruchomiony zdalnie** — brak remote, `gh` i
+połączonej aplikacji GitHub. Wykonano natomiast lokalną symulację jobów:
+`bash tools/gates.sh --quick` (quick), `bash tools/gates.sh` (full),
+`pip install -e .` + import z `/tmp` (packaging), a test #89 sprawdza strukturę
+YAML i robi prawdziwą instalację `--target <tmp>` z importem 1786 zadań.
+
+### Kontrprzykłady (8 testów #89)
+
+Pełny obraz `Settings` i zgodność z `spec.settings`; `runspec_dir` bez
+checkpointu z priorytetem checkpointu; odmowa dwóch legacy i odmowa
+v2+legacy; **sześć** wymiarów konfliktu z `--allow-mixed`; legalne dołożenie
+`speed` + migawka odporna na mutację; dwa pomiary `quality` jednego modelu;
+spójny i wykonywalny workflow.
+
+**Nadal nierozwiązane (bez zmian):** P0 izolacja hosta (#71), kontaminacja
+testów/hardkod DANYCH, kwarantanna 1489 zadań, zdalny przebieg GitHub Actions.
+`quality.py` nadal ma ~875 linii (`_evaluate` + pętla wykonania to jedna
+odpowiedzialność). Szczegóły: `RAPORT-89.md`, `docs/CI.md`.
+
+### Bramki po §(89)
+
+```
+gates.sh --quick:  GATES_QUICK_EXIT=0, stderr pusty, 382 passed / 25 deselected in 857.28s
+gates.sh (full):   GATES_EXIT=0, 0 błędów, stderr pusty (SZEREGOWO)
+AST:               136 plików, 0 błędów
+pytest:            407 passed in 986.50s (0:16:26) = 399 z #88 + 8 z #89
+markery:           25 toolchain / 382 bez / 407 razem
+sandbox:           7/7 OK                     list --tasks: 1810 linii
+manifest:          ts-85e7b059969f e5d076191582 e3484909bb32 1786 ZGODNY True
+validate:          1786/1786 OK, 0 problemów, 0 fałszywych punktów
+audit:             297 / 1489 / 11990, INFRASTRUKTURA=0
+packaging:         pip install -e . (sucho i --target) -> lokalny import z /tmp: 1786
+bash -n / YAML:    OK / quick, packaging, full
+zadania:           0 zmian w localbench/tasks/ i manifest/
+```
+
+**Czternaście** pozycji domkniętych (#76–#89). Szczegóły bramek, smoke'i i
+dwa wyłapane kontrprzykłady: `RAPORT-89.md`.
