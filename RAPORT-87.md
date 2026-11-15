@@ -127,7 +127,12 @@ CI ma trzy joby: `quick` (`gates.sh --quick`, bez toolchainów), `packaging`
 wyklucza wyniki, `node_modules`, `kotlinc/`, `__pycache__`, build artefakty.
 Ustawienia autora przekazane przez `git -c` (nie zapisane w `.git/config`,
 który nie jest częścią snapshotu workspace) — po restarcie środowiska nowy
-commit wymaga ponownego `git config user.name/user.email`.
+commit wymaga ponownego `git config user.name/user.email`. **Zweryfikowano**,
+że samo repo przetrwa bez tego pliku: kopia `.git/` z usuniętym `config`
+nadal czyta oba commity (`git log --oneline`), bo `repositoryformatversion = 0`
+jest wartością domyślną. Packaging sprawdzony przez
+`pip install --dry-run --no-deps --no-build-isolation -e .` →
+`Would install localbench-1.0.0`, rc=0.
 
 ## Kontrprzykłady (8 testów `#87`)
 
@@ -167,4 +172,44 @@ commit wymaga ponownego `git config user.name/user.email`.
 
 ## Bramki
 
-_Uzupełniane po finalnym przebiegu._
+Jedna komenda na ostatecznym stanie kodu, bez równoległych procesów:
+
+```
+GATES_KEEP_LOGS=1 bash tools/gates.sh       -> GATES_EXIT=0, 0 błędów
+```
+
+```
+0. AST:              132 pliki (localbench/ + tests/ + aktywne tools/), 0 błędów
+1. pytest:          392 passed in 868.95s (0:14:28), stderr pusty
+2. sandbox:         EXIT=0, 7/7, "wszystkie testy izolacji przeszły"
+3. list --tasks:    EXIT=0, 1810 linii
+4. manifest:        ts-85e7b059969f, CONTENT e5d076191582, RUBRIC e3484909bb32,
+                    1786 zadań, ZGODNY True (wersjonowany manifest/)
+5. validate_tasks:  VAL=0, 1786/1786 OK, 0 problemów, 0 bez wzorca,
+                    0 fałszywych punktów, 0 punktów z promptu
+6. audit_answers:   AUD=1 (oczekiwany przy niepustym `bad`),
+                    297 czystych / 1489 z problemami / 11990 próbek,
+                    INFRASTRUKTURA = 0
+```
+
+Dodatkowo zweryfikowane poza `gates.sh`:
+
+```
+pytest --collect-only -q            392 tests
+pytest --collect-only -q -m toolchain       25/392
+pytest --collect-only -q -m "not toolchain" 367/392
+python -m pip install --dry-run --no-deps --no-build-isolation -e .
+    -> Would install localbench-1.0.0, rc=0
+yaml.safe_load(.github/workflows/ci.yml) -> joby quick / packaging / full
+bash -n tools/gates.sh                   -> rc=0
+git log --oneline                        -> 2 commity (#87)
+```
+
+**392 = 384 (po #86) + 8 kontrprzykładów #87.** Manifest bez zmian: partia
+nie dotyka treści zadań, wzorców, rubryk ani oceniania. Wszystkie stderr puste.
+
+Pierwszy suchy bieg `gates.sh` miał kosmetyczną wadę: krok AST nie
+przekierowywał stdout do pliku logu, więc `[ OK ]` było puste, a stderr
+zawierał `tail: cannot open .../ast.out`. Bieg zatrzymano, poprawiono
+(`> "$TMP/ast.out"`) i uruchomiono bramkę od nowa na ostatecznym skrypcie —
+powyższy wynik pochodzi z tego jednego, pełnego przebiegu.

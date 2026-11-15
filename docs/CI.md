@@ -96,3 +96,15 @@ restarcie środowiska przed nowym commitem:
 git config user.name  "..."
 git config user.email "..."
 ```
+
+## Wynik finalny (#87)
+
+```
+GATES_KEEP_LOGS=1 bash tools/gates.sh -> GATES_EXIT=0, 0 bledow, stderr pusty
+392 passed in 868.95s | 1786/1786 OK | 297/1489/11990
+ts-85e7b059969f ZGODNY True | sandbox 7/7 | list 1810 linii | AST 132 pliki
+```
+
+Pierwszy suchy bieg miał kosmetyczną wadę w kroku AST (brak przekierowania
+stdout do logu). Zatrzymano go, poprawiono i uruchomiono pełną bramkę od nowa
+— powyższy wynik pochodzi z jednego, ostatecznego przebiegu.

@@ -4555,15 +4555,18 @@ poza wydzielonym storage. Szczegóły: `RAPORT-87.md`, `docs/CI.md`.
 ### Bramki po §(16)–(87)
 
 ```
-pytest:          392 passed (finalny przebieg #87)
+pytest:          392 passed in 868.95s (0:14:28), stderr pusty
+gates.sh:        GATES_EXIT=0, 0 bledow, SZEREGOWO
 validate:        1786/1786 OK, 0 problemów, 0 fałszywych punktów, 0 punktów z promptu
 audit:           297 czystych / 1489 z problemami / 11990 próbek, INFRASTRUKTURA 0
-manifest:        ts-85e7b059969f  (CONTENT e5d076191582 bez zmian, RUBRIC e3484909bb32), zgodny
+manifest:        ts-85e7b059969f  (CONTENT e5d076191582 bez zmian, RUBRIC e3484909bb32), zgodny, wersjonowany w manifest/
 list --tasks:    EXIT=0, 1810 linii, stderr pusty
 localbench sandbox: EXIT=0, 7/7 OK
 rpc:            62/62 x 3 rundy = 186/186, 21/21 ataków, V3 → False
 runspec:        7 kontrprzykładów #86; 4 odmowy resume, 0 skażonych plików
-schema:         schema_version = 2, AST 123 plików bez błędów
+schema:         schema_version = 2, AST 132 plików bez błędów
+markery:        25 toolchain / 367 bez / 392 razem
+git:            224 pliki, 2 commity; CI 3 joby (quick/packaging/full)
 ```
 
 **Uwaga środowiskowa (#86):** pierwsza pełna bramka biegła równolegle z

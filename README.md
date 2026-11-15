@@ -440,12 +440,15 @@ rejestru. Szczegóły: `RAPORT-86.md`, `docs/code-review.md` §(86).
 ### Bramki po #87 (2026-11-15)
 
 ```
-pytest:          392 passed (384 z #86 + 8 kontrprzykładów #87)
-validate_tasks:  1786/1786 OK, 0 problemów
+gates.sh:        GATES_EXIT=0, 0 błędów, stderr pusty (jedna bramka, SZEREGOWO)
+pytest:          392 passed in 868.95s (384 z #86 + 8 kontrprzykładów #87)
+validate_tasks:  1786/1786 OK, 0 problemów, 0 fałszywych punktów
 audit_answers:   297 czystych / 1489 z problemami / 11990 próbek, INFRASTRUKTURA 0
 manifest:        ts-85e7b059969f — bez zmian; teraz wersjonowany w manifest/
-CI:              3 joby (quick / packaging / full), bash -n gates.sh OK
-git:             222 pliki w pierwszym commicie, results/ i toolchainy poza repo
+AST:             132 pliki, 0 błędów   |   sandbox 7/7   |   list 1810 linii
+markery:         25 toolchain / 367 platform-independent / 392 razem
+CI:              3 joby (quick / packaging / full), YAML i bash -n OK
+git:             224 pliki w repo, results/ i toolchainy poza repo
 ```
 
 **#87 — konsolidacja drzewa, packaging i CI (P2).** Martwy
