@@ -1,0 +1,34 @@
+# Wyniki i katalogi robocze — historyczne artefakty, nie miesza się ich z
+# poprawionym scoringiem (ocena zewnętrzna, „Recommended sequence" pkt 6).
+results/
+results-demo/
+
+# #87: models.demo.yaml NIE MOŻE być ignorowany. To fixture wymagany przez
+# `test_list_uzywa_domain_nie_category` i przez test ładujący projektowe pliki
+# modeli. Ocena P2 wprost podaje `localbench --models-file models.demo.yaml
+# list --tasks`. W świeżym checkoutcie ignorowany plik → ConfigError → rc=2.
+# (Wcześniej był tu wpis `models.demo.yaml`; usunięty, plik trafia do repo.)
+
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# #87: packaging / dev
+.venv/
+venv/
+dist/
+build/
+*.egg-info/
+.coverage
+htmlcov/
+.ruff_cache/
+*.tmp
+
+# etap 12: lokalne toolchainy pobierane raz (nie do repo - 117 MB).
+# CI odtwarza PGlite przez `npm ci` w tools/pg (zob. .github/workflows/ci.yml).
+tools/kotlinc/
+tools/pg/node_modules/
+
+# binaria llama.cpp (Linux) - uzytkownik pracuje na Windows, pobiera wlasne
+bin/
+models/*.gguf

@@ -1,0 +1,106 @@
+# #87 (P2): „Consolidate the source tree, packaging and CI; then split
+# quality.py and CLI by responsibility while preserving working behavior."
+#
+# Zasada: CI NIGDY nie uruchamia ciężkich bramek równolegle w jednym jobie.
+# W #86 pytest + validate + audit + sandbox + list odpalone naraz dały
+# `1 failed / 383 passed` i TIMEOUT na 4 zadaniach postgres (przeciążenie CPU,
+# nie regresja). `tools/gates.sh` jest jedyną bramką i dba o kolejność.
+name: localbench gates
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: localbench-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # ---------------------------------------------------------------- szybka
+  quick:
+    name: Platform-independent (AST + 359 testów + packaging)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+      - name: Zainstaluj pakiet (reproducible environment)
+        run: python -m pip install --upgrade pip && python -m pip install -e .
+      - name: Walidacja pyproject.toml i konfiguracji pytest
+        run: |
+          python - <<'PY'
+          import tomllib
+          d = tomllib.load(open("pyproject.toml", "rb"))
+          assert d["project"]["name"] == "localbench"
+          assert d["project"]["scripts"]["localbench"] == "localbench.cli:main"
+          assert "tool.pytest.ini_options" in str(d["tool"])
+          print("pyproject.toml OK")
+          PY
+          python -m pytest --collect-only -q -m "not toolchain" | tail -2
+      - name: Punkt wejścia konsoli
+        run: localbench --help >/dev/null && python -m localbench --help >/dev/null
+      - name: Szybka bramka (bez opcjonalnych toolchainów)
+        run: bash tools/gates.sh --quick
+
+  # --------------------------------------------------------------- packaging
+  packaging:
+    name: Pip install + import bez PYTHONPATH
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: python -m pip install -e .
+      - name: Import z dowolnego katalogu (nie z repo)
+        working-directory: /tmp
+        run: |
+          python - <<'PY'
+          import localbench, localbench.tasks as t
+          assert hasattr(t, "__path__"), "localbench.tasks musi być PAKIETEM, nie martwym tasks.py"
+          assert len(t.TASKS) == 1786, len(t.TASKS)
+          from localbench.result_store import zapisz_json_atomowo
+          from localbench.runspec import SCHEMA_VERSION
+          assert SCHEMA_VERSION == 2
+          print("pakiet OK:", localbench.__version__, len(t.TASKS), "zadań")
+          PY
+      - name: Nie ma już martwego localbench/tasks.py
+        run: |
+          test ! -e localbench/tasks.py
+          test -f archive/legacy/tasks.py
+          test -f archive/legacy/manifest.json
+
+  # ------------------------------------------------------------------- pełna
+  full:
+    name: Pełna bramka szeregowa (384 testy + validate + audit)
+    needs: [quick, packaging]
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+          cache-dependency-path: tools/pg/package-lock.json
+      - run: python -m pip install --upgrade pip && python -m pip install -e .
+      # PGlite jest wykluczone ze snapshotu workspace (node_modules w
+      # .gitignore). Bez tego 8 zadań postgres zgłasza INFRASTRUKTURA, a
+      # validate spada do 1782/1786 — to brak zależności, nie regresja kodu.
+      - name: Odtwórz PGlite
+        working-directory: tools/pg
+        run: npm ci --no-audit --no-fund
+      - name: Pełna bramka (SZEREGOWO)
+        run: bash tools/gates.sh
+      - name: Zachowaj logi przy awarii
+        if: failure()
+        run: 'echo "Uruchom lokalnie - ustaw GATES_KEEP_LOGS=1 i wywolaj bash tools/gates.sh"'

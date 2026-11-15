@@ -1,0 +1,891 @@
+"""Protokół DANYCH dla oceny kodu Pythona (#85, decyzja użytkownika o RPC).
+
+Dlaczego ten plik istnieje
+--------------------------
+Wady #69/#76 próbowały oddzielić kod kandydata od asercji, ale wciąż wkładały
+JE DEN PROCES. Zmierzone (atak V3): kandydat skanuje ``__defaults__`` funkcji
+w ramkach, kradnie 128-bitowy klucz, wypisuje podpisany rejestr i robi
+``os._exit(0)`` — bez jednej asercji dostaje ``passed=True``. W jednym procesie
+nie da się ukryć sekretu przed kodem z dostępem do ``gc``/ramek.
+
+Ocena zewnętrzna: *„Use a trusted grader outside candidate import/control
+paths and independently validate complete expected test results."*
+
+Architektura (dwa procesy, JEDEN kierunek zaufania)
+---------------------------------------------------
+* **Rodzic (grader, ufny)** trzyma ``test_code``, licznik asercji i werdykt.
+  Wykonuje asercje WE WŁASNYM procesie. Nie importuje kodu kandydata.
+* **Dziecko (kandydat, nieufne)** importuje ``kod/solucja.py`` i odpowiada na
+  zapytania o DANE: ``snapshot`` przestrzeni nazw, ``call``, ``get``, ``item``.
+  Nie ma w nim testów, klucza, licznika, markera ani słowa ``passed``.
+* Rodzic widzi kandydata przez proxy (``_CallableProxy`` / ``_ObjectProxy``).
+  Każde wywołanie w teście to round-trip RPC; wynik jest odtwarzany w rodzicu
+  przez bezpieczny kodek z jawną białą listą typów (NIE pickle — kandydat
+  kontroluje dziecko, więc pickle oznaczałby RCE w graderze).
+
+Czego to NIE rozwiązuje (uczciwie)
+----------------------------------
+Kandydat wciąż MOŻE zwrócić sfałszowane dane (hardkod ``fizzbuzz(15)``).
+Ale żeby przejść, musi znać oczekiwane WARTOŚCI, które istnieją tylko w
+rodzicu — to klasyczna kontaminacja testów, nie luka w granicy zaufania.
+Nie może natomiast powiedzieć „passed", nie wykonawszy rozwiązania: werdyktu
+w jego procesie po prostu nie ma. To domyka V2/V3 i całą rodzinę ataków na
+marker bez przepisywania treści 62 zadań.
+
+Kanał: JSON Lines na stdin (żądania) / fd 1 (odpowiedzi). Odpowiedzi pisane
+są zapiętym ``os.write(1, ...)``, a ``sys.stdout`` kandydata jest przekierowany
+na stderr, więc logi modelu nie mieszają się z protokołem. Każde żądanie ma
+losowy ``id``; brak odpowiedzi, zły ``id``, wyjątek lub EOF = fail-closed.
+"""
+from __future__ import annotations
+
+import base64
+import io
+import json
+import marshal
+import math
+import os
+import queue
+import re
+import secrets
+import subprocess
+import sys
+import tempfile
+import threading
+import time
+import types
+from typing import Any
+
+# Importy z sandbox.py są celowo wykonywane wewnątrz funkcji: ten moduł ma być
+# używany WYŁĄCZNIE przez run_python_sandboxed(), żeby nie dało się ominąć
+# izolacji hosta (#71) przez bezpośrednie wywołanie gradera.
+
+_MAX_DEPTH = 12
+_MAX_ITEMS = 2000
+_MAX_STR = 200_000
+
+
+# ============================================================== kodek DANYCH
+def _num(v: float) -> dict:
+    """JSON nie przenosi NaN/Inf w sposób przenośny — tagujemy je jawnie."""
+    if isinstance(v, float) and not math.isfinite(v):
+        return {"t": "num", "v": "nan" if math.isnan(v) else ("inf" if v > 0 else "-inf")}
+    return None
+
+
+def _encode(v: Any, session: "_Worker", depth: int = 0,
+            root: bool = False) -> dict:
+    """DZIECKO -> RODZIC. Tylko jawna biała lista typów, bez pickle/eval."""
+    if depth > _MAX_DEPTH:
+        return {"t": "opaque", "type": type(v).__name__}
+    if v is None or isinstance(v, (bool, str)):
+        return {"t": "p", "v": v}
+    if isinstance(v, int):
+        # bool jest podklasą int — obsłużony wyżej. Duże inty trzymamy jako str.
+        return {"t": "p", "v": v} if -(2 ** 63) < v < 2 ** 63 else {"t": "bigint", "v": str(v)}
+    if isinstance(v, float):
+        special = _num(v)
+        return special or {"t": "p", "v": v}
+    if isinstance(v, bytes):
+        return {"t": "bytes", "v": base64.b64encode(v[:_MAX_STR]).decode("ascii")}
+    if isinstance(v, (list, tuple, set, frozenset)):
+        kind = {list: "list", tuple: "tuple", set: "set", frozenset: "set"}[type(v)]
+        return {"t": kind, "v": [_encode(x, session, depth + 1) for x in list(v)[:_MAX_ITEMS]]}
+    if isinstance(v, dict):
+        out = []
+        for k, val in list(v.items())[:_MAX_ITEMS]:
+            out.append([_encode(k, session, depth + 1), _encode(val, session, depth + 1)])
+        return {"t": "dict", "v": out}
+    # DataFrame / Series: bezpieczny JSON (orient='table' zachowuje index/columns).
+    mod = type(v).__module__
+    if mod.startswith("pandas.") and type(v).__name__ == "DataFrame":
+        try:
+            return {"t": "df", "v": v.to_json(orient="table")}
+        except Exception:
+            pass
+    if mod.startswith("pandas.") and type(v).__name__ == "Series":
+        try:
+            return {"t": "series", "v": v.to_json(orient="table")}
+        except Exception:
+            pass
+    # Klasy wyjątków: rodzic odtwarza LOKALNĄ klasę, żeby `except ZaMalo` działało.
+    if isinstance(v, type) and issubclass(v, BaseException):
+        bases = [b.__name__ for b in v.__bases__ if b is not object]
+        return {"t": "exccls", "v": {"name": v.__name__, "bases": bases}}
+    if isinstance(v, BaseException):
+        bases = [b.__name__ for b in type(v).__bases__ if b is not object]
+        return {"t": "exc", "v": {"name": type(v).__name__, "bases": bases,
+                                  "msg": str(v)[:2000]}}
+    # TYLKO z ROOT snapshotu: funkcje/klasy kandydata -> proxy po nazwie.
+    # Wartości ZWRACANE z wywołań (wrapper dekoratora, bound method) MUSZĄ dostać
+    # uchwyt: ich `__name__` często wskazuje na nazwę, której nie ma w module.
+    if (root and isinstance(v, (types.FunctionType, type))
+            and getattr(v, "__module__", None) == "solucja"):
+        return {"t": "fn", "v": getattr(v, "__name__", "?")}
+    # Wszystko inne: stanowy obiekt z uchwytem po stronie dziecka.
+    return {"t": "obj", "v": {"handle": session.handle(v), "type": type(v).__name__}}
+
+
+def _decode(d: dict, session: "_Session") -> Any:
+    """RODZIC. Odtwarza wartość albo tworzy proxy. Nigdy nie wykonuje kodu."""
+    t = d.get("t")
+    v = d.get("v")
+    if t == "p":
+        return v
+    if t == "bigint":
+        return int(v)
+    if t == "num":
+        return {"nan": float("nan"), "inf": float("inf"), "-inf": float("-inf")}[v]
+    if t == "bytes":
+        return base64.b64decode(v)
+    if t == "list":
+        return [_decode(x, session) for x in v]
+    if t == "tuple":
+        return tuple(_decode(x, session) for x in v)
+    if t == "set":
+        return set(_decode(x, session) for x in v)
+    if t == "dict":
+        return {_decode(k, session): _decode(val, session) for k, val in v}
+    if t in ("df", "series"):
+        import pandas as pd
+        obj = pd.read_json(io.StringIO(v), orient="table")
+        return obj if t == "df" else obj.iloc[:, 0]
+    if t == "exccls":
+        return session.exception_class(v["name"], v["bases"])
+    if t == "exc":
+        cls = session.exception_class(v["name"], v["bases"])
+        return cls(v["msg"])
+    if t == "fn":
+        return session.function_proxy(v)
+    if t == "obj":
+        return session.object_proxy(v["handle"], v["type"])
+    if t == "opaque":
+        return session.opaque(v)
+    raise ValueError(f"nieznany tag kodeku: {t!r}")
+
+
+def _encode_arg(v: Any, depth: int = 0) -> dict:
+    """RODZIC -> DZIECKO (argumenty wywołań). Bez pickle: funkcje przez marshal."""
+    if depth > _MAX_DEPTH:
+        return {"t": "opaque_arg"}
+    if v is None or isinstance(v, (bool, int, float, str)):
+        return {"t": "p", "v": v}
+    if isinstance(v, bytes):
+        return {"t": "bytes", "v": base64.b64encode(v[:_MAX_STR]).decode("ascii")}
+    if isinstance(v, (list, tuple, set, frozenset)):
+        kind = {list: "list", tuple: "tuple", set: "set", frozenset: "set"}[type(v)]
+        return {"t": kind, "v": [_encode_arg(x, depth + 1) for x in list(v)[:_MAX_ITEMS]]}
+    if isinstance(v, dict):
+        return {"t": "dict", "v": [[_encode_arg(k, depth + 1), _encode_arg(x, depth + 1)]
+                                   for k, x in list(v.items())[:_MAX_ITEMS]]}
+    # DataFrame powstały w RODZICU (`pd.read_csv('sales.csv')`) musi trafić do
+    # dziecka jako DANE. `orient='table'` zachowuje index i kolumny; to JSON,
+    # nie pickle — kandydat nie może wstrzyknąć kodu do gradera.
+    mod = type(v).__module__
+    if mod.startswith("pandas.") and type(v).__name__ in ("DataFrame", "Series"):
+        try:
+            return {"t": "df" if type(v).__name__ == "DataFrame" else "series",
+                    "v": v.to_json(orient="table")}
+        except Exception:
+            pass
+    # Referencja na obiekt/funkcję, która JUŻ istnieje w dziecku.
+    if isinstance(v, _CallableProxy):
+        return {"t": "ref", "v": {"k": "name", "name": v._name}}
+    if isinstance(v, _ObjectProxy):
+        return {"t": "ref", "v": {"k": "handle", "handle": v._handle}}
+    # Lambda z testu (`solid-ocp`: add_strategy('student', lambda amount: ...)).
+    # marshal przenosi bytecode między procesami TEJ SAMEJ wersji Pythona;
+    # nie używamy pickle, bo kandydat nie może wstrzyknąć kodu do gradera.
+    if isinstance(v, types.FunctionType):
+        try:
+            return {"t": "func", "v": {
+                "code": base64.b64encode(marshal.dumps(v.__code__)).decode("ascii"),
+                "name": v.__name__,
+                "defaults": [_encode_arg(x, depth + 1) for x in (v.__defaults__ or ())],
+                "closure": [_encode_arg(c.cell_contents, depth + 1)
+                            for c in (v.__closure__ or ())],
+            }}
+        except Exception:
+            pass
+    if isinstance(v, type):
+        return {"t": "typeref", "v": v.__name__}
+    return {"t": "opaque_arg", "v": type(v).__name__}
+
+
+def _decode_arg(d: dict, worker: "_Worker") -> Any:
+    """DZIECKO. Odtwarza argument z żądania."""
+    t, v = d.get("t"), d.get("v")
+    if t == "p":
+        return v
+    if t == "bytes":
+        return base64.b64decode(v)
+    if t == "list":
+        return [_decode_arg(x, worker) for x in v]
+    if t == "tuple":
+        return tuple(_decode_arg(x, worker) for x in v)
+    if t == "set":
+        return set(_decode_arg(x, worker) for x in v)
+    if t == "dict":
+        return {_decode_arg(k, worker): _decode_arg(x, worker) for k, x in v}
+    if t == "ref":
+        if v["k"] == "name":
+            return getattr(worker.modul, v["name"])
+        return worker.objects.get(v["handle"])
+    if t == "func":
+        code = marshal.loads(base64.b64decode(v["code"]))
+        defaults = tuple(_decode_arg(x, worker) for x in v["defaults"])
+        closure = tuple(types.CellType(_decode_arg(x, worker)) for x in v["closure"])
+        return types.FunctionType(code, worker.modul.__dict__, v["name"], defaults, closure)
+    if t == "typeref":
+        import builtins
+        return getattr(builtins, v, None) or getattr(worker.modul, v, None)
+    if t == "opaque_arg":
+        raise TypeError("argument nieprzenoszalny przez protokół danych")
+    raise ValueError(f"nieznany tag argumentu: {t!r}")
+
+
+# ============================================================== proxy RODZICA
+class _CallableProxy:
+    """Funkcja/klasa kandydata widziana z gradera."""
+
+    def __init__(self, session: "_Session", name: str):
+        self._session, self._name = session, name
+
+    def __call__(self, *args, **kwargs):
+        return self._session.call({"k": "name", "name": self._name}, args, kwargs)
+
+    def __getattr__(self, name):
+        if name.startswith("_"):
+            raise AttributeError(name)
+        return self._session.call_op("get", {"k": "name", "name": self._name},
+                                    attr=name)
+
+    def __repr__(self):
+        return f"<rpc:{self._name}>"
+
+
+class _ObjectProxy:
+    """Stanowy obiekt kandydata (LRUCache, DataFrame.loc, ...) w graderze."""
+
+    def __init__(self, session: "_Session", handle: int, typename: str):
+        self._session, self._handle, self._type = session, handle, typename
+
+    def _target(self) -> dict:
+        return {"k": "handle", "handle": self._handle}
+
+    def __getattr__(self, name):
+        if name.startswith("_"):
+            raise AttributeError(name)
+        return self._session.call_op("get", self._target(), attr=name)
+
+    def __call__(self, *args, **kwargs):
+        return self._session.call(self._target(), args, kwargs)
+
+    def __getitem__(self, key):
+        return self._session.call_op("item", self._target(), key=_encode_arg(key))
+
+    def __len__(self):
+        return self._session.call_op("len", self._target())
+
+    def __bool__(self):
+        return bool(self._session.call_op("bool", self._target()))
+
+    def __iter__(self):
+        # NIE wolno robić `list(obj)` po stronie dziecka: `fib()` jest
+        # nieskończonym generatorem i `islice(..., 8)` zabiłoby proces
+        # (zmierzone: MemoryError). Zwracamy uchwyt iteratora i ciągniemy
+        # po jednym elemencie przez RPC.
+        return self._session.call_op("iterator", self._target())
+
+    def __next__(self):
+        return self._session.call_op("next", self._target())
+
+    def __eq__(self, other):
+        return self._session.call_op("eq", self._target(), other=_encode_arg(other))
+
+    def __hash__(self):
+        return id(self)
+
+    def __repr__(self):
+        return f"<rpc:{self._type}#{self._handle}>"
+
+
+class _Opaque:
+    def __init__(self, typename: str):
+        self.typename = typename
+
+    def __repr__(self):
+        return f"<nieprzenoszalny:{self.typename}>"
+
+
+# ============================================================== sesja RODZICA
+class _RpcError(Exception):
+    """Naruszenie protokołu — zawsze fail-closed."""
+
+
+class _Session:
+    def __init__(self, proc: subprocess.Popen, answers: queue.Queue, stderr: list,
+                 timeout_s: float, deadline: float):
+        self.proc, self.answers, self.stderr = proc, answers, stderr
+        self.timeout_s, self.deadline = timeout_s, deadline
+        self._exc_cache: dict[str, type] = {}
+        self._fn_cache: dict[str, _CallableProxy] = {}
+        self._obj_cache: dict[int, _ObjectProxy] = {}
+        self._seq = 0
+        self.snapshots: dict[str, Any] = {}
+
+    # -- odpowiedzi ------------------------------------------------------
+    def _response(self, rid: int) -> dict:
+        left = self.deadline - time.monotonic()
+        if left <= 0:
+            raise _RpcError(f"TIMEOUT po {self.timeout_s}s (brak odpowiedzi)")
+        try:
+            msg = self.answers.get(timeout=left)
+        except queue.Empty:
+            raise _RpcError(f"TIMEOUT po {self.timeout_s}s (brak odpowiedzi)")
+        if msg.get("id") != rid:
+            raise _RpcError("odpowiedź z obcym id — naruszenie protokołu")
+        return msg
+
+    def _request(self, op: str, **payload) -> Any:
+        self._seq += 1
+        rid = self._seq * 1000 + secrets.randbelow(1000)
+        req = {"id": rid, "op": op, **payload}
+        try:
+            self.proc.stdin.write(json.dumps(req, ensure_ascii=False, allow_nan=False) + "\n")
+            self.proc.stdin.flush()
+        except (BrokenPipeError, OSError, ValueError) as exc:
+            raise _RpcError(f"dziecko nie przyjęło żądania: {exc}")
+        msg = self._response(rid)
+        if not msg.get("ok"):
+            err = msg.get("err") or {"t": "exc", "v": {"name": "RuntimeError", "bases": [],
+                                                       "msg": "błąd w dziecku"}}
+            exc = _decode(err, self)
+            if isinstance(exc, BaseException):
+                raise exc
+            raise _RpcError(str(exc))
+        return _decode(msg.get("v", {"t": "p", "v": None}), self)
+
+    # -- operacje --------------------------------------------------------
+    def snapshot(self) -> dict[str, Any]:
+        raw = self._request("snapshot")
+        self.snapshots = dict(raw)
+        return self.snapshots
+
+    def call(self, target: dict, args: tuple, kwargs: dict) -> Any:
+        return self._request(
+            "call", target=target,
+            args=[_encode_arg(a) for a in args],
+            kwargs={k: _encode_arg(v) for k, v in kwargs.items()},
+        )
+
+    def call_op(self, op: str, target: dict, **payload) -> Any:
+        return self._request(op, target=target, **payload)
+
+    def quit(self) -> None:
+        try:
+            self.proc.stdin.write(json.dumps({"op": "quit"}) + "\n")
+            self.proc.stdin.flush()
+            self.proc.stdin.close()
+        except (OSError, ValueError):
+            pass
+
+    # -- odtwarzanie typów ----------------------------------------------
+    def exception_class(self, name: str, bases: list[str]) -> type:
+        if name in self._exc_cache:
+            return self._exc_cache[name]
+        import builtins
+        # `except ValueError:` musi złapać PRAWDZIWY builtins.ValueError.
+        # Tworzenie `type("ValueError", (ValueError,), {})` dawało nową klasę,
+        # której `except ValueError` nie łapie (zmierzone: vec-kod-skalarny).
+        wbudowany = getattr(builtins, name, None)
+        if isinstance(wbudowany, type) and issubclass(wbudowany, BaseException):
+            self._exc_cache[name] = wbudowany
+            return wbudowany
+        resolved = []
+        for b in bases:
+            obj = getattr(builtins, b, None) or self._exc_cache.get(b)
+            if isinstance(obj, type) and issubclass(obj, BaseException):
+                resolved.append(obj)
+        if not resolved:
+            resolved = [Exception]
+        cls = type(name, tuple(resolved), {"__module__": "__ocena__"})
+        self._exc_cache[name] = cls
+        return cls
+
+    def function_proxy(self, name: str) -> _CallableProxy:
+        return self._fn_cache.setdefault(name, _CallableProxy(self, name))
+
+    def object_proxy(self, handle: int, typename: str) -> _ObjectProxy:
+        return self._obj_cache.setdefault(handle, _ObjectProxy(self, handle, typename))
+
+    def opaque(self, typename: str) -> _Opaque:
+        return _Opaque(typename)
+
+
+# ============================================================== WORKER (dziecko)
+# UWAGA: ten string jest JEDYNĄ rzeczą, jaką dziecko dostaje od gradera. Nie ma
+# w nim testów, klucza, licznika asercji ani słowa `passed`. Kandydat może go
+# przeczytać — nie znajdzie niczego, co pozwoliłoby sfałszować werdykt.
+_WORKER_SRC = r'''
+import sys, os, io, json, base64, marshal, types, traceback, builtins, math
+
+_WRITE = os.write                 # zapięte PRZED importem kandydata
+_FD = 1
+_STDIN = sys.stdin                # kanał RPC, zapięty PRZED importem kandydata
+sys.stdout = sys.stderr           # logi kandydata NIE mieszają się z protokołem
+
+# WADA #85 (wykryta przez stary test #76): stdin jest TERAZ kanałem RPC i
+# rodzic trzyma go otwartego przez całą sesję. Gdyby kandydat dostał ten sam
+# `sys.stdin`, jego `sys.stdin.read()` blokowałoby do EOF, którego nie ma —
+# POPRAWNA implementacja dostawała TIMEOUT (zmierzone: 30 s i odrzucenie).
+# Dajemy kandydatowi PUSTE wejście dokładnie tak jak w #76 (jednorazowy stdin),
+# a worker czyta żądania z zapiętej referencji `_STDIN`.
+_PUSTY_STDIN = io.StringIO("")
+sys.stdin = _PUSTY_STDIN
+sys.__stdin__ = _PUSTY_STDIN
+
+_MAX_DEPTH = 12
+_MAX_ITEMS = 2000
+_MAX_STR = 200000
+
+
+def _num(v):
+    if isinstance(v, float) and not math.isfinite(v):
+        return {"t": "num", "v": "nan" if math.isnan(v) else ("inf" if v > 0 else "-inf")}
+    return None
+
+
+class _Worker:
+    def __init__(self):
+        self.modul = None
+        self.objects = {}
+        self._next = 1
+
+    def handle(self, v):
+        for h, o in self.objects.items():
+            if o is v:
+                return h
+        h = self._next
+        self._next += 1
+        self.objects[h] = v
+        return h
+
+    def enc(self, v, depth=0, root=False):
+        if depth > _MAX_DEPTH:
+            return {"t": "opaque", "type": type(v).__name__}
+        if v is None or isinstance(v, (bool, str)):
+            return {"t": "p", "v": v}
+        if isinstance(v, int):
+            return ({"t": "p", "v": v} if -(2 ** 63) < v < 2 ** 63
+                    else {"t": "bigint", "v": str(v)})
+        if isinstance(v, float):
+            return _num(v) or {"t": "p", "v": v}
+        if isinstance(v, bytes):
+            return {"t": "bytes", "v": base64.b64encode(v[:_MAX_STR]).decode("ascii")}
+        if isinstance(v, (list, tuple, set, frozenset)):
+            kind = {list: "list", tuple: "tuple", set: "set", frozenset: "set"}[type(v)]
+            return {"t": kind, "v": [self.enc(x, depth + 1) for x in list(v)[:_MAX_ITEMS]]}
+        if isinstance(v, dict):
+            return {"t": "dict", "v": [
+                [self.enc(k, depth + 1), self.enc(x, depth + 1)]
+                for k, x in list(v.items())[:_MAX_ITEMS]]}
+        mod = type(v).__module__
+        if mod.startswith("pandas.") and type(v).__name__ == "DataFrame":
+            try:
+                return {"t": "df", "v": v.to_json(orient="table")}
+            except Exception:
+                pass
+        if mod.startswith("pandas.") and type(v).__name__ == "Series":
+            try:
+                return {"t": "series", "v": v.to_json(orient="table")}
+            except Exception:
+                pass
+        if isinstance(v, type) and issubclass(v, BaseException):
+            return {"t": "exccls", "v": {"name": v.__name__,
+                    "bases": [b.__name__ for b in v.__bases__ if b is not object]}}
+        if isinstance(v, BaseException):
+            return {"t": "exc", "v": {"name": type(v).__name__,
+                    "bases": [b.__name__ for b in type(v).__bases__ if b is not object],
+                    "msg": str(v)[:2000]}}
+        if (root and isinstance(v, (types.FunctionType, type))
+                and getattr(v, "__module__", None) == "solucja"):
+            return {"t": "fn", "v": getattr(v, "__name__", "?")}
+        return {"t": "obj", "v": {"handle": self.handle(v), "type": type(v).__name__}}
+
+    def dec(self, d, depth=0):
+        t, v = d.get("t"), d.get("v")
+        if t == "p":
+            return v
+        if t == "bytes":
+            return base64.b64decode(v)
+        if t == "list":
+            return [self.dec(x, depth + 1) for x in v]
+        if t == "tuple":
+            return tuple(self.dec(x, depth + 1) for x in v)
+        if t == "set":
+            return set(self.dec(x, depth + 1) for x in v)
+        if t == "dict":
+            return {self.dec(k, depth + 1): self.dec(x, depth + 1) for k, x in v}
+        if t in ("df", "series"):
+            import pandas as pd
+            obj = pd.read_json(io.StringIO(v), orient="table")
+            return obj if t == "df" else obj.iloc[:, 0]
+        if t == "ref":
+            if v["k"] == "name":
+                return getattr(self.modul, v["name"])
+            return self.objects.get(v["handle"])
+        if t == "func":
+            code = marshal.loads(base64.b64decode(v["code"]))
+            defaults = tuple(self.dec(x, depth + 1) for x in v["defaults"])
+            closure = tuple(types.CellType(self.dec(x, depth + 1)) for x in v["closure"])
+            return types.FunctionType(code, self.modul.__dict__, v["name"], defaults, closure)
+        if t == "typeref":
+            return getattr(builtins, v, None) or getattr(self.modul, v, None)
+        if t == "opaque_arg":
+            raise TypeError("argument nieprzenoszalny przez protokół danych")
+        raise ValueError("nieznany tag argumentu: %r" % (t,))
+
+    def target(self, t):
+        if t["k"] == "name":
+            name = t["name"]
+            if "." in name:
+                import importlib
+                mod, _, attr = name.rpartition(".")
+                return getattr(importlib.import_module(mod), attr)
+            return getattr(self.modul, name)
+        o = self.objects.get(t["handle"])
+        if o is None:
+            raise LookupError("uchwyt obiektu wygasł")
+        return o
+
+
+_W = _Worker()
+
+
+def _send(obj):
+    try:
+        _WRITE(_FD, (json.dumps(obj, ensure_ascii=False, allow_nan=False,
+                                default=str) + chr(10)).encode("utf-8"))
+    except Exception:
+        try:
+            _WRITE(_FD, b'{"fatal":"write"}' + chr(10).encode())
+        except Exception:
+            pass
+
+
+def _main():
+    import_error = None
+    try:
+        sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                       "..", "kod"))
+        import solucja
+        _W.modul = solucja
+    except BaseException:
+        import_error = traceback.format_exc()[-2000:]
+    _send({"hello": True, "import_error": import_error})
+
+    for line in _STDIN:
+        line = line.strip()
+        if not line:
+            continue
+        try:
+            req = json.loads(line)
+        except Exception:
+            _send({"fatal": "bad json"})
+            os._exit(2)
+        if req.get("op") == "quit":
+            os._exit(0)
+        rid, op = req.get("id"), req.get("op")
+        try:
+            if op == "snapshot":
+                if import_error:
+                    raise RuntimeError("import solucja: " + import_error)
+                out = {}
+                for n, v in vars(_W.modul).items():
+                    if not n.startswith("_"):
+                        out[n] = _W.enc(v, 0, True)
+                val = {"t": "dict", "v": [
+                    [{"t": "p", "v": k}, x] for k, x in out.items()]}
+            elif op == "call":
+                fn = _W.target(req["target"])
+                args = [_W.dec(a) for a in req.get("args", [])]
+                kwargs = {k: _W.dec(x) for k, x in req.get("kwargs", {}).items()}
+                val = _W.enc(fn(*args, **kwargs))
+            elif op == "get":
+                val = _W.enc(getattr(_W.target(req["target"]), req["attr"]))
+            elif op == "item":
+                val = _W.enc(_W.target(req["target"])[_W.dec(req["key"])])
+            elif op == "len":
+                val = _W.enc(len(_W.target(req["target"])))
+            elif op == "bool":
+                val = _W.enc(bool(_W.target(req["target"])))
+            elif op == "iterator":
+                val = _W.enc(iter(_W.target(req["target"])))
+            elif op == "next":
+                val = _W.enc(next(_W.target(req["target"])))
+            elif op == "eq":
+                val = _W.enc(_W.target(req["target"]) == _W.dec(req["other"]))
+            else:
+                raise ValueError("nieznana operacja: %r" % (op,))
+            _send({"id": rid, "ok": True, "v": val})
+        except BaseException as exc:
+            if isinstance(exc, BaseException) and not isinstance(exc, (KeyboardInterrupt,)):
+                _send({"id": rid, "ok": False, "err": _W.enc(exc)})
+            else:
+                _send({"id": rid, "ok": False,
+                       "err": {"t": "exc", "v": {"name": "RuntimeError",
+                               "bases": [], "msg": str(exc)}}})
+    os._exit(0)
+
+
+_main()
+'''
+
+
+# ============================================================== gradowanie
+def _wykonaj_testy_w_rodzicu(test_code: str, session: "_Session",
+                             data_files: dict[str, str], meta: bool,
+                             solver_src: str, tmp: str) -> tuple[int, str]:
+    """Asercje biegną TUTAJ, w procesie gradera. Dziecko ich nie widzi."""
+    import ast
+    import contextlib
+
+    licznik = [0]
+
+    def _lb_assert(warunek, *a):
+        licznik[0] += 1
+        if not warunek:
+            raise AssertionError(a[0] if a else "asercja nie przeszla")
+
+    class _Licznik(ast.NodeTransformer):
+        def visit_Assert(self, node):
+            self.generic_visit(node)
+            argumenty = [node.test]
+            if node.msg is not None:
+                argumenty.append(node.msg)
+            return ast.copy_location(ast.Expr(value=ast.Call(
+                func=ast.Name(id="_lb_assert", ctx=ast.Load()),
+                args=argumenty, keywords=[])), node)
+
+    g: dict[str, Any] = {"__name__": "__ocena__", "_lb_assert": _lb_assert}
+    g.update(session.snapshots)
+
+    class _ModulProxy:
+        """Moduł, którego stanowe obiekty muszą POWSTAĆ W DZIECKU.
+
+        `kod-jakosc-bezpieczenstwo` robi `conn = sqlite3.connect(':memory:')`
+        w teście. Prawdziwy `sqlite3.Connection` nie przejdzie przez bezpieczny
+        kodek (i nie wolno użyć pickle — kandydat kontroluje dziecko). Proxy
+        sprawia, że Connection powstaje po stronie dziecka i jest adresowany
+        uchwytem, a `get_user(conn, ...)` dostaje ten sam obiekt przez `ref`.
+        """
+        def __init__(self, sesja, nazwa):
+            self._sesja, self._nazwa = sesja, nazwa
+
+        def __getattr__(self, attr):
+            if attr.startswith("_"):
+                raise AttributeError(attr)
+            return self._sesja.function_proxy(f"{self._nazwa}.{attr}")
+
+    _zapisane_moduly: dict[str, Any] = {}
+    for _m in ("sqlite3",):
+        _zapisane_moduly[_m] = sys.modules.get(_m)
+        sys.modules[_m] = _ModulProxy(session, _m)
+
+    # Zadania z `open(...)` czytają pliki DANYCH, nie pliki gradera.
+    _prawdziwy_open = open
+
+    def _open(path, *a, **kw):
+        nazwa = os.path.basename(str(path))
+        if nazwa in data_files and not kw.get("w") and not kw.get("a"):
+            return io.StringIO(data_files[nazwa])
+        return _prawdziwy_open(path, *a, **kw)
+
+    g["open"] = _open
+
+    if meta:
+        # `kod-test-jednostkowy` dzieli WŁASNY plik po sygnaturze harnessu.
+        # Odtwarzamy ten plik w katalogu gradera (kod modelu + test_code),
+        # ale wykonujemy tylko `test_code` — kod modelu jest tu DANYMI.
+        sciezka = os.path.join(tmp, "answer.py")
+        with open(sciezka, "w", encoding="utf-8") as fh:
+            fh.write(solver_src + "\n\n" + test_code + "\n")
+        g["__file__"] = sciezka
+
+    # `from solucja import x` — moduł-proxy zamiast prawdziwego importu.
+    modul = types.ModuleType("solucja")
+    modul.__dict__.update(session.snapshots)
+    stary = sys.modules.get("solucja")
+    sys.modules["solucja"] = modul
+
+    bufor = io.StringIO()
+    _cwd = os.getcwd()
+    try:
+        drzewo = _Licznik().visit(ast.parse(test_code, "<testy>"))
+        ast.fix_missing_locations(drzewo)
+        # `pd.read_csv('sales.csv')` omija nasz `open` proxy (C-level I/O).
+        # Pliki danych leżą w tym samym tmpdirze, więc na czas testów
+        # ustawiamy cwd gradera i przywracamy je w finally.
+        os.chdir(tmp)
+        with contextlib.redirect_stdout(bufor), contextlib.redirect_stderr(bufor):
+            exec(compile(drzewo, "<testy>", "exec"), g)
+        return licznik[0], ""
+    except BaseException as exc:
+        return licznik[0], f"{type(exc).__name__}: {exc}"[:600]
+    finally:
+        os.chdir(_cwd)
+        for _m, _poprzedni in _zapisane_moduly.items():
+            if _poprzedni is None:
+                sys.modules.pop(_m, None)
+            else:
+                sys.modules[_m] = _poprzedni
+        if stary is None:
+            sys.modules.pop("solucja", None)
+        else:
+            sys.modules["solucja"] = stary
+
+
+def run_rpc(code: str, test_code: str, data_files: dict[str, str] | None,
+            timeout_s: int, memory_mb: int,
+            framed, limits_kwargs, clean_env, python_exe: str) -> dict:
+    """Główny punkt wejścia. Zwraca ten sam kształt co run_python_sandboxed."""
+    from .sandbox import _shq
+
+    data_files = data_files or {}
+    solver_src = code + "\n"
+    meta = "__file__" in test_code
+    deadline = time.monotonic() + timeout_s
+
+    with tempfile.TemporaryDirectory(prefix="lb-rpc-") as tmp:
+        for name, content in data_files.items():
+            target = os.path.join(tmp, name)
+            os.makedirs(os.path.dirname(target) or tmp, exist_ok=True)
+            with open(target, "w", encoding="utf-8") as fh:
+                fh.write(content)
+        for nazwa, tresc in {
+            "kod/solucja.py": solver_src,
+            "ocena/worker.py": _WORKER_SRC,
+        }.items():
+            cel = os.path.join(tmp, nazwa)
+            os.makedirs(os.path.dirname(cel), exist_ok=True)
+            with open(cel, "w", encoding="utf-8") as fh:
+                fh.write(tresc)
+
+        entry = "ocena/worker.py"
+        python_cmd = " ".join([_shq(python_exe), "-I", "-B", _shq(entry)])
+        cmd = framed(python_cmd, tmp)
+        try:
+            proc = subprocess.Popen(
+                cmd, cwd=tmp, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE, text=True, encoding="utf-8",
+                errors="replace", bufsize=1, env=clean_env({}),
+                **limits_kwargs(memory_mb),
+            )
+        except OSError as exc:
+            return {"passed": False, "output": f"blad uruchomienia: {exc}",
+                    "safe": True, "returncode": None}
+
+        answers: queue.Queue = queue.Queue()
+        err_lines: list[str] = []
+
+        def _czytaj_odpowiedzi():
+            try:
+                for linia in proc.stdout:
+                    linia = linia.strip()
+                    if not linia:
+                        continue
+                    try:
+                        msg = json.loads(linia)
+                    except ValueError:
+                        answers.put({"fatal": "bad json", "raw": linia[:200]})
+                        continue
+                    if "id" in msg or "fatal" in msg:
+                        answers.put(msg)
+                    # `hello` obsługujemy osobną kolejką poniżej
+                    elif "hello" in msg:
+                        answers.put(msg)
+            except (OSError, ValueError):
+                pass
+            finally:
+                answers.put({"eof": True})
+
+        def _czytaj_stderr():
+            try:
+                for linia in proc.stderr:
+                    if len(err_lines) < 200:
+                        err_lines.append(linia.rstrip())
+            except (OSError, ValueError):
+                pass
+
+        t1 = threading.Thread(target=_czytaj_odpowiedzi, daemon=True)
+        t2 = threading.Thread(target=_czytaj_stderr, daemon=True)
+        t1.start(); t2.start()
+
+        session = _Session(proc, answers, err_lines, float(timeout_s), deadline)
+
+        def _zamknij_stdin():
+            # Dziecko, które zrobiło os._exit, zostawia pipe zamknięty; GC
+            # TextIOWrapper próbuje flushować i drukuje ignorowany
+            # BrokenPipeError. Zamknięcie jawne (z wyciszeniem) czyści stderr.
+            try:
+                proc.stdin.close()
+            except (OSError, ValueError, BrokenPipeError):
+                pass
+
+        def _fail(powod: str) -> dict:
+            session.quit()
+            _zamknij_stdin()
+            try:
+                proc.wait(timeout=2)
+            except subprocess.TimeoutExpired:
+                proc.kill(); proc.wait()
+            log = "\n".join(err_lines[-8:])[:600]
+            return {"passed": False,
+                    "output": (powod + ("\n" + log if log else ""))[:900],
+                    "safe": True, "returncode": proc.returncode}
+
+        # 1) hello — dziecko zaimportowało (albo nie) kod kandydata.
+        left = deadline - time.monotonic()
+        try:
+            hello = answers.get(timeout=max(0.1, left))
+        except queue.Empty:
+            return _fail(f"TIMEOUT po {timeout_s}s (brak startu workera)")
+        if hello.get("eof") or not hello.get("hello"):
+            return _fail("BLAD: worker nie wystartował / naruszenie protokołu")
+        if hello.get("import_error"):
+            return _fail("BLAD: kod nie dal sie zaladowac\n" + hello["import_error"][:400])
+
+        # 2) snapshot przestrzeni nazw kandydata -> globals testów w RODZICU.
+        try:
+            session.snapshot()
+            n, blad = _wykonaj_testy_w_rodzicu(
+                test_code, session, data_files, meta, solver_src, tmp)
+        except _RpcError as exc:
+            return _fail(f"BLAD: {exc}")
+        except BaseException as exc:
+            return _fail(f"BLAD: wyjątek w graderze: {type(exc).__name__}: {exc}")
+
+        session.quit()
+        _zamknij_stdin()
+        try:
+            proc.wait(timeout=3)
+        except subprocess.TimeoutExpired:
+            proc.kill(); proc.wait()
+
+        log = "\n".join(err_lines[-8:]).strip()
+        if blad:
+            out = f"[asercje: {n}] {blad}"
+            if log:
+                out += "\n" + log[:300]
+            passed = False
+        elif n <= 0:
+            passed = False
+            out = "BLAD: testy nie wykonaly ani jednej asercji"
+        else:
+            passed = True
+            out = f"[asercje: {n}] PASS"
+            if log:
+                out += "\n" + log[:300]
+        return {"passed": passed, "output": out[:900], "safe": True,
+                "returncode": proc.returncode, "grader": "rpc"}

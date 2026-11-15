@@ -1,0 +1,7 @@
+requests>=2.31
+PyYAML>=6.0
+pytest>=8.0
+# Wymagane przez zadania `dane-pandas-*` (kind=code, test_code importuje pandas).
+# Bez nich te zadania kończyły się `ModuleNotFoundError` i zerem — liczonym jako
+# błąd modelu, mimo poprawnego kodu (patrz B.2k4 w docs/code-review.md).
+pandas>=2.0

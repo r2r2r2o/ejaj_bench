@@ -1,0 +1,55 @@
+# #87 (P2): „package the application with a reproducible environment".
+# Do tej pory projekt był uruchamiany wyłącznie przez `PYTHONPATH=.` i
+# `python -m localbench`. Teraz ma jawny build backend, zależności, punkt
+# wejścia i konfigurację pytest — `pip install -e .` daje to samo CLI.
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "localbench"
+version = "1.0.0"
+description = "Benchmark lokalnych modeli LLM (llama-server / LM Studio): speed, quality, mini-SWE"
+readme = "README.md"
+requires-python = ">=3.11"
+# Te same wersje co requirements.txt — jeden plik nie może mówić czego innego.
+# pandas jest zależnością RUNTIME, nie „dev": test_code zadań `dane-pandas-*`
+# importuje pandas w procesie gradera.
+# pytest też jest runtime: mini_swe.grade_repo woła `python -m pytest`.
+dependencies = [
+    "requests>=2.31",
+    "PyYAML>=6.0",
+    "pytest>=8.0",
+    "pandas>=2.0",
+]
+
+[project.optional-dependencies]
+dev = ["build>=1.2", "ruff>=0.6"]
+
+[project.scripts]
+localbench = "localbench.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["localbench*"]
+# `tools/` NIE jest pakietem dystrybuowanym: to bramki i audyty repozytorium.
+namespaces = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+# Świadomie BEZ addopts: pełna bramka (`pytest tests -q`) ma dawać dokładnie
+# ten sam wynik co przed #87. Markery służą do WYBORU podzbioru w CI, nie do
+# zmiany domyślnego przebiegu.
+markers = [
+    "toolchain: wymaga opcjonalnego narzędzia (C/C++/Java/Kotlin/Node/PGlite) albo uruchamia je; pomijane w szybkiej bramce CI",
+    "slow: trwa ponad ~30 s (pełny audyt, mock-serwer z wieloma zadaniami)",
+]
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+
+[tool.ruff.lint]
+# Kod historyczny ma dłuższe linie i wiele `except Exception` z uzasadnionych
+# powodów (#65/#67). ruff jest opcją `dev`, nie bramką obowiązkową.
+select = ["E9", "F63", "F7", "F82"]

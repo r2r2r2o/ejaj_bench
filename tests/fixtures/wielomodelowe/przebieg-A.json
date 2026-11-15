@@ -1,0 +1,35 @@
+{
+ "meta": {},
+ "models": [
+  {
+   "name": "bielik",
+   "quality": {
+    "pct": 50.0,
+    "tasks": [
+     {
+      "key": "a",
+      "score": 1.0,
+      "level": "E",
+      "domain": "matematyka",
+      "difficulty": 1
+     }
+    ]
+   }
+  },
+  {
+   "name": "qwen",
+   "quality": {
+    "pct": 70.0,
+    "tasks": [
+     {
+      "key": "a",
+      "score": 1.0,
+      "level": "E",
+      "domain": "matematyka",
+      "difficulty": 1
+     }
+    ]
+   }
+  }
+ ]
+}

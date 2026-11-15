@@ -1,0 +1,210 @@
+"""Realne uruchamianie SQL w PostgreSQL (przez PGlite/WASM) oraz kompilacja Kotlina.
+
+Dlaczego tak:
+  * `sqlite3` w Pythonie to standardowa biblioteka — zadania `dane` działają zawsze.
+  * PostgreSQL **nie ma** serwera w tym środowisku (brak `psql`, `postgres`), ale jest
+    `node` + PGlite, czyli prawdziwy PostgreSQL 18 skompilowany do WASM. To nie atrapa:
+    okna, `generate_series`, `jsonb`, `RETURNING`, typy `numeric` działają jak w produkcji.
+  * `kotlinc` leży w `tools/kotlinc` (pobrany raz), więc Kotlin też jest **realnie
+    kompilowany i uruchamiany** na JVM, a nie oceniany po słowach kluczowych.
+
+Brak narzędzia => `ToolchainMissing`, a nie 0 punktów. Zadanie jest wtedy pomijane
+i nie wchodzi do mianownika (tak samo jak C/C++/Java bez kompilatora).
+"""
+from __future__ import annotations
+
+import json
+import os
+import shutil
+import subprocess
+import tempfile
+
+from .util import truncate
+
+MAX_OUTPUT = 2000
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+
+class ToolchainMissing(RuntimeError):
+    """Brak node/kotlinc — to nie jest błąd modelu."""
+
+
+def _which(*names: str) -> str | None:
+    """Szuka narzędzia w PATH, a potem w `tools/` — jak `native._which`.
+
+    Node pobrany przez `tools/Uruchom-Windows.bat` leży w `tools/node`, więc
+    benchmark działa od razu, bez restartu konsoli po zmianie PATH.
+    """
+    from .native import _which as _which_global
+
+    return _which_global(*names)
+
+
+def pg_runner_path() -> str | None:
+    """Ścieżka do runnera PGlite, jeśli node i paczka są na miejscu."""
+    runner = os.path.join(ROOT, "tools", "pg", "run_sql.mjs")
+    pkg = os.path.join(ROOT, "tools", "pg", "node_modules", "@electric-sql", "pglite")
+    if os.path.isfile(runner) and os.path.isdir(pkg):
+        return runner
+    return None
+
+
+def kotlinc_path() -> str | None:
+    """kotlinc z PATH albo z tools/kotlinc (pobrany lokalnie).
+
+    Uwaga: rozpakowany ZIP z GitHuba bywa bez bitu +x (a snapshoty potrafią go zgubić),
+    więc sprawdzamy też uprawnienia i naprawiamy je doraźnie — inaczej dostajemy
+    mylące „KOMPILACJA NIEUDANA: Permission denied” zamiast uczciwego braku narzędzia.
+    """
+    found = _which("kotlinc")
+    if found:
+        return found
+    local = os.path.join(ROOT, "tools", "kotlinc", "bin", "kotlinc")
+    if os.path.isfile(local):
+        if not os.access(local, os.X_OK):
+            try:
+                os.chmod(local, 0o755)
+            except OSError:
+                return None
+        return local
+    return None
+
+
+def toolchain_status() -> dict[str, dict]:
+    node = _which("node")
+    ktc = kotlinc_path()
+    java = _which("java")
+    runner = pg_runner_path()
+    return {
+        "postgres": {"ok": bool(node and runner), "path": (node if (node and runner) else None),
+                     "note": "PGlite/WASM" if (node and runner) else "brak node lub paczki PGlite"},
+        "kotlin": {"ok": bool(ktc and java), "path": ktc,
+                   "note": "kotlinc + JVM" if (ktc and java) else "brak kotlinc/java"},
+    }
+
+
+def _run(cmd: list[str], cwd: str, timeout_s: int, stdin_data: str | None = None,
+         memory_mb: int | None = None) -> dict:
+    from .sandbox import _limits_kwargs
+
+    env = {**os.environ, "LANG": "C.UTF-8", "LC_ALL": "C.UTF-8", "PYTHONIOENCODING": "utf-8"}
+    env.pop("PYTHONPATH", None)
+    limits = _limits_kwargs(memory_mb) if memory_mb else {}
+    try:
+        proc = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True,
+                              timeout=timeout_s, env=env, input=stdin_data, **limits)
+    except subprocess.TimeoutExpired:
+        return {"returncode": -1, "output": f"TIMEOUT po {timeout_s}s"}
+    except OSError as exc:
+        return {"returncode": -1, "output": f"błąd uruchomienia: {exc}"}
+    out = ((proc.stdout or "") + (proc.stderr or "")).strip()
+    return {"returncode": proc.returncode, "output": truncate(out, MAX_OUTPUT)}
+
+
+# --------------------------------------------------------------- PostgreSQL
+def run_postgres(query: str, setup: str, expected: list[tuple], timeout_s: int = 60) -> dict:
+    """Wykonuje SELECT w prawdziwym PostgreSQL i porównuje wynik z oczekiwanym.
+
+    `expected` to lista krotek — porównujemy wartości po normalizacji typów
+    (numeric przychodzi jako napis, więc sprowadzamy do liczby, gdy się da).
+    """
+    import re
+
+    if not query.strip():
+        return {"passed": False, "output": "brak zapytania SQL"}
+    # zapytanie modelu ma tylko czytać — bez DDL/DML, żeby nie zepsuć danych zadania
+    if re.search(r"\b(drop|delete|update|insert|alter|create|truncate|grant|copy)\b", query, re.I):
+        return {"passed": False, "output": "zapytanie musi być tylko do odczytu (SELECT)"}
+
+    runner = pg_runner_path()
+    node = _which("node")
+    if not (runner and node):
+        raise ToolchainMissing("brak node lub paczki PGlite (tools/pg)")
+
+    payload = json.dumps({"setup": setup, "query": query})
+    # WASM rezerwuje duży obszar pamięci WIRTUALNEJ — RLIMIT_AS go ubija
+    # ("WebAssembly.Memory(): could not allocate memory"). Jak przy JVM: sam timeout.
+    res = _run([node, runner], cwd=os.path.dirname(runner), timeout_s=timeout_s,
+               stdin_data=payload, memory_mb=None)
+    if res["returncode"] != 0:
+        return {"passed": False, "output": res["output"][:600]}
+
+    try:
+        data = json.loads(res["output"].strip().splitlines()[-1])
+    except (ValueError, IndexError):
+        return {"passed": False, "output": f"nieczytelna odpowiedź runnera: {res['output'][:300]}"}
+
+    if not data.get("ok"):
+        return {"passed": False, "output": f"błąd PostgreSQL: {data.get('error', '')[:400]}"}
+
+    def norm_row(row) -> tuple:
+        if isinstance(row, dict):
+            vals = list(row.values())
+        else:
+            vals = list(row)
+        out = []
+        for v in vals:
+            if v is None:
+                out.append(None)
+                continue
+            if isinstance(v, bool):
+                out.append(v)
+                continue
+            if isinstance(v, (int, float)):
+                out.append(round(float(v), 6))
+                continue
+            s = str(v).strip()
+            try:  # numeric/float przychodzą jako napisy
+                out.append(round(float(s), 6))
+            except ValueError:
+                out.append(s)
+        return tuple(out)
+
+    got = [norm_row(r) for r in (data.get("rows") or [])][:50]
+    want = [norm_row(r) for r in expected][:50]
+    if got == want:
+        # Komunikat jak w ścieżce `kind="sql"` — wcześniej było samo „PASS”, więc
+        # w logu i raporcie nie było widać, ILE wierszy zwróciło zapytanie.
+        # Dwie ścieżki SQL dawały różne szczegóły przy tym samym wyniku.
+        return {"passed": True, "output": f"wynik zgodny ({len(got)} wierszy): {got[:5]}"}
+    return {"passed": False, "output": f"oczekiwano {want[:10]}, otrzymano {got[:10]}"}
+
+
+# ------------------------------------------------------------------- Kotlin
+def run_kotlin(code: str, timeout_s: int = 40) -> dict:
+    """Kompiluje kod Kotlina przez kotlinc i uruchamia na JVM."""
+    ktc = kotlinc_path()
+    java = _which("java")
+    if not (ktc and java):
+        raise ToolchainMissing("brak kotlinc (tools/kotlinc) lub java w PATH")
+
+    with tempfile.TemporaryDirectory(prefix="lb-kt-") as tmp:
+        src = os.path.join(tmp, "Answer.kt")
+        jar = os.path.join(tmp, "answer.jar")
+        with open(src, "w", encoding="utf-8") as fh:
+            fh.write(code)
+        comp = _run([ktc, src, "-include-runtime", "-d", jar, "-nowarn"],
+                    cwd=tmp, timeout_s=max(timeout_s, 180), memory_mb=None)
+        if comp["returncode"] != 0 or not os.path.isfile(jar):
+            return {"passed": False, "stage": "kompilacja",
+                    "output": f"KOMPILACJA NIEUDANA:\n{comp['output']}"}
+        # JVM rezerwuje dużo pamięci wirtualnej — jak przy Javie, nie limitujemy RLIMIT_AS
+        run = _run([java, "-XX:+UseSerialGC", "-Xmx256m", "-jar", jar],
+                   cwd=tmp, timeout_s=timeout_s, memory_mb=None)
+        return {"passed": run["returncode"] == 0, "stage": "uruchomienie",
+                "output": run["output"] or "(brak wyjścia)"}
+
+
+def check_stdout(result: dict, expected_lines: list[str]) -> tuple[bool, str]:
+    """Czy program wypisał dokładnie oczekiwane linie (tolerancja białych znaków)."""
+    if not result.get("passed"):
+        return False, result.get("output", "")[:600]
+    from .util import line_matches
+
+    got = [ln.strip() for ln in (result.get("output") or "").splitlines() if ln.strip()]
+    want = [ln.strip() for ln in expected_lines if ln.strip()]
+    # porównujemy linia-po-linii z pominięciem diakrytyków i kodowania konsoli:
+    # „C++ działa” zalicza zadanie, które oczekuje „C++ dziala” (karałoby za polszczyznę)
+    if len(got) >= len(want) and all(line_matches(g, w) for g, w in zip(got, want)):
+        return True, "PASS"
+    return False, f"oczekiwano {want}, otrzymano {got[:len(want)] or got}"

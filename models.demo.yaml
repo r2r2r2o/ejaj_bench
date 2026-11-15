@@ -1,0 +1,11 @@
+# Plik wygenerowany przez tools/demo_offline.sh
+models:
+  - name: mock-szybki-duzy
+    base_url: http://127.0.0.1:18080
+    source: "MOCK (demo) - skill 0.88, ~210 tok/s"
+  - name: mock-sredni
+    base_url: http://127.0.0.1:18081
+    source: "MOCK (demo) - skill 0.72, ~95 tok/s"
+  - name: mock-maly-szybki
+    base_url: http://127.0.0.1:18082
+    source: "MOCK (demo) - skill 0.45, ~330 tok/s"

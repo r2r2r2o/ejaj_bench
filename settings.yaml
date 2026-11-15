@@ -1,0 +1,11 @@
+# Opcjonalne ustawienia przebiegu (można też nadpisać flagami CLI / zmiennymi środowiskowymi).
+
+timeout_s: 900             # limit czasu jednego zapytania do modelu
+temperature: 0.0           # 0 = powtarzalnie; nie zmieniaj między modelami!
+seed: 42
+max_tokens_quality: 1024   # górny limit odpowiedzi w zadaniach jakościowych
+results_dir: results
+
+# mini-SWE
+swe_budget_steps: 12       # liczba kroków agenta na repozytorium (12 zwykle wystarcza)
+swe_test_timeout_s: 120

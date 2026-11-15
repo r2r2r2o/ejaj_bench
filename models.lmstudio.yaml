@@ -1,0 +1,18 @@
+# LM Studio jako backend (przykład: Bielik 4.5B v3.0 Instruct).
+#
+# 1. Uruchom w LM Studio: Developer → Start Server (domyślnie port 1234).
+# 2. Wczytaj model w zakładce czatu (musi być w stanie `loaded`).
+# 3. Sprawdź listę i skopiuj `id` DOKŁADNIE tak, jak je widzi serwer:
+#      curl http://127.0.0.1:1234/v1/models
+# 4. Wklej to `id` w polu `model_id` poniżej. Bez tego LM Studio zwróci:
+#      HTTP 400: model 'qbielik-4.5b-v3.0-instruct' not found
+#    (harness wypisze wtedy podpowiedź z listą dostępnych modeli)
+# 5. py -m localbench doctor --models-file models.lmstudio.yaml
+# 6. py -m localbench run --models-file models.lmstudio.yaml --layers quality speed \
+#      --max-tokens-cap 512
+
+models:
+  - name: bielik-4.5b-v3.0-instruct       # nazwa w raporcie (dowolna)
+    base_url: http://127.0.0.1:1234
+    model_id: bielik-4.5b-v3.0-instruct   # id z /v1/models — MUSI się zgadzać
+    source: "Bielik 4.5B v3.0 Instruct, LM Studio"

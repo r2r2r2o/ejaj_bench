@@ -1,0 +1,149 @@
+#!/usr/bin/env bash
+# ============================================================================
+# Jedyna bramka localbench (#87, P2). Uruchamia WSZYSTKO SZEREGOWO.
+#
+# Dlaczego szeregowo: w #86 pełny pytest + validate + audit + sandbox + list
+# odpalone równolegle dały `1 failed / 383 passed` i `VAL=1` (1782/1786) —
+# 4 zadania `postgres` dostały `TIMEOUT po 60s`, choć PGlite było zainstalowane
+# i `INFRASTRUKTURA: 0`. Po powtórzeniu bez obciążenia: 384 passed, 1786/1786,
+# 297/1489/11990. To przeciążenie CPU, nie regresja. Bramka nie może sama
+# produkować fałszywych alarmów, więc NIE równoleglimy ciężkich kroków.
+#
+# Użycie:
+#   bash tools/gates.sh            # pełna bramka (~25-30 min)
+#   bash tools/gates.sh --quick    # platform-independent (~10-12 min):
+#                                 # AST + pytest -m "not toolchain"
+#                                 # + sandbox + list + manifest
+#
+# Kody wyjścia: 0 = wszystko OK, 1 = co najmniej jedna bramka zawiodła.
+# `audit_answers.py` zwraca 1 przy niepustym `bad` — to OCZEKIWANE i jawnie
+# obsłużone poniżej, nie jest traktowane jako awaria.
+# ============================================================================
+set -uo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$ROOT" || exit 1
+export PYTHONPATH="$ROOT${PYTHONPATH:+:$PYTHONPATH}"
+PY="${PYTHON:-python}"
+
+QUICK=0
+case "${1:-}" in
+    --quick) QUICK=1 ;;
+    -h|--help) sed -n '2,22p' "$0"; exit 0 ;;
+    "") ;;
+    *) echo "NIEZNANA OPCJA: $1 (dozwolone: --quick, --help)" >&2; exit 2 ;;
+esac
+
+TMP="$(mktemp -d)"
+cleanup() {
+    if [ "${GATES_KEEP_LOGS:-0}" = "1" ]; then
+        printf 'Logi zachowane: %s\n' "$TMP"
+    else
+        rm -rf "$TMP"
+    fi
+}
+trap cleanup EXIT
+
+BLADY=0
+ok()   { printf '  [ OK ] %s\n' "$1"; }
+zle()  { printf '  [FAIL] %s\n' "$1" >&2; BLADY=$((BLADY + 1)); }
+krok() { printf '\n=== %s ===\n' "$1"; }
+
+krok "0. AST: localbench/ + tests/ + aktywne narzedzia"
+"$PY" - "$TMP/ast.out" <<'PY' 2>"$TMP/ast.err"
+import ast, pathlib, sys
+pliki = (list(pathlib.Path("localbench").rglob("*.py"))
+         + list(pathlib.Path("tests").glob("*.py"))
+         + [pathlib.Path("tools") / n for n in (
+             "validate_tasks.py", "audit_answers.py", "tasks_version.py",
+             "audit_max_tokens.py", "podnies_max_tokens.py", "__init__.py")])
+bledy = []
+for p in pliki:
+    try:
+        ast.parse(p.read_text(encoding="utf-8"), filename=str(p))
+    except (SyntaxError, OSError) as e:
+        bledy.append(f"{p}: {e}")
+print(len(pliki), "plikow, bledow:", len(bledy))
+for b in bledy:
+    print(b)
+sys.exit(1 if bledy else 0)
+PY
+if [ $? -eq 0 ]; then ok "$(tail -1 "$TMP/ast.out")"; else zle "AST: $(cat "$TMP/ast.out" "$TMP/ast.err")"; fi
+
+krok "1. pytest (SZEREGOWO, bez innych procesow)"
+if [ "$QUICK" -eq 1 ]; then
+    DESC='pytest -m "not toolchain"'
+    "$PY" -m pytest -m "not toolchain" -q > "$TMP/pytest.out" 2> "$TMP/pytest.err"
+else
+    DESC='pytest tests -q'
+    "$PY" -m pytest tests -q > "$TMP/pytest.out" 2> "$TMP/pytest.err"
+fi
+RC=$?
+if [ "$RC" -eq 0 ]; then ok "$DESC -> $(tail -1 "$TMP/pytest.out")"
+else zle "$DESC (rc=$RC): $(tail -12 "$TMP/pytest.out") $(tail -12 "$TMP/pytest.err")"; fi
+
+krok "2. localbench sandbox"
+"$PY" -m localbench.cli sandbox > "$TMP/sb.out" 2> "$TMP/sb.err"
+if [ $? -eq 0 ] && grep -q "wszystkie testy izolacji przeszly\|wszystkie testy izolacji przeszły" "$TMP/sb.out"; then
+    ok "sandbox: $(tail -1 "$TMP/sb.out")"
+else
+    zle "sandbox: $(tail -8 "$TMP/sb.out") $(tail -8 "$TMP/sb.err")"
+fi
+
+krok "3. localbench list --tasks"
+"$PY" -m localbench.cli list --tasks > "$TMP/list.out" 2> "$TMP/list.err"
+RC=$?
+LINIE=$(wc -l < "$TMP/list.out")
+if [ "$RC" -eq 0 ] && [ "$LINIE" -gt 100 ]; then
+    ok "list --tasks: EXIT=0, $LINIE linii"
+else
+    zle "list --tasks (rc=$RC, $LINIE linii): $(tail -6 "$TMP/list.err")"
+fi
+
+krok "4. manifest CONTENT/RUBRIC/SET zgodny z manifest/tasks-manifest.json"
+"$PY" - > "$TMP/man.out" 2> "$TMP/man.err" <<'PY'
+import json, os, sys
+from localbench.tasks_version import compute_manifest
+m = compute_manifest()
+# Wersjonowany manifest jest w repo; stary results/ zachowany jako fallback
+# dla lokalnych przebiegów sprzed #87.
+sciezka = ("manifest/tasks-manifest.json"
+           if os.path.exists("manifest/tasks-manifest.json")
+           else "results/tasks-manifest.json")
+z = json.load(open(sciezka, encoding="utf-8"))
+zgodny = all(m[k] == z[k] for k in
+             ("set_label", "content_hash", "rubric_hash", "task_count"))
+print(m["set_label"], m["content_hash"][:12], m["rubric_hash"][:12],
+      m["task_count"], "ZGODNY", zgodny)
+sys.exit(0 if zgodny else 1)
+PY
+if [ $? -eq 0 ]; then ok "$(cat "$TMP/man.out")"; else zle "manifest: $(cat "$TMP/man.out" "$TMP/man.err")"; fi
+
+if [ "$QUICK" -eq 0 ]; then
+    krok "5. tools/validate_tasks.py"
+    "$PY" tools/validate_tasks.py > "$TMP/val.out" 2> "$TMP/val.err"
+    RC=$?
+    if [ "$RC" -eq 0 ] && grep -q "problemy: 0" "$TMP/val.out"; then
+        ok "$(tail -1 "$TMP/val.out")"
+    else
+        zle "validate (rc=$RC): $(tail -6 "$TMP/val.out") $(tail -6 "$TMP/val.err")"
+    fi
+
+    krok "6. tools/audit_answers.py (rc=1 przy niepustym bad jest OCZEKIWANY)"
+    "$PY" tools/audit_answers.py > "$TMP/aud.out" 2> "$TMP/aud.err"
+    RC=$?
+    INFRA=$(grep -c "INFRASTRUKTURA" "$TMP/aud.out" || true)
+    if [ "$RC" -eq 1 ] && [ "$INFRA" -eq 0 ]; then
+        ok "$(tail -1 "$TMP/aud.out") | INFRASTRUKTURA=0"
+    else
+        zle "audit (rc=$RC, INFRASTRUKTURA=$INFRA): $(tail -8 "$TMP/aud.out") $(tail -8 "$TMP/aud.err")"
+    fi
+fi
+
+printf '\n=== PODSUMOWANIE: %s bledow ===\n' "$BLADY"
+if [ "$BLADY" -ne 0 ]; then
+    printf 'Ustaw GATES_KEEP_LOGS=1, aby zachowac logi z %s\n' "$TMP" >&2
+    exit 1
+fi
+echo "WSZYSTKIE BRAMKI PRZESZLY ($([ "$QUICK" -eq 1 ] && echo quick || echo full))"
+exit 0

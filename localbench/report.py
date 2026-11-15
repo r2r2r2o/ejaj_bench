@@ -1,0 +1,1000 @@
+"""Generowanie raportu: tabela w terminalu + raport Markdown."""
+from __future__ import annotations
+
+import json
+import os
+from typing import Any
+
+from .util import human_ms, now_stamp
+
+
+# --------------------------------------------------------------------- terminal
+def _fmt(v: Any, spec: str = "", dash: str = "-") -> str:
+    """Formatuje liczbe/tekst do raportu. `None` -> myslnik.
+
+    `float(...)` takze dla TEKSTU z liczba: pliki wynikowe bywaja pisane recznie
+    albo przez starsze wersje harnessu (`"pct": "45.5"`), a wtedy
+    `format("45.5", ".2f")` rzuca `ValueError: Unknown format code 'f' for object
+    of type 'str'` i **wywala caly raport**. `_fmt` jest uzywane w kazdej tabeli.
+    """
+    if v is None:
+        return dash
+    if isinstance(v, str):
+        try:
+            v = float(v.replace(",", "."))
+        except ValueError:
+            return v
+    if isinstance(v, (int, float)):
+        try:
+            return format(v, spec or ".2f")
+        except (ValueError, TypeError):
+            return str(v)
+    return str(v)
+
+
+def _obiekt(v) -> dict:
+    """Warstwa wyniku jako OBIEKT. Zły typ => pusty słownik, nie traceback.
+
+    Wada #47: wszystkie miejsca w raporcie robiły `_obiekt(m.get("quality")).get(...)`.
+    Warunek `or {}` broni tylko przed `None` — a plik wynikowy z `"quality": "to nie
+    obiekt"` (ręczny zapis, uszkodzony merge) dawał
+    `AttributeError: 'str' object has no attribute 'get'` i wywalał CAŁY raport,
+    mimo że `_fmt`/`_liczba` w tym samym pliku obsługują złe typy pól.
+    """
+    return v if isinstance(v, dict) else {}
+
+
+def _table(headers: list[str], rows: list[list[str]], align: str = "l") -> str:
+    widths = [len(h) for h in headers]
+    for row in rows:
+        for i, cell in enumerate(row):
+            widths[i] = max(widths[i], len(cell))
+    sep = "  "
+    lines = [sep.join(h.ljust(widths[i]) for i, h in enumerate(headers))]
+    lines.append(sep.join("-" * widths[i] for i in range(len(headers))))
+    for row in rows:
+        lines.append(sep.join(cell.ljust(widths[i]) for i, cell in enumerate(row)))
+    return "\n".join(lines)
+
+
+def _jakosc_komorka(q: dict) -> str:
+    """Kolumna „Jakość” w podsumowaniu konsoli — z jawnym powodem, gdy jej nie ma.
+
+    Trzy różne sytuacje, które wcześniej wyglądały tak samo („-”):
+      * `max == 0` i są pominięcia infrastruktury -> `n/d (1786 pominięte)`,
+      * `max == 0` z błędami modelu -> `n/d (N bez odpowiedzi)`,
+      * brak danych o jakości -> `-`.
+    `pct` przy `max == 0` jest mylący: 0,00% znaczy „zmierzono zero punktów”,
+    a tu nie zmierzono NIC.
+    """
+    def _l(v) -> int:
+        try:
+            return int(v or 0)
+        except (TypeError, ValueError):
+            return 0
+
+    if (q.get("max") or 0) > 0 and q.get("pct") is not None:
+        return _fmt(q.get("pct")) + "%"
+    pominiete = _l(q.get("infra_skips"))
+    bez_odp = _l(q.get("model_errors")) or _l(q.get("errors_count"))
+    if pominiete:
+        return f"n/d ({pominiete} pominięte)"
+    if bez_odp:
+        return f"n/d ({bez_odp} bez odpowiedzi)"
+    return "-"
+
+
+def console_summary(results: dict) -> str:
+    rows = []
+    models = results.get("models", [])
+    # Ranking sortuje po `pct`, ale `pct` liczy się TYLKO z zadań ocenionych.
+    # Model, którego przebieg przerwał się po 4 zadaniach (wszystkie trafione),
+    # miał 100% i wygrywał z modelem ocenionym na 1452 zadaniach. Dlatego model
+    # z niepełnym pokryciem (< 90%) spada na koniec — nie jest porównywalny.
+    def _liczba(v, domyslna: float = -1.0) -> float:
+        """Patrz `_liczba` w `write_markdown` — ten sam problem w tabeli konsoli."""
+        if v is None:
+            return domyslna
+        if isinstance(v, str):
+            try:
+                v = float(v.replace(",", "."))
+            except ValueError:
+                return domyslna
+        try:
+            return float(v)
+        except (TypeError, ValueError):
+            return domyslna
+
+    def _klucz(m: dict) -> tuple:
+        q = _obiekt(m.get("quality"))
+        pokrycie = q.get("coverage_pct")
+        niepelny = pokrycie is not None and _liczba(pokrycie, 100.0) < 90.0
+        return (1 if niepelny else 0, -_liczba(q.get("pct")), -_liczba(_obiekt(m.get("swe")).get("pct")))
+
+    ranked = sorted(models, key=_klucz)
+    for i, m in enumerate(ranked, 1):
+        q = _obiekt(m.get("quality"))
+        s = _obiekt(m.get("swe"))
+        sp = _obiekt(m.get("speed")).get("summary") or {}
+        errors = m.get("errors") or []
+        rows.append(
+            [
+                str(i),
+                m.get("name") or "?",
+                # Wada #66: `pct` liczy się tylko z ocenionych zadań, a `max == 0`
+                # znaczy „NIE OCENIONO NIC” — nie „0%”. W przebiegu z Windows
+                # (1786 zadań pominiętych przez PermissionError) kolumna pokazywała
+                # „-”, a Status tylko pierwszy błąd, więc wyglądało to jak brak
+                # danych o modelu, a nie jak awaria środowiska na całej skali.
+                _jakosc_komorka(q),
+                # „0.00%” przy ZERO ocenionych repozytoriów to nie wynik modelu
+                # (wada #52) — wtedy uczciwie „-”.
+                (_fmt(s.get("pct")) + "%" if (s.get("pct") is not None
+                                              and (s.get("total") or 0) > 0) else "-"),
+                _fmt(sp.get("decode_tps"), ".1f"),
+                _fmt(sp.get("prefill_tps"), ".0f"),
+                _fmt((sp.get("ttft_s") or 0) * 1000 if sp.get("ttft_s") else None, ".0f") + " ms" if sp.get("ttft_s") else "-",
+                human_ms(_obiekt(m.get("timings")).get("total_s")) if _obiekt(m.get("timings")).get("total_s")
+                else human_ms(q.get("total_wall_s")),
+                ("BŁĄD: " + errors[0].splitlines()[0][:44]) if errors else "OK",
+            ]
+        )
+    headers = ["#", "Model", "Jakość", "mini-SWE", "decode t/s", "prefill t/s", "TTFT", "Czas", "Status"]
+    return _table(headers, rows) if rows else "(brak wyników)"
+
+
+# --------------------------------------------------------------------- markdown
+def _md_table(headers: list[str], rows: list[list[str]]) -> str:
+    out = ["| " + " | ".join(headers) + " |", "|" + "|".join(["---"] * len(headers)) + "|"]
+    for row in rows:
+        out.append("| " + " | ".join(cell.replace("|", "\\|") for cell in row) + " |")
+    return "\n".join(out)
+
+
+def _bar(pct: float | None, width: int = 10) -> str:
+    if pct is None:
+        return "-"
+    # `float(...)`: pliki wynikow maja czasem `"pct": "45.5"` (recznie pisane
+    # albo starszy format). `min(100.0, "45.5")` rzucalo TypeError i kladlo raport.
+    try:
+        pct = float(str(pct).replace(",", "."))
+    except (TypeError, ValueError):
+        return "-"
+    filled = int(round(width * max(0.0, min(100.0, pct)) / 100.0))
+    return "█" * filled + "·" * (width - filled) + f" {pct:.2f}%"
+
+
+def winner(models: list[dict], key: str, sub: str = "pct") -> dict | None:
+    """Najlepszy model w danej kategorii — ale tylko wśród OCENIONYCH w całości.
+
+    `pct` liczy się wyłącznie z zadań ocenionych, więc model, którego przebieg
+    przerwał się po kilku zadaniach, miałby 100% i zostałby „zwycięzcą”.
+    Model z pokryciem < 90% nie jest porównywalny — pomijamy go. Jeśli żaden
+    nie ma pełnego pokrycia, wracamy do wszystkich (lepszy wynik częściowy
+    niż brak werdyktu), ale ranking i tabela pokazują wtedy pokrycie.
+    """
+    scored = [(m, _obiekt(m.get(key)).get(sub)) for m in models]
+    scored = [(m, s) for m, s in scored if s is not None]
+    if not scored:
+        return None
+    # BRAK DANYCH O POKRYCIU ≠ PEŁNE POKRYCIE. Wcześniej `or 100.0` wstawiało
+    # 100 dla modeli bez pola `coverage_pct`, więc wybór „najlepszego modelu"
+    # (`winner`) mógł wskazać przebieg, o którym nic nie wiadomo o pokryciu,
+    # ponad przebiegiem oznaczonym jako niepełny (np. 40%).
+    # Zostawiamy tylko te, o których WIEMY, że są pełne; jeśli takich nie ma,
+    # schodzimy do wszystkich ocenionych.
+    def _pokrycie_znane(m: dict) -> float:
+        # Tekst nie może wywrócić raportu: `coverage_pct: "abc"` (ręczny plik)
+        # rzucał `ValueError: could not convert string to float` w środku
+        # wyboru „najlepszego modelu” — czyli cały raport padał na polu,
+        # które miało tylko POMAGAĆ w rankingu (wada #47).
+        wartosc = _obiekt(m.get("quality")).get("coverage_pct")
+        if wartosc is None:
+            return -1.0
+        try:
+            return float(str(wartosc).strip().replace(",", "."))
+        except (TypeError, ValueError):
+            return -1.0
+
+    pelne = [(m, s) for m, s in scored if _pokrycie_znane(m) >= 90.0]
+    return max(pelne or scored, key=lambda t: t[1])[0]
+
+
+def _tryb_przebiegu(modes: list[dict]) -> str:
+    """Jednozdaniowy opis trybu: sekwencyjnie czy równolegle, z iloma zadaniami.
+
+    `concurrency` w pliku jest `None` dla przebiegów sprzed wprowadzenia pola
+    (czyli sekwencyjnych) — dlatego `None` czytamy jako 1, a nie „nieznane”.
+    """
+    # `None` NIE jest „brakiem danych” — to przebieg sprzed pola, czyli 1.
+    # Wcześniejsza wersja robiła `discard(None)` PRZED sprawdzeniem różnic,
+    # więc [None, 2] wyglądało jak „tylko 2” i gubiło ostrzeżenie o różnych
+    # trybach (złapane testem `test_raport_pokazuje_tryb_przebiegu`).
+    surowe = [_obiekt(m.get("quality")).get("concurrency") for m in modes if m.get("quality")]
+    if not surowe:
+        return "sekwencyjnie (1 zadanie naraz)"
+    liczby = sorted({int(w) if w else 1 for w in surowe})
+    if len(liczby) > 1:
+        return f"**różny między modelami**: {liczby} — tok/s nieporównywalne"
+    n = liczby[0]
+    if n <= 1:
+        return "sekwencyjnie (1 zadanie naraz)"
+    return (f"równolegle, `--jobs {n}` — tok/s i TTFT to przepustowość, nie czas "
+            f"jednego zapytania")
+
+
+def write_markdown(results: dict, out_path: str) -> str:
+    meta = results.get("meta", {})
+    models = results.get("models", [])
+    # `meta.host` / `meta.settings` to OBIEKTY w pliku z tego harnessu, ale pliki
+    # wyników bywają pisane ręcznie i scalane (`merge`). Wtedy trafia się tekst:
+    # `host: "maszyna-A"` dawało `AttributeError: 'str' object has no attribute 'get'`
+    # w `host.get('cpu_model')` — surowy traceback przy `merge` I przy `report`.
+    # Zła wartość nie może wywalić raportu: pokazujemy ją, ale nie indeksujemy.
+    host = meta.get("host", {})
+    if not isinstance(host, dict):
+        host = {"platform": str(host)[:80]} if host else {}
+    settings = meta.get("settings", {})
+    if not isinstance(settings, dict):
+        settings = {}
+    cats: list[str] = []
+    for m in models:
+        for cat in (_obiekt(m.get("quality")).get("by_category") or {}):
+            if cat not in cats:
+                cats.append(cat)
+    domain_order = ["wiedza", "rozumowanie", "matematyka", "logika", "instrukcje", "kod", "debug",
+                    "dane", "programowanie", "csharp", "polski", "angielski"]
+    cats = [d for d in domain_order if d in cats] + [d for d in cats if d not in domain_order]
+
+    lines: list[str] = []
+    add = lines.append
+
+    add("# Benchmark lokalnych modeli LLM (llama.cpp / CPU)")
+    add("")
+    add(f"**Data pomiaru:** {meta.get('started', '?')} → {meta.get('finished', '?')}  ")
+    add(f"**Warstwy:** {', '.join(meta.get('layers', []))}  ")
+    add(f"**Harness:** localbench {meta.get('version', '')}  ")
+    # WERSJA ZESTAWU PYTAŃ w raporcie, nie tylko w JSON (B.2k).
+    # Bez tego dwa raporty markdown wyglądają identycznie, choć mogą być
+    # policzone na różnej liczbie pytań — a to zmienia wniosek (zmierzone:
+    # 0,8 vs 4,7 pkt proc. na tych samych dwóch modelach).
+    if meta.get("tasks_set_label"):
+        add(f"**Zestaw pytań:** `{meta['tasks_set_label']}` — {meta.get('tasks_count', '?')} zadań "
+            f"(treść `{str(meta.get('tasks_content_hash', ''))[:12]}`, "
+            f"ocena `{str(meta.get('tasks_rubric_hash', ''))[:12]}`)  ")
+    elif meta.get("tasks_version_error"):
+        add(f"**Zestaw pytań:** wersja niedostępna ({meta['tasks_version_error']})  ")
+    else:
+        add("**Zestaw pytań:** ⚠️ brak wersji — wynik ze starszego formatu, "
+            "nie porównuj go z nowszymi bez zawężenia do wspólnych zadań  ")
+    if meta.get("settings_note"):
+        add(f"**⚠️ Różne warunki:** {meta['settings_note']}  ")
+    if meta.get("tasks_drift"):
+        zrodla = ", ".join(f"`{k}`" for k in meta["tasks_drift"])
+        add(f"**⚠️ Rozjazd zestawu:** scalony wynik zawiera zadania z innego wydania "
+            f"({zrodla}) — pokrycie i wynik mogą być nieporównywalne  ")
+    if host:
+        add(f"**Sprzęt / system:** {host.get('cpu_model') or '?'} | rdzenie: {host.get('cpu_count', '?')} | "
+            f"RAM: {host.get('ram_gb') or '?'} GB | {host.get('platform', '')}")
+        # Przy „?” trzeba powiedziec, KTORY poziom odczytu zawiodl — inaczej
+        # nie da sie tego zdiagnozowac z samego raportu (patrz B.2b w code review).
+        braki = [f"{co}: {metoda}" for co, metoda in _obiekt(host.get("methods")).items()
+                 if metoda.startswith("brak")]
+        if braki:
+            add("")
+            add("> **Nie udało się odczytać danych sprzętowych** — " + "; ".join(braki) +
+                ". Podaj CPU/RAM ręcznie, jeśli wynik ma być porównywalny.")
+    # TRYB PRZEBIEGU — bez tego nie widać, że dwa pliki mierzono w RÓŻNYCH
+    # warunkach. Zmierzone: `045256` szedł sekwencyjnie (concurrency None),
+    # a `123120` z `--jobs 2`; porównywanie ich bez tej informacji jest
+    # nieuprawnione (patrz B.2o w code review).
+    tryb = _tryb_przebiegu(models)
+    if tryb:
+        add("")
+        add(f"**Tryb przebiegu:** {tryb}")
+    add("")
+    add("> Wyniki dotyczą **tej konkretnej maszyny, kwantyzacji i konfiguracji serwera**. "
+        "Liczby tok/s nie są uniwersalne; jakość jest powtarzalna (temperature 0, stały seed).")
+    add("")
+
+    # ------------------------------------------------------------ tabela główna
+    add("## 1. Tabela zbiorcza")
+    add("")
+    rows = []
+    def _liczba(v, domyslna: float = -1.0) -> float:
+        """Wartosc liczbowa z dowolnego zapisu (`45.5`, `"45.5"`, `"45,5"`).
+
+        `coverage_pct: "100.0"` (tekst) wywalalo `TypeError: '<' not supported
+        between instances of 'str' and 'float'` juz przy sortowaniu rankingu,
+        a `score: "1.0"` — `ValueError: Unknown format code 'f'` w tabeli.
+        Jeden zly rekord kladl CALY raport wszystkich modeli.
+        """
+        if v is None:
+            return domyslna
+        if isinstance(v, str):
+            try:
+                v = float(v.replace(",", "."))
+            except ValueError:
+                return domyslna
+        try:
+            return float(v)
+        except (TypeError, ValueError):
+            return domyslna
+
+    def _klucz_md(m: dict) -> tuple:
+        q = _obiekt(m.get("quality"))
+        pokrycie = q.get("coverage_pct")
+        niepelny = pokrycie is not None and _liczba(pokrycie, 100.0) < 90.0
+        return (1 if niepelny else 0, -_liczba(q.get("pct")), -_liczba(_obiekt(m.get("swe")).get("pct")))
+
+    ranked = sorted(models, key=_klucz_md)
+    for i, m in enumerate(ranked, 1):
+        q = _obiekt(m.get("quality"))
+        s = _obiekt(m.get("swe"))
+        sp = _obiekt(m.get("speed")).get("summary") or {}
+        # Gdy warstwa wydajnosci nie byla uruchamiana (`--layers quality`), nie ma
+        # obiektu `speed`. Wtedy NIE pokazujemy „-”: warstwa jakosci tez mierzy
+        # te same wielkosci (tokens_out/wall_s per zadanie) i liczy `avg_decode_tps`
+        # oraz `avg_ttft_s`. Wczesniej raport zostawial pustke w decode i TTFT
+        # mimo ze dane byly w JSON — wygladalo to jak brak pomiaru.
+        z_jakosci = False
+        if not sp and (q.get("avg_decode_tps") or q.get("avg_ttft_s")):
+            sp = {
+                "decode_tps": q.get("avg_decode_tps"),
+                "ttft_s": q.get("avg_ttft_s"),
+                "prefill_tps": None,      # jakosc nie mierzy prefillu osobno
+            }
+            z_jakosci = True
+        rows.append(
+            [
+                str(i),
+                f"**{m.get('name') or "?"}**",
+                _fmt(q.get("pct")) + "%" if q.get("pct") is not None else "-",
+                # „0.00%” przy ZERO ocenionych repozytoriów to nie wynik modelu
+                # (wada #52) — wtedy uczciwie „-”.
+                (_fmt(s.get("pct")) + "%" if (s.get("pct") is not None
+                                              and (s.get("total") or 0) > 0) else "-"),
+                (_fmt(sp.get("decode_tps"), ".1f") + ("*" if z_jakosci else ""))
+                if sp.get("decode_tps") else "-",
+                _fmt(sp.get("prefill_tps"), ".0f") if sp.get("prefill_tps") else "—",
+                (human_ms(sp.get("ttft_s")) + ("*" if z_jakosci else ""))
+                if sp.get("ttft_s") else "-",
+                human_ms(_obiekt(m.get("timings")).get("total_s")) if _obiekt(m.get("timings")).get("total_s")
+                else human_ms(q.get("total_wall_s")),
+                f"{m['load_s']:.1f} s" if m.get("load_s") else "-",
+                ("❌ " + (m.get("errors") or [""])[0].splitlines()[0][:90]) if m.get("errors") else "✅",
+                _fmt(q.get("coding_pct")) + "%" if q.get("coding_pct") is not None and q.get("coding_tasks") else "— (brak zadań)",
+                _fmt(q.get("language_pct")) + "%" if q.get("language_pct") is not None and q.get("language_tasks") else "— (brak zadań)",
+                # POKRYCIE: bez tej kolumny `pct` wygląda na porównywalny, choć
+                # bywa policzony z garstki zadań po przerwaniu przebiegu.
+                # POKRYCIE: `None` to BRAK DANYCH, nie „wszystko pokryte".
+                # Wcześniej warunek `is not None and < 100` wstawiał sztywne
+                # „100.00%" także wtedy, gdy pole nie istniało — model, którego
+                # zadania oceniono na 33%, wyglądał na w pełni pokryty.
+                ("—" if q.get("coverage_pct") is None
+                 else f"{_fmt(q.get('coverage_pct'), '.2f')}%"),
+            ]
+        )
+    add(_md_table(
+        ["#", "Model", "Jakość", "mini-SWE", "decode tok/s", "prefill tok/s", "TTFT", "Czas całkowity",
+         "Start serwera", "Status", "Kod+debug+C#", "PL+EN", "Pokrycie"],
+        rows,
+    ))
+    add("")
+    if any(not (_obiekt(m.get("speed")).get("summary") or {})
+           and (_obiekt(m.get("quality")).get("avg_decode_tps")) for m in models):
+        add("`*` decode tok/s i TTFT policzone z warstwy jakości (średnia po zadaniach: "
+            "`tokens_out` / czas dekodowania, czas do pierwszego tokenu) — warstwa wydajności "
+            "nie była uruchamiana. `—` w kolumnie prefill oznacza, że jakość nie mierzy go "
+            "osobno. Pełne pomiary: `--layers speed`.")
+        add("")
+
+    # ---------------------------------------------------------------- werdykt
+    # Przerwane zadania MUSZĄ być widoczne w werdykcie, nie dopiero w sekcji 4:
+    # czytelnik widzi N rekordów przy M zadaniach i musi wiedzieć, że to nie zera.
+    for m in models:
+        q = _obiekt(m.get("quality"))
+        przerwane = q.get("aborted_tasks") or 0
+        if przerwane:
+            klucze = ", ".join(f"`{k}`" for k in (q.get("aborted_keys") or [])[:5])
+            reszta = przerwane - len(q.get("aborted_keys") or [])
+            if reszta > 0:
+                klucze += f" i {reszta} więcej"
+            add(f"> **Przerwano przed wysłaniem:** `{m.get('name') or "?"}` — **{przerwane}** zadań "
+                f"nie dotarło do modelu (przebieg zatrzymany po serii błędów serwera). "
+                f"Nie mają oceny, bo nie było czego oceniać — **nie są to zera**. "
+                f"Pierwsze: {klucze}. Procent liczony jest z zadań ocenionych, "
+                f"więc jest porównywalny, ale bazuje na mniejszej próbce.")
+            add("")
+
+    add("## 2. Werdykt")
+    add("")
+    bullets: list[str] = []
+    wq = winner(models, "quality")
+    if wq:
+        # `score`/`max` to teraz sumy WAŻONE — dzielenie daje ten sam procent co `pct`.
+        # Wcześniej stały tu sumy bez wag, więc wiersz pokazywał dwa różne wyniki
+        # (np. 326/1076 = 30,3% obok 27,9%).
+        bullets.append(f"- **Najlepsza jakość ogólna:** `{wq['name']}` — {_fmt(_obiekt(wq.get('quality')).get('pct'))}% "
+                       f"({_fmt(_obiekt(wq.get('quality')).get('score'))}/{_fmt(_obiekt(wq.get('quality')).get('max'))} pkt ważonych)")
+
+    ws = None
+    # Wada #47: `max()` dostawał SUROWE wartości. W pliku wynikowym pole bywa
+    # tekstem ("45.5", "45,5", "brak") — ręcznie pisany plik albo starszy format.
+    # Wtedy tekst wygrywał z liczbą (porównanie leksykalne) albo rzucał
+    # `TypeError: '>' not supported between 'float' and 'str'` i wywalał CAŁY raport
+    # mimo tego, że `_liczba`/`_fmt` w tym samym pliku już to obsługują.
+    def _jak_liczba(v) -> float | None:
+        if v is None:
+            return None
+        if isinstance(v, str):
+            try:
+                v = float(v.strip().replace(",", "."))
+            except ValueError:
+                return None          # "brak"/"—" to nie wynik, a nie wyjątek
+        try:
+            return float(v)
+        except (TypeError, ValueError):
+            return None
+
+    # Wada #52: `total == 0` to „nie oceniono żadnego repo” (pad serwera), a nie
+    # wynik 0,00%. Taki model nie może zostać „najlepszy w mini-SWE”.
+    scored = [(m, _jak_liczba(_obiekt(m.get("swe")).get("pct"))) for m in models
+              if (_obiekt(m.get("swe")).get("total") or 0) > 0]
+    scored = [(m, s) for m, s in scored if s is not None]
+    if scored:
+        ws = max(scored, key=lambda t: t[1])[0]
+        bullets.append(f"- **Najlepszy w mini-SWE (kod agentowy):** `{ws['name']}` — {_fmt(_obiekt(ws.get('swe')).get('pct'))}% "
+                       f"({_obiekt(ws.get('swe')).get('solved')}/{_obiekt(ws.get('swe')).get('total')} repo, "
+                       f"testy {_fmt(_obiekt(ws.get('swe')).get('tests_pct'))}%)"
+                       + (f" — {len(_obiekt(ws.get('swe')).get('infra_error_repos') or [])} repo pominięte "
+                          f"(błąd infrastruktury)"
+                          if _obiekt(ws.get('swe')).get('infra_error_repos') else ""))
+
+    def _liczba(v, domyslna: float | None = None) -> float | None:
+        """Liczba z dowolnego zapisu (`150.5`, `"150.5"`, `"150,5"`), inaczej domyslna.
+
+        Uzywana przy polach wydajnosci: `decode_tps: "150.5"` (plik pisany recznie
+        albo przez starsza wersje) rzucal `ValueError: Unknown format code 'f'`
+        w sekcji „Najszybszy (decode)” i kladl CALY raport.
+        """
+        if v is None:
+            return domyslna
+        if isinstance(v, str):
+            try:
+                v = float(v.replace(",", "."))
+            except ValueError:
+                return domyslna
+        try:
+            return float(v)
+        except (TypeError, ValueError):
+            return domyslna
+
+    # Wada #62: `speed_models` filtrowało `if s` — przepuszczało wartość UJEMNĄ.
+    # `decode_tps = -5` (błąd pomiaru, ręcznie wpisany plik) trafiał do
+    # `(d / max_decode) ** 0.5`, gdzie dzielenie przez dodatnie max daje liczbę
+    # ujemną, a `(-x) ** 0.5` w Pythonie to liczba ZESPOLONA — porównanie
+    # `complex > float` rzuca `TypeError` i kładzie CAŁY raport (nie tylko sekcję).
+    # Prędkość odczytu nie może być ujemna, więc taka wartość = brak pomiaru.
+    speed_models = [(m, _liczba((_obiekt(m.get("speed")).get("summary") or {}).get("decode_tps")))
+                    for m in models]
+    speed_models = [(m, s) for m, s in speed_models if s is not None and s > 0]
+    if speed_models:
+        fastest = max(speed_models, key=lambda t: t[1])[0]
+        bullets.append(f"- **Najszybszy (decode):** `{fastest['name']}` — "
+                       f"{_fmt(_liczba(fastest['speed']['summary'].get('decode_tps')))} tok/s")
+
+    # najlepszy kompromis: jakosc * szybkosc (znormalizowane)
+    if speed_models and any(_obiekt(m.get("quality")).get("pct") is not None for m in models):
+        max_decode = max(s for _, s in speed_models)
+        best_bal = None
+        for m in models:
+            q = _liczba(_obiekt(m.get("quality")).get("pct"))
+            d = _liczba((_obiekt(m.get("speed")).get("summary") or {}).get("decode_tps"))
+            if q is None or not d:
+                continue
+            # `max_decode` może być 0, gdy wszystkie pomiary są zerowe — wtedy
+            # iloraz jest nieokreślony, a nie „nieskończenie dobry”. Prędkość
+            # MUSI być dodatnia: `not d` przepuszczało -5.0 (bo `not -5.0` to
+            # False), a wtedy `(d/max)**0.5` dawało liczbę zespoloną.
+            if d is None or d <= 0 or max_decode <= 0:
+                continue
+            bal = (q / 100.0) * (d / max_decode) ** 0.5
+            if best_bal is None or bal > best_bal[1]:
+                best_bal = (m, bal)
+        if best_bal:
+            bullets.append(f"- **Najlepszy kompromis jakość×szybkość:** `{best_bal[0]['name']}` "
+                           f"(jakość {_fmt(_obiekt(best_bal[0].get('quality')).get('pct'))}%, "
+                           f"{_fmt((_obiekt(best_bal[0].get('speed')).get('summary') or {}).get('decode_tps'))} tok/s)")
+    # `_liczba` takze tutaj: `max()` po ["45.5", "100.0"] to MAX TEKSTOWY —
+    # "45.5" > "100.0", bo '4' > '1'. Ranking wskazywalby gorszy model jako
+    # najlepszy, a przy mieszance typow rzucal TypeError. Ciszej i grozniej niz
+    # wyjatek: zly werdykt wyglada poprawnie.
+    coding_rank = [(m, _liczba(_obiekt(m.get("quality")).get("coding_pct"))) for m in models
+                   if _obiekt(m.get("quality")).get("coding_tasks")]
+    coding_rank = [(m, v) for m, v in coding_rank if v is not None]
+    if coding_rank:
+        best = max(coding_rank, key=lambda t: t[1])[0]
+        bullets.append(f"- **Najlepszy w kompetencjach programistycznych** (kod, debug, dane, C#): "
+                       f"`{best['name']}` — {_fmt(_obiekt(best.get('quality')).get('coding_pct'))}% z {_obiekt(best.get('quality')).get('coding_tasks')} zadań")
+    lang_rank = [(m, _liczba(_obiekt(m.get("quality")).get("language_pct"))) for m in models
+                 if _obiekt(m.get("quality")).get("language_tasks")]
+    lang_rank = [(m, v) for m, v in lang_rank if v is not None]
+    if lang_rank:
+        best = max(lang_rank, key=lambda t: t[1])[0]
+        bullets.append(f"- **Najlepszy w językach (polski + angielski):** `{best['name']}` — "
+                       f"{_fmt(_obiekt(best.get('quality')).get('language_pct'))}% z {_obiekt(best.get('quality')).get('language_tasks')} zadań")
+    add("\n".join(bullets) if bullets else "_Brak danych do werdyktu._")
+    add("")
+
+    # -------------------------------------------------------------- wydajność
+    speed_src = {
+        _obiekt(m.get("speed")).get("throughput_source")
+        for m in models if _obiekt(m.get("speed")).get("prompts")
+    }
+    def _zrodlo_klasa(src) -> str:
+        """Do którego z TRZECH źródeł tok/s należy ten przebieg."""
+        s = str(src or "").strip().lower()
+        if not s or s == "brak":
+            return "brak"
+        # UWAGA: throughput_source brzmi „serwer (LM Studio /api/v0 stats)”, więc po
+        # `.lower()` jest „lm studio” ZE SPACJĄ — `"lmstudio" in s` było fałszem
+        # i cała gałąź nigdy się nie uruchamiała (sprawdzone pomiarem).
+        if "lm studio" in s or "lmstudio" in s or "/api/v0" in s:
+            return "lmstudio"
+        if "timings" in s:
+            return "timings"
+        return "szacunek"
+
+    klasy = {_zrodlo_klasa(s) for s in speed_src}
+    # „szacowane” tylko wtedy, gdy JAKIKOLWIEK przebieg mierzył zegarem klienta.
+    estimated = "szacunek" in klasy
+    # Wada #50: były DWA stany, a naprawdę są TRZY źródła tok/s:
+    #   * `timings` z llama-server (pomiar silnika),
+    #   * `stats` z natywnego API LM Studio (`/api/v0`) — TEŻ pomiar silnika,
+    #     tylko bez obiektu `timings`,
+    #   * szacunek z zegara klienta (brak obu powyższych).
+    # Wcześniej drugi przypadek wpadał w `estimated` (bo tekst nie zawiera
+    # „timings”), więc raport LM Studio z NATYWNYMI statystykami pisał
+    # „tok/s szacowane — serwer bez natywnych `timings`” i „nie są porównywalne
+    # 1:1”. To zaniżało zaufanie do dokładnego pomiaru. Test
+    # `test_report_marks_estimated_throughput` dalej pilnuje, że PRAWDZIWY
+    # szacunek („szacunek z zegara…”) jest oznaczony.
+    silnik_lmstudio = "lmstudio" in klasy
+    if estimated:
+        add("## 3. Wydajność (tok/s szacowane — serwer bez natywnych `timings`)")
+    elif silnik_lmstudio:
+        add("## 3. Wydajność (pomiary silnika — LM Studio `/api/v0` stats)")
+    elif not any((_obiekt(m.get("speed")).get("prompts")) for m in models):
+        add("## 3. Wydajność (pomiary z warstwy jakości)")
+    elif klasy and klasy.issubset({"brak"}):
+        # `throughput_source == "brak"` = serwer nie podał ANI timings, ANI usage.
+        # Nagłówek „pomiary serwera llama.cpp” był wtedy po prostu nieprawdziwy.
+        add("## 3. Wydajność (brak natywnego źródła tok/s — tylko czasy klienta)")
+    else:
+        add("## 3. Wydajność (pomiary serwera llama.cpp)")
+    add("")
+    ma_speed = any((_obiekt(m.get("speed")).get("prompts")) for m in models)
+    if estimated:
+        add("**Uwaga:** ten serwer nie zwraca natywnych `timings` (np. LM Studio). tok/s są liczone "
+            "z zegara po stronie klienta — nie są porównywalne 1:1 z pomiarami `llama-server`.")
+    elif silnik_lmstudio:
+        add("Wartości pochodzą ze `stats` natywnego API LM Studio (`/api/v0`) — to pomiar SILNIKA "
+            "(tok/s i TTFT liczone przez serwer), a nie szacunek z zegara klienta. Mediana z serii "
+            "powtórzeń po rozgrzewce.")
+    elif ma_speed:
+        add("Wartości pochodzą z obiektu `timings` zwracanego przez `llama-server`, czyli są liczone po stronie "
+            "silnika (bez narzutu HTTP). Każdy wariant to mediana z serii powtórzeń po rozgrzewce.")
+    add("")
+    rows = []
+    for m in models:
+        sp = _obiekt(m.get("speed"))
+        if not sp.get("prompts"):
+            continue
+        for prompt_name, data in sp["prompts"].items():
+            rows.append(
+                [
+                    m.get("name") or "?",
+                    prompt_name,
+                    _fmt(data.get("prefill_tps"), ".1f"),
+                    _fmt(data.get("decode_tps"), ".1f"),
+                    _fmt(data.get("decode_tps_p90"), ".1f"),
+                    f"{_fmt(data.get('decode_min'), '.1f')}",
+                    human_ms(data.get("ttft_s")),
+                    _fmt(data.get("cpu_pct_median"), ".0f"),
+                    _fmt(data.get("rss_mb_max"), ".0f"),
+                ]
+            )
+    if rows:
+        add(_md_table(
+            ["Model", "Prompt", "prefill tok/s", "decode tok/s", "decode p90", "decode min", "TTFT", "CPU %", "RAM MB"],
+            rows,
+        ))
+        if all(r[7] == "-" for r in rows):
+            add("")
+            add("_Kolumny CPU/RAM są puste, gdy procesu nie dało się próbkować: na Windows nie ma "
+                "`ps -eo` (harness nie udaje wtedy pomiaru), a zdalny/inny proces nie jest widoczny. "
+                "Nie wpływa to na tok/s._")
+    else:
+        # Zamiast samego „nie była uruchamiana” podajemy to, co warstwa jakosci
+        # ZMIERZYLA: sumy tokenow, sredni decode i TTFT. Wczesniej te dane byly
+        # w JSON, ale raport ich nie pokazywal — wygladalo, ze pomiaru nie ma.
+        wiersze_tok = []
+        for m in models:
+            q = _obiekt(m.get("quality"))
+            if not q.get("tokens_out_total"):
+                continue
+            wiersze_tok.append([
+                m.get("name") or "?",
+                f"{q.get('answered_tasks', 0)}/{q.get('total_tasks', 0)}",
+                f"{q.get('tokens_in_total', 0):,}".replace(",", " "),
+                f"{q.get('tokens_out_total', 0):,}".replace(",", " "),
+                f"{(q.get('tokens_in_total') or 0) + (q.get('tokens_out_total') or 0):,}".replace(",", " "),
+                _fmt(q.get("avg_decode_tps"), ".2f"),
+                human_ms(q.get("avg_ttft_s")),
+                human_ms(q.get("total_wall_s")),
+            ])
+        if wiersze_tok:
+            add("**Pomiary z warstwy jakości** (per zadanie, nie z obiektu `timings` silnika):")
+            add("")
+            add(_md_table(
+                ["Model", "Zadania", "tokeny wejściowe", "tokeny wyjściowe", "razem",
+                 "śr. decode tok/s", "śr. TTFT", "czas łączny"],
+                wiersze_tok))
+            add("")
+            add("_Warstwa wydajności (`--layers speed`) nie była uruchamiana, więc nie ma median "
+                "z powtórzeń ani pomiaru prefillu po stronie silnika._")
+        else:
+            add("_Warstwa wydajności nie była uruchamiana._")
+    add("")
+
+    # ------------------------------------------------------------------ jakość
+    add("## 4. Jakość (zadania z rejestru, ocena automatyczna)")
+    add("")
+    add("Zakres: wiedza, rozumowanie, matematyka, logika (w tym zagadki), instrukcje, kod i debugowanie "
+        "(testy uruchamiane realnie), analiza danych (pandas + SQL na sqlite), programowanie i clean code, "
+        "C#/.NET + ASP.NET Core, polski, angielski, AWS, TypeScript, Terraform, Docker, JSON/XML/CSV/YAML, "
+        "REST/OpenAPI, bash/Linux/regex, Git (polecenia wykonywane realnie), JavaScript (node), MSBuild, "
+        "LLM/AI, fizyka, statystyka i prawdopodobieństwo, C/C++ i Java (kompilacja i uruchomienie), "
+        "Python (wykonanie kodu), PowerShell, WinDbg, WinForms/WPF/WCF, Azure, GCP, gRPC, OLAP, "
+        "hurtownie danych, ML, NuGet. "
+        "Ocena częściowa jest możliwa (np. 0.5) przy zadaniach wieloczęściowych.")
+    add("")
+    if cats:
+        header = ["Model", "Razem"] + cats
+        rows = []
+        for m in models:
+            q = _obiekt(m.get("quality"))
+            if not q.get("by_category"):
+                continue
+            row = [m.get("name") or "?", f"**{_fmt(q.get('pct'))}%**"]
+            for cat in cats:
+                cat_data = q["by_category"].get(cat)
+                row.append(_bar(cat_data["pct"]) if cat_data else "-")
+            rows.append(row)
+        add(_md_table(header, rows))
+        add("")
+
+        # tabela: dziedziny × ocena, tok/s, tokeny, czas (to samo, co w podsumowaniu konsoli)
+        if any(_obiekt(m.get("quality")).get("by_domain") for m in models):
+            add("#### Ocena, wydajność i koszt według dziedzin")
+            add("")
+            doms = sorted({d for m in models
+                           for d in (_obiekt(m.get("quality")).get("by_domain") or {})})
+            rows = []
+            for d in doms:
+                row = [d]
+                for m in models:
+                    q = _obiekt(m.get("quality"))
+                    v = (q.get("by_domain") or {}).get(d)
+                    row.append(f"{_fmt(v.get('pct'))}% ({v.get('count')})" if v else "-")
+                # tokeny/czas per domena liczone z rekordów zadań (są w JSON)
+                tok_in = tok_out = 0.0
+                wall = 0.0
+                tps: list[float] = []
+                for m in models:
+                    # `tasks` w pliku wynikowym bywa tekstem/None (uszkodzony wpis).
+                    # Iterowanie po stringu liczy "tokeny" ze ZNAKOW, a `t.get` na
+                    # stringu rzuca `AttributeError` — mimo że sama tabela domen
+                    # jest juz bezpieczna (`_obiekt(m.get("quality"))`).
+                    rekordy = _obiekt(m.get("quality")).get("tasks") or []
+                    if not isinstance(rekordy, list):
+                        continue
+                    for t in rekordy:
+                        if not isinstance(t, dict):
+                            continue
+                        if t.get("domain") != d or t.get("error"):
+                            continue
+                        tok_in += _liczba(t.get("tokens_in"), 0.0) or 0.0
+                        tok_out += _liczba(t.get("tokens_out"), 0.0) or 0.0
+                        wall += _liczba(t.get("wall_s"), 0.0) or 0.0
+                        d_tps = _liczba(t.get("decode_tps"))
+                        if d_tps:
+                            tps.append(d_tps)
+                row += [f"{tok_in:,.0f}".replace(",", " "), f"{tok_out:,.0f}".replace(",", " "),
+                        f"{sum(tps) / len(tps):.1f}" if tps else "—", f"{wall:.0f} s"]
+                rows.append(row)
+            add(_md_table(["Dziedzina"] + [m.get("name") or "?" for m in models]
+                          + ["tok wej", "tok wyj", "śr. tok/s", "czas"], rows))
+            add("")
+
+        # rozkład po skali B/E/M/H/V/U
+        if any(_obiekt(m.get("quality")).get("by_level") for m in models):
+            from .tasks import LEVELS
+
+            add("#### Wyniki według poziomu trudności (B/E/M/H/V/U)")
+            add("")
+            rows = []
+            for num in sorted(LEVELS):
+                letter, name = LEVELS[num]
+                row = [f"**{letter}** — {name}"]
+                for m in models:
+                    v = (_obiekt(m.get("quality")).get("by_level") or {}).get(str(num))
+                    row.append(f"{_fmt(v.get('pct'))}% ({v.get('count')})" if v else "-")
+                rows.append(row)
+            add(_md_table(["Poziom"] + [m.get("name") or "?" for m in models], rows))
+            add("")
+
+        # pełny rozkład po domenach (stat. = ocena przez analizę odpowiedzi, bez uruchomienia)
+        has_domain = any(_obiekt(m.get("quality")).get("by_domain") for m in models)
+        if has_domain:
+            add("#### Wyniki według dziedzin")
+            add("")
+            doms = sorted({d for m in models
+                           for d in (_obiekt(m.get("quality")).get("by_domain") or {})})
+            header = ["Dziedzina"] + [m.get("name") or "?" for m in models]
+            rows = []
+            for d in doms:
+                entries = [(_obiekt(m.get("quality")).get("by_domain") or {}).get(d) or {}
+                           for m in models]
+                is_static = any(e.get("static") for e in entries)
+                is_mixed = any(e.get("mixed") for e in entries)
+                znacznik = " `stat.`" if is_static else (" `stat. częściowo`" if is_mixed else "")
+                row = [d + znacznik]
+                for m in models:
+                    v = (_obiekt(m.get("quality")).get("by_domain") or {}).get(d)
+                    row.append(f"{_bar(v['pct'])} ({v['count']})" if v else "-")
+                rows.append(row)
+            add(_md_table(header, rows))
+            add("")
+            add("`stat.` — cała dziedzina oceniana przez analizę treści odpowiedzi (brak toolchaina). "
+                "`stat. częściowo` — część zadań jest wykonywana (np. SQL w prawdziwym PostgreSQL), "
+                "a zadania o mechanice działają na tekście. Reszta — realne wykonanie.")
+            add("")
+
+        # kompetencje programistyczne vs jezyki + trudnosc
+        # ------------------------------------------------ przyciecia odpowiedzi
+        # Model, ktory uderzyl w `max_tokens`, NIE zostal zmierzony uczciwie:
+        # odpowiedz urywa sie w polowie zdania, a ocena dostaje „brak: ...”,
+        # mimo ze model mogl znac odpowiedz. Bez tej sekcji raport wyglada
+        # poprawnie, a wynik jest zanizony przez limit, nie przez jakosc.
+        ciecia: list[tuple[str, int, int, int, int]] = []
+        for m in models:
+            zadania = _obiekt(m.get("quality")).get("tasks") or []
+            if not zadania:
+                continue
+            # `max_tokens` jest w rekordzie od tej wersji; starsze przebiegi go nie maja,
+            # wiec dla nich wystarczy sam `finish_reason == "length"` (silnik przerwal
+            # z powodu dlugosci — to juz informacja o przycieciu).
+            twarde = [t for t in zadania if t.get("finish_reason") == "length"
+                      and (t.get("max_tokens") is None
+                           or (t.get("tokens_out") or 0) >= (t["max_tokens"] - 2))]
+            if twarde:
+                bez_tresci = sum(1 for t in twarde
+                                 if str(t.get("detail") or "").startswith("brak:"))
+                ciecia.append((m.get("name") or "?", len(twarde), bez_tresci,
+                               sum(1 for t in zadania if t.get("finish_reason") == "length"),
+                               len(zadania)))
+        if ciecia:
+            add("### 4.0. Odpowiedzi przycięte limitem `max_tokens`")
+            add("")
+            add("Zadanie, w którym model dobił do `max_tokens`, mierzy limit, a nie wiedzę: "
+                "odpowiedź urywa się w połowie zdania, a ocena widzi „brak: …”.")
+            add("")
+            add(_md_table(
+                ["Model", "na limicie", "w tym bez wymaganej treści", "wszystkie `length`", "zadania"],
+                [[n, str(t), str(b), str(w), str(z)] for n, t, b, w, z in ciecia]))
+            add("")
+            # UWAGA: wcześniej stało tu „Te punkty są zaniżone — lekarstwo: podnieś
+            # max_tokens”. Audyt 143 przypadków z przebiegu 20261111-214702 pokazał,
+            # że to błędna diagnoza: w 140/143 brakująca fraza nie pojawiała się
+            # NIGDZIE w odpowiedzi — model pętlił się albo zbaczał z tematu, więc
+            # większy limit dawał dłuższą złą odpowiedź. Limit podniesiono w 3
+            # zadaniach, gdzie urwanie wypadło w środku bloku kodu.
+            add("_Przycięcie bywa objawem, nie przyczyną — sprawdź, czy brakująca treść "
+                "pojawia się gdziekolwiek w odpowiedzi. Jeśli nie, większy limit da dłuższą "
+                "złą odpowiedź. Podnoś `max_tokens` tylko wtedy, gdy urwanie wypadło "
+                "w środku bloku kodu/JSON._")
+            add("")
+
+        add("### 4.1. Kompetencje programistyczne vs języki")
+        add("")
+        rows = []
+        for m in models:
+            q = _obiekt(m.get("quality"))
+            if q.get("coding_pct") is None or not q.get("coding_tasks"):
+                continue
+            by_lvl = q.get("by_level") or {}
+
+            def _lvl(n):
+                return _bar((by_lvl.get(str(n)) or {}).get("pct"))
+
+            rows.append([
+                m.get("name") or "?",
+                _bar(q.get("coding_pct")),
+                _bar(q.get("language_pct")),
+                *[_lvl(n) for n in range(1, 7)],
+            ])
+        if rows:
+            add(_md_table(["Model", "Kod+debug+dane+C#", "PL+EN",
+                           "B", "E", "M", "H", "V", "U"], rows))
+            add("")
+            add("_Skala trudności: **B** basic, **E** easy, **M** middle, **H** hard, "
+                "**V** very hard, **U** ultra hard. Pełne nazwy i liczebność: sekcja 6._")
+            add("")
+        # ostrzeżenie o izolacji kontekstu — bez tego czytelnik założy, że jest czysta
+        for m in models:
+            q = _obiekt(m.get("quality"))
+            if q.get("context_isolation_ok") is False:
+                note = q.get("context_reset_note") or "serwer nie udostępnia czyszczenia KV cache"
+                add(f"> **Izolacja kontekstu:** `{m.get('name') or "?"}` — **nieczysta** "
+                    f"({q.get('context_cleared_tasks', 0)}/{q.get('answered_tasks', 0)} zadań "
+                    f"z potwierdzonym czyszczeniem). Powód: {note}. Każde zadanie idzie jako nowa "
+                    f"rozmowa bez historii, ale KV cache może pozostać — wyniki są porównywalne "
+                    f"między modelami, tylko nie „sterylnie” izolowane.")
+                add("")
+
+        # jawna informacja: które dziedziny były WYKONANE, a które oceniane statycznie
+        static_doms, exec_doms = set(), set()
+        for m in models:
+            for dom, v in (_obiekt(m.get("quality")).get("by_domain") or {}).items():
+                (static_doms if v.get("static") else exec_doms).add(dom)
+        if static_doms:
+            add(f"> **Uwaga o metodzie oceny:** dziedziny oznaczone jako *statyczne* "
+                f"({', '.join(sorted(static_doms))}) są oceniane przez analizę treści odpowiedzi — "
+                f"w tym środowisku nie ma `pwsh`, `windbg`, .NET Framework, Docker/Kubernetes, "
+                f"Power BI ani Android SDK, więc odpowiedzi nie da się uruchomić. Pozostałe dziedziny "
+                f"oceniamy przez **realne wykonanie**: kompilacja C/C++/Java/Kotlin, skrypt Pythona, "
+                f"zapytanie w SQLite oraz w prawdziwym PostgreSQL 18 (PGlite/WASM).")
+            add("")
+
+        # szczegóły porażek
+        add("### 4.2. Które zadania modelom nie wychodzą")
+        add("")
+        rows = []
+        for m in models:
+            q = _obiekt(m.get("quality"))
+            for t in q.get("tasks", []):
+                if t["score"] < 1.0:
+                    rows.append([m.get("name") or "?", t.get("key", "?"), _fmt(t.get("score")),
+                                 str(t.get("detail", ""))[:120].replace("\n", " ")])
+        if rows:
+            add(_md_table(["Model", "Zadanie", "Punkty", "Szczegół"], rows))
+        else:
+            add("_Wszystkie modele rozwiązały wszystkie zadania._")
+        add("")
+    else:
+        add("_Warstwa jakości nie była uruchamiana._")
+        add("")
+
+    # ------------------------------------------------------------------- SWE
+    add("## 5. mini-SWE (agent kodujący, styl SWE-bench/DeepSWE)")
+    add("")
+    add("Trzy mini-repozytoria z realnymi błędami (`slugify` — transliteracja PL, `password-policy` — reguły "
+        "walidacji, `ledgerlite` — operacje na koncie z atomowością). Agent dostaje issue i budżet kroków; "
+        "ocena = ukryte testy pytest dołożone do kopii katalogu po zakończeniu pracy.")
+    add("")
+    rows = []
+    for m in models:
+        s = _obiekt(m.get("swe"))
+        if not s.get("repos"):
+            continue
+        for r in s["repos"]:
+            rows.append(
+                [
+                    m.get("name") or "?",
+                    r["repo"],
+                    # Wada #52: „❌” przy padzie serwera twierdziło, że model
+                    # nie naprawił kodu — a oceny w ogóle nie było.
+                    ("—" if r.get("error_infra") else ("✅" if r["passed"] else "❌")),
+                    # `0/0` znaczy „testów nie udało się uruchomić” (np. agent zepsuł
+                    # import), a nie „zero na zero testów”. Wada #43.
+                    # Wada #52: repo pominięte z powodu błędu serwera/modelu NIE ma
+                    # oceny — pokazujemy powód, żeby „❌” nie znaczyło porażki modelu.
+                    ("— błąd infrastruktury (poza mianownikiem)" if r.get("error_infra")
+                     else (f"{r['grade']['tests_passed']}/{r['grade']['tests_total']}"
+                           if r["grade"].get("zmierzone", True) else "nie zmierzono (błąd zbierania)")),
+                    f"{r['steps_used']}/{r['steps_budget']}",
+                    str(r.get("tokens_out") or 0),
+                    human_ms(r.get("wall_s")),
+                    "tak" if r.get("finished") else "nie",
+                ]
+            )
+    if rows:
+        add(_md_table(
+            ["Model", "Repo", "Rozwiązane", "Testy", "Kroki", "Tokeny out", "Czas", "Zakończył sam"],
+            rows,
+        ))
+        add("")
+        add("### 5.1. Co poszło nie tak (pierwsze błędy testów)")
+        add("")
+        for m in models:
+            for r in _obiekt(m.get("swe")).get("repos", []):
+                if not r["passed"]:
+                    tail = [ln for ln in r["grade"]["output"].splitlines() if "assert" in ln or "Error" in ln or "FAILED" in ln]
+                    snippet = "\n".join(tail[:4]) or r["grade"]["output"][:400]
+                    add(f"**{m.get('name') or "?"} / {r['repo']}**")
+                    add("```")
+                    add(snippet[:900])
+                    add("```")
+                    add("")
+    else:
+        add("_Warstwa mini-SWE nie była uruchamiana._")
+        add("")
+
+    # ---------------------------------------------------------------- metodyka
+    add("## 6. Metodyka i reprodukcja")
+    add("")
+    add(f"- temperature = {settings.get('temperature')}, seed = {settings.get('seed')}, "
+        f"max_tokens (jakość) = {settings.get('max_tokens_quality')}")
+    add(f"- budżet mini-SWE: {settings.get('swe_budget_steps')} kroków, limit testów {settings.get('swe_test_timeout_s')} s")
+    add("- pomiary wydajności: mediana z serii po jednej rozgrzewce (pierwsze zapytanie ładuje model i KV cache)")
+    add("- kod z odpowiedzi modelu jest realnie uruchamiany w osobnym procesie; wynik = przejście testów")
+    add("- odpowiedzi modeli są zapisane w pliku JSON obok raportu (pełny audyt, także rozumowanie)")
+    add("")
+    add("Reprodukcja:")
+    add("")
+    add("```bash")
+    add("./run_all.sh            # pełny przebieg: wydajność + jakość + mini-SWE")
+    add("python -m localbench run --only nazwa-modelu --layers quality")
+    add("```")
+    add("")
+
+    # -------------------------------------------------------------- ograniczenia
+    add("## 7. Ograniczenia (czytaj przed wyciąganiem wniosków)")
+    add("")
+    # Liczba zadan MUSI pochodzic z przebiegu — wpisane na sztywno „16” zostalo
+    # z pierwszej wersji rejestru i trafialo do raportu przy 1786 zadaniach.
+    _n_zadan = max((int(_obiekt(m.get("quality")).get("total_tasks") or 0) for m in models),
+                   default=0)
+    try:
+        _rejestr = len(__import__("localbench.tasks", fromlist=["TASKS"]).TASKS)
+    except Exception:                                  # noqa: BLE001
+        _rejestr = 0
+    if _n_zadan:
+        _dop = (f" (z {_rejestr} w rejestrze — resztę pominięto jako infrastrukturę)"
+                if _rejestr and _n_zadan != _rejestr else "")
+        add(f"- **{_n_zadan} zadań jakościowych{_dop}** to nadal sygnał, nie wyrok — ranking jest "
+            "wiarygodniejszy niż przy kilkunastu zadaniach, ale pojedyncze losowe wahnięcia "
+            "nadal przesuwają wynik.")
+    else:
+        add("- Liczba zadań jakościowych to nadal **sygnał, nie wyrok** — pojedyncze losowe "
+            "wahnięcia mogą przesunąć wynik.")
+    add("- mini-SWE to 3 małe repo (kilkadziesiąt linii kodu), a nie 113 zadań DeepSWE; trudność jest niższa, "
+        "ale format (agent + ukryte testy) jest ten sam.")
+    add("- Wyniki tok/s zależą od kwantyzacji, `--threads`, `-ngl`, `--ctx-size` i obciążenia maszyny.")
+    add("- Modele z trybem rozumowania (thinking) zużywają tokeny na reasoning — porównuj je z włączonym "
+        "i wyłączonym trybem osobno, bo inaczej wypadają nieuczciwie w pomiarach czasu.")
+    add("- Pojedynczy przebieg może trafić na pechowy seed przy temperature 0 (szczególnie małe modele). "
+        "Przy ważnych decyzjach powtórz `--layers quality` 2-3 razy.")
+    add("")
+
+    text = "\n".join(lines)
+    os.makedirs(os.path.dirname(os.path.abspath(out_path)), exist_ok=True)
+    with open(out_path, "w", encoding="utf-8") as fh:
+        fh.write(text)
+    return out_path
+
+
+def save_json(results: dict, out_path: str) -> str:
+    os.makedirs(os.path.dirname(os.path.abspath(out_path)), exist_ok=True)
+    with open(out_path, "w", encoding="utf-8") as fh:
+        json.dump(results, fh, ensure_ascii=False, indent=2)
+    return out_path
+
+
+def default_paths(results_dir: str) -> tuple[str, str]:
+    stamp = now_stamp()
+    json_path = os.path.join(results_dir, f"bench-{stamp}.json")
+    md_path = os.path.join(results_dir, f"raport-{stamp}.md")
+    return json_path, md_path

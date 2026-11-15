@@ -1,0 +1,33 @@
+{
+ "meta": {},
+ "models": [
+  {
+   "name": "a",
+   "quality": {
+    "tasks": [
+     {
+      "key": "mat-rownanie",
+      "score": 0.0,
+      "finish_reason": "length",
+      "tokens_out": 900,
+      "error": false
+     }
+    ]
+   }
+  },
+  {
+   "name": "b",
+   "quality": {
+    "tasks": [
+     {
+      "key": "mat-rownanie",
+      "score": 0.0,
+      "finish_reason": "length",
+      "tokens_out": 1500,
+      "error": false
+     }
+    ]
+   }
+  }
+ ]
+}

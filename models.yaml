@@ -1,0 +1,34 @@
+# Lista modeli do porównania.
+#
+# Każdy model = osobno uruchomiony llama-server (najprościej: jeden proces = jeden model,
+# na osobnym porcie). localbench nie uruchamia serwerów — tylko się z nimi łączy,
+# więc możesz je odpalać po kolei na tym samym porcie albo wszystkie naraz na różnych.
+#
+# Przykładowe uruchomienie (CPU):
+#   llama-server -m ./models/qwen2.5-7b-instruct-q4_k_m.gguf -c 8192 -t 8 --port 8080
+#   llama-server -m ./models/gemma-3-12b-it-q4_k_m.gguf    -c 8192 -t 8 --port 8081
+#
+# Pola:
+#   name        - nazwa w raporcie (dowolna, unikalna)
+#   base_url    - adres llama-server
+#   model_id    - opcjonalnie: nazwa modelu wysyłana w polu "model" (dla trybu routera)
+#   skip_quality / skip_swe - pomiń warstwę dla tego modelu (np. dla modeli bez czatu)
+#   source      - darmowy opis (autor/rozmiar/kwantyzacja) trafia do raportu
+
+models:
+  - name: qwen2.5-7b-q4
+    base_url: http://127.0.0.1:8080
+    source: "Qwen2.5-7B-Instruct, Q4_K_M"
+
+  - name: llama3.1-8b-q4
+    base_url: http://127.0.0.1:8081
+    source: "Llama-3.1-8B-Instruct, Q4_K_M"
+
+  - name: gemma3-4b-q4
+    base_url: http://127.0.0.1:8082
+    source: "Gemma-3-4B-it, Q4_K_M"
+
+  # Model z trybem rozumowania — porównuj osobno (thinking zużywa tokeny na reasoning):
+  # - name: qwen3-8b-thinking
+  #   base_url: http://127.0.0.1:8083
+  #   source: "Qwen3-8B, thinking włączony"

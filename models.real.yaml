@@ -1,0 +1,28 @@
+# Realny model do sprawdzenia harnessu na tym środowisku (2 vCPU, ~1,9 GB RAM, brak swapu).
+#
+# Qwen2.5-1.5B-Instruct Q4_K_M: 1,07 GB wag — to NAJWIĘKSZY popularny model, który zostawia
+# dość pamięci na llama-server + KV cache + piaskownicę testów (3B+ nie wchodzi:
+# 2,10 GB samych wag = OOM przy starcie, sprawdzone).
+#
+# UWAGA — OOM: proces llama-server ginie, gdy jego RSS osiągnie ~1,65 GB (twardy sufit
+# tego kontenera). Dwie flagi są krytyczne:
+#   -np 1      jeden slot zamiast czterech → KV cache 4× mniejszy (RSS bazowy 1,22 GB vs 1,35 GB)
+#   -lm none   brak mmap → mniejsze zużycie pamięci przy 1,07 GB modelu na dysku
+# Dodatkowo harness ogranicza długość odpowiedzi (--max-tokens-cap), bo jedna runaway-
+# generacja potrafiła wygenerować 400+ tokenów i dobić pamięć.
+#
+# Uruchomienie serwera (sprawdzone, RSS ~1,22 GB po starcie, ~1,33 GB przy generacji):
+#   ./bin/llama-server -m models/qwen2.5-1.5b-instruct-q4_k_m.gguf \
+#       --host 127.0.0.1 --port 8080 -c 2048 -t 2 -b 128 -ub 128 \
+#       -lm none -np 1 --no-webui
+#
+# Start serwera z poziomu bash (start_process nie potrafi odpalić llama-server):
+#   cd /home/user/llm-bench && rm -f server.log && setsid nohup ./bin/llama-server \
+#     -m models/qwen2.5-1.5b-instruct-q4_k_m.gguf --host 127.0.0.1 --port 8080 \
+#     -c 2048 -t 2 -b 128 -ub 128 -lm none -np 1 --no-webui > server.log 2>&1 < /dev/null &
+#   sleep 45 && curl -sS http://127.0.0.1:8080/health
+
+models:
+  - name: qwen2.5-1.5b-instruct-q4
+    base_url: http://127.0.0.1:8080
+    source: "Qwen2.5-1.5B-Instruct, Q4_K_M, llama.cpp b12244, CPU (2 wątki), 1 slot"
