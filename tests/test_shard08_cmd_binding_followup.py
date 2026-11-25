@@ -2,7 +2,7 @@
 import pytest
 from localbench.tasks import get_task
 from localbench.quality import _evaluate
-from localbench.scoring import effective_score
+from localbench.scoring import PASS_THRESHOLD
 
 @pytest.mark.parametrize('old,new',[
  ('if errorlevel 1 goto :failure','ver >nul\nif errorlevel 1 goto :failure'),
@@ -12,7 +12,7 @@ from localbench.scoring import effective_score
 ])
 def test_concrete_false_positive(old,new):
  t=get_task('cmd-zmienne');assert old in t.solution
- assert effective_score(_evaluate(t,t.solution.replace(old,new))[0])==0
+ assert _evaluate(t,t.solution.replace(old,new))[0] < PASS_THRESHOLD
 
 
 def test_reference():

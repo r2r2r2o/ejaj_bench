@@ -1,7 +1,7 @@
 """Kontrprzykłady z poprawnymi hasłami, lecz źle powiązanymi wartościami."""
 import pytest
 from localbench.quality import _evaluate
-from localbench.scoring import effective_score
+from localbench.scoring import PASS_THRESHOLD
 from localbench.tasks import get_task
 
 BAD=[
@@ -16,7 +16,7 @@ def test_misbinding_is_not_full(key,answer):
 
 @pytest.mark.parametrize('key,answer',BAD[1:])
 def test_explicit_wrong_assertions_fail_threshold(key,answer):
- assert effective_score(_evaluate(get_task(key),answer)[0])==0
+ assert _evaluate(get_task(key),answer)[0] < PASS_THRESHOLD
 
 @pytest.mark.parametrize('key',sorted({x[0] for x in BAD}))
 def test_references(key):

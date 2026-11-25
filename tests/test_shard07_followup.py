@@ -1,7 +1,7 @@
 """Syntetyczne świadki otwartych problemów shardu 07 (nie oryginalny bundle)."""
 import pytest
 from localbench.quality import _evaluate
-from localbench.scoring import effective_score
+from localbench.scoring import PASS_THRESHOLD
 from localbench.tasks import get_task
 
 
@@ -16,13 +16,13 @@ def score(key, answer):
     '<Garbage><Target Name="WypiszInfo" AfterTargets="Build"><Message Importance="high" Text="$(Configuration)"/></Target></Garbage>',
 ])
 def test_target_dead_condition_and_override_are_not_passing(answer):
-    assert effective_score(score('msbuild-target',answer))==0
+    assert score('msbuild-target',answer) < PASS_THRESHOLD
 
 
 def test_dotnet_output_option_is_not_project_argument():
     t=get_task('msbuild-dotnet-cli')
     bad=t.solution.replace('dotnet build app -c Release','dotnet build -o app -c Release').replace('dotnet test app','dotnet test --output app')
-    assert effective_score(score(t.key,bad))==0
+    assert score(t.key,bad) < PASS_THRESHOLD
     good=t.solution.replace('dotnet build app -c Release','dotnet build --configuration Release app')
     assert score(t.key,good)==1
 
@@ -32,7 +32,7 @@ def test_dotnet_output_option_is_not_project_argument():
     '0 to falsy, || zwraca 10.\n```js\nfunction getCount(cfg){ /* return cfg.count ?? 0; */ return cfg.count || 10; }\n```',
 ])
 def test_zero_fallback_not_satisfied_by_comment(answer):
-    assert effective_score(score('edge-falsy-zero',answer))==0
+    assert score('edge-falsy-zero',answer) < PASS_THRESHOLD
 
 
 @pytest.mark.parametrize('expr', ['cfg.count ?? 0', 'cfg["count"] ?? 0', "cfg['count'] ?? 0", 'cfg?.count ?? 0', '(cfg.count) ?? 0'])
@@ -46,7 +46,7 @@ def test_zero_fallback_equivalent_direct_returns(expr):
     "?? wybiera prawą stronę dla null i undefined, || dla falsy. 0 ?? 5 = 5; 0 || 5 = 0.",
 ])
 def test_nullish_incorrect_claimed_result_is_not_passing(answer):
-    assert effective_score(score('js-nullish',answer))==0
+    assert score('js-nullish',answer) < PASS_THRESHOLD
 
 
 def test_nullish_correct_false_example():
@@ -56,7 +56,7 @@ def test_nullish_correct_false_example():
 
 def test_sql_window_after_region_filter_is_not_global_denominator():
     bad='Mianownik dla firmy przed filtr regionu, CTE; błędna wersja bez podzapytania daje 100%.\n```sql\nSELECT region, SUM(amount) / SUM(SUM(amount)) OVER () FROM sales WHERE region = \'A\' GROUP BY region;\n```'
-    assert effective_score(score('olap-u-współczynnik-u-dynamiczny',bad))==0
+    assert score('olap-u-współczynnik-u-dynamiczny',bad) < PASS_THRESHOLD
 
 
 def test_sql_window_before_outer_filter_is_not_flagged():
@@ -105,22 +105,22 @@ def test_conditional_probabilities_accept_equivalent_numeric_formats(a,b):
 
 def test_conditional_probability_does_not_accept_wrong_fraction_with_correct_tail():
     bad='Warunkowanie: P(1)=0,2/0,5=0,6; P(2)=0,4. E=1,4.'
-    assert effective_score(score('prob-u-oczekiwanie-warunkowe',bad))==0
+    assert score('prob-u-oczekiwanie-warunkowe',bad) < PASS_THRESHOLD
 
 
-def test_only_async_architecture_does_not_cross_effective_threshold():
+def test_only_async_architecture_does_not_cross_pass_threshold():
     answer='Asynchronicznie przez SQS z pollingiem, nie zwiększaj timeout. Synchroniczne API nie powinno trwać 12 s.'
-    assert effective_score(score('aws-lambda-limit',answer))==0
+    assert score('aws-lambda-limit',answer) < PASS_THRESHOLD
 
 
 def test_msbuild_wrong_single_config_property_does_not_cross_threshold():
     answer=get_task('msbuild-config').solution.replace('<DebugType>none</DebugType>','<DebugType>portable</DebugType>')
-    assert effective_score(score('msbuild-config',answer))==0
+    assert score('msbuild-config',answer) < PASS_THRESHOLD
 
 
 def test_correct_masses_with_wrong_conditional_expectation_do_not_pass():
     answer='Warunkowanie: P(1)=0,6 oraz P(2)=0,4. E=1,6.'
-    assert effective_score(score('prob-u-oczekiwanie-warunkowe',answer))==0
+    assert score('prob-u-oczekiwanie-warunkowe',answer) < PASS_THRESHOLD
 
 
 @pytest.mark.parametrize('key,bad', [
@@ -128,7 +128,7 @@ def test_correct_masses_with_wrong_conditional_expectation_do_not_pass():
  ('aws-cli-cloudwatch', "end=$(date +%s); start=$((end-900)); aws logs start-query --log-group-name /aws/lambda/api --start-time $start --end-time $end --query-string 'filter level=ERROR | stats count(*) by endpoint' --query queryId --output text"),
 ])
 def test_incomplete_aws_contract_does_not_cross_threshold(key,bad):
-    assert effective_score(score(key,bad))==0
+    assert score(key,bad) < PASS_THRESHOLD
 
 
 def test_js_marker_does_not_rewrite_quoted_text_or_comments():

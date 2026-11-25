@@ -1,26 +1,14 @@
-"""SCORING i podsumowania warstwy jakości (#88, P2 oceny zewnętrznej).
+"""Punktacja i podsumowania warstwy jakości, współdzielone przez log i `resume`.
 
-Wydzielone z `quality.py` DOSŁOWNIE — wzory, progi, wagi i `summarize()` bez
-zmiany jednej liczby. `quality.py`, `cli.py` i `tasks_version.py` widzą te same
-nazwy przez aliasy, więc `resume` liczy wynik dokładnie tą samą logiką.
-
-`summarize()` czyta PLIKI wyników (także sprzed lat i pisane ręcznie), dlatego
-każde `.get()` i każda normalizacja `score`/`level` zostały zachowane.
+`summarize()` czyta też starsze i ręcznie zapisane pliki wyników, dlatego
+normalizuje `score` i `level`.
 """
 from __future__ import annotations
 
 from .tasks import CODING_DOMAINS, LANGUAGE_DOMAINS
 
 
-# Próg zaliczenia jednostkowego zadania. Wynik poniżej traktujemy jak ZERO:
-# nie ma sensu doliczać 60% punktu za odpowiedź, która jest w większości zła.
-# Wartość trzymamy w jednym miejscu — inaczej log, podsumowanie i raport
-# policzyłyby co innego (ten błąd już raz wystąpił przy średniej narastającej).
-#
-# 2/3, nie 1/2: przy 50% zadanie z PONAD POŁOWĄ błędów liczyło się jako zaliczone,
-# a przy wielogrupowych `must_have` (np. 3 z 5 trafionych grup) dawało pełny
-# punkt mimo braku dwóch kluczowych pojęć. 67% wymaga trafienia większości grup
-# z zapasem — 3/5 = 60% już nie wystarcza, 4/5 = 80% tak.
+# Próg klasyfikacji zadania w logu, licznikach i audytach. Nie zeruje punktów.
 PASS_THRESHOLD = 2 / 3
 
 
@@ -38,8 +26,6 @@ PASS_THRESHOLD = 2 / 3
 #     ~100, więc liniowe 4× dałoby im ~27% wpływu mimo 9% udziału — pierwiastek
 #     daje ~18%, czyli mocniej niż udział, ale bez przewrotu.
 #
-# `PASS_THRESHOLD` działa PRZED wagą: częściowa odpowiedź poniżej progu to 0,
-# więc waga nie nagradza „prawie dobrze” na trudnym zadaniu.
 LEVEL_WEIGHT = {1: 1.0, 2: 1.5, 3: 2.0, 4: 3.0, 5: 3.5, 6: 4.0}
 
 
@@ -48,7 +34,7 @@ def level_weight(level: int | None) -> float:
     return LEVEL_WEIGHT.get(int(level or 3), 2.0)
 
 
-def weight_factor(level: int | None) -> float:
+def weight_factor(level: int | str | None) -> float:
     """Czynnik wchodzący do wyniku: PIERWIASTEK wagi poziomu.
 
     Brak poziomu (None/0) to zapis historyczny bez informacji o trudności —
@@ -90,22 +76,17 @@ def _score_of(rec: dict) -> float:
         return 0.0
 
 
-def effective_score(score: float | None, level: int | None = None) -> float:
-    """Ocena zadania po progu i po wadze poziomu.
+def effective_score(score: float | str | None, level: int | str | None = None) -> float:
+    """Proporcjonalne punkty zadania po uwzględnieniu wagi poziomu.
 
-    Bez `level` zwraca zachowanie historyczne (waga 1) — dzięki temu stare
-    wywołania i testy nie zmieniają znaczenia.
+    `PASS_THRESHOLD` nie zmienia punktów. Bez `level` obowiązuje waga 1.
     """
-    # `float(...)` PRZED porównaniem: pliki wyników pisane ręcznie albo przez
-    # starsze wersje mają czasem `"score": "0.5"`. Wcześniej leciał
-    # `TypeError: '>=' not supported between instances of 'str' and 'float'`
-    # i wywalało CAŁE podsumowanie przebiegu.
+    # Starsze i ręcznie zapisane pliki mogą zawierać `"score": "0.5"`.
     try:
         score = float(score or 0.0)
     except (TypeError, ValueError):
         score = 0.0
-    wynik = score if score >= PASS_THRESHOLD else 0.0
-    return wynik * weight_factor(level) if level else wynik
+    return score * weight_factor(level) if score > 0.0 else 0.0
 
 
 def score_pct(records: list[dict]) -> float:
@@ -269,7 +250,7 @@ def summarize(records: list[dict], model_errors: int | None = None,
         "score": round(total, 3),
         "max": round(max_w, 3),
         "pct": round(100.0 * total / max_w, 2) if max_w else 0.0,
-        # wynik nieważony zostaje dla porównań z archiwalnymi przebiegami
+        # wynik nieważony stosuje tę samą punktację, tylko bez wag poziomów
         # 2 miejsca, nie 1: użytkownik zażądał dwóch miejsc po przecinku WSZĘDZIE,
         # gdzie pojawia się wynik. To pole trafia do JSON-a i było jedynym miejscem
         # w całym raporcie z jednym miejscem (66.7 vs 66.67 obok siebie w tym samym
@@ -320,8 +301,7 @@ def summarize(records: list[dict], model_errors: int | None = None,
         "tokens_in_total": sum(int(r.get("tokens_in") or 0) for r in records),
         "tokens_out_total": sum(int(r.get("tokens_out") or 0) for r in records),
         "tasks_with_in_tokens": sum(1 for r in records if r.get("tokens_in") is not None),
-        # zaliczone / częściowe / oblane — po ludzku, nie tylko średnia
-        # kubełki PO PROGU (PASS_THRESHOLD): ± = >= 67% i < 100%
+        # Klasyfikacja diagnostyczna (± od PASS_THRESHOLD), niezależna od punktów.
         "passed": sum(1 for r in answered if _score_of(r) >= 0.999),
         "partial": sum(1 for r in answered if PASS_THRESHOLD <= _score_of(r) < 0.999),
         "failed": len(answered) - sum(1 for r in answered if _score_of(r) >= 0.999)

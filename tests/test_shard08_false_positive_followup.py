@@ -2,7 +2,7 @@
 import pytest
 from localbench.quality import _evaluate
 from localbench.tasks import get_task
-from localbench.scoring import effective_score
+from localbench.scoring import PASS_THRESHOLD
 
 @pytest.mark.parametrize('key,answer',[
  ('prog-http','301: Przekierowanie trwałe, np. adres.\n401: Uwierzytelnienie jest poprawne, np. klient ma prawidłowy token, ale brak dostępu.\n403: Brak uprawnień np. dla klienta.\n429: Za wiele żądań np. limit.'),
@@ -12,8 +12,8 @@ from localbench.scoring import effective_score
  ('mat-rzad','rząd = 2; prawdziwy rząd = 3'),
  ('pl-antonimy','gorący - nie zimny\nciężki - nie lekki\nwcześnie - nie późno\notwierać - nie zamykać'),
 ])
-def test_concrete_wrong_answer_is_not_counted(key,answer):
- assert effective_score(_evaluate(get_task(key),answer)[0])==0
+def test_concrete_wrong_answer_stays_below_pass_threshold(key,answer):
+ assert _evaluate(get_task(key),answer)[0] < PASS_THRESHOLD
 
 
 def test_signed_temperature_with_space():

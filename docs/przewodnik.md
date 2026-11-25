@@ -1500,6 +1500,10 @@ kolumna 7 znaków ucinała jedną cyfrę — `100753.` bez ułamka. Kolumna `tok
 
 ## Etap 21: punktacja progowa — poniżej progu to zero
 
+> Opis historyczny. Obecnie oceny poniżej progu wliczają się proporcjonalnie
+> do ważonego wyniku. Próg pozostaje w klasyfikacji zadań; zob.
+> [Punktacja proporcjonalna z wagami trudności](../README.md#punktacja-proporcjonalna-z-wagami-trudności).
+
 > **Aktualizacja (etap 30): próg podniesiony z 50% do 2/3 (66,7%).** Opis niżej
 > pokazuje pierwotne uzasadnienie i mechanikę — sama zasada się nie zmieniła
 > (jedno miejsce, jeden wzór), zmieniła się tylko liczba. Przy 2/3 zadanie

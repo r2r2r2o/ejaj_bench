@@ -2,7 +2,7 @@
 import os, subprocess
 import pytest
 from localbench.quality import _evaluate
-from localbench.scoring import effective_score
+from localbench.scoring import PASS_THRESHOLD
 from localbench.tasks import get_task
 from test_cloudwatch_reference_local_stub import AWS
 
@@ -14,7 +14,7 @@ from test_cloudwatch_reference_local_stub import AWS
 def test_obvious_wrong_query_id_or_projection_is_rejected(mutation):
     task=get_task('aws-cli-cloudwatch')
     score,detail=_evaluate(task,mutation(task.solution))
-    assert effective_score(score)==0,detail
+    assert score < PASS_THRESHOLD, detail
 
 
 def test_renamed_query_id_variable_accepted():

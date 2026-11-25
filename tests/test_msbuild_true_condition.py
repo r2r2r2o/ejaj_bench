@@ -3,7 +3,7 @@ import os,shutil,subprocess
 from pathlib import Path
 import pytest
 from localbench.quality import _evaluate
-from localbench.scoring import effective_score
+from localbench.scoring import PASS_THRESHOLD
 from localbench.tasks import get_task
 
 @pytest.mark.parametrize('target_cond',['true','True','TRUE'])
@@ -22,7 +22,7 @@ def test_true_condition_on_error_is_still_unconditional(where):
         xml=xml.replace('AfterTargets="Build"','AfterTargets="Build" DependsOnTargets="Prep"')
         xml=xml.replace('</Project>','<Target Name="Prep"><Error Condition="true" Text="fatal"/></Target></Project>')
     score,detail=_evaluate(get_task('msbuild-target'),xml)
-    assert effective_score(score)==0,detail
+    assert score < PASS_THRESHOLD, detail
 
 DOTNET=shutil.which('dotnet') or '/home/user/.cache/dotnet/dotnet'
 @pytest.mark.skipif(not Path(DOTNET).is_file(),reason='brak SDK dotnet')

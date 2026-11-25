@@ -5,7 +5,7 @@ import shutil
 import subprocess
 import pytest
 from localbench.quality import _evaluate
-from localbench.scoring import effective_score
+from localbench.scoring import PASS_THRESHOLD
 from localbench.tasks import get_task
 
 BAD=[
@@ -21,7 +21,7 @@ def candidate(extra):
 @pytest.mark.parametrize('extra',BAD)
 def test_invalid_structure_not_accepted(extra):
  score,detail=_evaluate(get_task('msbuild-config'),candidate(extra))
- assert effective_score(score)==0,detail
+ assert score < PASS_THRESHOLD, detail
 
 @pytest.mark.parametrize('extra',[
  '<PropertyGroup Label="Extra"><Dummy>1</Dummy></PropertyGroup>',
@@ -42,7 +42,7 @@ def test_known_well_formed_extras_accepted(extra):
 def test_structural_element_names_are_case_sensitive(mutate):
  xml=mutate(get_task('msbuild-config').solution)
  score,detail=_evaluate(get_task('msbuild-config'),xml)
- assert effective_score(score)==0,detail
+ assert score < PASS_THRESHOLD, detail
 
 
 def test_property_names_remain_case_insensitive():
@@ -57,7 +57,7 @@ def test_property_names_remain_case_insensitive():
 def test_target_structural_element_names_are_case_sensitive(mutate):
  xml=mutate(get_task('msbuild-target').solution)
  score,detail=_evaluate(get_task('msbuild-target'),xml)
- assert effective_score(score)==0,detail
+ assert score < PASS_THRESHOLD, detail
 
 
 def test_target_message_task_name_can_be_lowercase():
@@ -72,7 +72,7 @@ def test_target_message_task_name_can_be_lowercase():
 def test_target_rejects_invalid_project_or_target_attributes(mutate):
  xml=mutate(get_task('msbuild-target').solution)
  score,detail=_evaluate(get_task('msbuild-target'),xml)
- assert effective_score(score)==0,detail
+ assert score < PASS_THRESHOLD, detail
 
 DOTNET=shutil.which('dotnet') or '/home/user/.cache/dotnet/dotnet'
 @pytest.mark.skipif(not Path(DOTNET).is_file(),reason='brak SDK dotnet')

@@ -3,7 +3,7 @@ import asyncio,sqlite3,subprocess,struct,xml.etree.ElementTree as ET
 import pytest
 from localbench.quality import _evaluate
 from localbench.tasks import get_task
-from localbench.scoring import effective_score
+from localbench.scoring import PASS_THRESHOLD
 from localbench.tasks._shard08_references import REFERENCES
 from localbench.tasks._shard08_semantic import RUBRICS
 
@@ -19,8 +19,8 @@ def test_active_reference_scores_full_on_changed_text_evaluator(key):
  ('prog-h-lock-po-await','await zwalnia blokadę, jednak współdzielona lock nadal chroni. Sekcja odczyt aktualizacja kod.'),
  ('mac-v-wektory-wlasne-macierzy-osobliwej','Wyznacznik 0 oznacza wartości własne 0 i 4. Dla 0 wektor (2,1), a dla 4 wektor (-2,1). To nie brak wartości własnych.'),
 ])
-def test_explicit_wrong_claim_is_not_counted(key,wrong):
- assert effective_score(_evaluate(get_task(key),wrong)[0])==0
+def test_explicit_wrong_claim_stays_below_pass_threshold(key,wrong):
+ assert _evaluate(get_task(key),wrong)[0] < PASS_THRESHOLD
 
 
 def test_positional_formats_and_steps():
@@ -53,10 +53,10 @@ def test_write_error_preference_can_prevent_exit_and_comment_tokens_do_not_count
 def test_rounding_alias_and_list_removal_contradiction():
  t=get_task('wiedza-u-pierwiastek')
  wrong=t.solution.replace('3,2 × 10^7','3,1 × 10^7')
- assert effective_score(_evaluate(t,wrong)[0])==0
+ assert _evaluate(t,wrong)[0] < PASS_THRESHOLD
  t=get_task('prog-h-usuwanie-z-listy-w-petli')
  wrong='Lista [2, 4, 6] daje pustą listę, [2, 4, 5] daje [4, 5]. Iterator zachowuje indeks, element przesuwa się po remove, zostaje pominięty. Poprawka to nowa lista: return [x for x in xs if x % 2 != 0].'
- assert effective_score(_evaluate(t,wrong)[0])==0
+ assert _evaluate(t,wrong)[0] < PASS_THRESHOLD
 
 
 def test_linear_algebra_independent_oracle():

@@ -2,7 +2,7 @@
 import itertools
 from localbench.tasks import get_task
 from localbench.quality import _evaluate
-from localbench.scoring import effective_score
+from localbench.scoring import PASS_THRESHOLD
 
 
 def test_576_event_date_assignments_and_orders():
@@ -13,7 +13,7 @@ def test_576_event_date_assignments_and_orders():
    text=', '.join(f'{events[i]} {assigned[i]} '+('XVIII' if assigned[i]==1789 else 'XV') for i in order)+'. Odległość 13 lat.'
    score=_evaluate(t,text)[0]
    if assigned==years and order==(0,1,2,3):assert score==1,text
-   else:assert effective_score(score)==0,text
+   else:assert score < PASS_THRESHOLD, text
 
 
 def test_6_permutations_of_labeled_unit_values():
@@ -30,4 +30,4 @@ def test_swapped_matrix_chain_costs():
   text=f'Wymiary 10, 1000, 5; łączność i kolejność; dynamiczne programowanie. Lewo: {left}, prawo: {right}.'
   score=_evaluate(t,text)[0]
   if left=='75 000':assert score==1,text
-  else:assert effective_score(score)==0,text
+  else:assert score < PASS_THRESHOLD, text

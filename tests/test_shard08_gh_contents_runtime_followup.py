@@ -3,7 +3,7 @@ import pytest
 from localbench.client import LLMError
 from localbench.quality import _evaluate
 from localbench.tasks import get_task
-from localbench.scoring import effective_score
+from localbench.scoring import PASS_THRESHOLD
 from localbench.tasks import _shard08_gh_file
 
 
@@ -25,9 +25,9 @@ gh api repos/pallets/flask/contents/pyproject.toml -H 'Accept: application/vnd.g
 gh api repos/pallets/flask/contents/pyproject.toml --jq '.project["requires-python"]'
 ```
 ?ref=BRANCH'''
- assert effective_score(_evaluate(t,wrong)[0])==0
+ assert _evaluate(t,wrong)[0] < PASS_THRESHOLD
  dead=t.solution.replace('```bash\n','```bash\nif false; then\n').replace('\n```','\nfi\n```',1)
- assert effective_score(_evaluate(t,dead)[0])==0
+ assert _evaluate(t,dead)[0] < PASS_THRESHOLD
 
 
 def test_direct_fixture_access_cannot_impersonate_gh():

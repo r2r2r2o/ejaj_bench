@@ -100,57 +100,48 @@ python3 -m localbench sandbox
 
 ```
              #  poz  zadanie                     dziedzina      test     wynik śr    tok/s    tok    czas łącznie      ETA
-  136/716  19%   B   mat-procent-skladany        matematyka        +      100.00%     26.4     90      3s       3s  27m 15s
-  137/716  19%   H   log-sprzecznosc-klamcy      logika         ± 80%       93.75%     25.1    180      7s      10s  45m 20s
-  138/716  19%   E   mat-godzina                 matematyka        -      83.33%     24.8     40      2s      12s  36m 12s
-  139/716  19%   M   kotlin-toolchain-brak       kotlin            ~      83.33%     30.0    450     15s      27s   1h 00m
-  140/716  20%   V   stat-hard-1-bayes-medyczny  statystyka        +      68.75%     23.9    120      6s      33s  59m 31s
+       1/5  20%   B   mat-procent-skladany       matematyka        +      100.00%     26.4     90      3s       3s       —
+       2/5  40%   H   log-sprzecznosc-klamcy     logika         ± 80%      87.32%     25.1    180      7s      10s       —
+       3/5  60%   E   mat-godzina                matematyka     <67% 50    75.77%     24.8     40      2s      12s       —
+       4/5  80%   M   kotlin-toolchain-brak      kotlin            ~      75.77%     30.0    450     15s      27s       —
+       5/5 100%   V   stat-hard-1-bayes-medyczny statystyka        +       83.55%     23.9    120      6s      33s       —
 ```
 
 | Kolumna | Znaczenie |
 |---|---|
 | `#` | numer / wszystkich **oraz procent ukończenia całego przebiegu** (`136/716  19%`) |
 | `poz` | poziom trudności: **B** basic, **E** easy, **M** middle, **H** hard, **V** very hard, **U** ultra hard |
-| `test` | **wynik TEGO zadania**: `+` (100%), `± N%` (67–99%), `<67% N` (**poniżej progu → 0 pkt, na czerwono**), `-` zero, `!` błąd infrastruktury, `~` pominięte |
-| `wynik śr` | **ocena modelu ze WSZYSTKICH ukończonych zadań** (średnia narastająca) — po 3 zadaniach `100.00% · 83.33% · 61.11%`; zawsze **dwa miejsca** po przecinku |
+| `test` | **wynik TEGO zadania**: `+` pełny, `± N%` częściowy od progu, `<67% N` poniżej progu (na czerwono, ale z punktami), `-` zero, `!` błąd infrastruktury, `~` pominięte |
+| `wynik śr` | **ważona ocena modelu ze wszystkich ocenionych zadań** (średnia narastająca), zawsze **dwa miejsca** po przecinku |
 | `tok/s` | **generacja TEGO zadania** (nie średnia z całego przebiegu) |
 | `tok wy` | tokeny **wyjściowe** = długość odpowiedzi modelu. `187` = dokładne z serwera, `~7` = oszacowane (serwer nie podał `usage`), `—` = brak danych |
 | `czas` | czas tego zadania |
 | `łącznie` | suma czasu od startu przebiegu |
 | `ETA` | przewidywany czas do końca (średnia z ukończonych zadań × pozostałe) |
 
-### Punktacja progowa (próg 67%)
+### Punktacja proporcjonalna z wagami trudności
 
-Zadanie ocenione jednostkowo **poniżej 67%** liczy się jako **0 punktów** w wyniku
-całkowitym i dostaje w logu czerwony znacznik `<67% NN`. Powyżej progu punktacja
-zostaje proporcjonalna (0,8 → 0,8 pkt).
+Każda dodatnia ocena, także **poniżej 67%**, daje punkty proporcjonalne do wyniku.
+Punkty zadania to jego surowa ocena pomnożona przez pierwiastek z wagi poziomu
+(B=1, E=1,5, M=2, H=3, V=3,5, U=4). Wynik końcowy to suma tych punktów
+podzielona przez sumę czynników wagowych wszystkich ocenionych zadań.
 
-Próg to dokładnie **2/3** (`PASS_THRESHOLD = 2 / 3`), nie 67,0 — dzięki temu
-zadanie ocenione „4 z 6 grup” (0,666…) jeszcze się nie łapie, a 0,67 tak.
-Wcześniej próg wynosił 50% i zadanie z ponad połową błędów liczyło się jako
-zaliczone; przy zadaniach z pięcioma grupami `must_have` wystarczały 3 trafione
-grupy (60%), żeby dostać pełny punkt.
+Próg **2/3** (`PASS_THRESHOLD`) służy do oznaczania wyników i liczenia
+statystyk `+ / ± / -`. Nie odejmuje punktów: np. 3 z 5 grup `must_have`
+to 60% maksymalnych punktów zadania, mimo czerwonego znacznika.
 
-| Ocena zadania | Znacznik | Punkty |
+| Ocena zadania | Znacznik | Punkty przed ważeniem |
 |---|---|---|
 | 100% | `+` (zielony) | 1,0 |
-| 67–99% | `± NN%` (żółty) | tyle, ile % |
-| 1–66% | `<67% NN` (czerwony) | **0,0** |
+| od 2/3 do niepełnej oceny | `± NN%` (żółty) | surowa ocena |
+| powyżej 0, poniżej 2/3 | `<67% NN` (czerwony) | surowa ocena |
 | 0% | `-` (czerwony) | 0,0 |
 | błąd / pominięte | `!` / `~` | nie liczy się do mianownika |
 
-**Wpływ na dotychczasowe wyniki:** na przebiegu `bench-20261111-124143`
-nowy próg zabiera punkt **114 zadaniom z 1076** (oceny 0,50–0,66), a wynik
-spada z **27,9% na 22,1%**. To nie regresja modelu — to zaostrzenie miary.
-
-**Próg a zadania z grupami `must_have`:** przy pięciu grupach ocena to
-0,2 / 0,4 / 0,6 / 0,8 / 1,0 — próg 2/3 oznacza, że **3 z 5 grup to już zero**
-(60% < 66,7%), a punkt daje dopiero 4 z 5. Przy czterech grupach: 0,75 przechodzi,
-0,5 nie.
-
-Próg jest w jednym miejscu (`PASS_THRESHOLD` w `quality.py`), a wszystkie sumy
-przechodzą przez `effective_score()`. Dzięki temu log, podsumowanie, raport
-i `resume` liczą identycznie.
+Log, podsumowanie i `resume` używają tej samej punktacji (`effective_score()`).
+Zapisane wyniki nie zmieniają się automatycznie: `report` wyświetla podsumowanie
+z JSON-a, a `resume` przelicza je z surowych ocen. Porównuj wyniki obliczone
+tą samą metodą.
 
 Wszystkie kolumny są wyrównane do **118 znaków**, także przy kolorach: kody ANSI
 (`\x1b[91m`) liczą się do szerokości w f-stringach, więc kolorowany znacznik

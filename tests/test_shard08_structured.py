@@ -2,7 +2,7 @@
 import pytest
 from localbench.quality import _evaluate
 from localbench.tasks import get_task
-from localbench.scoring import effective_score
+from localbench.scoring import PASS_THRESHOLD
 from localbench.tasks._shard08_review import STRUCTURED
 
 @pytest.mark.parametrize('key',sorted(STRUCTURED))
@@ -38,7 +38,7 @@ def test_http_statuses_are_bound_to_own_lines_and_have_examples():
 def test_complexity_positional_permutation_is_rejected():
  t=get_task('prog-big-o')
  assert _evaluate(t,'1) O(log n), 2) O(n), 3) O(1)')[0]==1
- assert effective_score(_evaluate(t,'1) O(1), 2) O(log n), 3) O(n)')[0])==0
+ assert _evaluate(t,'1) O(1), 2) O(log n), 3) O(n)')[0] < PASS_THRESHOLD
 
 
 def test_single_rank_required_number_and_no_side_effects_from_explanation():

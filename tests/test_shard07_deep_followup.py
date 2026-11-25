@@ -1,7 +1,7 @@
 """Syntetyczne świadki dalszego przeglądu shardu 07."""
 import pytest
 from localbench.quality import _evaluate
-from localbench.scoring import effective_score
+from localbench.scoring import PASS_THRESHOLD
 from localbench.tasks import get_task
 
 
@@ -9,7 +9,7 @@ def test_msbuild_target_must_be_direct_child():
     task=get_task('msbuild-target')
     bad=task.solution.replace('<Project>','<Project><ItemGroup>').replace('</Project>','</ItemGroup></Project>')
     score,detail=_evaluate(task,bad)
-    assert effective_score(score)==0,detail
+    assert score < PASS_THRESHOLD, detail
     score,detail=_evaluate(task,task.solution)
     assert score==1,detail
 
@@ -18,7 +18,7 @@ def test_msbuild_target_unknown_dependency_not_counted():
     task=get_task('msbuild-target')
     bad=task.solution.replace('AfterTargets="Build"', 'AfterTargets="Build" DependsOnTargets="NoSuchTarget"')
     score,detail=_evaluate(task,bad)
-    assert effective_score(score)==0,detail
+    assert score < PASS_THRESHOLD, detail
 
 
 def test_msbuild_target_known_successful_dependency_and_failed_dependency():
@@ -29,14 +29,14 @@ def test_msbuild_target_known_successful_dependency_and_failed_dependency():
     score,detail=_evaluate(task,good)
     assert score==1,detail
     score,detail=_evaluate(task,bad)
-    assert effective_score(score)==0,detail
+    assert score < PASS_THRESHOLD, detail
 
 
 def test_msbuild_config_rejects_unknown_import_group():
     task=get_task('msbuild-config')
     bad=task.solution.replace('</Project>', '<ImportGroup><Import Project="override.props" /></ImportGroup></Project>')
     score,detail=_evaluate(task,bad)
-    assert effective_score(score)==0,detail
+    assert score < PASS_THRESHOLD, detail
 
 @pytest.mark.parametrize('mutation', [
  lambda s:s.replace('LastModified<','LastModified<='),
@@ -46,7 +46,7 @@ def test_msbuild_config_rejects_unknown_import_group():
 def test_s3_exact_cutoff_comparison_and_key_projection(mutation):
     task=get_task('aws-cli-s3')
     score,detail=_evaluate(task,mutation(task.solution))
-    assert effective_score(score)==0,detail
+    assert score < PASS_THRESHOLD, detail
     score,detail=_evaluate(task,task.solution)
     assert score==1,detail
 
@@ -55,7 +55,7 @@ def test_cloudwatch_start_end_order_is_not_reversed():
     task=get_task('aws-cli-cloudwatch')
     bad=task.solution.replace('--start-time "$start" --end-time "$end"','--start-time "$end" --end-time "$start"')
     score,detail=_evaluate(task,bad)
-    assert effective_score(score)==0,detail
+    assert score < PASS_THRESHOLD, detail
     score,detail=_evaluate(task,task.solution)
     assert score==1,detail
 
@@ -78,19 +78,19 @@ def test_nullish_accepts_bound_variable_or_zero_bigint(example):
 def test_nullish_rejects_wrong_results_or_unresolved_reassignment(example):
     answer='?? dla null i undefined, || dla falsy. '+example
     score,detail=_evaluate(get_task('js-nullish'),answer)
-    assert effective_score(score)==0,detail
+    assert score < PASS_THRESHOLD, detail
 
 
 def test_untrusted_very_long_integer_does_not_crash_domain_guard():
     task=get_task('prob-h-oczekiwana-liczba-prob')
     score,detail=_evaluate(task,task.solution+' Mediana wynosi '+('9'*5000)+'.')
-    assert effective_score(score)==0,detail
+    assert score < PASS_THRESHOLD, detail
 
 
 def test_untrusted_very_long_bigint_does_not_crash_nullish_guard():
     text='?? dla null i undefined, || dla falsy. 0n ?? '+('9'*5000)+'n, 0n || '+('9'*5000)+'n.'
     score,detail=_evaluate(get_task('js-nullish'),text)
-    assert effective_score(score)==0,detail
+    assert score < PASS_THRESHOLD, detail
 
 
 def test_msbuild_config_accepts_reversed_equality_and_inverse_conditions():
@@ -106,7 +106,7 @@ def test_msbuild_config_mismatched_condition_quotes_do_not_pass():
     task=get_task('msbuild-config')
     bad=task.solution.replace("'$(Configuration)' == 'Debug'", "'$(Configuration)&quot; == 'Debug'")
     score,detail=_evaluate(task,bad)
-    assert effective_score(score)==0,detail
+    assert score < PASS_THRESHOLD, detail
 
 @pytest.mark.parametrize('invalid',[
  '<Choose/>',
@@ -119,7 +119,7 @@ def test_msbuild_config_rejects_malformed_choose_even_if_properties_are_correct(
     task=get_task('msbuild-config')
     bad=task.solution.replace('</Project>',invalid+'</Project>')
     score,detail=_evaluate(task,bad)
-    assert effective_score(score)==0,detail
+    assert score < PASS_THRESHOLD, detail
 
 
 def test_msbuild_choose_structure_checked_in_unreachable_branch():
@@ -127,14 +127,14 @@ def test_msbuild_choose_structure_checked_in_unreachable_branch():
     extra='''<Choose><When Condition="'$(Configuration)' == 'Debug'"/><When Condition="'$(Configuration)' == 'Debug'"><Choose/></When></Choose>'''
     bad=task.solution.replace('</Project>',extra+'</Project>')
     score,detail=_evaluate(task,bad)
-    assert effective_score(score)==0,detail
+    assert score < PASS_THRESHOLD, detail
 
 
 def test_product_variance_requires_squared_means():
     task=get_task('prob-v-wariancja-iloczynu')
     bad=task.solution.replace(')^2',')')
     score,detail=_evaluate(task,bad)
-    assert effective_score(score)==0,detail
+    assert score < PASS_THRESHOLD, detail
     score,detail=_evaluate(task,task.solution)
     assert score==1,detail
 
@@ -149,7 +149,7 @@ def test_conditional_zero_mass_wrong_but_unconditional_zero_is_allowed():
     task=get_task('prob-u-oczekiwanie-warunkowe')
     bad=task.solution+' W warunkowym rozkładzie P(X=0|X>=1)=0.3.'
     score,detail=_evaluate(task,bad)
-    assert effective_score(score)==0,detail
+    assert score < PASS_THRESHOLD, detail
     good=task.solution+' Przed warunkowaniem P(X=0)=0.5; po nim P(X=0|X>=1)=0.'
     score,detail=_evaluate(task,good)
     assert score==1,detail
@@ -172,7 +172,7 @@ def test_independent_two_point_distribution_confirms_squared_mean_formula():
 ])
 def test_sigterm_cannot_be_described_as_unobservable(answer):
     score,detail=_evaluate(get_task('linux-procesy'),answer)
-    assert effective_score(score)==0,detail
+    assert score < PASS_THRESHOLD, detail
 
 
 def test_sigterm_sigkill_contrast_in_same_sentence():
@@ -211,7 +211,7 @@ def test_olap_sql_ratio_of_same_filtered_sums_is_not_company_share():
     intro='Mianownik liczymy przed filtr region, użyj CTE bez filtra i nie 100%. SQL:\n'
     bad=intro+"```sql\nSELECT 100.0 * SUM(kwota) / SUM(kwota) AS udzial FROM sprzedaz WHERE region = 'PL';\n```"
     score,detail=_evaluate(task,bad)
-    assert effective_score(score)==0,detail
+    assert score < PASS_THRESHOLD, detail
     good=intro+"```sql\nWITH t AS (SELECT region, kwota, SUM(kwota) OVER () calosc FROM sprzedaz) SELECT 100.0 * SUM(kwota) / MAX(calosc) FROM t WHERE region='PL';\n```"
     score,detail=_evaluate(task,good)
     assert score==1,detail
@@ -231,7 +231,7 @@ def test_systemd_restart_blocking_failure_status_is_not_on_failure(code):
     task=get_task('linux-systemd')
     bad=task.solution.replace('Restart=on-failure',f'Restart=on-failure\nRestartPreventExitStatus={code}')
     score,detail=_evaluate(task,bad)
-    assert effective_score(score)==0,detail
+    assert score < PASS_THRESHOLD, detail
     reset=bad.replace(f'RestartPreventExitStatus={code}',f'RestartPreventExitStatus={code}\nRestartPreventExitStatus=')
     score,detail=_evaluate(task,reset)
     assert score==1,detail
@@ -244,7 +244,7 @@ def test_systemd_restart_blocking_failure_status_is_not_on_failure(code):
 def test_chmod_explicit_conflicting_permission_is_capped(claim):
     task=get_task('linux-chmod')
     score,detail=_evaluate(task,task.solution+' '+claim)
-    assert effective_score(score)==0,detail
+    assert score < PASS_THRESHOLD, detail
 
 
 def test_chmod_negating_wrong_permission_is_not_contradiction():
@@ -258,7 +258,7 @@ def test_structured_clone_does_not_clone_functions():
     bad='JSON gubi undefined, funkcje i Date. structuredClone kopiuje również funkcje.'
     good='JSON gubi undefined, funkcje i Date. structuredClone nie kopiuje funkcji.'
     score,detail=_evaluate(task,bad)
-    assert effective_score(score)==0,detail
+    assert score < PASS_THRESHOLD, detail
     score,detail=_evaluate(task,good)
     assert score==1,detail
 
@@ -276,7 +276,7 @@ def test_s3_direct_truncation_can_miss_strictly_older_objects(fmt):
     aws_line=reference.splitlines()[-1]
     old="cutoff=$(date -u -d '30 days ago' +'"+fmt+"')\n"+aws_line
     score,detail=_evaluate(get_task('aws-cli-s3'),old)
-    assert effective_score(score)==0,detail
+    assert score < PASS_THRESHOLD, detail
 
 
 def test_negated_clone_claims_are_not_inverted():
@@ -285,4 +285,4 @@ def test_negated_clone_claims_are_not_inverted():
         score,detail=_evaluate(task,'JSON gubi undefined, funkcje i Date. '+ending)
         assert score==1,detail
     score,detail=_evaluate(task,'JSON gubi undefined, funkcje i Date. structuredClone jest gorsze.')
-    assert effective_score(score)==0,detail
+    assert score < PASS_THRESHOLD, detail

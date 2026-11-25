@@ -2,7 +2,7 @@
 import pytest
 from localbench.quality import _evaluate
 from localbench.tasks import get_task
-from localbench.scoring import effective_score
+from localbench.scoring import PASS_THRESHOLD
 from localbench.tasks._shard08_contradictions import PATTERNS
 
 # Tylko wejścia testów; historyczne wyniki audytu nie są zależnością testową.
@@ -37,7 +37,7 @@ def test_explicit_false_statement_is_not_counted(key):
     task = get_task(key)
     assert task is not None and task.solution
     score, _ = _evaluate(task, task.solution + '\n' + CASES[key])
-    assert effective_score(score) == 0
+    assert score < PASS_THRESHOLD
 
 @pytest.mark.parametrize('key', [key for key in CASES if key in PATTERNS])
 def test_explicit_rejection_of_the_false_statement_is_not_penalized(key):

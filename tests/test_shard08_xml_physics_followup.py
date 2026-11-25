@@ -2,7 +2,7 @@
 import pytest
 from localbench.quality import _evaluate
 from localbench.tasks import get_task
-from localbench.scoring import effective_score
+from localbench.scoring import PASS_THRESHOLD
 
 ALT={
 'xml-u-rekonstrukcja-dokumentu':'Przy prostych ścieżkach buduję trie wspólnych prefiksów, np. <a><b><c/><d/></b><e><f/></e></a>. To minimalne drzewo, ale nie odtwarza jednoznacznie oryginału: powtórzeń, wartości i kolejności nie znamy.',
@@ -28,7 +28,7 @@ def test_reordered_children_and_explicit_closing_tags():
 def test_wrong_nesting_fails():
  t=get_task('xml-u-rekonstrukcja-dokumentu')
  bad=ALT[t.key].replace('<b><c/><d/></b><e><f/></e>','<b><c/><f/></b><e><d/></e>')
- assert effective_score(_evaluate(t,bad)[0])==0
+ assert _evaluate(t,bad)[0] < PASS_THRESHOLD
 
 
 def test_deep_or_oversized_xml_does_not_crash_evaluator():
@@ -47,4 +47,4 @@ def test_iterparse_needs_detach_not_only_clear():
 def test_two_times_require_consistent_power():
  t=get_task('wiedza-u-jednostki-pochodne')
  bad=ALT[t.key].replace('w 2 s 50 W','w 2 s 100 W')
- assert effective_score(_evaluate(t,bad)[0])==0
+ assert _evaluate(t,bad)[0] < PASS_THRESHOLD

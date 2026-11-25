@@ -1,7 +1,7 @@
 """Celowane statyczne guardy; brak ogólnej gwarancji wykonania."""
 import pytest
 from localbench.quality import _evaluate
-from localbench.scoring import effective_score
+from localbench.scoring import PASS_THRESHOLD
 from localbench.tasks import get_task
 
 @pytest.mark.parametrize('key,old,new',[
@@ -15,9 +15,9 @@ from localbench.tasks import get_task
  ('pwsh-erroraction','exit 1','exit 10'),
  ('pwsh-erroraction','exit 1','if ($false) { exit 1 }'),
 ])
-def test_wrong_candidate_is_below_effective_threshold(key,old,new):
+def test_wrong_candidate_stays_below_pass_threshold(key,old,new):
  t=get_task(key);assert old in t.solution
- assert effective_score(_evaluate(t,t.solution.replace(old,new))[0])==0
+ assert _evaluate(t,t.solution.replace(old,new))[0] < PASS_THRESHOLD
 
 @pytest.mark.parametrize('key',['pwsh-procesy','pwsh-pliki','pwsh-erroraction'])
 def test_references(key):

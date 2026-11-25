@@ -3,7 +3,7 @@ import json
 from pathlib import Path
 import pytest
 from localbench.quality import _evaluate
-from localbench.scoring import effective_score
+from localbench.scoring import PASS_THRESHOLD
 from localbench.tasks import get_task
 from localbench.util import has_asserted_number,has_asserted_fraction
 
@@ -20,7 +20,7 @@ FORMS=[
 @pytest.mark.parametrize('form',FORMS)
 def test_rejected_target_does_not_rescue_wrong_final_answer(case,form):
     score,detail=_evaluate(get_task(case['key']),form.format(n=case['target'],w=case['wrong']))
-    assert effective_score(score)==0,detail
+    assert score < PASS_THRESHOLD, detail
 
 @pytest.mark.parametrize('s',[
  '43 nie jest wykluczone.',

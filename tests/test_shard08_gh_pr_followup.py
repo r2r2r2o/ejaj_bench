@@ -2,7 +2,7 @@
 import pytest
 from localbench.tasks import get_task
 from localbench.quality import _evaluate
-from localbench.scoring import effective_score
+from localbench.scoring import PASS_THRESHOLD
 
 
 def evaluate(s):return _evaluate(get_task('gh-pr-analiza'),s)[0]
@@ -35,7 +35,7 @@ def test_complete_supported_alternatives(commands):
 ])
 def test_missing_or_narrowed_requirements_not_full(old,new):
  t=get_task('gh-pr-analiza'); text=t.solution.replace(old,new)
- assert effective_score(evaluate(text))==0
+ assert evaluate(text) < PASS_THRESHOLD
 
 
 @pytest.mark.parametrize('state',['--state open',''])
@@ -52,9 +52,9 @@ def test_alias_and_explicit_public_host():
 
 def test_missing_limit_warning_and_comments_only():
  t=get_task('gh-pr-analiza'); cmds=t.solution.split('```')[1]
- assert effective_score(evaluate('```'+cmds+'```'))==0
+ assert evaluate('```'+cmds+'```') < PASS_THRESHOLD
  comments='```bash\n'+'\n'.join('# '+line for line in cmds.splitlines())+'\n```\nPodziel zakresy ze względu na limit 1000.'
- assert effective_score(evaluate(comments))==0
+ assert evaluate(comments) < PASS_THRESHOLD
 
 
 @pytest.mark.parametrize('separator',['\n\n',';\n','\n# komentarz\n'])
@@ -66,7 +66,7 @@ def test_blank_lines_and_semicolons_between_commands(separator):
 
 def test_dead_code_does_not_pass():
  t=get_task('gh-pr-analiza');text=t.solution.replace('```bash\n','```bash\nif false; then\n').replace('\n```','\nfi\n```',1)
- assert effective_score(evaluate(text))==0
+ assert evaluate(text) < PASS_THRESHOLD
 
 
 def test_broken_shell_quotes_do_not_raise():

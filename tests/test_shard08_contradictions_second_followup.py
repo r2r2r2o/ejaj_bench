@@ -2,7 +2,7 @@
 import pytest
 from localbench.tasks import get_task
 from localbench.quality import _evaluate
-from localbench.scoring import effective_score
+from localbench.scoring import PASS_THRESHOLD
 
 CASES=[
  ('wiedza-h-skala-log','Zmiana 3 dB podwaja subiektywną głośność.'),
@@ -16,7 +16,7 @@ CASES=[
 ]
 @pytest.mark.parametrize('key,false',CASES)
 def test_explicit_false_claim_is_below_threshold(key,false):
- t=get_task(key);assert effective_score(_evaluate(t,t.solution+'\n'+false)[0])==0
+ t=get_task(key);assert _evaluate(t,t.solution+'\n'+false)[0] < PASS_THRESHOLD
 
 @pytest.mark.parametrize('key,false',CASES)
 def test_explicit_rejection_does_not_trigger_guard(key,false):

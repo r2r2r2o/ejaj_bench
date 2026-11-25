@@ -271,20 +271,20 @@ def test_redirect_direction_independent_of_other_points():
     assert _evaluate(task,bad)[0]<1
 
 
-def test_rename_copy_does_not_pass_effective_threshold():
-    from localbench.scoring import effective_score
+def test_rename_copy_stays_below_pass_threshold():
+    from localbench.scoring import PASS_THRESHOLD
     answer='for f in raport-*.txt; do d=${f#raport-}; cp "$f" "${d%.txt}-raport.txt"; done'
     score,detail=_evaluate(get_task('linux-bash-real-rename'),answer)
-    assert effective_score(score)==0,detail
+    assert score < PASS_THRESHOLD, detail
 
 
-def test_incorrect_critical_role_does_not_pass_effective_threshold():
-    from localbench.scoring import effective_score
+def test_incorrect_critical_role_stays_below_pass_threshold():
+    from localbench.scoring import PASS_THRESHOLD
     task=get_task('linux-ps-stdout')
     bad=task.solution.replace('kieruje stderr tam, gdzie obecnie stdout', 'kieruje stdout do stderr')
-    assert effective_score(_evaluate(task,bad)[0])==0
+    assert _evaluate(task,bad)[0] < PASS_THRESHOLD
     task=get_task('linux-systemd')
-    assert effective_score(_evaluate(task,task.solution.replace('User=app','User=root'))[0])==0
+    assert _evaluate(task,task.solution.replace('User=app','User=root'))[0] < PASS_THRESHOLD
 
 
 def test_nul_delimited_mapfile_preserves_special_filenames(tmp_path):
@@ -319,10 +319,10 @@ def test_debounce_module_may_capture_global_timers_before_first_call():
 
 
 def test_product_variance_binds_coefficients_to_other_mean():
-    from localbench.scoring import effective_score
+    from localbench.scoring import PASS_THRESHOLD
     task=get_task('prob-v-wariancja-iloczynu')
     bad=task.solution.replace('4(E Y)^2+9(E X)^2','4(E X)^2+9(E Y)^2')
-    assert effective_score(_evaluate(task,bad)[0])==0
+    assert _evaluate(task,bad)[0] < PASS_THRESHOLD
 
 
 def test_s3_two_causes_do_not_require_authorization_claim():

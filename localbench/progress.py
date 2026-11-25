@@ -155,8 +155,7 @@ def _mark(record: dict | None) -> str:
     if record.get("error"):
         return MARK_ERR
     score = record.get("score") or 0.0
-    # Próg PASS_THRESHOLD: poniżej 67% nie ma „częściowego sukcesu” — to porażka.
-    # Dzięki temu czerwony w logu == zero w wyniku całkowitym (spójność wizualna).
+    # Poniżej progu znacznik jest czerwony, ale surowy wynik nadal daje punkty.
     if score < PASS_THRESHOLD:
         return MARK_FAIL
     if score >= 0.999:
@@ -246,8 +245,7 @@ def _progress_line(index: int, total: int, task, records: list[dict],
 
     done = [r for r in records if not r.get("error")]
     errs = len(records) - len(done)
-    # narastająca ocena modelu — ta sama definicja co w summarize(): suma ocen /
-    # liczba ukończonych zadań (błędy infrastruktury nie liczą się do mianownika)
+    # Narastająca ocena: punkty ważone / możliwe punkty ważone, bez błędów infra.
     incl = score_pct(done) if done else None       # ten sam wzór co summarize()
     elapsed = time.perf_counter() - t_start
     color = _kolor()
@@ -279,8 +277,7 @@ def _progress_line(index: int, total: int, task, records: list[dict],
     # Rekordy z error=True nie wchodzą do mianownika — identycznie jak w summarize(),
     # żeby ostatni wiersz zgadzał się z podsumowaniem przebiegu co do 0,1%.
     if score is not None and 0 < (score or 0) < PASS_THRESHOLD:
-        # częściowo poprawna, ale poniżej progu: pokazujemy ile% (diagnostyka),
-        # jednak wynik wchodzi do całości jako 0 i wiersz jest CZERWONY
+        # Czerwony znacznik oznacza wynik poniżej progu, nie wyzerowanie punktów.
         test_raw = f"<67% {100 * (score or 0):.0f}%"
     elif mark == MARK_PART:
         test_raw = f"± {100 * (score or 0):.0f}%"
@@ -391,8 +388,7 @@ def _print_run_summary(records: list[dict], elapsed_s: float) -> None:
     print("  PODSUMOWANIE PRZEBIEGU (szczegóły modelu — tabela porównawcza na końcu)", flush=True)
     print("  " + "═" * 76, flush=True)
     # Jedna definicja: `score`/`max` = sumy WAŻONE, `pct` = 100·score/max.
-    # „Ocena (zwykla)” zostaje jako wiersz PORÓWNAWCZY (bez wag poziomów),
-    # żeby dało się zestawić wynik z archiwalnymi przebiegami.
+    # Wiersz „Ocena (bez wag)” używa tej samej punktacji bez wag poziomów.
     print(f"  Ocena (wazona):   {pct:.2f}%   ({suma:.2f} / {mozliwe:.2f} pkt)", flush=True)
     print(f"  Ocena (bez wag):  {100.0 * suma_bez_wag / len(answered):.2f}%"
           f"   ({suma_bez_wag:.2f} / {len(answered)} zad.)", flush=True)

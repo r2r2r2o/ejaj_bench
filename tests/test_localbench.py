@@ -1006,20 +1006,19 @@ def test_summarize_missing_group_is_none_not_zero():
 
 
 def test_resume_prefers_scored_over_error(tmp_path):
-    """`resume`: oceniona odpowiedź wygrywa z wcześniejszym błędem infrastruktury."""
+    """`resume` zastępuje błąd częściową odpowiedzią i przelicza ważony wynik."""
     import json
-
-    from localbench.quality import summarize
 
     base_q = {
         "tasks": [
-            {"key": "x", "domain": "git", "difficulty": 1, "score": 0.0, "error": True},
-            {"key": "y", "domain": "git", "difficulty": 1, "score": 1.0},
+            {"key": "x", "domain": "git", "difficulty": 5, "level": 6,
+             "score": 0.0, "error": True},
+            {"key": "y", "domain": "git", "difficulty": 1, "level": 1, "score": 1.0},
         ]
     }
     patch_q = {
         "tasks": [
-            {"key": "x", "domain": "git", "difficulty": 1, "score": 0.75},
+            {"key": "x", "domain": "git", "difficulty": 5, "level": 6, "score": 0.5},
         ]
     }
     base = {"meta": {}, "models": [{"name": "m", "quality": base_q}]}
@@ -1031,17 +1030,21 @@ def test_resume_prefers_scored_over_error(tmp_path):
 
     from localbench.cli import cmd_resume
 
+    report = tmp_path / "report.md"
+
     class Args:
         def __init__(self):
-            self.base, self.patch, self.out, self.report = str(b), [str(p)], str(tmp_path / "o.json"), None
+            self.base, self.patch = str(b), [str(p)]
+            self.out, self.report = str(tmp_path / "o.json"), str(report)
 
     assert cmd_resume(Args()) == 0
     merged = json.loads((tmp_path / "o.json").read_text(encoding="utf-8"))
     tasks = {t["key"]: t for t in merged["models"][0]["quality"]["tasks"]}
-    assert tasks["x"]["score"] == 0.75 and not tasks["x"].get("error")
+    assert tasks["x"]["score"] == 0.5 and not tasks["x"].get("error")
     assert tasks["y"]["score"] == 1.0
-    # próg 2/3: 0,75 przechodzi — (0.75 + 1.0) / 2 = 87.5%
-    assert merged["models"][0]["quality"]["pct"] == 87.5
+    # (0.5 × 2 + 1.0 × 1) / (2 + 1) = 66.67%
+    assert merged["models"][0]["quality"]["pct"] == 66.67
+    assert "66.67%" in report.read_text(encoding="utf-8")
 
 
 def test_health_accepts_openai_compatible_server(monkeypatch):
@@ -2460,51 +2463,45 @@ def test_tokens_out_is_answer_length_not_prompt(capsys):
     assert resp.out_tokens == 42
 
 
-def test_effective_score_threshold():
-    """Wynik jednostkowy < 67% liczy się jako ZERO w wyniku całkowitym."""
-    from localbench.quality import PASS_THRESHOLD, effective_score
+def test_effective_score_keeps_partial_credit():
+    """Wynik surowy, także poniżej progu, liczy się proporcjonalnie."""
+    from localbench.quality import effective_score
 
-    assert round(PASS_THRESHOLD, 4) == round(2 / 3, 4)
-    # 0,6 (np. 3 z 5 grup must_have) NIE jest już zaliczeniem — wymagamy 2/3
-    for surowy, oczekiwany in (
-        (0.0, 0.0), (0.2, 0.0), (0.33, 0.0), (0.49, 0.0), (0.5, 0.0), (0.6, 0.0),
-        (0.66, 0.0),
-        (0.67, 0.67), (0.75, 0.75), (0.8, 0.8), (0.999, 0.999), (1.0, 1.0),
-    ):
-        assert effective_score(surowy) == oczekiwany, (
-            f"{surowy} -> {effective_score(surowy)}, oczekiwano {oczekiwany}")
-    assert effective_score(None) == 0.0
+    for score in (0.0, 0.01, 0.2, 0.5, 0.6, 0.66, 2 / 3, 0.67, 0.75, 1.0):
+        assert effective_score(score) == score
+        assert effective_score(score, 6) == 2 * score
+    assert effective_score("0.5", "6") == 1.0
+    for score in (None, "błędny", float("nan"), float("-inf"), -0.5):
+        assert effective_score(score, 6) == 0.0
 
 
-def test_summary_uses_thresholded_score():
-    """Podsumowanie, dziedziny i poziomy muszą używać TEJ SAMEJ punktacji (próg + waga + skala)."""
-    from localbench.quality import summarize
+def test_summary_includes_weighted_partial_credit(capsys):
+    """Wynik ważony uwzględnia częściowe odpowiedzi, ale nie błędy infrastruktury."""
+    from localbench.quality import _print_run_summary, score_pct, summarize, weighted_pct
 
     recs = [
-        {"key": "a", "domain": "logika", "level": 2, "difficulty": 2, "score": 1.0},
-        {"key": "b", "domain": "logika", "level": 2, "difficulty": 2, "score": 0.6},
-        {"key": "c", "domain": "logika", "level": 2, "difficulty": 2, "score": 0.33},
-        {"key": "d", "domain": "logika", "level": 2, "difficulty": 2, "score": 0.0},
+        {"key": "a", "domain": "git", "level": 1, "difficulty": 1, "score": 1.0},
+        {"key": "b", "domain": "git", "level": 6, "difficulty": 5, "score": 0.5},
+        {"key": "c", "domain": "git", "level": 6, "difficulty": 5, "score": 0.0},
+        {"key": "d", "domain": "git", "level": 6, "difficulty": 5, "score": 1.0, "error": True},
     ]
     q = summarize(recs)
-    # Próg 2/3: tylko 1.0 się liczy — 0.6, 0.33 i 0.0 odpadają.
-    # 1.0 · √1.5 z 4 zadań · √1.5 → 25%
-    assert q["pct"] == 25.0, q["pct"]
-    assert q["by_domain"]["logika"]["pct"] == 25.0
-    assert q["by_level"]["2"]["pct"] == 25.0
-    # JEDNA definicja: `score`/`max` to sumy WAŻONE, z których powstaje `pct`.
-    # Wcześniej `score` było sumą surową, a `pct` ważonym — w jednym wyniku
-    # wychodziły dwa różne procenty (30,3% vs 27,9% w przebiegu 20261111).
-    assert round(100.0 * q["score"] / q["max"], 1) == q["pct"], (q["score"], q["max"], q["pct"])
-    # wynik bez wag zostaje jako pole porównawcze: próg też obowiązuje → 1.0 / 4 = 25%
-    assert q["pct_unweighted"] == 25.0 and q["score_unweighted"] == 1.0
-    assert q["max_unweighted"] == 4.0
-    # kubełki po progu: 0,6 to już porażka (było „±” przy progu 50%)
-    assert (q["passed"], q["partial"], q["failed"]) == (1, 0, 3)
+    # (1.0 × 1 + 0.5 × 2 + 0.0 × 2) / (1 + 2 + 2) = 40%
+    assert (q["score"], q["max"], q["pct"]) == (2.0, 5.0, 40.0)
+    assert score_pct(recs) == q["pct"]
+    assert weighted_pct(recs[:3]) == (40.0, 2.0, 5.0)
+    assert q["by_domain"]["git"]["pct"] == q["coding_pct"] == 40.0
+    assert q["by_level"]["6"]["pct"] == q["by_difficulty"]["d5"]["pct"] == 25.0
+    assert (q["pct_unweighted"], q["score_unweighted"], q["max_unweighted"]) == (50.0, 1.5, 3.0)
+    # Klasyfikacja diagnostyczna nadal używa progu, ale nie decyduje o punktach.
+    assert (q["passed"], q["partial"], q["failed"]) == (1, 0, 2)
+
+    _print_run_summary(recs, 1.0)
+    assert "40.00%   (2.00 / 5.00 pkt)" in capsys.readouterr().out
 
 
 def test_mark_below_threshold_is_fail():
-    """Kolor/znak w logu musi zgadzać się z punktacją: < 67% to czerwony `-`."""
+    """Ocena poniżej progu pozostaje oznaczona na czerwono."""
     from localbench.quality import _mark
 
     for score in (0.0, 0.2, 0.33, 0.49, 0.5, 0.6, 0.66):
@@ -2514,24 +2511,25 @@ def test_mark_below_threshold_is_fail():
     assert _mark({"score": 1.0}) == "+"
 
 
-def test_progress_running_score_ignores_below_threshold(capsys):
-    """`wynik śr` w logu rośnie tylko od zadań >= 50%."""
+def test_progress_running_score_includes_partial_credit(capsys):
+    """`wynik śr` w logu uwzględnia częściową odpowiedź i jej wagę."""
     from localbench.quality import _progress_line
 
     class _T:
         key = "x"
         domain = "logika"
-        level = 2
+
+        def __init__(self, level):
+            self.level = level
 
     recs = []
-    # 1.0, potem 0.33 (poniżej progu — wchodzi jako 0)
-    for i, score in enumerate((1.0, 0.33), start=1):
-        rec = {"score": score, "decode_tps": 10.0, "tokens_out": 10, "wall_s": 1.0}
+    for i, (score, level) in enumerate(((1.0, 1), (0.5, 6)), start=1):
+        rec = {"score": score, "level": level, "decode_tps": 10.0, "tokens_out": 10, "wall_s": 1.0}
         recs.append(rec)
-        _progress_line(i, 2, _T(), recs, 1.0 * i, 0.0, last=rec)
-    out = capsys.readouterr().out
-    # po dwóch zadaniach: (1.0 + 0.0) / 2 = 50.0%
-    assert "50.00%" in out.splitlines()[-1], out.splitlines()[-1]
+        _progress_line(i, 2, _T(level), recs, 1.0 * i, 0.0, last=rec)
+    last_line = capsys.readouterr().out.splitlines()[-1]
+    assert "<67% 50" in last_line
+    assert "66.67%" in last_line, last_line
 
 
 def test_reset_context_detects_server_once(monkeypatch):
@@ -11411,7 +11409,7 @@ def test_88_wydzielone_moduly_to_aliasy_nie_kopie():
 
 
 def test_88_summarize_po_wydzieleniu_liczy_identycznie():
-    """Wzory, progi i odporność na brzydkie pliki wyników bez zmian."""
+    """Aliasy liczą identycznie i są odporne na tekstowe pola wyników."""
     from localbench import quality, scoring
     recs = [
         {"key": "a", "domain": "python", "difficulty": 1, "level": 1,
@@ -11429,9 +11427,8 @@ def test_88_summarize_po_wydzieleniu_liczy_identycznie():
     assert a == b
     assert a["expected_tasks"] == 4 and a["coverage_pct"] == 50.0
     assert a["infra_skips"] == 1, a["infra_skips"]
-    # Próg 2/3: 0.5 wpada do zera, „level": "4" nie wywraca ważenia.
-    assert scoring.effective_score(0.5, 4) == 0.0
-    assert scoring.effective_score(0.7, 4) > 0.7
+    assert a["by_level"]["4"]["pct"] == 50.0
+    assert scoring.effective_score("0.5", "4") == 0.5 * 3 ** 0.5
     assert scoring.weight_factor("x") == 1.0 and scoring.weight_factor(None) == 1.0
     assert scoring._count_infra(recs, "llm") == 1
     assert scoring._count_infra(recs, "toolchain") == 1

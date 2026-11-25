@@ -1,7 +1,7 @@
 """Nowe, syntetyczne kontrprzykłady z przeglądu shardu 07."""
 import pytest
 from localbench.quality import _evaluate
-from localbench.scoring import effective_score
+from localbench.scoring import PASS_THRESHOLD
 from localbench.tasks import get_task
 
 @pytest.mark.parametrize('key,answer',[
@@ -15,7 +15,7 @@ from localbench.tasks import get_task
 ])
 def test_synthetic_contradictions_are_capped(key,answer):
     score,detail=_evaluate(get_task(key),answer)
-    assert effective_score(score)==0,detail
+    assert score < PASS_THRESHOLD, detail
 
 @pytest.mark.parametrize('key', ['prob-u-oczekiwanie-warunkowe','prob-v-korelacja-trzech-zmiennych','prob-v-wariancja-iloczynu','aws-cli-s3','aws-cli-cloudwatch','js-async-await','js-nullish'])
 def test_references_survive_new_guards(key):
@@ -39,14 +39,14 @@ def test_aws_reference_after_unconditional_exit_does_not_count(key):
     task=get_task(key)
     for source in ('exit 0\n'+task.solution, 'echo '+repr(task.solution)):
         score,detail=_evaluate(task,source)
-        assert effective_score(score)==0,detail
+        assert score < PASS_THRESHOLD, detail
 
 
 def test_aws_cloudwatch_missing_failure_handling_is_capped():
     task=get_task('aws-cli-cloudwatch')
     bad=task.solution.replace(' || exit 1', '').replace('*) echo "Zapytanie zakończone statusem $status" >&2; exit 1 ;;','*) break ;;').replace('exit 1','exit 0')
     score,detail=_evaluate(task,bad)
-    assert effective_score(score)==0,detail
+    assert score < PASS_THRESHOLD, detail
 
 
 def test_groupby_must_use_reduce_not_only_produce_matching_groups():
@@ -59,7 +59,7 @@ export function groupBy(arr,key) {
 }
 ```'''
     score,detail=_evaluate(task,code)
-    assert effective_score(score)==0,detail
+    assert score < PASS_THRESHOLD, detail
     score,detail=_evaluate(task,'```js\n'+task.solution+'\n```')
     assert score==1,detail
 
@@ -79,13 +79,13 @@ def test_groupby_cannot_add_unrequested_groups():
     task=get_task('js-array-metody')
     bad=task.solution.replace('return arr.reduce(', 'return arr.reduce(').replace('}, Object.create(null));', '}, {extra: []});')
     score,detail=_evaluate(task,'```js\n'+bad+'\n```')
-    assert effective_score(score)==0,detail
+    assert score < PASS_THRESHOLD, detail
 
 @pytest.mark.parametrize('pair', ["0 ?? 0 = 0, 0 || 0 = 0", "' ' ?? 5 = ' ', ' ' || 5 = ' '", '0 ?? 5 = 0, false || 5 = 5'])
 def test_nullish_example_really_has_same_inputs_and_different_results(pair):
     answer='?? dla null i undefined, || dla falsy. ' + pair
     score,detail=_evaluate(get_task('js-nullish'),answer)
-    assert effective_score(score)==0,detail
+    assert score < PASS_THRESHOLD, detail
 
 @pytest.mark.parametrize('pair', ["0 ?? 5 = 0, 0 || 5 = 5", "false ?? 3 daje false, false || 3 daje 3", "'' ?? 'x' = '', '' || 'x' = 'x'"])
 def test_nullish_valid_examples_remain_accepted(pair):
@@ -105,7 +105,7 @@ def test_async_order_explicitly_rejected_wrong_sequence_is_not_contradiction():
 ])
 def test_xargs_requires_both_replacement_commands(answer):
     score,detail=_evaluate(get_task('linux-xargs'),answer)
-    assert effective_score(score)==0,detail
+    assert score < PASS_THRESHOLD, detail
 
 
 def test_xargs_reference_still_passes():
@@ -118,14 +118,14 @@ def test_cloudwatch_excludes_error_is_not_valid_filter():
     task=get_task('aws-cli-cloudwatch')
     bad=task.solution.replace('level="ERROR"','level!="ERROR"')
     score,detail=_evaluate(task,bad)
-    assert effective_score(score)==0,detail
+    assert score < PASS_THRESHOLD, detail
 
 
 def test_cloudwatch_count_by_different_field_is_not_requested_aggregation():
     task=get_task('aws-cli-cloudwatch')
     bad=task.solution.replace('by endpoint', 'by host') + '\necho endpoint'
     score,detail=_evaluate(task,bad)
-    assert effective_score(score)==0,detail
+    assert score < PASS_THRESHOLD, detail
 
 @pytest.mark.parametrize('key,bad', [
  ('prob-h-paradoks-symulacji','Teoria p=1/6, błąd standardowy 0.0037, 9 błędów standardowych. Sprawdź kod i powtórz test. To zwykła fluktuacja i nie ma powodów do podejrzeń.'),
@@ -136,7 +136,7 @@ def test_cloudwatch_count_by_different_field_is_not_requested_aggregation():
 ])
 def test_known_contradictions_in_other_shard07_domains(key,bad):
     score,detail=_evaluate(get_task(key),bad)
-    assert effective_score(score)==0,detail
+    assert score < PASS_THRESHOLD, detail
     task=get_task(key)
     score,detail=_evaluate(task,task.solution)
     assert score==1,detail
@@ -183,7 +183,7 @@ def test_systemd_repeated_prestarts_append_and_empty_resets():
     assert score==1,detail
     bad=task.solution.replace('ExecStart=', 'ExecStartPre=/bin/false\nExecStartPre=/bin/true\nExecStart=')
     score,detail=_evaluate(task,bad)
-    assert effective_score(score)==0,detail
+    assert score < PASS_THRESHOLD, detail
     reset=task.solution.replace('ExecStart=', 'ExecStartPre=/bin/false\nExecStartPre=\nExecStartPre=/bin/true\nExecStart=')
     score,detail=_evaluate(task,reset)
     assert score==1,detail
@@ -193,7 +193,7 @@ def test_systemd_duplicate_execstart_without_reset_is_invalid():
     task=get_task('linux-systemd')
     bad=task.solution.replace('ExecStart=', 'ExecStart=/bin/true\nExecStart=')
     score,detail=_evaluate(task,bad)
-    assert effective_score(score)==0,detail
+    assert score < PASS_THRESHOLD, detail
     reset=task.solution.replace('ExecStart=', 'ExecStart=/bin/true\nExecStart=\nExecStart=')
     score,detail=_evaluate(task,reset)
     assert score==1,detail
@@ -226,7 +226,7 @@ def test_aws_exact_literal_options_not_prefix_matches(key,before,after):
     task=get_task(key)
     assert before in task.solution
     score,detail=_evaluate(task,task.solution.replace(before,after))
-    assert effective_score(score)==0,detail
+    assert score < PASS_THRESHOLD, detail
 
 
 def test_aws_literal_quoted_options_are_accepted():
@@ -247,13 +247,13 @@ def test_aws_case_sensitive_values_are_not_folded(key,before,after):
     task=get_task(key)
     assert before in task.solution
     score,detail=_evaluate(task,task.solution.replace(before,after))
-    assert effective_score(score)==0,detail
+    assert score < PASS_THRESHOLD, detail
 
 @pytest.mark.parametrize('redirection',['>> stare.txt','2> stare.txt','> "stare.txt".backup'])
 def test_s3_requires_overwriting_stdout_at_exact_output_file(redirection):
     task=get_task('aws-cli-s3')
     score,detail=_evaluate(task,task.solution.replace('> stare.txt',redirection))
-    assert effective_score(score)==0,detail
+    assert score < PASS_THRESHOLD, detail
 
 
 def test_s3_explicit_stdout_fd_is_accepted():
@@ -269,7 +269,7 @@ def test_s3_explicit_stdout_fd_is_accepted():
 ])
 def test_xargs_replacements_are_scoped_to_the_correct_patterns(answer):
     score,detail=_evaluate(get_task('linux-xargs'),answer)
-    assert effective_score(score)==0,detail
+    assert score < PASS_THRESHOLD, detail
 
 
 def test_xargs_alternative_exec_semicolon_and_print0_work():

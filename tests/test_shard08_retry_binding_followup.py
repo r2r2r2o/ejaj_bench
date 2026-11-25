@@ -2,7 +2,7 @@
 import pytest
 from localbench.tasks import get_task
 from localbench.quality import _evaluate
-from localbench.scoring import effective_score
+from localbench.scoring import PASS_THRESHOLD
 
 
 def test_reference_and_prompt_specify_fixed_configuration():
@@ -32,4 +32,4 @@ def test_equivalent_attempt_count_wordings(phrase):
 def test_incomplete_or_incorrect_attempt_count_does_not_get_full(replacement):
  t=get_task('gh-znajdz-mechanizm-retry')
  s=t.solution.split('Sesję konfiguruje')[0]+'Sesję konfiguruje się przez HTTPAdapter(max_retries=Retry(total=3)): '+replacement+'.'
- assert effective_score(_evaluate(t,s)[0])==0
+ assert _evaluate(t,s)[0] < PASS_THRESHOLD

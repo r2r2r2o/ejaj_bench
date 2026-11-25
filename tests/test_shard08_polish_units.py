@@ -1,7 +1,7 @@
 import pytest
 from localbench.quality import _evaluate
 from localbench.tasks import get_task
-from localbench.scoring import effective_score
+
 
 @pytest.mark.parametrize('key,wrong',[
  ('pl-gramatyka-przypadki','M: kota, D: kot, C: kotu, B: kota, N: kotem, Ms: kocie, W: kocie'),
@@ -16,7 +16,7 @@ from localbench.scoring import effective_score
  ('wiedza-h-przeliczniki','735,5 W, 1024 B binarnie, +273,15 °C'),
 ])
 def test_binding_sign_and_diacritics(key,wrong):
- assert effective_score(_evaluate(get_task(key),wrong)[0])<1
+ assert _evaluate(get_task(key),wrong)[0] < 1
 
 @pytest.mark.parametrize('key',[
  'pl-gramatyka-przypadki','pl-czesci-mowy','pl-antonimy','pl-poprawnosc','pl-skladnia',
