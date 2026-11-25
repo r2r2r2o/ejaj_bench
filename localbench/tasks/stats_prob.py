@@ -37,8 +37,8 @@ _T += [
          evaluator=kw([("korelacja nie przyczynowość", ["nie oznacza", "nie dowodzi", "korelacj", "przyczynow"]),
                        ("zmienna zakłócająca", ["zakłócaj", "zaklocaj", "temperatur", "upal", "lato"]),
                        ("ograniczenie pomiaru", ["obserwacyjn", "eksperyment", "randomiz", "losow"])]),
-         expect="Wysoka korelacja nie dowodzi przyczynowości. Zmienna zakłócająca: temperatura/upał (więcej "
-                "lodów i więcej kąpieli). Potrzebny eksperyment/randomizacja, by wnioskować o przyczynie."),
+         expect="Silna dodatnia korelacja liniowa nie dowodzi przyczynowości. Zmienna zakłócająca: "
+                "temperatura; w upał częściej kupuje się lody i częściej pływa."),
     Task(key="stat-clt", domain="statystyka", difficulty=3, lang="pl", title="Statystyka: centralne twierdzenie graniczne",
          prompt=("Czym jest CLT i dlaczego ma znaczenie przy małych próbach? Wyjaśnij w 3 zdaniach, "
                  "w tym jedno o rozkładzie średniej z próby."),

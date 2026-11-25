@@ -267,9 +267,9 @@ def _basics(text: str) -> tuple[float, str]:
     _znacz = {
         "fd": ["do przodu", "naprzód", "naprzod", "krok", "ruch", "idzie",
                "forward", "przesuwa"],
-        "rt": ["w prawo", "skręt", "skret", "obrót", "obrot", "right"],
+        "rt": ["w prawo", "zgodnie z ruchem wskazówek", "zgodnie z ruchem wskazowek"],
         "pu": ["podnie", "do góry", "do gory", "nie rysuje", "podniesione",
-               "bez rysowania", "penup", "pen up"],
+               "bez rysowania", "unieś", "unies", "nie zostawia", "nie zostawiał"],
         "pd": ["opu", "w dół", "w dol", "rysuje", "rysowanie", "opuszczone",
                "kreśli", "kresli", "ślad", "slad", "pendown", "pen down"],
     }
@@ -280,18 +280,25 @@ def _basics(text: str) -> tuple[float, str]:
                "nie działa", "nie dziala"],
         "pu": ["opuszcza", "opu", "w dół", "w dol"],  # znaczenie pd u pu
         "pd": ["nie rysuje", "nie opuszcza", "nie opu", "podnosi", "podnie",
-               "do góry", "do gory", "nie działa", "nie dziala"],
+               "do góry", "do gory", "nie działa", "nie dziala", "bez rysowania",
+               "nie zostawia", "nie dotyka"],
     }
-    _poz: list[tuple[int, str]] = []
+    _poz: list[tuple[int, int, str]] = []
     for _cmd, _ets in _etykiety.items():
         for _e in _ets:
             for _m in _re.finditer(r"\b" + _re.escape(_e) + r"\b", low):
-                _poz.append((_m.start(), _cmd))
+                _poz.append((_m.start(), _m.end(), _cmd))
     _poz.sort()
     _seg = {c: "" for c in _etykiety}
-    for _i, (_p, _c) in enumerate(_poz):
+    for _i, (_, _end, _c) in enumerate(_poz):
         _koniec = _poz[_i + 1][0] if _i + 1 < len(_poz) else len(low)
-        _seg[_c] += " " + low[_p:_koniec]
+        segment = low[_end:_koniec]
+        if _c in {"fd", "rt"}:
+            # Odróżnij operand przy etykiecie od wielkości podanej w wyjaśnieniu.
+            operand = _re.match(r"[ \t]*(50|90)(?![\w]|[.,]\d)", segment)
+            if operand and operand[1] == {"fd": "50", "rt": "90"}[_c]:
+                segment = segment[operand.end():]
+        _seg[_c] += " " + segment
     score = 0.0
     kara = False
     opis = []
@@ -301,6 +308,10 @@ def _basics(text: str) -> tuple[float, str]:
             opis.append(f"{_cmd}=BRAK")
             continue
         _blad = any(_b in _s for _b in _bledy[_cmd])
+        if _cmd in {"fd", "rt"}:
+            expected = {"fd": "50", "rt": "90"}[_cmd]
+            values = _re.findall(r"(?<!\w)[+-]?\d+(?:[.,]\d+)?(?!\w)", _s)
+            _blad = _blad or any(_v.replace(',', '.') not in {expected, expected + '.0'} for _v in values)
         if _cmd == "pu" and "rysuje" in _s and "nie rysuje" not in _s:
             _blad = True  # „pu rysuje" — odwrócone znaczenie
         if _blad:

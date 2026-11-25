@@ -622,26 +622,28 @@ def _eval_cs_review(text: str) -> tuple[float, str]:
     p1 = any(k in body for k in ("tolist()", "tolist", "całej tabeli", "calej tabeli",
                                  "wszystkie zamówienia", "wszystkie zamowienia", "materializ",
                                  "w pamięci", "w pamieci"))
-    r1 = any(k in body for k in ("iqueryable", "przed tolist", "przedtolist", "przenieś",
-                                 "przenies", "wcześniej", "wczesniej", "filtruj w bazie",
-                                 "filtr w bazie", "where przed", "nie pobieraj"))
+    r1 = any(k in body for k in ("filtr powinien być w iqueryable", "filtr powinien byc w iqueryable",
+                                 "przed tolist", "przedtolist", "filtruj w bazie", "filtr w bazie",
+                                 "where przed", "nie pobieraj", "dopiero po filtr", "po where"))
     p2 = any(k in body for k in ("appdbcontext", "dbcontext", "kontekst"))
     r2 = any(k in body for k in ("wstrzykiw", "wstrzykni", "dependency injection",
-                                 "using", "dispose", "scoped", "factory", "kontener",
+                                 "using", "dispose", "scoped", "factory",
                                  "nie tworz", "nie twórz", "nie ręcznie", "nie recznie"))
     p3 = "tracking" in body or "śledzen" in body or "sledzen" in body
     r3 = any(k in body for k in ("asnotracking", "no-tracking", "notracking",
-                                 "bez trackingu", "bez śledzenia", "bez sledzenia",
-                                 "wyłącz", "wylacz"))
+                                 "bez trackingu", "bez śledzenia", "bez sledzenia", "wyłącz tracking",
+                                 "wylacz tracking", "wyłącz śledzenie", "wylacz sledzenie"))
     # Rady odwrotne jawnie zaprzeczają poprawkom — zerują swój problem.
     odw1 = any(k in body for k in ("więcej tolist", "wiecej tolist", "zostaw tolist",
                                    "dodaj tolist", "wszystko w pamięci", "wszystko w pamieci",
-                                   "najwcześniej", "najwczesniej", "im wcześniej", "im wczesniej"))
+                                   "najwcześniej", "najwczesniej", "im wcześniej", "im wczesniej",
+                                   "filtruj dopiero w pamięci", "filtruj dopiero w pamieci"))
     odw2 = any(k in body for k in ("twórz ręcznie", "tworz recznie", "ręcznie przez new",
-                                   "recznie przez new", "di tylko spowalnia", "bez di"))
+                                   "recznie przez new", "di tylko spowalnia", "bez di", "usuń using",
+                                   "usun using", "nie wywołuj dispose", "nie wywoluj dispose"))
     odw3 = any(k in body for k in ("włącz śledzenie", "wlacz sledzenie", "włącz tracking",
                                    "wlacz tracking", "tracking jest dobry", "tracking jest potrzebny",
-                                   "dodaj tracking"))
+                                   "dodaj tracking", "wymuś tracking", "wymus tracking"))
     s1 = p1 and r1 and not odw1
     s2 = p2 and r2 and not odw2
     s3 = p3 and r3 and not odw3

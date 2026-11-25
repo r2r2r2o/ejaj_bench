@@ -29,7 +29,10 @@ promptu, a rozwiązanie musi zawierać słowo z każdej grupy.
 """
 from __future__ import annotations
 
+from fractions import Fraction
+
 from . import Task, register
+from ._probability_result import probability_with_reason
 from ..static_eval import must_have, reject_specific_claim
 
 
@@ -233,16 +236,13 @@ def fill() -> None:
                  "dlaczego to nie jest poprawne, i podaj właściwy wynik."
              ),
              max_tokens=900,
-             evaluator=must_have([
-                 ["1/221", "0,0045", "0.0045", "0,45%", "12/2652"],
-                 ["3/51", "zostały trzy", "zostaly trzy", "trzy asy", "trzech asów", "trzech asow"],
-                 ["ubywa", "ubyła", "ubyla", "pomniejszon", "karty mniej", "zostały 51"],
-                 ["spada", "jest mniejsz", "mniejsz niż", "mniejszy niż", "6/1326"],
-                 ["kolejność", "kolejnosc", "kolejne", "drugą kart", "druga kart", "drugiej karty"],
-             ]),
+             evaluator=probability_with_reason(1, 221, [
+                 ["3/51", "trzy asy", "trzech asów", "trzy to asy", "6/1326", "c(4,2)"],
+                 ["nie wraca", "ubyw", "ubył", "pomniejszon", "karty mniej", "51 kart", "6/1326", "c(52,2)"],
+             ], tolerance=Fraction(1, 20000)),
              solution=(
                  "Błąd to policzenie drugiego losowania z PEŁNEJ talii: po wyciągnięciu asa "
-                 "zostają 4/52 — a powinny być 3/51, bo w talii UBYŁA jedna karta, w tym jeden "
+                 "nie stosujemy 4/52, lecz 3/51, bo w talii UBYŁA jedna karta, w tym jeden "
                  "as. Poprawnie: (4/52) · (3/51) = 12/2652 = 1/221 ≈ 0,45%. Wynik jest więc "
                  "MNIEJSZY niż 1/169 ≈ 0,59%, bo losowanie BEZ ZWRACANIA zmniejsza szansę na "
                  "drugiego asa — pierwszy as „zużył” jedną z czterech kart. Równoważnie: "

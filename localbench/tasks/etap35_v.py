@@ -599,12 +599,11 @@ def fill() -> None:
              # wymagać języka naprawy (none/kopia); punktuje mechanizm: obiekt
              # obliczany raz przy definicji + mutacja przeżywająca wywołania.
              evaluator=must_have([
-                 ['wspól', 'wspol', 'ten sam obiekt', 'jedn'],
-                 ['definicj', 'raz', 'przy tworzeniu funkcji'],
+                 ['wspólny obiekt', 'wspólnym obiektem', 'wspólna lista', 'tej samej listy',
+                  'ten sam obiekt', 'tego samego obiektu', 'ta sama lista'],
+                 ['definicj', 'przy tworzeniu funkcji', 'w nagłówku'],
                  ['między wywołaniami', 'miedzy wywolaniami', 'przeżywa', 'przezywa',
-                  'drugie wywołanie', 'drugie wywolanie', 'dopisanie', 'przyrasta'],
-                 ['nie przy każdym', 'nie jest tworzona', 'nie powstaje', 'nie tworzy nowej',
-                  'nagłów', 'naglow'],
+                  'drugie wywołanie', 'dopisanie', 'dopisany', 'drugie widzi', 'przyrasta'],
              ]),
              solution='Argumenty domyślne są obliczane RAZ, przy DEFINICJI funkcji, a nie przy każdym wywołaniu — więc lista utworzona w nagłówku jest JEDNYM, WSPÓLNYM obiektem dla wszystkich wywołań. Dopisanie elementu trwa w niej między wywołaniami, stąd drugie wywołanie widzi już jeden element. Poprawka: jako domyślną wartość podać NONE (albo inny niezmienny znacznik) i wewnątrz funkcji utworzyć NOWĄ listę, gdy argument nie został podany. Ta sama pułapka dotyczy słowników i zbiorów. Warto też nie mutować argumentu przekazanego przez wywołującego, chyba że jest to jawnie udokumentowane.',
              expect='Argumenty domyślne są obliczane RAZ, przy DEFINICJI funkcji, a nie przy każdym wywołaniu — więc lista utworzona w nagłówku jest JEDNYM, WSPÓLNYM obiektem dla wszystkich wywołań.'),

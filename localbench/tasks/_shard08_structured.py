@@ -28,7 +28,8 @@ def http_codes(text,_=''):
  for i,m in enumerate(matches):
   code=m.group(1);v=s[m.end():matches[i+1].start() if i+1<len(matches) else len(s)]
   blocks[code]=v if code not in blocks else ''
- tests={'301':r'przekierow|redirect','401':r'uwierzyteln|authenticat|logowan|zalog',
+ tests={'301':r'przekierow|redirect|(?:stale|trwale).{0,50}przenies|przenies.{0,50}(?:stale|trwale)',
+        '401':r'uwierzyteln|authenticat|logowan|zalog',
         '403':r'uprawn|zabron|dostep|forbidden','429':r'limit|zbyt wiele|too many'}
  flags=[bool(re.search(tests[k],blocks.get(k,''))) and bool(re.search(r'np\.|przyklad|gdy|kiedy|jesli|uzytkownik|klient|serwer|adres|url|zasob',blocks.get(k,''))) for k in tests]
  a=blocks.get('401','')
@@ -67,8 +68,15 @@ def rank(text,_=''):
  return (1.,'rząd 2') if values and all(x==2 for x in values) else (0.,'brak jednoznacznego rzędu 2 w żądanym formacie')
 
 def identity(text,_=''):
- s=norm(text);flags=[bool(re.search(r'(?:przekatn|diagonal).{0,55}(?:jedyn|\b1\b)',s) and re.search(r'(?:poza|pozostale|inne).{0,35}(?:zer|\b0\b)',s)),
- bool(re.search(r'a\s*[·*]?\s*i\s*3?\s*=\s*a\b(?=\s*(?:$|[.!,;\n(]))',s))]
+ s=norm(text).replace('`','')
+ rows=r'\[\s*\d+(?:\s*,\s*\d+)*\s*\]'
+ matrices=re.findall(r'\[\s*'+rows+r'(?:\s*,\s*'+rows+r')+\s*\]',s)
+ if matrices:
+  identity_ok=all(re.sub(r'\s+', '', m)=='[[1,0,0],[0,1,0],[0,0,1]]' for m in matrices)
+ else:
+  identity_ok=bool(re.search(r'(?:przekatn|diagonal).{0,55}(?:jedyn|\b1\b)|(?:jedyn\w*|\b1\b).{0,35}przekatn',s)
+                   and re.search(r'(?:poza|pozostale|inne).{0,35}(?:zer|\b0\b)|(?:zer\w*|\b0\b).{0,35}poza',s))
+ flags=[identity_ok, bool(re.search(r'\ba\s*[·*×]?\s*i\s*_?3?\s*=\s*a\b(?=\s*(?:$|[.!,;\n(]))',s))]
  return score(flags)
 
 def labeled_matrices(text,_='',mode='both'):
@@ -197,8 +205,8 @@ def polish_cases(text,_=''):
  f=labeled(text,expected)
  flags=[bool(re.search(r'^\s*'+v+r'\b',f.get(k,''))) and not re.search(r'\b(?:lub|albo|czy)\b',f.get(k,'').split('(')[0]) for k,v in expected.items()]
  value,detail=score(flags)
- ambiguous=any(re.search(r'\b(?:lub|albo|czy)\b',f.get(k,'').split('(')[0]) for k in expected)
- return (min(value,.5) if ambiguous else value),detail
+ invalid=any(k in f and not ok for k,ok in zip(expected,flags))
+ return (min(value,.5) if invalid else value),detail
 
 
 def polish_parts(text,_=''):
@@ -241,12 +249,12 @@ def polish_syntax(text,_=''):
 
 def lock_senses(text,_=''):
  s=norm(text)
- groups=[r'budowl|zamek\s+krolewsk|twierdz|warown|rezydencj',
+ groups=[r'budowl|zamek\s+krolewsk|twierdz|fortec|warown|rezydencj',
          r'drzwi|mechanizm\w*\s+(?:do\s+)?zamyk|kluczyk|klucz\w*\s+(?:do\s+)?zamk',
          r'suwak|zamek\s+blyskawiczn|odziez|kurtk|spodni',
          r'broni|bronia|karabin|pistolet|strzelb']
  n=sum(bool(re.search(p,s)) for p in groups)
- return min(n,3)/3, f'rozpoznane grupy znaczeń={n} (ograniczona lista znaczeń)'
+ return (1.0 if n>=3 else n/4), f'rozpoznane grupy znaczeń={n} (ograniczona lista znaczeń)'
 
 
 def science_three(text,_=''):

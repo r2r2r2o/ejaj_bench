@@ -526,6 +526,12 @@ def sygnatura_zadania(zad, oceniacz, *, grader_behaviour=None) -> dict:
         from .tasks import _shard08_review, _shard08_semantic
         if zad.key in _shard08_review.STRUCTURED:
             beh.append('shard08:structured-labelled-v1')
+        if zad.key in {'prog-http', 'mat-macierz-jednostkowa', 'pl-gramatyka-przypadki', 'pl-homonimy',
+                       'tf-state', 'dockerfile', 'rest-openapi', 'stat-korelacja', 'logo-podstawy',
+                       'crypto-rot13', 'crypto-baza64', 'cs-review', 'cs-h-struktura-vs-klasa',
+                       'py-v-domyslny-argument-mutowalny', 'prawd-h-niezalezne-nie-rozaczne',
+                       'prawd-u-warunkowanie-na-sumie', 'prawd-v-bez-zwracania-i-wzor'}:
+            beh.append('shards08-10:adjudicated-grading-v1')
         if zad.key in _shard08_semantic.RUBRICS:
             beh.append('shard08:limited-text-contradiction-v1')
         from .tasks._shard08_contradictions import PATTERNS as shard08_contradictions

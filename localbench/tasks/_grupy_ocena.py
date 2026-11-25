@@ -113,16 +113,16 @@ GRUPY_OCENA = {
     'pwsh-procesy': [['sort-object ws -descending'], ['select-object -first']],
     'rx-flagi': [['^ i $ dopasowują początek/koniec każdej linii, nie całego stringa'], ['dopasowuje też znak nowej linii'], ['ignoruje wielkość liter']],
     'rx-greedy': [['bierze najdłuższe możliwe dopasowanie'], ['kończy na pierwszym >']],
-    # F0437: trzy tezy (związek≠przyczyna / wspólna przyczyna-upał / projekt
-    # przyczynowy), nie cytaty. Randomizacja to jeden z dopuszczalnych projektów.
+    # F0437: interpretacja r, granice wniosku i konkretna zmienna zakłócająca.
+    # Projekt eksperymentalny nie jest wymagany w poleceniu.
     'stat-korelacja': [['nie dowodzi', 'nie oznacza', 'nie jest dowodem', 'nie dowód',
-                         'nie dowod', 'nie wynika', 'nie implikuje', 'to nie przyczyn',
-                         'nie przyczyna', 'nie jest przyczyną', 'nie jest przyczyna',
-                         'współwystępowanie', 'wspolwystepowanie'],
-                        ['temperatur', 'upał', 'upal', 'lato', 'gorąc', 'gorac', 'pogod',
-                         'sezon', 'letni', 'letnie', 'wspólna przyczyn', 'wspolna przyczyn'],
-                        ['eksperyment', 'randomiz', 'losow', 'interwencj', 'kontrol',
-                         'instrument', 'quasi', 'porówn', 'porown', 'grupy']],
+                          'nie dowod', 'nie wynika', 'nie implikuje', 'to nie przyczyn',
+                          'nie przyczyna', 'nie jest przyczyną', 'nie jest przyczyna',
+                          'nie przesądza', 'nie rozstrzyga o przyczynie'],
+                         ['temperatur', 'upał', 'upal', 'lato', 'gorąc', 'gorac', 'pogod',
+                          'sezon', 'letni', 'letnie'],
+                         ['silna dodatnia', 'silną dodatnią', 'silny dodatni', 'silnej dodatniej',
+                          'wysoka dodatnia', 'wysoką dodatnią', 'mocna dodatnia', 'mocną dodatnią']],
     # F0438: prompt żąda tylko „σ = <liczba>" — sformatowana liczba wystarcza;
     # jedna grupa (σ razem z 2) punktuje odpowiedź, prompt jej nie trafia.
     'stat-odchylenie': [['σ = 2,00', 'σ = 2.00', 'σ = 2', 'σ=2,00', 'σ=2.00', 'σ=2',
@@ -158,9 +158,10 @@ GRUPY_OCENA = {
     'tf-state': [['zdalny backend', 'zdalnym backendzie', 'zdalnego backendu', 'wspólny stan',
                   'wspolny stan', 'współdzielon', 'wspoldzielon', 'jeden stan', 's3',
                   'terraform cloud', 'remote backend', 'remote state'],
-                 ['dynamodb', 'serializ', 'współbieżn', 'wspolbiezn', 'równoległ', 'rownolegl',
-                  'nadpis', 'korupcj', 'psują stan', 'psuja stan', 'wyścig', 'wyscig'],
-                 ['szyfrow', 'encrypt', 'poza stanem', 'nie w stanie', 'nie trzym', 'nie przechow',
+                 ['serializ', 'współbieżn', 'wspolbiezn', 'równoległ', 'rownolegl',
+                  'nadpis', 'korupcj', 'psują stan', 'psuja stan', 'wyścig', 'wyscig',
+                  'jednoczesną modyfikację', 'jednoczesny zapis', 'mogą się ścigać'],
+                 ['szyfrow', 'szyfruj', 'encrypt', 'poza stanem', 'nie w stanie', 'nie trzym', 'nie przechow',
                   'vault', 'zarządzan', 'zarzadzan', 'plaintext', 'sekretne dane',
                   'sekretnych danych', 'wrażliw', 'wrazliw']],
     'tool-docker-podstawy': [['W `-p 8080:80` port 8080 jest na hoście, a 80 w kontenerze'], ['kontener to jego uruchomiona instancja'], ['Obraz to niemutowalny szablon']],

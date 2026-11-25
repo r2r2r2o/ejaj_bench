@@ -41,6 +41,7 @@ from __future__ import annotations
 
 from . import Task, register
 from ._ext import has_num
+from ._probability_result import probability_with_reason
 from ..static_eval import must_have, reject_specific_claim
 
 
@@ -242,9 +243,8 @@ def fill() -> None:
                  "Gdzie jest błąd i czym różni się „rozłączne” od „niezależne”?"
              ),
              max_tokens=900,
-             evaluator=must_have([
+             evaluator=probability_with_reason(1, 3, [
                  ["{4, 6}", "4, 6", "4 i 6", "czwórk", "czwork"],
-                 ["2/6", "1/3"],
                  ["rozłączn", "rozlaczn", "wykluczaj"],
                  ["jednocześnie", "jednoczesn", "naraz", "oba naraz", "łącznie", "lacznie"],
                  ["pustym", "zbiorem pustym", "pusty", "zero"],
@@ -257,9 +257,9 @@ def fill() -> None:
                  "Skoro 1/3 ≠ 1/4, zdarzenia NIE SĄ niezależne (wiedza, że wypadło coś "
                  "większego od 3, podnosi szansę parzystości z 1/2 do 2/3). Za to z pewnością "
                  "nie są ROZŁĄCZNE: rozłączne znaczą, że nie mogą zajść JEDNOCZEŚNIE, czyli ich "
-                 "część wspólna jest zbiorem PUSTYM i P(A ∩ B) = 0. Tutaj część wspólna jest "
-                 "niepusta ({4, 6}), a prawdopodobieństwo wynosi 1/3 — największe możliwe. "
-                 "Dwie własności są więc niemal przeciwne: rozłączność to brak wspólnych wyników, "
+                 "część wspólna jest zbiorem PUSTYM. Tutaj część wspólna jest "
+                 "niepusta ({4, 6}), a prawdopodobieństwo wynosi 1/3. "
+                 "Rozłączność to brak wspólnych wyników, "
                  "niezależność to brak wpływu jednego zdarzenia na drugie. Dodatkowo przy "
                  "dodatnich prawdopodobieństwach zdarzenia rozłączne są zawsze ZALEŻNE: "
                  "zajście jednego wyklucza drugie, czyli informuje o nim wszystko."

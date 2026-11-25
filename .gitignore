@@ -23,6 +23,7 @@ build/
 htmlcov/
 .ruff_cache/
 *.tmp
+*.log
 
 # etap 12: lokalne toolchainy pobierane raz (nie do repo - 117 MB).
 # CI odtwarza PGlite przez `npm ci` w tools/pg (zob. .github/workflows/ci.yml).
@@ -30,6 +31,10 @@ tools/kotlinc/
 tools/pg/node_modules/
 tools/mingw64/
 tools/node/
+
+/docs/task-assessment-evidence/
+/docs/audyty/
+
 
 
 # binaria llama.cpp (Linux) - uzytkownik pracuje na Windows, pobiera wlasne

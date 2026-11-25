@@ -17,53 +17,54 @@ def fill() -> None:
     register(_T)
 
 
-def _rot13(text: str) -> tuple[float, str]:
-    """F0458: szyfrogram case-sensitive + wyjaśnienie niezależnie.
+def _encoded_answer(text: str, label: str, expected: str, alphabet: str) -> bool:
+    tokens = re.findall(rf"(?i:\b{label})\s*:\s*[`\"']*([{alphabet}]+)(?![\w+/=-])", text)
+    return bool(tokens) and all(token == expected for token in tokens)
 
-    Stare grupy sprawdzały tylko wyjaśnienie — dowolny błędny szyfrogram
-    dawał 1.0. ROT13('Hello') to dokładnie 'Uryyb' (wielkość liter znaczy).
-    """
+
+def _asserts(text: str, claim: str) -> bool:
+    return any(not re.search(r"\b(?:nie|czy)\s+$", text[:m.start()]) for m in re.finditer(claim, text))
+
+
+def _claims_confidentiality(text: str) -> bool:
+    return _asserts(text, r"\b(?:zapewnia|gwarantuje|daje)\s+(?:\w+\s+){0,2}poufnosc\w*")
+
+
+def _rot13(text: str) -> tuple[float, str]:
+    """F0458: szyfrogram case-sensitive + wyjaśnienie niezależnie."""
     from ..static_eval import _norm
 
     body = text or ""
     if len(body.strip()) < 3:
         return 0.0, "pusta odpowiedź"
-    cipher_ok = "Uryyb" in body
+    cipher_ok = _encoded_answer(body, "rot13", "Uryyb", "A-Za-z")
     low = _norm(body)
     # „nie szyfr(owanie)" jest w prompcie — wyjaśnienie wymaga klucza,
     # poufności albo odwracalności, nie echa pytania.
     expl_ok = any(a in low for a in (
         "to tylko podstawienie bez klucza", "wiec nie daje zadnej poufnosci",
-        "bez klucza", "brak klucza", "klucz", "nie daje", "poufnosci",
-        "odwracaln", "trywialnie"))
+        "bez klucza", "brak klucza", "nie ma klucza", "nie uzywa klucza", "nie wymaga klucza",
+        "nie daje poufnosci", "nie zapewnia poufnosci", "odwracaln", "kazdy odwroci"))
+    expl_ok = expl_ok and not _claims_confidentiality(low) and not _asserts(
+        low, r"\b(?:uzywa|wymaga|potrzebuje)\s+(?:tajnego\s+)?klucza\b")
     score = 0.5 * cipher_ok + 0.5 * expl_ok
     return round(score, 2), f"szyfrogram={'ok' if cipher_ok else 'NIE'} | wyjasnienie={'ok' if expl_ok else 'NIE'}"
 
 
 def _b64(text: str) -> tuple[float, str]:
-    """F0459: etykietowany token Base64 dekodowany z oryginalną wielkością liter.
-
-    Stare kw dopuszczało błędny token 'qwxh' i ignorowało wielkość liter
-    (Base64 'Ala' to dokładnie QWxh). Tu: decode(validate) == b'Ala'.
-    """
-    import base64 as _b64mod
-
+    """F0459: etykietowany token Base64 z oryginalną wielkością liter."""
     from ..static_eval import _norm
 
     body = text or ""
     if len(body.strip()) < 3:
         return 0.0, "pusta odpowiedź"
-    cipher_ok = False
-    m = re.search(r"Base64\s*:\s*([A-Za-z0-9+/=]+)", body)
-    if m:
-        try:
-            cipher_ok = _b64mod.b64decode(m.group(1), validate=True) == b"Ala"
-        except Exception:
-            cipher_ok = False
+    # Jedyny kanoniczny zapis Base64 bajtów b'Ala'.
+    cipher_ok = _encoded_answer(body, "base64", "QWxh", "A-Za-z0-9+/=")
     low = _norm(body)
-    expl_ok = any(a in low for a in (
-        "nie zapewnia", "nie jest szyfrowaniem", "nie szyfr", "jawn", "kazdy",
-        "odkodow"))
+    expl_ok = not _claims_confidentiality(low) and any(a in low for a in (
+        "nie zapewnia poufnosci", "nie daje poufnosci", "brak poufnosci",
+        "nie jest szyfrowaniem", "nie szyfruje", "nie szyfrowanie", "jawne kodowanie",
+        "kazdy moze odkodow", "kazdy moze zdekodow", "bez klucza"))
     score = 0.5 * cipher_ok + 0.5 * expl_ok
     return round(score, 2), f"token={'ok' if cipher_ok else 'NIE'} | wyjasnienie={'ok' if expl_ok else 'NIE'}"
 

@@ -35,6 +35,7 @@ from __future__ import annotations
 
 from ._partial_review import partial_review
 from . import Task, register
+from ._probability_result import probability_with_reason
 from ..static_eval import must_have, reject_specific_claim
 
 
@@ -330,17 +331,12 @@ def fill() -> None:
                  "niż 1/6."
              ),
              max_tokens=1050,
-             # F0427: poprawna odpowiedź to 1/5; 5/36 to masa zdarzenia warunkującego,
-             # a 1/6 to odrzucony dystraktor — grupy premiowały oba zamiast wyniku.
-             # Jawne zaprzeczenie poprawnej konkluzji („nie 1/5") tnie do 0,5.
-             evaluator=reject_specific_claim(must_have([
-                 ["1/5", "0,2", "0.2", "20%", "jedna piąta", "jedna piata", "1 / 5"],
-                 ["nie 1/6", "a nie 1/6", "więcej niż 1/6", "wiecej niz 1/6",
-                  "nie jedna szósta", "nie jedna szosta"],
-                 ["(3, 5)", "(3,5)", "3 i 5", "3, 5", "piątk", "piatk"],
-                 ["warunkow", "warunk", "pod warunkiem", "przy założeniu", "przy zalozeniu"],
-                 ["pięć par", "piec par", "5 par", "wszystkich par", "36"],
-             ]), [r"nie\s+(jest\s+|wynosi\s+)?1/5"]),
+             # F0427: dopasowane argumenty nie zastąpią wyniku warunkowego.
+             evaluator=probability_with_reason(1, 5, [
+                 ["(3, 5)", "(3,5)", "3 i 5", "tylko jedna para", "jedna z pięciu", "1/36"],
+                 ["pięć par", "pięciu", "5 par", "5/36"],
+                 ["warunkow", "pod warunkiem", "na sumie", "znajomość sumy", "suma ogranicza"],
+             ]),
              solution=(
                  "Poprawna odpowiedź to 1/5, a nie 1/6. Rzuty są niezależne, ale WARUNKOWANIE "
                  "na SUMIE wiąże je ze sobą: informacja „suma = 8” zmienia rozkład pierwszej "

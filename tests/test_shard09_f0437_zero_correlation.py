@@ -1,7 +1,7 @@
 """Regresja F0437: tezy prob-zero-jedynka i stat-korelacja były zbyt wąskie.
 
 Wzorzec wymagał dosłownych fraz; poprawne parafrazy (singleton / zero-lecz-możliwe /
-zbiór-pusty-miara; związek≠przyczyna / upał / projekt) dostawały 0.0–0.33.
+zbiór-pusty-miara; silny związek dodatni / nie przyczyna / upał) dostawały 0.0–0.33.
 """
 from localbench.quality import _evaluate
 from localbench.tasks import get_task
@@ -37,6 +37,6 @@ def test_corr_prompt_zero():
 
 
 def test_corr_valid_paraphrase_full_credit():
-    valid = ('Korelacja to związek, nie przyczyna: upał napędza i sprzedaż lodów, '
-             'i utonięcia. Dopiero projekt eksperymentu rozstrzyga o przyczynowości.')
+    valid = ('Widać silny dodatni związek liniowy, co nie dowodzi przyczynowości. '
+             'Upał napędza zarówno sprzedaż lodów, jak i liczbę kąpieli, a zatem i utonięcia.')
     assert _evaluate(get_task(CORR), valid)[0] == 1.0

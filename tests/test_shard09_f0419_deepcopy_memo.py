@@ -25,13 +25,13 @@ def test_deepcopy_preserves_cycle_via_memo():
     cp = copy.deepcopy(cyc)
     assert cp is not cyc and cp[2] is cp and cp[:2] == [1, 2]
 
-def test_deepcopy_of_file_raises_typeerror():
-    try:
-        copy.deepcopy(open('/dev/null'))
-    except TypeError:
-        pass
-    else:
-        raise AssertionError('deepcopy pliku powinno rzucić TypeError')
+def test_deepcopy_of_file_raises_typeerror(tmp_path):
+    with (tmp_path / 'file.txt').open('w', encoding='utf-8') as file:
+        try:
+            copy.deepcopy(file)
+        except TypeError:
+            return
+    raise AssertionError('deepcopy pliku powinno rzucić TypeError')
 
 def test_answer_without_cycles_loses_memo_group():
     assert _evaluate(get_task(KEY), NO_CYCLES)[0] == 0.83

@@ -251,7 +251,7 @@ output "instance_ids" {
         ),
         max_tokens=500,
         evaluator=any_group([["zdaln", "remote", "s3", "backend"], ["blokad", "lock", "dynamodb"], ["sekret", "szyfrow", "wrazliw", "encrypt", "plaintext"]]),
-        expect="zdalny backend + locking (DynamoDB) + szyfrowanie/sekretne dane nie w stanie",
+        expect="Współdzielony stan w zdalnym backendzie, blokada serializuje zapisy, szyfrowanie i ograniczony dostęp.",
     ),
     Task(
         key="tf-plan-review", domain="terraform", difficulty=3, lang="pl",
@@ -409,14 +409,8 @@ components:
             "etap runtime na `python:3.12-slim`, użytkownik nie-root, `HEALTHCHECK`, port 8000.\n"
             "Zwróć tylko Dockerfile w ```dockerfile."
         ),
-        max_tokens=900, kind="tf",
-        # F0397: COPY --from musi wskazywać ZADEKLAROWANY alias (backreference),
-        # nie literalny 'build' — nazwa etapu jest dowolna.
-        evaluator=_tf_evaluator(
-            required=[r"FROM\s+\S+\s+AS\s+\w+", r"FROM\s+python:3\.12-slim", r"USER\s+(?!root)\w+",
-                      r"HEALTHCHECK", r"EXPOSE\s+8000", r"FROM\s+\S+\s+AS\s+(\w+)[\s\S]*?COPY\s+--from=\1"],
-            forbidden=[r"FROM\s+python:3\.12-slim\s+AS\s+runtime\s*\n.*?USER\s+root"],
-        ),
+        max_tokens=900, kind="text",
+        evaluator=lambda text, _r="": _dockerfile(text),
         solution="""
 FROM python:3.12 AS build
 WORKDIR /app
@@ -438,27 +432,123 @@ CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
 ]
 
 
-def _openapi(text: str) -> tuple[float, str]:
-    # F0487: Location związany z 201 (prompt wymaga) + filtr status związany
-    # z sekcją GET (nie wolno wisieć gdziekolwiek w pliku).
-    body = text or ""
-    get_sekcja = re.split(r"(?im)^\s*post\s*:", body, maxsplit=1)[0]
+def _dockerfile(text: str) -> tuple[float, str]:
+    """Sprawdza etapy oraz instrukcje obrazu końcowego, bez budowania obrazu."""
+    from ..util import extract_code
+
+    body = extract_code(text, ("dockerfile",)) or text
+    body = re.sub(r"\\[ \t]*\r?\n", " ", body)
+    stages: list[tuple[str, str | None, list[tuple[str, str]]]] = []
+    for instruction, args in re.findall(r"(?m)^[ \t]*([A-Za-z]+)[ \t]+([^\r\n]+)", body):
+        instruction = instruction.upper()
+        if instruction == "FROM":
+            match = re.fullmatch(r"(?:--platform=\S+\s+)?(\S+)(?:\s+AS\s+([\w.-]+))?\s*", args, re.I)
+            if not match:
+                return 0.0, "niepoprawna instrukcja FROM"
+            stages.append((match[1], match[2].lower() if match[2] else None, []))
+        elif stages:
+            stages[-1][2].append((instruction, args.strip()))
+    if not stages:
+        return 0.0, "brak etapów FROM"
+
+    image, _, runtime = stages[-1]
+    builders = {str(i) for i, (_, _, code) in enumerate(stages[:-1])
+                if any(op == "RUN" and re.search(r"\b(?:pip3?\s+install|uv\s+(?:pip\s+install|sync)|poetry\s+install)\b", arg)
+                       for op, arg in code)}
+    aliases = {alias: str(i) for i, (_, alias, _) in enumerate(stages[:-1]) if alias is not None}
+    copy_sources = [m[1].lower() for op, arg in runtime if op == "COPY"
+                    for m in re.finditer(r"(?:^|\s)--from=(\S+)", arg)]
+    users = [arg.split()[0].split(":")[0].lower() for op, arg in runtime if op == "USER"]
+    health = [arg for op, arg in runtime if op == "HEALTHCHECK"]
     checks = {
-        "openapi 3": bool(re.search(r"openapi:\s*['\"]?3\.\d", body)),
-        "GET /tasks": bool(re.search(r"/tasks:", body)) and bool(re.search(r"get:", body, re.I)),
-        "POST /tasks": bool(re.search(r"post:", body, re.I)),
-        "PATCH + parametr id": bool(re.search(r"patch:", body, re.I)) and bool(re.search(r"\{id\}", body)),
-        "schemat Task z enum": bool(re.search(r"Task:", body)) and "enum" in body,
-        "201": "201" in body,
-        "404": "404" in body,
-        "Location przy 201": bool(re.search(r"201[\s\S]{0,400}location|location[\s\S]{0,400}201", body, re.I)),
-        "filtr status w GET": "status" in get_sekcja.lower() and "query" in get_sekcja.lower(),
+        "instalacja w etapie build": bool(builders),
+        "runtime python:3.12-slim": image.removeprefix("docker.io/library/").split("@")[0] == "python:3.12-slim",
+        "COPY --from wskazuje etap build": any(aliases.get(src, src) in builders for src in copy_sources)
+            and all(not src.isdecimal() or int(src) < len(stages) - 1 for src in copy_sources),
+        "użytkownik końcowy nie-root": bool(users) and users[-1] not in {"root", "0"},
+        "HEALTHCHECK": bool(health) and health[-1].upper() != "NONE",
+        "EXPOSE 8000": any(op == "EXPOSE" and any(p in {"8000", "8000/tcp"} for p in arg.split())
+                          for op, arg in runtime),
     }
-    score = sum(checks.values()) / len(checks)
-    # Prompt wprost wymaga „201 + Location" — brak nagłówka tnie do 0.5.
-    if not checks["Location przy 201"]:
-        score = min(score, 0.5)
-    return round(score, 2), " | ".join(f"{k}={'ok' if v else 'NIE'}" for k, v in checks.items())
+    return _required_checks(checks)
+
+
+def _required_checks(checks: dict[str, bool]) -> tuple[float, str]:
+    missing = [name for name, met in checks.items() if not met]
+    if not missing:
+        return 1.0, "ok"
+    return min(sum(checks.values()) / len(checks), 0.5), "brak: " + ", ".join(missing)
+
+
+def _openapi(text: str) -> tuple[float, str]:
+    import yaml
+
+    from ..util import extract_code
+
+    body = extract_code(text, ("yaml", "yml", "json")) or text
+    try:
+        document = yaml.safe_load(body)
+    except (yaml.YAMLError, RecursionError):
+        return 0.0, "niepoprawny dokument YAML"
+
+    def mapping(value):
+        return value if isinstance(value, dict) else {}
+
+    def resolve(value):
+        # Tylko odwołania lokalne, nie pobieramy zewnętrznych dokumentów.
+        seen = set()
+        while isinstance(ref := mapping(value).get("$ref"), str) and ref.startswith("#/"):
+            if ref in seen:
+                return {}
+            seen.add(ref)
+            value = document
+            for name in ref[2:].split("/"):
+                value = mapping(value).get(name.replace("~1", "/").replace("~0", "~"))
+        return mapping(value)
+
+    def parameters(path, operation):
+        result = {}
+        for source in (path, operation):
+            entries = source.get("parameters")
+            if isinstance(entries, list):
+                for entry in entries:
+                    param = resolve(entry)
+                    name, location = param.get("name"), param.get("in")
+                    if isinstance(name, str) and isinstance(location, str):
+                        result[name, location] = param
+        return result
+
+    doc = mapping(document)
+    paths = mapping(doc.get("paths"))
+    tasks = mapping(paths.get("/tasks"))
+    detail = mapping(paths.get("/tasks/{id}"))
+    get, post, patch = (mapping(tasks.get("get")), mapping(tasks.get("post")), mapping(detail.get("patch")))
+    created = mapping(post.get("responses"))
+    created = resolve(created.get("201", created.get(201)))
+    absent = mapping(patch.get("responses"))
+    absent = resolve(absent.get("404", absent.get(404)))
+    headers = mapping(created.get("headers"))
+    schemas = mapping(mapping(doc.get("components")).get("schemas"))
+    task_schema = resolve(schemas.get("Task"))
+    properties = mapping(task_schema.get("properties"))
+    status = resolve(properties.get("status"))
+    states = status.get("enum")
+    location = next((resolve(v) for k, v in headers.items()
+                     if isinstance(k, str) and k.lower() == "location"), {})
+    return _required_checks({
+        "OpenAPI 3.1": bool(re.fullmatch(r"3\.1\.\d+", str(doc.get("openapi", "")))),
+        "GET /tasks z filtrem query status": ("status", "query") in parameters(tasks, get)
+            and bool(mapping(get.get("responses"))),
+        "POST /tasks: Location przy 201": isinstance(created.get("description"), str)
+            and (bool(resolve(location.get("schema"))) or bool(mapping(location.get("content")))),
+        "PATCH /tasks/{id}: wymagany id w ścieżce i odpowiedź 404":
+            parameters(detail, patch).get(("id", "path"), {}).get("required") is True
+            and isinstance(absent.get("description"), str),
+        "Task z id, title i status": resolve(properties.get("id")).get("type") == "integer"
+            and resolve(properties.get("title")).get("type") == "string"
+            and isinstance(states, list) and sorted(x for x in states if isinstance(x, str)) == ["done", "open"]
+            and len(states) == 2,
+    })
 
 
 def _paginacja(text: str) -> tuple[float, str]:
