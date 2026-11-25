@@ -161,3 +161,43 @@ gh api repos/pallets/flask/contents/pyproject.toml
   results=list(ex.map(lambda p:_evaluate(t,p),payloads))
  for (score,detail),expected in zip(results,[1.,0.]*4):
   assert score==expected,(score,detail)
+
+
+def test_broker_worker_concurrency_stays_within_fork_budget(monkeypatch):
+    import threading
+    import tomllib
+    from concurrent.futures import ThreadPoolExecutor
+
+    starter = threading.Barrier(8)
+    active = peak = 0
+    lock = threading.Lock()
+    wait_for_contention = threading.Event()
+
+    def candidate(_script, toml):
+        nonlocal active, peak
+        with lock:
+            active += 1
+            peak = max(peak, active)
+            if active >= 3:
+                wait_for_contention.set()
+        try:
+            wait_for_contention.wait(timeout=0.1)
+            version = tomllib.loads(toml)['project']['requires-python']
+            return True, toml + version + '\n', 2, 'ok'
+        finally:
+            with lock:
+                active -= 1
+
+    monkeypatch.setattr(_shard08_gh_file, 'run_bash_sandboxed', lambda *a: (1.0, 'ok'))
+    monkeypatch.setattr(_shard08_gh_file, 'run_candidate', candidate)
+    task = get_task('gh-znajdz-konfiguracje')
+    assert task is not None and task.solution
+    answer = task.solution
+
+    def evaluate(_index):
+        starter.wait(timeout=5)
+        return _shard08_gh_file.evaluator(answer)[0]
+
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        assert list(pool.map(evaluate, range(8))) == [1.0] * 8
+    assert peak <= 2

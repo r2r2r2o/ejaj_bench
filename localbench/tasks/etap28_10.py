@@ -561,7 +561,7 @@ def fill() -> None:
                  ["202", "accepted"],
                  ["location", "link", "uri", "url", "adres"],
                  ["polling", "odpytyw", "status", "webhook", "w toku"],
-                 ["201", "created", "gotowe", "ukończ", "ukoncz", "final", "docelow"],
+                 ["gotowe", "ukończ", "ukoncz", "final", "docelow", "po sukcesie", "po zakończeniu"],
              ]),
              solution=(
                  "Gdy zasób powstaje od razu, odpowiadamy `201 Created` z nagłówkiem `Location` "

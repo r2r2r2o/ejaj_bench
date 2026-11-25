@@ -1,10 +1,18 @@
 """Dynamiczne hosty i puste wejście; zbiór nadal jest skończony."""
+import pytest
 from localbench.quality import _evaluate
 from localbench.tasks import get_task
+from tools.validate_tasks import reference_answer
 
 
-def test_reference_handles_additional_fixtures():
- t=get_task('bash-przetwarzanie');assert _evaluate(t,t.solution)[0]==1
+@pytest.mark.parametrize('fenced', [False, True])
+def test_reference_handles_additional_fixtures(fenced):
+    task = get_task('bash-przetwarzanie')
+    assert task is not None
+    answer = reference_answer(task) if fenced else task.solution
+    assert answer
+    score, detail = _evaluate(task, answer)
+    assert score == 1, detail
 
 
 def test_hardcoded_old_two_fixtures_fail():

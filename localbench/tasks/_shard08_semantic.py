@@ -235,7 +235,7 @@ RUBRICS={
  'wiedza-u-jednostki-pochodne':derived_units,
  'gh-znajdz-mechanizm-retry':make([[r'gh\s+(?:search\s+code|api)'],[r'psf/requests'],[r'adapters\.py|requests\.adapters'],[r'httpadapter'],[r'max_retries'],[r'\bretry\b'],[r'\b3\b'],[r'ponow|retry|retries'],[r'\b4\b|\bczter(?:y|ech)\b']]),
  'vb-procedury-zdarzenia':make([[r'withevents'],[r'handles'],[r'btn\s*\.\s*click|button\w*\s*\.\s*click|zdarzen'],[r'c#|csharp'],[r'\+=']]),
- 'orm-u-wspolbieznosc-optymistyczna':make([[r'wersj|znacznik\w*\s+czasu|(?:pierwotn|oryginaln|odczytan\w*)[^.;\n]{0,50}wartosc'],[r'warun|where|compare|porown'],[r'konflikt|kolizj|brak\w*\s+wiersz|zero\s+wiersz|0\s+wiersz'],[r'odswiez|scal|powtorz|komunikat|informuj|decyzj']]),
+ 'orm-u-wspolbieznosc-optymistyczna':make([[r'wersj|znacznik\w*\s+czasu|(?:pierwotn|oryginaln|odczytan\w*)[^.;\n]{0,50}wartosc|wartosci[^.;\n]{0,75}(?:rowne|zgodn\w*)\s+(?:tym\s+)?(?:z|przy)\s+odczytu'],[r'warun|where|compare|porown'],[r'konflikt|kolizj|brak\w*\s+wiersz|zero\s+wiersz|0\s+wiersz'],[r'odswiez|scal|powtorz|komunikat|informuj|decyzj']]),
  'cli-grep-ripgrep':make([[r'\brg\b'],[r'(?:^|\s)-n(?:\s|$)|--line-number'],[r'--count-matches'],[r'\.py'],[r'venv'],[r'todo:'],[r'fixme:'],[r'\bsrc/']]),
  'cli-xargs':make([[r'find\s+(?:\./)?build'],[r'-type\s+f'],[r'\.tmp'],[r'sort'],[r'head[^\n]*\b10\b'],[r'xargs[^\n]*-0'],[r'\brm\b'],[r'-print0|\\0']]),
  'clean-naming':clean_three,
@@ -244,11 +244,11 @@ RUBRICS={
  'pwsh-procesy':make([[r'get-process'],[r'sort-object'],[r'ws|workingset'],[r'-descending'],[r'select-object'],[r'-first\s+5'],[r'name'],[r'/\s*(?:1mb|1048576)']]),
  'pwsh-pliki':make([[r'get-childitem'],[r'-file|!\s*\$?_.psiscontainer|-not\s+\$?_.psiscontainer'],[r'\.log'],[r'where-object'],[r'adddays\s*\(\s*-30\s*\)'],[r'lastwritetime'],[r'select-object'],[r'name'],[r'length']]),
  'pwsh-erroraction':make([[r'\$erroractionpreference\s*=\s*["\']stop["\']'],[r'\btry\b'],[r'\bcatch\b'],[r'\bfinally\b'],[r'\$_\.exception\.message'],[r'exit\s+1']]),
- 'prog-async':make([[r'async|await'],[r'zawiesz|oddaw\w*\s+sterowan|nieblokuj'],[r'watek|watk|thread'],[r'siec|\bi/o\b|wejsc.*wyjsc'],[r'obliczen|\bcpu\b|obciazen'],[r'proces|watk|rowno|rownoleg'],[r'petl\w*\s+zdarze|kooperacyj|skaluj']]),
+ 'prog-async':make([[r'async|await'],[r'zawiesz|oddaw\w*\s+sterowan|nieblokuj'],[r'watek|watk|thread'],[r'siec|\bi/o\b|wejsc.*wyjsc|polaczen\w*[^.;\n]{0,35}oczekuj\w*\s+na\s+odpowiedz'],[r'obliczen|\bcpu\b|obciazen'],[r'proces|watk|rowno|rownoleg'],[r'petl\w*\s+zdarze|kooperacyj|skaluj']]),
  'basic-http-get':make([[r'\bget\b[^.;\n]{0,100}(?:pobier|odczyt|retriev|bezpiecz)'],[r'\bpost\b[^.;\n]{0,100}(?:przetwar|tworz|zmian|process)'],[r'idempotent'],[r'nie[^.;\n]{0,30}(?:idempotent|gwarancj)']]),
  # F0324: `2[^.;\n]{0,20}3` łapał prompt („2026, 3” / „2, 30”) → kotwice godzinowe;
  # nowa grupa 6 (praktyka zapisu) strąca sam prompt do 3/6.
- 'edge-timezone':make([[r'dst|czas\w*\s+letni|przeskak|zmian\w*\s+czas|gap|fold|29[.\-/]03[.\-/]2026|2026[.\-/]03[.\-/]29|29\s+marca\s+2026'],[r'nie\s+istnie|nieistniej|brak\w*\s+godzin|luk|does\s+not\s+exist|nonexistent'],[r'\butc\b'],[r'aware|stref|zoneinfo|swiadom'],[r'02[:.]30|2[:.]30|3[:.]00|do\s+3|na\s+3|trzeci|godzin'],[r'konwert|wyswietl|display|local|storage|przechow']]),
+ 'edge-timezone':make([[r'dst|czas\w*\s+letni|przeskak|zmian\w*\s+czas|gap|fold|29[.\-/]03[.\-/]2026|2026[.\-/]03[.\-/]29|29\s+marca\s+2026'],[r'nie\s+istnie|nieistniej|brak\w*\s+godzin|luk|does\s+not\s+exist|nonexistent'],[r'\butc\b'],[r'aware|stref|zoneinfo|swiadom'],[r'02[:.]30|2[:.]30|3[:.]00|do\s+3|na\s+3|trzeci|godzin'],[r'konwert|wyswietl|display|local|storage|przechow|zapisuj|zapisz']]),
  'prog-testowanie':make([[r'jednostkow'],[r'izolac|atrap|mock'],[r'integracyjn'],[r'wspolprac|sieci|serwer|baz'],[r'http'],[r'izoluj|w\s+procesie|handler|parser'],[r'wspolprac\w*\s+komponent|prawdziw\w*\s+baz']],
     [r'nie\s+(?:nalezy|mozna)\s+testowac\s+jednostkowo[^.;\n]{0,35}http',r'http[^.;\n]{0,35}nie\s+(?:nalezy|mozna)\s+testowac\s+jednostkowo',r'http[^.;\n]{0,50}(?:nigdy|zawsze)[^.;\n]{0,30}(?:sieci|network)']),
  'prog-baza-danych':make([[r'n\s*\+\s*1'],[r'join|eager|zbiorcz'],[r'read\s+committed'],[r'nie[^.;\n]{0,50}(?:brudn|dirty)|(?:brudn|dirty)[^.;\n]{0,50}(?:nie|zapobieg|wyklucz)'],[r'niepowtarzaln|phantom|fantom']],

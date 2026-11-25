@@ -454,6 +454,10 @@ def sygnatura_zadania(zad, oceniacz, *, grader_behaviour=None) -> dict:
             beh.append('python:heapq-static-call-graph-v69-native-and-empty')
         if zad.key == 'clean-bledy':
             beh.append('shard08:rpc-root-logging-capture-v1')
+        if zad.key in {'dane-pandas-grupowanie', 'dane-pandas-sprzedaz', 'dane-pandas-czyszczenie'}:
+            beh.append('python:rpc-pandas-json-table-v2')
+        if zad.key == 'kod-test-jednostkowy':
+            beh.append('python:rpc-worker-only-submission-tests-v1')
         if zad.kind == 'code' and zad.test_code and zad.expected_stdout:
             beh.append('python:rpc-tests-plus-separate-stdout-v1')
         if zad.kind == "code" and zad.python_require_decimal:
@@ -499,7 +503,7 @@ def sygnatura_zadania(zad, oceniacz, *, grader_behaviour=None) -> dict:
             'linux-awk-sum': 'bash-three-sums-v1',
             'linux-grep-rygory': 'bash-three-context-fixtures-v1',
             'linux-grep-c': 'bash-three-count-fixtures-v1',
-            'js-closure': 'node-virtual-time-closure-v1',
+            'js-closure': 'node-virtual-time-closure-v2-shared-binding-paraphrase',
             'js-array-metody': 'node-groupby-input-reduce-empty-and-exact-keys-v1',
             'js-async-await': 'distinct-conflicting-order-guard-v1',
             'js-nullish': 'bound-variables-bigint-case-sensitive-v3',
@@ -532,6 +536,13 @@ def sygnatura_zadania(zad, oceniacz, *, grader_behaviour=None) -> dict:
                        'py-v-domyslny-argument-mutowalny', 'prawd-h-niezalezne-nie-rozaczne',
                        'prawd-u-warunkowanie-na-sumie', 'prawd-v-bez-zwracania-i-wzor'}:
             beh.append('shards08-10:adjudicated-grading-v1')
+        if zad.key in {'js-async-await', 'prog-async', 'edge-timezone', 'orm-u-wspolbieznosc-optymistyczna',
+                       'ef-podstawy', 'c-v-scanf-i-niezainicjalizowana-zmienna',
+                       'prawd-v-kowariancja-zero-nie-znaczy-niezaleznosci', 'stat-hard-6-przedzial',
+                       'stat-h-srednia-a-mediana-dochnen', 'stat-pulapka-srednia-mediana',
+                       'ts-h-wyczerpujaca-unia', 'rest-v-201-202', 'cs-nullable', 'cs-h-struktura-vs-klasa',
+                       'pbi-pulapka-dax-filtr', 'powerbi-v-relacja-nieaktywna', 'wcf-bindingi'}:
+            beh.append('shards07-10:adjudicated-residuals-v1')
         if zad.key in _shard08_semantic.RUBRICS:
             beh.append('shard08:limited-text-contradiction-v1')
         from .tasks._shard08_contradictions import PATTERNS as shard08_contradictions
@@ -607,14 +618,14 @@ def sygnatura_zadania(zad, oceniacz, *, grader_behaviour=None) -> dict:
                        'ml-v-selekcja-cech', 'soap-u-utrzymanie-kontraktu',
                        'soap-v-wsdl-niezgodny', 'webforms-h-viewstate-wielokrotnosc'}:
             beh.append('shard06-end:limited-contradiction-guards-v1')
-        # Zadania shardu 08 pozostały formalnie tekstowe, lecz ich oceniacze
-        # uruchamiają workery, a xargs ma losowane fixture'y. Nie uruchamiamy
-        # ich podczas budowania manifestu: wynik nie może zależeć od jq/lxml,
-        # dostępności sandboxa ani losowania. Powyższe jawne wersje są rubryką.
+        # Dla formalnie tekstowych zadań wykonawczych rubryka jest deklaratywna:
+        # próby zależą od izolacji, dostępności narzędzi i losowych fixture'ów.
+        # Zachowujemy dotychczasowy znacznik dla już wersjonowanych zadań.
         shard08_exec={'bash-logi-bledow','bash-przetwarzanie','bash-bezpieczny-skrypt',
                       'cli-jq','cli-xargs','cli-grep-ripgrep','gh-znajdz-konfiguracje','xml-xpath'}
-        if zad.key in shard08_exec and getattr(zad.evaluator,'requires_exec',False):
-            beh.append('shard08:declared-execution-no-probe-v1')
+        if getattr(zad.evaluator, 'requires_exec', False):
+            marker = 'declared-execution-no-probe-v1'
+            beh.append('shard08:' + marker if zad.key in shard08_exec else marker)
         else:
             for nazwa, tekst in _probki_dla(zad).items():
                 try:

@@ -45,7 +45,7 @@ def fill() -> None:
                  ["never"],
                  ["default", "assertnever", "assert never", "ostatni else", "ostatnim else",
                   "końcowy else", "koncowy else", "na końcu łańcucha", "na koncu lancucha"],
-                 ["switch", "if (", "if(", "łańcuch if", "lancuch if", "kaskad",
+                 ["switch", "if (", "if(", "łańcuch if", "lancuch if", "warunek if", "warunek `if`", "kaskad",
                   "else if", "elseif"],
                  ["błąd kompilacji", "nie skompiluje", "exhaustive", "wyczerpuj"],
              ]),

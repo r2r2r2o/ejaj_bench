@@ -1061,7 +1061,7 @@ def fill() -> None:
              evaluator=_pbi_kierunek_cap(must_have([
                  ['kierunek', 'jednokierunkow', 'dwukierunkow', 'strona jeden',
                   'strona wiele', 'jeden do wielu', 'wiele do jednego'],
-                 ['aktywn', 'aktywna relacja', 'włączon', 'wlaczon'],
+                 ['aktywn', 'aktywna relacja', 'włączon', 'wlaczon', 'single', 'jednokierunkow'],
                  ['filtr', 'filtrowani', 'filtruje', 'przepływ', 'przeplyw', 'propagacj'],
              ])),
              solution='Relacja w modelu ma KIERUNEK filtrowania: jednokierunkowy (od strony „jeden” do „wiele”) lub dwukierunkowy. Jeśli filtr nie przechodzi, to najczęściej relacja jest NIEAKTYWNA (na diagramie rysowana linią PRZERYWANĄ), bo aktywna może być tylko jedna między dwiema tabelami — pozostałe służą jako role (np. data zamówienia i data dostawy). Naprawa: użyć funkcji USERELATIONSHIP w miarach, żeby w danym obliczeniu AKTYWOWAĆ właściwą relację, albo zmienić kierunek filtrowania, jeśli model tego wymaga. Uwaga: dwukierunkowy FILTR bywa potrzebny, ale potrafi tworzyć niejednoznaczne ścieżki i pogarszać wydajność. Diagnostyka: sprawdzić, która relacja jest aktywna i czy ścieżka filtra nie jest zablokowana.',

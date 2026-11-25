@@ -10,16 +10,32 @@ import pytest
 from localbench.quality import _evaluate
 from localbench.tasks import get_task
 
-ROWS=json.loads((Path(__file__).parent.parent/'docs/audyty/f0010-predykaty-v6.json').read_text())['rows']
+# Tylko wejście i oczekiwany wynik; bez zależności od zapisanego audytu .NET.
+PREDICATES = [
+    ('x % 2 == 0', 1),
+    ('!(x % 2 != 0)', 1),
+    ('x % 2 != 0 ? false : true', 1),
+    ('(x % 2 != 0) == false', 1),
+    ('x % 2 != 0 == false', 1),
+    ('(x % 2 != 0 && false) || x % 2 == 0', 1),
+    ('x % 2 != 0', 0),
+    ('(x % 2) != 0', 0),
+    ('0 != x % 2', 0),
+    ('(x & 1) == 1', 0),
+    ('Math.Abs(x % 2) == 1', 0),
+    ('x % 2 == -1', 0),
+    ('x % 2 == 0 ? false : true', 0),
+    ('(x % 2 != 0) && x != 1', 0),
+]
 pytestmark=pytest.mark.skipif(not shutil.which('dotnet'),reason='brak .NET SDK w PATH')
 
 
-@pytest.mark.parametrize('case',ROWS,ids=lambda x:x['predicate'])
-def test_predicate_on_real_dotnet(case):
+@pytest.mark.parametrize(('predicate', 'expected'), PREDICATES, ids=[case[0] for case in PREDICATES])
+def test_predicate_on_real_dotnet(predicate, expected):
     code=('public static double AverageEven(int[] numbers) { var q = numbers.Where(x => '
-          +case['predicate']+'); return q.Any() ? q.Average() : 0; }')
+          +predicate+'); return q.Any() ? q.Average() : 0; }')
     score,detail=_evaluate(get_task('cs-linq'),code,cs_compile=True)
-    assert score==case['expected'],detail
+    assert score==expected,detail
 
 
 def test_unused_odd_query_real_dotnet():

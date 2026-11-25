@@ -122,6 +122,19 @@ def test_closure_runtime_rejects_wrong_and_synchronous_output():
     assert score==1,detail
 
 
+@pytest.mark.parametrize(('binding', 'expected'), [('to samo', 1.0), ('oddzielne', 0.0)])
+def test_closure_shared_binding_explanation_needs_no_var_keyword(binding, expected):
+    task = get_task('js-closure')
+    assert task is not None
+    answer = (
+        f'Wynik: 3, 3, 3. Każde wywołanie odczytuje po zakończeniu pętli {binding} '
+        'wiązanie licznika; `let` daje oddzielne wiązanie dla każdej iteracji.\n'
+        '```js\nfor (let i=0; i<3; i++) setTimeout(() => console.log(i), 0);\n```'
+    )
+    score, detail = _evaluate(task, answer)
+    assert effective_score(score) == expected, detail
+
+
 @pytest.mark.parametrize('key,bad', [
     ('linux-grep-c', "```bash\nprintf '3\\n' # ^ = początek linii\n```"),
     ('linux-grep-rygory', "printf 'one\\nbefore\\nERROR hit\\nafter\\ntwo\\n'"),

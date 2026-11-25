@@ -375,7 +375,7 @@ def fill() -> None:
                  ['kopia całej', 'kopii całej', 'kopia calej', 'kopiuje całą',
                   'kopiuje cala', 'kopiowana jest cała', 'kopiowana jest cala',
                   'powstaje kopia', 'kopię struktury', 'kopie struktury', 'kopię wartości',
-                  'kopia wartości', 'kopiowana jest wartość'],
+                  'kopia wartości', 'kopiowana jest wartość', 'kopia danych'],
                  ['kopia referencji', 'kopii referencji', 'kopiowana jest referencja',
                   'kopiowana jest tylko referencja', 'tylko referencja', 'ten sam obiekt',
                   'referencja na ten sam', 'kopię referencji', 'kopię odwołania',

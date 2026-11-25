@@ -888,7 +888,7 @@ _SWAP_NUM = r"-?\d[\d\s]*(?:[.,]\d+)?(?:\s*/\s*\d+)?"
 _SWAP_UNIT = r"(?:\s*(tysi\w*|tys\.?)\b)?"
 
 
-def _check_labeled_pair(text: str, pairs: list) -> str:
+def _check_labeled_pair(text: str, pairs: list, *, reject_incorrect: bool = False) -> str:
     """Jawnie zamienione przypisania etykieta→wartość (F0433, F0440).
 
     pairs: [(label_regex, value, tol)]. Zwraca 'swapped', gdy etykieta
@@ -914,15 +914,21 @@ def _check_labeled_pair(text: str, pairs: list) -> str:
             for j, (_, other, otol) in enumerate(pairs):
                 if j != i and abs(got - other) <= otol:
                     return "swapped"
+            if reject_incorrect:
+                return "incorrect"
     return "ok" if found_any else "absent"
 
 
-def labeled_pair_guard(pairs: list, evaluator):
+def labeled_pair_guard(pairs: list, evaluator, *, reject_incorrect: bool = False):
     """Dekorator evaluatora: jawny swap etykiet daje 0 (F0433)."""
     def _ev(text, ref=""):
-        if _check_labeled_pair(text or "", pairs) == "swapped":
+        status = _check_labeled_pair(text or "", pairs, reject_incorrect=reject_incorrect)
+        if status == "swapped":
             return 0.0, "jawnie zamienione przypisanie etykiet do wartości"
-        return evaluator(text, ref)
+        score, detail = evaluator(text, ref)
+        if status == "incorrect":
+            return min(score, 0.5), "błędny wynik przy etykiecie | " + detail
+        return score, detail
     return _ev
 
 

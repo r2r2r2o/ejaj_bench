@@ -33,15 +33,13 @@ def test_further_data_reject_constant_and_odd_only(answer):
 
 
 def test_exact_report_payloads_are_not_just_normalized_equivalents():
- import hashlib
- import json
- from pathlib import Path
- cases=json.loads((Path(__file__).parent/'f0010_f0013_exact_original.json').read_text())
- replay=json.loads((Path(__file__).parent.parent/'docs/audyty/replay-zalaczonych.json').read_text())['cases']
- for c in cases:
-  row=next(r for r in replay if r['finding']==c['finding'] and r['task']==c['key'] and r['label']==c['label'])
-  assert hashlib.sha256(c['answer'].encode()).hexdigest()==row['answer_sha256']
-  assert _evaluate(get_task(c['key']),c['answer'])[0]==0
+ from replay_fixtures import REPLAY_ROWS, exact_payload
+ cases = [row for row in REPLAY_ROWS if row['finding'] in ('F0010', 'F0013')]
+ assert {row['finding'] for row in cases} == {'F0010', 'F0013'} and len(cases) == 2
+ for case in cases:
+  task = get_task(case['task'])
+  assert task is not None
+  assert _evaluate(task, exact_payload(case))[0] == 0
 
 
 @pytest.mark.parametrize('predicate',[

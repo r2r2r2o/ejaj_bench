@@ -1,13 +1,17 @@
 """Test plików gradera RPC w procesie rodzica, bez uruchamiania workera."""
 import types
-from localbench.rpc_grader import _wykonaj_testy_w_rodzicu
+from typing import Any, cast
+
+import pandas as pd
+import pytest
+from localbench.rpc_grader import _Session, _decode, _encode, _encode_arg, _wykonaj_testy_w_rodzicu
 
 
 def _session():
-    return types.SimpleNamespace(
+    return cast(_Session, types.SimpleNamespace(
         snapshots={}, keep_list=lambda x: x, tracked_list=lambda x: x,
         log_capture=lambda start=False: [], sql_trace=lambda *a, **k: [],
-        function_proxy=lambda name: (lambda *a, **k: None))
+        function_proxy=lambda name: (lambda *a, **k: None), bind_function=lambda *a: None))
 
 
 def test_fixture_reads_follow_writes_in_text_and_binary_mode(tmp_path):
@@ -37,10 +41,23 @@ f = open(fd)
 assert f.read() == 'DYSK'
 f.close()
 '''
-    n, err = _wykonaj_testy_w_rodzicu(code, _session(), {'fx.txt': 'PAMIEC'},
-                                      False, '', str(tmp_path))
+    n, err = _wykonaj_testy_w_rodzicu(code, _session(), {'fx.txt': 'PAMIEC'}, str(tmp_path))
     assert err == '', err
     assert n == 11, n
     # Zapisy gołej nazwy trafiły do prawdziwych plików w tmpdir.
     assert (tmp_path / 'fx.txt').read_text(encoding='utf-8') == 'M'
     assert (tmp_path / 'sub' / 'fx.txt').read_text(encoding='utf-8') == 'POD'
+
+
+@pytest.mark.parametrize('kind', ['df', 'series'])
+def test_rpc_dataframe_and_series_round_trip(kind):
+    frame = pd.DataFrame({'total': [4, 11]}, index=pd.Index(['North', 'South'], name='region'))
+    value = frame if kind == 'df' else frame['total']
+    worker: Any = types.SimpleNamespace(handle=lambda _: 1)
+    for encoded in (_encode_arg(value), _encode(value, worker)):
+        assert encoded['t'] == kind
+        decoded = _decode(encoded, _session())
+        if kind == 'df':
+            pd.testing.assert_frame_equal(decoded, value)
+        else:
+            pd.testing.assert_series_equal(decoded, value)

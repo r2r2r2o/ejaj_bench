@@ -133,7 +133,7 @@ def _cs_nullable_static(text: str, reference: str = '') -> tuple[float, str]:
     base = cs_static(
         required=[r'string\?\s+first\s*,\s*string\?\s+last',
                   r'\.Trim\s*\(\s*\)',
-                  r'IsNullOrWhiteSpace|IsNullOrEmpty|\.Where\s*\(|==\s*""|""\s*==|string\.Empty',
+                  r'IsNullOrWhiteSpace|IsNullOrEmpty|\.Where\s*\(|==\s*""|""\s*==|string\.Empty|\.Length\s*==\s*0\b',
                   r'static\s+string|public\s+string'],
         required_any=[r'string\.Join', r'\?\?.*\bif\b', r'Where\s*\(\s*\w+\s*=>', r'\$"'],
         forbidden=[r'first\s*==\s*null\s*\?\s*""\s*\+\s*last'],

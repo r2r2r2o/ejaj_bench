@@ -1,5 +1,5 @@
 # LM Studio jako backend (przykład: Bielik 4.5B v3.0 Instruct).
-#
+# 
 # 1. Uruchom w LM Studio: Developer → Start Server (domyślnie port 1234).
 # 2. Wczytaj model w zakładce czatu (musi być w stanie `loaded`).
 # 3. Sprawdź listę i skopiuj `id` DOKŁADNIE tak, jak je widzi serwer:

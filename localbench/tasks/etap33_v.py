@@ -50,7 +50,8 @@ def _cov_zero(text: str) -> tuple[float, str]:
     if any(_c in low for _c in ("brak związku liniow", "brak zwiazku liniow",
                                 "tylko brak", "pociąga za sobą", "pociaga za soba",
                                 "ale nie odwrotnie", "nie wynika", "nie implikuje",
-                                "jedynie brak")):
+                                "jedynie brak")) or (_re.search(r"p\s*\(y[^)]*\|[^)]*\)\s*=", low)
+                                    and _re.search(r"p\s*\(y[^)|]*\)\s*=", low)):
         score += 0.2
     if "liniow" in low:
         score += 0.2
@@ -355,7 +356,7 @@ def fill() -> None:
                  ["init", "= 0", "zeruj", "wyzeruj", "zainicjalizuj", "zainicjuj",
                   "strażnik", "straznik", "guard", "wcześniej zakończ", "wczesniej zakoncz",
                   "zwróć błąd", "zwroc blad", "nie czytaj", "nie odczytuj",
-                  "tylko po udanym", "zdominowan"],
+                  "tylko po udanym", "wyłącznie po udanej konwersji", "zdominowan"],
              ]),
              solution=(
                  "`scanf` nic nie wpisało, ale nikt nie sprawdził jego WYNIKU: funkcja ZWRACA "

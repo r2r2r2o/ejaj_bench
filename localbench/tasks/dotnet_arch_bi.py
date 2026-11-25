@@ -5,10 +5,38 @@ Każde zadanie ma tag `statyczna` i wzorzec, który przechodzi walidator i audyt
 """
 from __future__ import annotations
 
+import re
+
 from . import Task, register
 from ..static_eval import must_have, reject_specific_claim
+from ..util import _find_balanced
 
 
+def _pbi_grand_total(text: str, reference: str = "") -> tuple[float, str]:
+    grade = must_have(["calculate", ["kontekst filtru", "kontekst filtrow", "filter context"],
+                       ["divide", "mianownik"]])
+    score, detail = grade(text, reference)
+    # Zmiana kontekstu musi wystąpić w CALCULATE, nie w luźnej wzmiance obok miary.
+    body = text or ""
+    calls = (_find_balanced(body[m.end() - 1:], "(", ")") or ""
+             for m in re.finditer(r"(?i)\bCALCULATE\s*\(", body))
+    if not any(re.search(r"(?i)[,;]\s*(?:ALL|REMOVEFILTERS)\s*\(", call) for call in calls):
+        return min(score, 0.5), "brak ALL/REMOVEFILTERS dla sumy całości | " + detail
+    return score, detail
+
+
+def _ef_no_tracking(text: str, reference: str = "") -> tuple[float, str]:
+    grade = must_have(["dbcontext", "dbset", ["tracking", "śledzen", "change tracker"],
+                       ["tylko do odczytu", "read-only", "odczyt", "bez zapisu"],
+                       ["pamięc", "alokacj", "przechowywania wpisów"]])
+    score, detail = grade(text, reference)
+    body = text or ""
+    per_query = re.search(r"(?i)\bAsNoTracking(?:WithIdentityResolution)?\b", body)
+    configured = re.search(r"(?i)\b(?:QueryTrackingBehavior\s*\.\s*NoTracking(?:WithIdentityResolution)?\b|"
+                           r"UseQueryTrackingBehavior\s*\(\s*NoTracking(?:WithIdentityResolution)?\s*\))", body)
+    if not (per_query or configured):
+        return min(score, 0.5), "brak nazwy metody wyłączającej śledzenie | " + detail
+    return score, detail
 
 
 def _pbi_podstawy(text: str, _reference: str = "") -> tuple[float, str]:
@@ -785,12 +813,7 @@ def fill() -> None:
              max_tokens=700,
              # F0518: ALLSELECTED honoruje wybór zewnętrzny (selected total),
              # to NIE jest suma całkowita niezależna od krajalnicy.
-             evaluator=reject_specific_claim(must_have([
-                 [["calculate"]],
-                 [["all", "removefilters", "allselected"]],
-                 [["kontekst filtru", "kontekst filtrow", "context transition"]],
-                 [["divide", "mianownik"]],
-             ]), ["allselected ignoruje", "ignoruje wybór w krajalnicy",
+             evaluator=reject_specific_claim(_pbi_grand_total, ["allselected ignoruje", "ignoruje wybór w krajalnicy",
                    "ignoruje wybor w krajalnicy", "ignoruje krajalnic",
                    "niezależnie od zaznaczonych", "niezaleznie od zaznaczonych",
                    "allselected zawsze", "allselected daje sumę całkowitą",
@@ -942,15 +965,7 @@ def fill() -> None:
                      "pracy a jego wyłączeniem dla zapytań. Podaj metodę, która to wyłącza, i "
                      "wskaż przypadek, w którym warto jej użyć — uzasadnij kosztem pamięci."),
              max_tokens=900,
-             # F0403: prompt żąda NAZWANIA metody — odpowiedź bez API traci grupę.
-             evaluator=must_have([
-                 [["dbcontext"]],
-                 [["dbset"]],
-                 [["tracking", "sledzen", "śledzen", "change tracker"]],
-                 [["tylko do odczytu", "read-only", "odczyt", "bez zapisu", "wydajn"]],
-                 [["asnotracking", "notrackingwithidentityresolution",
-                   "querytrackingbehavior", "usequerytrackingbehavior"]],
-             ]),
+             evaluator=_ef_no_tracking,
              expect="DbContext to sesja pracy z bazą: DbSety, śledzenie zmian, transakcje, zapis "
                     "przez SaveChanges. Domyślnie encje są śledzone (ChangeTracker), a "
                     "`AsNoTracking()` wyłącza śledzenie — szybsze i lżejsze zapytania tylko do "

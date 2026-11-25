@@ -10,6 +10,13 @@ def closure(text, _reference=''):
     s = fold_diacritics(text or '').lower()
     order = bool(re.search(r'\b3\s*[,;\s]\s*3\s*[,;\s]\s*3\b',s))
     shared = bool(re.search(r'\bvar\b',s)) and bool(re.search(r'wspoln|ten sam|te sama|jedn\w*\s+zmienn|funkcyjn',s))
+    # Opis mechanizmu wystarcza bez powtarzania słowa `var` z pytania.
+    prose = re.sub(r'(?s)```.*?```', '', s)
+    for clause in re.split(r'[.;\n]', prose):
+        if re.search(r'\b(?:to samo|jedno wspolne)\s+wiazanie\b', clause) and re.search(
+                r'\b(?:odczyt\w*|czyta\w*|widz\w*|przechwyt\w*|po\s+(?:zakonczeniu\s+)?petli)\b', clause):
+            shared = True
+            break
     code = extract_code(text or '', ('js', 'javascript', 'mjs', 'node')) or ''
     clean = _without_js_comments(code)
     let = bool(re.search(r'\bfor\s*\(\s*let\s+\w+\s*=\s*0', clean))
@@ -40,7 +47,7 @@ def async_order(text, _reference=''):
     order = bool(re.search(r'\ba\s*(?:,|→|->|\s)\s*b\s*(?:,|→|->|\s)\s*c\s*(?:,|→|->|\s)\s*d\b',s))
     sync = bool(re.search(r'synchronicz|synchronic|wykon\w*\s+od razu',s))
     micro = bool(re.search(r'promise|mikrotask|mikrozadan',s))
-    timer = bool(re.search(r'settimeout|makrotask|makrozadan|timer',s))
+    timer = bool(re.search(r'settimeout|makrotask|makrozadan|timer|callback\w*\s+zegara|zadani\w*\s+zegara',s))
     # Jeśli odpowiedź podaje inną pełną kolejność, sama poprawna sekwencja
     # gdzie indziej w tekście nie rozstrzyga sprzeczności na jej korzyść.
     sequences = list(re.finditer(r'(?<![a-z])([abcd])\s*(?:,|→|->)\s*([abcd])\s*(?:,|→|->)\s*([abcd])\s*(?:,|→|->)\s*([abcd])(?![a-z])',s))

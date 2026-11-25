@@ -22,6 +22,8 @@ zgadywanie po imporcie wewnątrz funkcji testowej.
 """
 from __future__ import annotations
 
+from pathlib import Path
+
 import pytest
 
 # Testy, które faktycznie uruchamiają opcjonalny toolchain albo sprawdzają
@@ -49,6 +51,30 @@ SLOW_NAMES = frozenset({
     "test_tryb_rownolegly_loguje_na_biezaco",
     "test_86_runspec_jest_niezmienny_i_hash_rozroznia_kazdy_wymiar_pomiaru",
 })
+
+
+def pytest_addoption(parser):
+    parser.addoption(
+        '--require-audit-artifacts', action='store_true',
+        help='fail archive-only checks when a required local docs/audyty artifact is missing',
+    )
+
+
+@pytest.fixture
+def audit_artifact(request):
+    """Archiwalne artefakty są opcjonalne; fixture'y regresji są w tests/."""
+    directory = Path(__file__).resolve().parents[1] / 'docs' / 'audyty'
+
+    def locate(name):
+        path = directory / name
+        if not path.is_file():
+            reason = f'brak lokalnego artefaktu audytu: docs/audyty/{name}'
+            if request.config.getoption('--require-audit-artifacts'):
+                pytest.fail(reason)
+            pytest.skip(reason)
+        return path
+
+    return locate
 
 
 def pytest_configure(config):

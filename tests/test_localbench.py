@@ -7821,6 +7821,20 @@ def test_blok_kodu_oceniany_dokladnie_raz(monkeypatch):
     assert len(wywolania) == 2, wywolania
 
 
+def test_zero_score_for_python_preserves_the_worker_diagnostic(monkeypatch):
+    from localbench import quality, sandbox
+    from localbench.tasks import get_task
+
+    # Sprawdzamy propagację wyniku workera, nie uruchamiamy kodu kandydata.
+    monkeypatch.setattr(sandbox, "require_host_isolation", lambda: None)
+    monkeypatch.setattr(quality, "_run_python", lambda *args: {
+        "passed": False, "output": "ValueError: invalid fixture data",
+    })
+    task = get_task("kod-fizzbuzz")
+    assert task is not None and task.solution
+    assert quality._evaluate(task, task.solution) == (0.0, "ValueError: invalid fixture data")
+
+
 def test_kod_modelu_nie_zasmieca_logu_syntaxwarningiem(monkeypatch, capsys):
     """Kompilowanie kodu modelu nie może pisać `SyntaxWarning` na stderr.
 
@@ -11155,11 +11169,12 @@ def test_87_martwy_tasks_py_zostal_zarchiwizowany_nie_usuniety():
     """
     import hashlib
     import json as _json
+    from pathlib import Path
     import localbench.tasks as t
 
     root = _87_korzen()
     assert hasattr(t, "__path__"), "localbench.tasks przestał być pakietem"
-    assert t.__file__.endswith("tasks/__init__.py"), t.__file__
+    assert t.__file__ and Path(t.__file__).resolve() == root / "localbench" / "tasks" / "__init__.py"
     assert len(t.TASKS) == 1786
     assert not (root / "localbench" / "tasks.py").exists(), \
         "martwy moduł wrócił do drzewa — znów udaje aktywny rejestr"

@@ -17,7 +17,9 @@ Architektura (dwa procesy, JEDEN kierunek zaufania)
   Wykonuje asercje WE WŁASNYM procesie. Nie importuje kodu kandydata.
 * **Dziecko (kandydat, nieufne)** importuje ``kod/solucja.py`` i odpowiada na
   zapytania o DANE: ``snapshot`` przestrzeni nazw, ``call``, ``get``, ``item``.
-  Nie ma w nim testów, klucza, licznika, markera ani słowa ``passed``.
+  Nie ma w nim asercji gradera, klucza, licznika ani werdyktu. Gdy zadanie
+  polega na napisaniu testów, dziecko uruchamia testy kandydata na pojedynczej
+  wstrzykniętej implementacji; rodzic sprawdza wyniki całej próby.
 * Rodzic widzi kandydata przez proxy (``_CallableProxy`` / ``_ObjectProxy``).
   Każde wywołanie w teście to round-trip RPC; wynik jest odtwarzany w rodzicu
   przez bezpieczny kodek z jawną białą listą typów (NIE pickle — kandydat
@@ -97,15 +99,10 @@ def _encode(v: Any, session: "_Worker", depth: int = 0,
             out.append([_encode(k, session, depth + 1), _encode(val, session, depth + 1)])
         return {"t": "dict", "v": out}
     # DataFrame / Series: bezpieczny JSON (orient='table' zachowuje index/columns).
-    mod = type(v).__module__
-    if mod.startswith("pandas.") and type(v).__name__ == "DataFrame":
+    mod, name = type(v).__module__, type(v).__name__
+    if (mod == "pandas" or mod.startswith("pandas.")) and name in ("DataFrame", "Series"):
         try:
-            return {"t": "df", "v": v.to_json(orient="table")}
-        except Exception:
-            pass
-    if mod.startswith("pandas.") and type(v).__name__ == "Series":
-        try:
-            return {"t": "series", "v": v.to_json(orient="table")}
+            return {"t": "df" if name == "DataFrame" else "series", "v": v.to_json(orient="table")}
         except Exception:
             pass
     # Klasy wyjątków: rodzic odtwarza LOKALNĄ klasę, żeby `except ZaMalo` działało.
@@ -181,11 +178,10 @@ def _encode_arg(v: Any, depth: int = 0) -> dict:
     # DataFrame powstały w RODZICU (`pd.read_csv('sales.csv')`) musi trafić do
     # dziecka jako DANE. `orient='table'` zachowuje index i kolumny; to JSON,
     # nie pickle — kandydat nie może wstrzyknąć kodu do gradera.
-    mod = type(v).__module__
-    if mod.startswith("pandas.") and type(v).__name__ in ("DataFrame", "Series"):
+    mod, name = type(v).__module__, type(v).__name__
+    if (mod == "pandas" or mod.startswith("pandas.")) and name in ("DataFrame", "Series"):
         try:
-            return {"t": "df" if type(v).__name__ == "DataFrame" else "series",
-                    "v": v.to_json(orient="table")}
+            return {"t": "df" if name == "DataFrame" else "series", "v": v.to_json(orient="table")}
         except Exception:
             pass
     # Referencja na obiekt/funkcję, która JUŻ istnieje w dziecku.
@@ -379,6 +375,12 @@ class _Session:
             kwargs={k: _encode_arg(v) for k, v in kwargs.items()},
         )
 
+    def bind_function(self, name: str, fn: types.FunctionType) -> None:
+        """Wstrzykuje zaufaną funkcję testową do modułu w dziecku, nie w rodzicu."""
+        if not name.isidentifier() or not isinstance(fn, types.FunctionType):
+            raise TypeError("wymagana nazwa i funkcja testowa")
+        self._request("bind_function", name=name, value=_encode_arg(fn))
+
     def keep_list(self, values: list) -> Any:
         """Przechowuje listę w dziecku jako uchwyt, by obserwować jej mutację."""
         if type(values) is not list:
@@ -556,15 +558,10 @@ class _Worker:
             return {"t": "dict", "v": [
                 [self.enc(k, depth + 1), self.enc(x, depth + 1)]
                 for k, x in list(v.items())[:_MAX_ITEMS]]}
-        mod = type(v).__module__
-        if mod.startswith("pandas.") and type(v).__name__ == "DataFrame":
+        mod, name = type(v).__module__, type(v).__name__
+        if (mod == "pandas" or mod.startswith("pandas.")) and name in ("DataFrame", "Series"):
             try:
-                return {"t": "df", "v": v.to_json(orient="table")}
-            except Exception:
-                pass
-        if mod.startswith("pandas.") and type(v).__name__ == "Series":
-            try:
-                return {"t": "series", "v": v.to_json(orient="table")}
+                return {"t": "df" if name == "DataFrame" else "series", "v": v.to_json(orient="table")}
             except Exception:
                 pass
         if isinstance(v, type) and issubclass(v, BaseException):
@@ -718,6 +715,13 @@ def _main():
                 if handle not in _W.traces:
                     raise ValueError("nie uruchomiono trace SQLite")
                 val = _W.enc(_W.traces[handle])
+            elif op == "bind_function":
+                name = req["name"]
+                fn = _W.dec(req["value"])
+                if not name.isidentifier() or not isinstance(fn, types.FunctionType):
+                    raise TypeError("wymagana nazwa i funkcja testowa")
+                setattr(_W.modul, name, fn)
+                val = _W.enc(None)
             elif op == "call":
                 fn = _W.target(req["target"])
                 args = [_W.dec(a) for a in req.get("args", [])]
@@ -766,8 +770,7 @@ def _write_fixtures(tmp: str, data_files: dict[str, str]) -> None:
 
 
 def _wykonaj_testy_w_rodzicu(test_code: str, session: "_Session",
-                             data_files: dict[str, str], meta: bool,
-                             solver_src: str, tmp: str) -> tuple[int, str]:
+                             data_files: dict[str, str], tmp: str) -> tuple[int, str]:
     """Asercje korzystają z prywatnego katalogu gradera, nie z katalogu dziecka."""
     import ast
     import contextlib
@@ -798,6 +801,7 @@ def _wykonaj_testy_w_rodzicu(test_code: str, session: "_Session",
     g["_rpc_tracked_list"] = session.tracked_list
     g["_rpc_logging_start"] = lambda: session.log_capture(start=True)
     g["_rpc_logging_read"] = session.log_capture
+    g["_rpc_bind_function"] = session.bind_function
     from .static_eval import sql_has_top_level_limit_one, sql_reads_users
     g["_rpc_sql_trace_start"] = lambda conn: session.sql_trace(conn, start=True)
     g["_rpc_sql_trace_read"] = session.sql_trace
@@ -825,15 +829,6 @@ def _wykonaj_testy_w_rodzicu(test_code: str, session: "_Session",
     for _m in ("sqlite3",):
         _zapisane_moduly[_m] = sys.modules.get(_m)
         sys.modules[_m] = _ModulProxy(session, _m)
-
-    if meta:
-        # `kod-test-jednostkowy` dzieli WŁASNY plik po sygnaturze harnessu.
-        # Odtwarzamy ten plik w katalogu gradera (kod modelu + test_code),
-        # ale wykonujemy tylko `test_code` — kod modelu jest tu DANYMI.
-        sciezka = os.path.join(tmp, "answer.py")
-        with open(sciezka, "w", encoding="utf-8") as fh:
-            fh.write(solver_src + "\n\n" + test_code + "\n")
-        g["__file__"] = sciezka
 
     # `from solucja import x` — moduł-proxy zamiast prawdziwego importu.
     modul = types.ModuleType("solucja")
@@ -874,7 +869,6 @@ def run_rpc(code: str, test_code: str, data_files: dict[str, str] | None,
 
     data_files = data_files or {}
     solver_src = code + "\n"
-    meta = "__file__" in test_code
     deadline = time.monotonic() + timeout_s
 
     # (#90) Jedna polityka izolacji: bezposredni import run_rpc nie moze
@@ -988,7 +982,7 @@ def run_rpc(code: str, test_code: str, data_files: dict[str, str] | None,
             session.snapshot()
             with tempfile.TemporaryDirectory(prefix="lb-rpc-grader-") as grader_tmp:
                 n, blad = _wykonaj_testy_w_rodzicu(
-                    test_code, session, data_files, meta, solver_src, grader_tmp)
+                    test_code, session, data_files, grader_tmp)
         except _RpcError as exc:
             return _fail(f"BLAD: {exc}")
         except BaseException as exc:

@@ -982,7 +982,7 @@ def fill() -> None:
                  ['dwa środkowe', 'dwie środkowe', 'ciągnie ją w górę', 'posortowaniu'],
                  ['wartość środkowa', 'wartosc srodkowa', 'odporna na wartości skrajne'],
                  ['odporn', 'nie zależy', 'nie zalezy', 'zaniża', 'zawyża'],
-             ])),
+             ]), reject_incorrect=True),
              solution='Suma zarobków: 9 × 4000 + 40 000 = 76 000 zł na 10 osób, więc ŚREDNIA to 7600 zł. MEDIANA to wartość środkowa po posortowaniu (przy 10 obserwacjach — średnia z dwóch środkowych, ale obie wynoszą 4000), czyli 4000 zł. „Typowe” wynagrodzenie lepiej opisuje MEDIANA: jest ODPORNA na wartości skrajne, a średnia jest zawyżona przez jedną pensję prezesa (ciągnie ją w górę o 3600 zł). To klasyczny przykład, dlaczego w raportach płacowych podaje się medianę, a nie średnią — średnia nie mówi, ile zarabia przeciętny pracownik, tylko ile wynosi suma podzielona przez liczbę osób. Uwaga: mediana nie ZALEŻY od wartości skrajnych, ale też nie wykorzystuje całej informacji — przy porównaniach podaje się obie miary razem z kwartylami.',
              expect='Średnia 7600 zł, mediana 4000 zł. „Typowe” wynagrodzenie lepiej opisuje mediana — jest odporna na wartość skrajną (pensję prezesa).'),
         Task(key='alg-h-zlozonosc-amortyzowana', domain='algorytmy', difficulty=3, tags=["edge"],

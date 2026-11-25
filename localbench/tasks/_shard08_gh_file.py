@@ -6,11 +6,15 @@ dostęp do jego protokołu, więc nie jest to dowód rzeczywistego wywołania gh
 Stub nie implementuje całego CLI i może odrzucać poprawne formy.
 """
 import re,secrets
+from threading import BoundedSemaphore
 from ..client import LLMError
 from ..sandbox import bash_script_risk,run_bash_sandboxed
 from .shells import _extract_script
 from ._shard08_gh_broker import run_candidate
 
+# Powłoka, stub i jq używają wspólnego budżetu procesów użytkownika.
+# Ograniczamy równoległe oceny, zamiast zwiększać limit workera.
+_BROKER_SLOTS = BoundedSemaphore(2)
 
 
 
@@ -23,6 +27,11 @@ def evaluator(text,reference=''):
     # leksykalna kontrola, nie dowód, że polecenie się wykonało.
     if not any(c[:2]==['gh','api'] for c,_ in _commands(script)) or not re.search(r'\bref\s*=',text or '',re.I):
         return 0.,'wymagane gh api oraz wskazanie ref dla innej gałęzi'
+    with _BROKER_SLOTS:
+        return _evaluate_fixtures(script)
+
+
+def _evaluate_fixtures(script):
     health,detail=run_bash_sandboxed('python3 -c "import tomllib" && jq --version',{},[('exit_zero','')])
     if health!=1:raise LLMError('INFRASTRUKTURA: Python lub jq w workerze: '+detail[:250])
     token=secrets.token_hex(6); results=[]

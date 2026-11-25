@@ -298,7 +298,7 @@ def fill() -> None:
                  ["95% takich przedziałów", "95% takich przedzialow", "95% przedziałów",
                   "95% przedzialow", "przedziałów pokrywa", "przedzialow pokrywa",
                   "pokrywa prawdziw", "pokryje prawdziw", "zawiera prawdziw",
-                  "powtarzanych prób", "powtarzanych prob", "powtarzaniu",
+                  "powtarzanych prób", "powtarzanych prob", "powtarzaniu", "powtórzonym losowaniu",
                   "długim okresie", "dlugim okresie", "procedura", "częstościow",
                   "czestosciow", "95 ze 100", "19 na 20", "19/20",
                   "poprawna jest (b)", "poprawna jest b",
@@ -313,14 +313,15 @@ def fill() -> None:
                    "nie zmienia sie", "nie podlega losowan", "stała liczba",
                    "stala liczba", "jedna liczba", "nie ma rozkładu", "bez rozkładu",
                    "nie zależy od próby", "nie zalezy od proby", "taki sam",
-                   "ten sam parametr"]],
+                   "ten sam parametr", "niezmiennego parametru", "niezmienny parametr"]],
                  # (C) myli: przedział ufności vs rozrzut obserwacji
                  [["rozrzut", "rozstęp", "rozstep", "zakres obserwacji", "nie przedział",
                    "nie jest przedziałem", "predykcyjn", "przedział dla średniej",
                    "nie dla pojedynczych", "nie dla pojedynczej",
                    "nie opisuje obserwacji", "zmienność osobnicza",
                    "zmiennosc osobnicza", "średnia, nie obserwacje",
-                   "srednia, nie obserwacje", "dotyczy średniej", "dotyczy sredniej"]],
+                   "srednia, nie obserwacje", "dotyczy średniej", "dotyczy sredniej",
+                   "pojedynczych pomiarów", "poszczególnych obserwacji"]],
             ])),
              expect="Poprawna jest (B). Przedział ufności to procedura: przy powtarzaniu losowań "
                     "95% TAKICH przedziałów pokryje prawdziwy parametr. (A) jest błędne, bo "

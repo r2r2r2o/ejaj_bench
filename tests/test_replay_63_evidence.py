@@ -6,20 +6,15 @@ sprawdzeniu hasha; nie jest testem sandboxa ani Windows. F0010 domyślnie ocenia
 statycznie, dodatkowy runtime .NET wymaga jawnego REPLAY63_DOTNET=1. F0186 to
 walidacja formatu, nie uruchamianie kodu. Wyniki są tylko dla tych przykładów.
 """
-import hashlib
 import json
 import os
-from pathlib import Path
 import subprocess
 import pytest
 
 from localbench.quality import _evaluate
 from localbench.tasks import get_task
+from replay_fixtures import REPLAY_ROWS, exact_payload, identity
 
-ROOT=Path(__file__).resolve().parent.parent
-ROWS=json.loads((ROOT/'docs/audyty/powiazanie-wykonywalnych.json').read_text())['rows']
-REPLAY=json.loads((ROOT/'docs/audyty/replay-zalaczonych.json').read_text())['cases']
-REPLAY_INDEX={(x['finding'],x['task'],x['label'],x['answer_sha256']) for x in REPLAY if x['status']=='skipped-executable'}
 # Immutable allowlist for the only examples executed outside the sandbox.
 # Editing the report or fixture alone cannot make the adapter run new commands.
 TRUSTED_GIT_HASHES={
@@ -31,22 +26,6 @@ TRUSTED_GIT_HASHES={
  'git-real-ignore':'94d21bbfdd86d7a9d20cadabe286fa67cb6dbd1b06ef8c5ca7c0194c27a27e15',
  'git-real-przygotowanie-pr':'91bad053bb1ac93ff3a3b168e3c1d15a185159a7ea7c935469b090a66f71c9e1',
 }
-
-
-def get_payload(row):
-    matches=[]
-    for name in row['fixtures']:
-        source=json.loads((ROOT/name).read_text())
-        if not isinstance(source,list):
-            continue
-        for obj in source:
-            if (isinstance(obj,dict) and obj.get('key')==row['task']
-                and obj.get('label')==row['label'] and isinstance(obj.get('answer'),str)
-                and hashlib.sha256(obj['answer'].encode('utf-8')).hexdigest()==row['answer_sha256']):
-                matches.append(obj)
-    assert matches, 'brak pełnego payloadu z zadanym hash/key/label'
-    assert len({obj['answer'] for obj in matches})==1
-    return matches[0]['answer']
 
 
 def expected(row):
@@ -61,11 +40,9 @@ def expected(row):
     return 0.0
 
 
-@pytest.mark.parametrize('case',ROWS,ids=lambda r:r['finding']+'--'+r['task']+'--'+r['label'])
+@pytest.mark.parametrize('case',REPLAY_ROWS,ids=lambda r:r['finding']+'--'+r['task']+'--'+r['label'])
 def test_exact_payload(case,monkeypatch,record_property):
-    identifier=(case['finding'],case['task'],case['label'],case['answer_sha256'])
-    assert identifier in REPLAY_INDEX
-    answer=get_payload(case)
+    answer=exact_payload(case)
     # Trace entry into the active evaluator's execution routes; scoring zero
     # may happen before a worker starts, so merely calling _evaluate is not
     # evidence that the candidate program itself ran.
@@ -132,6 +109,4 @@ def test_exact_payload(case,monkeypatch,record_property):
 
 
 def test_replay_identity_is_unique_and_complete():
-    assert len(ROWS)==len(REPLAY_INDEX)==63
-    assert len({(r['finding'],r['task'],r['label'],r['answer_sha256']) for r in ROWS})==63
-    assert {(r['finding'],r['task'],r['label'],r['answer_sha256']) for r in ROWS}==REPLAY_INDEX
+    assert len(REPLAY_ROWS)==len({identity(r) for r in REPLAY_ROWS})==63

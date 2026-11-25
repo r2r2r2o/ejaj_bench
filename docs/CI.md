@@ -68,6 +68,14 @@ pytest tests -q                  # WSZYSTKO (domyślna pełna bramka)
 Markery **nie zmieniają** domyślnego przebiegu ani liczby testów — dokładają
 tylko metadane. Po #87: 25 z `toolchain`, 367 bez, 392 razem.
 
+Regresje wykonawcze używają danych w `tests/`, w tym 63 dokładnych
+identyfikatorów z hashami w `tests/fixtures/replay63-index.json`. Nie potrzebują
+lokalnych raportów z ignorowanego `docs/audyty/`. Tylko dodatkowe kontrole
+integralności historycznych raportów zgłaszają `SKIPPED`, gdy tych plików nie
+ma. W lokalnym audycie użyj `pytest --require-audit-artifacts`, by brak pliku
+zamiast pominięcia powodował błąd. Obecny, lecz uszkodzony raport jest błędem
+w obu trybach.
+
 ## GitHub Actions
 
 `.github/workflows/ci.yml` — trzy joby:

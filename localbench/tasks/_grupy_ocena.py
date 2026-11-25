@@ -170,7 +170,7 @@ GRUPY_OCENA = {
     # Sam prompt (3 nazwy, 0 cech) daje 3/7 < 2/3.
     'wcf-bindingi': [['basichttpbinding'], ['soap 1.1', 'ws-i', 'interop', 'asmx'],
                      ['wshttpbinding'], ['soap 1.2', 'ws-*', 'niezawodność', 'niezawodnosc'],
-                     ['nettcpbinding'], ['binarny', 'intranet', 'sieci wewnętrznej', 'sieci wewnetrznej'],
+                     ['nettcpbinding'], ['binarn', 'intranet', 'sieci wewnętrznej', 'sieci wewnetrznej'],
                      ['protokole', 'protokół', 'protokol', 'kliencie', 'klienta', 'zgodn']],
     # F0537: para atrybutów na interfejsie — dowolny poprawny kontrakt.
     'wcf-kontrakt': [['servicecontract'], ['operationcontract'], ['interface', 'interfejs']],
@@ -235,10 +235,10 @@ def attach(tasks) -> int:
         ocena = must_have(grupy)
         t.evaluator = _z_bramka_odmowy(ocena)
         if t.key == 'stat-pulapka-srednia-mediana':
-            # F0440: jawny swap 7600↔4000 dawał 1.0; guard jak w F0433.
+            # F0440: jawnie błędna kwota nie może zaliczyć zadania.
             t.evaluator = labeled_pair_guard(
                 [(r"(?:średnia|srednia)", 7600, 0.01), (r"mediana", 4000, 0.01)],
-                t.evaluator)
+                t.evaluator, reject_incorrect=True)
         if t.key == 'wcf-kontrakt':
             # F0537: prompt wymienia nazwy atrybutów — bez kodu (deklaracji
             # interfejsu) odpowiedź jest samym powtórzeniem pytania: cap 0.5.

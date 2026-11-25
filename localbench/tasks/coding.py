@@ -447,33 +447,23 @@ def pair_sum(nums, target):
         ),
         max_tokens=900, kind="code",
         test_code="""
-import pytest
-
 def _reference(price, is_member):
     if price <= 0:
         raise ValueError('price must be positive')
     rate = 0.15 if is_member else 0.10
     return price * (1 - rate)
 
-def _run_tests_on(impl, tests_src):
-    ns = {'pytest': pytest, 'discount': impl, 'approx': pytest.approx, '__file__': globals().get('__file__', '')}
-    exec(tests_src, ns)
-    names = [n for n in ns if n.startswith('test_')]
-    assert names, 'brak funkcji test_*'
-    for n in names:
-        ns[n]()
-    return len(names)
+def _run_tests_on(impl, tests):
+    _rpc_bind_function('discount', impl)
+    for test in tests:
+        test()
 
 def _test():
-    src = open(__file__).read()
-    # plik = [testy modelu] + [ten harness]; marker skladamy w runtime, zeby nie trafic na
-    # wlasne zrodlo harnessu przy podziale pliku
-    # testy modelu to wszystko PRZED definicja harnessu; dzielimy po sygnaturze funkcji,
-    # ktorej model nie ma powodu pisac (a jesli napisze - jego problem)
-    tests_src = chr(10).join(
-        ln for ln in src.split("def _run_tests_on(")[0].splitlines() if ln.strip() not in ("pass", "")
-    )
-    n = _run_tests_on(_reference, tests_src)
+    # Rodzic wywołuje funkcje testowe przez proxy; kod odpowiedzi uruchamia
+    # wyłącznie dziecko. Wynik i licznik należą do rodzica.
+    tests = [test for name, test in globals().items() if name.startswith('test_') and callable(test)]
+    assert len(tests) >= 4, f'oczekiwano >=4 testów, jest {len(tests)}'
+    _run_tests_on(_reference, tests)
     # testy musza wywrocic sie na zepsutej implementacji:
     def broken_1(price, is_member):
         return price  # brak rabatu
@@ -484,13 +474,16 @@ def _test():
     caught = 0
     for broken in (broken_1, broken_2):
         try:
-            _run_tests_on(broken, tests_src)
-        except AssertionError:
+            _run_tests_on(broken, tests)
+        except (AssertionError, ValueError):
             caught += 1
-        except Exception:
+        except Exception as exc:
+            # pytest.raises zgłasza Failed, kiedy oczekiwany wyjątek nie wystąpił.
+            # Błąd protokołu lub przerwanie procesu nie jest wykryciem mutacji.
+            if type(exc).__name__ != 'Failed':
+                raise
             caught += 1
     assert caught >= 1, 'testy nie wykrywają zepsutej implementacji'
-    assert n >= 4, f'oczekiwano >=4 testów, jest {n}'
     print('PASS')
 
 _test()

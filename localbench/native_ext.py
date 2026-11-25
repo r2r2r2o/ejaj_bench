@@ -41,10 +41,12 @@ def _which(*names: str) -> str | None:
 
 
 def pg_runner_path() -> str | None:
-    """Ścieżka do runnera PGlite, jeśli node i paczka są na miejscu."""
-    runner = os.path.join(ROOT, "tools", "pg", "run_sql.mjs")
-    pkg = os.path.join(ROOT, "tools", "pg", "node_modules", "@electric-sql", "pglite")
-    if os.path.isfile(runner) and os.path.isdir(pkg):
+    """Ścieżka do runnera PGlite, jeśli jego pliki i paczka są na miejscu."""
+    pg = os.path.join(ROOT, "tools", "pg")
+    runner = os.path.join(pg, "run_sql.mjs")
+    helper = os.path.join(pg, "plan_polynomial.mjs")
+    pkg = os.path.join(pg, "node_modules", "@electric-sql", "pglite")
+    if os.path.isfile(runner) and os.path.isfile(helper) and os.path.isdir(pkg):
         return runner
     return None
 
@@ -77,7 +79,7 @@ def toolchain_status() -> dict[str, dict]:
     runner = pg_runner_path()
     return {
         "postgres": {"ok": bool(node and runner), "path": (node if (node and runner) else None),
-                     "note": "PGlite/WASM" if (node and runner) else "brak node lub paczki PGlite"},
+                     "note": "PGlite/WASM" if (node and runner) else "brak node, runnera lub paczki PGlite"},
         "kotlin": {"ok": bool(ktc and java), "path": ktc,
                    "note": "kotlinc + JVM" if (ktc and java) else "brak kotlinc/java"},
     }
@@ -138,7 +140,7 @@ def _run_postgres_impl(query: str, setup: str, expected: list[tuple], timeout_s:
     runner = pg_runner_path()
     node = _which("node")
     if not (runner and node):
-        raise ToolchainMissing("brak node lub paczki PGlite (tools/pg)")
+        raise ToolchainMissing("brak node, runnera lub paczki PGlite (tools/pg)")
 
     payload = json.dumps({"setup": setup, "query": query, "requireGenerateSeries": require_series})
     # WASM rezerwuje duży obszar pamięci WIRTUALNEJ — RLIMIT_AS go ubija

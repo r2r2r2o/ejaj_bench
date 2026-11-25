@@ -12,7 +12,7 @@ def build(tmp_path,code):
  (tmp_path/'Program.vb').write_text(code)
  env={**os.environ,'DOTNET_CLI_TELEMETRY_OPTOUT':'1','DOTNET_NOLOGO':'1',
       'DOTNET_SKIP_FIRST_TIME_EXPERIENCE':'1','DOTNET_CLI_HOME':str(tmp_path),
-      'TMPDIR':'/home/user/.cache/dotnet-tmp'}
+      'TMPDIR':str(tmp_path), 'TMP':str(tmp_path), 'TEMP':str(tmp_path)}
  return subprocess.run([DOTNET,'build','witness.vbproj','-v:q','-p:RestoreIgnoreFailedSources=true'],cwd=tmp_path,env=env,text=True,capture_output=True,timeout=90),env
 
 def test_inference_generic_value_and_dispose_exception(tmp_path):

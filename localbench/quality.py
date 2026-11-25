@@ -311,7 +311,7 @@ def _evaluate(task: Task, text: str, cs_compile: bool = False) -> tuple[float, s
         najlepszy_nr = 0                    # numer bloku, ktory dal najlepszy wynik
         for numer, kod in enumerate(bloki, 1):
             ocena = _ocen_blok_python(task, kod)
-            if ocena[0] > najlepszy[0]:
+            if numer == 1 or ocena[0] > najlepszy[0]:
                 najlepszy, najlepszy_nr = ocena, numer
             if najlepszy[0] >= 0.999:
                 break                       # dalej nie ma po co próbować
