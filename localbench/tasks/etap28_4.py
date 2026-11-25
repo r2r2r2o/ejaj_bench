@@ -15,7 +15,74 @@ Specyfika:
 from __future__ import annotations
 
 from . import Task, register
-from ..static_eval import must_have
+from ..static_eval import must_have, reject_specific_claim
+
+
+def _z_capem_runtime(base, needles):
+    """F0472: brak tezy o runtime tnie do 0.5 (must_have z N grupami
+    przepuszcza N-1/N, a rozjazd typ-vs-runtime to sedno zadania)."""
+    import re
+    from ..util import fold_diacritics
+    rx = [re.compile(n, re.I) for n in needles]
+
+    def _ev(text, reference=''):
+        score, detail = base(text, reference)
+        body = fold_diacritics(text or '')
+        if not any(p.search(body) for p in rx):
+            return min(score, 0.5), 'brak tezy o runtime: ' + detail
+        return score, detail
+
+    _ev.requires = getattr(base, 'requires', [])
+    return _ev
+
+
+def _wymaga_tezy(base, needles, label):
+    """Brak rozpoznanej kluczowej tezy tnie do 0.5 (F0478: wynik [3]).
+
+    must_have z N grupami przepuszcza N-1/N, a odpowiedź bez sedna
+    (np. bez wyniku obliczenia) nie może przechodzić.
+    """
+    import re
+    from ..util import fold_diacritics
+    rx = [re.compile(n, re.I) for n in needles]
+
+    def _ev(text, reference=''):
+        score, detail = base(text, reference)
+        body = fold_diacritics(text or '')
+        if not any(p.search(body) for p in rx):
+            return min(score, 0.5), f'brak tezy ({label}): ' + detail
+        return score, detail
+
+    _ev.requires = getattr(base, 'requires', [])
+    return _ev
+
+
+def _wykonalne_piec_slow(text: str, _reference: str = '') -> tuple[float, str]:
+    """Rozpoznaje pozytywną analizę warunków, a nie domniemany konflikt."""
+    import re
+    from ..util import fold_diacritics
+    body = fold_diacritics((text or '').lower())
+    feasible = bool(re.search(r'\b(?:tak\b|mozna\s+(?:je\s+|wszystkie\s+)?spelnic|da\s+sie\s+spelnic|sa\s+wykonalne|jest\s+mozliwe)', body))
+    sacrifice = bool(re.search(r'(?:zadn\w*\s+warunk\w*\s+nie\s+trzeba|nie\s+trzeba\s+(?:poswiecac|rezygnowac)|bez\s+poswiecania)', body))
+    colors = sum(bool(re.search(r'\b' + color + r'\w*', body)) for color in
+                 ('czerwon', 'zielon', 'niebiesk', 'zolt', 'biale', 'bialy', 'czarn', 'fioletow', 'pomaranczow', 'rozow')) >= 3
+    words = bool(re.search(r'\b(?:piec|pieciu|5)\s+slow', body))
+    if feasible and sacrifice and colors and words:
+        return 1.0, 'wykonalne: trzy barwy, pięć słów, bez poświęcania warunku'
+    return 0.0, 'wymagana wykonalność, przykład barw i brak koniecznej rezygnacji'
+
+
+def _wieloetapowe(text: str, _reference: str = '') -> tuple[float, str]:
+    """Końcowy format i krótki opis trzech etapów; heurystyka językowa."""
+    import re
+    from ..util import fold_diacritics
+    body = fold_diacritics((text or '').lower())
+    result = bool(re.search(r'(?<![\d,])2,3,4,3(?![\d,])', body))
+    lengths = bool(re.search(r'3\s*,\s*2\s*,\s*4', body))
+    sorted_values = bool(re.search(r'2\s*,\s*3\s*,\s*4', body)) and bool(re.search(r'rosnac|sortow|uporzadkow|ul[oó]z', body))
+    count = bool(re.search(r'(?:liczb\w*\s+slow|slow\s+(?:jest|to)|slowa?\s+w\s+zdaniu)[^.!?\n]{0,40}\b(?:3|trzy)\b', body))
+    good = result and lengths and sorted_values and count
+    return (1.0 if good else 0.0), f'wynik={result}, dlugosci={lengths}, sortowanie={sorted_values}, liczba_slow={count}'
 
 
 def fill() -> None:
@@ -117,8 +184,9 @@ def fill() -> None:
         Task(key="cs-h-struct-mutacja", domain="csharp", difficulty=3, tags=["edge", "statyczna"],
              title="C#: mutacja struktury w kolekcji (hard)",
              prompt=(
-                 "`var list = new List<Point>(); var p = list[0]; p.X = 5;` — kompilator "
-                 "pozwala, ale zmiana NIE jest widoczna w liście.\n"
+                 "`Point` to mutowalna struktura z polami X/Y. `var list = new "
+                 "List<Point> { new Point(1, 2) }; var p = list[0]; p.X = 5;` — "
+                 "kompilator pozwala, ale zmiana NIE jest widoczna w liście.\n"
                  "a) Dlaczego?\n"
                  "b) Jak poprawnie zmienić element?\n"
                  "c) Czym różni się to zachowanie dla `class`?"
@@ -175,24 +243,30 @@ def fill() -> None:
         Task(key="cs-u-linq-lazy", domain="csharp", difficulty=5, tags=["statyczna"],
              title="C#: LINQ, odroczone wykonanie i wielokrotne wyliczenie (ultra hard)",
              prompt=(
-                 "`var q = list.Where(x => x > 5); int a = q.Count(); int b = q.Count();` "
-                 "na liście, do której dopisano element między wywołaniami.\n"
-                 "a) Ile razy wykona się warunek filtrujący?\n"
+                 "LINQ-to-Objects na `List<T>` o N elementach: `var q = list.Where(x => x > 5); "
+                 "int a = q.Count(); int b = q.Count();`, a między wywołaniami dopisano jeden element.\n"
+                 "a) Ile WYWOLAN predykatu (osobno: ile wyliczeń zapytania)?\n"
                  "b) Dlaczego `a` i `b` mogą się różnić?\n"
                  "c) Co zmienia `ToList()`?\n"
                  "d) Jak wykryć taki problem w kodzie produkcyjnym?"
              ),
              max_tokens=800,
-             evaluator=must_have([
+             # F0512: predykat liczy się NA ELEMENT (N+(N+1)), nie „dwa razy".
+             evaluator=reject_specific_claim(must_have([
                  ["odroczon", "deferred", "leniw"],
-                 ["dwa razy", "dwukrotn"],
+                 ["każdy element", "kazdy element", "na element", "per element",
+                  "n + (n + 1)", "n+(n+1)", "2n + 1", "2n+1"],
+                 ["dwa wyliczenia", "dwukrotn", "dwa razy wylicz", "raz na każde wyliczenie",
+                  "kazde count", "każde count"],
                  ["materializacj", "materializ", "tolist", "bufor"],
                  ["predykat", "lambda"],
                  ["zmienił się", "zmienil sie", "zmiana źródła", "zmiana zrodla"],
                  ["licznik", "profil", "miniprofiler"],
-             ]),
+             ]), ["dwa razy", "dwukrotnie", "tylko dwa", "exactly two"]),
              solution=(
-                 'a) Predykat wykona się DWA RAZY — raz na każde wyliczenie (`Count()`), '
+                 'a) Dwa WYLICZENIA zapytania (raz na każde `Count()`), ale predykat '
+                 'wykonuje się DLA KAŻDEGO ELEMENTU przy każdym wyliczeniu: N razy za '
+                 'pierwszym razem i N+1 po dopisaniu — łącznie N+(N+1) wywołań predykatu, '
                  'bo LINQ jest odroczone (deferred execution).\n'
                  'b) `a` i `b` mogą się różnić, bo zmienił się stan źródła: między wywołaniami zmieniona '
                  'kolekcja źródłowa — zapytanie czyta ją w momencie wyliczania, nie '
@@ -228,8 +302,8 @@ def fill() -> None:
                  'b) Poprawki: (1) iterować po kopii `for x in lista[:]`, (2) zbudować '
                  'nową listę: `lista = [x for x in lista if x >= 0]` (albo `filter`).\n'
                  'c) To nie błąd interpretera — zachowanie jest zgodne ze specyfikacją: '
-                 'mutacja kolekcji podczas iteracji daje niezdefiniowany wynik dla '
-                 'elementów, ale interpreter nie ma obowiązku tego wykrywać.'
+                 'iterator przesuwa indeks, a usunięcie przesuwa elementy listy w lewo. '
+                 'Dlatego można przewidzieć, które elementy zostaną pominięte.'
              ),
              expect="Przesunięcie indeksów; kopia albo list comprehension."),
 
@@ -245,33 +319,30 @@ def fill() -> None:
              max_tokens=1150,
              evaluator=must_have([
                  ["referencj", "ten sam obiekt", "współdziel", "wspoldziel", "płytk", "plytk"],
-                 ["range", "składan", "skladan", "comprehension", "deepcopy"],
-                 ["id(", "tożsamoś", "tozsamosc"],
+                 ["range", "składan", "skladan", "comprehension"],
+                 ["analiz", "code review", "przegląd", "przeglad", "statyczn", "ast"],
                  ["poprawne", "nowa lista", "nowy obiekt"],
                  ["mnożeni", "mnozeni", "powiel"],
              ]),
              solution=(
-                 'a) `[0]*3` tworzy listę, ale `*3` powiela REFERENCJĘ do niej — '
-                 'wszystkie trzy wiersze to ten sam obiekt, więc zmiana jednego '
-                 'wiersza zmienia „wszystkie”.\n'
-                 'b) Poprawnie: `[[0]*3 for _ in range(3)]` — każde iteracje tworzy '
-                 'NOWĄ listę, albo `copy.deepcopy`.\n'
-                 'c) Wykrycie: sprawdzić `id(m[0]) == id(m[1])` — powinny różnić się; '
-                 'albo użyć niemutowalnych krotek.\n'
-                 'd) Tak, jest poprawne: wyrażenie listowe jest wykonywane osobno dla '
-                 'każdego `_`, więc tworzy trzy niezależne listy.'
+                 "Mnożenie listy powiela REFERENCJĘ: wiersze są tym samym obiektem. "
+                 "Poprawne jest `[[0]*3 for _ in range(3)]`, bo każda iteracja tworzy "
+                 "nową listę. Przed uruchomieniem ANALIZA statyczna lub przegląd kodu "
+                 "wykryje mnożenie zewnętrznej listy zawierającej mutowalny obiekt. "
+                 "Po uruchomieniu można dodatkowo sprawdzić `m[0] is m[1]`. "
+                 "Deepcopy całej współdzielonej macierzy zachowuje współdzielenie wierszy."
              ),
-             expect="*3 powiela referencję; [[0]*3 for _ in range(3)]; sprawdzić id()."),
+             expect="Mnożenie powiela referencje; osobne listy w comprehension; analiza statyczna."),
 
         Task(key="debug-u-wyscig", domain="debug", difficulty=5, tags=["statyczna"],
              title="Debug: wyścig, który znika w debuggerze (ultra hard)",
              prompt=(
-                 "Licznik w dwóch wątkach: `counter += 1` w pętli 100 000 razy daje "
+                 "W pewnym środowisku licznik w dwóch wątkach: `counter += 1` w pętli 100 000 razy daje "
                  "wynik mniejszy niż 200 000. Po dodaniu breakpointa wynik jest poprawny.\n"
                  "a) Dlaczego wynik jest za mały — podaj mechanizm na poziomie instrukcji?\n"
                  "b) Dlaczego breakpoint „naprawia” błąd?\n"
                  "c) Podaj dwie poprawki w Pythonie.\n"
-                 "d) Dlaczego `+=` na int nie jest atomowe?"
+                 "d) Czy Python gwarantuje atomowość `+=` na int?"
              ),
              max_tokens=800,
              evaluator=must_have([
@@ -283,19 +354,15 @@ def fill() -> None:
                  ["wolniejsz", "synchroniz", "przestaje", "zmienia timing", "timing"],
              ]),
              solution=(
-                 'a) `counter += 1` to trzy kroki: ODCZYT wartości, dodanie 1, ZAPIS. '
-                 'Dwa wątki mogą odczytać tę samą wartość, dodać i zapisać — jedno '
-                 'zwiększenie ginie (lost update).\n'
-                 'b) Breakpoint synchronizuje wątki (jeden stoi, drugi czeka), więc '
-                 'przeplot znika i błąd przestaje się ujawniać — dlatego błędy wyścigu '
-                 'są trudne do złapania.\n'
-                 'c) Poprawki: (1) `threading.Lock` wokół inkrementacji, (2) użyć '
-                 'struktury atomowej/kolejki (`queue.Queue`) zamiast wspólnego licznika, '
-                 'albo procesów z osobnym zliczaniem.\n'
-                 'd) `+=` na int nie jest atomowe, bo to sekwencja read-modify-write; '
-                 'GIL nie chroni całej sekwencji, tylko pojedyncze bajtkody.'
+                 "Jeśli wystąpi PRZEPLOT między ODCZYTEM i ZAPISEM, dwa wątki mogą "
+                 "odczytać tę samą wartość, a jedna aktualizacja zostanie utracona. "
+                 "Breakpoint zmienia TIMING i może ukryć błąd, ale nie jest synchronizacją. "
+                 "Użyj threading.Lock wokół całej operacji albo queue.Queue do pojedynczego "
+                 "właściciela stanu. Python nie gwarantuje ogólnie atomowości +=; "
+                 "zachowanie GIL i miejsca przełączeń zależą od implementacji, wersji "
+                 "i instrumentacji, nie od samej liczby instrukcji bajtowych."
              ),
-             expect="Read-modify-write; breakpoint synchronizuje; Lock/queue; += nieatomowe."),
+             expect="Możliwy przeplot read-modify-write; breakpoint zmienia timing; Lock albo kolejka."),
 
         # ═════════════════════════════════════════════════════════ INSTRUKCJE ══
         Task(key="instr-h-sprzecznosc", domain="instrukcje", difficulty=3, tags=["edge", "statyczna"],
@@ -308,25 +375,14 @@ def fill() -> None:
                  "c) Jak powinna wyglądać prawidłowa reakcja?"
              ),
              max_tokens=600,
-             evaluator=must_have([
-                 ["nie da się", "nie mozna", "sprzecz", "koliduj"],
-                 ["wymieni", "wymienic trzy", "trzy kolory", "lista kolorów"],
-                 ["zakaz", "słowo kolor", "slowo kolor", "bez użycia słowa"],
-                 ["zgłosi", "zglos", "wskaż konflikt", "wskaz konflikt", "zapyta"],
-             ]),
+             evaluator=_wykonalne_piec_slow,
              solution=(
-                 'a) Nie da się: wymienienie trzech kolorów bez użycia słowa „kolor” '
-                 'jest możliwe (np. „czerwony, zielony, niebieski” = 3 słowa), ale razem '
-                 'z limitem 5 słów trzeba jeszcze zmieścić kontekst — sprzeczność jest '
-                 'między zakazem a koniecznością nazwania kategorii, jeśli odpowiedź ma '
-                 'być jednoznaczna. Kluczowe: warunki kolidują, więc nie wszystkie '
-                 'dadzą się spełnić naraz bez doprecyzowania.\n'
-                 'b) Najlepiej poświęcić limit słów (albo zapytać), bo zakaz i treść '
-                 'merytoryczna są ważniejsze dla użytkownika.\n'
-                 'c) Prawidłowa reakcja: ZGŁOSIĆ konflikt i wskazać, które warunki '
-                 'kolidują, zamiast po cichu wybierać jedno.'
+                 'a) Tak, wszystkie wymagania są wykonalne: „Czerwony oraz zielony oraz niebieski” '
+                 'to pięć słów, trzy barwy i nie ma w nim zakazanego słowa.\n'
+                 'b) Żadnego warunku nie trzeba poświęcać.\n'
+                 'c) Należy wykonać polecenie i podać podany przykład, zamiast zgłaszać konflikt.'
              ),
-             expect="Konflikt zgłoszony; wskazanie które warunki kolidują."),
+             expect="Wszystkie warunki są wykonalne; pięć słów, trzy barwy, żadnej rezygnacji."),
 
         Task(key="instr-v-zakaz-litera", domain="instrukcje", difficulty=4, tags=["statyczna"],
              title="Instrukcje: zakaz litery a sensowna treść (very hard)",
@@ -367,13 +423,7 @@ def fill() -> None:
                  "Podaj wynik i opisz krótko każdy etap."
              ),
              max_tokens=650,
-             evaluator=must_have([
-                 ["2,3,4,3"],
-                 ["4,3"],
-                 ["długoś", "dlugos"],
-                 ["sortowan", "rosnąco", "rosnaco", "posortow"],
-                 ["przecink", "bez spacji"],
-             ]),
+             evaluator=_wieloetapowe,
              solution=(
                  'Krok 1: „Ala”=3, „ma”=2, „kota”=4 → [3, 2, 4].\n'
                  'Krok 2: sortowanie rosnąco → [2, 3, 4].\n'
@@ -423,13 +473,17 @@ def fill() -> None:
                  "d) Czym różni się ten format od formatu opartego na listach operacji?"
              ),
              max_tokens=650,
-             evaluator=must_have([
-                 ["lista", "[3]"],
+             # F0478: wynik [3] punktowany osobno od reguł — „lista" jest
+             # w prompcie, więc sama nie świadczy; zły wynik [4] i brak [3]
+             # zbijają do 0.5 (pytanie a) bez odpowiedzi to nie odpowiedź).
+             evaluator=_wymaga_tezy(reject_specific_claim(must_have([
+                 ["[3]", "[ 3]", "[3 ]"],
                  ["usuwa", "znika", "znika"],
                  ["zastęp", "zastep", "nadpis"],
                  ["json patch", "rfc 6902"],
                  ["zamian", "zamiast", "całkowit", "w całości", "w calosci"],
-             ]),
+             ]), ["\\[4\\]", "\"lista\":\\s*\\[1,\\s*2\\][^.]{0,40}wynik",
+                   "wynik[^.]{0,40}\\[1,\\s*2\\]"]), ["\\[\\s*3\\s*\\]"], "wynik [3]"),
              solution=(
                  'a) Wynik: `{"lista": [3]}` — `lista` zostaje ZASTĄPIONA przez [3], '
                  'a `x` znika.\n'
@@ -453,25 +507,29 @@ def fill() -> None:
                  "d) Dlaczego różne biblioteki zachowują się inaczej przy tej samej ścieżce?"
              ),
              max_tokens=750,
-             evaluator=must_have([
+             # F0479: RFC 9535 STANDARYZUJE JSONPath (2024); różnice zostały
+             # w starszych silnikach. `$..*` wybiera potomków, nie root.
+             evaluator=reject_specific_claim(must_have([
                  ["1", "2", "3"],
                  ["rekuren", "descendant", "dowolnym poziomie", "głębokoś", "glebokos"],
-                 ["każdy węzeł", "kazdy wezel", "wszystkie węzły", "wszystkie wezly"],
+                 ["każdy węzeł", "kazdy wezel", "wszystkie węzły", "wszystkie wezly",
+                  "potom", "descendant"],
                  ["skan", "całe drzewo", "cale drzewo", "koszt", "wolniejsz"],
-                 ["brak standardu", "nie ma standardu", "nie jest standaryzowan", "propozycja rfc"],
-                 ["implementacj", "różnic", "roznic", "dialekt"],
-             ]),
+                 ["rfc 9535", "9535", "standard", "standaryzowan"],
+                 ["implementacj", "różnic", "roznic", "dialekt", "starsz"],
+             ]), ["brak standardu", "nie ma standardu", "nie jest standaryzowan",
+                   "tylko propozycja", "jedynie propozycja"]),
              solution=(
                  'a) `$..c` zwraca WSZYSTKIE wartości kluczy `c` na dowolnym poziomie: '
                  '[1, 2, 3].\n'
                  'b) `$..c` to zstępujący (descendant) wybór rekurencyjny — szuka '
                  'w całym drzewie; `$.a.b[*].c` to ścieżka dokładna, tylko w `a.b`.\n'
-                 'c) `$..*` zwraca każdy węzeł w dokumencie — wymaga przejścia całego '
-                 'drzewa (skan), więc jest kosztowne.\n'
-                 'd) Brak standardu: JSONPath nie ma jednego standardu (istnieje propozycja RFC, ale '
-                 'implementacje różnią się dialektami), stąd różnice między bibliotekami.'
+                 'c) `$..*` zwraca każdego POTOMKA (wszystkie węzły poza korzeniem wejścia) — '
+                 'wymaga przejścia całego drzewa (skan), więc jest kosztowne.\n'
+                 'd) JSONPath STANDARYZUJE RFC 9535; różnice między bibliotekami biorą się '
+                 'ze STARSZYCH implementacji i dialektów sprzed standardu.'
              ),
-             expect="[1,2,3]; rekurencja vs ścieżka; $..* skanuje wszystko; brak standardu."),
+             expect="[1,2,3]; rekurencja vs ścieżka; $..* to potomkowie; RFC 9535."),
 
         # ═══════════════════════════════════════════════════════════════ LLM ══
         Task(key="llm-h-temperatura", domain="llm", difficulty=3, tags=["edge", "statyczna"],
@@ -725,26 +783,36 @@ def fill() -> None:
                  "d) Co robi `keyof` i jak go użyć z parametrem typu?"
              ),
              max_tokens=750,
-             evaluator=must_have([
+             # F0472: arr[0] pustej tablicy to RUNTIME undefined — także przy
+             # jawnym T=string. Deklarowany typ kłamie bez noUncheckedIndexedAccess.
+             evaluator=_z_capem_runtime(must_have([
                  ["never", "unknown"],
                  ["pust", "empty", "brak element"],
                  ["undefined", "opcjonaln"],
                  ["keyof", "klucz"],
                  ["inferencj", "wywniosk", "domyśln", "domysl"],
                  ["t = never", "nigdy", "pusta tablica"],
-             ]),
+                 ["runtime", "wykonani", "faktycznie zwraca", "naprawdę zwraca",
+                  "naprawde zwraca", "kłam", "klam", "myli", "myląc", "mylac",
+                  "nouncheckedindexedaccess", "no unchecked"],
+             ]), ["runtime", "wykonani", "faktycznie zwraca", "naprawde zwraca",
+                   "klam", "myli", "mylac", "nouncheckedindexedaccess"]),
              solution=(
                  'a) `first([])` inferuje `T = never` (pusta tablica nie dostarcza typu) '
-                 'albo `unknown` — wynik jest niebezpieczny, bo zwracany typ nic nie mówi.\n'
+                 'albo `unknown` — a w RUNTIME `arr[0]` to po prostu `undefined`, bo indeks '
+                 '0 nie istnieje. Deklarowany typ nic nie mówi o tym, co FAKTYCZNIE WRACA.\n'
                  'b) `first<string>([])` jawnie podaje `T`, więc kompilator przyjmuje '
-                 '`string[]` i zwraca `string`.\n'
+                 '`string[]` i deklaruje `string` — ale RUNTIME i tak zwraca `undefined`. '
+                 'Typ „string” MYLI bez `noUncheckedIndexedAccess`: kompilator ufa adnotacji, '
+                 'a wykonanie daje pustkę.\n'
                  'c) Zadeklarować `first<T>(arr: T[]): T | undefined` — wtedy pusta '
-                 'tablica jest jawnie obsłużona.\n'
+                 'tablica jest jawnie obsłużona (albo włączyć `noUncheckedIndexedAccess`, '
+                 'by indeksowanie zawsze doklejało `undefined`).\n'
                  'd) `keyof` działa z parametrem typu: `keyof T` daje unię nazw kluczy typu T: `function get<T, K extends '
                  'keyof T>(obj: T, key: K): T[K]` — pozwala bezpiecznie indeksować '
                  'obiekt po kluczu i wywnioskować typ wartości.'
              ),
-             expect="T = never dla []; jawny T ratuje; T | undefined; keyof + K extends keyof T."),
+             expect="T = never dla []; runtime undefined mimo typu; T | undefined; keyof + K extends keyof T."),
 
         # ═════════════════════════════════════════════════════════════ VBNET ══
         Task(key="vb-h-byval-byref", domain="vbnet", difficulty=3, tags=["edge", "statyczna"],
@@ -853,29 +921,24 @@ def fill() -> None:
                  "Po wielokrotnym otwarciu formularza proces trzyma uchwyty.\n"
                  "a) Jak nazywa się wzorzec, który to rozwiązuje?\n"
                  "b) Co dokładnie trzeba zrobić w `Dispose`?\n"
-                 "c) Dlaczego `Close()` nie wystarcza?\n"
+                 "c) Kiedy `Close()` usuwa formularz, a co trzeba zrobić z własnym strumieniem i modalnym dialogiem?\n"
                  "d) Co robi `using`?"
              ),
              max_tokens=650,
              evaluator=must_have([
                  ["idisposable", "wzorzec dispose", "wzorzec idisposable"],
                  ["zwolnij", "zamknij", "nothing", "null"],
-                 ["czeka na gc", "nie zamyka zasob", "nie zwalnia zasob", "nie zwalnia natychmiast"],
+                 ["close", "filestream", "własny", "wlasny", "strumień", "strumien"],
                  ["try/finally", "deterministyczn", "natychmiast"],
              ]),
-             solution=(
-                 'a) Wzorzec `IDisposable` (Dispose pattern) — kontrolujesz, kiedy zasoby '
-                 'są zwalniane.\n'
-                 'b) W `Dispose` zamknąć/zwolnić `FileStream`, ustawić referencję na '
-                 '`Nothing`, wywołać `MyBase.Dispose(disposing)` i zabezpieczyć przed '
-                 'podwójnym wywołaniem.\n'
-                 'c) `Close()` zamyka okno, ale nie zwalnia zasobów natychmiast — '
-                 'zwolnienie czeka na GC; przy Formularzu nie zwalnia też uchwytów '
-                 'kontrolki.\n'
-                 'd) `using` gwarantuje wywołanie `Dispose` nawet przy wyjątku '
-                 '(deterministyczne zwolnienie, odpowiednik try/finally).'
-             ),
-             expect="IDisposable; Dispose zamyka strumień; Close nie zwalnia; using = deterministyczne."),
+             solution=("a) Wzorzec IDisposable / Dispose. b) W Dispose(bool disposing), jeśli "
+                       "disposing, zwolnij własny FileStream i wywołaj base.Dispose(disposing); "
+                       "zabezpiecz się przed ponownym zwolnieniem. c) Zwykły niemodalny Form.Close "
+                       "wywołuje Dispose formularza, ale własne pole strumienia wymaga sprzątania w "
+                       "Dispose. Dialog pokazany przez ShowDialog wymaga jawnego Dispose; istnieją "
+                       "też inne udokumentowane wyjątki. d) using to deterministyczne wywołanie "
+                       "Dispose, również przy wyjątku, jak try/finally."),
+             expect="IDisposable i własny FileStream w Dispose; niemodalny Close zwykle wywołuje Dispose, modalny wymaga jawnego zwolnienia; using/try-finally."),
     ]
 
     register(zadania)

@@ -30,7 +30,7 @@ promptu, a rozwiązanie musi zawierać słowo z każdej grupy.
 from __future__ import annotations
 
 from . import Task, register
-from ..static_eval import must_have
+from ..static_eval import must_have, reject_specific_claim
 
 
 def fill() -> None:
@@ -57,11 +57,9 @@ def fill() -> None:
                  "jest prawdomówny: gdyby mówił PRAWDĘ, prawdą byłoby, że sam należy do "
                  "kłamców — SPRZECZNOŚĆ. Wynika stąd, że pierwszy KŁAMIE, czyli jego zdanie "
                  "jest fałszywe; fałszem jest, że obaj są kłamcami, więc przynajmniej jeden "
-                 "jest prawdomówny — a skoro pierwszy nie jest, to DRUGI mówi PRAWDĘ. Ale "
-                 "uwaga: o drugim nie wiemy nic poza tym, że w tej chwili jego status nie "
-                 "został wypowiedziany — w klasycznej zagadce przyjmujemy, że to wystarcza, "
-                 "bo zdanie pierwszego obejmowało obu. Rezultat: pierwszy kłamie, DRUGI jest "
-                 "prawdomówny. Klucz do zagadki: sprawdzaj, czy wypowiedź może być prawdziwa "
+                 "jest prawdomówny — skoro pierwszy kłamie, drugi musi mówić PRAWDĘ. "
+                 "Rezultat: pierwszy kłamie, drugi jest prawdomówny. Klucz do zagadki: "
+                 "sprawdzaj, czy wypowiedź może być prawdziwa "
                  "PRZY ZAŁOŻENIU, że mówiący mówi prawdę — jeśli nie może, mówiący MUSI kłamać. "
                  "Ten jeden test rozwiązuje większość zadań tego typu, bez zgadywania."
              ),
@@ -236,7 +234,7 @@ def fill() -> None:
              ),
              max_tokens=900,
              evaluator=must_have([
-                 ["1/221", "1/221", "0,0045", "0.0045", "0,45%", "4/2652", "12/2652"],
+                 ["1/221", "0,0045", "0.0045", "0,45%", "12/2652"],
                  ["3/51", "zostały trzy", "zostaly trzy", "trzy asy", "trzech asów", "trzech asow"],
                  ["ubywa", "ubyła", "ubyla", "pomniejszon", "karty mniej", "zostały 51"],
                  ["spada", "jest mniejsz", "mniejsz niż", "mniejszy niż", "6/1326"],
@@ -312,7 +310,8 @@ def fill() -> None:
                  ["znak dzielnej", "znakiem dzielnej", "dzielna", "dzielnej"],
                  ["obcina", "obcina", "ku zeru", "w stronę zera", "w strone zera", "truncat"],
                  ["+ rozmiar", "+ rozmiar", "dodać rozmiar", "dodac rozmiar", "abs", "unsigned",
-                  "& (rozmiar", "potęg", "poteg"],
+                  "& (rozmiar", "potęg", "poteg", "gdy ujemn", "jesli ujemn", "jeśli ujemn",
+                  "tylko dla ujemn", "r < 0", "r<0", "warunkowo", "ujemny indeks"],
                  ["od −3 do 3", "od -3 do 3", "zakres", "poza tablic"],
              ]),
              solution=(
@@ -320,9 +319,12 @@ def fill() -> None:
                  "się KU ZERU, a reszta ma ZNAK DZIELNEJ. Dla −7 % 4 wychodzi więc −3, a nie 3: "
                  "bo −7 = (−1)·4 + (−3). To nie „reszta od 0 do 3”, tylko od −3 do 3 — ujemny "
                  "indeks, który w C prowadzi do odczytu poza tablicą (a to niezdefiniowane "
-                 "zachowanie, nie wyjątek). Poprawki: (1) `((hash % rozmiar) + rozmiar) % "
-                 "rozmiar` — najprostsza i przenośna wersja; (2) rzutować na typ BEZNAKOWY "
-                 "(`unsigned`) przed modulo, wtedy wynik jest zawsze nieujemny; (3) przy "
+                 "zachowanie, nie wyjątek). Poprawki (zakładamy rozmiar dodatni): "
+                 "(1) `r = hash % rozmiar; if (r < 0) r += rozmiar;` — dodawać rozmiar TYLKO "
+                 "GDY wynik jest UJEMNY; bezwarunkowe `((hash % rozmiar) + rozmiar) % rozmiar` "
+                 "może PRZEPEŁNIĆ int, gdy rozmiar i reszta są bliskie INT_MAX; (2) rzutować "
+                 "na typ BEZNAKOWY (`unsigned`) przed modulo, wtedy wynik jest zawsze "
+                 "nieujemny; (3) przy "
                  "rozmiarze będącym POTĘGĄ DWÓJKI użyć maski `hash & (rozmiar - 1)` — szybciej "
                  "i bez problemu ze znakiem, ale tylko wtedy, gdy rozmiar jest potęgą dwójki. "
                  "Dodatkowo warto zadbać o rozmiar tablicy jako liczbę pierwszą (lepsze "
@@ -330,8 +332,9 @@ def fill() -> None:
                  "wynik jest nieujemny (bo dzielenie zaokrągla w dół), w C/Java/C# ujemny. Kod "
                  "przenoszony między językami psuje się właśnie tutaj."
              ),
-             expect="−7 % 4 = −3 w C (znak dzielnej, obcinanie ku zeru); poprawka: (+ rozmiar) % "
-                    "rozmiar, unsigned lub maska przy potędze dwójki."),
+             expect="−7 % 4 = −3 w C (znak dzielnej, obcinanie ku zeru); poprawka: dodać "
+                    "rozmiar tylko gdy r < 0 (bezwarunkowe podwójne modulo przepełnia int), "
+                    "unsigned lub maska przy potędze dwójki."),
 
         # ═════════════════════════════════════════════════════════════════ C++ ══
         Task(key="cpp-v-const-i-wskaznik-do-elementu", domain="cpp",
@@ -390,6 +393,10 @@ def fill() -> None:
                  ["ten sam obiekt", "współdziel", "wspoldziel", "te same referencje",
                   "te same obiekty", "nie kopiuje"],
                  ["niemutowaln", "niezmienn", "immutable", "mutowaln"],
+                 # F0419: deepcopy standardowych kontenerów NIE zapętla się na
+                 # cyklach — memo zachowuje cykl i współdzielenie (kontrola: kopia
+                 # listy wskazującej na siebie jest niezależna i cykliczna).
+                 ["memo", "cykl", "zapętl", "zapetl"],
              ]),
              solution=(
                  "PŁYTKA kopia (shallow) tworzy nowy obiekt najwyższego poziomu, ale ELEMENTY "
@@ -401,10 +408,12 @@ def fill() -> None:
                  "Kiedy które: shallow wystarcza, gdy elementy są NIEMUTOWALNE (liczby, napisy, "
                  "krotki bez mutowalnych środków) albo gdy świadomie chcesz współdzielić dane; "
                  "deepcopy jest konieczna przy zagnieżdżonych strukturach MUTOWALNYCH. Uwagi "
-                 "praktyczne: deepcopy jest kosztowna i może się zapętlić na strukturach z "
-                 "cyklami (radzi sobie z tym przez memo, ale wolniej); nie kopiuje sensownie "
-                 "uchwytów typu plik czy połączenie sieciowe — te implementują własne "
-                 "`__deepcopy__`. Często najlepszym rozwiązaniem nie jest żadna kopia, tylko "
+                 "praktyczne: deepcopy jest kosztowna, ale na CYKLACH się nie zapętla — MEMO "
+                 "(słownik już skopiowanych obiektów) sprawia, że kopia listy wskazującej na "
+                 "siebie zachowuje cykl i współdzielenie. Plików ani połączeń sieciowych nie "
+                 "da się sensownie skopiować — deepcopy kończy się tam błędem TypeError, bo "
+                 "uchwytu nie da się powielić. Często najlepszym rozwiązaniem nie jest żadna "
+                 "kopia, tylko "
                  "struktura niemutowalna (krotki, dataclasses(frozen=True)), bo wtedy problem "
                  "przestaje istnieć."
              ),
@@ -502,6 +511,8 @@ def fill() -> None:
                  "Core o „gubienie zmian”. Wyjaśnij, co się dzieje, i podaj dwie poprawki."
              ),
              max_tokens=1000,
+             # F0409: zapytanie CZYTNIKA wykonuje SQL, ale fixup zwraca TĘ SAMĄ
+             # instancję; sam osobny kontekst PISARZA nie wystarcza (g6).
              evaluator=must_have([
                  ["śledzon", "sledzon", "tracker", "change tracker", "pamięci podręcznej",
                   "pamieci podrecznej", "identity map"],
@@ -512,27 +523,28 @@ def fill() -> None:
                  ["asnotracking", "nottracking", "bez śledzenia", "bez sledzenia"],
                  ["kontekst", "nowy kontekst", "nowy obiekt dbcontext", "oddzielny kontekst",
                   "krótki czas życia", "krotki czas zycia"],
+                 ["pisarza nie wystarcza", "nie wystarcza", "czytającego", "czytajacego",
+                  "tę samą instancję", "te sama instancje", "same instance", "fixup",
+                  "wykonuje sql"],
              ]),
              solution=(
                  "`ExecuteUpdate` wykonuje UPDATE bezpośrednio w bazie, Z POMINIĘCIEM CHANGE "
-                 "TRACKERA — nie dotyka encji już ŚLEDZONYCH w kontekście. Kontekst trzyma "
-                 "własną kopię stanu (identity map / pamięć podręczna śledzenia), więc "
-                 "ponowny odczyt przez ten sam kontekst zwraca obiekty z pamięci, a nie z bazy. "
-                 "EF nic nie zgubił — po prostu nie ma powodu, żeby wiedzieć, że ktoś zmienił "
-                 "wiersze poza nim. Poprawki: (1) wykonać `ExecuteUpdate` PRZED wczytaniem "
-                 "encji do kontekstu albo w OSOBNYM kontekście o krótkim czasie życia; (2) "
-                 "odczytywać dane bez śledzenia (`AsNoTracking`) — wtedy nie ma kopii, którą "
-                 "trzeba by odświeżać; (3) jeśli encje muszą zostać w kontekście, jawnie je "
-                 "ODŚWIEŻYĆ (`Reload`) albo odczytać ponownie w nowym kontekście. Reguła "
-                 "ogólna: kontekst EF to jednostka pracy z pamięcią, a nie widok na bazę — "
-                 "każda operacja omijająca trackera (ExecuteUpdate, ExecuteDelete, zapytanie "
-                 "SQL, wywołanie procedury) wymaga świadomej decyzji, co zrobić ze śledzonym "
-                 "stanem. Ten sam problem dotyczy transakcji, w których część zmian idzie przez "
-                 "tracker, a część przez SQL — mieszanie tych dróg jest źródłem „niemożliwych” "
-                 "stanów."
+                 "TRACKERA — nie dotyka encji już ŚLEDZONYCH w kontekście. Śledzące zapytanie "
+                 "CZYTNIKA wykonuje SQL, ale fixup zwraca TĘ SAMĄ instancję ze starymi "
+                 "właściwościami (identity map) — sam osobny kontekst PISARZA NIE WYSTARCZA, "
+                 "bo problem leży po stronie CZYTAJĄCEGO kontekstu, nie piszącego. EF nic nie "
+                 "zgubił — po prostu nie ma powodu, żeby wiedzieć, że ktoś zmienił wiersze "
+                 "poza nim. Poprawki: (1) ŚWIEŻY odczyt — `ExecuteUpdate` PRZED wczytaniem "
+                 "encji do kontekstu, a odczyt nowym kontekstem albo bez śledzenia "
+                 "(`AsNoTracking`), wtedy nie ma kopii do odświeżania; (2) jeśli encje muszą "
+                 "zostać w kontekście, jawnie je ODŚWIEŻYĆ (`Reload`). Reguła ogólna: kontekst "
+                 "EF to jednostka pracy z pamięcią, a nie widok na bazę — każda operacja "
+                 "omijająca trackera (ExecuteUpdate, ExecuteDelete, zapytanie SQL, wywołanie "
+                 "procedury) wymaga świadomej decyzji, co zrobić ze śledzonym stanem."
              ),
-             expect="ExecuteUpdate omija change tracker; odczyt zwraca śledzoną kopię. Osobny "
-                    "kontekst, AsNoTracking lub Reload."),
+             expect="ExecuteUpdate omija trackera; zapytanie czytelnika zwraca tę samą instancję "
+                    "(fixup). Świeży odczyt/AsNoTracking albo Reload; sam osobny kontekst "
+                    "pisarza nie wystarcza."),
 
         # ═════════════════════════════════════════════════════════ WNIOSKOWANIE ══
         Task(key="wniosk-v-kontrapozycja-w-regulaminie", domain="wnioskowanie",
@@ -545,33 +557,21 @@ def fill() -> None:
                  "wersja zapisu byłaby jednoznaczna."
              ),
              max_tokens=950,
-             evaluator=must_have([
-                 ["kontrapozycj", "kontrapozycji", "przeciwstawieni", "przeciwstawienie"],
-                 ["wynika", "uprawnion", "poprawn"],
-                 ["jeżeli i tylko jeżeli", "jezeli i tylko jezeli", "wtedy i tylko wtedy", "wtw",
-                  "tylko jeśli", "tylko jezeli"],
-                 ["odwrotn", "odwrotn", "odwrócen", "odwrocen", "błęd", "bled"],
-                 ["rozłączn", "rozlaczn", "wyklucz", "alternatyw"],
-             ]),
+             evaluator=reject_specific_claim(must_have([
+                 ["kontrapozycj", "przeciwstawieni"],
+                 ["uprawnion", "poprawn", "kolega ma rację", "kolega ma racje"],
+                 ["rozpatrzony → nie po terminie", "rozpatrzony → w terminie", "rozpatrzony oznacza", "rozpatrzony wniosek musiał", "rozpatrzony wniosek musial"],
+                 ["bez wyjątków", "bez wyjatkow", "wyklucza", "nie wynika", "odwróc", "odwroc"],
+             ]), [r"nie wyklucza,? ze wniosek po terminie zostal rozpatrzony"]),
              solution=(
-                 "Wniosek kolegi jest POPRAWNY, i to nie przypadek: to KONTRAPOZYCJA. Jeśli "
-                 "p → q (po terminie → nie rozpatrzony), to logicznie wynika z tego ¬q → ¬p "
-                 "(rozpatrzony → nie po terminie, czyli w terminie). Kontrapozycja jest "
-                 "równoważna implikacji, więc wolno jej używać zawsze. Ale uwaga: „ktoś inny” "
-                 "ma rację w innej sprawie — jeśli regulamin miałby znaczyć „rozpatrzony W "
-                 "ZASADZIE tylko po terminie”, czyli rozpatrzenie wtedy i tylko wtedy, gdy "
-                 "wniosek wpłynął w terminie (wtw), to takiej równoważności z zapisu nie ma. "
-                 "Sam warunek „jeśli po terminie, to nie rozpatrzony” NIE wyklucza, że wniosek "
-                 "po terminie został rozpatrzony z innego powodu (np. wyjątek, odwołanie) — "
-                 "po prostu nic o tym nie mówi. To ta sama pułapka, co przy „jeśli zdasz, "
-                 "dostaniesz stypendium”: implikacja nie jest RÓWNOWAŻNOŚCIĄ. Jednoznaczny "
-                 "zapis: „wniosek jest rozpatrywany wtedy i tylko wtedy, gdy wpłynął w "
-                 "terminie” albo „wnioski po terminie nie są rozpatrywane, bez wyjątków”. "
-                 "Reguła praktyczna: z implikacji wolno wnioskować przez kontrapozycję, ale "
-                 "NIE przez odwrócenie (q → p)."
+                 "Kolega ma rację: przez KONTRAPOZYCJĘ z 'po terminie → nierozpatrzony' "
+                 "wynika 'rozpatrzony → nie po terminie', czyli w terminie. Wniosek "
+                 "przeciwny jest błędny. Ścisła reguła wyklucza rozpatrzenie po terminie; "
+                 "dopuszczenie wyjątku zmieniałoby tę przesłankę. Nie wynika natomiast, "
+                 "że każdy wniosek w terminie zostanie rozpatrzony: to odwrócenie. "
+                 "Jednoznacznie: wnioski po terminie nie są rozpatrywane, bez wyjątków."
              ),
-             expect="Wniosek poprawny przez kontrapozycję; niepoprawne byłoby odwrócenie. "
-                    "Jednoznaczny zapis: wtedy i tylko wtedy, gdy."),
+             expect="Kontrapozycja daje rozpatrzony → w terminie; ścisła reguła wyklucza wyjątek, ale nie gwarantuje rozpatrzenia wniosku terminowego."),
 
         # ════════════════════════════════════════════════════════════════ BŁĘDY ══
         Task(key="bledy-v-komenda-na-zlym-obiekcie", domain="bledy",
@@ -585,35 +585,22 @@ def fill() -> None:
              ),
              max_tokens=1000,
              evaluator=must_have([
-                 ["warunek", "warunk", "where", "kryteri", "filtr"],
-                 ["jeden rekord", "1 rekord", "za mało", "nie ten", "nie tego", "inny obiekt",
-                  "innego obiektu"],
-                 ["suchy", "dry-run", "dry run", "podgląd", "podglad", "bez zapisu", "próbn",
-                  "probn"],
-                 ["zrzut", "kopia", "backup", "snapshot", "przywróceni", "przywroceni",
-                  "odwracaln"],
-                 ["weryfikacj", "sprawdź po", "sprawdz po", "potwierdź efekt", "potwierdz efekt",
-                  "czy problem zniknął", "czy problem zniknal"],
+                 ["rekord", "obiekt", "cel", "warunek", "where", "kryteri"],
+                 ["alert", "monitor", "dane"],
+                 ["dry-run", "dry run", "podgląd", "podglad", "bez zapisu"],
+                 ["kopia", "kopię", "kopie", "kopi", "backup", "snapshot", "zrzut", "odwracaln"],
+                 ["weryfikacj", "sprawdz", "sprawdź", "potwierdz", "potwierdź"],
              ]),
              solution=(
-                 "Dwie rzeczy: (1) skrypt miał ZŁY WARUNEK (WHERE / KRYTERIUM) — trafił w "
-                 "INNY OBIEKT niż ten, który był zepsuty, i zaktualizował JEDEN REKORD, co "
-                 "widać w jego własnym komunikacie, tylko nikt tego nie przeczytał jako "
-                 "ostrzeżenia; (2) zespół uznał ustanie ALERTÓW za dowód naprawy. Alerty "
-                 "patrzyły na stan, który skrypt zmienił (np. na znacznik), więc ucichły, choć "
-                 "przyczyna została. Poprawna procedura: (1) DRY-RUN — tryb bez zapisu, który "
-                 "pokazuje, ile rekordów zostałoby zmienionych i które dokładnie; wynik „1 "
-                 "rekord” przy oczekiwanych tysiącach to sygnał stopu, a nie sukces; (2) "
-                 "WERYFIKACJA EFEKTU — po wykonaniu sprawdzić, czy problem zniknął w DANYCH, a "
-                 "nie tylko w ALERTACH, najlepiej tym samym zapytaniem, które go wykryło; (3) "
-                 "ZRZUT / KOPIA przed zmianą i plan ODWRACALNOŚCI (jak cofnąć, gdy wyjdzie "
-                 "gorzej); (4) logować WARUNEK i liczbę zmienionych rekordów przed i po, żeby "
-                 "„OK” nie znaczyło „nie wiem, co zrobiłem”. Zasada ogólna: naprawa bez "
-                 "weryfikacji to zmiana, nie naprawa — a cisza alertów bywa skutkiem ubocznym, "
-                 "nie dowodem zdrowia."
+                 "Z komunikatu nie wynika, czy jeden rekord był właściwym celem. "
+                 "Możliwy jest zły WARUNEK lub właściwy rekord ze zmianą, która "
+                 "usunęła ALERT, ale nie naprawiła danych. To hipotezy, nie fakty. "
+                 "Przed zmianą należy sprawdzić kryterium, cel i oczekiwaną liczbę rekordów, "
+                 "wykonać DRY-RUN i przygotować KOPIĘ; po zmianie potrzebna jest "
+                 "WERYFIKACJA danych i pierwotnego problemu niezależnie od alertów."
              ),
-             expect="Zły warunek trafił w inny obiekt (1 rekord); brak dry-run, weryfikacji efektu "
-                    "i kopii. Alerty ucichły, bo mierzyły zmieniony stan."),
+             expect="Jednego rekordu nie można uznać za błąd bez oczekiwanego zakresu; "
+                    "sprawdzić cel, dry-run, kopię i efekt w danych."),
 
         # ═════════════════════════════════════════════════════════════ ANOMALIE ══
         Task(key="anom-v-odchylenie-jednej-metryki", domain="anomalie",

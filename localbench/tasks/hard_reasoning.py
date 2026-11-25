@@ -19,6 +19,21 @@ from ..static_eval import must_have
 # bo pełne formy („liczba” vs „liczby”) się nie dopasują.
 
 
+
+def _level_shift_eval(text: str, _reference: str = "") -> tuple[float, str]:
+    import re
+    from ..util import fold_diacritics
+    body = fold_diacritics((text or "").lower())
+    # Numer musi być przypisany do dnia, a nie do wartości obserwacji.
+    day9 = bool(re.search(r"\b(?:dzien|dnia|dniu|dzien\s+nr)\s*(?:nr\s*)?(?:9(?:[.]|\b)|dziewiat\w*)|\b(?:9[.]?|dziewiat\w*)\s+(?:dzien|dnia|dniu)\b", body))
+    if not day9:
+        return 0.0, "początek zmiany to dzień 9"
+    reasoning = must_have([["poziom", "skok", "zmian", "level shift"],
+                           ["trwal", "utrzymuj", "kolejn", "nie wrac"],
+                           ["outlier", "jednoraz", "pojedyncz"],
+                           ["trend", "stopniow"]])
+    return reasoning(text, _reference)
+
 def fill() -> None:
     register([
         # =================================================== LOGIKA: d3–d5
@@ -206,23 +221,17 @@ def fill() -> None:
              title="Wnioskowanie: znajdź błąd w rozumowaniu",
              prompt=("Ktoś argumentuje: „Albo kupujemy nowy serwer, albo projekt padnie. "
                      "Nie kupiliśmy nowego serwera. Więc projekt padnie.” "
-                     "Jaki to błąd i dlaczego wniosek nie wynika? Wskaż ukryte założenie."),
+                     "Czy wniosek wynika z tych przesłanek? Oceń też, czy pierwsza przesłanka "
+                     "jest uzasadniona i jakie możliwości mogłaby pomijać."),
              max_tokens=400,
              evaluator=must_have([
-                 [["falszyw", "fałszyw", "dychotomi", "albo-albo", "albo albo",
-                   "niepełn", "niepełn", "fałszywa alternatyw"]],
-                 [["załozen", "założen", "zaklada", "zakłada", "milczaco", "milcząco"]],
-                 [["inne", "inne opcje", "inne rozwiązania", "inne sposoby", "wiecej niz dwie",
-                   "więcej niż dwie", "trzecia opcja", "inne mozliwosci"]],
+                 [["falszyw", "fałszyw", "dychotomi", "alternatyw"]],
+                 [["załozen", "założen", "przesłank", "przeslank"]],
+                 [["inne", "trzecia opcja", "więcej niż dwie"]],
+                 [["wynika logicznie", "logicznie wynika", "wynika z przesłanek", "sylogizm alternatywn", "poprawny schemat"]],
              ]),
-             expect="To fałszywa dychotomia (fałszywa alternatywa). Przesłanka ukrywa założenie, że "
-                    "tylko nowy serwer ratuje projekt — a projekt może paść z innego powodu albo "
-                    "przetrwać bez serwera. Wniosek jest poprawny tylko przy tym milczącym założeniu.",
-             solution="To fałszywa dychotomia (fałszywa alternatywa): „albo-albo” przedstawia dwie "
-                      "opcje jako jedyne, a są też inne rozwiązania (optymalizacja, chmura, "
-                      "przesunięcie terminu). Ukryte założenie (milcząco przyjęte) brzmi: brak "
-                      "nowego serwera przesądza o porażce projektu. Bez tego założenia wniosek "
-                      "nie wynika logicznie."),
+             expect="Z P lub Q i nie P logicznie wynika Q. Fałszywa dychotomia może dotyczyć nieuzasadnionej pierwszej przesłanki, nie poprawności schematu.",
+             solution="Wniosek logicznie wynika z przesłanek: P lub Q oraz nie P daje Q (sylogizm alternatywny). Jednak pierwsza przesłanka może być fałszywa: pomija inne opcje, np. optymalizację lub chmurę. To możliwa fałszywa dychotomia w przesłance, a nie błąd formy wnioskowania."),
 
         # ============================================ WPROWADZANIE W BŁĄD / d3–d5
         Task(key="blad-kotwica-wyplaty", domain="bledy", difficulty=3,
@@ -281,7 +290,7 @@ def fill() -> None:
                       "przydziałem (RCT / test A-B)."),
 
         Task(key="blad-naleznosc-do-grupy", domain="bledy", difficulty=5,
-             title="Wprowadzanie w błąd: błąd ekologiczny i uśrednianie (ekstremalne)",
+             title="Wprowadzanie w błąd: dobór próby i porównanie średnich (ekstremalne)",
              prompt=("W dwóch miastach zmierzono średni czas dojazdu. Miasto A: średnia 25 min "
                      "(10 000 osób), miasto B: średnia 35 min (200 osób z bogatej dzielnicy). "
                      "Burmistrz B mówi: „Jesteśmy gorsi, średnia 35 > 25”. Nazwij dwa błędy "
@@ -296,7 +305,7 @@ def fill() -> None:
                  [["wycinek", "segment", "nie cal", "nie cał", "nie reprezentuje miasta",
                    "tylko jedna dzielnica", "jedna dzielnica", "za mala proba", "za mała próba",
                    "nieporownywaln", "nieporównywaln"]],
-                 [["ekologiczn", "agregac", "usrednian", "uśrednian", "srednia grup", "średnia grupowa"]],
+                 [["agregac", "usrednian", "uśrednian", "srednia grup", "średnia grupowa", "samych przeciętn", "samych przecietn", "zmiennoś", "zmiennos", "niepewnoś", "niepewnos"]],
                  # „rozkład" JEST w treści zadania — punkt wymaga KONKRETU, czego brakuje
                  [["mediany", "kwartyl", "percentyl", "odchylenia standardow",
                    "odchylenie standardow", "histogram", "ogona", "ogona rozkladu",
@@ -308,7 +317,7 @@ def fill() -> None:
                     "odchylenia i porównania tych samych typów obszarów.",
              solution="(1) Próba 200 osób z bogatej dzielnicy to nie miasto — błąd doboru, "
                       "nieporównywalne populacje. (2) Porównanie samych średnich bez rozkładu to "
-                      "błąd agregacji/ekologiczny: średnia nie mówi, jak wygląda ogon. Brakuje "
+                      "ograniczenie uśredniania: średnia nie mówi, jak wygląda ogon ani niepewność. Brakuje "
                       "mediany, kwartylów, odchylenia standardowego i porównania jednorodnych "
                       "obszarów."),
 
@@ -319,31 +328,16 @@ def fill() -> None:
                      "• Łagodni: X 90/100 wyzdrowień, Y 80/100.\n"
                      "• Ciężcy: X 10/100, Y 30/100.\n"
                      "Łącznie X ma 100/200, Y ma 110/200. Które leczenie wygrywa w każdej "
-                     "warstwie osobno, a które w podsumowaniu? Wyjaśnij, dlaczego wynik łączny "
-                     "odwraca obraz, i nazwij zjawisko odpowiedzialne za tę rozbieżność."),
+                     "warstwie osobno, a które w podsumowaniu? Czy dane pokazują paradoks Simpsona? Uzasadnij."),
              max_tokens=550,
              evaluator=must_have([
-                 # „Y", „grupy" i „warstwy" są w treści — punkt wymaga WYNIKU per warstwa
-                 # i nazwy zjawiska, nie powtórzenia oznaczeń z zadania
-                 [["y wygrywa w ciez", "y wygrywa w cięż", "y lepsze w ciez", "y lepsze w cięż",
-                   "30 vs 10", "30 do 10", "y ma 30", "lepsze u ciez", "lepsze u cięż"]],
-                 [["simpson", "paradoks"]],
-                 [["stratyfikacj", "per grupa", "w kazdej grupie", "w każdej grupie",
-                   "warstwowo", "podziale", "rozdzielic grupy", "rozdzielić grupy",
-                   "analizowac osobno", "analizować osobno"]],
-                 [["miesz", "sklad", "skład", "proporcj", "confound", "zaklocaj", "zakłócaj"]],
+                 [["x wygrywa", "x lepsze", "x jest lepsze", "90 vs 80", "90 > 80"]],
+                 [["y wygrywa", "y lepsze", "y jest lepsze", "30 vs 10", "30 > 10"]],
+                 [["110/200", "55%", "110 vs 100", "110 > 100"]],
+                 [["nie jest paradoks", "nie ma paradoks", "nie zachodzi paradoks", "nie pokazują paradoks", "nie pokazuje paradoks", "nie dowodzi paradoks", "nie jest to paradoks"]],
              ]),
-             expect="Lepsze jest Y: w KAŻDEJ grupie osobno X wygrywa (90>80 i 10<30 — uwaga, "
-                    "w ciężkich wygrywa Y 30 vs 10). Sprawdźmy: łagodni X 90 > Y 80; ciężcy "
-                    "X 10 < Y 30. Y jest lepsze u ciężkich, X u łagodnych — a łącznie Y wygrywa "
-                    "110 vs 100, bo Y dostało więcej ciężkich pacjentów. To paradoks Simpsona: "
-                    "kierunek zależności odwraca się po podziale na grupy.",
-             solution="W grupie łagodnych wygrywa X (90 vs 80), w grupie ciężkich wygrywa Y (30 vs 10). "
-                      "Łącznie Y ma 110/200 vs 100/200 — bo Y leczyło więcej pacjentów ciężkich "
-                      "i to ono jest lepsze w tej cięższej grupie. Skład grup (proporcje) jest "
-                      "zmienną zakłócającą: agregacja odwraca kierunek widoczny w warstwach. "
-                      "To paradoks Simpsona — decyduj per grupa (stratyfikacja), nie po łącznej "
-                      "średniej."),
+             expect="X wygrywa u łagodnych, Y u ciężkich i łącznie. Równe proporcje grup, różne wyniki w warstwach: to nie paradoks Simpsona.",
+             solution="X wygrywa w grupie łagodnych (90 vs 80), Y wygrywa u ciężkich (30 vs 10), a łącznie Y ma 110/200 czyli 55% wobec 50% X. To nie jest paradoks Simpsona: obie metody mają takie same proporcje grup, a kierunki wyników w warstwach są przeciwne, więc nie ma odwrócenia wspólnego trendu."),
 
         Task(key="dane-pulapka-mediana", domain="dane", difficulty=3,
              title="Analiza danych: która miara nie kłamie",
@@ -489,8 +483,9 @@ def fill() -> None:
                    "prawdopodobieństw"]],
              ]),
              expect="1) Wzorzec może być czystym przypadkiem — przy 2^20 możliwych ciągów zawsze "
-                    "znajdziemy jakiś „ładny” fragment. 2) Próba 20 rzutów jest za mała, by wykryć "
-                    "tendencję (potrzeba setek/tysięcy). 3) Szukanie wzorca PO zobaczeniu danych to "
+                    "znajdziemy jakiś „ładny” fragment. 2) W tej krótkiej próbie 12 reszek z 20 "
+                    "nie daje mocnych dowodów tendencyjności; moc testu zależy od wielkości efektu. "
+                    "3) Szukanie wzorca PO zobaczeniu danych to "
                     "wielokrotne testowanie — trzeba by z góry ustalić hipotezę i policzyć p-value "
                     "z poprawką na liczbę porównań (Bonferroni).",
              solution="(1) Krótka próba (20 rzutów) — taki „wzorzec” łatwo wyjdzie przypadkiem. "
@@ -508,10 +503,10 @@ def fill() -> None:
              evaluator=number_is(10.0, tol=0.01),
              expect="Córka ma 10 lat. Równanie: m = 4c oraz m + 20 = 2(c + 20). Po podstawieniu "
                     "4c + 20 = 2c + 40 → 2c = 20 → c = 10, m = 40. Sprawdzenie: za 20 lat 60 i 30 — "
-                    "zgadza się. Odpowiedź 5 to wynik pomylenia „2 razy starsza” z „o 20 lat starsza”.",
+                    "zgadza się. Dla c = 5 otrzymalibyśmy po 20 latach 40 i 25, a to nie jest stosunek 2:1.",
              solution="m = 4c i m + 20 = 2(c + 20), więc 4c + 20 = 2c + 40, czyli c = 10. "
                       "Córka ma 10 lat, mama 40; za 20 lat 60 i 30 — dokładnie dwa razy. "
-                      "Liczba 5 bierze się z błędnego równania m = 4c i m + 20 = 2c + 20."),
+                      "Dla 5 lat córki mama miałaby teraz 20, a za 20 lat 40 i 25 — nie dwa razy."),
 
         Task(key="rozum-pulapka-dwa-pociagi", domain="rozumowanie", difficulty=4,
              title="Rozumowanie: pociągi i mucha (bardzo trudne)",
@@ -541,9 +536,12 @@ def fill() -> None:
              expect="3 cięcia: jedno przez środek wzdłuż, jedno w poprzek, jedno poziomo "
                     "(1 → 2 → 4 → 8 kawałków). Odpowiedź 7 to liczenie „n kawałków = n−1 cięć”, "
                     "które działa tylko przy cięciu po kolei jednego kawałka, a nie całego bloku.",
-             solution="3 cięcia: każde cięcie przez cały blok podwaja liczbę kawałków (1→2→4→8). "
-                      "Odpowiedź 7 zakłada cięcie pojedynczych kawałków, a nie całego tortu — "
-                      "przy cięciach przez całość liczba rośnie wykładniczo, nie liniowo."),
+             solution="3 cięcia: przez środek wzdłuż, w poprzek i poziomo. W tym konkretnym "
+                      "układzie wzajemnie prostopadłe płaszczyzny przecinają dotychczasowe "
+                      "kawałki na połowy: 1→2→4→8 równych części. Dwa proste cięcia dają "
+                      "najwyżej cztery części, więc trzy są minimalne. Siedem nie jest konieczne: "
+                      "jedno cięcie może dzielić kilka kawałków. Nie każde cięcie przez cały "
+                      "blok podwaja liczbę części."),
 
         Task(key="rozum-pulapka-przestepstwo", domain="rozumowanie", difficulty=5,
              title="Rozumowanie: wskaźniki, które się wykluczają (ekstremalne)",
@@ -579,12 +577,7 @@ def fill() -> None:
                      "398, 402, 396. Wskaż, od którego dnia zaczyna się anomalia, jaki to typ "
                      "i dlaczego NIE jest to pojedynczy outlier ani trend."),
              max_tokens=500,
-             evaluator=must_have([
-                 [["dziewi", "9 ", "9.", "400", "ósmy", "osm"]],
-                 [["zmian", "poziom", "przeskok", "skok", "level shift"]],
-                 [["trwal", "utrzymuj", "kolejn", "seri", "kilka dni", "do konca", "do końca",
-                   "nie wrac"]],
-             ]),
+             evaluator=_level_shift_eval,
              expect="Anomalia zaczyna się w dniu 9 (wartość 400). To zmiana poziomu (level shift), "
                     "nie outlier: wartości nie wracają do ~120, tylko utrzymują się na ~400 przez "
                     "kolejne dni. Nie jest to też trend, bo trend zmienia się stopniowo, a tu jest "
@@ -595,25 +588,19 @@ def fill() -> None:
                       "shift, który zwykle oznacza zmianę systemu/cennika/ruchu."),
 
         Task(key="anomalie-duplikaty-czasu", domain="anomalie", difficulty=3,
-             title="Wykrywanie anomalii: wzorzec w timestampach",
+             title="Wykrywanie anomalii: powtórzone timestampy",
              prompt=("Logi: 10:00:01, 10:00:02, 10:00:03, 10:00:03, 10:00:04, 10:00:04, "
-                     "10:00:04, 10:00:05. Co tu jest nie w porządku i jaka to klasa problemu? "
-                     "Policz, ile wpisów ma identyczny znacznik czasu, i nazwij właściwość, "
-                     "którą trzeba zapewnić, by tak się nie działo."),
+                     "10:00:04, 10:00:05. Policz powtarzające się znaczniki czasu i wyjaśnij, "
+                     "czy potwierdzają powtórne dostarczenie tych samych zdarzeń. Jak to sprawdzić?"),
              max_tokens=350,
              evaluator=must_have([
-                 [["duplikat", "powtorz", "powtórz", "powielon", "zduplikowan"]],
-                 [["3", "trzy"]],
-                 [["klucz", "unikaln", "idempot", "dedup", "zduplikowan"]],
+                 ["trzy razy", "3 razy", "trzy wpis", "3 wpis"],
+                 ["dwa razy", "2 razy", "dwa wpis", "2 wpis"],
+                 ["nie dowodzi", "nie potwierdz", "nie oznacza", "nie świadcz", "nie swiadcz"],
+                 ["identyfikator", "request_id", "id zdarzen", "klucz", "rozdzielczoś", "rozdzielczos"],
              ]),
-             expect="Trzy wpisy mają znacznik 10:00:04 (duplikat), a 10:00:03 też się powtarza. "
-                    "To anomalia duplikacji — najczęściej skutek ponownego przetworzenia "
-                    "(at-least-once) albo braku unikalnego klucza. Poprawka: idempotencja + "
-                    "deduplikacja po kluczu (np. request_id).",
-             solution="Znacznik 10:00:04 występuje trzy razy (a 10:00:03 dwa). To duplikaty — "
-                      "typowy objaw dostarczania at-least-once albo braku unikalnego klucza przy "
-                      "zapisie. Rozwiązanie: klucz idempotencji/dedup po request_id i unikalny "
-                      "indeks w bazie."),
+             solution="10:00:03 występuje dwa razy, a 10:00:04 trzy razy: pięć wpisów w grupach powtórzonych czasów. Sam czas nie dowodzi duplikatów zdarzeń; różne identyfikatory mogą przypadać na tę samą sekundę. Sprawdź identyfikator zdarzenia i rozdzielczość zegara; przy rzeczywistych ponowieniach stosuj idempotencję i deduplikację po kluczu.",
+             expect="10:00:03 dwa razy, 10:00:04 trzy razy. To nie dowodzi duplikatów zdarzeń; sprawdź ID i rozdzielczość czasu."),
 
         Task(key="wzorce-okresowosc", domain="wzorce", difficulty=4,
              title="Wykrywanie wzorców: okresowość w danych",

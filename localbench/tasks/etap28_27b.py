@@ -226,20 +226,15 @@ def fill() -> None:
                  ["priorytet", "kolejnośc", "kolejnosc", "ważniej", "wazniej", "pierwszeństw", "pierwszenstw"],
                  ["lokaln", "ustawion", "kod", "przypisan", "bezpośredn"],
                  ["wiązan", "zwiazan", "binding", "źródł", "zrodl", "zasob", "styl", "wyzwalacz"],
-                 ["wyczyś", "wyczys", "usun", "nadpisz", "nadpisan", "jawn"],
+                 ["wyczyś", "wyczys", "usun", "nadpisz", "nadpisan", "jawn", "clearvalue", "setcurrentvalue"],
              ]),
-             solution=(
-                 "Wartości właściwości mają ustaloną KOLEJNOŚĆ WAŻNOŚCI (PRIORYTETY): wartość z "
-                 "ZASOBU lub STYLU, WYZWALACZA, WIĄZANIA i wartość ustawiona LOKALNIE w KODZIE "
-                 "walczą o pierwszeństwo według ściśle określonej reguły, a przegrywająca wartość "
-                 "wcale nie znika — jest tylko przesłonięta. Dlatego ustawienie w kodzie może nie "
-                 "mieć efektu, jeśli mocniejszy priorytet trzyma WIĄZANIE. Ustalanie świadome: "
-                 "zmieniać ŹRÓDŁO, do którego wiązanie się odwołuje, albo jawnie USUNĄĆ/NADPISAĆ "
-                 "przypisanie o wyższym priorytecie i ustawić wartość LOKALNĄ. Praktyka: gdy "
-                 "„ustawiam, a nie działa”, sprawdzić, skąd wartość pochodzi (diagnostyka "
-                 "właściwości), zamiast ustawiać ją mocniej w kilku miejscach."
-             ),
-             expect="Wartości mają priorytety (styl/zasób/wyzwalacz/wiązanie/lokalna); przesłonięta wartość nie znika, usuń/zmień źródło."),
+             solution=("Priorytet dependency property może sprawić, że animacja lub coercion "
+                       "przesłania lokalną wartość. Lokalny Binding ma ten sam priorytet co "
+                       "wartość ustawiona w kodzie przez SetValue: takie przypisanie zastępuje "
+                       "lokalne wiązanie, a nie jest przez nie przesłaniane. Aby zachować Binding, "
+                       "zmień źródło albo użyj SetCurrentValue; ClearValue usuwa lokalną wartość. "
+                       "Sprawdź diagnostycznie źródło wartości i aktywne animacje oraz styl."),
+             expect="Animacja/coercion mogą przesłaniać lokalną wartość; SetValue zastępuje lokalny Binding, SetCurrentValue zachowuje źródło."),
 
         # ════════════════════════════════════════════════════════════════════════ WPF U (2) ══
         Task(key="wpf-u-testowanie-modeli-widoku", domain="wpf", difficulty=5,

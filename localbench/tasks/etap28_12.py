@@ -10,7 +10,8 @@ Zasady (partie 1–8):
 from __future__ import annotations
 
 from . import Task, register
-from ..static_eval import must_have
+from ..static_eval import must_have, reject_specific_claim
+from ._shard07_review import redirection
 
 
 def fill() -> None:
@@ -70,15 +71,15 @@ def fill() -> None:
                  "Dwie wersje wyglądają podobnie, ale dają różne efekty. Wyjaśnij różnicę."
              ),
              max_tokens=650,
-             evaluator=must_have([
+             evaluator=redirection(must_have([
                  ["kolejność", "kolejnoś", "od lewej", "najpierw"],
                  ["2>&1", "duplikuje", "kopiuje deskryptor", "wskazuje na"],
                  ["&>", "oba strumienie", "wszystko do pliku"],
                  ["ekran", "terminale", "stdout", "stderr"],
-             ]),
+             ])),
              solution=(
                  "Znaczenie ma KOLEJNOŚĆ i to, co dokładnie robi `2>&1`: to nie „sklejenie treści”, "
-                 "a skopiowanie bieżącego celu deskryptora 2 na miejsce deskryptora 1. W zapisie "
+                 "a skopiowanie bieżącego celu deskryptora 1 na miejsce deskryptora 2. W zapisie "
                  "`cmd >plik 2>&1` najpierw 1 wskazuje plik, potem 2 przejmuje ten sam cel — oba "
                  "strumienie idą do pliku. W odwrotnej kolejności `cmd 2>&1 >plik` deskryptor 2 "
                  "zostaje przy EKRANIE (bo 1 jeszcze celował w terminal), a do pliku trafia tylko "
@@ -273,17 +274,18 @@ def fill() -> None:
                  "same commity tego nie rozwiązują, i co zrobić."
              ),
              max_tokens=650,
-             evaluator=must_have([
+             evaluator=reject_specific_claim(must_have([
                  ["każd", "nowa wersja", "cały plik", "całkowicie"],
                  ["histori", "nie znika", "zostaje w historii"],
                  ["lfs", "large file storage"],
                  ["filter-repo", "bfg", "przepisz historię", "przepisanie"],
                  ["force", "wymus", "wszyscy klon"],
-             ]),
+             ]), [r"binar\w*[^.!?\n]{0,35}nie potrafi[^.!?\n]{0,40}delt"]),
              solution=(
-                 "Git trzyma KAŻDĄ wersję pliku jako osobny obiekt, a binarnego nie potrafi "
-                 "spakować deltami — więc każdy commit z nową wersją dokłada CAŁY plik, a puchnięcie "
-                 "widać po rozmiarze `.git`. Skasowanie pliku w kolejnym commicie nic nie daje, bo "
+                 "Git zachowuje w historii KAŻDĄ różną wersję pliku jako obiekt. Pliki binarne "
+                 "mogą być pakowane deltami, lecz zmienione lub już skompresowane dane często "
+                 "nie dają dobrych delt, więc repozytorium może rosnąć. Skasowanie pliku w "
+                 "kolejnym commicie nic nie daje, bo "
                  "stara zawartość ZOSTAJE W HISTORII. Rozwiązanie: LFS dla nowych plików, a dla "
                  "istniejących przepisanie historii (`filter-repo` albo BFG), co wymaga "
                  "WYMUSZONEGO wypchnięcia i przegenerowania klonów u wszystkich."
@@ -297,13 +299,17 @@ def fill() -> None:
                  "poszczególne warianty cofania wpływają na każde z nich."
              ),
              max_tokens=700,
-             evaluator=must_have([
+             evaluator=reject_specific_claim(must_have([
                  ["katalog robocz", "working tree", "pliki na dysku"],
                  ["indeks", "staging", "przygotowan"],
                  ["head", "ostatni commit", "wskaźnik gałęzi"],
                  ["soft", "miękk"],
                  ["mixed", "domyśln"],
                  ["hard", "nieodwracaln", "kasuje zmiany"],
+             ]), [
+                 r'\bsoft\b[^.\n]{0,80}\b(?:nadpisuj|czysci|usuwa|kasuje)\w*[^.\n]{0,50}\b(?:indeks|katalog|pliki)',
+                 r'\bmixed\b[^.\n]{0,80}\b(?:zmienia|przestawia)\s+tylko\s+head',
+                 r'\bhard\b[^.\n]{0,80}\b(?:pozostawia|zachowuje)\w*[^.\n]{0,50}\bbez\s+zmian',
              ]),
              solution=(
                  "Trzy obszary to KATALOG ROBOCZY (pliki na dysku), INDEKS (staging, czyli "

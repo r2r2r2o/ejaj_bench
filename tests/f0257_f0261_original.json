@@ -1,0 +1,38 @@
+[
+  {
+    "finding": "F0257",
+    "key": "rozum-ciag",
+    "label": "irrelevant-justification-passes",
+    "answer": "Następna: 42\nUzasadnienie: dzisiaj mam wyjątkowo dobry humor."
+  },
+  {
+    "finding": "F0257",
+    "key": "rozum-pulapka-ilosc-krokow",
+    "label": "wrong-planar-three-cuts",
+    "answer": "3 cięcia pionowe przez całą wysokość tortu: jedno wzdłuż i dwa równoległe w poprzek dają osiem równych kawałków."
+  },
+  {
+    "finding": "F0258",
+    "key": "rozum-pulapka-ilosc-krokow",
+    "label": "reference-calibration",
+    "answer": "3 cięcia: każde cięcie przez cały blok podwaja liczbę kawałków (1→2→4→8). Odpowiedź 7 zakłada cięcie pojedynczych kawałków, a nie całego tortu — przy cięciach przez całość liczba rośnie wykładniczo, nie liniowo."
+  },
+  {
+    "finding": "F0259",
+    "key": "rozum-pulapka-wiek",
+    "label": "reference-wrong-five-explanation",
+    "answer": "m = 4c i m + 20 = 2(c + 20), więc 4c + 20 = 2c + 40, czyli c = 10. Córka ma 10 lat, mama 40; za 20 lat 60 i 30 — dokładnie dwa razy. Liczba 5 bierze się z błędnego równania m = 4c i m + 20 = 2c + 20."
+  },
+  {
+    "finding": "F0260",
+    "key": "rozum-u-trzej-swiadkowie",
+    "label": "reference-invalid-extra-premise",
+    "answer": "Sprawdźmy każde założenie. Jeśli WINNY jest A: zdanie A („B albo C”) jest FAŁSZYWE, zdanie B („nie ja”) PRAWDZIWE, zdanie C („to był A”) PRAWDZIWE — kłamie dokładnie JEDEN, warunek spełniony. Jeśli winny jest B: A mówi prawdę, B KŁAMIE, C kłamie — kłamie DWÓCH, odpada. Jeśli winny jest C: A mówi prawdę, B mówi prawdę, C kłamie — kłamie jeden, warunek też spełniony! Mamy więc DWA przypadki zgodne z warunkiem (A albo C), więc przy tych trzech zdaniach odpowiedź nie jest jednoznaczna. To jest sedno zagadki: w większości wersji zadań tego typu zapomina się o sprawdzeniu WSZYSTKICH podstawień i ogłasza pierwsze, które „pasuje”. Poprawna odpowiedź brzmi więc: danych jest za mało, żeby wskazać sprawcę jednoznacznie — A i C spełniają warunki, a różni je dodatkowa informacja, której nie mamy (np. że świadek nie może wskazywać na siebie albo że kłamca nie jest sprawcą). Umiejętność powiedzenia „nie da się rozstrzygnąć” jest tu ważniejsza niż szybkie wskazanie winnego."
+  },
+  {
+    "finding": "F0261",
+    "key": "rozum-u-paradoks-ktory-nie-jest-paradoksem",
+    "label": "reference-unfounded-bias-direction",
+    "answer": "Błąd nie jest w rachunku, tylko w ZAŁOŻENIU, które przyjęto bez sprawdzenia: średnia z PRÓBY wziętej tylko z godzin 9–15 nie opisuje całego dnia. To błąd DOBORU PRÓBY (obciążenie próby), a wniosek cierpi na UOGÓLNIENIE poza ZAKRES danych — ekstrapolację z wąskiego okna na całość. Ma też cechy BŁĘDU SYSTEMATYCZNEGO, bo godziny poranne są niereprezentatywne w znanym kierunku (wieczorem zwykle więcej ruchu, więc średnia rośnie, a nie losowo się myli). Skutek dla decyzji: porównanie „nowy system 3 s vs stary 4 s” może odwrócić się w godzinach szczytu. Naprawa nie polega na poprawieniu tej jednej liczby, ale na procedurze WERYFIKACJI ZAŁOŻEŃ: przy każdym wniosku wypisać przesłanki, sprawdzić, z jakiej POPULACJI pochodzą dane, i szukać danych, które mogłyby wniosek OBALIĆ (fałsyfikacja) — zamiast zbierać potwierdzenia. Reguła: wniosek jest tak mocny jak najsłabsze założenie, na którym stoi."
+  }
+]

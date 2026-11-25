@@ -14,10 +14,46 @@ Reguły z etapów 29–34: grupa `must_have` nie może trafiać w słowa promptu
 nie może być pusta w rozwiązaniu, a rozwiązanie musi dawać 1,00.
 """
 from __future__ import annotations
+from ._grpc_review import flow_eval
 
 from . import Task, register
-from ..static_eval import must_have
+from ..static_eval import must_have, reject_specific_claim
+from ._cleft_review import cleft
 
+
+
+def _cztery_zdania(text: str, _reference: str = '') -> tuple[float, str]:
+    """Kontrola wymienionych warunków formatu, bez oceny semantycznej tematu."""
+    import re
+    body = (text or '').strip()
+    fenced = re.fullmatch(r'```(?:python|text)?\s*\n(.*?)\n```', body, re.I | re.S)
+    if fenced:
+        body = fenced.group(1).strip()
+    sentences = re.findall(r'[^.!?]+[.!?]', body)
+    complete = bool(sentences) and ''.join(sentences).strip() == body
+    if not complete or len(sentences) != 4:
+        return 0.0, 'wymagane dokładnie cztery zakończone zdania'
+    cleaned = [s.strip() for s in sentences]
+    initials = [s[0].casefold() for s in cleaned if s and s[0].isalpha()]
+    if len(initials) != 4 or len(set(initials)) != 4:
+        return 0.0, 'zdania muszą zaczynać się różnymi literami'
+    if 'w' in body.casefold():
+        return 0.0, 'niedozwolona litera w'
+    if not re.search(r'(?i)\befekty[.!?]$', cleaned[-1]):
+        return 0.0, 'ostatnie zdanie musi kończyć się słowem efekty'
+    return 1.0, 'spełniono cztery wymagania strukturalne'
+
+
+def _gcp_impersonation(text: str, _reference: str = '') -> tuple[float, str]:
+    from ..util import fold_diacritics
+    import re
+    body = fold_diacritics((text or '').lower())
+    creator = any(x in body for x in ('tokencreator', 'token creator', 'iam.serviceaccounts.getaccesstoken'))
+    token = any(x in body for x in ('token', 'krotkotrwal'))
+    target = bool(re.search(r'(?:konto\s+uslug\w*|service\s+account|tozsamosc\s+docelow\w*)[^.\n]{0,100}(?:rol\w*|uprawnien\w*)[^.\n]{0,60}(?:zasob\w*|bucket\w*|resource\w*)', body))
+    if creator and token and target:
+        return 1.0, 'tożsamość wywołująca i uprawnienia konta docelowego'
+    return (0.5 if creator and token else 0.0), 'brak warstwy uprawnień docelowego konta do zasobów'
 
 def fill() -> None:
     zadania = [
@@ -53,13 +89,8 @@ def fill() -> None:
              title='Instrukcje: każde zdanie z innym początkiem (U)',
              prompt='Napisz cztery zdania o elastycznej organizacji obowiązków. Każde zdanie musi zaczynać się inną literą, żadne nie może zawierać litery „w”, a ostatnie musi kończyć się słowem „efekty”.',
              max_tokens=1100,
-             evaluator=must_have([
-                 ['pandemia', 'elastyczny', 'komunikacja', 'skuteczność'],
-                 ['dojazd', 'dojazdów', 'miejsca zatrudnienia', 'cyfrowych'],
-                 ['cyfrowych', 'dyscypliny', 'komunikacja z zespołem'],
-                 ['zadaniowo', 'godzinach', 'efekty'],
-             ]),
-             solution='Pandemia zmieniła sposób, w jaki ludzie myślą o miejscu zatrudnienia. Elastyczny tryb działania pozwala unikać codziennych dojazdów. Komunikacja z zespołem przeniosła się do narzędzi cyfrowych, które wymagają dyscypliny. Skuteczność bywa większa, gdy efekty liczy się zadaniowo, a nie po godzinach. Każde zdanie zaczyna się inną literą, żadne nie zawiera litery „w” ani słowa „praca”, tak jak wymagały instrukcje.'),
+             evaluator=_cztery_zdania,
+             solution='Autonomia pomaga dobrać rytm zadań. Dobre plany łączą cele i terminy. Elastyczny grafik daje czas na relaks. Jasne cele przynoszą efekty.'),
         Task(key='kod-u-klucz-a-czas', domain='kod',
              difficulty=5,
              tags=[],
@@ -72,7 +103,7 @@ def fill() -> None:
                  ['dane', 'parametr', 'argument'],
                  ['tożsamoś', 'tozsamos', 'identyfikator', 'na podstawie danych', 'z danych'],
              ]),
-             solution='Klucz zależny od GRANICY minuty: dwa żądania przychodzące po dwóch stronach przełomu minuty dostają RÓŻNE KLUCZE, mimo że DANE są te same — więc cache traktuje je jako osobne wpisy i liczy wynik dwa razy. Objaw „raz na jakiś czas” wynika właśnie z rzadkości trafienia w granicę. Poprawny klucz powinien zależeć wyłącznie od TOŻSAMOŚCI wejścia (DANYCH i PARAMETRÓW, które wpływają na wynik), a nie od chwili obliczenia. Jeśli trzeba unieważniać wpisy z czasem, robi się to przez TTL na wpisie, a nie przez wbudowanie czasu w klucz. Wtedy dwa żądania w tej samej sekundzie dostają ten sam wpis.'),
+             solution='Po dwóch stronach GRANICY minuty dwa żądania mają RÓŻNE KLUCZE, nawet gdy DANE i PARAMETRY są takie same, więc może dojść do dwóch obliczeń. To nie dowodzi różnych wyników: deterministyczna funkcja przy identycznych wejściach zwróci to samo. Sprawdź ukryte dane zależne od czasu, nieaktualny wpis, wyścig i niedeterminizm. Klucz powinien uwzględniać TOŻSAMOŚĆ wszystkich parametrów wyniku; TTL lub przedział czasowy w kluczu dobiera się do wymagań świeżości i sposobu unieważniania.'),
         Task(key='debug-u-dwa-objawy-jedna-przyczyna', domain='debug',
              difficulty=5,
              tags=[],
@@ -80,12 +111,16 @@ def fill() -> None:
              prompt='Po wdrożeniu raporty pokazują zaniżone sumy, a równocześnie czas odpowiedzi wzrósł trzykrotnie. Nikt nie zmieniał logiki sumowania. Jaka jedna zmiana może tłumaczyć oba objawy?',
              max_tokens=1100,
              evaluator=must_have([
-                 ['indeks', 'index'],
-                 ['brak', 'usun', 'usunięt', 'usuniet'],
-                 ['skan', 'pełn', 'peln', 'sekwencyjn', 'przejrz', 'przejrz'],
-                 ['duplikat', 'powtórz', 'powtorz', 'zduplikowan', 'join'],
+                 ['filtr', 'uprawnie', 'join', 'złączen', 'zlaczen', 'wiersz', 'dane'],
+                 ['mniej', 'odrzuc', 'pomija', 'uby', 'wyklucz'],
+                 ['koszt', 'woln', 'wydłuż', 'wydluz', 'spowal'],
+                 ['porówn', 'porown', 'diagnost', 'profil', 'plan', 'sprawd'],
              ]),
-             solution='Zmiana wspólna dla obu objawów to USUNIĘCIE INDEKSU (albo zmiana planu zapytania, która sprawia, że indeks nie jest używany). Skutek pierwszy: zapytanie idzie pełnym SKANEM, więc czas rośnie — stąd trzykrotne spowolnienie. Skutek drugi: przy skanie i ZŁĄCZENIU bez indeksu (albo przy zmianie planu na taki, który dubluje wiersze) wynik zawiera DUPLIKATY albo gubi część wierszy, a niezależne sumowanie po takich danych daje zaniżone lub zawyżone sumy. Dodatkowo „raz na jakiś czas” zmiana planu może wynikać z przestarzałych statystyk. Diagnostyka: porównać plan wykonania przed i po wdrożeniu, sprawdzić liczbę wierszy wejściowych do agregacji. Wniosek: dwa pozornie niezależne objawy mają jedną przyczynę w warstwie dostępu do danych, a nie w logice biznesowej.'),
+             solution=("Na przykład dodany FILTR uprawnień ODRZUCA część WIERSZY przed "
+                       "sumowaniem, a jego KOSZTOWNA funkcja wydłuża czas. To hipoteza: "
+                       "porównaj dane wejściowe i filtry przed i po wdrożeniu oraz profil "
+                       "i plan wykonania. Sam brak zwykłego indeksu może spowolnić zapytanie, "
+                       "ale nie powinien zmieniać poprawnego wyniku agregacji.")),
         Task(key='dane-u-kpi-nie-monotoniczne', domain='dane',
              difficulty=5,
              tags=[],
@@ -98,7 +133,7 @@ def fill() -> None:
                  ['kampanii', 'intencji zakupu', 'sprowadza dużo osób', 'sprowadza duzo osob'],
                  ['segment', 'kohort', 'rozbij', 'grupy', 'źródł', 'zrodl'],
              ]),
-             solution='Wskaźnik to iloraz, więc rośnie także wtedy, gdy rośnie MIANOWNIK przy słabszym wzroście licznika. Skoro liczba WEJŚĆ wzrosła mocniej niż zamówień, iloraz spada, mimo że wartości bezwzględne rosną. To nie błąd, tylko skutek zmiany ruchu — często po kampanii, która sprowadza dużo osób o niższej intencji zakupu. Sprawdzenie: rozbić wskaźnik na SEGMENTY albo KOHORTY (źródło ruchu, urządzenie, nowi vs powracający) i policzyć go w każdej grupie osobno. Jeśli w każdej grupie wskaźnik jest stabilny, a całość spadła, to efekt mieszania (Simpson) — zmienił się skład ruchu, nie skuteczność. Decyzja powinna opierać się na porównaniu grup, a nie na zagregowanej liczbie.'),
+             solution='Wskaźnik to iloraz, więc spada, gdy MIANOWNIK rośnie proporcjonalnie szybciej niż licznik. Skoro liczba WEJŚĆ wzrosła mocniej niż zamówień, iloraz spada, mimo że wartości bezwzględne rosną. To nie błąd, tylko skutek zmiany ruchu — często po kampanii, która sprowadza dużo osób o niższej intencji zakupu. Sprawdzenie: rozbić wskaźnik na SEGMENTY albo KOHORTY (źródło ruchu, urządzenie, nowi vs powracający) i policzyć go w każdej grupie osobno. Jeśli w każdej grupie wskaźnik jest stabilny, a całość spadła, to efekt mieszania (Simpson) — zmienił się skład ruchu, nie skuteczność. Decyzja powinna opierać się na porównaniu grup, a nie na zagregowanej liczbie.'),
         Task(key='prog-u-lock-a-await', domain='programowanie',
              difficulty=5,
              tags=[],
@@ -144,12 +179,7 @@ def fill() -> None:
              title='English: cleft sentences and emphasis (U)',
              prompt='Rewrite: „The manager approved the budget.” — putting emphasis on the manager, then on the budget. Explain what changes and why.',
              max_tokens=1100,
-             evaluator=must_have([
-                 ['it was', "it's", 'it is'],
-                 ['who', 'that approved', 'that did'],
-                 ['what', 'all that', 'the thing that'],
-                 ['nie zmienia', 'does not change', 'same meaning', 'znaczenia'],
-             ]),
+             evaluator=cleft,
              solution='Emphasis on the manager: „It was the MANAGER who approved the budget.” Emphasis on the budget: „It was the BUDGET that the manager approved.” Both are CLEFT sentences: they split one clause into two, putting the focused element after „it was” and the rest in a relative clause. What changes is only the information STRUCTURE — what the sentence presents as new or contrastive. The proposition DOES NOT CHANGE: in both cases, and in the original, the manager approved the budget. A third option, a WHAT-cleft, puts the focus on the action: „What the manager approved was the budget.” In Polish: szyk zdania i konstrukcja z „to” pełnią tę samą rolę co angielska kolejność członów.'),
         Task(key='ts-u-wariancja-funkcji', domain='typescript',
              difficulty=5,
@@ -157,13 +187,19 @@ def fill() -> None:
              title='TypeScript: kontrawariancja parametrów (U)',
              prompt='Funkcja przyjmująca `Animal` jest przypisana do zmiennej typu `(d: Dog) => void` i kompilator to akceptuje. Czy to bezpieczne i kiedy zawodzi?',
              max_tokens=1100,
-             evaluator=must_have([
+             # F0476: wyjątek biwariantności obejmuje tylko METODY — właściwości
+             # funkcyjne przy strictFunctionTypes są kontrawariantne (ścisłe).
+             evaluator=reject_specific_claim(must_have([
                  ['kontrawariancj', 'kontrawariantn', 'kontrawariancja'],
                  ['typowo bezpieczne', 'jest typowo bezpieczne', 'dla funkcji'],
                  ['metod', 'bivariancj', 'bivariancja', 'dwukierunkow'],
                  ['dostanie kota', 'dostanie kota', 'gdy funkcja dostanie', 'przechodzi'],
-             ]),
-             solution='W systemach typów parametr funkcji jest KONTRAWARIANY: funkcja przyjmująca szerszy typ (Animal) może być użyta tam, gdzie oczekuje się funkcji przyjmującej węższy (Dog) — bo poradzi sobie z każdym psem. To jest typowo BEZPIECZNE dla funkcji, ale TypeScript jest celowo liberalny: dla METOD (i właściwości funkcyjnych deklarowanych w interfejsach) stosuje BIVARIANCJĘ, czyli dopuszcza też kierunek odwrotny. Dlatego przypisanie funkcji oczekującej Dog do zmiennej typu szerszego przechodzi — i to właśnie ZAWODZI, gdy funkcja dostanie kota. Ta liberalność jest wyjątkiem dla kompatybilności z istniejącym kodem. Włączenie `strictFunctionTypes` przywraca kontrawariancję dla funkcji (ale nie dla metod), więc nowe API warto pisać jako właściwości funkcyjne, nie metody.'),
+                 ['strictfunctiontypes', 'strict function', 'właściwoś', 'wlasciwosc',
+                  'property', 'ścisł', 'scisl'],
+             # Wzorce BEZ diakrytyków (body jest foldowane, wzorce nie).
+             ]), ["wlasciwosci[\\s\\S]{0,80}bivarian", "property[\\s\\S]{0,80}bivarian",
+                   "wlasciwosci[\\s\\S]{0,40}liberaln", "wlasciwosci objete wyjatkiem"]),
+             solution='W systemach typów parametr funkcji jest KONTRAWARIANY: funkcja przyjmująca szerszy typ (Animal) może być użyta tam, gdzie oczekuje się funkcji przyjmującej węższy (Dog) — bo poradzi sobie z każdym psem. To przypisanie z promptu jest typowo BEZPIECZNE dla funkcji z samej kontrawariancji. Osobna sprawa to liberalność TypeScript: dla METOD stosuje BIVARIANCJĘ (wyjątek dla kompatybilności, aktywny także przy strict), czyli dopuszcza też kierunek odwrotny — dlatego przypisanie metody oczekującej Dog do zmiennej typu szerszego przechodzi, i to właśnie ZAWODZI, gdy funkcja dostanie kota. UWAGA: wyjątek dotyczy wyłącznie METOD; WŁAŚCIWOŚCI funkcyjne (property o typie funkcji) przy włączonym `strictFunctionTypes` są sprawdzane ŚCIŚLE, kontrawariantnie. Dlatego nowe API warto pisać jako właściwości funkcyjne, nie metody.'),
         Task(key='aws-u-iam-rola-a-zaufanie', domain='aws',
              difficulty=5,
              tags=[],
@@ -196,13 +232,19 @@ def fill() -> None:
              title='JSON: walidacja odróżnia liczbę od łańcucha (U)',
              prompt='Schemat dopuszcza pole identyfikatora jako liczbę albo łańcuch. Klient wysyła identyfikator w cudzysłowach, a serwer odrzuca go jako niepoprawny. Gdzie jest błąd i jak zaprojektować kontrakt?',
              max_tokens=1100,
-             evaluator=must_have([
+             # F0485: łańcuch spełniający dozwoloną gałąź unii jest poprawny —
+             # odrzuca go IMPLEMENTACJA niezgodna z własnym schematem, nie klient.
+             evaluator=reject_specific_claim(must_have([
                  ['typ', 'typow'],
                  ['alternatyw', 'dwa różne typy', 'dwa rozne typy', 'uatrakcyjni'],
                  ['integer', 'number', 'traci precyzji', 'nie prowadzi zer'],
                  ['jeden typ', 'normalizacja', 'jednoznaczn', 'wybrać jeden'],
-             ]),
-             solution='Błąd jest w KONTRAKCIE, nie w walidacji: schemat z alternatywą „liczba ALBO łańcuch” pozwala na dwa różne TYPY tej samej informacji, więc serwer musi mieć regułę normalizacji, a klient nie wie, czego się spodziewać. Ścisła walidacja odrzuca łańcuch, bo oczekuje LICZBY (albo odwrotnie) — i słusznie z punktu widzenia schematu. Poprawne rozwiązanie: wybrać JEDEN TYP w kontrakcie i trzymać się go wszędzie. Dla identyfikatorów praktyka mówi: ŁAŃCUCH, bo nie traci precyzji przy dużych wartościach i nie prowadzi zer. Wtedy walidacja jest jednoznaczna, a klient nie ma wątpliwości. Jeśli zgodność ze starymi klientami jest wymagana, normalizacja należy do jednej warstwy (wejściowej), a nie do każdego endpointu z osobna.'),
+                 ['implementacj', 'nie respektuje', 'nie honoruje', 'niezgodna',
+                  'kod serwera', 'walidator', 'po stronie serwera'],
+             ]), ["slusznie odrzuca", "slusznie z punktu widzenia",
+                   "blad jest w kontrakcie", "poprawnie odrzuca",
+                   "ma prawo odrzucic", "moze odrzucic"]),
+             solution='Błąd jest w IMPLEMENTACJI serwera, nie w kliencie ani w samym pomyśle unii: schemat z alternatywą „liczba ALBO łańcuch” DOPUSZCZA obie gałęzie, więc łańcuch w cudzysłowach spełnia kontrakt i serwer NIE MA PRAWA go odrzucać — jego walidator jest NIEZGODNY z własnym schematem (akceptuje tylko LICZBY). Najpierw rozdziel trzy warstwy: schemat (co wolno), implementację (co kod robi) i reguły biznesowe (co ma sens). Poprawne rozwiązanie: wybrać JEDEN TYP w kontrakcie i trzymać się go wszędzie. Dla identyfikatorów praktyka mówi: ŁAŃCUCH, bo nie traci precyzji przy dużych wartościach i nie prowadzi zer. Wtedy walidacja jest jednoznaczna, a klient nie ma wątpliwości. Jeśli zgodność ze starymi klientami jest wymagana, normalizacja należy do jednej warstwy (wejściowej), a nie do każdego endpointu z osobna.'),
         Task(key='rest-u-idempotencja-put', domain='rest',
              difficulty=5,
              tags=[],
@@ -287,13 +329,13 @@ def fill() -> None:
              title='Git: rebase na gałęzi współdzielonej (U)',
              prompt='Po rebase’ie własnej gałęzi wypchnięcie wymaga wymuszenia, a po nim współpracownik traci swoje commity. Co dokładnie się stało i czym różnią się warianty wymuszenia?',
              max_tokens=1100,
-             evaluator=must_have([
+             evaluator=reject_specific_claim(must_have([
                  ['histori', 'histor'],
                  ['hasz', 'hash', 'skrót', 'skrot', 'identyfikator'],
                  ['force-with-lease', 'force with lease'],
                  ['nadpis', 'nadpisu', 'nadpisuj', 'wymusz'],
-             ]),
-             solution='Rebase przepisuje commity, więc zmieniają się ich HASZE — historia jest inna niż na serwerze, a push jest odrzucany jako nie-szybkie-przewijanie. Wymuszenie NADPISUJE zdalną gałąź nową historią, więc commity, których nie ma w nowej wersji, znikają z niej — a współpracownik, który je miał, traci je przy kolejnym pobraniu i musi szukać ich w reflogu. Warianty: `--force` nadpisuje bezwarunkowo (niebezpieczne), a `--force-with-lease` sprawdza, czy zdalna gałąź jest w stanie, jakiego się spodziewamy — i odmawia, jeśli ktoś zdążył coś dopchnąć. Zasada: rebase tylko na własnych, nieudostępnionych gałęziach; na gałęzi WSPÓŁDZIELONEJ używa się scalania, a nie przepisywania historii.'),
+             ]), [r'(?<!nie )\btraci je przy kolejnym pobraniu']),
+             solution='Rebase przepisuje commity, więc zmieniają się ich HASZE — historia jest inna niż na serwerze, a push jest odrzucany jako nie-szybkie-przewijanie. Wymuszenie NADPISUJE zdalną gałąź nową historią, więc commity, których nie ma w nowej wersji, znikają z niej — zwykły fetch aktualizuje zdalne referencje śledzące, ale nie usuwa commitów z zachowanej lokalnej gałęzi współpracownika. Odtwarzanie z refloga może być potrzebne, jeśli jego własna referencja została nadpisana lub utracona. Warianty: `--force` nadpisuje bezwarunkowo (niebezpieczne), a `--force-with-lease` sprawdza, czy zdalna gałąź jest w stanie, jakiego się spodziewamy — i odmawia, jeśli ktoś zdążył coś dopchnąć. Na gałęzi WSPÓŁDZIELONEJ unikaj przepisywania historii bez uzgodnienia; po uzgodnionym rebase każdy współpracownik musi świadomie pogodzić lokalną historię.'),
         Task(key='fiz-u-prad-staly-a-ogniwo', domain='fizyka',
              difficulty=5,
              tags=[],
@@ -304,7 +346,6 @@ def fill() -> None:
                  ['prąd', 'prad', 'natężeni', 'natezeni'],
                  ['i²·r', 'i2·r', 'kwadratem prądu', 'kwadratem pradu', 'p = i'],
                  ['r = r', 'równy r', 'rowny r', 'pochodna zeruje'],
-                 ['50%', 'połowa mocy', 'polowa mocy', 'sprawność wynosi 50'],
              ]),
              solution='Prąd w obwodzie to I = E/(R + r), więc malejący opór zewnętrzny R zwiększa NATĘŻENIE. Moc na OPORZE WEWNĘTRZNYM to P = I²·r, więc rośnie z kwadratem prądu — nawet gdy napięcie na zaciskach (E - I·r) spada. Maksimum mocy na zewnątrz wypada, gdy R jest RÓWNY r (dowód: P(R) = E²R/(R+r)², pochodna zeruje się przy R = r). Wtedy na zewnątrz wydziela się dokładnie POŁOWA mocy całkowitej, czyli SPRAWNOŚĆ wynosi 50% — i to jest optimum energetyczne, ale nie optimum sprawności. Dlatego ogniwa dobiera się do obciążenia: przy R >> r sprawność rośnie, ale moc oddawana maleje. Ten sam rachunek wyjaśnia, dlaczego zwieranie baterii grzeje ją mocno.'),
         Task(key='prawd-u-dwa-etapy-bez-zalozenia', domain='prawdopodobienstwo',
@@ -342,7 +383,7 @@ def fill() -> None:
              evaluator=must_have([
                  ['nie są prostopadłe', 'nie sa prostopadle', 'nie prostopadł', 'nie prostopadl'],
                  ['układ równań', 'uklad rownan', 'cramera'],
-                 ['wyznacznik', 'odwrotn', 'odwrotnej'],
+                 ['wyznacznik', 'odwrotn', 'odwrotnej', 'eliminacj', 'gauss', 'rozwiąż układ', 'rozwiaz układ', 'rozwiaz uklad'],
                  ['alfa', 'α', 'β', 'beta', 'cramera'],
              ]),
              solution='Wzór z rzutem (współczynnik = iloczyn skalarny / długość²) działa TYLKO dla bazy ORTOGONALNEJ, bo opiera się na tym, że rzut na jeden wektor nie ma składowej w drugim. Przy wektorach, które NIE SĄ PROSTOPADŁE, składowe się mieszają i wynik jest błędny. Poprawnie: rozwiązać UKŁAD RÓWNAŃ v = α·b1 + β·b2, czyli macierz z kolumnami b1, b2 i wektorem v; rozwiązanie daje WYSPÓŁCZYNNIKI α i β. Dla dwóch wymiarów wystarczy WYZNACZNIK (wzory Cramera): α = det(v, b2)/det(b1, b2), β = det(b1, v)/det(b1, b2). Większa wymiarowość wymaga odwrócenia macierzy albo rozwiązania układu. Jeśli baza ma być ortogonalna, można ją najpierw zortogonalizować (Gram-Schmidt) — wtedy proste wzory wracają.'),
@@ -381,23 +422,34 @@ def fill() -> None:
              evaluator=must_have([
                  ['ostatniego etapu', 'z ostatniego', 'pipefail'],
                  ['pipefail', 'set -o', 'status potoku'],
-                 ['pierwszego niezerowego', 'niezerowego etapu', 'niezerow'],
+                 ['niezerow', 'zakończył się błędem', 'zakończyło się błędem', 'zakonczyl sie bledem', 'zakonczylo sie bledem'],
                  ['pipefail', 'set -eu', 'pipestatus'],
              ]),
-             solution='W bashu kod wyjścia POTOKU pochodzi z OSTANIEGO etapu. Jeśli pośredni etap zawiedzie, a ostatni (np. `tee` albo `sort`) zakończy się sukcesem, całość zwraca zero i błąd ginie. Poprawka: `set -o pipefail` (razem z `set -eu` w skryptach) sprawia, że kod potoku to kod pierwszego niezerowego etapu, więc błąd zostaje wykryty. Alternatywa bez zmiany trybu: sprawdzać kody w tablicy PIPESTATUS po zakończeniu potoku. Uwaga: `pipefail` zmienia zachowanie skryptów, które świadomie używały „ostatni decyduje” (np. `grep | head`), więc trzeba przejrzeć takie miejsca. Druga pułapka: `head` kończy wcześniej i wysyła sygnał, co przy pipefail może wyglądać jak błąd.'),
+             solution='W bashu kod wyjścia POTOKU pochodzi z OSTANIEGO etapu. Jeśli pośredni etap zawiedzie, a ostatni (np. `tee` albo `sort`) zakończy się sukcesem, całość zwraca zero i błąd ginie. Poprawka: `set -o pipefail` (razem z `set -eu` w skryptach) sprawia, że kod potoku to kod ostatniego od prawej niezerowego etapu lub zero, gdy wszystkie się powiodły, więc błąd zostaje wykryty. Alternatywa bez zmiany trybu: sprawdzać kody w tablicy PIPESTATUS po zakończeniu potoku. Uwaga: `pipefail` zmienia zachowanie skryptów, które świadomie używały „ostatni decyduje” (np. `grep | head`), więc trzeba przejrzeć takie miejsca. Druga pułapka: `head` kończy wcześniej i wysyła sygnał, co przy pipefail może wyglądać jak błąd.'),
         Task(key='logo-u-pierwiastek', domain='logo',
              difficulty=5,
              tags=[],
              title='Logo: pierwiastek kwadratowy bez funkcji (U)',
-             prompt='Oblicz pierwiastek kwadratowy liczby w Logo, korzystając z powtarzanego uśredniania. Opisz metodę i wyjaśnij, po ilu krokach wynik się stabilizuje.',
+             prompt='Oblicz w Logo pierwiastek kwadratowy liczby dodatniej metodą powtarzanego uśredniania (Herona), bez wywoływania SQRT. Opisz metodę, podaj warunek stopu i wyjaśnij, od czego zależy liczba potrzebnych kroków.',
              max_tokens=1100,
-             evaluator=must_have([
+             # F0457: Logo MA pierwiastek (Berkeley SQRT, mini-interpreter sqrt) —
+             # zadanie polega na własnej pętli, nie na braku funkcji. Stabilizacja
+             # zależy od startu i tolerancji: nie ma uniwersalnej liczby kroków.
+             # Zaprzeczenie istnienia SQRT i uniwersalna liczba kroków to błędne tezy.
+             evaluator=reject_specific_claim(must_have([
                  ['herona', 'średnią z', 'srednia z'],
-                 ['a/x', '(x + a/x)', 'iloraz'],
+                 ['a/x', '(x + a/x)', '(x+a/x)', 'iloraz'],
                  ['zbieżność jest kwadratowa', 'zbieznosc jest kwadratowa', 'kwadratowa'],
                  ['liczba poprawnych cyfr', 'poprawnych cyfr', 'podwaja'],
-             ]),
-             solution='Metoda Herona: zacznij od dowolnego dodatniego przybliżenia x, a potem powtarzaj x = (x + a/x)/2, gdzie a to liczba pierwiastkowana. Każdy krok liczy ŚREDNIĄ z bieżącego przybliżenia i ILORAZU a/x, co szybko zbliża wynik do pierwiastka. Zbieżność jest kwadratowa: liczba poprawnych cyfr mniej więcej podwaja się w każdym kroku, więc już po kilku ITERACJACH wynik stabilizuje się do dokładności arytmetyki, a nie setki kroków. W Logo wystarczy pętla repeat z tym WZOREM i wypisanie wartości — nie ma funkcji pierwiastka, ale nie jest potrzebna. Praktyka: zacząć od a/2, wykonać 10–20 powtórzeń i porównać z wynikiem na kalkulatorze.'),
+                 ['warunek stopu', 'warunek stop', 'tolerancj', 'epsilon',
+                  'różnica kolejnych', 'roznica kolejnych', 'dokładności', 'dokladnosci'],
+                 ['zależy od', 'zalezy od', 'od startu', 'od przybliżenia', 'od przyblizenia',
+                  'od tolerancji', 'nie ma uniwersalnej', 'brak uniwersalnej',
+                  'startu i tolerancji'],
+             ]), [r"nie ma funkcji pierwiastka", r"nie ma pierwiastka",
+                   r"brak funkcji pierwiastka", r"logo nie zna pierwiastka",
+                   r"zawsze stabilizuje sie po", r"zawsze po \d+ krokach"]),
+             solution='Metoda Herona dla a > 0: zacznij od dowolnego dodatniego przybliżenia x (np. a/2), a potem powtarzaj x = (x + a/x)/2 — każdy krok liczy ŚREDNIĄ z bieżącego przybliżenia i ILORAZU a/x. Zbieżność jest kwadratowa: liczba poprawnych cyfr mniej więcej podwaja się w każdym kroku. Warunek stopu: iterujesz, aż różnica kolejnych przybliżeń spadnie poniżej tolerancji (|x(n+1) − x(n)| < epsilon) albo |x² − a| < delta. Liczba kroków zależy od startu i tolerancji — nie ma uniwersalnej liczby: bliski start z luźną tolerancją to 2–3 kroki, daleki start z ostrą to kilkanaście. Pętla repeat z tym wzorem, bez wywoływania SQRT (choć Logo tę funkcję ma, zadanie polega na własnej implementacji).'),
         Task(key='c-u-cstring-a-rozmiar', domain='c',
              difficulty=5,
              tags=[],
@@ -423,7 +475,7 @@ def fill() -> None:
                  ['wyciek', 'nie zwalnia', 'nie niszcz', 'nigdy nie'],
                  ['weak_ptr', 'weak', 'słab', 'slab'],
              ]),
-             solution='Shared_ptr zwalnia obiekt, gdy LICZNIK ODWOŁAŃ spadnie do zera. W CYKLU dwa obiekty trzymają się nawzajem, więc licznik każdego z nich nigdy nie spada do zera — obiekty nigdy nie są niszczone, a pamięć NIE WRACA (WYCIEK). Destruktory się nie wykonują, bo niszczenie jest właśnie konsekwencją zejścia licznika. Poprawka: skierować jedną stronę cyklu na WEAK_PTR, który nie zwiększa licznika i pozwala obiektowi zniknąć — drugi obiekt dowiaduje się o tym przez wygaśnięcie (expired/lock). Reguła projektowa: relacja „posiada” przez shared_ptr, a relacja „obserwuje” (albo wsteczna) przez weak_ptr. Jeśli cykl jest nieunikniony, można też przerwać go jawnie w destruktorze właściciela lub przekazać właścicielstwo struktury bez cykli. Cykle w shared_ptr to jeden z najczęstszych wycieków w nowoczesnym C++.'),
+             solution='Shared_ptr zwalnia obiekt, gdy LICZNIK ODWOŁAŃ (reference) spadnie do zera. W CYKLU (OBIEG, PĘTLA) dwa obiekty trzymają się nawzajem, więc licznik każdego z nich NIGDY NIE spada do zera: utrata zewnętrznego uchwytu („głównego” wskaźnika) NIE NISZCZY węzłów cyklu — pamięć NIE WRACA (WYCIEK), a węzły żyją dalej. Destruktory się nie wykonują, bo niszczenie jest właśnie konsekwencją zejścia licznika. Poprawka: skierować jedną stronę cyklu na WEAK_PTR (SŁABY wskaźnik), który nie zwiększa licznika i pozwala obiektowi zniknąć — drugi obiekt dowiaduje się o tym przez wygaśnięcie (expired/lock). Reguła projektowa: relacja „posiada” przez shared_ptr, a relacja „obserwuje” (albo wsteczna) przez weak_ptr. Jeśli cykl jest nieunikniony, można też przerwać go jawnie w destruktorze właściciela, póki węzły są osiągalne, lub przekazać właścicielstwo struktury bez cykli. Cykle w shared_ptr to jeden z najczęstszych wycieków w nowoczesnym C++.'),
         Task(key='java-u-watki-a-widocznosc', domain='java',
              difficulty=5,
              tags=[],
@@ -548,15 +600,19 @@ def fill() -> None:
              difficulty=5,
              tags=[],
              title='Python: wątki nie przyspieszają obliczeń (U)',
-             prompt='Program liczący w pętli uruchomiony w wielu wątkach działa tyle samo co w jednym. Co jest przyczyną i jakie są dwie drogi wyjścia?',
+             prompt='Program liczący w pętli (CPython ze standardowym GIL-em) uruchomiony w wielu wątkach działa tyle samo co w jednym. Co jest przyczyną i jakie są dwie drogi wyjścia?',
              max_tokens=1100,
              evaluator=must_have([
                  ['gil', 'global interpreter lock', 'blokad interpretera'],
                  ['proces', 'multiprocessing', 'wielu procesów', 'wielu procesow'],
                  ['cpu', 'obliczeni', 'obliczen'],
                  ['i/o', 'wejścia', 'wejscia', 'czekani', 'sieciow'],
+                 # F0415: prompt pyta o DWIE drogi wyjścia — sama zamiana na procesy
+                 # to jedna; druga (kod natywny zwalniający GIL) musi być nazwana.
+                 ['numpy', 'bibliotek', 'rozszerzen', 'cython', 'natyw', 'zwalnia gil',
+                  'zwalniają gil', 'zwalniaja gil'],
              ]),
-             solution='Przyczyną jest GIL (Global Interpreter Lock): jeden wątek naraz wykonuje kod Pythona, więc praca OBLICZENIOWA (CPU) nie przyspiesza. Wątki pomagają tylko przy operacjach WEJŚCIA/WYJŚCIA (I/O) — tam wątek czekający zwalnia GIL i inne mogą działać. Dwie drogi wyjścia: (1) PROCESY zamiast wątków (multiprocessing), z osobnym interpreterem i pamięcią dla każdego; (2) przenieść ciężką pętlę do biblioteki w C (numpy) albo innego języka, która zwalnia GIL. Wybór zależy od charakteru pracy: I/O — wątki lub asynchroniczność, CPU — procesy. Dodatkowy koszt procesów to serializacja danych między nimi.'),
+             solution='Przyczyną jest GIL (Global Interpreter Lock): zakładamy CPython ze standardowym GIL-em, bo build free-threaded (od wersji 3.13) tej blokady nie ma. Jeden wątek naraz wykonuje kod Pythona, więc praca OBLICZENIOWA (CPU) nie przyspiesza. Wątki pomagają tylko przy operacjach WEJŚCIA/WYJŚCIA (I/O) — tam wątek czekający zwalnia GIL i inne mogą działać. Dwie drogi wyjścia: (1) PROCESY zamiast wątków (multiprocessing), z osobnym interpreterem i pamięcią dla każdego; (2) przenieść ciężką pętlę do biblioteki w C (numpy) albo innego języka, która zwalnia GIL. Wybór zależy od charakteru pracy: I/O — wątki lub asynchroniczność, CPU — procesy. Dodatkowy koszt procesów to serializacja danych między nimi.'),
         Task(key='yaml-u-wiele-dokumentow', domain='yaml',
              difficulty=5,
              tags=[],
@@ -582,20 +638,21 @@ def fill() -> None:
                  ['try', 'catch', 'throw'],
                  ['kod', 'exit', 'wynik'],
              ]),
-             solution='PowerShell rozróżnia błędy KOŃCZĄCE i niekończące: większość błędów zewnętrznych jest niekończąca i nie zatrzymuje skryptu. Steruje się tym parametrem ERRORACTION (albo zmienną preferencji), ustawiając STOP. Aby złapać takie błędy, trzeba objąć kod blokiem TRY/CATCH z ErrorAction Stop, albo użyć THROW w miejscu, gdzie błąd ma przerwać pracę. Dodatkowo kod wyjścia skryptu trzeba ustawić jawnie (EXIT z kodem), bo sam wyjątek nie oznacza niepowodzenia dla wywołującego. Uwaga: parametry polecenia mają pierwszeństwo przed preferencją, więc lokalne SilentlyContinue potrafi ukryć błąd.'),
+             solution='PowerShell rozróżnia błędy kończące i niekończące. Dla błędów PowerShell ustaw -ErrorAction Stop lub $ErrorActionPreference = "Stop"; try/catch pozwala je obsłużyć, a throw ponownie zgłosić. Nieobsłużony błąd kończący skrypt w nowym procesie pwsh -File lub -Command normalnie daje kod wyjścia 1. Jeśli błąd złapano lub ukryto, należy samemu określić kod exit i propagację. Programy natywne mają własne kody ($LASTEXITCODE), które trzeba osobno sprawdzać; lokalny parametr może nadpisać preferencję.'),
         Task(key='windbg-u-heap-nie-usunieta', domain='windbg',
              difficulty=5,
              tags=['statyczna'],
              title='WinDbg: pamięć rośnie mimo zwalniania (U)',
              prompt='Aplikacja zużywa coraz więcej pamięci, a w kodzie widać zwolnienia. Jak ustalić, co naprawdę zajmuje pamięć, nie zgadując?',
              max_tokens=1100,
-             evaluator=must_have([
+             evaluator=reject_specific_claim(must_have([
                  ['heap', 'stert'],
                  ['statystyk', '!heap -s', '-stat'],
                  ['wyciek', 'rośnie', 'rosnie'],
                  ['alokacj', 'stack', 'wywołań', 'wywolan'],
-             ]),
-             solution='Zamiast zgadywać, trzeba zmierzyć: w debuggerze wyświetlić STATYSTYKI STERTY i porównać je w dwóch punktach czasu (po starcie i po wielu operacjach). Jeśli rozmiar rośnie, to WYCIEK — i wtedy szukać, która ALOKACJA go powoduje: włączyć śledzenie alokacji i zobaczyć STOS WYWOŁAŃ dla najczęstszych. Uwaga na kierunek: brak zwolnienia po stronie aplikacji nie znaczy, że kod nie wywołuje free — może to robić w innej ścieżce, albo zwalniany jest inny wskaźnik niż zaalokowany. Pomaga też porównanie liczby alokacji i zwolnień. Zasada: mierzyć na stercie, a nie wnioskować z kodu; różnica między dwoma zrzutami mówi więcej niż przegląd źródeł.'),
+             ]), [r"jesli rozmiar rosnie,? to wyciek"]),
+             solution='Zamiast zgadywać, porównaj STATYSTYKI STERTY w kilku porównywalnych fazach obciążenia, np. po rozgrzaniu i po powtarzalnych cyklach pracy. Wzrost to trop, nie samodzielny dowód WYCIEKU: może oznaczać żywe obiekty, cache albo rezerwacje alokatora. Włącz śledzenie ALOKACJI, porównaj stosy wywołań i sprawdź własność, czas życia oraz ścieżki zwalniania rosnących obiektów. Dopiero nieuzasadnione zatrzymywanie pamięci po przewidzianym czasie życia potwierdza problem.',
+        ),
         Task(key='winforms-u-forma-blokuje', domain='winforms',
              difficulty=5,
              tags=['statyczna'],
@@ -654,12 +711,7 @@ def fill() -> None:
              title='GCP: klucz konta usługi zamiast impersonacji (U)',
              prompt='Aplikacja używa pliku klucza konta usługi. Jak zastąpić go impersonacją i jakie role są potrzebne w łańcuchu?',
              max_tokens=1100,
-             evaluator=must_have([
-                 ['token', 'krótkotrwały', 'krotkotrwaly'],
-                 ['tokencreator', 'service account token creator'],
-                 ['nie ma klucza', 'zysk', 'wycieku', 'rotacji'],
-                 ['dwie warstwy', 'łańcuchu', 'lancuchu', 'rejestrowany'],
-             ]),
+             evaluator=_gcp_impersonation,
              solution='Zamiast PLIKU KLUCZA można użyć IMPERSONACJI: aplikacja (albo użytkownik) ma prawo wygenerować krótkotrwały TOKEN dla konta usługi, a nie trzymać jego klucz. Potrzebne są dwie warstwy UPRAWNIEŃ: tożsamość wywołująca musi mieć ROLE „Service Account Token Creator” na koncie docelowym, a samo konto usługi musi mieć role na zasobach, do których sięga. Zysk: nie ma klucza do wycieku i rotacji, a dostęp jest ograniczony w czasie i rejestrowany. Alternatywy: konto usługi przypisane do zasobu obliczeniowego albo tożsamość obciążenia dla klastrów. Zasada: klucze kont usług są ostatecznością — w łańcuchu ma być impersonacja.'),
         Task(key='grpc-u-backpressure-strumien', domain='grpc',
              difficulty=5,
@@ -667,13 +719,8 @@ def fill() -> None:
              title='gRPC: strumień bez kontroli tempa (U)',
              prompt='Serwer wysyła strumień danych szybciej, niż klient je przetwarza, i pamięć rośnie. Kto kontroluje tempo w gRPC i co trzeba zrobić po obu stronach?',
              max_tokens=1100,
-             evaluator=must_have([
-                 ['serwer może wysyłać', 'serwer moze wysylac', 'nadmiar'],
-                 ['konsument', 'odczytuje', 'czyta', 'kolejkuje'],
-                 ['partiami', 'w locie', 'ograniczać liczbę', 'ograniczac liczbe'],
-                 ['kolejką', 'kolejka', 'bez odczytu rośnie', 'bez odczytu rosnie'],
-             ]),
-             solution='W gRPC strumieniowym nie ma automatycznej kontroli tempa, jeśli kod nie czyta: serwer może wysyłać, dopóki nie zapełni BUFORÓW, a nadmiar zostaje w pamięci. Kontrola (BACKPRESSURE) polega na tym, że strona wysyłająca czeka, gdy BUFOR jest pełny — mechanizm działa tylko wtedy, gdy KONSUMENT faktycznie ODCZYTUJE strumień i nie kolejkuje bez ograniczeń. Po stronie serwera: wysyłać partiami, honorować wynik wysłania i ograniczać liczbę komunikatów w locie; po stronie klienta: przetwarzać na bieżąco i ograniczać rozmiar STRUMIENIA oraz ROZMIAR komunikatu. Jeśli klient celowo jest wolniejszy, protokół musi zawierać potwierdzenia tempa (np. wysyłanie na żądanie). Zasada: strumień nie jest kolejką — bez odczytu rośnie pamięć.'),
+             evaluator=flow_eval(),
+             solution='W gRPC domyślnie działa transportowa kontrola przepływu: gdy klient przestaje odbierać, po wyczerpaniu okien nadawca musi czekać na gotowość zapisu. Serwer powinien respektować write/await i ograniczać liczbę komunikatów w locie oraz własne kolejki. Klient powinien przetwarzać dane na bieżąco i ograniczać bufory; własne potwierdzenia aplikacyjne są opcjonalne, gdy potrzebne jest potwierdzenie przetworzenia.'),
         Task(key='olap-u-liczba-a-srednia', domain='olap',
              difficulty=5,
              tags=['statyczna'],
@@ -781,7 +828,7 @@ def fill() -> None:
                  ['jednej instrukcji', 'rozdzielenie', 'rozdzielenie ich'],
                  ['wieloetapowe', 'artefakty', 'etap budowania'],
              ]),
-             solution='Obraz składa się z WARSTW, a rozmiar to suma warstw, nie stan końcowy systemu plików. Usunięcie pliku w TEJ SAMEJ warstwie, w której został utworzony, nie zmniejsza obrazu — warstwa nadal zawiera dane, a kolejna tylko je zasłania. Dlatego pobieranie i USUWANIE w jednej instrukcji RUN ma sens, a rozdzielenie ich na dwie instrukcje już nie. Druga, skuteczniejsza technika to budowanie WIELOETAPOWE: osobny ETAP BUDOWANIA z kompilatorami i cache, a do obrazu wynikowego kopiuje się tylko artefakty. Efekt: obraz zawiera to, co potrzebne w czasie działania, a nie narzędzia budowania. Diagnostyka: historia warstw pokaże, która z nich zajmuje najwięcej.'),
+             solution='Obraz składa się z WARSTW. Plik utworzony i usunięty w jednej instrukcji RUN nie pozostaje w końcowej warstwie tej instrukcji. Natomiast usunięcie pliku pochodzącego z wcześniejszej warstwy nie zmniejsza obrazu: kolejna warstwa go zasłania, ale wcześniejsze dane pozostają. Sprawdź historię warstw, rozmiar obrazu bazowego i pozostałe artefakty. WIELOETAPOWE budowanie pozwala skopiować do obrazu wynikowego tylko potrzebne artefakty zamiast narzędzi budowania.'),
         Task(key='k8s-u-requests-a-limits', domain='kubernetes',
              difficulty=5,
              tags=['statyczna'],
@@ -840,13 +887,18 @@ def fill() -> None:
              title='EF: `await` w pętli zamiast jednego zapytania (U)',
              prompt='Pętla pobiera po kolei pojedyncze encje i wykonuje sto zapytań asynchronicznie. Strona działa, ale wolno. Co zmienić, żeby nie zmieniać logiki?',
              max_tokens=1100,
+             # F0411: sto lookupów to sto zapytań (niekoniecznie 1+N) — grupa kosztu
+             # przyjmuje też round trips i zachowanie semantyki wyniku bez żargonu.
              evaluator=must_have([
                  ['jedno zapytanie', 'jednym zapytaniem', 'contains', 'where in', 'zbiorcz'],
-                 ['n+1', 'suma czekań', 'suma czekan', 'żądanie sieciowe'],
+                 ['n+1', 'suma czekań', 'suma czekan', 'żądanie sieciowe', 'sto zapytań',
+                  '100 zapytań', 'round trip', 'round-trip', 'roundtrip', 'kolejność',
+                  'kolejnosc', 'powtórzen', 'powtorzen', 'brakujące klucze',
+                  'brakujace klucze', 'semantyk'],
                  ['kluczy', 'klucze', 'warunek po zbiorze', 'contains'],
                  ['jednym zapytaniem', 'spada do jednego'],
              ]),
-             solution='Pętla z await daje N+1 zapytań, tylko asynchronicznie — każde żądanie sieciowe trwa, a suma czekań rośnie. Zmiana bez ruszania logiki: zebrać KLUCZE z LISTY i pobrać wszystkie encje JEDNYM zapytaniem (warunek po zbiorze, np. Contains albo WHERE IN), a potem dopasować w pamięci. Liczba zapytań spada do jednego, a wynik jest ten sam. Jeśli potrzebne są też zależności, dołączyć je do tego samego zapytania. Uwaga na rozmiar: przy bardzo wielu kluczach dzielić na partie. Zasada: await w pętli nie jest błędem samym w sobie, ale sto zapytań zamiast jednego jest błędem projektowym.'),
+             solution='Pętla z await wykonuje sto osobnych zapytań (jak N+1, tylko asynchronicznie) — każde żądanie sieciowe trwa, a suma czekań rośnie. Zmiana bez ruszania logiki: zebrać KLUCZE z LISTY i pobrać wszystkie encje JEDNYM zapytaniem (warunek po zbiorze, np. Contains albo WHERE IN), a potem dopasować w pamięci. Liczba zapytań spada do jednego, a wynik jest ten sam. Jeśli potrzebne są też zależności, dołączyć je do tego samego zapytania. Uwaga na rozmiar: przy bardzo wielu kluczach dzielić na partie. Zasada: await w pętli nie jest błędem samym w sobie, ale sto zapytań zamiast jednego jest błędem projektowym.'),
         Task(key='sqlite-u-indeks-a-kolacja', domain='sqlite',
              difficulty=5,
              tags=[],
@@ -859,7 +911,7 @@ def fill() -> None:
                  ['plan', 'explain', 'zapytania'],
                  ['wielkoś', 'wielkosc', 'case', 'wielo'],
              ]),
-             solution='Indeks jest pomijany najczęściej z powodu niezgodności sposobu porównania: inna KOLLACJA (wielkość liter, COLLATE NOCASE), inny TYP wartości (AFINITY — porównanie tekstu z liczbą), albo wyrażenie na kolumnie (np. dolna/wielkie litery), które uniemożliwia użycie indeksu. Sprawdzenie: PLAN zapytania (EXPLAIN QUERY PLAN) — jeśli widnieje skan, indeksu nie użyto. Naprawa: porównywać tak samo, jak zdefiniowano indeks, unikać funkcji na kolumnie, a przy potrzebie porównania bez WIELKOŚCI liter — indeks z kolacją NOCASE. Zasada: indeks działa tylko wtedy, gdy porównanie jest identyczne z definicją.'),
+             solution='Sprawdź kolację, typ i afinitet oraz wyrażenia na kolumnie: COLLATE NOCASE lub funkcja mogą wymagać odpowiednio zdefiniowanego indeksu. Obejrzyj EXPLAIN QUERY PLAN: SCAN oznacza pełne skanowanie, ale SCAN USING COVERING INDEX może skanować cały indeks; SEARCH oznacza ograniczenie odwiedzanego zakresu. Sprawdzaj USING INDEX oraz predykaty, nie wyciągaj wniosku o braku indeksu z samego SCAN. Plan zależy też od kosztów i selektywności, więc dopasowany indeks nie gwarantuje wyboru. Testuj wielkość liter i dopasowanie kolacji.'),
         Task(key='kt-u-synchronized-a-korutyny', domain='kotlin',
              difficulty=5,
              tags=[],
@@ -895,8 +947,8 @@ def fill() -> None:
              evaluator=must_have([
                  ['główn', 'glown', 'main'],
                  ['zastyg', 'egzekwowana', 'inaczej egzekwowana'],
-                 ['puli wątków', 'puli watkow', 'executor', 'wątku roboczym'],
-                 ['wątek główny ma tylko', 'wynik ma być dostarczony', 'dostarczony'],
+                 ['puli wątków', 'puli watkow', 'executor', 'wątku roboczym', 'dispatchers.io', 'withcontext'],
+                 ['wątek główny ma tylko', 'wynik ma być dostarczony', 'dostarczony', 'dispatchers.main', 'wraca na main', 'wraca na wątek główny'],
              ]),
              solution='Reguła systemu: operacje sieciowe i inne długie zadania nie mogą być wykonywane w WĄTKU GŁÓWNYM (interfejsu). Na nowszych wersjach wywołanie sieci w wątku głównym kończy się WYJĄTKIEM, a wcześniej objawiało się zastyganiem — to ta sama zasada, tylko inaczej egzekwowana. Poprawka: przenieść pracę do WĄTKU ROBOCZEGO (pula wątków, executor) albo użyć KORUTYN i asynchroniczności, a wynik przekazać do wątku głównego dopiero przy aktualizacji interfejsu. Trzeba też obsłużyć błędy i anulowanie. Zasada: wątek główny ma tylko rysować i obsługiwać dotknięcia, a wynik ma być dostarczony, nie „dociągnięty”.'),
         Task(key='wniosk-u-kolejnosc-regul', domain='wnioskowanie',
@@ -905,13 +957,19 @@ def fill() -> None:
              title='Wnioskowanie: kolejność reguł zmienia wynik (U)',
              prompt='System ma dwie reguły prowadzące do przeciwnych wniosków i w zależności od uruchomienia wynik jest inny. Jak działa silnik wnioskowania i jak uzyskać przewidywalność?',
              max_tokens=1100,
-             evaluator=must_have([
+             evaluator=reject_specific_claim(must_have([
                  ['priorytet', 'kolejnoś', 'kolejnos', 'konflikt'],
-                 ['pierwsza dopasowana', 'przegląda reguły', 'przeglada reguly'],
-                 ['determinizm', 'priorytetami', 'wagi'],
-                 ['testy regresyjne', 'zapisany porządek', 'zapisany porzadek'],
-             ]),
-             solution='Silnik wnioskowania przegląda REGUŁY w pewnej KOLEJNOŚCI, a gdy dwie prowadzą do sprzecznych wniosków, wygrywa pierwsza dopasowana — stąd wynik zależny od uruchomienia, jeśli kolejność jest niejawna. Determinizm uzyskuje się przez jawne PRIORYTETY (każda reguła ma wagę) albo przez podział na reguły domyślne i WYJĄTKI, z jawnym pierwszeństwem wyjątku. Drugi wymóg: zapisany porządek wersji reguł i testy regresyjne, żeby dodanie reguły nie zmieniało wcześniejszych wyników w nieoczekiwany sposób. Zasada: konflikt reguł trzeba rozstrzygnąć w modelu, a nie przez kolejność w pliku, bo ta się zmienia przy każdym porządkowaniu.'),
+                 ['agenda', 'aktywacj', 'semantyk', 'strategi'],
+                 ['determinizm', 'deterministyczn', 'przewidywaln', 'remis'],
+                 ['testy regresyjne', 'testów regresyjnych', 'testow regresyjnych', 'wersj'],
+             ]), [r'gdy dwie prowadza do sprzecznych wnioskow, wygrywa pierwsza dopasowana']),
+             solution=('Nie wiadomo, jaki silnik i strategia rozstrzyga konflikt. Dopasowane reguły '
+                       'mogą trafić do agendy; zależnie od semantyki może wykonać się jedna albo '
+                       'kilka, a późniejszy zapis może nadpisać poprzedni. Pierwsza dopasowana '
+                       'nie wygrywa uniwersalnie. Aby uzyskać determinizm, określ politykę '
+                       'konfliktu, jawne priorytety i sposób rozstrzygania remisów oraz efekty '
+                       'działań reguł. Ustal wersje reguł i fakty wejściowe; stosuj testy regresyjne.'),
+        ),
         Task(key='bledy-u-timeout-a-states', domain='bledy',
              difficulty=5,
              tags=[],
@@ -983,13 +1041,17 @@ def fill() -> None:
              title='Power BI: przejście kontekstu wiersza (U)',
              prompt='Miara używa kolumny tej samej tabeli w funkcji agregującej i zwraca sumę całej tabeli, a nie wartość dla wiersza. Co dzieje się z kontekstem i jak to poprawić?',
              max_tokens=1100,
-             evaluator=must_have([
+             # F0526: prompt mówi o MIARZE — w mierze nie ma kontekstu wiersza,
+             # więc agregat bez grupowania bierze całą tabelę. Miara modelu
+             # użyta w wierszu przechodzi automatycznie (nie zawsze jawnie).
+             evaluator=reject_specific_claim(must_have([
                  ['kontekst wiersza', 'kontekst wierszy', 'row context', 'kontekście wiersza'],
                  ['kontekście filtra', 'kontekscie filtra', 'kontekst filtru', 'funkcje agregujące'],
                  ['calculate', 'calculate('],
-                 ['samodzieln', 'alone', 'sam kontekst', 'nie przechodzi', 'nie jest przechodz'],
-             ]),
-             solution='W obliczanej kolumnie istnieje KONTEKST WIERSZA, ale funkcje agregujące liczą w KONTEKŚCIE FILTRA — a ten sam z siebie nie wie o bieżącym wierszu, więc suma wychodzi z całej tabeli. To jest PRZEJŚCIE KONTEKSTU: zachodzi tylko wtedy, gdy użyje się CALCULATE (albo funkcji równoważnej), która zamienia kontekst wiersza na filtr. Bez tego agregacja jest liczona „obok” wiersza. Poprawka: opakować wyrażenie w CALCULATE z warunkiem po kluczu wiersza albo użyć relacji i funkcji, która sama przenosi kontekst. Odwrotny problem: w miarach kontekst wiersza nie istnieje, więc odwołanie do kolumny bez agregacji daje błąd. Zasada: kontekst wiersza SAM nie przechodzi w filtr — trzeba go przejść jawnie.'),
+                 ['automatycznie', 'automatic', 'sama przenosi', 'samo przenosi', 'miara modelu'],
+             ]), ['zawsze jawnie', 'zawsze trzeba przejść', 'zawsze potrzebny calculate',
+                   'zawsze opakować', 'zawsze recznie']),
+             solution='MIARA liczy w KONTEKŚCIE FILTRA i nie ma kontekstu wiersza: bez grupowania w wizualizacji agregat widzi całą tabelę, więc każdy wiersz pokazuje tę samą sumę. Poprawka: dodać grupowanie albo zawęzić filtr w formule. Gdy kontekst wiersza ISTNIEJE (kolumna obliczana, iterator), goła agregacja też liczy „obok” wiersza — wtedy PRZEJŚCIE robi jawny CALCULATE. Ale użycie MIARY MODELU w kontekście wiersza przechodzi AUTOMATYCZNIE: miara sama przenosi wiersz w filtr. Odwrotny problem: w miarach odwołanie do kolumny bez agregacji daje błąd, bo wiersza nie ma.'),
         Task(key='nhibernate-u-sesja-a-watki', domain='nhibernate',
              difficulty=5,
              tags=['statyczna'],

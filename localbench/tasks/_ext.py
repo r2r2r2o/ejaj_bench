@@ -20,13 +20,16 @@ def num(expected: float, tol: float = 1e-6, weight_values: float = 0.7) -> Calla
     """Ocena liczbowa: pierwsza liczba w odpowiedzi musi być poprawna (tolerancja)."""
 
     def _ev(text: str, _r: str = "") -> tuple[float, str]:
+        from ..util import has_asserted_number
+
         body = text or ""
         if not body.strip() or _is_refusal(body):
             return 0.0, "brak odpowiedzi / odmowa"
         found = numbers(body)
         if not found:
             return 0.0, f"brak liczby (oczekiwano {expected:g})"
-        hit = any(abs(v - expected) <= tol for v in found)
+        # F0017: liczba odrzucona ("nie 413", "5050 to błędny") nie jest twierdzeniem.
+        hit = has_asserted_number(body, expected, tol)
         return (1.0 if hit else 0.0), (
             f"{'trafiono' if hit else 'błąd'}: oczekiwano {expected:g}, znaleziono {found[:6]}"
         )
@@ -38,12 +41,14 @@ def num(expected: float, tol: float = 1e-6, weight_values: float = 0.7) -> Calla
 
 def num_any(values: list[float], tol: float = 1e-6) -> Callable[[str, str], tuple[float, str]]:
     def _ev(text: str, _r: str = "") -> tuple[float, str]:
+        from ..util import has_asserted_number
+
         body = text or ""
         if not body.strip() or _is_refusal(body):
             return 0.0, "brak odpowiedzi / odmowa"
         found = numbers(body)
         for v in values:
-            if any(abs(f - v) <= tol for f in found):
+            if has_asserted_number(body, v, tol):
                 return 1.0, f"trafiono {v:g}"
         return 0.0, f"oczekiwano jednej z {values}, znaleziono {found[:6]}"
 
@@ -56,13 +61,16 @@ def num_plus(expected: float, tol: float = 1e-6, need_words: list[str] | None = 
     words = need_words or []
 
     def _ev(text: str, _r: str = "") -> tuple[float, str]:
+        from ..util import has_asserted_number
+
         body = text or ""
         if not body.strip() or _is_refusal(body):
             return 0.0, "brak odpowiedzi / odmowa"
         found = numbers(body)
         if not found:
             return 0.0, f"brak liczby (oczekiwano {expected:g})"
-        hit = any(abs(v - expected) <= tol for v in found)
+        # F0017: liczba odrzucona nie jest twierdzeniem.
+        hit = has_asserted_number(body, expected, tol)
         if not hit:
             return 0.0, f"błąd: oczekiwano {expected:g}, znaleziono {found[:5]}"
         low = body.lower()
@@ -70,6 +78,44 @@ def num_plus(expected: float, tol: float = 1e-6, need_words: list[str] | None = 
             return partial, f"dobra liczba ({expected:g}), brak uzasadnienia"
         return 1.0, f"poprawnie {expected:g}" + (" + uzasadnienie" if words else "")
 
+    return _ev
+
+
+def git_required_actions(base, kind: str):
+    """Konserwatywna statyczna kontrola argumentów, nie wykonuje powłoki."""
+    def _ev(text: str, reference: str = '') -> tuple[float, str]:
+        original_score, detail = base(text, reference)
+        # Komentarz nie jest poleceniem; separator linii/&&/; rozdziela polecenia.
+        body = '\n'.join(line.split('#', 1)[0] for line in (text or '').splitlines())
+        commands = re.findall(r'\bgit\s+[^\n;&`]+', body, re.I)
+        def matches(pattern):
+            return any(re.search(pattern, cmd, re.I) for cmd in commands)
+        if kind == 'stash':
+            flags = matches(r'\bgit\s+stash\s+(?:push\s+)?(?:[^\n]*?\s)?(?:-u|--include-untracked|-a|--all)(?:\s|$)')
+            switch = matches(r'\bgit\s+(?:switch|checkout)\s+hotfix\b')
+            back = matches(r'\bgit\s+(?:switch|checkout)\s+-(?:\s|$)')
+            apply = matches(r'\bgit\s+stash\s+(?:pop|apply)\b')
+            ok = flags and switch and back and apply
+        elif kind == 'tag':
+            tag = matches(r'\bgit\s+tag\b(?=[^\n]*\bv1\.0\.0\b)(?=[^\n]*(?:-a\b|--annotate\b|-m\s))(?=[^\n]*-m\s+[\'"]?Release 1\.0\.0[\'"]?(?:\s|$))')
+            push = matches(r'\bgit\s+push\s+origin\s+(?:v1\.0\.0\b|--tags\b|refs/tags/v1\.0\.0\b)')
+            ok = tag and push
+        elif kind == 'init':
+            init = matches(r'\bgit\s+init\b')
+            add = matches(r'\bgit\s+add\s+(?:\.(?:\s|$)|-A(?:\s|$)|--all(?:\s|$))')
+            commit = matches(r'\bgit\s+commit\b[^\n]*\s-m\s+[\'"]?init[\'"]?(?:\s|$)')
+            ok = init and add and commit
+        elif kind == 'merge':
+            add = matches(r'\bgit\s+add\s+(?:a\.txt\b|\.(?:\s|$)|-A(?:\s|$)|--all(?:\s|$))')
+            complete = matches(r'\bgit\s+(?:commit\b|merge\s+--continue\b)')
+            ok = add and complete
+        else:
+            raise ValueError(kind)
+        if not ok:
+            return min(original_score, 0.5), 'brak wymaganego działania/argumentu Git: ' + detail
+        return original_score, detail
+    _ev.pairs = getattr(base, 'pairs', [])
+    _ev.kind = getattr(base, 'kind', 'keywords')
     return _ev
 
 
@@ -213,9 +259,17 @@ def py_eval(test_code: str) -> Callable[[str, str], tuple[float, str]]:
     return _ev
 
 
-def js_eval(prompt_check: str, test_js: str) -> Callable[[str, str], tuple[float, str]]:
-    """Uruchamia kod JS w node (jeśli dostępny) na zestawie asercji."""
+def js_eval(prompt_check: str, test_js: str, *, export_names: tuple[str, ...] = (),
+            prelude_js: str = '') -> Callable[[str, str], tuple[float, str]]:
+    """Uruchamia kod JS w node; opcjonalnie testuje rzeczywiste eksporty modułu.
+
+    Domyślny tryb zachowuje zgodność ze starymi wywołaniami; podane nazwy są
+    statycznymi nazwami zaufanego testu, nie danymi kandydata. Testy są
+    ograniczonymi przykładami, a nie dowodem na dowolny kod JavaScript.
+    """
     import os
+    import re
+    import secrets
     import shutil
     import subprocess
     import tempfile
@@ -231,14 +285,59 @@ def js_eval(prompt_check: str, test_js: str) -> Callable[[str, str], tuple[float
             # Zadanie jest wykonywalne, więc brak narzędzia = brak oceny (jak przy kompilatorach).
             from ..native_ext import ToolchainMissing
             raise ToolchainMissing("brak node w PATH (wymagany do uruchomienia testów JS)")
+        # Prosty znacznik ukończenia zaufanych asercji: kandydat wypisujący
+        # samo PASS i kończący proces przed testami nie zalicza zadania.
+        # Kandydat widzi plik testowy w workerze, więc nie jest to odporna
+        # kryptograficznie granica przeciw aktywnemu fałszowaniu harnessu.
+        marker = '__LB_JS_PASS_' + secrets.token_hex(16) + '__'
+        pass_call = re.compile(r'''\bconsole\s*\.\s*log\s*\(\s*(['"])PASS\1\s*\)''')
+        # Przepisujemy wyłącznie kod zaufanego testu, nie zawartość jego
+        # komentarzy i zwykłych stringów. To wciąż nie jest pełny lexer JS.
+        parts, marked, i = [], 0, 0
+        while i < len(test_js):
+            if test_js.startswith('//', i):
+                end = test_js.find('\n', i)
+                end = len(test_js) if end < 0 else end
+            elif test_js.startswith('/*', i):
+                end = test_js.find('*/', i + 2)
+                end = len(test_js) if end < 0 else end + 2
+            elif test_js[i] in "'\"`":
+                quote, end = test_js[i], i + 1
+                while end < len(test_js):
+                    if test_js[end] == '\\':
+                        end += 2
+                    elif test_js[end] == quote:
+                        end += 1
+                        break
+                    else:
+                        end += 1
+            else:
+                match = pass_call.match(test_js, i)
+                if match:
+                    parts.append("console.log('PASS " + marker + "')")
+                    marked += 1
+                    i = match.end()
+                    continue
+                end = i + 1
+            parts.append(test_js[i:end])
+            i = end
+        trusted_test = ''.join(parts)
         with tempfile.TemporaryDirectory(prefix="lb-js-") as tmp:
             path = os.path.join(tmp, "solution.mjs")
             with open(path, "w", encoding="utf-8") as fh:
                 fh.write(src + "\n")
-            # kod kandydata wklejamy do jednego modulu (deklaracje top-level sa widoczne),
-            # a nastepnie dokladamy testy — nie wymagamy `export`.
+            # Dla zadań wymagających eksportu test jest odrębnym modułem;
+            # deklaracja lokalna bez eksportu nie wystarczy. Stare wywołania
+            # bez export_names zachowują dotychczasowy tryb zgodności.
             with open(os.path.join(tmp, "test.mjs"), "w", encoding="utf-8") as fh:
-                fh.write(src + "\n\n" + test_js + "\n")
+                if export_names:
+                    if not all(re.fullmatch(r'[A-Za-z_$][A-Za-z0-9_$]*', n) for n in export_names):
+                        raise ValueError('nieprawidłowa nazwa eksportu w zaufanym teście')
+                    # Dynamic import: zaufany prelude (np. wirtualny zegar)
+                    # musi działać zanim moduł kandydata przechwyci globalne API.
+                    fh.write(prelude_js + "\nconst { " + ", ".join(export_names) + " } = await import('./solution.mjs');\n" + trusted_test + "\n")
+                else:
+                    fh.write(src + "\n\n" + trusted_test + "\n")
             from ..sandbox import (_clean_env, _limits_kwargs, worker_run,
                                    require_host_isolation as _wymagaj)
             from ..isolated_worker import WorkerUnavailable
@@ -254,7 +353,10 @@ def js_eval(prompt_check: str, test_js: str) -> Callable[[str, str], tuple[float
             except (WorkerUnavailable, OSError) as exc:
                 raise ToolchainMissing(str(exc)) from exc
             out = (proc.stdout or "") + (proc.stderr or "")
-            if "PASS" in out and proc.returncode == 0:
+            # Stare niestandardowe testy bez rozpoznawalnego console.log(PASS)
+            # zachowują dotychczasowy kontrakt; zadania shardu używają znacznika.
+            passed = (('PASS ' + marker) in (proc.stdout or '').splitlines()) if marked else ('PASS' in out)
+            if passed and proc.returncode == 0:
                 return 1.0, "testy node: PASS"
             return 0.0, "testy node: " + out.strip().splitlines()[-1][:300] if out.strip() else "brak wyjścia"
 
@@ -322,12 +424,15 @@ def git_eval(setup: list[str], answer: list[str], checks: list[str]) -> Callable
                 return 0.0, f"BŁĄD HARNESSU (setup): {out[-200:]}"
             rc, out = _run(cmds, tmp)
             hits, notes = 0, []
+            mandatory_failed = False
             for check in checks:
                 kind, _, value = check.partition(":")
                 if kind == "out":
                     ok = value in out
                 elif kind == "rc":
                     ok = rc == int(value or 0)
+                    if not ok:
+                        mandatory_failed = True
                 elif kind == "branch":
                     _, got = _run(["git rev-parse --abbrev-ref HEAD"], tmp)
                     ok = got.strip() == value
@@ -340,10 +445,12 @@ def git_eval(setup: list[str], answer: list[str], checks: list[str]) -> Callable
                         ok = os.path.exists(safe_join(tmp, value))
                     except ValueError:
                         ok = False
-                elif kind == "cmd":  # cmd:<polecenie bash>::<oczekiwany fragment wyniku>
+                elif kind in ("cmd", "mustcmd"):  # cmd:<polecenie bash>::<oczekiwany fragment wyniku>
                     cmd, _, want = value.partition("::")
-                    _, got = _run([cmd], tmp)
-                    ok = (want in got) if want else (got.strip() == "")
+                    check_rc, got = _run([cmd], tmp)
+                    ok = check_rc == 0 and ((want in got) if want else (got.strip() == ""))
+                    if kind == "mustcmd" and not ok:
+                        mandatory_failed = True
                 elif kind == "grep":  # grep:<plik>::<tekst>
                     from ..util import safe_join
                     name, _, needle = value.partition("::")
@@ -357,8 +464,11 @@ def git_eval(setup: list[str], answer: list[str], checks: list[str]) -> Callable
                 hits += ok
                 notes.append(f"{check[:40]}={'ok' if ok else 'NIE'}")
             score = hits / len(checks) if checks else 0.0
+            if mandatory_failed:
+                score = min(score, 0.5)
             return score, f"{score:.0%} | " + " | ".join(notes) + f"\n{out[:400]}"
 
+    _ev.checks = tuple(checks)  # type: ignore[attr-defined]
     _ev.answer = answer  # type: ignore[attr-defined]
     _ev.requires_exec = True  # type: ignore[attr-defined]
     return _ev
@@ -730,6 +840,18 @@ def has_num(expected: float, tol: float = 1e-9, need_words: list[str] | None = N
             tail = _final_answer_segment(body)
             if tail is not None:
                 hit = bool(pattern.search(tail)) or _w_tolerancji(tail)
+                # Wskazana konkluzja może najpierw odrzucić złą liczbę:
+                # "Wynik: nie 44, lecz 43". Bierzemy pełną frazę, nie pierwszy token.
+                if not hit:
+                    from ..util import has_asserted_number as _asserted_final
+                    _, final_rx, _, _ = _lazy_re_all()
+                    labels = list(final_rx.finditer(body))
+                    if labels:
+                        phrase = _re.split(r"[;!?]|\.(?!\d)", body[labels[-1].end():].lstrip(), maxsplit=1)[0]
+                        if _re.match(r"\s*(?:nie|not)\b", phrase, _re.I):
+                            hit = _asserted_final(phrase, expected, tol)
+                            if hit:
+                                tail = phrase
                 if hit:
                     head = tail
                 else:
@@ -740,6 +862,16 @@ def has_num(expected: float, tol: float = 1e-9, need_words: list[str] | None = N
         hit = bool(pattern.search(head)) or _w_tolerancji(head)
         if not hit:
             return 0.0, f"brak samodzielnej liczby {expected:g} w odpowiedzi"
+        # Zachowaj negację, której _final_answer_segment nie zwraca, ale nie
+        # pozwól, by wcześniejsze twierdzenie ratowało negację przy końcowym wyniku.
+        from ..util import has_asserted_number as _has_asserted, is_global_flip
+        assertion_scope = body
+        _, final_rx, _, _ = _lazy_re_all()
+        labels = list(final_rx.finditer(body))
+        if labels:
+            assertion_scope = _re.split(r"[;!?]|\.(?!\d)", body[labels[-1].end():].lstrip(), maxsplit=1)[0]
+        if is_global_flip(body) or not _has_asserted(assertion_scope, expected, tol):
+            return 0.0, f"odrzucona liczba {expected:g} w odpowiedzi (wartość zanegowana)"
         if not _re.search(r"[A-Za-zĄĆĘŁŃÓŚŹŻąćęłńóśźż]", body) and len(numbers(body)) >= 7:
             return 0.0, "ciąg liczb bez żadnej odpowiedzi — nie można przypisać wyniku"
         if need_words:
@@ -752,20 +884,98 @@ def has_num(expected: float, tol: float = 1e-9, need_words: list[str] | None = N
     return _ev
 
 
+_SWAP_NUM = r"-?\d[\d\s]*(?:[.,]\d+)?(?:\s*/\s*\d+)?"
+_SWAP_UNIT = r"(?:\s*(tysi\w*|tys\.?)\b)?"
+
+
+def _check_labeled_pair(text: str, pairs: list) -> str:
+    """Jawnie zamienione przypisania etykieta→wartość (F0433, F0440).
+
+    pairs: [(label_regex, value, tol)]. Zwraca 'swapped', gdy etykieta
+    jawnie wiąże CUDZĄ wartość pary; 'ok', gdy etykiety zgodne albo
+    niejednoznaczne; 'absent', gdy brak etykiet (decyzja należy do
+    opakowanego evaluatora — nieetykietowana para w dowolnej kolejności
+    pozostaje akceptowana). Spacje tysięcy ('7 600') są sklejane, a jawna
+    jednostka tys. mnoży przez 1000 — obie notacje muszą łapać swapy.
+    """
+    found_any = False
+    for i, (lab_rx, value, tol) in enumerate(pairs):
+        pat = re.compile(lab_rx + r"\s*(?:=|:|,|wynosi|jest|to)?\s*(" + _SWAP_NUM + r")" + _SWAP_UNIT,
+                         re.IGNORECASE)
+        for m in pat.finditer(text):
+            found_any = True
+            got = _as_number(m.group(1).replace(" ", "").replace("\u00a0", "").replace("\t", ""))
+            if got is None:
+                continue
+            if m.group(2):
+                got *= 1000
+            if abs(got - value) <= tol:
+                continue
+            for j, (_, other, otol) in enumerate(pairs):
+                if j != i and abs(got - other) <= otol:
+                    return "swapped"
+    return "ok" if found_any else "absent"
+
+
+def labeled_pair_guard(pairs: list, evaluator):
+    """Dekorator evaluatora: jawny swap etykiet daje 0 (F0433)."""
+    def _ev(text, ref=""):
+        if _check_labeled_pair(text or "", pairs) == "swapped":
+            return 0.0, "jawnie zamienione przypisanie etykiet do wartości"
+        return evaluator(text, ref)
+    return _ev
+
+
+def _has_asserted_equivalent_fraction(conclusion: str, value: float, tol: float) -> str | None:
+    """Dowolny niezanegowany ułamek a/b o wartości w tol od oczekiwanej (F0429).
+
+    Whitelisty literalne ('1/4') odrzucały równoważne ułamki zliczania
+    (2/8, 99/594, 198/1326). Negacje sprawdza ten sam standard co
+    has_asserted_fraction; limit 18 cyfr chroni int() przed DoS.
+    Zwraca dopasowany token albo None.
+    """
+    from ..util import has_asserted_fraction
+    for match in re.finditer(r'(?<![\d/+-])(\d{1,18})\s*/\s*(\d{1,18})(?![\d/])', conclusion or ''):
+        num, den = int(match.group(1)), int(match.group(2))
+        if den == 0:
+            continue
+        if abs(num / den - value) <= tol and has_asserted_fraction(conclusion, f'{num}/{den}'):
+            return match.group(0)
+    return None
+
+
 def frac_or_dec(values: list[float], fractions: list[str] | None = None, tol: float = 5e-3):
     """Akceptuje wynik jako ułamek zapisany słownie ('1/6') albo liczbę dziesiętną."""
     import re as _re
 
     def _ev(text: str, _r: str = "") -> tuple[float, str]:
+        from ..util import has_asserted_fraction, has_asserted_number, is_global_flip
+
         body = text or ""
-        if len(body.strip()) < 2 or _is_refusal(body):
+        if len(body.strip()) < 2 or _is_refusal(body) or is_global_flip(body):
             return 0.0, "brak odpowiedzi / odmowa"
+        # Ostatni jawny wynik zastępuje wcześniejszą wzmiankę, lecz zachowujemy
+        # całą frazę negacji i ułamek (inaczej niż _final_answer_segment).
+        box_rx, final_rx, _, _ = _lazy_re_all()
+        boxes, labels = list(box_rx.finditer(body)), list(final_rx.finditer(body))
+        if boxes and (not labels or boxes[-1].start() > labels[-1].start()):
+            conclusion = boxes[-1].group(1)
+        elif labels:
+            tail = body[labels[-1].end():].lstrip()
+            conclusion = _re.split(r"[\n;]|\.(?!\d)", tail, maxsplit=1)[0]
+            conclusion = _before_calc_paren(conclusion)
+        else:
+            conclusion = body
         for frac in fractions or []:
-            if frac in body.replace(" ", ""):
+            if has_asserted_fraction(conclusion, frac):
                 return 1.0, f"trafiony ułamek {frac}"
-        found = numbers(body)
         for v in values:
-            if any(abs(f - v) <= tol * max(1.0, abs(v)) for f in found):
+            hit = _has_asserted_equivalent_fraction(conclusion, v, tol * max(1.0, abs(v)))
+            if hit:
+                return 1.0, f"trafiony ułamek równoważny {hit}"
+        found = numbers(conclusion)
+        for v in values:
+            if has_asserted_number(conclusion, v, tol * max(1.0, abs(v))):
                 return 1.0, f"trafiona wartość {v:g}"
         return 0.0, f"oczekiwano {fractions or values}, znaleziono {found[:5]}"
     return _ev
@@ -934,7 +1144,8 @@ def nums_all(values: list[float], tol: float = 1e-6, labels: list[list[str]] | N
         found = numbers(body)
         if not re.search(r"[A-Za-zĄĆĘŁŃÓŚŹŻąćęłńóśźż]", body) and len(found) >= 7:
             return 0.0, "ciąg liczb bez żadnej odpowiedzi — nie można przypisać wyniku"
-        hits = [any(abs(v - e) <= tol * max(1.0, abs(e)) for v in found) for e in values]
+        from ..util import has_asserted_number as _has_asserted2
+        hits = [_has_asserted2(body, e, tol * max(1.0, abs(e))) for e in values]
         notes = [f"{e:g}={'ok' if h else 'NIE'}" for e, h in zip(values, hits)]
         total = len(values)
         score = sum(hits)
@@ -981,13 +1192,30 @@ def prob_set(values: list[float], fractions: list[str | None] | None = None,
         body = text or ""
         if len(body.strip()) < 2 or _is_refusal(body):
             return 0.0, "brak odpowiedzi / odmowa"
-        flat = body.replace(" ", "")
         found = numbers(body)
         if not re.search(r"[A-Za-zĄĆĘŁŃÓŚŹŻąćęłńóśźż]", body) and len(found) >= 7:
             return 0.0, "ciąg liczb bez żadnej odpowiedzi — nie można przypisać wyniku"
+        from ..util import has_asserted_number as _has_asserted3, has_asserted_fraction, is_global_flip
+        if is_global_flip(body):
+            return 0.0, "odwrócona konkluzja"
+        # Przy jednym wyniku jawna konkluzja ma pierwszeństwo nad rachunkiem.
+        # Nie robimy tego dla wielu wartości: ich konkluzje mogą być osobne.
+        conclusion = body
+        if len(values) == 1:
+            box_rx, final_rx, _, _ = _lazy_re_all()
+            boxes, final_labels = list(box_rx.finditer(body)), list(final_rx.finditer(body))
+            if boxes and (not final_labels or boxes[-1].start() > final_labels[-1].start()):
+                conclusion = boxes[-1].group(1)
+            elif final_labels:
+                tail = body[final_labels[-1].end():].lstrip()
+                conclusion = _before_calc_paren(re.split(r"[\n;]|\.(?!\d)", tail, maxsplit=1)[0])
         hits, notes = [], []
         for value, frac in zip(values, fractions):
-            ok = bool(frac) and frac.replace(" ", "") in flat
+            ok = bool(frac) and has_asserted_fraction(conclusion, frac)
+            via = None
+            if not ok:
+                via = _has_asserted_equivalent_fraction(conclusion, value, 2e-3 * max(1.0, abs(value)))
+                ok = via is not None
             if not ok:
                 for scale in (1.0, 100.0):
                     target = value * scale
@@ -998,11 +1226,12 @@ def prob_set(values: list[float], fractions: list[str | None] | None = None,
                         # wcześniej tolerancja 0,5 wchłaniała każdą bliską liczbę
                         # i przypadkowe „42" dawało pełny punkt (błąd z przebiegu E2E).
                         tol = 0.1 if abs(target) >= 10 else 5e-2
-                    if any(abs(f - target) <= tol for f in found):
+                    # F0017: wartość odrzucona nie jest twierdzeniem.
+                    if _has_asserted3(conclusion, target, tol):
                         ok = True
                         break
             hits.append(ok)
-            notes.append(f"{frac or f'{value:g}'}={'ok' if ok else 'NIE'}")
+            notes.append(f"{via or frac or f'{value:g}'}={'ok' if ok else 'NIE'}")
         total, score = len(values), sum(hits)
         for grp in labels:
             total += 1

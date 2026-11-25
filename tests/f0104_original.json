@@ -1,0 +1,5 @@
+{
+  "key": "androidsdk-struktura",
+  "label": "sdk-levels-only-minsdk",
+  "answer": "platforms zawiera android.jar, build-tools zawiera aapt2 i zipalign, platform-tools zawiera adb i fastboot, cmdline-tools zawiera sdkmanager i avdmanager. minSdk to najmniejszy wspierany poziom API."
+}

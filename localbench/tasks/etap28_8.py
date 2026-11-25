@@ -8,8 +8,10 @@ Zasady (wyuczone na partiach 1–6):
 """
 from __future__ import annotations
 
+from ._vector_review import vector_review
 from . import Task, register
 from ..static_eval import must_have
+from ._meaning_guards import wrap as meaning_guard
 
 
 def _en_modal_eval() -> "callable":
@@ -101,6 +103,12 @@ def _en_modal_eval() -> "callable":
                           or "nie jest obowiązkiem" in mh or "nie jest obowiazkiem" in mh)),
         ]
         wynik = round(sum(grupy) / len(grupy), 2)
+        # Czas dotyczy osobno czynności z MUST HAVE, nie samego HAD TO.
+        czas_mh = any(w in mh for w in ("przeszl", "wczesniej", "wczesniejsz", "juz wyszed"))
+        zaprzeczony = (any(w in mh for w in ("nie przeszl", "nie jest przeszl", "nie dotyczy przeszl", "nie odnosi sie do przeszl"))
+                       or bool(_re.search(r"przeszlosc\w*\s+nie\s+dotyczy", mh)))
+        if not czas_mh or zaprzeczony:
+            return min(wynik, 0.5), "must have: brak niezaprzeczonej przeszłości"
         if wynik < 1.0:
             nazwy = ["dedukcja", "pewnosc", "must=obowiazek", "had to=przeszlosc",
                      "must have to nie obowiazek"]
@@ -190,20 +198,22 @@ def fill() -> None:
                  "Podaj regułę dla podobnych czasowników."
              ),
              max_tokens=1050,
-             evaluator=must_have([
+             evaluator=meaning_guard(must_have([
                  ["przestał palić", "rzucił palenie", "quit", "przestał"],
                  ["zatrzymał się", "aby zapalić", "w celu", "purpose", "cel"],
                  ["gerund", "forma -ing", "czasownik z -ing"],
                  ["infinitive", "bezokolicznik", "to +"],
                  ["remember", "forget", "regret", "try"],
-             ]),
+             ]), 'try'),
              solution=(
                  "„I stopped smoking” znaczy PRZESTAŁEM PALIĆ (gerund = czynność, którą przerwano). "
                  "„I stopped to smoke” znaczy ZATRZYMAŁEM SIĘ, ABY ZAPALIĆ (infinitive = cel). "
                  "Reguła: po `stop` GERUND mówi, co przestało się dziać, a INFINITIVE — po co się "
-                 "zatrzymano. Ten sam wzorzec mają `remember`/`forget`/`regret`/`try`: forma -ing "
-                 "odnosi się do czynności wcześniejszej, bezokolicznik `to +` do przyszłej lub "
-                 "zamierzonej."
+                 "zatrzymano. Czasowniki różnią się znaczeniem: `remember doing` dotyczy "
+                 "wspomnienia czynności, a `remember to do` pamiętania o jej wykonaniu. "
+                 "`try doing` proponuje wypróbowanie sposobu, także w przyszłości: "
+                 "Try sleeping earlier tomorrow; `try to do` oznacza próbę wykonania czynności. "
+                 "Nie należy mechanicznie przenosić jednej reguły czasowej na wszystkie czasowniki."
              ),
              expect="stop + -ing = przestać; stop + to = zatrzymać się, by. To samo: remember/forget/regret."),
 
@@ -257,25 +267,26 @@ def fill() -> None:
                  "akademicką i wyjaśnij, jakie zabiegi zastosowałeś."
              ),
              max_tokens=700,
-             evaluator=must_have([
+             evaluator=meaning_guard(must_have([
                  ["suggests", "indicates", "may", "might", "appears", "seems"],
                  ["hedg", "osłabien", "oslabien", " złagodzen", "zlagodzen", "ostrożn"],
                  ["proves", "dowodzi", "nie do udowodnienia", "zbyt kategoryczn", "absolutn"],
                  ["contribute", "contributes to", "is associated with", "correlat", "korelu"],
                  ["not all", "some", "tendenc", "w pewnym stopniu", "ogranicz"],
                  ["evidence", "findings", "badania", "dane wskazuj", "literatura"],
-             ]),
+             ]), 'hedge'),
              solution=(
                  "Wersja: „The available EVIDENCE suggests that social media may CONTRIBUTE TO the "
                  "erosion of democratic norms in SOME contexts.” Zastosowane zabiegi: HEDGING — "
                  "czasowniki modalne (`may`, `might`) i słabsze orzeczenia (`suggests`, "
                  "`indicates`) zamiast `proves`; `proves` jest ZBYT KATEGORYCZNY, bo badania "
                  "zwykle nie DOWODZĄ przyczynowości, tylko ją sugerują. Zamiast „destroys” — "
-                 "`contributes to` / `is associated with` (KORELACJA, nie przyczynowość). "
+                 "`may contribute to` osłabia pewność, ale zachowuje sugestię częściowej "
+                 "przyczynowości; `is associated with` opisuje związek bez twierdzenia o przyczynie. "
                  "Ograniczenie zakresu (`in some contexts`, `not all`, `tendency`) i odniesienie "
                  "do BADAŃ/`findings` zamiast gołej tezy."
              ),
-             expect="Hedging: suggests/may, contributes to (korelacja), in some contexts, evidence/findings."),
+             expect="Hedging: suggests/may, ograniczenie zakresu; may contribute to sugeruje przyczynowość, is associated with wskazuje związek."),
 
         Task(key="en-u-cohesion-devices", domain="angielski", difficulty=5, tags=["statyczna"],
              title="English: cohesion between paragraphs (ultra hard)",
@@ -769,12 +780,12 @@ def fill() -> None:
                  "i różnicy? Uzasadnij."
              ),
              max_tokens=500,
-             evaluator=must_have([
+             evaluator=vector_review(must_have([
                  ["2", "8", "od 2 do 8"],
                  ["nierówność trójkąta", "nierownosc trojkata", "triangle inequality", "trójkąta"],
                  ["przeciwn", "przeciwne", "różnic", "roznicy"],
                  ["zgodne", "ten sam kierunek", "współliniow", "wspolliniow"],
-             ]),
+             ]), 'range'),
              solution=(
                  "Długość sumy mieści się w zakresie OD 2 DO 8 (|3−5| ≤ |a+b| ≤ 3+5) — to "
                  "NIERÓWNOŚĆ TRÓJKĄTA. Maksimum jest przy wektorach ZGODNYCH (ten sam kierunek "
@@ -899,14 +910,14 @@ def fill() -> None:
                  "współrzędne w bazie złożonej z wektorów (1,1) i (1,−1)? Opisz metodę."
              ),
              max_tokens=700,
-             evaluator=must_have([
+             evaluator=vector_review(must_have([
                  ["układ równań", "uklad rownan", "rozwiąż", "rozwiaz", "niewiadom"],
                  ["macierz", "macierzy", "odwrotn", "odwrotność"],
                  ["a(1,1)", "α", "alfa", "współczynnik", "wspolczynnik"],
                  ["b(1,−1)", "beta", "β", "drugi współczynnik"],
                  ["3/2", "1,5", "półtora", "poltora"],
                  ["1/2", "0,5", "połow", "polow"],
-             ]),
+             ]), 'basis'),
              solution=(
                  "Trzeba rozwiązać UKŁAD RÓWNAŃ: (2,1) = α(1,1) + β(1,−1). Z pierwszej "
                  "współrzędnej α + β = 2, z drugiej α − β = 1. Dodając: 2α = 3, więc α = 3/2 "
@@ -947,21 +958,20 @@ def fill() -> None:
              ),
              max_tokens=700,
              evaluator=must_have([
-                 ["2", "dwa", "wymiar 2"],
-                 ["4", "cztery", "R⁴", "czterowymiarow"],
-                 ["rząd", "rank", "liniowo niezależn", "liniowo niezalezn"],
-                 ["układ jednorodny", "uklad jednorodny", "zer", "= 0", "równań", "rownan"],
-                 ["jądro", "jadro", "null space", "kernel", "przestrzeń zerowa"],
-                 ["n − r", "n - r", "4 − 2", "4 - 2", "twierdzenie o wymiarze"],
+                 ["rząd", "rzęd", "rzed", "rank"],
+                 ["4 − r", "4 - r", "4-r", "4 − rank", "4 - rank", "n − r", "n - r", "n-r"],
+                 ["jądr", "jadr", "kernel", "null space", "przestrzeń zerowa"],
+                 ["układ jednorodny", "uklad jednorodny", "= 0", "=0", "ax = 0", "ax=0"],
              ]),
              solution=(
-                 "Jeśli dwa wektory są LINIOWO NIEZALEŻNE, to RZĄD macierzy wynosi 2, więc "
-                 "wymiar podprzestrzeni to 2. Z TWIERDZENIA O WYMIARZE wymiar dopełnienia = "
-                 "N − R, czyli 4 − 2 = 2. Opis: rozwiązać UKŁAD JEDNORODNY a·x = 0 i b·x = 0 "
-                 "(dwa RÓWNANIA, cztery niewiadome). Zbiór rozwiązań to JĄDRO (przestrzeń zerowa) "
-                 "macierzy — ma wymiar 2 i jest to szukane dopełnienie ortogonalne."
+                 "Nie zakładając niezależności, nie da się podać jednej liczby. "
+                 "Utwórz macierz A, której wierszami są oba wektory; niech r = rank(A). "
+                 "Wymiar dopełnienia to 4 - r, a samo dopełnienie to jądro układu "
+                 "jednorodnego Ax = 0, czyli a·x = 0 i b·x = 0. Dla dwóch wektorów "
+                 "niezależnych r = 2 i wymiar wynosi 2; dla dwóch identycznych niezerowych "
+                 "r = 1 i wymiar wynosi 3; dla dwóch zerowych r = 0 i wymiar wynosi 4."
              ),
-             expect="Wymiar 2 = n − r; dopełnienie to jądro układu a·x = b·x = 0."),
+             expect="Wymiar 4 − rank(A); dopełnienie to jądro układu Ax = 0. Wynik 2 wymaga niezależności."),
     ]
 
     register(zadania)

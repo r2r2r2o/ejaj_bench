@@ -133,7 +133,7 @@ def fill() -> None:
         Task(key="tool-u-tar-przyrostowy", domain="narzedzia", difficulty=5,
              title="Narzędzia: archiwizacja przyrostowa",
              prompt=(
-                 "Potrzebujesz kopii katalogu robionej cyklicznie, tak by druga kopia zawierała tylko "
+                 "Korzystasz z GNU tar i --listed-incremental. Potrzebujesz kopii katalogu robionej cyklicznie, tak by druga kopia zawierała tylko "
                  "zmiany. Opisz mechanizm i pułapki."
              ),
              max_tokens=1350,
@@ -145,16 +145,12 @@ def fill() -> None:
                  ["ścieżk", "bezwzględn", "względn", "powtarzaln"],
                  ["uprawnieni", "właściciel", "root", "atrybut"],
              ]),
-             solution=(
-                 "Mechanizm to POZIOMY przyrostowości: pierwsza kopia jest PEŁNA (poziom 0), a każda "
-                 "następna zapisuje tylko pliki nowsze od znacznika, który ARCHIWIZER trzyma w "
-                 "pliku SNAPSHOT. Bez tego pliku kolejne kopie nie wiedzą, co już było. Pułapki: "
-                 "pliki USUNIĘTE w źródle nie znikają z archiwum, więc odtworzenie daje stan "
-                 "nadmiarowy; ŚCIEŻKI muszą być POWTARZALNE (te same, najlepiej względne), inaczej "
-                 "kolejne kopie nakładają się w innym miejscu; UPRAWNIENIA i właściciela trzeba "
-                 "zachować jawnie, bo domyślnie kopia zapisuje je tak, jak widzi je uruchamiający."
-             ),
-             expect="Poziomy + plik snapshot; usunięcia nie propagują się; ścieżki i uprawnienia."),
+             solution=("GNU tar --listed-incremental używa pliku snapshot do ustalania zmian od pełnej kopii. "
+                       "Odtwarzaj pełną kopię i kolejne przyrosty w odpowiedniej kolejności, w osobnym katalogu. "
+                       "Podczas przyrostowego odtwarzania metadane katalogu mogą spowodować usunięcie plików, "
+                       "które zniknęły ze źródła, także innych plików w katalogu docelowym — zachowaj ostrożność. "
+                       "Utrzymuj spójne ścieżki, uprawnienia i właścicieli; regularnie testuj odtwarzanie."),
+             expect="GNU tar: pełna kopia, snapshot i przyrosty; odtwarzanie w kolejności może usuwać pliki; ścieżki i uprawnienia."),
 
         Task(key="tool-u-umask-wspoldzielenie", domain="narzedzia", difficulty=5,
              title="Narzędzia: katalog współdzielony przez grupę",
@@ -168,8 +164,6 @@ def fill() -> None:
                  ["setgid", "sgid", "bit grupy", "2"],
                  ["grupa", "group", "właściciel grup"],
                  ["002", "0002", "g+w", "zapis dla grup"],
-                 ["sticky", "1", "ochrona przed usunięciem"],
-                 ["acl", "setfacl", "domyśln", "default"],
              ]),
              solution=(
                  "Nowe pliki dostają uprawnienia z MASKI procesu — przy typowej `022` grupa nie ma "
@@ -218,7 +212,6 @@ def fill() -> None:
              evaluator=must_have([
                  ["flagi", "tryb", "opcj"],
                  ["multiline", "wielolinijkow", "m."],
-                 ["dotall", "singleline", "s."],
                  ["nowej linii", "\\n", "koniec linii"],
              ]),
              solution=(
@@ -242,8 +235,7 @@ def fill() -> None:
              evaluator=must_have([
                  ["eksponencjaln", "wykładnicz", "katastrofaln"],
                  ["zagnieżdżon", "nested", "kwantyfikator w kwantyfikatorze"],
-                 ["atomow", "possessive", "grupa bez cofania", "bez cofania"],
-                 ["zakazany", "negowana klasa", "[^"],
+                 ["atomow", "possessive", "grupa bez cofania", "bez cofania", "negowana klasa", "[^", "usuń zagnieżdż", "usun zagniezdz", "bez zagnieżdż", "bez zagniezdz", "re2", "^a+$"],
              ]),
              solution=(
                  "To KATASTROFALNY backtracking: zagnieżdżone kwantyfikatory dają EKSPONENCJALNĄ "

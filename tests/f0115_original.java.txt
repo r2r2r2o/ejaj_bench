@@ -1,0 +1,9 @@
+import java.util.HashMap;
+public class Main {
+ public static void main(String[] args) {
+  HashMap<Character,Integer> m=new HashMap<>();
+  for(char c:"aba".toCharArray())m.merge(c,1,Integer::sum);
+  System.out.println("b="+m.get('b'));
+  System.out.println("a="+m.get('a'));
+ }
+}

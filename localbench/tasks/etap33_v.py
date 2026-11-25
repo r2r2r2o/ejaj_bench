@@ -32,6 +32,39 @@ from . import Task, register
 from ..static_eval import must_have
 
 
+def _cov_zero(text: str) -> tuple[float, str]:
+    """prawd-v-kowariancja-zero (F0436): kontrprzykład niezależny od skali nośnika.
+
+    Symetryczna trójka {-a, 0, a} z Y = X² daje cov = 0 przy pełnej zależności
+    dla KAŻDEGO a ≠ 0 (E[X] = E[X³] = 0 z symetrii) — kanoniczne {-1,0,1} było
+    tylko przykładem. Grupa nośnika to regex z backreferencją, nie literał.
+    """
+    import re as _re
+
+    low = (text or "").lower().replace("−", "-")
+    if len(low.strip()) < 3:
+        return 0.0, "pusta odpowiedź"
+    score = 0.0
+    if any(_c in low for _c in ("kowariancja", "kowariancji", "cov")):
+        score += 0.2
+    if any(_c in low for _c in ("brak związku liniow", "brak zwiazku liniow",
+                                "tylko brak", "pociąga za sobą", "pociaga za soba",
+                                "ale nie odwrotnie", "nie wynika", "nie implikuje",
+                                "jedynie brak")):
+        score += 0.2
+    if "liniow" in low:
+        score += 0.2
+    # symetryczna trójka -a, 0, a (dowolna skala, separatory , ; i, nawiasy)
+    if (_re.search(r"-(\d+(?:[.,]\d+)?)\s*[,;]\s*0\s*[,;]\s*\1\b", low)
+            or _re.search(r"-(\d+(?:[.,]\d+)?)\s+i\s+0\s+i\s+\1\b", low)):
+        score += 0.2
+    if any(_c in low for _c in ("kwadrat", "nieliniow", "x²", "x^2", "y = x",
+                                "y=x", "znając", "znajac", "zdeterminowan",
+                                "warunkow", "p(y", "p (y")):
+        score += 0.2
+    return round(score, 2), f"cov-zero: {score:.1f}"
+
+
 def fill() -> None:
     zadania = [
         # ═════════════════════════════════════════════════════════ ROZUMOWANIE ══
@@ -241,14 +274,7 @@ def fill() -> None:
                  "kontrprzykład liczbowy i wyjaśnij różnicę."
              ),
              max_tokens=900,
-             evaluator=must_have([
-                 ["kowariancja", "kowariancji", "cov"],
-                 ["brak związku liniow", "brak zwiazku liniow", "tylko brak", "pociąga za sobą",
-                  "pociaga za soba", "ale nie odwrotnie"],
-                 ["liniow", "liniowy", "liniowej"],
-                 ["-1 i 0", "-1, 0", "{−1", "{-1", "wartości −1", "wartosci -1"],
-                 ["kwadrat", "nieliniow", "zależność nieliniow", "zaleznosc nieliniow"],
-             ]),
+             evaluator=lambda t, _=(""): _cov_zero(t),
              solution=(
                  "Kowariancja zero mówi tylko, że między X i Y nie ma ZALEŻNOŚCI LINIOWEJ — nie "
                  "że nie ma żadnej. Kontrprzykład: X przyjmuje wartości −1, 0, 1 z "
@@ -324,7 +350,12 @@ def fill() -> None:
                   "stos", "stosu"],
                  ["optymalizator", "optymalizacj", "undefinied", "undefined", "niezdefiniowan",
                   "niezdefiniowane zachowanie"],
-                 ["init", "= 0", "zeruj", "wyzeruj"],
+                 # F0423: strażnik ze zwrotem (odczyt tylko po udanym przypisaniu)
+                 # wystarcza — inicjalizacja to pas bezpieczeństwa, nie wymóg.
+                 ["init", "= 0", "zeruj", "wyzeruj", "zainicjalizuj", "zainicjuj",
+                  "strażnik", "straznik", "guard", "wcześniej zakończ", "wczesniej zakoncz",
+                  "zwróć błąd", "zwroc blad", "nie czytaj", "nie odczytuj",
+                  "tylko po udanym", "zdominowan"],
              ]),
              solution=(
                  "`scanf` nic nie wpisało, ale nikt nie sprawdził jego WYNIKU: funkcja ZWRACA "
@@ -334,12 +365,14 @@ def fill() -> None:
                  "ŚMIECI — stąd inna liczba na każdym komputerze. To NIEZDEFINIOWANE ZACHOWANIE, "
                  "a nie „losowa wartość”: kompilator z `-O2` może założyć, że zmienna została "
                  "przypisana, i „udowodnić”, że skoro ścieżka z `scanf` nie wykonała przypisania, "
-                 "to… wypisać ZERO albo usunąć kod. Poprawka ma dwa elementy, oba konieczne: "
-                 "(1) sprawdzać wynik `scanf`, np. `if (scanf(\"%d\", &n) != 1) { /* obsłuż błąd */ }` "
-                 "— dokładnie JEDEN wczytany element oznacza sukces; (2) ZEROWAĆ zmienną przy "
-                 "deklaracji (`int n = 0;`), żeby nawet przy nieudanym wczytaniu miała "
-                 "określoną wartość. Sama inicjalizacja bez sprawdzenia wyniku ukrywa błąd, a "
-                 "samo sprawdzenie bez inicjalizacji grozi użyciem zmiennej w innej gałęzi. "
+                 "to… wypisać ZERO albo usunąć kod. Poprawka: sprawdzać wynik `scanf`, np. "
+                 "`if (scanf(\"%d\", &n) != 1) { /* obsłuż błąd */ }` — dokładnie JEDEN wczytany "
+                 "element oznacza sukces — i nie czytać `n` na ścieżce błędu (STRAŻNIK ze "
+                 "zwrotem). Taki strażnik WYSTARCZA: inicjalizacja (`int n = 0;`, ZEROWANIE "
+                 "przy deklaracji) to dodatkowy pas bezpieczeństwa, konieczny tylko gdyby "
+                 "jakaś ścieżka czytała zmienną mimo nieudanego wczytania. Sama inicjalizacja "
+                 "bez sprawdzenia wyniku ukrywa błąd. Liczy się zasada: każdy odczyt musi być "
+                 "ZDOMINOWANY udanym przypisaniem. "
                  "Uwaga na `%d` przy zbyt dużej liczbie: przepełnienie też jest niezdefiniowane, "
                  "więc do wczytywania liczb od użytkownika lepiej użyć `fgets` + `strtol` "
                  "z kontrolą zakresu."
@@ -375,23 +408,22 @@ def fill() -> None:
              ]),
              solution=(
                  "Pola są inicjalizowane w KOLEJNOŚCI DEKLARACJI w klasie, a nie w kolejności "
-                 "zapisu na LIŚCIE INICJALIZACYJNEJ. Tutaj `pojemnosc_` jest zadeklarowana "
-                 "PIERWSZA, więc inicjalizuje się pierwsza — mimo że na liście stoi po przecinku "
-                 "jako druga? Nie: w tym kodzie `dane_(pojemnosc_)` używa `pojemnosc_`, która "
-                 "jeszcze NIE ZOSTAŁA zainicjalizowana, jeśli kolejność deklaracji jest "
-                 "odwrotna — a właśnie tak jest w ostrzeżeniu: `pojemnosc_` jest zadeklarowana "
-                 "PRZED `dane_`, więc… Uwaga, tu trzeba czytać dokładnie: przy tej deklaracji "
-                 "kolejność jest poprawna, a ostrzeżenie pojawia się, gdy pola zadeklarowano "
-                 "odwrotnie (wektor pierwszy). Wariant błędny to:\n"
+                 "zapisu na LIŚCIE INICJALIZACYJNEJ (inicjalizacyjn ini inicjalizacja zawsze po "
+                 "deklaracji). Najpierw trzeba przeczytać KOD JAK NAPISANO: przy tej deklaracji "
+                 "(`pojemnosc_` zadeklarowana PRZED `dane_`) kolejność jest POPRAWNA i żadne "
+                 "ostrzeżenie nie dotyczy tego kodu — losowy rozmiar musiałby pochodzić z INNEJ "
+                 "klasy, w której kolejność deklaracji i lista inicjalizacyjna się rozmijają. "
+                 "Wariant błędny to:\n"
                  "  std::vector<int> dane_;\n  int pojemnosc_;\n"
                  "i wtedy `dane_(pojemnosc_)` czyta NIEZAINICJALIZOWANĄ składową — wartość jest "
-                 "nieokreślona (ŚMIECI), a wektor dostaje losowy rozmiar. Rozwiązanie: ustawić "
-                 "pola w kolejności ich DEKLARACJI (albo zmienić kolejność deklaracji tak, by "
-                 "zależała tylko od pól już gotowych) i włączyć OSTRZEŻENIE `-Wreorder`, które "
-                 "wskazuje dokładnie tę rozbieżność. Zasada ogólna: na liście inicjalizacyjnej "
-                 "wolno używać wyłącznie pól już zainicjalizowanych — czyli tych zadeklarowanych "
-                 "wcześniej. Warto też używać inicjalizacji w miejscu deklaracji (`int "
-                 "pojemnosc_ = 0;`) i czytać ostrzeżenia jako błędy (`-Werror=reorder`)."
+                 "nieokreślona (ŚMIECI, PRZED gotowością), a wektor dostaje losowy rozmiar. "
+                 "Rozwiązanie: ustawić pola w kolejności ich DEKLARACJI (albo zmienić kolejność "
+                 "deklaracji tak, by zależała tylko od pól już gotowych) i włączyć OSTRZEŻENIE "
+                 "`-Wreorder` (wskazuje tę rozbieżność REORDER). Zasada ogólna: na liście "
+                 "inicjalizacyjnej wolno używać wyłącznie pól już zainicjalizowanych — czyli "
+                 "tych zadeklarowanych wcześniej. Warto też używać inicjalizacji w miejscu "
+                 "deklaracji (`int pojemnosc_ = 0;`) i czytać ostrzeżenia jako błędy "
+                 "(`-Werror=reorder`)."
              ),
              expect="Pola inicjalizują się w kolejności deklaracji, nie listy; użycie "
                     "niezainicjalizowanego pola daje śmieci — -Wreorder."),
@@ -460,26 +492,17 @@ def fill() -> None:
                  ["blokad", "lock", "for share", "emulacj", "poziom izolacji"],
              ]),
              solution=(
-                 "READ COMMITTED gwarantuje tylko, że nie zobaczysz danych NIEZATWIERDZONYCH — "
-                 "i to osobno dla KAŻDEGO POLECENIA. Każdy `SELECT` w transakcji dostaje NOWY "
-                 "SNAPSHOT (migawkę) stanu bazy, więc między dwoma odczytami mogą pojawić się "
-                 "zmiany z innych transakcji, które zdążyły się ZACOMMITOWAĆ. Stąd różnica sum: "
-                 "to NIE POWTARZALNY ODCZYT (i dodatkowo możliwe PHANTOMY, czyli nowe wiersze "
-                 "wpadające do zakresu). Rozwiązania: (1) podnieść POZIOM IZOLACJI do "
-                 "REPEATABLE READ — wtedy cała transakcja pracuje na jednym SNAPSHOCIE i oba "
-                 "odczyty dają ten sam wynik (w PostgreSQL jest to realizowane bez blokad, "
-                 "wersjami wierszy), albo do SERIALIZABLE, jeśli potrzebna jest pełna "
-                 "serializowalność (uwaga: wtedy trzeba obsługiwać błędy przy konflikcie i "
-                 "ponawiać transakcję); (2) użyć BLOKADY (`LOCK TABLE ... IN SHARE MODE` lub "
-                 "`SELECT ... FOR SHARE`), co wstrzyma zapisy — działa, ale kosztuje "
-                 "współbieżność; (3) zebrać wszystkie potrzebne dane JEDNYM zapytaniem "
-                 "(podzapytanie, CTE), żeby nie było drugiego odczytu. Kluczowe nieporozumienie: "
-                 "„transakcja” nie znaczy „spójny obraz” — spójność w sensie ACID dotyczy "
-                 "przejść między stanami, a nie tego, że wszystkie odczyty w transakcji widzą "
-                 "ten sam moment. Do tego służy jawna IZOLACJA."
+                 "READ COMMITTED pokazuje zatwierdzone dane z nowej migawki dla każdego "
+                 "polecenia. Zatwierdzone zmiany między SELECT-ami mogą powodować "
+                 "niepowtarzalny odczyt i fantomy. REPEATABLE READ zapewnia transakcji "
+                 "stały snapshot, więc w tym scenariuszu dwie sumy są zgodne; przy "
+                 "SERIALIZABLE należy być gotowym ponowić transakcję po błędzie. "
+                 "Inną możliwością jest jedno zapytanie albo odpowiednia blokada tabeli "
+                 "SHARE przed pierwszym odczytem, kosztem współbieżności. Same blokady "
+                 "wierszy SELECT FOR SHARE nie chronią przed nowymi wierszami i nie "
+                 "zapewniają stałej sumy bez dodatkowych założeń."
              ),
-             expect="READ COMMITTED daje nowy snapshot na każde polecenie; dla stałej sumy "
-                    "REPEATABLE READ lub blokada."),
+             expect="READ COMMITTED daje nowy snapshot na każde polecenie; stały snapshot zapewnia REPEATABLE READ. Blokady wierszy nie wykluczają nowych wierszy."),
 
         # ═════════════════════════════════════════════════ ENTITY FRAMEWORK ══
         Task(key="ef-v-include-i-filtrowanie-nawigacji", domain="entityframework",
@@ -492,41 +515,40 @@ def fill() -> None:
                  "    .Include(z => z.Pozycje.Where(p => p.Aktywna))\n"
                  "    .ToList();\n"
                  "```\n\n"
-                 "Kod nie kompiluje się z tym Where w wersji 5, a w nowszych kompiluje się "
+                 # F0407: filtrowane Include WPROWADZIŁO dopiero EF Core 5 (w 3.x brak
+                 # wsparcia); w nowszych wynik zależy od trackera (fixup / loaded).
+                 "Kod nie kompiluje się z tym Where w wersji 3, a w nowszych kompiluje się "
                  "i zwraca mniej danych niż oczekiwano, choć filtr wygląda na poprawny. "
                  "Wyjaśnij oba zachowania i podaj właściwe rozwiązanie."
              ),
              max_tokens=950,
              evaluator=must_have([
                  ["filtrowan", "filtrowane include", "filtered include", "where w include"],
-                 ["ef core 5", "wersji 5", "piąt", "piat", "starsz", "nie obsługuje", "brak wsparcia"],
+                 ["wprowadził", "wprowadzil", "wprowadzone w 5", "od wersji 5",
+                  "dopiero 5", "dopiero w 5", "wersja 5 wprowadza", "nowość w wersji 5",
+                  "ef core 5 wspiera", "3.x", "wersji 3", "starsze nie"],
                  ["projekcj", "select", "dto"],
                  ["całej kolekcji", "calej kolekcji", "całą kolekcj", "cala kolekcj",
                   "wszystkie pozycje"],
                  ["asnotracking", "splitquery", "podzapytanie", "osobne zapytanie", "dwa zapytania"],
              ]),
              solution=(
-                 "Są dwie rzeczy naraz. W EF Core 5 i starszych `Where` wewnątrz `Include` nie "
-                 "było w ogóle WSPIERANE — stąd błąd kompilacji, bo `Include` przyjmował "
-                 "wyrażenie zwracające kolekcję, a nie zapytanie; kompilator nie miał jak "
-                 "przyjąć filtru w tym miejscu. Nowsze wersje dopuszczają FILTROWANE INCLUDE, "
-                 "ale z ważnym zastrzeżeniem: filtr działa także na poziomie ładownia CAŁEJ "
-                 "KOLEKCJI, więc jeśli ta sama encja Zamowienie jest już śledzona w kontekście "
-                 "(np. wcześniej pobrana gdzie indziej), EF może zwrócić ją z już załadowanymi "
-                 "wszystkimi pozycjami albo — odwrotnie — z częścią, w zależności od tego, co "
-                 "trafiło pierwsze. To skutek identity map: encja istnieje raz, a Include "
-                 "dokłada do niej to, co znajdzie. Właściwe rozwiązanie: PROJEKCJA do DTO "
-                 "(`Select` z anonimowym typem), bo wtedy filtrujesz jawnie i dostajesz dokładnie "
-                 "te kolumny, które potrzebujesz — filtr siedzi w SQL i nie zależy od stanu "
-                 "kontekstu. Gdy projekcja jest niemożliwa, użyć filtrowanego Include świadomie "
-                 "(z `AsNoTracking()` i `AsSplitQuery()`, żeby uniknąć efektu kartezjańskiego "
-                 "przy wielu kolekcjach) i nie łączyć tego z wcześniej śledzonymi encjami. "
-                 "Reguła: Include służy do ładowania CAŁYCH relacji, a filtrowanie danych to "
-                 "zadanie projekcji — mieszanie tych dwóch celów zawsze kończy się danymi, "
-                 "których nikt nie potrafi przewidzieć."
+                 "Są dwie rzeczy naraz. Filtrowane Include (`Where` w `Include`) WPROWADZIŁO "
+                 "dopiero EF Core 5 — w 3.x i starszych `Include` przyjmował tylko proste "
+                 "wyrażenie nawigacji, więc filtr się nie kompilował (brak wsparcia, nie wina "
+                 "składni). Nowsze wersje filtr tłumaczą, ale wynik zależy od TRACKERA: filtr "
+                 "działa na poziomie ładowania CAŁEJ KOLEKCJI — jeśli ta sama encja jest już "
+                 "śledzona (np. wcześniej pobrana), fixup może dołożyć niepasujące śledzone "
+                 "wiersze albo uznać nawigację za załadowaną i pominąć doładowanie; stąd dane "
+                 "inne niż oczekiwane. Właściwe rozwiązanie: PROJEKCJA do DTO (`Select` "
+                 "z anonimowym typem) — filtr siedzi w SQL i nie zależy od stanu kontekstu. "
+                 "Gdy projekcja jest niemożliwa, filtrowane Include świadomie "
+                 "(z `AsNoTracking()` i `AsSplitQuery()` przy wielu kolekcjach) i nie łączyć "
+                 "tego z wcześniej śledzonymi encjami. Reguła: Include służy do ładowania "
+                 "CAŁYCH relacji, a filtrowanie danych to zadanie projekcji."
              ),
-             expect="Filtrowany Include: brak w EF Core 5, a i tak zależny od change trackera; "
-                    "właściwie projekcja Select do DTO."),
+             expect="Filtrowane Include WPROWADZIŁO EF Core 5 (w 3.x brak); wynik zależy od "
+                    "trackera; właściwie projekcja Select do DTO."),
 
         # ═════════════════════════════════════════════════════════ WNIOSKOWANIE ══
         Task(key="wniosk-v-z-falszu-wynika-wszystko", domain="wnioskowanie",

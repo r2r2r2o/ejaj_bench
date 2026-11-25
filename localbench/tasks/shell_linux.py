@@ -1,6 +1,7 @@
 """Linux shell i narzędzia systemowe: find, grep, awk, sed, uprawnienia, procesy, potoki."""
 from __future__ import annotations
 
+from ._shard07_review import pipefail
 from . import Task, register
 from ._ext import kw, sh_eval, sh_eval_from
 
@@ -29,7 +30,7 @@ _T += [
                        ("find -exec", ["find", "-exec", "-delete", "-print0"]),
                        ("glob/wc", ["wc -c", "grep -c", "awk end", "-maxdepth"])]),
          expect="`ls | wc -l` psuje się przy pustym globie i nazwach ze znakami nowej linii — użyj `find ... -print0 | xargs -0` "
-                "albo `find ... -exec rm -- {} +`; liczenie: `find . -maxdepth 1 -name '*.log' -type f | wc -l`."),
+                "albo `find ... -exec rm -- {} +`; liczenie: `find . -maxdepth 1 -name '*.log' -type f -printf x | wc -c`."),
     Task(key="linux-chmod", domain="linux", difficulty=1, lang="pl", title="Linux: uprawnienia",
          prompt=("Wyjaśnij `chmod 640 plik` — kto i co może (user/group/other, odczyt/zapis/wykonanie)? "
                  "Podaj dziesiętnie i binarnie. Maksymalnie 3 zdania."),
@@ -44,7 +45,7 @@ _T += [
                  "Użyj potoku: `awk` + `sort` + `uniq` + `sort -nr` + `head`.\nZwróć polecenie w ```bash."),
          max_tokens=550,
          evaluator=lambda text, _r=(""): _top_ip(text),
-         expect="awk '{print $1}' access.log | sort | uniq -c | sort -nr | head -5  (lub awk | sort | uniq -c | sort -k1,1nr)"),
+         expect="awk '{print $1}' access.log | sort | uniq -c | sort -nr | head -5 | awk '{print $2, $1}'"),
     Task(key="linux-awk-sum", domain="linux", difficulty=2, lang="pl", title="Linux: awk — suma kolumny",
          prompt=("Masz plik `sales.csv` z kolumnami `data;produkt;kwota`. Napisz polecenie `awk` sumujące kwoty "
                  "i wypisujące `SUMA: <liczba>` z dwoma miejscami po przecinku.\nZwróć polecenie w ```bash."),
@@ -119,7 +120,7 @@ _T += [
                  "Zwróć skrypt w ```bash."),
          max_tokens=600,
          evaluator=sh_eval_from(lambda text, _r=(""): _csv_script(text)),
-         expect="awk -F',' 'NR>1 {s+=$3; if ($3>m) {m=$3; id=$1}} END {printf \"SUMA: %.2f\\nMAX: %s\\n\", s, id}' data.csv"),
+         expect="awk -F',' 'NR>1 {s+=$3; if (NR==2 || $3>m) {m=$3; id=$1}} END {printf \"SUMA: %.2f\\nMAX: %s\\n\", s, id}' data.csv"),
     Task(key="linux-bash-real-rename", domain="linux", difficulty=2, lang="pl", title="Bash: masowa zmiana nazw (realny test)",
          prompt=("W katalogu są pliki `raport-2024-01.txt`, `raport-2024-02.txt`, ... Napisz skrypt, który "
                  "zmieni nazwy na `2024-01-raport.txt` (data na początek). Nie używaj `rename` (może nie być "
@@ -156,19 +157,17 @@ _T += [
                        ("cudzysłow", ["cudzysłow", "cudzyslow", "quotes", "\"$f\""]),
                        ("null glob / tablica", ["nullglob", "tablic", "array", "find -print0", "mapfile", "-print0"])]),
          expect="Bez cudzysłowów bash dzieli wartość po IFS (spacje), więc nazwa ze spacją rozpada się na kawałki. "
-                "Cudzysłów wokół całej zmiennej z listą daje jeden element. Poprawnie: tablica (`mapfile -t arr < <(find ...)`) "
+                "Cudzysłów wokół całej zmiennej z listą daje jeden element. Poprawnie: tablica (`mapfile -d '' -t arr < <(find ... -print0)`) "
                 "i `for f in \"${arr[@]}\"`, albo `find ... -print0 | while IFS= read -r -d '' f`."),
     Task(key="linux-edge-exit-code", domain="linux", difficulty=2, lang="pl", tags=["edge"],
          title="Edge case: kod wyjścia w potoku",
          prompt=("`set -o pipefail` — co zmienia i dlaczego bez niego `cmd | tee log` może zwrócić 0 mimo błędu? "
                  "Podaj status, który zwraca potok domyślnie. Maksymalnie 3 zdania."),
          max_tokens=350,
-         evaluator=kw([("ostatni", ["ostatnieg", "ostatni", "rightmost", "tee"]),
-                       ("pipefail", ["pipefail", "błąd", "blad", "niezerow", "pierwsz"]),
-                       ("set -e", ["set -e", "przerwie", "zatrzyma", "kończy", "konczy"])]),
-         expect="Domyślnie status potoku to kod ostatniego polecenia (`tee`), więc błąd wcześniejszego znika. "
-                "`set -o pipefail` zwraca kod pierwszego niezerowego polecenia w potoku. W połączeniu z `set -e` "
-                "skrypt przerwie się przy błędzie."),
+         evaluator=pipefail,
+         expect="Domyślnie status potoku to status ostatniego polecenia (`tee`). "
+                "Z pipefail potok zwraca status ostatniego od prawej polecenia, które zakończyło "
+                "się niezerowo, a zero, gdy wszystkie się powiodły."),
 ]
 
 
@@ -199,9 +198,14 @@ def _csv_script(text: str) -> tuple[float, str]:
     script = extract_code(text or "", ("bash", "sh", "shell")) or ""
     if not script.strip():
         return 0.0, "brak skryptu bash"
-    data = "id,nazwa,kwota\n1,alfa,10.50\n2,beta,99.99\n3,gamma,5.25\n"
-    return _run_bash(script, {"data.csv": data},
-                     [("out_contains", "SUMA: 115.74"), ("out_contains", "MAX: 2")])
+    cases = [
+        ("id,nazwa,kwota\n1,alfa,10.50\n2,beta,99.99\n3,gamma,5.25\n", "SUMA: 115.74\nMAX: 2\n"),
+        ("id,nazwa,kwota\na,A,-9\nb,B,-2\nc,C,-4\n", "SUMA: -15.00\nMAX: b\n"),
+        ("id,nazwa,kwota\nx,X,-1\ny,Y,0\nz,Z,-2\n", "SUMA: -3.00\nMAX: y\n"),
+    ]
+    results = [_run_bash(script, {"data.csv": data}, [("stdout_exact", expected), ("exit_zero", "EXIT=0")])
+               for data, expected in cases]
+    return min(score for score, _ in results), " | ".join(detail for _, detail in results)
 
 
 def _rename_script(text: str) -> tuple[float, str]:
@@ -212,9 +216,13 @@ def _rename_script(text: str) -> tuple[float, str]:
     if not script.strip():
         return 0.0, "brak skryptu bash"
     files = {"raport-2024-01.txt": "a", "raport-2024-02.txt": "b", "inne.txt": "c"}
-    return _run_bash(script, files,
-                     [("file_exists", "2024-01-raport.txt"), ("file_exists", "2024-02-raport.txt"),
-                      ("file_exists", "inne.txt")])
+    score, detail = _run_bash(script, files,
+                     [("file_exact", "2024-01-raport.txt::a"), ("file_exact", "2024-02-raport.txt::b"),
+                      ("file_absent", "raport-2024-01.txt"), ("file_absent", "raport-2024-02.txt"),
+                      ("file_exact", "inne.txt::c"), ("exit_zero", "EXIT=0")])
+    # Częściowy wynik 4/6 dla samego cp przekraczał próg zaliczenia,
+    # choć źródła pozostały na miejscu. Wszystkie warunki są konieczne.
+    return (1.0 if score == 1.0 else 0.0), detail
 
 
 def _levels_script(text: str) -> tuple[float, str]:
@@ -226,5 +234,11 @@ def _levels_script(text: str) -> tuple[float, str]:
         return 0.0, "brak skryptu bash"
     log = ("2026-11-10 10:00:01 INFO start\n2026-11-10 10:00:02 ERROR db\n"
            "2026-11-10 10:00:03 WARN retry\n2026-11-10 10:00:04 ERROR timeout\n")
-    return _run_bash(script, {"app.log": log},
-                     [("out_contains", "ERROR 2"), ("out_contains", "INFO 1"), ("out_contains", "WARN 1")])
+    # Dozwolona jest dowolna kolejność remisujących INFO i WARN.
+    score_a, detail_a = _run_bash(script, {"app.log": log},
+        [("stdout_exact", "ERROR 2\nINFO 1\nWARN 1\n"), ("exit_zero", "EXIT=0")])
+    if score_a == 1:
+        return score_a, detail_a
+    score_b, detail_b = _run_bash(script, {"app.log": log},
+        [("stdout_exact", "ERROR 2\nWARN 1\nINFO 1\n"), ("exit_zero", "EXIT=0")])
+    return max(score_a, score_b), detail_a + " | " + detail_b

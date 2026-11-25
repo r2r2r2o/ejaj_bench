@@ -1,0 +1,44 @@
+[
+  {
+    "key": "rx-h-kotwica-wielolinijkowa",
+    "label": "sufficient-multiline-answer",
+    "historical": 0.75,
+    "answer": "Włącz tryb re.MULTILINE (re.M): kotwica ^ oznacza wtedy początek każdej linii, a $ jej koniec, również po znaku nowej linii."
+  },
+  {
+    "key": "rx-h-katastrofalny-backtracking",
+    "label": "sufficient-linear-rewrite",
+    "historical": 0.5,
+    "answer": "Zagnieżdżone kwantyfikatory powodują wykładniczy backtracking na niedopasowanym sufiksie. Dla ^(a+)+$ usuń zagnieżdżenie i użyj ^a+$; dodatkowo wybierz silnik RE2 bez backtrackingu."
+  },
+  {
+    "key": "regex-h-kotwica-wielolinijkowa",
+    "label": "sufficient-re-m",
+    "historical": 0.75,
+    "answer": "Bez flagi m kotwice odnoszą się do całego tekstu, a nie do każdej linii. Włącz tryb multiline re.M; wtedy ^\\d+$ znajdzie całe linie z liczbami po znaku nowej linii."
+  },
+  {
+    "key": "llm-v-ograniczony-dekoder",
+    "label": "full-grammar-no-json",
+    "historical": 0.8,
+    "answer": "Gramatyka BNF daje gwarantowaną składnię kontraktu, ponieważ maskuje niedozwolone tokeny. Narzut dekodowania bywa większy, a semantyczną poprawność trzeba walidować osobno; zwykła prośba w promptcie niczego nie gwarantuje."
+  },
+  {
+    "key": "tool-u-umask-wspoldzielenie",
+    "label": "complete-sharing-no-acl-sticky",
+    "historical": 0.67,
+    "answer": "Wspólna grupa ma mieć zapis do katalogu; dodaj do niej użytkowników i ustaw ją jako grupę katalogu. Setgid (chmod 2770) dziedziczy grupę, a umask 002 pozostawia zapis dla grupy przy tworzeniu zwykłych plików; istniejące pliki popraw osobno. To wystarcza do opisanego współdzielenia."
+  },
+  {
+    "key": "tool-v-rsync-ukosnik",
+    "label": "complete-dry-run-no-delete",
+    "historical": 0.75,
+    "answer": "Brak końcowego ukośnika w źródle powoduje skopiowanie katalogu razem z nazwą jako podkatalog. Końcowy ukośnik oznacza samą zawartość; przed synchronizacją wykonaj rsync -av --dry-run --itemize-changes src/ dst/ i sprawdź listę zmian."
+  },
+  {
+    "key": "tool-u-cykl-zycia-kontenera",
+    "label": "single-process-sufficient",
+    "historical": 0.83,
+    "answer": "Kontener żyje tak długo, jak jego PID 1: aplikacja demonizuje się w tle, rodzic wychodzi z kodem zero i kontener się kończy. Wyłącz demonizację i uruchom proces na pierwszym planie przez exec w ENTRYPOINT, żeby odbierał SIGTERM; logi wysyłaj na stdout/stderr."
+  }
+]

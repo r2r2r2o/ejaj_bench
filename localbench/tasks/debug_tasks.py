@@ -92,7 +92,7 @@ def total(xs):
         title="Wspólny domyślny argument (mutable default)",
         prompt=(
             "Funkcja `add_item` ma klasyczny błąd: domyślna lista jest współdzielona między wywołaniami. "
-            "Napraw ją (ma zwracać nową listę zawierającą dod element). Zwróć kod w bloku ```python.\n\n"
+            "Napraw ją (ma zwracać nową listę zawierającą dodany element). Zwróć kod w bloku ```python.\n\n"
             "```python\n"
             "def add_item(item, box=[]):\n"
             "    box.append(item)\n"
@@ -105,6 +105,13 @@ def _test():
     assert add_item(1) == [1]
     assert add_item(2) == [2]
     assert add_item(3, [9]) == [9, 3]
+    original = _rpc_keep_list([9])
+    result = add_item(3, original)
+    assert result == [9, 3]
+    assert len(original) == 1 and original[0] == 9
+    empty = _rpc_keep_list([])
+    assert add_item(7, empty) == [7]
+    assert len(empty) == 0
     assert add_item(4) == [4]
     print('PASS')
 
@@ -184,6 +191,7 @@ def is_postal(code):
     ),
     Task(
         key="debug-kolejka", domain="debug", difficulty=3, lang="pl",
+        python_forbid_names=["reversed"], python_forbid_reverse_slice=True,
         title="Wyścig/zła kolejność w kodzie",
         prompt=(
             "Funkcja ma zwracać elementy w odwrotnej kolejności, ale zwraca tylko część listy i zmienia "

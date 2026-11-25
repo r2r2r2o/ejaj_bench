@@ -8,6 +8,7 @@ import re
 
 from . import Task, register
 from ._ext import has_num, kw, nums_all, seq
+from ._shard06_numeric import sequence
 
 _T: list[Task] = []
 
@@ -33,14 +34,14 @@ _T += [
          prompt=("Do pustego kopca minimum wstawiasz kolejno 5, 3, 8, 1. Podaj reprezentację tablicową "
                  "kopca po wszystkich wstawieniach. Format: `Kopiec: [a, b, c, d]`."),
          max_tokens=400,
-         evaluator=lambda t, _=(""): _heap_array(t),
+         evaluator=sequence("heap"),
          expect="Kopiec: [1, 3, 8, 5] — przy naprawie przez podnoszenie (bubble-up)."),
     Task(key="ds-bst-przejscie", domain="struktury_danych", difficulty=2, lang="pl",
          title="Struktury: BST — przejście pre-order",
          prompt=("Budujesz BST wstawiając kolejno 50, 30, 70, 20, 40, 60, 80. Podaj przejście PRE-ORDER. "
                  "Format: `Pre-order: a, b, c, ...`."),
          max_tokens=300,
-         evaluator=lambda t, _=(""): _preorder(t),
+         evaluator=sequence("bst"),
          expect="Pre-order: 50, 30, 20, 40, 70, 60, 80 (korzeń, lewe poddrzewo, prawe)."),
     Task(key="ds-hash-probing", domain="struktury_danych", difficulty=3, lang="pl",
          title="Struktury: tablica mieszająca i liniowe próbkowanie",
@@ -52,8 +53,8 @@ _T += [
          expect="Próby: 6 — 7→indeks 0 (1 próba), 14→0 zajęty, 1 (2), 21→0,1 zajęte, 2 (3)."),
     Task(key="ds-zlozonosc-operacji", domain="struktury_danych", difficulty=2, lang="pl",
          title="Struktury: złożoności operacji",
-         prompt=("Podaj średnią złożoność: (a) wyszukiwanie w dobrej tablicy mieszającej, "
-                 "(b) wstawianie do kopca, (c) wyszukiwanie w niezrównoważonym BST w najgorszym przypadku. "
+         prompt=("Podaj złożoność: (a) średnią dla wyszukiwania w dobrej tablicy mieszającej, "
+                 "(b) wstawianie do kopca w najgorszym przypadku, (c) wyszukiwanie w niezrównoważonym BST w najgorszym przypadku. "
                  "Format: `a: O(...), b: O(...), c: O(...)`."),
          max_tokens=350,
          evaluator=lambda t, _=(""): _ds_complexity(t),
@@ -61,7 +62,7 @@ _T += [
                 "niezrównoważone BST degeneruje się do listy."),
     Task(key="ds-drzewo-pelne", domain="struktury_danych", difficulty=2, lang="pl",
          title="Struktury: pełne drzewo binarne",
-         prompt=("Ile węzłów ma pełne drzewo binarne o wysokości 4 (korzeń na poziomie 1)? "
+         prompt=("Ile węzłów ma drzewo binarne o czterech poziomach, w którym wszystkie poziomy są całkowicie wypełnione (korzeń na poziomie 1)? "
                  "Format: `Węzły: <liczba>`."),
          max_tokens=250,
          evaluator=has_num(15, 1e-9, ["węzł", "wezl", "poziom"]),
@@ -86,10 +87,11 @@ _T += [
     Task(key="ds-kolejka-cykliczna", domain="struktury_danych", difficulty=3, lang="pl", tags=["edge"],
          title="Pułapka: kolejka cykliczna",
          prompt=("Kolejka cykliczna w tablicy rozmiaru 5 ma head = 4 i tail = 1 (indeksy, bez licznika). "
+                 "head wskazuje następny element do odczytu, tail następne wolne miejsce do zapisu. "
                  "Ile elementów zawiera, jeśli używamy jednego wolnego slotu? Format: `Elementów: <liczba>`."),
          max_tokens=350,
-         evaluator=has_num(3, 1e-9, ["element", "slotu", "rozmiar"]),
-         expect="Elementów: 3 — (1 − 3) mod 5 = 3."),
+         evaluator=has_num(2, 1e-9, ["element", "slotu", "rozmiar"]),
+         expect="Elementów: 2 — (1 − 4) mod 5 = 2."),
 
     # ------------------------------------------------------------- kod (realnie)
     Task(key="ds-topk-kod", domain="struktury_danych", difficulty=2, lang="pl",
@@ -129,6 +131,11 @@ def _test():
     assert balanced('(((') is False
     assert balanced('') is True
     assert balanced('a(b)c[d]') is True
+    assert balanced('([)]') is False, 'nawiasy krzyżują się'
+    assert balanced(')([') is False, 'zamknięcie przed otwarciem'
+    assert balanced('}{') is False
+    assert balanced('([]') is False
+    assert balanced('x{a[(b)c]}y') is True
     print('PASS')
 
 _test()
@@ -159,6 +166,27 @@ def _test():
     assert inorder(root) == [20, 30, 40, 50, 60, 70, 80], inorder(root)
     root2 = insert(None, 5)
     assert inorder(root2) == [5]
+
+    # Sprawdź faktyczną strukturę drzewa, nie tylko posortowany wynik.
+    # Dict wg promptu albo obiekt z typowymi nazwami pól.
+    def fields(node):
+        if isinstance(node, dict):
+            return node['v'], node['l'], node['r']
+        for names in (('v', 'l', 'r'), ('value', 'left', 'right'),
+                      ('val', 'left', 'right'), ('key', 'left', 'right')):
+            try:
+                return tuple(getattr(node, name) for name in names)
+            except (AttributeError, KeyError):
+                continue
+        raise AssertionError('węzeł musi udostępniać wartość, lewe i prawe dziecko')
+    def check(node, low, high):
+        if node is None:
+            return []
+        value, left, right = fields(node)
+        assert (low is None or value > low) and (high is None or value < high)
+        return check(left, low, value) + [value] + check(right, value, high)
+    assert check(root, None, None) == [20, 30, 40, 50, 60, 70, 80]
+    assert check(root2, None, None) == [5]
     print('PASS')
 
 _test()
@@ -211,6 +239,20 @@ def _test():
     c4.put('k', 1, 0)
     c4.put('k', 2, 5)
     assert c4.get('k', 12) == 2
+    # Równość ttl jest jeszcze ważna; dopiero więcej niż ttl wygasa.
+    c5 = TTLCache(2, 10)
+    c5.put('edge', 7, 0)
+    assert c5.get('edge', 9) == 7
+    assert c5.get('edge', 10) == 7
+    assert c5.get('edge', 11) == -1
+    # A jest najnowsze wg LRU, ale wygasło; B jest starsze wg LRU, lecz żywe.
+    c6 = TTLCache(2, 10)
+    c6.put('A', 1, 0); c6.put('B', 2, 5)
+    assert c6.get('A', 9) == 1
+    c6.put('C', 3, 11)
+    assert c6.get('B', 11) == 2, 'wygasłe A nie może wyprzeć żywego B'
+    assert c6.get('A', 11) == -1
+    assert c6.get('C', 11) == 3
     print('PASS')
 
 _test()

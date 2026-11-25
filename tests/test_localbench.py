@@ -582,7 +582,10 @@ def test_reference_answers_score_high():
     for task in TASKS:
         if task.solution:
             ans = task.solution
-            if ans.lstrip().startswith("```"):
+            if task.key in {"instrukcje-h-liczba-od-tylu", "instr-json", "instr-format-tabela"}:
+                # Formaty bez dodatkowego opakowania: lista, surowy JSON i tabela.
+                answer = ans
+            elif ans.lstrip().startswith("```"):
                 answer = ans          # wzorzec już opakowany (hard_top.py) — nie dublujemy
             else:
                 fence = {"code": "python", "sql": "sql", "cs": "csharp", "postgres": "sql",
@@ -592,7 +595,13 @@ def test_reference_answers_score_high():
             answer = task.expect
         else:
             continue
-        score, detail = _evaluate(task, answer)
+        # Brak toolchainu (INFRASTRUKTURA) to brak pomiaru, nie wynik.
+        try:
+            score, detail = _evaluate(task, answer)
+        except Exception as exc:  # noqa: BLE001
+            if "INFRASTRUKTURA" in str(exc) or "Toolchain" in type(exc).__name__:
+                continue
+            raise
         if score < 0.8:
             failures.append((task.key, score, detail[:120]))
     assert not failures, failures
@@ -1616,9 +1625,13 @@ def test_postgres_toolchain_lub_pominiecie():
 
 def test_kotlin_tasks_reject_wrong_output():
     """Kotlin oceniany po realnym wyjściu, nie po słowach: zła liczba = 0 pkt."""
+    from localbench.native_ext import toolchain_status
     from localbench.quality import _evaluate
     from localbench.tasks import get_tasks
 
+    if not toolchain_status()["kotlin"]["ok"]:
+        import pytest as _pt
+        _pt.skip("brak kompilatora Kotlin/JVM")
     task = [t for t in get_tasks(domains=["kotlin"]) if t.key == "kt-podstawy"][0]
     good = "```kotlin\n" + task.solution + "\n```"
     bad = good.replace("sum()", "sum() + 1")
@@ -2791,12 +2804,12 @@ def test_etap25_zla_odpowiedz_nadal_zero():
 
 
 def test_etap25_boxed_wygrywa_z_liczba_z_tresci():
-    """`\\boxed{5}` przy oczekiwanej 3 to zero — nawet jeśli 3 jest w treści zadania."""
+    """`\\boxed{5}` przy oczekiwanej 2 to zero — nawet jeśli 2 jest w treści."""
     from localbench.tasks import get_tasks
     from localbench.quality import _evaluate
 
     task = {t.key: t for t in get_tasks(domains=["struktury_danych"])}["ds-kolejka-cykliczna"]
-    odpowiedz = ("Kolejka o rozmiarze 5, head = 3. Liczba elementów wynosi \\( 4 + 1 = 5 \\).\n\n"
+    odpowiedz = ("Kolejka ma head = 4 i tail = 1, możliwe są 2 elementy. Liczba elementów wynosi \\( 4 + 1 = 5 \\).\n\n"
                  "**Odpowiedź:**\n\\[\n\\boxed{5}\n\\]")
     assert _evaluate(task, odpowiedz)[0] == 0.0, "boxed musi wskazywać wynik, nie liczba z treści"
 
@@ -3189,7 +3202,9 @@ def test_etap27_kazde_zadanie_ma_wymagane_konkrety():
     słów odmowy — inaczej „nie da się” wystarcza."""
     bez = []
     for t in _adv():
-        clo = [c.cell_contents for c in (t.evaluator.__closure__ or [])]
+        import inspect
+        inner = inspect.unwrap(t.evaluator)
+        clo = [c.cell_contents for c in (inner.__closure__ or [])]
         musi = next((c for c in clo if isinstance(c, list)), None)
         if not musi:
             bez.append(t.key)
@@ -3355,12 +3370,16 @@ def test_etap28_c_kotlin_js_maja_wzorzec_bez_ogrodzenia():
     `extract_code` przy braku ogrodzenia sprawdzał tylko Pythona — goły kod C,
     Kotlin czy JS był odrzucany („brak bloku kodu”), a wzorzec oceniany na 0.
     """
+    from localbench.native_ext import toolchain_status
     from localbench.tasks import get_tasks
     from localbench.quality import _evaluate
+    kt_ok = toolchain_status()["kotlin"]["ok"]
     zle = []
     for t in get_tasks():
         if t.kind not in ("c", "cpp", "kotlin", "java", "js"):
             continue
+        if t.kind == "kotlin" and not kt_ok:
+            continue  # brak toolchainu: weryfikuje siostrzany test z kotlinc
         if not t.solution:
             continue
         sc, det = _evaluate(t, t.solution)
@@ -3660,7 +3679,13 @@ def test_odmowa_nie_zbiera_punktow_czastkowych():
         if not (t.solution or "").strip():
             continue
         for odp in ODMOWY:
-            ocena = _evaluate(t, odp)[0]
+            # Brak toolchainu (INFRASTRUKTURA) to brak pomiaru, nie wynik.
+            try:
+                ocena = _evaluate(t, odp)[0]
+            except Exception as exc:  # noqa: BLE001
+                if "INFRASTRUKTURA" in str(exc) or "Toolchain" in type(exc).__name__:
+                    break
+                raise
             if ocena > 0.10:
                 zle.append((t.key, t.kind, odp[:20], round(ocena, 2)))
     assert not zle, f"odmowa zbiera punkty ({len(zle)}): {zle[:10]}"
@@ -3682,7 +3707,13 @@ def test_wymagania_nie_placa_za_nieobecnosc():
         if not (t.solution or "").strip():
             continue
         for a in odp:
-            ocena = _evaluate(t, a)[0]
+            # Brak toolchainu (INFRASTRUKTURA) to brak pomiaru, nie wynik.
+            try:
+                ocena = _evaluate(t, a)[0]
+            except Exception as exc:  # noqa: BLE001
+                if "INFRASTRUKTURA" in str(exc) or "Toolchain" in type(exc).__name__:
+                    break
+                raise
             # wyjątek: „42" bywa POPRAWNĄ odpowiedzią (rozum-ciag: ciąg 2,6,12,20,30,?)
             if t.solution.strip().startswith("42") or t.solution.strip() == "42":
                 continue
@@ -3726,7 +3757,14 @@ def test_zaden_wzorzec_nie_dostaje_punktu_za_smiec():
         if not (t.solution or "").strip():
             continue
         for s in smieci:
-            ocena = _evaluate(t, s)[0]
+            # Zadanie niewykonalne bez toolchainu (INFRASTRUKTURA) nie jest
+            # dowodem punktowania śmiecia — brak pomiaru, nie wynik > 0.
+            try:
+                ocena = _evaluate(t, s)[0]
+            except Exception as exc:  # noqa: BLE001
+                if "INFRASTRUKTURA" in str(exc) or "Toolchain" in type(exc).__name__:
+                    break
+                raise
             if ocena > 0.0:
                 zle.append((t.key, s, round(ocena, 2)))
     assert not zle, f"śmieci zbierają punkty ({len(zle)}): {zle[:12]}"
@@ -5623,8 +5661,8 @@ def test_poprawione_klucze_nadal_lapia_poprawna_odpowiedz():
 
     rej = {t.key: t for t in get_tasks()}
     przypadki = {
-        "yaml-podstawy": "Bez cudzysłowów to liczba (int), w cudzysłowach to napis (str). "
-                         "Listę zapisuje się myślnikami: - a, - b, - c.",
+        "yaml-podstawy": "TYP: Bez cudzysłowów to liczba (int), w cudzysłowach to napis (str).\n"
+                         "LISTA: [a, b, c]",
         # odpowiedź musi pokryć WSZYSTKIE 4 grupy: tautologia, and, zakres, negacja
         "debug-h-blad-w-warunku": "Warunek jest tautologią — zawsze prawdziwy. Trzeba użyć "
                                   "koniunkcji (and) i sprawdzić zakres obustronnie, a nie "
@@ -6449,8 +6487,8 @@ def test_wybrana_litera_i_wybrany_mechanizm_decyduja_o_punkcie():
     csv = rej["csv-u-streaming-duzy-plik"]
     proza = ("Czytaj plik strumieniowo, kawałek po kawałku (chunksize), bo nie można "
              "wczytać całego pliku do pamięci. Sumę i licznik agreguj na bieżąco — średnia "
-             "to suma podzielona przez licznik. Top 10 trzymaj w heapq. Pamięć robocza jest "
-             "stała, nie rośnie z rozmiarem pliku.")
+             "to średnia z sumy / licznik. Top 10 trzymaj w heapq. Nie uśredniaj średnich; "
+             "agreguj klucze zewnętrznie na dysku, by ograniczyć pamięć niezależnie od liczby kontrahentów.")
     ocena, det = _evaluate(csv, proza)
     assert ocena == 1.0, f"poprawna odpowiedź dostała {ocena:.2f} ({det})"
 
@@ -7029,7 +7067,13 @@ def test_numery_punktow_listy_nie_sa_odpowiedzia():
     for a in artefakty:
         assert _brak_odpowiedzi(a), f"bramka przepuszcza artefakt: {a!r}"
         for t in get_tasks():
-            ocena, _ = _evaluate(t, a, cs_compile=False)
+            # Brak toolchainu (INFRASTRUKTURA) to brak pomiaru, nie wynik.
+            try:
+                ocena, _ = _evaluate(t, a, cs_compile=False)
+            except Exception as exc:  # noqa: BLE001
+                if "INFRASTRUKTURA" in str(exc) or "Toolchain" in type(exc).__name__:
+                    continue
+                raise
             assert ocena == 0.0, f"{t.key} daje {ocena:.2f} za {a!r}"
 
     # KRÓTKIE POPRAWNE odpowiedzi MUSZĄ przechodzić — to nie może być cenzura
@@ -7042,7 +7086,13 @@ def test_numery_punktow_listy_nie_sa_odpowiedzia():
         ref = getattr(t, "solution", None) or getattr(t, "expect", None) or ""
         if not ref:
             continue
-        assert _evaluate(t, ref, cs_compile=False)[0] >= 0.999, f"referencja padła: {t.key}"
+        try:
+            wynik = _evaluate(t, ref, cs_compile=False)[0]
+        except Exception as exc:  # noqa: BLE001
+            if "INFRASTRUKTURA" in str(exc) or "Toolchain" in type(exc).__name__:
+                continue
+            raise
+        assert wynik >= 0.999, f"referencja padła: {t.key}"
 
 
 def test_wzorzec_regex_dopasowujacy_pustke_nie_zbiera_punktow():
@@ -7080,8 +7130,15 @@ def test_wzorzec_regex_dopasowujacy_pustke_nie_zbiera_punktow():
     # 3) żadna referencja w rejestrze nie straciła punktu
     for t in get_tasks():
         ref = getattr(t, "solution", None) or ""
-        if ref:
-            assert _evaluate(t, ref, cs_compile=False)[0] >= 0.999, f"referencja padła: {t.key}"
+        if not ref:
+            continue
+        try:
+            wynik = _evaluate(t, ref, cs_compile=False)[0]
+        except Exception as exc:  # noqa: BLE001
+            if "INFRASTRUKTURA" in str(exc) or "Toolchain" in type(exc).__name__:
+                continue
+            raise
+        assert wynik >= 0.999, f"referencja padła: {t.key}"
 
 
 def test_manifest_wykrywa_zmiane_kryteriow_regex():
@@ -9552,7 +9609,9 @@ def test_granica_wzorca_jest_asymetryczna_potega_nie_blokuje():
 
     t = next(x for x in get_tasks() if x.key == "prawd-u-ruina-gracza")
     probs = _probki_dla(t)
-    pelna = ("P = 11%, bo q/p = 1,222^10 (bariery pochłaniające), a kapitał startowy "
+    # F0428: poprawna wartość to 11,9% (≈12%), nie 11% — próbka mechaniki
+    # guarda zaktualizowana; testowana własność (trafienie „1,222^”) bez zmian.
+    pelna = ("P = 12%, bo q/p = 1,222^10 (bariery pochłaniające), a kapitał startowy "
              "to rezerwa — ruina gracza.")
     assert _evaluate(t, pelna, cs_compile=False)[0] == 1.0, _evaluate(t, pelna, cs_compile=False)
     # próbka pojedynczego wzorca dalej nie może zebrać pełnego punktu
@@ -10564,7 +10623,7 @@ while f:
 
 
 def test_85_wszystkie_zadania_kodowe_przechodza_przez_rpc():
-    """#85: 62 zadania z `test_code` muszą dostać 1.0 po zmianie mechanizmu.
+    """#85: 66 zadań z `test_code` muszą dostać 1.0 po zmianie mechanizmu.
 
     Protokół obsługuje: globals(), stanowe obiekty (LRU/TTL), własne wyjątki,
     DataFrame przez bezpieczny JSON, `open()` plików danych, dekoratory,
@@ -10572,12 +10631,14 @@ def test_85_wszystkie_zadania_kodowe_przechodza_przez_rpc():
     """
     from localbench.tasks import get_tasks
     from localbench.sandbox import run_python_sandboxed
+    from localbench.util import extract_code
 
     zadania = [t for t in get_tasks() if getattr(t, "test_code", None)]
-    assert len(zadania) == 62, f"zmieniła się liczba zadań kodowych: {len(zadania)}"
+    assert len(zadania) == 66, f"zmieniła się liczba zadań kodowych: {len(zadania)}"
     zle = []
     for t in zadania:
-        r = run_python_sandboxed(t.solution or "", t.test_code, t.data_files,
+        # Wzorce mogą zawierać ogrodzenia Markdown, tak jak odpowiedź modelu.
+        r = run_python_sandboxed(extract_code(t.solution or ""), t.test_code, t.data_files,
                                  timeout_s=25)
         if not r["passed"] or r.get("grader") != "rpc":
             zle.append((t.key, r["output"][:150]))

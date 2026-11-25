@@ -40,7 +40,8 @@ Zasady wpisane w plik (wnioski z etapów 29–32):
 from __future__ import annotations
 
 from . import Task, register
-from ..static_eval import must_have
+from ._ext import has_num
+from ..static_eval import must_have, reject_specific_claim
 
 
 def fill() -> None:
@@ -89,14 +90,7 @@ def fill() -> None:
                  "żeby nikt nie został na miejscu?"
              ),
              max_tokens=700,
-             evaluator=must_have([
-                 ["13"],
-                 ["zaokrągl", "zaokragl", "w górę", "w gore", "sufit", "ceil"],
-                 ["12,5", "12.5"],
-                 ["nie można", "nie mozna", "nie da się", "nie da sie", "zabraknie", "za mało",
-                  "za malo"],
-                 ["dzielenie", "iloraz", "podziel"],
-             ]),
+             evaluator=has_num(13, 0, require_leading=False),
              solution=(
                  "Poprawna odpowiedź to 13 aut. Dzielenie 100 / 8 = 12,5 daje liczbę aut "
                  "potrzebnych „statystycznie”, ale auta są całkowite: 12 aut mieści tylko 96 osób, "
@@ -117,29 +111,22 @@ def fill() -> None:
              prompt=(
                  "Dział A ma 10 osób i średnią pensję 4000 zł. Dział B ma 30 osób i średnią "
                  "8000 zł. Prezes policzył średnią firmową jako (4000 + 8000) / 2 = 6000 zł. "
-                 "Iloma osobami się pomylił i jaka jest prawdziwa średnia?"
+                 "O ile złotych się pomylił i jaka jest prawdziwa średnia?"
              ),
              max_tokens=800,
              evaluator=must_have([
-                 ["5000"],
+                 ["7000", "7 000"],
                  ["10 i 30", "10 oraz 30", "40 osób", "40 osob", "40 pracownik"],
                  ["wag", "ważon", "wazon", "liczebnoś", "liczebnos"],
-                 ["zawyż", "zawyzz", "zawyzył", "zawyzenie", "zawyża", "zawyza", "zawyża"],
-                 ["mniejszy dział", "mniejszym dziale", "przeważa", "przewaza", "więcej osób",
-                  "wiecej osob"],
+                 ["zaniż", "zaniz", "niedoszac", "za mał", "za mal", "poniżej", "ponizej"],
+                 ["1000", "1 000"],
              ]),
              solution=(
-                 "Prawdziwa średnia to 5000 zł, a nie 6000 zł — prezes ZAWYŻYŁ wynik o 1000 zł. "
-                 "Błąd polega na policzeniu zwykłej średniej z dwóch średnich, czyli pominięciu "
-                 "LICZEBNOŚCI (wag). Dział A to 10 osób, dział B to 30 osób, razem 40 osób; "
-                 "suma pensji = 10 × 4000 + 30 × 8000 = 40 000 + 240 000 = 280 000 zł, więc "
-                 "280 000 / 40 = 5000 zł. Średnia ważona wagami (10 i 30) daje więc 5000 zł. "
-                 "Wynik zaniżony? Nie — ZAWYŻONY, bo w firmie PRZEWAŻA mniejszy dział B? "
-                 "Odwrotnie: przeważa dział A z niższą pensją, więc prawdziwa średnia jest "
-                 "niższa niż prosta średnia z dwóch liczb. Reguła: średnią ze średnich wolno "
-                 "uśredniać tylko wtedy, gdy grupy są równo liczne; inaczej zawsze waż wagami."
+                 "Razem jest 40 osób. Średnia ważona to (10 × 4000 + 30 × 8000) / 40 = 7000 zł. "
+                 "Prezes zaniżył wynik o 1000 zł: więcej osób pracuje w dziale "
+                 "z wyższą średnią pensją."
              ),
-             expect="5000 zł; prosta średnia z dwóch średnich pomija liczebność (10 vs 30)."),
+             expect="7000 zł; wynik 6000 zł jest zaniżony o 1000 zł."),
 
         # ═══════════════════════════════════════════════════════ PROGRAMOWANIE ══
         Task(key="prog-h-usuwanie-z-listy-w-petli", domain="programowanie",
@@ -154,7 +141,7 @@ def fill() -> None:
                  "            xs.remove(x)\n"
                  "    return xs\n"
                  "```\n\n"
-                 "Dla `[2, 4, 6]` działa. Dla `[2, 4, 5]` wynik to `[4, 5]`. Wyjaśnij, "
+                 "Dla `[2, 4, 6]` wynik to `[4]`. Dla `[2, 4, 5]` wynik to `[4, 5]`. Wyjaśnij, "
                  "dlaczego element zostaje, i podaj poprawną wersję."
              ),
              max_tokens=900,
@@ -173,9 +160,7 @@ def fill() -> None:
                  "sposób POMIJA element, który właśnie wskoczył na zwolnione miejsce. "
                  "Dla [2, 4, 5]: iterator stoi na 2 (indeks 0), usuwa je; 4 trafia na indeks 0, "
                  "iterator idzie na indeks 1 — czyli na 5 — i 4 nigdy nie zostaje sprawdzone. "
-                 "To dlatego [2, 4, 6] działa: po każdym usunięciu na zwolnione miejsce wchodzi "
-                 "kolejna parzysta, która zostaje pominięta... a właściwie przy trzech parach "
-                 "wynik wyszedł pusty tylko dlatego, że 6-1 = przesunięcie wypadło poza zakres. "
+                 "Dla [2, 4, 6] także zostaje pominięte 4, więc wynikiem jest [4]. "
                  "Poprawka: nie modyfikuj listy, którą iterujesz — zbuduj NOWĄ LISTĘ, np. "
                  "`return [x for x in xs if x % 2 != 0]`, albo iteruj po kopii "
                  "(`for x in xs[:]`) i usuwaj z oryginału. Wersja z listą składaną jest "
@@ -200,7 +185,6 @@ def fill() -> None:
                  ["moc", "energi"],
                  ["kilowatogodzin", "kwh to", "jednostk"],
                  ["mnożenie", "mnozenie", "iloczyn", "pomnoż", "pomnoz", "razy czas"],
-                 ["dżul", "dzul", "juli", "21,6", "21.6"],
              ]),
              solution=(
                  "Student pomylił MOC z ENERGIĄ. Moc (2 kW) mówi, jak szybko energia płynie; "
@@ -260,7 +244,7 @@ def fill() -> None:
              max_tokens=900,
              evaluator=must_have([
                  ["{4, 6}", "4, 6", "4 i 6", "czwórk", "czwork"],
-                 ["1/6", "jedna szóst", "jedna szost", "2/6", "1/3"],
+                 ["2/6", "1/3"],
                  ["rozłączn", "rozlaczn", "wykluczaj"],
                  ["jednocześnie", "jednoczesn", "naraz", "oba naraz", "łącznie", "lacznie"],
                  ["pustym", "zbiorem pustym", "pusty", "zero"],
@@ -325,8 +309,9 @@ def fill() -> None:
              prompt=(
                  "Program liczy liczbę elementów tablicy przez `sizeof(tab) / sizeof(tab[0])` "
                  "w funkcji `main` i dostaje 10. Ta sama linia przeniesiona do funkcji "
-                 "`void f(int tab[])` daje 2. Skompilowało się bez ostrzeżeń przy `-Wall`. "
-                 "Wyjaśnij wynik i podaj dwa poprawne sposoby przekazania rozmiaru."
+                 "`void f(int tab[])` daje 2. Na starszym kompilatorze przechodziło to przy "
+                 "`-Wall` bez ostrzeżeń. Wyjaśnij wynik i podaj dwa poprawne sposoby "
+                 "przekazania rozmiaru."
              ),
              max_tokens=900,
              evaluator=must_have([
@@ -336,6 +321,12 @@ def fill() -> None:
                  ["argument", "parametr"],
                  ["sizeof", "rozmiar"],
                  ["makro", "#define", "rozmiar_tab", "sizeof(tab) / sizeof(tab[0])", "const size_t"],
+                 # F0422: nowe GCC ostrzegają (-Wsizeof-array-argument w -Wall) —
+                 # samo „ostrzega" by łapało też starą tezę „nie ostrzega",
+                 # więc grupa wymaga nazwy diagnostyki albo zakresu (nowe GCC).
+                 ["-wsizeof", "sizeof-array", "ostrzegają", "ostrzegaja",
+                  "ostrzega, że", "ostrzega, ze", "nowe gcc", "nowy gcc",
+                  "nowe kompilator", "nowsz", "gcc 1", "część -wall", "czesc -wall"],
              ]),
              solution=(
                  "W C tablica jako ARGUMENT funkcji ulega rozpadowi na WSKAŹNIK: `void f(int tab[])` "
@@ -343,9 +334,11 @@ def fill() -> None:
                  "ROZMIAR WSKAŹNIKA (na maszynie 64-bitowej 8 bajtów, na 32-bitowej 4), a nie "
                  "rozmiar tablicy. Dla `int` na 64 bitach: 8 / 4 = 2 — i stąd wynik 2, niezależny "
                  "od tego, ile elementów naprawdę przekazano. W `main` tablica jest jeszcze "
-                 "prawdziwą tablicą, więc `sizeof` zwraca 40 bajtów i wychodzi 10. Kompilator "
-                 "nie ostrzega przy `-Wall`, bo ten kod jest formalnie poprawny — wyrażenie "
-                 "ma po prostu inny sens niż autor myślał. Poprawne rozwiązania: (1) przekazać "
+                 "prawdziwą tablicą, więc `sizeof` zwraca 40 bajtów i wychodzi 10. Starsze "
+                 "kompilatory nie ostrzegały przy `-Wall`, bo ten kod jest formalnie poprawny "
+                 "— wyrażenie ma po prostu inny sens niż autor myślał; nowe GCC OSTRZEGAJĄ "
+                 "(`-Wsizeof-array-argument`, część `-Wall`) wprost, że `sizeof` na parametrze "
+                 "zwraca rozmiar wskaźnika. Poprawne rozwiązania: (1) przekazać "
                  "rozmiar osobnym PARAMETREM `size_t n` — najbardziej jawne, (2) zdefiniować "
                  "MAKRO `#define ROZMIAR_TAB(t) (sizeof(t) / sizeof((t)[0]))` i używać go TYLKO "
                  "w miejscu, gdzie tablica jest jeszcze tablicą, (3) opakować tablicę w strukturę "
@@ -380,15 +373,16 @@ def fill() -> None:
                  "przekazywany przez wartość, więc kompilator tworzy NOWY obiekt typu "
                  "statycznego `Figura` — z części bazowej — i kopiuje do niego tylko składowe "
                  "bazy. Część pochodna (pola `Kwadrat`) nie ma gdzie się zmieścić i znika. "
-                 "Wywołanie `f.pole()` idzie przez vtable typu STATYCZNEGO, czyli `Figura`, "
-                 "a nie przez typ DYNAMICZNY obiektu, więc polimorfizm nie ma szans zadziałać — "
-                 "wykonuje się wersja z bazy. To nie jest błąd kompilatora, tylko skutek "
-                 "kopiowania przez wartość: polimorfizm wymaga pośrednictwa. Rozwiązanie: "
-                 "przekazać przez REFERENCJĘ (`Figura&`) albo WSKAŹNIK, wtedy żadna kopia nie "
-                 "powstaje i vtable pozostaje ten sam. Ze DESTRUKTOREM jest podobnie: przy "
-                 "obcięciu niszczony jest obiekt tymczasowy typu `Figura`, więc woła się "
-                 "destruktor bazy — destruktor pochodny nigdy się nie wykona, nawet gdyby był "
-                 "wirtualny, bo obiekt pochodny nigdy nie powstał. To także powód, dla którego "
+                 "Wywołanie `f.pole()` idzie przez vtable kopii — kopia MA TYP DYNAMICZNY "
+                 "`Figura`, więc POLIMORFIZM działa poprawnie, tyle że na obciętym obiekcie: "
+                 "wykonuje się wersja z bazy, bo DYNAMICZNY typ to `Figura` (a typ STATYCZNY "
+                 "parametru też). To nie jest błąd kompilatora, tylko skutek kopiowania przez "
+                 "wartość: polimorfizm wymaga pośrednictwa. Rozwiązanie: przekazać przez "
+                 "REFERENCJĘ (`Figura&`) albo WSKAŹNIK, wtedy żadna kopia nie powstaje i vtable "
+                 "pozostaje ten sam. Z DESTRUKTOREM: powstały dwa ODRĘBNE obiekty — kopia typu "
+                 "`Figura` jest ZNISZCZONA swoim (wirtualnym, ale bazowym) destruktorem, "
+                 "a ORYGINAŁ (`Kwadrat` wołającego) zostanie zniszczony osobno, własnym "
+                 "destruktorem, gdy skończy się jego życie. To także powód, dla którego "
                  "nie wolno trzymać polimorficznych obiektów w kontenerze `std::vector<Figura>` — "
                  "trzeba `std::vector<std::unique_ptr<Figura>>`."
              ),
@@ -400,10 +394,11 @@ def fill() -> None:
              difficulty=3, tags=["edge"],
              title="Python: `is` działa, dopóki liczby są małe (H)",
              prompt=(
-                 "W konsoli `a = 256; b = 256; a is b` daje `True`, a `a = 257; b = 257; a is b` "
-                 "daje `False`. Ten sam program w pliku `.py` może dać `True` w obu przypadkach. "
-                 "Wyjaśnij, co naprawdę porównuje `is`, i dlaczego wynik zależy od miejsca "
-                 "uruchomienia."
+                 "W konsoli `a = 256; b = 256; a is b` daje `True`. Dla 257 wpisane w OSOBNYCH "
+                 "liniach (`>>> a = 257`, potem `>>> b = 257`) `a is b` daje `False` — ale "
+                 "ta sama linia `a = 257; b = 257; a is b` może dać `True`. Ten sam program "
+                 "w pliku `.py` może dać `True` w obu przypadkach. Wyjaśnij, co naprawdę "
+                 "porównuje `is`, i dlaczego wynik zależy od miejsca uruchomienia."
              ),
              max_tokens=900,
              evaluator=must_have([
@@ -412,19 +407,32 @@ def fill() -> None:
                  ["obiektów", "obiekt", "adres", "id("],
                  ["[-5", "-5", "od -5 do 256", "małych liczb", "malych liczb", "internowa",
                   "intern"],
-                 ["kompilator", "constant folding", "składni", "skladni", "bytecode", "stałych"],
+                 ["kompilator", "składni", "skladni", "bytecode", "stałych"],
                  ["==", "==", "wartość", "wartosc", "równość", "rownosc"],
+                 # F0417: ponowne użycie literału 257 to łączenie stałych (pooling)
+                 # w obrębie jednostki kompilacji — osobne wejścia dają osobne
+                 # obiekty; to szczegół implementacji, nie gwarancja języka.
+                 ["constant pooling", "pooling", "łączenie stałych",
+                  "laczenie stalych", "jednostk", "osobne wejścia",
+                  "osobne wejscia", "osobnych wejś", "osobnych wejs",
+                  "szczegół implementacji", "szczegol implementacji",
+                  "nie gwarancja", "implementacji cpython"],
              ]),
              solution=(
                  "`is` porównuje TOŻSAMOŚĆ, czyli adresy obiektów (`id(a) == id(b)`), a nie "
                  "wartości — do wartości służy `==`. W CPythonie małe liczby całkowite "
                  "od −5 DO 256 są tworzone raz przy starcie i współdzielone (INTERNOWANE), "
                  "więc dwie zmienne o tej wartości wskazują TEN SAM OBIEKT i `is` daje True. "
-                 "Dla 257 gwarancji nie ma: `a = 257; b = 257` to dwa osobne OBIEKTY, stąd "
-                 "False. W pliku `.py` wynik może się zmienić, bo KOMPILATOR wykonuje sklejanie "
-                 "STAŁYCH (constant folding) i jeśli oba literały trafią do tej samej STAŁEJ "
-                 "w BYTECODE, obie zmienne dostaną tę samą referencję. To wyjaśnia, czemu "
-                 "`257 is 257` w jednej linii daje True, a przez zmienne — nie. Wniosek "
+                 "Dla 257 gwarancji nie ma: wpisane w OSOBNYCH WEJŚCIACH (`>>> a = 257`, "
+                 "potem `>>> b = 257`) to dwa osobne OBIEKTY, stąd False — ale JEDNA LINIA "
+                 "ze średnikami kompiluje się jako całość i KOMPILATOR może przechować "
+                 "literał 257 raz na JEDNOSTKĘ kompilacji (ŁĄCZENIE STAŁYCH, constant "
+                 "pooling), więc obie zmienne dostają tę samą referencję i `is` daje True. "
+                 "W pliku `.py` wynik może się zmienić z tego samego powodu: jeśli oba "
+                 "literały trafią do tej samej STAŁEJ w BYTECODE, obie zmienne dostaną tę "
+                 "samą referencję. To wyjaśnia, czemu `257 is 257` w jednej linii daje True, "
+                 "a przez zmienne z osobnych wejść — False. Ponowne użycie stałych to szczegół "
+                 "implementacji CPython, nie gwarancja języka. Wniosek "
                  "praktyczny: `is` wolno używać wyłącznie do `None`, `True`, `False` i do "
                  "celowego sprawdzenia tej samej instancji; do RÓWNOŚCI zawsze `==`. Liczby "
                  "zmiennoprzecinkowe i napisy nie podlegają żadnej gwarancji internizacji."
@@ -435,41 +443,23 @@ def fill() -> None:
         # ═══════════════════════════════════════════════════════════════ AZURE ══
         Task(key="azure-h-replikacja-a-odczyt-po-przelaczeniu", domain="azure",
              difficulty=3, tags=["edge", "statyczna"],
-             title="Azure: dysk GRS po przełączeniu nie ma danych (H)",
-             prompt=(
-                 "Aplikacja w Azure używa dysku zarządzanego z replikacją geograficzną (GRS) "
-                 "i Storage konta również GRS. Po awarii regionu zespół przełącza ruch do "
-                 "regionu zapasowego i aplikacja nie widzi części plików. Zespół twierdzi, że "
-                 "„przecież dane były replikowane geograficznie”. Co przeoczono?"
-             ),
+             title="Azure: odzyskiwanie danych po awarii regionu (H)",
+             prompt=("Aplikacja używa dysku zarządzanego Azure i konta Storage GRS. "
+                     "Po awarii regionu przełączono ruch do innego regionu, lecz brakuje części plików. "
+                     "Wyjaśnij osobno ograniczenia obu zasobów i wskaż plan odtworzenia."),
              max_tokens=950,
              evaluator=must_have([
-                 ["dysk", "dysku", "managed disk", "stref"],
-                 ["stref", "stre", "zone", "region"],
-                 ["terminowe", "async", "asynchroniczn", "opóźnien", "opoznien", "lag"],
-                 ["przełączeniu", "przelaczeniu", "failover", "tryb awaryjny"],
-                 ["kopia", "backup", "snapshot", "odtworzen", "rpo"],
+                 ["lrs", "zrs"], ["asynchroniczn", "async", "opóźnien", "opoznien", "lag"],
+                 ["failover", "przełączen", "przelaczen"],
+                 ["kopia", "kopii", "backup", "site recovery", "snapshot"], ["rpo", "utrac", "brak ostatnich"]
              ]),
-             solution=(
-                 "Dwa różne mechanizmy zostały pomylone. Dysk zarządzany z replikacją "
-                 "geograficzną NIE JEST dostępny w regionie zapasowym w zwykłym trybie: "
-                 "replika geograficzna jest ASYNCHRONICZNA (opóźnienie, lag), a jego przełączenie "
-                 "to osobna operacja i w większości konfiguracji dysk obsługuje tylko jedną "
-                 "strefę dostępności — po awarii STREFY dysk w innym regionie wymaga jawnego "
-                 "odtworzenia z kopii zapasowej lub snapshotu. Konto Storage w GRS ma podobny "
-                 "problem: dane w regionie pomocniczym są replikowane asynchronicznie i po "
-                 "przełączeniu (failover, tryb awaryjny) obowiązuje RPO — ostatnie sekundy lub "
-                 "minuty zapisów mogły nie dotrzeć. Stąd „część plików nie istnieje”: to nie "
-                 "utrata, a różnica czasu replikacji. Co przeoczono w projekcie: (1) traktowano "
-                 "replikację jako BACKUP, a replikacja chroni przed awarią infrastruktury, nie "
-                 "przed błędem aplikacji ani przed lagiem, (2) nie sprawdzono, czy dyski są "
-                 "strefowo nadmiarowe, (3) nie było planu odtworzenia z KOPII i testu, jaki jest "
-                 "faktyczny RPO i RTO. Wniosek: georeplikacja obniża ryzyko sprzętowe, ale "
-                 "odtworzenie wymaga jawnej procedury, a dane sprzed przełączenia trzeba "
-                 "traktować jako mogące brakować ostatnich minut."
-             ),
-             expect="Georeplikacja jest asynchroniczna i nie jest backiem; dysk wymaga "
-                    "odtworzenia; obowiązuje RPO i przełączenie to osobna operacja."),
+             solution=("Dyski zarządzane mają redundancję LRS lub ZRS, a nie tryb GRS; "
+                       "odtworzenie w innym regionie wymaga osobnej usługi, np. Site Recovery "
+                       "lub kopii zapasowej. Konto Storage GRS replikuje między regionami "
+                       "asynchronicznie: failover może utracić ostatnie zapisy (RPO). "
+                       "Replikacja nie zastępuje backupu; przetestuj odtworzenie i RPO/RTO."),
+             expect="Managed disks: LRS/ZRS, nie GRS; odtworzenie przez kopię lub Site Recovery. "
+                    "Storage GRS: asynchroniczne, failover i możliwa utrata danych (RPO); test backupu."),
 
         # ═════════════════════════════════════════════════════════════════ GCP ══
         Task(key="gcp-h-alert-budzetowy-nie-wylacza", domain="gcp",
@@ -525,25 +515,14 @@ def fill() -> None:
                  ["serializ", "protobuf", "bajt"],
                  ["klient", "kanał", "kanal", "channel"],
              ]),
-             solution=(
-                 "Winny jest DOMYŚLNY limit rozmiaru komunikatu: w gRPC wynosi 4 MiB zarówno po "
-                 "stronie odbioru, jak i wysyłki — i dotyczy to każdego pojedynczego komunikatu, "
-                 "a nie całej odpowiedzi. Gdy zserializowany PROTOBUF przekracza ten rozmiar, "
-                 "biblioteka odrzuca wiadomość na poziomie transportu i zwraca RESOURCE_EXHAUSTED, "
-                 "choć serwer ma zapas RAM. Na serwerze parametr nazywa się "
-                 "`max_receive_message_length` (dla żądań), a na KLIENCIE symetrycznie — "
-                 "bo limit sprawdzają obie strony i podniesienie tylko jednej nic nie da. "
-                 "Sam limit można podnieść, ale to leczenie objawu: duży komunikat zajmuje "
-                 "pamięć w całości, blokuje KANAŁ (HTTP/2 multiplexuje, ale jeden ogromny "
-                 "komunikat opóźnia resztę) i nie skaluje się. Prawidłowe rozwiązania: "
-                 "PAGINACJA (limit + token/offset) albo STRUMIENIOWANIE po stronie serwera "
-                 "(`stream` w definicji metody), gdzie każdy komunikat jest mały, a klient "
-                 "przetwarza je na bieżąco. Warto też sprawdzić, czy odpowiedź nie jest "
-                 "rozdęta: powtarzające się pola tekstowe i nadmiarowe liczby w PROTOCIE "
-                 "potrafią zwiększyć rozmiar kilkukrotnie."
-             ),
-             expect="Domyślny limit 4 MiB na komunikat; podnieść max_receive_message_length po obu "
-                    "stronach lub użyć paginacji/strumieniowania."),
+             solution=("Sprawdź szczegóły RESOURCE_EXHAUSTED: możliwy jest limit rozmiaru "
+                       "pojedynczej odpowiedzi protobuf. W C-core 1.76 domyślny limit odbioru to 4 MiB, "
+                       "a wysyłanie domyślnie nie ma określonego limitu. Dużą odpowiedź odbiera klient, "
+                       "więc sprawdź jego grpc.max_receive_message_length i ewentualny jawny limit "
+                       "wysyłania serwera; limit odbioru serwera dotyczy żądania. Opcje i wartości zależą "
+                       "od implementacji. Zamiast jednego dużego komunikatu rozważ paginację lub "
+                       "strumieniowanie mniejszych komunikatów i koszty pamięci."),
+             expect="Zweryfikuj komunikat błędu; dla dużej odpowiedzi sprawdź limit odbioru klienta i ewentualny limit wysyłania serwera; paginacja lub streaming."),
 
         # ════════════════════════════════════════════════════════════ POSTGRESQL ══
         Task(key="postgres-h-not-in-z-null", domain="postgres",
@@ -598,32 +577,39 @@ def fill() -> None:
                  "co jeszcze może spowodować ten sam efekt."
              ),
              max_tokens=950,
+             # F0408: AsEnumerable NIE buforuje — zmienia WIĄZANIE operatorów na
+             # LINQ-to-Objects (strumień, nadal śledzony); buforuje dopiero ToList.
              evaluator=must_have([
                  ["ienumerable", "ienumerable", "klient", "w pamięci", "w pamieci"],
                  ["iqueryable", "iqueryable", "drzewo wyrażeń", "drzewo wyrazen", "expression tree"],
                  ["sql", "tłumacz", "tlumacz", "przetłumacz", "przetlumacz", "server"],
                  ["tolist", "materializ", "ściąga", "sciaga", "pobiera", "pobranie"],
                  ["asnotracking", "tostring", "selektor", "projekcj", "podzapytanie", "func<"],
+                 ["nie materializuje", "nie buforuje", "nie buforują", "strumieniowo",
+                  "strumieniowe", "streaming", "wiązanie operatorów", "wiazanie operatorow",
+                  "zmienia wiązanie", "buforuje dopiero", "dopiero tolist"],
              ]),
              solution=(
                  "`AsEnumerable()` zmienia typ na IEnumerable i kończy tłumaczenie: dalej pracuje "
                  "LINQ to Objects, więc `Where` wykonuje się W PAMIĘCI, na obiektach już "
-                 "pobranych. EF Core nie ma jak zobaczyć lambdy, bo to zwykły delegat, a nie "
+                 "pobieranych. EF Core nie ma jak zobaczyć lambdy, bo to zwykły delegat, a nie "
                  "DRZEWO WYRAŻEŃ — nie da się jej PRZETŁUMACZYĆ na SQL. Efekt: `SELECT * FROM "
-                 "Klienci` bez żadnego filtra, potem 2 mln obiektów w RAM (3 GB), a filtr "
-                 "działa na koniec. `AsQueryable()`/`IQueryable` zachowuje drzewo wyrażeń, więc "
-                 "`Where` ląduje w klauzuli WHERE i SERVER zwraca kilkaset wierszy — stąd "
-                 "natychmiastowy wynik. Ten sam efekt wywołuje każda operacja, która "
-                 "MATERIALIZUJE dane przed filtrem: `ToList()` w środku łańcucha, `AsEnumerable`, "
-                 "`ToArray`, iterowanie po `foreach` w połowie zapytania, wywołanie metody "
-                 "C#-owej w predykacie (nie do przetłumaczenia → wyjątek albo ciche przejście "
-                 "do pamięci), a także `SELECT`-owanie całych encji zamiast PROJEKCJI "
-                 "(`Select` tylko potrzebnych pól). Do tego brak `AsNoTracking()` w odczycie "
-                 "dokłada narzut change trackera. Reguła: filtr i projekcja przed "
-                 "materializacją; `AsEnumerable` ma sens wyłącznie na samym końcu."
+                 "Klienci` bez żadnego filtra, a filtr działa na koniec. `AsQueryable()`/"
+                 "`IQueryable` zachowuje drzewo wyrażeń, więc `Where` ląduje w klauzuli WHERE "
+                 "i SERVER zwraca kilkaset wierszy — stąd natychmiastowy wynik. Ważne: "
+                 "`AsEnumerable` samo NIE MATERIALIZUJE (nie buforuje) — zmienia WIĄZANIE "
+                 "operatorów na LINQ-to-Objects, a dane płyną STRUMIENIOWO; buforuje dopiero "
+                 "`ToList()`/`ToArray`. Śledzenie nadal działa (enumerowane encje trafiają do "
+                 "trackera). Ten sam efekt (filtr w pamięci) wywołuje też `ToList()` w środku "
+                 "łańcucha, iterowanie `foreach` w połowie zapytania, wywołanie metody C#-owej "
+                 "w predykacie (nie do przetłumaczenia → wyjątek albo ciche przejście do "
+                 "pamięci) oraz `SELECT`-owanie całych encji zamiast PROJEKCJI (`Select` tylko "
+                 "potrzebnych pól). Do tego brak `AsNoTracking()` w odczycie dokłada narzut "
+                 "change trackera. Reguła: filtr i projekcja przed końcem łańcucha; "
+                 "`AsEnumerable` ma sens wyłącznie na samym końcu."
              ),
-             expect="AsEnumerable kończy tłumaczenie na SQL — filtr idzie w pamięci po pobraniu "
-                    "wszystkiego. Filtrować na IQueryable."),
+             expect="AsEnumerable kończy tłumaczenie (filtr w pamięci); samo nie buforuje — "
+                    "zmienia wiązanie, strumień; buforuje ToList. Filtrować na IQueryable."),
 
         # ═════════════════════════════════════════════════════════ WNIOSKOWANIE ══
         Task(key="wniosk-h-konieczny-czy-wystarczajacy", domain="wnioskowanie",
@@ -635,14 +621,14 @@ def fill() -> None:
                  "A gdyby zdanie brzmiało „Student dostanie stypendium tylko jeśli zda egzamin”?"
              ),
              max_tokens=850,
-             evaluator=must_have([
+             evaluator=reject_specific_claim(must_have([
                  ["nie wynika", "nie musi", "błąd", "nieuprawnion"],
                  ["wystarczaj", "wystarczajac"],
                  ["konieczn"],
                  ["afirmacja następnika", "afirmacja nastepnika", "następnik", "nastepnik",
                   "poprzednik"],
                  ["kontrapozycj", "odwrócen", "odwrocen"],
-             ]),
+             ]), [r"to jest kontrapozycja pierwszej\s+wersji"]),
              solution=(
                  "Wniosek NIE WYNIka z pierwszego zdania: „jeśli P, to Q” mówi tylko, że zdanie "
                  "egzaminu jest warunkiem WYSTARCZAJĄCYM stypendium — gwarantuje stypendium, ale "
@@ -653,8 +639,8 @@ def fill() -> None:
                  "odrywania („zdał → ma stypendium”). Druga wersja zdania zmienia wszystko: "
                  "„stypendium tylko jeśli zda egzamin” znaczy „jeśli stypendium, to egzamin”, "
                  "czyli zdanie egzaminu jest warunkiem KONIECZNYM. Wtedy z faktu stypendium "
-                 "poprawnie wynika, że egzamin został zdany — i to jest kontrapozycja pierwszej "
-                 "wersji. Różnica jednego słowa odwraca kierunek implikacji; w praktyce to "
+                 "poprawnie wynika, że egzamin został zdany — nowe zdanie jest odwrotnością "
+                 "pierwszego, nie jego kontrapozycją. Różnica jednego słowa odwraca kierunek implikacji; w praktyce to "
                  "najczęstsze źródło błędów w regulaminach i umowach."
              ),
              expect="Nie wynika — to afirmacja następnika. „Tylko jeśli” odwraca warunek: "
@@ -711,31 +697,20 @@ def fill() -> None:
              ),
              max_tokens=950,
              evaluator=must_have([
-                 ["uśrednia", "usrednia", "średnia", "srednia", "maskuje", "rozmywa", "rozciencza"],
-                 ["udział", "udzial", "900", "4%"],
-                 ["percentyl", "p95", "p99", "percentyla"],
-                 ["krótki", "krotki", "krótkotrwał", "krotkotrwal", "chwilow"],
-                 ["alert", "prog", "próg", "okno krótsze", "okno krotsze", "max", "szczyt"],
+                 ["żądań", "zadan", "request", "próbek", "probek"],
+                 ["średnia", "srednia", "uśrednia", "usrednia"],
+                 ["krótk", "krotk", "max", "szczyt"],
+                 ["przekrocze", "powyżej", "powyzej", "liczb", "odsetek"],
              ]),
-             solution=(
-                 "Bo ŚREDNIA w długim oknie UŚREDNIA i ROZCIEŃCZA krótkie zdarzenia: 40 sekund "
-                 "po 30 s w oknie 900 sekund to zaledwie ~4% udziału. Nawet gdyby w tym czasie "
-                 "wszystkie żądania trwały 30 s, wkład do ŚREDNIEJ wyniesie kilkaset milisekund — "
-                 "a resztę okna wypełniają normalne odpowiedzi po 200 ms. Matematycznie: "
-                 "(40 × 30000 + 860 × 200) / 900 ≈ 1525 ms tylko wtedy, gdyby 30 s trwało "
-                 "całe 40 s dla WSZYSTKICH; przy realistycznym ruchu i kolejkach wynik spada "
-                 "znacznie poniżej progu. Dlatego metryka uśredniająca nie jest w stanie "
-                 "pokazać, że COŚ SIĘ STAŁO — z założenia gubi ogony rozkładu. Co zmienić: "
-                 "(1) liczyć PERCENTYLE (p95, p99) zamiast średniej — awaria natychmiast "
-                 "przesuwa ogon; (2) dodać alerty na krótkie okna (1–5 min) obok długich, żeby "
-                 "KRÓTKOTRWAŁY skok nie rozpuścił się w tle; (3) śledzić SZCZYT (max) i liczbę "
-                 "żądań przekraczających próg, bo to bezpośrednia miara zakresu awarii; "
-                 "(4) alertować na odsetek błędów i na spadek przepustowości, a nie tylko na "
-                 "czas. Zasada: średnia opisuje typowy przypadek, a użytkownik pamięta najgorszy "
-                 "— dlatego ALERT musi patrzeć na ogon rozkładu, nie na jego środek."
-             ),
-             expect="40 s w oknie 15 min to ~4% — średnia rozcieńcza skok; używać percentyli p95/p99, "
-                    "krótkich okien i liczby przekroczeń progu."),
+             solution=("Średnia jest ważona liczbą ukończonych żądań, nie samym czasem awarii. "
+                       "Bez liczby żądań w obu okresach nie znamy przyczyny; mały udział wolnych "
+                       "żądań może rozcieńczyć skok. Przykład: 9 żądań po 30000 ms i 1481 po "
+                       "200 ms daje średnią 380 ms. Przy równym ruchu przez 40 s i 860 s "
+                       "średnia wyniosłaby około 1524 ms, czyli ponad próg. Sprawdź też okna "
+                       "ukończeń i żądania jeszcze niezakończone. Monitoruj liczbę i odsetek "
+                       "przekroczeń w krótkich oknach, ewentualnie max z polityką szumu. "
+                       "Percentyle p95 i p99 pomagają, ale rzadkie zdarzenia mogą nie zmienić obu."),
+             expect="Średnia zależy od liczby żądań i okna ukończeń; monitoruj liczbę przekroczeń lub max w krótkich oknach. Percentyle mogą przeoczyć rzadkie zdarzenia."),
 
         # ═══════════════════════════════════════════════════════════════ WZORCE ══
         Task(key="wzorce-h-adapter-ukrywa-semantyke", domain="wzorce",
@@ -762,7 +737,7 @@ def fill() -> None:
                  "OD 0, więc adapter musi wykonać KONWERSJĘ (page = offset + 1), a nie przepisać "
                  "wartość. Bez tego powstaje klasyczny błąd OFF-BY-ONE: `offset` 0 trafia jako "
                  "strona 0, której biblioteka nie zna i zwraca pustkę, a przy ostatniej stronie "
-                 "adapter prosi o stronę o JEDEN za daleko — ostatni rekord nigdy nie wychodzi. "
+                 "adapter prosi o stronę o JEDEN za wcześnie — ostatnia strona nie jest żądana. "
                  "Testy przeszły, bo sprawdzały tylko to, co da się zaobserwować w środku "
                  "zakresu, i nie dotykały GRANIC (pierwsza i ostatnia strona) ani pustego "
                  "wyniku. To sedno problemu: adapter ukrywa różnicę, więc nikt już nie pamięta, "
@@ -787,35 +762,26 @@ def fill() -> None:
                  "pamięć, i podaj dwie poprawki."
              ),
              max_tokens=900,
-             evaluator=must_have([
-                 ["stos", "stosu", "stack"],
+             evaluator=reject_specific_claim(must_have([
+                 ["stos", "stack"],
                  ["głębokoś", "glebokos", "głębok", "glebok", "poziom"],
-                 ["ramk", "ramkę", "ramke", "ramki", "stack frame", "wywołani"],
-                 ["ogon", "ogonow", "tail", "accumulator", "akumulator"],
-                 ["logarytmiczn", "o(log n)", "log n", "iteracyjn", "pętli", "petli"],
+                 ["ramk", "stack frame"],
+                 ["logarytmiczn", "o(log n)", "log n", "log₂", "log2"],
+                 ["iteracyjn", "iteracj", "jawnym stosem", "bufor", "lokaln"],
+             ]), [
+                 r"glebokosc[^.!?\n]{0,35}(?:rosnie|jest|wynosi)[^.!?\n]{0,20}liniow",
+                 r"milion(?:a|ow)?\s+(?:zywych\s+)?(?:poziomow|ramek)",
              ]),
              solution=(
-                 "Pamięć nie znika w kopcu, tylko na STOSIE: każde wywołanie odkłada RAMKĘ "
-                 "(argumenty, adres powrotu, zmienne lokalne) i zdejmuje ją dopiero po powrocie. "
-                 "Przy podziale na pół GŁĘBOKOŚĆ rekurencji wynosi log₂ n ≈ 20, więc teoretycznie "
-                 "stos jest płaski — ale to prawda tylko wtedy, gdy oba wywołania są OGONOWE "
-                 "albo gdy drzewo jest rzeczywiście zbalansowane. W praktyce problem pojawia się, "
-                 "gdy jedna gałąź jest wywoływana rekurencyjnie, a wynik drugiej trzymany w "
-                 "ramce: wtedy głębokość rośnie liniowo, a każda ramka czeka z wynikiem. "
-                 "Do tego dochodzi koszt ramki: kilkadziesiąt bajtów × głębokość, a przy "
-                 "domyślnym limicie stosu (kilka MB) 1 000 000 poziomów to gwarantowany crash "
-                 "— niezależnie od tego, jak szybki jest procesor. Poprawki: (1) zamienić "
-                 "rekurencję na ITERACJĘ z jawną strukturą (stos/lista do przetwarzania) — "
-                 "pamięć przenosi się do kopca i przestaje zależeć od limitu systemowego; "
-                 "(2) zastosować rekurencję OGONOWĄ z AKUMULATOREM (choć Python i Java jej nie "
-                 "optymalizują, więc to działa tylko w językach z TCO) lub podnieść limit stosu, "
-                 "co jest obejściem, a nie rozwiązaniem. Warto też sprawdzić, czy drzewo na "
-                 "pewno jest zbalansowane: przy złych danych „dziel na pół” degeneruje się do "
-                 "liniowego i LOGARYTMICZNE złożenie przestaje obowiązywać — wtedy czas też "
-                 "rośnie jak O(n²)."
+                 "Przy rzeczywistym podziale obu zakresów na pół głębokość stosu jest "
+                 "logarytmiczna, także gdy ramki rodziców zachowują wyniki pierwszej gałęzi. "
+                 "Dla miliona elementów to około 21 poziomów, nie milion. Przepełnienie "
+                 "mogą wyjaśniać duże lokalne bufory lub inna rzeczywista rekurencja; "
+                 "bez kodu i rozmiaru ramek nie można wskazać jednej przyczyny. Należy "
+                 "sprawdzić implementację. Poprawki: przenieść lub zmniejszyć duże dane "
+                 "lokalne oraz zastąpić rekurencję iteracją z jawnym stosem."
              ),
-             expect="Pamięć to ramki na stosie; głębokość bywa liniowa mimo O(n) czasu. "
-                    "Iteracja z jawnym stosem albo rekurencja ogonowa."),
+             expect="Przy dzieleniu na pół głębokość to O(log n), także bez TCO; sprawdzić rozmiar ramek i kod. Możliwe poprawki: mniejsze bufory oraz iteracja z jawnym stosem."),
 
         # ═══════════════════════════════════════════════════════ PROBABILISTYKA ══
         Task(key="prob-h-paradoks-dwoch-kopert", domain="probabilistyka",

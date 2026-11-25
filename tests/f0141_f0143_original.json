@@ -1,0 +1,12 @@
+[
+  {
+    "finding": "F0141",
+    "key": "dane-u-kpi-nie-monotoniczne",
+    "answer": "Wskaźnik to iloraz, więc rośnie także wtedy, gdy rośnie MIANOWNIK przy słabszym wzroście licznika. Skoro liczba WEJŚĆ wzrosła mocniej niż zamówień, iloraz spada, mimo że wartości bezwzględne rosną. To nie błąd, tylko skutek zmiany ruchu — często po kampanii, która sprowadza dużo osób o niższej intencji zakupu. Sprawdzenie: rozbić wskaźnik na SEGMENTY albo KOHORTY (źródło ruchu, urządzenie, nowi vs powracający) i policzyć go w każdej grupie osobno. Jeśli w każdej grupie wskaźnik jest stabilny, a całość spadła, to efekt mieszania (Simpson) — zmienił się skład ruchu, nie skuteczność. Decyzja powinna opierać się na porównaniu grup, a nie na zagregowanej liczbie."
+  },
+  {
+    "finding": "F0143",
+    "key": "docker-u-warstwy-a-rozmiar",
+    "answer": "Obraz składa się z WARSTW, a rozmiar to suma warstw, nie stan końcowy systemu plików. Usunięcie pliku w TEJ SAMEJ warstwie, w której został utworzony, nie zmniejsza obrazu — warstwa nadal zawiera dane, a kolejna tylko je zasłania. Dlatego pobieranie i USUWANIE w jednej instrukcji RUN ma sens, a rozdzielenie ich na dwie instrukcje już nie. Druga, skuteczniejsza technika to budowanie WIELOETAPOWE: osobny ETAP BUDOWANIA z kompilatorami i cache, a do obrazu wynikowego kopiuje się tylko artefakty. Efekt: obraz zawiera to, co potrzebne w czasie działania, a nie narzędzia budowania. Diagnostyka: historia warstw pokaże, która z nich zajmuje najwięcej."
+  }
+]

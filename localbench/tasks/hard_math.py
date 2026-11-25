@@ -13,18 +13,31 @@ from ..util import numbers
 
 
 def _two_numbers(a: float, b: float):
-    """Ocena: w odpowiedzi muszą być OBIE liczby (kolejność dowolna, zapis dowolny).
-
-    Dlaczego nie `must_have`: model może napisać „y_w = −8” albo „wierzchołek ma y = -8”,
-    a wzorcowy zapis bywa inny („y_w = f(3) = ... = −8”). Ocena po wartościach liczbowych
-    jest odporna na zapis, ale nadal wymaga TRAFIENIA w obie wartości.
-    """
+    """Dwie przypisane wielkości; krótka para bez etykiet jest w kolejności pytania."""
+    import re
+    from ..util import fold_diacritics
     def _ev(text: str, _r: str = "") -> tuple[float, str]:
-        found = numbers(text or "")
-        hits = sum(1 for want in (a, b) if any(abs(v - want) < 0.01 for v in found))
-        return (1.0 if hits == 2 else 0.0), (
-            "ok" if hits == 2 else f"trafiono {hits}/2 wymaganych wartości ({a}, {b})")
-
+        body = fold_diacritics((text or '').lower()).replace('−', '-').replace('**', '')
+        first = re.compile(r'(?<!\w)(?:y_?w|wspolrzedn\w*\s+(?:y|wierzcholk\w*)|wierzcholek\w*\s+(?:ma\s+)?y)\s*(?:=|:|wynosi|to)\s*')
+        second = re.compile(r'\bsum\w*(?:\s+(?:obu\s+)?miejsc\s+zerowych)?\s*(?:=|:|wynosi|to)\s*')
+        def assigned(pattern):
+            values = []
+            for match in pattern.finditer(body):
+                tail = re.split(r'[;\n]|,(?!\d)|\.(?!\d)', body[match.end():], maxsplit=1)[0]
+                tail = re.split(r'\b(?:suma|natomiast|a\s+suma)\b', tail, maxsplit=1)[0]
+                vals = numbers(tail)
+                if vals:
+                    values.append(vals[-1])
+            return values
+        vertex, total = assigned(first), assigned(second)
+        if vertex and total:
+            ok = all(abs(v-a) < .01 for v in vertex) and all(abs(v-b) < .01 for v in total)
+            return (1.0, 'wartości przypisane do wielkości') if ok else (0.0, 'błędne przypisanie wartości')
+        if not vertex and not total and re.fullmatch(r'\s*-?\d+(?:[.,]\d+)?\s*(?:,|;|\s+i\s+)\s*-?\d+(?:[.,]\d+)?\s*[.!]?\s*', body):
+            vals = numbers(body)
+            ok = len(vals) == 2 and abs(vals[0]-a) < .01 and abs(vals[1]-b) < .01
+            return (1.0, 'para w kolejności pytania') if ok else (0.0, 'błędna para wyników')
+        return 0.0, 'brak rozpoznawalnych dwóch przypisań'
     return _ev
 
 

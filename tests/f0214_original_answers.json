@@ -1,0 +1,8 @@
+{
+  "tool-kubectl": "1) kubectl get pods -n prod\n2) kubectl logs api-1 -n dev\n3) kubectl exec -it other-pod -n dev -- /bin/sh",
+  "tool-git-bisect": "```bash\ngit bisect start\ngit bisect bad v1.0\ngit bisect good HEAD\ngit bisect reset\n```",
+  "tool-tar-archiwum": "```bash\ntar -czf other.tar.gz other\ntar -xzf other.tar.gz\n```",
+  "tool-curl-json": "curl -X POST -H 'Content-Type: application/json' -d '{\"name\":\"Bob\"}' https://other.example/users",
+  "tool-umask": "plik: 755, katalog: 644",
+  "tool-docker-podstawy": "Obraz to niemutowalny szablon, kontener to jego uruchomiona instancja. W -p 8080:80 port 80 jest na hoście, a 8080 w kontenerze."
+}

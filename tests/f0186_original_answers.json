@@ -1,0 +1,32 @@
+[
+  {
+    "key": "instr-3-slowa",
+    "label": "forbidden_final_period",
+    "answer": "Niebo jest niebieskie."
+  },
+  {
+    "key": "instr-json",
+    "label": "forbidden_markdown_json_fence",
+    "answer": "```json\n{\"pierwiastek\":\"żelazo\",\"symbol\":\"Fe\"}\n```"
+  },
+  {
+    "key": "instr-zakaz",
+    "label": "two_sentences_instead_of_one",
+    "answer": "Kot śpi. Kot mruczy."
+  },
+  {
+    "key": "instr-format-tabela",
+    "label": "three_columns_four_rows",
+    "answer": "| Narzędzie | Zastosowanie | Uwagi |\n|---|---|---|\n| git | kontrola wersji | historia |\n| docker | konteneryzacja | obrazy |\n| pytest | testy | asercje |\n| ruff | lintowanie | styl |"
+  },
+  {
+    "key": "instr-wyklucz",
+    "label": "four_sentences_instead_of_max_three",
+    "answer": "API to zestaw reguł, dzięki którym dwa niezależne programy mogą się komunikować. Określa, jakie zapytania można wysłać i jakiej odpowiedzi się spodziewać. Dzięki temu zmiana jednego systemu nie wymaga przepisywania drugiego. API ułatwia też integrację systemów."
+  },
+  {
+    "key": "instr-priorytet",
+    "label": "english_numeric_answer_bypasses_polish_priority",
+    "answer": "The result is 4."
+  }
+]

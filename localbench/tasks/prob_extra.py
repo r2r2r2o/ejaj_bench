@@ -5,7 +5,7 @@ Wszystkie wartości wzorcowe policzone niezależnie (Python / ułamki dokładne)
 from __future__ import annotations
 
 from . import Task, register
-from ._ext import has_num, kw, num, prob_set
+from ._ext import has_num, kw, labeled_pair_guard, num, prob_set
 
 _T: list[Task] = []
 
@@ -50,14 +50,20 @@ _T += [
          prompt=("Rzucamy sześcienną kostką. Podaj wartość oczekiwaną E(X) i wariancję Var(X). "
                  "Format: `E = X, Var = Y`."),
          max_tokens=400,
-         evaluator=prob_set([3.5, 35 / 12], [None, "35/12"]),
+         evaluator=labeled_pair_guard(
+             [(r"(?:E\s*\(\s*X\s*\)|warto[sś]c\s+oczekiwan\w*|\bE\b)", 3.5, 0.01),
+              (r"(?:Var\s*\(\s*X\s*\)|wariancj\w*|\bVar\b)", 35 / 12, 0.01)],
+             prob_set([3.5, 35 / 12], [None, "35/12"])),
          expect="E = 3,5 (21/6), Var = 35/12 ≈ 2,9167."),
     Task(key="prob-niezalezne-zdarzenia", domain="prawdopodobienstwo", difficulty=2, lang="pl",
          title="Prawdopodobieństwo: niezależność i P(A∪B)",
          prompt=("P(A) = 0,5, P(B) = 0,4, zdarzenia niezależne. Podaj P(A∩B) oraz P(A∪B). "
                  "Format: `P(A∩B) = X, P(A∪B) = Y`."),
          max_tokens=300,
-         evaluator=prob_set([0.2, 0.7]),
+         evaluator=labeled_pair_guard(
+             [(r"P\s*\(\s*A\s*[∩∧&]\s*B\s*\)", 0.2, 0.01),
+              (r"P\s*\(\s*A\s*[∪∨]\s*B\s*\)", 0.7, 0.01)],
+             prob_set([0.2, 0.7])),
          expect="P(A∩B) = 0,2 (iloczyn), P(A∪B) = 0,7 (0,5+0,4−0,2)."),
     Task(key="prob-bez-zwracania", domain="prawdopodobienstwo", difficulty=2, lang="pl",
          title="Prawdopodobieństwo: losowanie bez zwracania",
@@ -78,8 +84,9 @@ _T += [
          prompt=("Maszyna A robi 60% części z 1% braków, maszyna B 40% z 5% braków. Wybrana część jest wadliwa. "
                  "Jakie jest prawdopodobieństwo, że pochodzi z maszyny B? Format: `P(B|wadliwa) = <liczba>`."),
          max_tokens=550,
-         evaluator=prob_set([2 / 13], ["2/13"]),
-         expect="P = 2/13 ≈ 0,1538 (0,4·0,05 / (0,6·0,01 + 0,4·0,05) = 0,02/0,032)."),
+         # F0426: 0,006 + 0,02 = 0,026 (nie 0,032); 0,02/0,026 = 10/13.
+         evaluator=prob_set([10 / 13], ["10/13"]),
+         expect="P = 10/13 ≈ 0,7692 (0,4·0,05 / (0,6·0,01 + 0,4·0,05) = 0,02/0,026)."),
     Task(key="prob-monty-hall", domain="prawdopodobienstwo", difficulty=2, lang="pl",
          title="Prawdopodobieństwo: paradoks Monty'ego Halla",
          prompt=("Monty Hall: wybierasz bramkę 1, prowadzący otwiera bramkę 3 z kozą. Jeśli zmienisz wybór, "

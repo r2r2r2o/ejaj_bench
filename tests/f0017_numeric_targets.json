@@ -1,0 +1,492 @@
+[
+  {
+    "key": "alg-binary-search-porownania",
+    "target": 10,
+    "wrong": 143
+  },
+  {
+    "key": "alg-levenshtein",
+    "target": 3,
+    "wrong": 143
+  },
+  {
+    "key": "alg-lis-dlugosc",
+    "target": 4,
+    "wrong": 143
+  },
+  {
+    "key": "alg-schody-kroki",
+    "target": 89,
+    "wrong": 143
+  },
+  {
+    "key": "basic-dodawanie",
+    "target": 43,
+    "wrong": 143
+  },
+  {
+    "key": "basic-mediana-3",
+    "target": 7,
+    "wrong": 143
+  },
+  {
+    "key": "basic-mnozenie",
+    "target": 144,
+    "wrong": 777
+  },
+  {
+    "key": "basic-procent",
+    "target": 30,
+    "wrong": 143
+  },
+  {
+    "key": "basic-srednia",
+    "target": 5,
+    "wrong": 143
+  },
+  {
+    "key": "blad-kotwica-wyplaty",
+    "target": 3900.0,
+    "wrong": 143
+  },
+  {
+    "key": "blad-niespojne-dane",
+    "target": 96.86,
+    "wrong": 143
+  },
+  {
+    "key": "crypto-crt",
+    "target": 23,
+    "wrong": 143
+  },
+  {
+    "key": "crypto-euler-phi",
+    "target": 12,
+    "wrong": 143
+  },
+  {
+    "key": "crypto-mod-odwrotnosc",
+    "target": 27,
+    "wrong": 143
+  },
+  {
+    "key": "crypto-mod-potegowanie",
+    "target": 1,
+    "wrong": 143
+  },
+  {
+    "key": "ds-drzewo-pelne",
+    "target": 15,
+    "wrong": 143
+  },
+  {
+    "key": "ds-hash-probing",
+    "target": 6,
+    "wrong": 143
+  },
+  {
+    "key": "ds-kolejka-cykliczna",
+    "target": 2,
+    "wrong": 143
+  },
+  {
+    "key": "edge-big-int",
+    "target": 2568,
+    "wrong": 143
+  },
+  {
+    "key": "edge-monety",
+    "target": 3,
+    "wrong": 143
+  },
+  {
+    "key": "edge-wiek-odwrotnie",
+    "target": 37,
+    "wrong": 143
+  },
+  {
+    "key": "fiz-cieplo",
+    "target": 252,
+    "wrong": 143
+  },
+  {
+    "key": "fiz-droga-hamowania",
+    "target": 40,
+    "wrong": 143
+  },
+  {
+    "key": "fiz-energia-kinetyczna",
+    "target": 100,
+    "wrong": 143
+  },
+  {
+    "key": "fiz-energia-potencjalna",
+    "target": 200,
+    "wrong": 143
+  },
+  {
+    "key": "fiz-fala",
+    "target": 220,
+    "wrong": 143
+  },
+  {
+    "key": "fiz-moc",
+    "target": 750,
+    "wrong": 143
+  },
+  {
+    "key": "fiz-oporniki",
+    "target": 2,
+    "wrong": 143
+  },
+  {
+    "key": "fiz-ped",
+    "target": 1,
+    "wrong": 143
+  },
+  {
+    "key": "fiz-pulapka-jednostki",
+    "target": 20,
+    "wrong": 143
+  },
+  {
+    "key": "fiz-pulapka-srednia-predkosc",
+    "target": 20,
+    "wrong": 143
+  },
+  {
+    "key": "fiz-ruch-po-okregu",
+    "target": 18,
+    "wrong": 143
+  },
+  {
+    "key": "fiz-swobodny-spadek",
+    "target": 3,
+    "wrong": 143
+  },
+  {
+    "key": "instr-kolejnosc",
+    "target": 6,
+    "wrong": 143
+  },
+  {
+    "key": "llm-liczenie-tokenow",
+    "target": 40.0,
+    "wrong": 143
+  },
+  {
+    "key": "mat-ciag-aritmetyczny",
+    "target": 19,
+    "wrong": 143
+  },
+  {
+    "key": "mat-ciagi",
+    "target": 5050,
+    "wrong": 143
+  },
+  {
+    "key": "mat-dzialania",
+    "target": 413,
+    "wrong": 143
+  },
+  {
+    "key": "mat-fibonacci",
+    "target": 6765,
+    "wrong": 143
+  },
+  {
+    "key": "mat-geometria-trojkat",
+    "target": 84,
+    "wrong": 143
+  },
+  {
+    "key": "mat-hard-1-zakup",
+    "target": 163.2,
+    "wrong": 143
+  },
+  {
+    "key": "mat-hard-2-sklada-sie",
+    "target": -6.25,
+    "wrong": 143
+  },
+  {
+    "key": "mat-hard-3-zbiornik",
+    "target": 6.0,
+    "wrong": 143
+  },
+  {
+    "key": "mat-hard-4-srednia-harmoniczna",
+    "target": 40.0,
+    "wrong": 143
+  },
+  {
+    "key": "mat-hard-5-procent-skladowany",
+    "target": 6.0,
+    "wrong": 143
+  },
+  {
+    "key": "mat-hard-6-prawdopodobienstwo-urodzin",
+    "target": 23.0,
+    "wrong": 143
+  },
+  {
+    "key": "mat-kombinatoryka",
+    "target": 120,
+    "wrong": 143
+  },
+  {
+    "key": "mat-logarytm",
+    "target": 2,
+    "wrong": 143
+  },
+  {
+    "key": "mat-pitagoras",
+    "target": 8,
+    "wrong": 143
+  },
+  {
+    "key": "mat-procent-odwrotny",
+    "target": 80,
+    "wrong": 143
+  },
+  {
+    "key": "mat-procent-skladany",
+    "target": 11576.25,
+    "wrong": 143
+  },
+  {
+    "key": "mat-procent-skladany-lata",
+    "target": 11576,
+    "wrong": 143
+  },
+  {
+    "key": "mat-pulapka-procent-procent",
+    "target": 91,
+    "wrong": 143
+  },
+  {
+    "key": "mat-pulapka-przelicznik",
+    "target": 100,
+    "wrong": 143
+  },
+  {
+    "key": "mat-pulapka-srednia-szybkosci",
+    "target": 40,
+    "wrong": 143
+  },
+  {
+    "key": "mat-rownanie-liniowe",
+    "target": 15,
+    "wrong": 143
+  },
+  {
+    "key": "mat-sl-rzad-kolumn",
+    "target": 5,
+    "wrong": 143
+  },
+  {
+    "key": "mat-suma-gaussa",
+    "target": 5050,
+    "wrong": 143
+  },
+  {
+    "key": "mat-vhard-1-mieszanie",
+    "target": 10.0,
+    "wrong": 143
+  },
+  {
+    "key": "mat-vhard-2-trojkat-herona",
+    "target": 84.0,
+    "wrong": 143
+  },
+  {
+    "key": "mat-vhard-3-szeregi",
+    "target": 1.0,
+    "wrong": 143
+  },
+  {
+    "key": "mat-wyznacznik-2x2",
+    "target": -14,
+    "wrong": 143
+  },
+  {
+    "key": "mat-wyznacznik-3x3",
+    "target": -3,
+    "wrong": 143
+  },
+  {
+    "key": "mat-zbior-zbior",
+    "target": 5,
+    "wrong": 143
+  },
+  {
+    "key": "prob-rozklad-poissona",
+    "target": 0.224,
+    "wrong": 143
+  },
+  {
+    "key": "rozum-ciag",
+    "target": 42,
+    "wrong": 143
+  },
+  {
+    "key": "rozum-procenty",
+    "target": 6,
+    "wrong": 143
+  },
+  {
+    "key": "rozum-pulapka-dwa-pociagi",
+    "target": 160.0,
+    "wrong": 143
+  },
+  {
+    "key": "rozum-pulapka-wiek",
+    "target": 10.0,
+    "wrong": 143
+  },
+  {
+    "key": "rozum-zbiornik",
+    "target": 7.2,
+    "wrong": 143
+  },
+  {
+    "key": "stat-hard-1-bayes-medyczny",
+    "target": 1.94,
+    "wrong": 143
+  },
+  {
+    "key": "stat-hard-2-wariancja",
+    "target": 4.571428,
+    "wrong": 143
+  },
+  {
+    "key": "stat-hard-3-wartosc-oczekiwana",
+    "target": -1.6666667,
+    "wrong": 143
+  },
+  {
+    "key": "stat-hard-4-rozklad-dwumianowy",
+    "target": 83.8,
+    "wrong": 143
+  },
+  {
+    "key": "u-top-cantora-trojkaty",
+    "target": 324,
+    "wrong": 143
+  },
+  {
+    "key": "u-top-cyfry-2-1000",
+    "target": 1366,
+    "wrong": 143
+  },
+  {
+    "key": "u-top-jozefat-100",
+    "target": 50,
+    "wrong": 143
+  },
+  {
+    "key": "u-top-monty-hall",
+    "target": 66.67,
+    "wrong": 143
+  },
+  {
+    "key": "u-top-podzbiory-bez-sasiadow",
+    "target": 377,
+    "wrong": 143
+  },
+  {
+    "key": "u-top-urodziny-23",
+    "target": 50.7,
+    "wrong": 143
+  },
+  {
+    "key": "u-top-zera-silnia",
+    "target": 24,
+    "wrong": 143
+  },
+  {
+    "key": "v-top-bayes-medyczny",
+    "target": 9.02,
+    "wrong": 143
+  },
+  {
+    "key": "v-top-bayes-trzy-maszyny",
+    "target": 28.57,
+    "wrong": 143
+  },
+  {
+    "key": "v-top-kombinatoryka-stol",
+    "target": 3600,
+    "wrong": 143
+  },
+  {
+    "key": "v-top-lodz-rozum",
+    "target": 3,
+    "wrong": 143
+  },
+  {
+    "key": "v-top-pociagi-mucha",
+    "target": 240,
+    "wrong": 143
+  },
+  {
+    "key": "v-top-srednia-harmoniczna",
+    "target": 18,
+    "wrong": 143
+  },
+  {
+    "key": "v-top-waga-dziewiec",
+    "target": 3,
+    "wrong": 143
+  },
+  {
+    "key": "v-top-wiek-ojciec-syn",
+    "target": 36,
+    "wrong": 143
+  },
+  {
+    "key": "v-top-zarowka",
+    "target": 10,
+    "wrong": 143
+  },
+  {
+    "key": "v-top-zbiornik-trzy-krany",
+    "target": 3.27,
+    "wrong": 143
+  },
+  {
+    "key": "vec-kat-miedzy",
+    "target": 45,
+    "wrong": 143
+  },
+  {
+    "key": "vec-pole-trojkata",
+    "target": 5,
+    "wrong": 143
+  },
+  {
+    "key": "vec-prostopadlosc",
+    "target": 0.5,
+    "wrong": 143
+  },
+  {
+    "key": "zagadka-falszywa-moneta",
+    "target": 2,
+    "wrong": 143
+  },
+  {
+    "key": "zagadka-slimaki",
+    "target": 8,
+    "wrong": 143
+  },
+  {
+    "key": "zagadka-sprzedawca",
+    "target": 5,
+    "wrong": 143
+  },
+  {
+    "key": "zagadka-wiek",
+    "target": 20,
+    "wrong": 143
+  }
+]

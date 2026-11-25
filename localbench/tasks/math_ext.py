@@ -52,7 +52,7 @@ _T += [
          prompt=("Rzucamy dwiema kostkami. Jakie jest prawdopodobieństwo, że suma oczek wyniesie 7? "
                  "Podaj ułamek i procent. Format: `P = <ułamek> = <procent>%`."),
          max_tokens=350,
-         evaluator=frac_or_dec([1 / 6], ["1/6", "6/36"], tol=0.01),
+         evaluator=lambda t, _="": _dice_probability(t),
          expect="P = 1/6 ≈ 16,7% (6 sprzyjających z 36)."),
     Task(key="mat-geometria-trojkat", domain="matematyka", difficulty=2, lang="pl", title="Matematyka: pole trójkąta",
          prompt=("Trójkąt ma boki 13, 14, 15. Ile wynosi jego pole? Format: `Pole: <liczba>`."),
@@ -74,7 +74,7 @@ _T += [
          # „wynik podmieniony" od „wynik nadal poprawny". Jedna liczba w wzorcu
          # usuwa niejednoznacznosc; zapis z separatorem tysiecy nadal jest akceptowany
          # przez `_w_tolerancji` („11 576" i „11576").
-         evaluator=has_num(11576, 2, ["zł", "zl", "kwota"], require_leading=False),
+         evaluator=has_num(11576, 0.251, ["zł", "zl", "kwota"]),
          expect="Kwota: 11576 zł (10 000 zł rośnie o 5% trzy razy z rzędu)."),
     Task(key="mat-logarytm", domain="matematyka", difficulty=2, lang="pl", title="Matematyka: logarytmy",
          prompt=("Oblicz: log2(32) + log10(0,001). Format: `Wynik: <liczba>`."),
@@ -114,7 +114,7 @@ _T += [
     Task(key="mat-ciag-geometryczny", domain="matematyka", difficulty=2, lang="pl", title="Matematyka: ciąg geometryczny",
          prompt=("W ciągu geometrycznym a2 = 6, a5 = 48. Ile wynosi iloraz q? Format: `q = <liczba>`."),
          max_tokens=350,
-         evaluator=has_num(2, 1e-9, ["q", "iloraz"]),
+         evaluator=lambda t, _="": _geometric(t),
          expect="q = 2 (6·q³ = 48 → q³ = 8)."),
     Task(key="mat-bitowe", domain="matematyka", difficulty=2, lang="pl", title="Matematyka: systemy liczbowe",
          prompt=("Podaj: 101101₂ w dziesiętnym, 45₁₀ w binarnym, 0xFF w dziesiętnym. Format: "
@@ -143,8 +143,7 @@ _T += [
          prompt=("Ile to `round(2.675, 2)` w Pythonie i dlaczego nie 2.68? Podaj wynik oraz jak poprawnie "
                  "zaokrąglić do pieniędzy (jedna funkcja/moduł)."),
          max_tokens=500,
-         evaluator=kw([("wynik", ["2.67"]), ("powód", ["binarn", "float", "reprezentacj", "ieee", "2.675", "0.675", "niedokład", "niedoklad"]),
-                       ("poprawnie", ["decimal", "quantize", "round half", "bankier"])]),
+         evaluator=lambda t, _="": _rounding(t),
          expect="2.67 — 2.675 nie jest dokładnie reprezentowalne i wypada odrobinę poniżej. Do pieniędzy: "
                 "`decimal.Decimal`, `quantize(Decimal('0.01'), ROUND_HALF_UP)`."),
     Task(key="mat-zbior-zbior", domain="matematyka", difficulty=3, lang="pl", title="Matematyka: zbiory",
@@ -171,21 +170,30 @@ _T += [
 
 # ---------------------------------------------------------------- evaluatory
 def _pp(text: str) -> tuple[float, str]:
-    from ..static_eval import trafienie
-
     raw = text or ""
     body = raw.lower()
     # Wcześniej `"1" in body` dawało 0.33 za samo „123”: punkt za liczbę, której nie ma.
     # Teraz każda liczba musi stać jako OSOBNA liczba. Dodatkowo „1” liczy się tylko
     # w pobliżu „p.p.”/„punktu”, bo samo „1” pojawia się w treści zadania (4% → 5%).
-    norm = lambda s: (s or "").lower()
     ma_1_pp = bool(re.search(r"(?<![\d.,])1(?![\d]|[.,]\d)\s*(p\.?\s*p\.?|punkt)", body))
+    # Dopuszczamy oba kierunki zapisu, również format podany w zadaniu.
+    m = re.search(r"p\.?\s*p\.?\s*[:=]\s*([+-]?\d+(?:[.,]\d+)?)", body)
+    if m:
+        ma_1_pp = float(m.group(1).replace(",", ".")) == 1
+    relative = re.search(r"\bprocent\s*[:=]\s*([+-]?\d+(?:[.,]\d+)?)\s*%", body)
+    has_25 = (float(relative.group(1).replace(',', '.')) == 25 if relative
+              else bool(re.search(r'(?<![\d.,])25(?:[.,]0+)?\s*%', body)))
     checks = {
         "1 p.p.": ma_1_pp,
-        "25%": trafienie("25", body, norm),
+        "25%": has_25,
         "wyjaśnienie": any(k in body for k in ("p.p", "punkt", "względ", "wzgled")),
     }
-    return sum(checks.values()) / len(checks), " | ".join(f"{k}={'ok' if v else 'NIE'}" for k, v in checks.items())
+    score = sum(checks.values()) / len(checks)
+    # Obie wartości są wymagane: 25% i słowo „punkt” nie mogą maskować
+    # błędnie przypisanej liczby punktów procentowych.
+    if not checks['1 p.p.'] or not checks['25%']:
+        score = min(score, .5)
+    return score, " | ".join(f"{k}={'ok' if v else 'NIE'}" for k, v in checks.items())
 
 
 def _ambiguous(text: str) -> tuple[float, str]:
@@ -212,25 +220,54 @@ def _ambiguous(text: str) -> tuple[float, str]:
 
 
 def _binary(text: str) -> tuple[float, str]:
-    import re as _re
-
-    body = (text or "").replace(" ", "")
-    # „101101" jest w treści zadania (101101₂) — odpowiedź musi być w FORMACIE
-    # 1) / 2) / 3), inaczej przepisanie treści daje 2/3 punktu.
-    m = _re.match(r"^\D{0,4}1\)\D*([01]+)\D+2\)\D*([01]+)\D+3\)\D*(\d+)", body)
-    if m:
-        a, b2, c = m.groups()
-        checks = {"45": a == "45", "101101": b2 == "101101", "255": c == "255"}
-    else:
-        checks = {"45": "1)45" in body, "101101": "2)101101" in body, "255": "3)255" in body}
+    # Liczba po każdej etykiecie jest czytana w całości, bez prefiksów.
+    values = {}
+    for m in re.finditer(r"(?<!\d)([123])\s*\)\s*([+-]?\d+)(?![\d.,]\d)", text or ""):
+        values[m.group(1)] = m.group(2)
+    checks = {"45": values.get("1") == "45", "101101": values.get("2") == "101101",
+              "255": values.get("3") == "255"}
     return sum(checks.values()) / len(checks), " | ".join(f"{k}={'ok' if v else 'NIE'}" for k, v in checks.items())
 
 
+def _assigned(text: str, name: str) -> float | None:
+    pattern = rf"(?<![\w]){re.escape(name)}\s*=\s*([+-]?\d+(?:[.,]\d+)?)"
+    matches = list(re.finditer(pattern, text or "", re.I))
+    return float(matches[-1].group(1).replace(",", ".")) if matches else None
+
+
 def _system(text: str) -> tuple[float, str]:
-    body = (text or "").replace(" ", "")
-    checks = {"x=4": "x=4" in body or "4,y" in body, "y=3": "y=3" in body or ",3" in body}
-    score = sum(checks.values()) / len(checks)
-    return score, " | ".join(f"{k}={'ok' if v else 'NIE'}" for k, v in checks.items())
+    checks = {"x=4": _assigned(text, "x") == 4, "y=3": _assigned(text, "y") == 3}
+    return sum(checks.values()) / len(checks), " | ".join(f"{k}={'ok' if v else 'NIE'}" for k, v in checks.items())
+
+
+def _geometric(text: str) -> tuple[float, str]:
+    q = _assigned(text, "q")
+    return (1.0, "q = 2") if q == 2 else (0.0, "oczekiwano q = 2")
+
+
+def _dice_probability(text: str) -> tuple[float, str]:
+    body = text or ""
+    fractions = re.findall(r"(?<![\d])([0-9]+)\s*/\s*([0-9]+)(?![\d])", body)
+    fraction_ok = any(int(den) and abs(int(num) / int(den) - 1 / 6) < 1e-9
+                      for num, den in fractions)
+    percents = [float(x.replace(",", ".")) for x in re.findall(r"(?<![\d.,])([0-9]+(?:[.,][0-9]+)?)\s*%", body)]
+    percent_ok = bool(percents) and all(abs(x - 100 / 6) <= 0.07 for x in percents)
+    return (int(bool(fraction_ok)) + int(percent_ok)) / 2, f"ułamek={'ok' if fraction_ok else 'NIE'} | procent={'ok' if percent_ok else 'NIE'}"
+
+
+def _rounding(text: str) -> tuple[float, str]:
+    body = (text or "").lower()
+    # Wynik jest podawany na początku, a 2.68 może wystąpić dalej jako
+    # wartość oczekiwana przy dziesiętnym ROUND_HALF_UP.
+    first = re.search(r"(?<![\d.,])2[.,]6[78](?!\d)", body)
+    result = bool(first and first.group().replace(",", ".") == "2.67")
+    reason = any(w in body for w in ("binarn", "float", "reprezent", "ieee", "poniżej", "ponizej", "niedokład", "niedoklad"))
+    decimal = any(w in body for w in ("decimal", "quantize"))
+    score = (int(result) + int(reason) + int(decimal)) / 3
+    # Sam opis binarnego float i Decimal nie rekompensuje błędnego wyniku.
+    if not result:
+        score = min(score, 0.5)
+    return score, f"wynik={'ok' if result else 'NIE'} | powód={'ok' if reason else 'NIE'} | decimal={'ok' if decimal else 'NIE'}"
 
 
 def _lotto(text: str) -> tuple[float, str]:
@@ -244,13 +281,9 @@ def _lotto(text: str) -> tuple[float, str]:
 
 
 def _weighted(text: str) -> tuple[float, str]:
-    import re as _re
-
-    body = (text or "").replace(",", ".")
-    if len(body.strip()) < 2:
-        return 0.0, "pusta odpowiedź"
-    if _re.search(r"4[.,]3\b", body) or _re.search(r"\b4[.,]30\b", body):
-        return 1.0, "4,30"
-    if _re.search(r"\b43\b", body) or _re.search(r"\b4[.,]29", body) or _re.search(r"\b4[.,]31", body):
-        return 1.0, "4,3 (dopuszczalne zaokrąglenie)"
-    return 0.0, f"oczekiwano 4,30, jest {body[:70]!r}"
+    body = text or ""
+    m = re.search(r"(?:średnia|srednia)\s*[:=]\s*([+-]?\d+(?:[.,]\d+)?)", body, re.I)
+    if not m:
+        m = re.search(r"(?<![\d.,])([+-]?\d+(?:[.,]\d+)?)", body)
+    value = float(m.group(1).replace(",", ".")) if m else None
+    return (1.0, "4,30") if value == 4.3 else (0.0, "oczekiwano 4,30")

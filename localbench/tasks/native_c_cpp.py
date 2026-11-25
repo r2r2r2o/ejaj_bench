@@ -142,10 +142,13 @@ def fill() -> None:
                      "w drugiej linii jako `7.0/2=3.50`. Użyj rzutowania. Zwróć kod w ```c."),
              expected_stdout=["7/2=3 7%2=1", "7.0/2=3.50"],
              max_tokens=450,
+             # F0421: prompt wymaga rzutowania — wzorzec używa jawnego castu,
+             # a grader wymaga go składniowo (sam poprawny stdout nie wystarcza).
+             require_in_code=["(double)", "(float)"],
              solution='''#include <stdio.h>
 
     int main(void) {
-        printf("7/2=%d 7%%2=%d\\n", 7 / 2, 7 % 2);\\\n        printf("7.0/2=%.2f\\n", 7.0 / 2.0);
+        printf("7/2=%d 7%%2=%d\\n", 7 / 2, 7 % 2);\\\n        printf("7.0/2=%.2f\\n", (double)7 / 2);
         return 0;
     }'''),
 
@@ -156,6 +159,9 @@ def fill() -> None:
                      "i `std::string`. Zwróć kod w ```cpp."),
              expected_stdout=["C++ dziala"],
              max_tokens=300,
+             # F0527: sam stdout nie wystarcza — wymagane konstrukty z promptu.
+             require_all_in_code=["std::string", "std::cout"],
+             forbid_in_code=["printf", "puts("],
              solution='''#include <iostream>
     #include <string>
 
@@ -170,6 +176,9 @@ def fill() -> None:
                      "sumę (range-based for) i wypisze `Suma: 15`. Zwróć kod w ```cpp."),
              expected_stdout=["Suma: 15"],
              max_tokens=350,
+             # F0527: liczyć (vector + pętla), nie wypisywać literał.
+             require_all_in_code=["std::vector", "for"],
+             forbid_in_code=["Suma: 15"],
              solution='''#include <iostream>
     #include <vector>
 
@@ -186,6 +195,9 @@ def fill() -> None:
                      "Utwórz obiekt 4x5 i wypisz `Pole: 20`. Zwróć kod w ```cpp."),
              expected_stdout=["Pole: 20"],
              max_tokens=400,
+             # F0527: wymagana klasa z metodą const, nie literał.
+             require_all_in_code=["class Prostokat", "pole() const"],
+             forbid_in_code=["Pole: 20"],
              solution='''#include <iostream>
 
     class Prostokat {
@@ -206,6 +218,9 @@ def fill() -> None:
                      "używając `std::sort` z lambdą i wypisze `9 8 5 2 1`. Zwróć kod w ```cpp."),
              expected_stdout=["9 8 5 2 1"],
              max_tokens=700,
+             # F0527: std::sort z lambdą, nie literał.
+             require_all_in_code=["std::sort", "[]"],
+             forbid_in_code=["9 8 5 2 1"],
              solution='''#include <algorithm>
     #include <iostream>
     #include <vector>
@@ -225,6 +240,9 @@ def fill() -> None:
                      " Zwróć kod w ```cpp."),
              expected_stdout=["Wartosc: 42", "Po move: 42"],
              max_tokens=450,
+             # F0527: make_unique + move, nie literały.
+             require_all_in_code=["make_unique", "std::move"],
+             forbid_in_code=["Wartosc: 42", "Po move: 42"],
              solution='''#include <iostream>
     #include <memory>
 
@@ -239,6 +257,9 @@ def fill() -> None:
                      "i wypisz: `a=2` oraz `b=1` (rosnąco po znaku). Zwróć kod w ```cpp."),
              expected_stdout=["a=2", "b=1"],
              max_tokens=400,
+             # F0527: liczyć mapą, nie wypisywać literałów.
+             require_all_in_code=["std::map"],
+             forbid_in_code=['"a=2"', '"b=1"'],
              solution='''#include <iostream>
     #include <map>
     #include <string>
@@ -255,6 +276,9 @@ def fill() -> None:
                      " Zwróć kod w ```cpp."),
              expected_stdout=["po wartosci: 1", "po referencji: 2"],
              max_tokens=500,
+             # F0527: obie funkcje z referencją, nie literały.
+             require_all_in_code=["przezWartosc", "przezReferencje", "&"],
+             forbid_in_code=["po wartosci: 1", "po referencji: 2"],
              solution='''#include <iostream>
     #include <vector>
 

@@ -16,6 +16,62 @@ from . import Task, register
 STATIC = ["statyczna"]
 
 
+def _windbg_commands(text: str, reference: str = '') -> tuple[float, str]:
+    """Heurystycznie wiąże każdy opis z poprzedzającą go nazwą komendy."""
+    import re
+    from ..util import fold_diacritics
+    body = fold_diacritics((text or '').lower())
+    pattern = re.compile(r'!analyze\s*-v\b|(?<![\w!])(?:k|lm)(?!\w)')
+    matches = list(pattern.finditer(body))
+    descriptions = {}
+    for i, m in enumerate(matches):
+        cmd = '!analyze -v' if m.group().startswith('!') else m.group()
+        segment = body[m.end():matches[i+1].start() if i+1 < len(matches) else len(body)]
+        descriptions.setdefault(cmd, []).append(segment)
+    def one(cmd, terms):
+        parts = descriptions.get(cmd, [])
+        return len(parts) == 1 and any(term in parts[0] for term in terms)
+    analyze = one('!analyze -v', ('analiz', 'raport', 'bugcheck', 'exception', 'wyjatek'))
+    stack = one('k', ('stos', 'stack', 'ramki wywolan', 'ramk wywolan', 'ramki', 'stack trace'))
+    modules = one('lm', ('modul', 'dll', 'exe', 'modules'))
+    return (1.0 if analyze and stack and modules else 0.0), f'analiza={analyze} | stos={stack} | moduly={modules}'
+
+
+def _windbg_stack(text: str, _reference: str = '') -> tuple[float, str]:
+    import re
+    from ..util import fold_diacritics
+    t = fold_diacritics((text or '').lower())
+    stack = bool(re.search(r'(?<![\w!])k(?:b|v)?(?!\w)', t))
+    missing = bool(re.search(r'\b(?:brak|bez|niedostepn|nie\s+ma)\w*', t)) and bool(re.search(r'nazw|symbol|pdb', t)) and bool(re.search(r'adres|nazw|lini|danych typ', t))
+    server = bool(re.search(r'\.symfix\b|msdl\.microsoft\.com', t))
+    good = stack and missing and server
+    return (1.0 if good else 0.0), f'stos={stack}, brak_symboli={missing}, serwer={server}'
+
+
+def _windbg_av(text: str, _reference: str = '') -> tuple[float, str]:
+    import re
+    from ..util import fold_diacritics
+    t = fold_diacritics((text or '').lower())
+    analyze = bool(re.search(r'!analyze\s+-v\b', t))
+    stack = bool(re.search(r'(?<![\w!])k(?:b|v)?(?!\w)', t))
+    null = bool(re.search(r'\b(?:null|0x0|zer)\b', t))
+    inspect = bool(re.search(r'odczyt|rejestr|argument|adres', t))
+    good = analyze and stack and null and inspect
+    return (1.0 if good else 0.0), f'analiza={analyze}, stos={stack}, null={null}, kontrola={inspect}'
+
+
+def _windbg_symbols(text: str, _reference: str = '') -> tuple[float, str]:
+    import re
+    from ..util import fold_diacritics
+    t = fold_diacritics((text or '').lower())
+    absent = bool(re.search(r'\b(?:brak|bez|niezgodn|niepoprawn)\w*', t)) and bool(re.search(r'pdb|symbol', t))
+    stack = bool(re.search(r'stos|stack|ramek|ramk', t))
+    names = bool(re.search(r'nazw|funkcj', t))
+    limited = bool(re.search(r'niedostep|adres|offset|ograniczon|nieczyteln', t))
+    good = absent and stack and names and limited
+    return (1.0 if good else 0.0), f'brak_symboli={absent}, stos={stack}, nazwy={names}, ograniczenia={limited}'
+
+
 def fill() -> None:
     register([
         # ------------------------------------------------------- PowerShell
@@ -27,7 +83,7 @@ def fill() -> None:
              evaluator=must_have([["cmdlet"], ["|", "potok", "pipeline"], ["get-childitem", "gci", "ls"]]),
              expect="Cmdlet to polecenie PowerShell (czasownik-rzeczownik, np. Get-ChildItem). Potok `|` "
                     "przekazuje obiekt wyjściowy do następnego polecenia, np. "
-                    "`Get-ChildItem | Sort-Object Length -Descending | Select-Object -First 5`."),
+                    "`Get-ChildItem -File | Sort-Object Length -Descending | Select-Object -First 5`."),
         Task(key="ps-filtrowanie-obiektow", domain="powershell", difficulty=2, tags=STATIC,
              title="PowerShell: Where-Object",
              prompt=("Napisz polecenie PowerShell, które znajdzie procesy zużywające więcej niż 100 MB "
@@ -48,7 +104,8 @@ def fill() -> None:
                                   ["erroractionpreference", "-ea", "stop", "try"]]),
              expect="Błąd terminating przerywa bieżący potok/skrypt, non-terminating tylko zgłasza "
                     "i leci dalej. Zatrzymanie wymusza `$ErrorActionPreference = 'Stop'` albo "
-                    "`-ErrorAction Stop` / blok `try { } catch { }`."),
+                    "`-ErrorAction Stop`. Sam try/catch nie zmienia błędu non-terminating w terminating; "
+                    "po jego promocji catch może go obsłużyć i ponownie zgłosić lub zakończyć skrypt."),
         Task(key="ps-pulapka-pojedyncze-cudzyslowy", domain="powershell", difficulty=3,
              tags=STATIC + ["edge"],
              title="Pułapka PowerShell: cudzysłowy pojedyncze vs podwójne",
@@ -75,7 +132,7 @@ def fill() -> None:
              prompt=("Do czego służą komendy `!analyze -v`, `k` i `lm` w WinDbg? Odpowiedz krótko "
                      "przy każdej."),
              max_tokens=300,
-             evaluator=must_have([["!analyze", "analyze -v"], ["k"], ["lm", "list modules", "moduly"]]),
+             evaluator=_windbg_commands,
              expect="`!analyze -v` — automatyczna analiza zrzutu (przyczyna crasha). `k` — stos "
                     "wywołań (call stack). `lm` — lista załadowanych modułów z adresami."),
         Task(key="windbg-callstack", domain="windbg", difficulty=2, tags=STATIC,
@@ -83,8 +140,7 @@ def fill() -> None:
              prompt=("Jak odczytać stos wywołań w WinDbg i co oznacza brak symboli? Podaj komendę "
                      "do załadowania symboli z serwera Microsoftu."),
              max_tokens=500,
-             evaluator=must_have([["k", "kb", "kv", "call stack", "stos"],
-                                  ["sym", ".symfix", "symbol"], ["srv", "symbol server", "msdl"]]),
+             evaluator=_windbg_stack,
              expect="Stos: `k` / `kb` / `kv`. Brak symboli = adresy bez nazw funkcji. "
                     "`.symfix; .reload` ustawia serwer symboli Microsoftu "
                     "(`srv*C:\\symbols*https://msdl.microsoft.com/download/symbols`)."),
@@ -94,8 +150,7 @@ def fill() -> None:
                      "po kolei i czego szukasz? Wspomnij o `!analyze -v`, `k` i sprawdzeniu "
                      "wskaźnika null."),
              max_tokens=1000,
-             evaluator=must_have([["!analyze"], ["k", "stos", "call stack"],
-                                  ["null", "0x0", "wskaźnik", "wskaznik"]]),
+             evaluator=_windbg_av,
              expect="1) `!analyze -v` — typ wyjątku i podejrzany moduł. 2) `k` — stos w miejscu "
                     "błędu. 3) sprawdzenie rejestru/argumentu, który jest NULL (adres 0x0) — "
                     "najczęstsza przyczyna AV."),
@@ -105,8 +160,7 @@ def fill() -> None:
              prompt=("Dlaczego debugowanie bez poprawnych symboli (PDB) jest mylące? Co się dzieje "
                      "ze stosem i nazwami funkcji?"),
              max_tokens=700,
-             evaluator=must_have([["pdb", "symbol"], ["stos", "call stack", "stack"],
-                                  ["nazw", "adres", "funkcj"]]),
+             evaluator=_windbg_symbols,
              expect="Bez PDB debugger pokazuje tylko adresy zamiast nazw funkcji, więc stos jest "
                     "nieczytelny, a `!analyze` może wskazać zły moduł. Trzeba ustawić ścieżkę "
                     "symboli i zrobić `.reload`."),
@@ -200,7 +254,11 @@ def fill() -> None:
              max_tokens=700,
              evaluator=must_have([["timeout"], ["sendtimeout", "receivetimeout",
                                                "openclose", "open", "close", "binding"]]),
-             expect="Domyślne timeouty w bindingu (SendTimeout/ReceiveTimeout, 1 minuta) są za "
-                    "krótkie. Zwiększ je w konfiguracji bindingu albo w kodzie "
-                    "`binding.SendTimeout = TimeSpan.FromMinutes(5)`."),
+             # F0539: po stronie klienta liczy się OperationTimeout/SendTimeout
+             # (budżet na odpowiedź); minuta to domyślna bindu, nie diagnoza warstwy.
+             expect="Po stronie klienta operację limituje OperationTimeout dziedziczony z SendTimeout "
+                    "bindingu (budżet na odpowiedź; ReceiveTimeout klienta jest nieużywany); domyślne "
+                    "timeouty w bindingu (1 minuta) są za krótkie. Zwiększ je w konfiguracji bindingu "
+                    "albo w kodzie `binding.SendTimeout = TimeSpan.FromMinutes(5)` — ale to zmiana "
+                    "budżetu, nie diagnoza wolnej warstwy."),
     ])

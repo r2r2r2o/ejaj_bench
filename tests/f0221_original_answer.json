@@ -1,0 +1,1 @@
+"Unary: pojedyncze pobranie profilu. Server streaming: klient wysyła kolejne fragmenty pliku, serwer zwraca jeden wynik uploadu. Client streaming: klient wysyła jedno zapytanie, serwer wysyła strumień logów. Bidirectional: dwustronny czat."

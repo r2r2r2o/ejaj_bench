@@ -1,0 +1,68 @@
+[
+  {
+    "finding": "F0272",
+    "key": "ml-u-niezbalansowane-klasy",
+    "label": "C14-unsupported-useless-conclusion",
+    "answer": "Model jest bezużyteczny: 99% dokładności oznacza zawsze NIE. Model zawsze NIE daje 99%. Potrzebne precyzja, recall, macierz pomyłek i krzywa PR, żeby porównać fałszywe alarmy i przeoczenia."
+  },
+  {
+    "finding": "F0273",
+    "key": "soap-podstawy",
+    "label": "C15-no-REST-comparison",
+    "answer": "Komunikat SOAP to Envelope w XML, opcjonalny Header i obowiązkowy Body, w którym może być Fault. Typowym transportem jest HTTP/HTTPS."
+  },
+  {
+    "finding": "F0274",
+    "key": "soap-pulapka-document-literal",
+    "label": "C16-swapped-style-properties",
+    "answer": "rpc/encoded opisuje dokument zgodnie ze schematem XSD i jest zalecany przez WS-I dla interoperacyjności. document/literal koduje wywołanie metody według reguł SOAP i jest zabroniony przez WS-I."
+  },
+  {
+    "finding": "F0276",
+    "key": "soap-v-bezpieczenstwo-podpis",
+    "label": "C18-reversed-key-roles",
+    "answer": "Podpis cyfrowy na całym zakresie komunikatu i nagłówków zapewnia integralność. Nadawca podpisuje kluczem publicznym ze swojego certyfikatu, a odbiorca weryfikuje kluczem prywatnym nadawcy. Poufność zapewnia szyfrowanie kluczem prywatnym odbiorcy."
+  },
+  {
+    "finding": "F0277",
+    "key": "webforms-cykl-zycia",
+    "label": "C19-reversed-lifecycle",
+    "answer": "Unload → Render → PreRender → LoadComplete → zdarzenia kontrolek → Load → PreLoad → InitComplete → Init → PreInit. Wartości z formularza są wczytywane dopiero po Unload."
+  },
+  {
+    "finding": "F0278",
+    "key": "webforms-pulapka-isenpostback",
+    "label": "C20-wrong-condition-polarity",
+    "answer": "Ponowne wiązanie resetuje SelectedValue odtworzony z ViewState. Naprawa w Page_Load: if (IsPostBack) { lista.DataBind(); } — wypełniaj listę tylko przy odpowiedzi zwrotnej."
+  },
+  {
+    "finding": "F0279",
+    "key": "webforms-h-przycisk-wielokrotny",
+    "label": "C21-fresh-token-every-request",
+    "answer": "Dwa kliknięcia to dwa postbacki. Serwer przy każdym postbacku generuje nowy losowy token i zapisuje go razem z nowym rekordem w bazie, bez porównywania z poprzednimi tokenami; dzięki temu każdy zapis wykona się tylko raz."
+  },
+  {
+    "finding": "F0283",
+    "key": "ml-v-selekcja-cech",
+    "label": "C25-feature-selection-on-final-test",
+    "answer": "Nadmierne dopasowanie do szumu pogarsza jakość. Dobieraj cechy na podstawie wyniku na niezależnym zbiorze testowym: sprawdzaj kolejne zestawy i wybierz najlepszy. Usuń współliniowość i zastosuj regularyzację, a końcowy wynik raportuj na tym samym teście."
+  },
+  {
+    "finding": "F0284",
+    "key": "soap-u-utrzymanie-kontraktu",
+    "label": "C26-optional-always-compatible",
+    "answer": "Zgodność wstecz gwarantuje dodawanie opcjonalnych elementów, nawet gdy klient waliduje każdy komunikat ściśle według starego XSD. Nowa wersja równolegle przy usuwaniu pól; telemetria użycia i harmonogram uzgodniony przez zespoły."
+  },
+  {
+    "finding": "F0285",
+    "key": "soap-v-wsdl-niezgodny",
+    "label": "C27-every-WSDL-edit-regenerate",
+    "answer": "Klient wygenerowany z innej wersji WSDL może mieć błędny namespace lub schemat XSD. Regeneracja jest obowiązkowa po każdej zmianie WSDL, nawet gdy zmieniono wyłącznie tekst documentation i żadnego kontraktu ani adresu."
+  },
+  {
+    "finding": "F0286",
+    "key": "webforms-h-viewstate-wielokrotnosc",
+    "label": "C28-wrong-load-change-persistence",
+    "answer": "LoadViewState odtwarza stan widoku przed Page_Load i przed zdarzeniem. Inicjalizuj tylko if (!IsPostBack). Każda zmiana właściwości w Page_Load przy postbacku zostaje potem automatycznie zastąpiona starą wartością ViewState, więc nowa wartość nie przechodzi do następnego żądania."
+  }
+]

@@ -81,7 +81,66 @@ test_etap35_kazda_dziedzina_ma_piec_h_v_u.
 from __future__ import annotations
 
 from . import Task, register
-from ..static_eval import must_have
+from ._ext import labeled_pair_guard
+from ..static_eval import must_have, reject_specific_claim
+
+
+
+def _rzut_dlugosci(text: str, reference: str = '') -> tuple[float, str]:
+    """Rozpoznaje liczby przypisane do obu pytanych długości, nie same cyfry."""
+    import re
+    from ..util import fold_diacritics
+    t = fold_diacritics((text or '').lower()).replace('pięć', 'piec')
+    projection = re.search(r'dlugosc\s+(?:rzutu|projekcji)[^;\n.]{0,50}?(?:wynosi|to|jest|=|:)\s*3(?!\d|[.,]\d)', t)
+    vector = re.search(r'dlugosc\s+(?:samego\s+)?wektora[^;\n.]{0,50}?(?:wynosi|to|jest|=|:)\s*(?:5(?!\d|[.,]\d)|piec\b)', t)
+    return (1.0 if projection and vector else 0.0), f'dlugosc rzutu={bool(projection)} | wektora={bool(vector)}'
+
+
+def _filtr_kwoty_eval():
+    """Dwa mechanizmy; heurystyka tekstowa nie jest dowodem poprawności SQL."""
+    signed = must_have([
+        ['ujemn', 'minus', '-90', 'zwrot', 'korekt'],
+        ['usun', 'usuw', 'odrzuc', 'wyklucz', 'poza warszaw', 'bez krakowa'],
+        ['100', 'suma wzr', 'suma rośnie', 'suma rosnie', 'większa suma', 'wieksza suma'],
+        ['wiersz', 'rekord', 'przykład', 'przyklad'],
+    ])
+    join = must_have([
+        ['powiela', 'zwielokrotn', 'duplik'],
+        ['join', 'złączen', 'zlaczen'],
+        ['wymiar', 'klient'],
+        ['zmian', 'inny plan', 'inna kwerend', 'innego zapytan', 'różne zapytan', 'rozne zapytan'],
+    ])
+    def _ev(text, reference=''):
+        return max((signed(text, reference), join(text, reference)), key=lambda x: x[0])
+    _ev.requires = signed.requires
+    return _ev
+
+
+def _minus_potegi(text: str, reference: str = '') -> tuple[float, str]:
+    import re
+    from ..util import fold_diacritics
+    body = fold_diacritics((text or '').lower()).replace('−', '-').replace('**', '^')
+    power = r'(?:²|\^\s*2)'
+    signed = r'([+-]?\s*9)(?!\d)'
+    unparenthesized = re.findall(r'(?<![\d(])-\s*3\s*' + power + r'\s*=\s*' + signed, body)
+    parenthesized = re.findall(r'\(\s*-\s*3\s*\)\s*' + power + r'\s*=\s*' + signed, body)
+    def normalize(xs):
+        return [int(x.replace(' ', '')) for x in xs]
+    if unparenthesized and parenthesized:
+        correct = all(n == -9 for n in normalize(unparenthesized)) and all(n == 9 for n in normalize(parenthesized))
+    else:
+        correct = bool(re.match(r'^\s*-9\s*(?:,|;|i)\s*\+?9(?!\d)', body))
+    if not correct:
+        return 0.0, 'należy przypisać -9 i 9 do właściwych wyrażeń'
+    explanation = ('nawias' in body and any(x in body for x in ('potegow', 'pierwszenstwo', 'silniejsz', 'kolejnosc')))
+    return (1.0, 'poprawne wyniki i wyjaśnienie') if explanation else (0.5, 'brak wyjaśnienia nawiasów i pierwszeństwa')
+
+def _slowa_od_tylu(text: str, _reference: str = '') -> tuple[float, str]:
+    """Ścisły wynik listy: dwa małe słowa, we właściwej kolejności."""
+    import re
+    body = (text or '').strip()
+    good = bool(re.fullmatch(r'werandzie\s*,\s*smaczny[.]?', body))
+    return (1.0 if good else 0.0), 'poprawna lista' if good else 'oczekiwano: werandzie, smaczny'
 
 
 def fill() -> None:
@@ -114,13 +173,8 @@ def fill() -> None:
              title='Instrukcje: liczba mnoga od końca (H)',
              prompt='Wypisz słowa z tego zdania, które mają więcej niż 6 liter, w kolejności OD KOŃCA zdania, małymi literami. Zdanie: „Szybki kot zjadł smaczny obiad na werandzie”.',
              max_tokens=900,
-             evaluator=must_have([
-                 ['werandzie, potem smaczny', 'werandzie potem smaczny', '9 liter', 'dziewięć liter', 'dziewiec liter'],
-                 ['7 liter', 'siedem liter', 'smaczny ma'],
-                 ['dwa słowa', 'dwa'],
-                 ['sześć', 'szesc', 'dokładnie 6', 'dokladnie 6', 'odpada'],
-             ]),
-             solution='Słowa dłuższe niż 6 liter: SMACZNY (7 liter — tak), WERANDZIE (9 liter — tak), a „szybki” ma DOKŁADNIE 6 liter, więc warunek „więcej niż 6” go wyklucza. Zostają DWA słowa, a w kolejności OD KOŃCA zdania: WERANDZIE, potem SMACZNY. Gdyby ktoś liczył od początku, dałby odwrotną kolejność — i to jest jedyny błąd, jaki tu można popełnić. Gdyby zaś liczył litery razem z interpunkcją (kropka po „werandzie”), doszedłby do 10 znaków i mógłby błędnie dołożyć krótsze słowo. Uwaga na granicę: to właśnie przypadek „dokładnie 6” odsiewa „szybki”, i o to w tym zadaniu chodzi.',
+             evaluator=_slowa_od_tylu,
+             solution='werandzie, smaczny',
              expect='werandzie, smaczny — dwa słowa (szybki ma dokładnie 6 liter, więc nie spełnia „więcej niż 6”); w kolejności od końca zdania.'),
         Task(key='kod-h-idempotentny-klucz', domain='kod', difficulty=3, tags=["edge"],
              title='Kod: idempotentny klucz żądania (H)',
@@ -151,13 +205,13 @@ def fill() -> None:
              prompt='W hurtowni po ponownym wczytaniu tabeli liczba wierszy i suma kwot się zgadzają, ale średnia się zmieniła. Jak to możliwe i czego brakuje w kontroli jakości?',
              max_tokens=900,
              evaluator=must_have([
-                 ['sklad', 'skład', 'inne wiersze', 'te same wiersze'],
-                 ['rozkladu', 'rozkładu', 'rozrzut', 'odchylen', 'dystrybu'],
-                 ['wariancj', 'median', 'kwartyl', 'percentyl'],
-                 ['nie wyznaczaj', 'nie wyznacza', 'dwie statystyki', 'dwóch statystyk'],
+                 ['null', 'niepust', 'niepustych', 'niepustych wartości', 'count(kwota)', 'count(x)'],
+                 ['mianownik', 'count(kwota)', 'count(x)', 'liczba wartości'],
+                 ['suma /', 'suma podziel', 'sum/count'],
+                 ['sprawdź liczbę null', 'sprawdz liczbe null', 'definicję ważenia', 'definicje wazenia', 'liczbę brak', 'liczbe brak', 'mianownik'],
              ]),
-             solution='To możliwe, bo SUMA i LICZBA WIERSZY to dwie statystyki, a średnia zależy od obu — jeśli obie się zgadzają, średnia też MUSI się zgadzać… chyba że zmieniły się WARTOŚCI przy zachowaniu obu sum: jeden wiersz zniknął, a inny doszedł (albo dwa wiersze zamieniły się wartościami). Dlatego kontrola oparta wyłącznie na SUMIE I LICZBIE NIE WYZNACZA, czy dane są te same: suma jest niewrażliwa na przeniesienie kwoty między wierszami. Potrzebny jest odcisk SKŁADU danych: suma kontrolna po posortowanym kluczu, hash pliku, porównanie zbioru identyfikatorów. A do wykrycia zmiany KSZTAŁTU ROZKŁADU liczą się dodatkowe statystyki: MEDIANA, KWARTYLE, WARIANCJA — średnia sama nie mówi nic o ROZRZUCIE. Praktyka: kontroluj liczbę wierszy, sumę, minimum, maksimum i hash, a nie tylko dwie pierwsze.',
-             expect='Suma i liczba wierszy nie wyznaczają składu danych: wartości mogły się przenieść między wierszami. Potrzebny hash/klucze oraz statystyki rozkładu (mediana, kwartyle).'),
+             solution='Dla tej samej populacji niepustych kwot średnia to suma / liczba wartości, więc przy tej samej sumie i mianowniku nie może się zmienić. Jednak COUNT(*) liczy wszystkie wiersze, a AVG i COUNT(kwota) pomijają NULL: [10, NULL] i [5, 5] mają po dwa wiersze i sumę 10, lecz średnie 10 i 5. To tylko jedna hipoteza; sprawdź liczbę NULL i mianownik, definicję ważenia, grupowania i zaokrąglania. Kontroluj też klucze i rozkład, by wykryć zmianę składu danych.',
+             expect='Sprawdź mianownik AVG: COUNT(*) nie musi równać się COUNT(kwota), bo NULL jest pomijany; rozważ także wagi, grupy i zaokrąglanie.'),
         Task(key='prog-h-lock-po-await', domain='programowanie', difficulty=3, tags=["edge"],
              title='Programowanie: blokada a asynchroniczne I/O (H)',
              prompt='W kodzie asynchronicznym aktualizacja licznika ginie przy współbieżności, choć użyto blokady. Co jest przyczyną i jaka jest reguła?',
@@ -222,14 +276,21 @@ def fill() -> None:
              title='Terraform: licznik zamiast mapy (H)',
              prompt='Zasoby utworzone przez for_each podmieniono w kodzie na count, bo „było prościej”. Jaki to miało skutek przy zmianie jednego elementu i jak wrócić bezpiecznie?',
              max_tokens=900,
+             # F0400: zachowane adresy dostają nowe atrybuty, ostatni slot znika;
+             # wymiana wynika z ForceNew, nie z 'przesuwania się elementów'.
              evaluator=must_have([
                  ['usuwa', 'usunięcie', 'usuniecie', 'odtwarza', 'stracisz', 'traci'],
                  ['adres', 'indeks', 'numer'],
-                 ['przesuwają się', 'przesuwaja sie', 'wszystkie kolejne', 'ogranicza'],
+                 ['przesuwają się', 'przesuwaja sie', 'wszystkie kolejne', 'ogranicza',
+                  'nowe atrybuty', 'dostają nowe', 'dostaja nowe', 'zachowane adresy',
+                  'slot znika', 'ostatni slot'],
                  ['state mv', 'terraform state mv', 'import'],
+                 ['ForceNew', 'wymusza wymianę', 'wymusza wymiane', 'zależy od atrybutu',
+                  'zalezy od atrybutu', 'zależnie od atrybutu', 'zaleznie od atrybutu',
+                  'aktualizacja w miejscu'],
              ]),
-             solution='Skutek: count adresuje zasoby po INDEKSIE NUMEROWANYM (element[0], element[1]…), więc po usunięciu elementu ze środka listy WSZYSTKIE kolejne elementy przesuwają się o jeden i Terraform widzi „zmienił się zasób pod indeksem” — planuje wtedy USUNIĘCIE i ponowne utworzenie zasobów, które nie powinny się zmienić (a przy bazach danych to utrata danych). for_each adresuje zasoby KLUCZEM (element["k1"]), więc usunięcie jednego klucza dotyczy tylko tego zasobu. Powrót zrobisz BEZPIECZNIE przez terraform state mv (przemapowanie adresów pojedynczo) albo terraform import — nie przez samo przepisanie kodu. Wniosek: count do jednorodnych kopii; wszystko, co ma tożsamość, powinno używać for_each z mapy.',
-             expect='count adresuje po indeksie: usunięcie elementu przesuwa resztę i wymusza odtworzenie zasobów. Wróć przez for_each + terraform state mv.'),
+             solution='Skutek: count adresuje zasoby po INDEKSIE NUMEROWANYM (element[0], element[1]…), więc po usunięciu elementu ze środka listy zachowane adresy DOSTAJĄ NOWE ATRYBUTY (wartości kolejnego elementu), a ostatni slot znika — skoro zmienione atrybuty wymuszają WYMIANĘ (ForceNew), Terraform planuje USUNIĘCIE i ponowne utworzenie zasobów, które nie powinny się zmienić (a przy bazach danych to utrata danych). for_each adresuje zasoby KLUCZEM (element["k1"]), więc usunięcie jednego klucza dotyczy tylko tego zasobu. Powrót zrobisz BEZPIECZNIE przez terraform state mv (przemapowanie adresów pojedynczo) albo terraform import — nie przez samo przepisanie kodu. Wniosek: count do jednorodnych kopii; wszystko, co ma tożsamość, powinno używać for_each z mapy.',
+             expect='Zachowane adresy dostają nowe atrybuty (wymiana, bo ForceNew), ostatni slot znika. Wróć przez for_each + terraform state mv.'),
         Task(key='json-h-null-a-brak-klucza', domain='json', difficulty=3, tags=["edge"],
              title='JSON: null a brak klucza (H)',
              prompt='W API pole „wiek” raz przychodzi jako null, raz go nie ma. Jaka jest różnica dla klienta i jak odróżnić „nie wiem” od „nie podano”?',
@@ -246,14 +307,21 @@ def fill() -> None:
              title='REST: 204 a 200 z pustym ciałem (H)',
              prompt='Endpoint usuwający zasób zwraca 200 z pustym ciałem. Dlaczego to problem dla klientów i jaka odpowiedź jest poprawna?',
              max_tokens=900,
-             evaluator=must_have([
+             # F0495: pusty 200 jest DOZWOLONY przez HTTP — problem leży w kontrakcie
+             # aplikacji, a idempotencja to ten sam skutek, nie ten sam status.
+             evaluator=reject_specific_claim(must_have([
                  ['204', 'no content'],
-                 ['204 no content', 'brak treści', 'brak tresci', 'sprzeczne z kontraktem'],
+                 ['dozwolon', 'dopuszcza', 'poprawny protok', 'nie łamie http', 'nie lamie http',
+                  'content-length: 0', 'zerowej długości', 'zerowej dlugosci'],
                  ['content-length', 'content length', 'nagłówek', 'naglowek'],
-                 ['idempotentn', 'idempotenc', 'ponown', 'drugi raz'],
-             ]),
-             solution='Odpowiedź 200 znaczy „OK, oto treść” — klient ma prawo oczekiwać CIAŁA i nagłówka Content-Length/Content-Type. Puste ciało przy 200 jest sprzeczne z tym kontraktem: część klientów traktuje to jako błąd parsowania albo czeka na dane, które nie przyjdą. Poprawna odpowiedź to 204 NO CONTENT — nie ma ciała, nie ma Content-Length, a klient wie, że nie powinien niczego czytać. Uwaga na DELETE: operacja powinna być IDEMPOTENTNA, więc drugie wywołanie na już usuniętym zasobie powinno dać 204 (albo 404, jeśli nie ujawniamy istnienia zasobu) — ale nie 500.',
-             expect='200 z pustym ciałem łamie kontrakt (klient oczekuje treści). Poprawnie: 204 No Content, bez ciała i bez Content-Length; DELETE ma być idempotentny.'),
+                 ['idempotentn', 'idempotenc', 'ten sam stan', 'skutek'],
+                 ['jaśniejsz', 'jasniejsz', 'czytelniejsz', 'zaleca', 'konwencj',
+                  'kontrakt aplikacji', 'oczekiwanie aplikacji'],
+             ]), ["sprzeczne z kontraktem", "lamie kontrakt", "200 wymaga ciala",
+                   "200 musi miec cialo", "puste cialo jest bledem", "ten sam status",
+                   "musi zwrocic ten sam kod", "musi dać 204", "musi dac 204"]),
+             solution='Pusty 200 jest DOZWOLONY przez protokół HTTP (Content-Length: 0 to poprawna odpowiedź) — to nie błąd protokołu. Problem leży w KONTRAKCIE APLIKACJI: klient operacji usuwania spodziewa się jasnego „usunięto, nic do czytania", a pusty 200 kusi do parsowania ciała, którego nie ma — stąd błędy klientów. Dlatego ZALECANA odpowiedź to 204 NO CONTENT: bez ciała i bez Content-Length, klient wie, że nie czyta. Uwaga na DELETE: ma być IDEMPOTENTNY w sensie SKUTKU (ten sam stan końcowy), a nie kodu — drugie wywołanie może dać 404 i to nie narusza idempotencji.',
+             expect='Pusty 200 dozwolony przez HTTP; problem w kontrakcie aplikacji. Zalecane: 204; idempotencja to skutek, nie status.'),
         Task(key='bash-h-ifs-i-spacje', domain='bash', difficulty=3, tags=["edge"],
              title='Bash: IFS a spacje w nazwach plików (H)',
              prompt='Pętla for f in $(ls *.txt) gubi pliki z odstępami w nazwie. Dlaczego i jak to naprawić?',
@@ -285,11 +353,10 @@ def fill() -> None:
              evaluator=must_have([
                  ['tryb multiline', 're.m', 'flaga m', 'włącz tryb', 'wlacz tryb'],
                  ['^ i $', 'kotwic', 'początek i koniec', 'poczatek i koniec'],
-                 ['twardy koniec', '\\Z lub', '\\z lub', 'dopuszcza końcowy', 'dopuszcza koncowy'],
                  ['nowa linia', 'nowej linii', 'całego tekstu', 'calego tekstu', '\\n'],
              ]),
-             solution='Domyślnie w większości silników ^ i $ kotwiczą do POCZĄTKU I KOŃCA CAŁEGO TEKSTU (a w Pythonie $ dopuszcza jeszcze końcowy znak nowej linii). W tekście wielolinijkowym „123\\n456” wzorzec ^\\d+$ nie pasuje, bo po „123” nie ma końca tekstu. Rozwiązanie: włącz tryb MULTILINE (re.M w Pythonie, flaga m w JS/PCRE), wtedy ^ i $ znaczą początek i koniec KAŻDEJ LINII. Alternatywy: (?m) na początku wzorca, albo zamiast kotwic granice \\b. Uwaga na pułapkę: \\Z (Python) i \\z (PCRE/Java) znaczą twardy koniec tekstu — jeśli chcesz wymagać końca CAŁEGO tekstu, użyj właśnie ich, bo samo $ w trybie wielolinijkowym przestaje to gwarantować.',
-             expect='Bez trybu multiline ^/$ dotyczą całego tekstu. Włącz re.M/flagę m albo użyj \\b; twardy koniec tekstu to \\z/\\Z, nie $.'),
+             solution='Domyślnie w większości silników ^ i $ kotwiczą do POCZĄTKU I KOŃCA CAŁEGO TEKSTU (a w Pythonie $ dopuszcza jeszcze końcowy znak nowej linii). W tekście wielolinijkowym „123\\n456” wzorzec ^\\d+$ nie pasuje, bo po „123” nie ma końca tekstu. Rozwiązanie: włącz tryb MULTILINE (re.M w Pythonie, flaga m w JS/PCRE), wtedy ^ i $ znaczą początek i koniec KAŻDEJ LINII. Alternatywnie można umieścić (?m) na początku wzorca w Pythonie. Uwaga na pułapkę: \\Z (Python) i \\z (PCRE/Java) znaczą twardy koniec tekstu — jeśli chcesz wymagać końca CAŁEGO tekstu, użyj właśnie ich, bo samo $ w trybie wielolinijkowym przestaje to gwarantować.',
+             expect='Bez trybu multiline ^/$ dotyczą całego tekstu. Włącz re.M/flagę m; twardy koniec tekstu to \\z/\\Z, nie $.'),
         Task(key='javascript-h-trojka-i-falsy', domain='javascript', difficulty=3, tags=["edge"],
              title='JavaScript: falsy a porównanie (H)',
              prompt='if (tablica.length) działa, ale if (liczba) już nie. Gdzie jest granica i jak napisać warunek, który nie zależy od przypadków?',
@@ -354,13 +421,8 @@ def fill() -> None:
              title='Wektory: rzut a długość (H)',
              prompt='Wektor (3, 4) rzutujemy na kierunek osi X. Ile wynosi długość rzutu i ile długość samego wektora?',
              max_tokens=900,
-             evaluator=must_have([
-                 ['długość wynosi 3', 'dlugosc wynosi 3', 'wynosi 3', 'składowa x', 'skladowa x'],
-                 ['5', 'pięć', 'piec'],
-                 ['√25', 'pierwiastek z 25', '25 = pięć', '= pięć'],
-                 ['nie jest', 'różni się', 'rozni sie', 'mniejsz'],
-             ]),
-             solution='Rzut wektora (3, 4) na kierunek osi X to (3, 0), więc jego DŁUGOŚĆ wynosi 3 — składowa x. Długość samego wektora to √(3² + 4²) = √25 = PIĘĆ. Rzut NIE JEST równy długości wektora: to składowa wzdłuż kierunku. Wzór ogólny: rzut = (a·u)u dla wektora jednostkowego u, a jego długość to |a·u| = |a|·cos(kąta). Dla osi X: 3 = 5 · cos(53°). Warto zapamiętać, że rzut jest ZAWSZE krótszy lub równy długości wektora (nierówność Cauchy’ego–Schwarza) — równy tylko wtedy, gdy wektor jest równoległy do kierunku. Składowa y (4) też jest rzutem, tyle że na oś Y.',
+             evaluator=_rzut_dlugosci,
+             solution='Długość rzutu na oś X wynosi 3; długość samego wektora wynosi 5, bo √(3² + 4²) = 5.',
              expect='Rzut na oś X: długość 3 (składowa x). Długość wektora: √(3²+4²) = 5. Rzut jest krótszy lub równy długości wektora.'),
         Task(key='macierze-h-sluch-wierszy', domain='macierze', difficulty=3, tags=["edge"],
              title='Macierze: ślad a wyznacznik (H)',
@@ -391,14 +453,25 @@ def fill() -> None:
              title='Logo: grubość pióra a rozmiar figury (H)',
              prompt='Zmieniono grubość pióra (setpensize) i figura przestała się domykać w tym samym punkcie. Czy to możliwe i dlaczego?',
              max_tokens=900,
-             evaluator=must_have([
+             # F0456: uniwersalna „reguła 360°" jest fałszywa (marsz tam i z powrotem
+             # wraca do punktu przy sumie 180°; 12 × 30° z jednym dłuższym bokiem
+             # daje 360° bez domknięcia). Liczy się suma wektorów, nie same kąty.
+             # Kanoniczna fałszywa regułka to błędna teza.
+             evaluator=reject_specific_claim(must_have([
                  ['setpensize', 'tor żółwia', 'tor zolwia', 'nie zmienia toru'],
                  ['nie zmienia', 'nie wpływa', 'nie przesuwa', 'środka', 'srodka'],
-                 ['wielokrotnością 360', 'wielokrotnoscia 360', 'suma kątów', 'suma katow'],
-                 ['kąt', 'kat', '360', 'obrot'],
-             ]),
-             solution='Sama GRUBOŚĆ pióra nie zmienia toru żółwia — rysuje się grubiej, ale długość kroku i KĄTY pozostają te same, więc figura domyka się w tym samym punkcie. Jeśli jednak figura przestała się domykać, przyczyną jest coś innego: zmieniona liczba kroków albo powtórzeń (repeat), inny KĄT (np. 90 zamiast 72 dla pięciokąta), zaokrąglenie przy dzieleniu kąta, albo krok ułamkowy. Reguła domknięcia: suma kątów obrotu po całej pętli musi być WIELOKROTNOŚCIĄ 360 stopni — dopiero wtedy kierunek wraca do początkowego. Grubość pióra wpływa WYŁĄCZNIE na wygląd linii, a przy bardzo dużej grubości może optycznie „wystawać” poza narysowany wielokąt, co wygląda jak niedomknięcie.',
-             expect='Grubość pióra nie zmienia toru — domykanie zależy od sumy kątów (wielokrotność 360°) i liczby kroków. Gruba linia może tylko optycznie wystawać poza figurę.'),
+                 ['liczba kroków', 'liczba powtórzeń', 'liczba powtorzen', 'powtórzeń',
+                  'powtorzen', 'repeat', 'inny kąt', 'inny kat', 'zaokrąglenie',
+                  'zaokraglenie', 'krok ułamkowy', 'krok ulamkowy', 'długość kroku',
+                  'dlugosc kroku', 'suma wektorów', 'suma wektorow', 'wektor'],
+                 ['kierunek a pozycja', 'kierunek a pozycja', 'kierunek wraca',
+                  'pozycja', 'pozycji', 'optycznie', 'optyczn', 'wystaje',
+                  'wygląda jak', 'wyglada jak', 'wyłącznie na wygląd',
+                  'wylacznie na wyglad', 'samo 360', 'sama suma', 'nie wystarcza',
+                  'nie wystarczy'],
+             ]), [r"suma katow (musi byc|musi wynosic|musi dawac) wielokrotnoscia 360"]),
+             solution='Sama GRUBOŚĆ pióra (setpensize) nie zmienia toru żółwia ani pozycji końcowej — rysuje się grubiej, ale wektory kroków pozostają te same, więc figura domyka się w tym samym punkcie. Jeśli jednak figura przestała się domykać, przyczyną jest coś innego: zmieniona liczba kroków albo powtórzeń (repeat), inny KĄT (np. 90 zamiast 72 dla pięciokąta), zaokrąglenie przy dzieleniu kąta, albo krok ułamkowy. Domknięcie pozycji to ZEROWA SUMA WEKTORÓW — sama suma skrętów 360° gwarantuje tylko powrót kierunku i nie wystarcza: marsz tam i z powrotem wraca do punktu przy sumie 180°, a dwanaście skrętów po 30° z jednym dłuższym bokiem daje 360° bez domknięcia. Grubość pióra wpływa WYŁĄCZNIE na wygląd linii, a przy bardzo dużej grubości może optycznie „wystawać” poza narysowany wielokąt, co wygląda jak niedomknięcie.',
+             expect='Grubość pióra nie zmienia toru ani pozycji — domykanie to zerowa suma wektorów; samo 360° zwraca tylko kierunek. Gruba linia może optycznie wystawać.'),
         Task(key='c-h-znak-ze-signed-char', domain='c', difficulty=3, tags=["edge"],
              title='C: znak a zakres char (H)',
              prompt='Program wczytuje bajty do char i porównuje z 200. Na jednej platformie działa, na innej nie. Dlaczego?',
@@ -417,11 +490,13 @@ def fill() -> None:
              max_tokens=900,
              evaluator=must_have([
                  ['wyciek', 'nie wywoła', 'nie wywola', 'nie zostanie'],
-                 ['destruktor bazowy', 'destruktor klasy pochodnej', '~b()'],
+                 ['destruktor bazowy', 'destruktor klasy pochodnej', '~b()',
+                  # F0531: krótszy wariant
+                  'destruktor pochodnej'],
                  ['wirtualnego destruktora', 'musi być wirtualny', 'musi byc wirtualny'],
                  ['undefined', 'niezdefiniowan', 'zachowanie'],
              ]),
-             solution='Usunięcie obiektu pochodnego przez wskaźnik na bazę bez WIRTUALNEGO destruktora to ZACHOWANIE NIEZDEFINIOWANE (w praktyce: wywołuje się tylko destruktor bazowy). Skutek: destruktor klasy pochodnej NIE ZOSTANIE wywołany, więc zasoby zwalniane w nim — uchwyty plików, bufory, blokady — przeciekają. Reguła: jeśli klasa ma choć jedną funkcję WIRTUALNĄ, destruktor też musi być wirtualny (w C++11 „virtual ~B() = default;”). Alternatywy: final na klasie pochodnej albo chroniony destruktor nie-wirtualny w bazie, jeśli obiektów nie wolno usuwać przez wskaźnik bazy. Warto też pamiętać o odwrotnej pułapce: destruktor wirtualny wywołuje kod z klasy pochodnej w czasie niszczenia bazy, więc nie wolno w nim wołać metod wirtualnych zależnych od stanu pochodnej — te są już częściowo zniszczone.',
+             solution='Usunięcie obiektu pochodnego przez wskaźnik na bazę bez WIRTUALNEGO destruktora to ZACHOWANIE NIEZDEFINIOWANE: standard nie daje przyrzeczenia, że „woła się tylko destruktor bazowy” — to tylko obraz typowy (undefined, wyciek MOŻE wyglądać tak, że destruktor klasy pochodnej NIE ZOSTANIE wywołany, więc zasoby zwalniane w nim — uchwyty plików, bufory, blokady — przeciekają). Żadnego wyniku nie wolno zakładać. Reguła: jeśli klasa ma choć jedną funkcję WIRTUALNĄ, destruktor też musi być wirtualny (w C++11 „virtual ~B() = default;”). Alternatywy: final na klasie pochodnej albo chroniony destruktor nie-wirtualny w bazie, jeśli obiektów nie wolno usuwać przez wskaźnik bazy. Warto też pamiętać o odwrotnej pułapce: destruktor wirtualny wywołuje kod z klasy pochodnej w czasie niszczenia bazy, więc nie wolno w nim wołać metod wirtualnych zależnych od stanu pochodnej — te są już częściowo zniszczone.',
              expect='Zachowanie niezdefiniowane: woła się tylko destruktor bazowy, więc destruktor pochodnej nie zwalnia zasobów (wyciek). Reguła: klasa z metodą wirtualną wymaga wirtualnego destruktora.'),
         Task(key='java-h-string-w-petli', domain='java', difficulty=3, tags=["edge"],
              title='Java: konkatenacja napisów w pętli (H)',
@@ -452,25 +527,25 @@ def fill() -> None:
              prompt='Plik YAML z wcięciem tabulatorem nie parsuje się, choć w edytorze wygląda poprawnie. Dlaczego i jaka jest reguła?',
              max_tokens=900,
              evaluator=must_have([
-                 ['znak tabulatora', 'tylko spacji', 'wyłącznie spacji', 'wylacznie spacji'],
+                 ['znak tabulatora', 'tylko spacji', 'wyłącznie spacji', 'wylacznie spacji', 'tabów', 'tabow'],
                  ['spacj', 'spacja'],
-                 ['yamllint', 'specyfikacja mówi', 'specyfikacja mowi', 'nie wolno używać'],
-                 ['nie wolno', 'niedozwolon', 'błąd', 'blad', 'zakaz'],
+                 ['yamllint', 'specyfikacja mówi', 'specyfikacja mowi', 'nie wolno używać', 'specyfikacja yaml', 'parser odrzuca'],
+                 ['nie wolno', 'niedozwolon', 'błąd', 'blad', 'zakaz', 'zabrania', 'odrzuca'],
              ]),
              solution="W YAML do WCIĘĆ wolno używać WYŁĄCZNIE SPACJI — znak TABULATORA jest niedozwolony w roli wcięcia (specyfikacja mówi o spacjach, a parsery zgłaszają błąd typu „found character '\\t' that cannot start any token”). W edytorze tabulator wygląda jak kilka spacji, stąd złudzenie poprawności. Reguła: ustal liczbę spacji (najczęściej 2 lub 4) i trzymaj się jej w całym pliku; w edytorze włącz zamianę tabulatora na spacje i pokazywanie białych znaków. Dodatkowa pułapka: w BLOKACH tekstowych (| i >) tabulator jest już treścią, ale wcięcie bloku nadal musi być spacjami. Narzędzia: yamllint wskaże dokładną linię i kolumnę. Podobny problem dotyczy mieszania 2 i 4 spacji w różnych częściach pliku — parser tego nie zgłosi, ale struktura będzie inna, niż wygląda.",
              expect='YAML dopuszcza w wcięciach tylko spacje — tabulator jest błędem składni, mimo że w edytorze wygląda jak wcięcie. Ustal liczbę spacji i sprawdzaj yamllint.'),
         Task(key='powershell-h-pipeline-a-zmienna', domain='powershell', difficulty=3, tags=["edge", "statyczna"],
              title='PowerShell: potok a zmienna (H)',
-             prompt='$x = Get-Process zwraca tablicę, ale $x.Count przy jednym procesie daje inny wynik niż oczekiwano. Dlaczego i jak to ujednolicić?',
+             prompt='W PowerShell 7 przypisujemy $x = Get-Process z filtrem dającym zero, jeden lub wiele wyników. Jaki kształt ma $x i jak zapewnić tablicę?',
              max_tokens=900,
              evaluator=must_have([
                  ['jeden obiekt', 'jednym obiekcie', 'pojedyncz', 'nie tablic'],
                  ['.count na', 'właściwość count', 'wlasciwosc count'],
-                 ['@(...)', 'wymuś tablicę', 'wymus tablice', 'jednoelementową'],
+                 ['@(...)', '@(get-process', 'wymuś tablicę', 'wymus tablice'],
                  ['foreach', 'foreach-object', 'petl', 'pętli'],
              ]),
-             solution='PowerShell rozpakowuje potok: jeśli wynikiem jest JEDEN obiekt, zmienna dostaje TEN OBIEKT, a nie tablicę jednoelementową (nie ma czego rozpakowywać). $x.Count na pojedynczym obiekcie działa tylko dlatego, że PowerShell dopisuje właściwość Count wszystkim obiektom — ale np. $x[0] już się nie uda, a foreach po jednym obiekcie też zachowa się inaczej niż po tablicy. Ujednolicenie: wymuś tablicę przez @(...) (@($x).Count) albo użyj @(Get-Process) już przy przypisaniu. Do iteracji „foreach ($p in $x)” działa w obu przypadkach, ale $x.ForEach(...) już nie. Uwaga: przecinek tworzy jednoelementową tablicę, a $x -is [array] pozwala sprawdzić typ. To ta sama rodzina problemów, co NullReferenceException przy pustym wyniku — warto zawsze normalizować do kolekcji.',
-             expect='PowerShell rozpakowuje potok: przy jednym obiekcie nie ma tablicy. Wymuś @(...) przy przypisaniu i sprawdzaj .Count na tablicy.'),
+             solution='W PowerShell 7 brak wyników daje $null, jeden obiekt pozostaje skalarem, a wiele tworzy tablicę. Właściwość Count na typowym pojedynczym obiekcie Get-Process wynosi 1; $x[0] i $x.ForEach(...) działają też dla takiego skalara. Foreach iteruje zarówno skalar, jak i tablicę. Gdy potrzebna jest rzeczywista tablica także dla zera lub jednego wyniku, wymuś tablicę: $x = @(Get-Process -Name nazwa).',
+             expect='Zero wyników to $null, jeden to skalar, wiele to tablica; @(...) wymusza tablicę. W PowerShell 7 scalar Count, [0] i ForEach działają.'),
         Task(key='winforms-h-invoke-a-async', domain='winforms', difficulty=3, tags=["edge", "statyczna"],
              title='WinForms: modyfikacja kontrolki z innego wątku (H)',
              prompt='Aktualizacja etykiety z wątku roboczego rzuca InvalidOperationException. Jaki mechanizm stoi za tym i jak to zrobić poprawnie?',
@@ -493,7 +568,7 @@ def fill() -> None:
                  ['kierunku kontrolka', 'kierunek od kontrolki', 'nie wpływa na kierunek', 'nie wplywa na kierunek'],
                  ['datacontext', 'źródł', 'zrodl', 'bindowan'],
              ]),
-             solution='Zmiana UpdateSourceTrigger reguluje tylko kierunek OD KONTROLKI DO ŹRÓDŁA (kiedy edycja trafia do właściwości) — nie wpływa na kierunek odwrotny. Aby widok odświeżał się po zmianie właściwości z KODU, klasa źródła musi implementować INotifyPropertyChanged i podnosić zdarzenie PropertyChanged, a wiązanie musi mieć tryb co najmniej TwoWay albo OneWay (domyślny dla TextBox to TwoWay). Drugi częsty powód: zmieniono POLA, a nie właściwości, albo podmieniono cały obiekt w DataContext bez powiadomienia — wtedy wiązania nie mają do czego się przywiązać. Diagnostyka: w Output okna Visual Studio ustaw „WPF Trace Settings → Data Binding” na Warning. Warto też pamiętać, że INotifyPropertyChanged nie powiadomi o zmianach wewnątrz kolekcji — do tego służy ObservableCollection.',
+             solution='Zmiana UpdateSourceTrigger reguluje tylko kierunek OD KONTROLKI DO ŹRÓDŁA (kiedy edycja trafia do właściwości) — nie wpływa na kierunek odwrotny. Aby widok odświeżał się po zmianie właściwości z KODU, klasa źródła musi implementować INotifyPropertyChanged i podnosić zdarzenie PropertyChanged, a wiązanie musi mieć tryb co najmniej TwoWay albo OneWay (domyślny dla TextBox to TwoWay). Drugi częsty powód: zmieniono POLA, a nie właściwości, albo wymieniono zagnieżdżoną właściwość CLR źródła bez jej powiadomienia. Bezpośrednie przypisanie FrameworkElement.DataContext jest zmianą dependency property i samo odświeża zależne wiązania. Diagnostyka: w Output okna Visual Studio ustaw „WPF Trace Settings → Data Binding” na Warning. Warto też pamiętać, że INotifyPropertyChanged nie powiadomi o zmianach wewnątrz kolekcji — do tego służy ObservableCollection.',
              expect='UpdateSourceTrigger dotyczy tylko kierunku kontrolka→źródło. Odświeżanie z kodu wymaga INotifyPropertyChanged, właściwości (nie pól) i trybu TwoWay/OneWay.'),
         Task(key='wcf-h-kontrakt-wiadomosci', domain='wcf', difficulty=3, tags=["edge", "statyczna"],
              title='WCF: kontrakt komunikatu a serializacja (H)',
@@ -560,13 +635,17 @@ def fill() -> None:
              prompt='Ładowanie faktów kończy się duplikatami po ponownym uruchomieniu, choć klucz tabeli faktów jest unikalny. Jak to możliwe?',
              max_tokens=900,
              evaluator=must_have([
-                 ['klucz złożony', 'klucz zlozony', 'identyfikatora biznesowego', 'klucze wymiarów', 'klucze wymiarow'],
-                 ['klucz biznesowy', 'naturalny', 'id zamowienia'],
-                 ['wymiar', 'surrogat'],
-                 ['lookup', 'dopasowan', 'mapowan', 'wersj wymiaru'],
+                 ['technicz', 'surrogat', 'zastępcz', 'zastepcz'],
+                 ['zdarzen', 'biznesow', 'naturaln', 'zamówien', 'zamowien'],
+                 ['identyfikator', 'klucz', 'id '],
+                 ['idempotent', 'merge', 'upsert', 'unique', 'unikalnoś', 'unikalnos'],
              ]),
-             solution='Unikalny klucz faktów zwykle łączy KLUCZE WYMIARÓW, a nie klucz BIZNESOWY zdarzenia. Jeśli przy ponownym uruchomieniu wymiar dostał NOWE klucze zastępcze (bo powtórnie utworzono wiersze wymiaru), to ten sam fakt trafi z innym kluczem wymiaru — a więc z INNYM kluczem złożonym — i baza nie zgłosi naruszenia unikalności. Duplikaty pojawiają się więc nie na poziomie klucza, ale na poziomie identyfikatora BIZNESOWEGO (numer zamówienia, numer faktury). Naprawa: (1) tabela faktów powinna mieć kontrolę unikalności po kluczu biznesowym (degenerate dimension), (2) proces ładowania musi robić LOOKUP wymiarów po kluczu biznesowym i używać istniejących wierszy, a nie tworzyć nowe, (3) wstawianie idempotentne: MERGE/UPSERT z warunkiem. Bez tego każdy restart potraja dane, a raporty sumują to samo zdarzenie kilka razy.',
-             expect='Klucz faktów składa się z kluczy wymiarów — jeśli wymiary dostaną nowe klucze zastępcze, ten sam fakt wejdzie ponownie. Duplikaty widać po kluczu biznesowym.'),
+             solution=('Unikalne techniczne ID faktu może być generowane od nowa przy każdym '
+                       'uruchomieniu. Różne ID mogą oznaczać to samo zdarzenie biznesowe. '
+                       'Zdefiniuj ziarno oraz stabilny klucz biznesowy zdarzenia, a następnie '
+                       'wymuś unikalność na właściwym kluczu i idempotentny MERGE lub UPSERT. '
+                       'Zmiany kluczy wymiarów są inną możliwą przyczyną, nie założeniem.'),
+             expect='Techniczne ID nie gwarantuje unikalności zdarzenia; stabilny klucz biznesowy i idempotentne ładowanie.'),
         Task(key='ml-h-rozklad-trening-test', domain='ml', difficulty=3, tags=["edge", "statyczna"],
              title='ML: przeciek przez normalizację (H)',
              prompt='Standaryzacja wykonana na CAŁYM zbiorze przed podziałem na trening i test daje na teście wyniki lepsze niż w produkcji. Jaki to błąd?',
@@ -655,14 +734,14 @@ def fill() -> None:
              title='PostgreSQL: autovacuum a blokady (H)',
              prompt='Migracja ALTER TABLE na dużej tabeli czeka godzinami na blokadę. Co ją trzyma i jak uniknąć czekania?',
              max_tokens=900,
-             evaluator=must_have([
-                 ['długo działający autovacuum', 'dlugo dzialajacy autovacuum', 'vacuum nie jest wrogi'],
+             evaluator=reject_specific_claim(must_have([
+                 ['transakcj', 'vacuum', 'blokuj'],
                  ['access exclusive', 'wyklucza wszystko', 'kolejce'],
                  ['lock_timeout', 'lock timeout', 'statement_timeout'],
-                 ['pg_stat_activity', 'pg_locks', 'ktora sesja', 'która sesja'],
-             ]),
-             solution='ALTER TABLE bierze blokadę ACCESS EXCLUSIVE, która wyklucza WSZYSTKO — także odczyty. Jeśli jakakolwiek inna sesja trzyma blokadę na tej tabeli (choćby ACCESS SHARE od SELECT albo ROW EXCLUSIVE od zapisu), ALTER czeka w kolejce, a za nim czekają WSZYSTKIE kolejne zapytania. Najczęstszym „sprawcą” jest długo działający AUTOVACUUM (albo zwykły VACUUM), który nie jest wrogi, ale trzyma blokadę, dopóki nie skończy. Diagnostyka: pg_stat_activity (kto czeka, na co) i pg_locks (jaka blokada), pg_blocking_pids(). Środki: ustaw lock_timeout (np. 5 s) i ponawiaj migrację, żeby nie blokować produkcji w nieskończoność; wykonuj migracje poza szczytem; a na dużej tabeli unikaj pełnego przepisania — użyj ALTER TABLE ... ADD COLUMN ... DEFAULT (bez przepisywania od wersji 11) albo twórz nową tabelę i podmieniaj. Pamiętaj: kolejka blokad zamraża CAŁĄ tabelę dla nowych zapytań, nie tylko migrację.',
-             expect='ALTER TABLE bierze ACCESS EXCLUSIVE; czeka, bo blokadę trzyma np. długo działający autovacuum, a za ALTER-em kolejkują się wszystkie zapytania. lock_timeout + pg_stat_activity/pg_locks.'),
+                 ['pg_stat_activity', 'pg_locks', 'pg_blocking_pids', 'która sesja', 'ktora sesja'],
+             ]), [r'autovacuum[^.]{0,100}trzyma blokade, dopoki nie skonczy']),
+             solution='ALTER TABLE wymagające ACCESS EXCLUSIVE czeka na konfliktującą blokadę. Sprawdź pg_blocking_pids(), pg_stat_activity i pg_locks: przyczyną może być długa transakcja lub ręczny VACUUM. Zwykły autovacuum jest zwykle przerywany przy żądaniu konfliktującej blokady; pracownik zapobiegający wraparound stanowi wyjątek i nie jest przerywany w ten sposób. Ustaw lock_timeout i ponawiaj migrację poza szczytem, by ograniczyć kolejkę. Nie zakładaj jednej przyczyny bez diagnostyki.',
+             expect='Zidentyfikuj faktyczną blokadę; zwykły autovacuum może zostać przerwany, anti-wraparound nie; lock_timeout i diagnostyka.'),
         Task(key='orm-h-lazy-w-petli', domain='orm', difficulty=3, tags=["edge", "statyczna"],
              title='ORM: leniwe ładowanie w pętli (H)',
              prompt='Raport iterujący po 500 zamówieniach i odczytujący zamowienie.Klient.Nazwa działa minuty. Co się dzieje i jak to naprawić w dwóch różnych stylach?',
@@ -733,20 +812,20 @@ def fill() -> None:
                  ['read_media_images', 'read_external_storage', 'granularne'],
                  ['sprawdz', 'sprawdź', 'runtime', 'w czasie dzialania', 'w czasie działania'],
              ]),
-             solution='Od Androida 13 (API 33) uprawnienie do pamięci zostało ROZDZIELONE na GRANULARNE uprawnienia do typów mediów (READ_MEDIA_IMAGES, READ_MEDIA_VIDEO, READ_MEDIA_AUDIO) — dotychczasowe READ_EXTERNAL_STORAGE przestaje wystarczać, więc aplikacja „nie widzi” plików, mimo że w MANIFEŚCIE ma uprawnienie. Dodatkowo uprawnienia deklarowane w manifeście wymagają ZGODY W CZASIE DZIAŁANIA (runtime permission), a nie tylko wpisu. Reguła: (1) deklaruj uprawnienie ZGODNIE z poziomem API (maxSdkVersion dla starych), (2) SPRAWDZAJ wynik sprawdzenia uprawnienia w kodzie i proś o nie z uzasadnieniem, (3) obsłuż odmowę (fallback na systemowy selektor plików — SAF — który nie wymaga uprawnień do całej pamięci). Nowocześniejsze podejście: MediaStore i Photo Picker zamiast szerokiego dostępu do dysku.',
-             expect='Android 13 rozdzielił uprawnienia pamięci na granularne (READ_MEDIA_IMAGES itd.); stare READ_EXTERNAL_STORAGE nie wystarcza. Sprawdzaj poziom API i pytaj o zgodę w czasie działania; rozważ Photo Picker/SAF.'),
+             solution='To możliwa, lecz nie jedyna przyczyna: dla aplikacji z targetSdk co najmniej API 33 na Androidzie 13 dostęp do mediów innych aplikacji wymaga granularnych READ_MEDIA_IMAGES, READ_MEDIA_VIDEO lub READ_MEDIA_AUDIO zamiast READ_EXTERNAL_STORAGE. Sprawdź targetSdk, rodzaj i właściciela pliku oraz zgodę runtime; sam system Android 13 nie dowodzi tej diagnozy. Dla dokumentów rozważ SAF, dla wybranych zdjęć Photo Picker, a dla starszych targetów sprawdź reguły zgodności.',
+             expect='Dla targetSdk API 33+ i mediów innych aplikacji użyj granularnych READ_MEDIA_* i zgody runtime. Sprawdź typ pliku; SAF/Photo Picker to alternatywy.'),
         Task(key='wniosk-h-swiadomy-blad', domain='wnioskowanie', difficulty=3, tags=["edge"],
              title='Wnioskowanie: błąd świadka a prawda (H)',
              prompt='Świadek zeznaje z 90% pewnością, ale wiadomo, że w 5% przypadków myli się w kierunku, który zawsze sprzyja oskarżonemu. Czy zeznanie jest mocnym dowodem?',
              max_tokens=900,
-             evaluator=must_have([
-                 ['nie jest mocny', 'słaby dowód', 'slaby dowod', 'nie niesie'],
-                 ['stronnicz', 'stromicz', 'uprzedzen', 'uprzedzeń', 'systematyczn'],
-                 ['systematyczny', 'jednostronny', 'stosunek wiarygodności', 'stosunek wiarygodnosci'],
-                 ['niezalezn', 'niezależn', 'losow'],
-             ]),
-             solution='To NIE JEST mocny dowód, bo błąd nie jest LOSOWY, a SYSTEMATYCZNY: skoro pomyłki zawsze idą w KIERUNKU sprzyjającym oskarżonemu, to zeznanie „na korzyść” nie niesie prawie żadnej informacji — z definicji jest UPRZEDZONE. Zysk informacyjny liczy się z TEORII DECYZJI (stosunek wiarygodności): jeśli w obu hipotezach (winny/niewinny) zeznanie pojawia się z podobnym prawdopodobieństwem, dowód nic nie wnosi. Praktyczna reguła: przy ocenie zeznania pytaj nie tylko „jak często się myli”, ale „w którą STRONĘ się myli” — jednostronny błąd oznacza, że zeznanie na tę stronę jest bezwartościowe, a zeznanie przeciwne — bardzo mocne. To ta sama zasada, co przy stronniczej próbie w statystyce: błąd systematyczny nie zmniejsza się z liczbą obserwacji, a błąd losowy tak.',
-             expect='Nie — błąd jest systematyczny i jednostronny (stronniczy), więc zeznanie „na korzyść” nie niesie informacji. Liczy się kierunek błędu, nie tylko jego częstość.'),
+             evaluator=reject_specific_claim(must_have([
+                 ['nie da się', 'nie da sie', 'nie można ustalić', 'nie mozna ustalic', 'za mało danych', 'za malo danych'],
+                 ['jednostronn', 'stronnicz'],
+                 ['warunkow', 'stosunek wiarygodności', 'stosunek wiarygodnosci', 'likelihood', 'hipotez'],
+                 ['kalibrac', 'skalibrowan', 'częstoś', 'czestos', 'prior'],
+             ]), [r"jednostronny blad oznacza,? ze zeznanie[^.]{0,45}bezwartosciowe"]),
+             solution='Nie da się rozstrzygnąć z samych danych. Jednostronny kierunek błędu nie oznacza braku informacji. Potrzebne są warunkowe prawdopodobieństwa zeznania przy winie i niewinności, by obliczyć stosunek wiarygodności; do oceny prawdopodobieństwa winy potrzebna jest też częstość wyjściowa. Deklarowane 90% pewności nie musi być skalibrowaną trafnością. Przykład: wśród 500 niewinnych wszyscy otrzymują korzystne zeznanie, a wśród 500 winnych otrzymuje je 50; wszystkie 50 błędów sprzyja oskarżonemu i stanowi 5% ogółu. Stosunek wiarygodności na korzyść niewinności wynosi tu 1 / 0,1 = 10, choć istnieje jednostronny błąd.',
+             expect='Nie da się ustalić siły dowodu: potrzebne są prawdopodobieństwa warunkowe i interpretacja pewności; jednostronny błąd sam nie oznacza braku informacji.'),
         Task(key='bledy-h-retry-bez-backoff', domain='bledy', difficulty=3, tags=["edge"],
              title='Błędy: ponawianie bez odstępu (H)',
              prompt='Usługa odpowiada błędem 503 i ma tysiąc klientów ponawiających natychmiast. Co się stanie i jak zbudować poprawne ponawianie?',
@@ -776,13 +855,11 @@ def fill() -> None:
              prompt='Singleton z leniwą inicjalizacją w wielu wątkach tworzy DWIE instancje. Jaki wzorzec i jaka konstrukcja języków to rozwiązują?',
              max_tokens=900,
              evaluator=must_have([
-                 ['double-checked', 'podwojn', 'podwójn'],
-                 ['volatile', 'pamiec', 'pamięci', 'widocznosc', 'widoczność'],
-                 ['lock', 'synchroniz', 'blokad'],
-                 ['lazy<t>', 'holder', 'konstruktorze statycznym', 'pole inicjalizowane raz'],
+                 ['wyścig', 'wyscig', 'null', 'sprawdzenie', 'równocześ', 'rownoczes'],
+                 ['lock', 'synchroniz', 'blokad', 'lazy<t>', 'holder', 'konstruktorze statycznym', 'pole inicjalizowane raz'],
              ]),
-             solution='Przyczyna: sprawdzenie „czy już utworzono” i utworzenie to DWIE operacje, a między nimi inne wątki też widzą „nie ma” — powstają dwie instancje (albo referencja opublikowana przed pełną inicjalizacją, co jest jeszcze groźniejsze). Rozwiązania: (1) wzorzec DOUBLE-CHECKED LOCKING z poprawną semantyką pamięci — w C#/Javie pole musi być VOLATILE, bo bez tego inny wątek może zobaczyć częściowo zainicjalizowany obiekt; (2) LAZY holder (w C#: Lazy<T>, w Javie: klasa ze statycznym polem inicjalizowanym przy pierwszym użyciu — gwarantuje to JVM); (3) statyczne pole inicjalizowane w konstruktorze statycznym — najprostsze i bezpieczne. LOCK jest poprawny, ale wolniejszy i łatwo o zakleszczenie, a blokowanie całej metody to przesada. Reguła: nie pisz singletonu ręcznie, jeśli język ma gotowy mechanizm. Uwaga: singleton utrudnia testy — rozważ wstrzykiwanie zależności z cyklem życia „singleton” zamiast wzorca w kodzie.',
-             expect='Wyścig między sprawdzeniem a utworzeniem daje dwie instancje. Rozwiązanie: double-checked locking z volatile/poprawną barierą pamięci, Lazy<T>/holder klasy, albo statyczne pole inicjalizowane raz.'),
+             solution='Wyścig między sprawdzeniem null a utworzeniem pozwala wątkom stworzyć dwie instancje. Bezpieczne rozwiązanie: cały odczyt i inicjalizację chronić jedną blokadą lock; konstruktor jest prywatny. Alternatywnie użyć Lazy<T> w trybie bezpiecznym wątkowo lub holdera. Double-checked locking wymaga właściwej semantyki publikacji i pamięci dla danego języka.',
+             expect='Wyścig sprawdzenia i utworzenia; poprawny lock na całym dostępie albo bezpieczny Lazy<T>/holder.'),
         Task(key='algorytmika-h-zachlanne-nie-optymalne', domain='algorytmika', difficulty=3, tags=["edge"],
              title='Algorytmika: zachłanność nie jest optymalna (H)',
              prompt='Dla nominałów 1, 3, 4 algorytm zachłanny daje 4 + 1 + 1 dla kwoty 6, a optimum to 3 + 3. Jaki warunek muszą spełniać nominały?',
@@ -847,14 +924,9 @@ def fill() -> None:
              title='Dane: filtr na wymiarze a liczba wierszy (H)',
              prompt='Raport sprzedaży po filtrze „klienci z Warszawy” pokazuje MNIEJ wierszy, ale suma kwot jest większa niż bez filtra. Jak to możliwe?',
              max_tokens=900,
-             evaluator=must_have([
-                 ['powiela fakty', 'powiela', 'wiele wierszy na jeden klucz', 'historia adresów', 'historia adresow'],
-                 ['join', 'złączen', 'zlaczen'],
-                 ['wymiar', 'klient'],
-                 ['zgub', 'gubi', 'utrac', 'nie wszystkie', 'brakuj'],
-             ]),
-             solution='Założenie „filtr zawęża wynik” jest prawdziwe tylko dla jednej tabeli. Jeśli raport łączy fakty przez JOIN z WYMIAREM, a wymiar ma WIELE wierszy na jeden klucz (np. historia adresów klienta, kilka rekordów tego samego klienta), to JOIN POWIELA fakty — suma rośnie. Filtr na wymiarze może jednocześnie: (a) powielić część wierszy przez złączenie z wieloma rekordami wymiaru i (b) ZGUBIĆ fakty, których klient nie ma w wymiarze (albo nie ma Warszawy) — stąd „mniej wierszy, większa suma”. Diagnostyka: policz wiersze przed i po każdym JOIN, sprawdź liczbę rekordów na klucz wymiaru, sprawdź, czy nie ma NULL-i w kluczu złączenia (INNER JOIN je gubi). Naprawa: COUNT(DISTINCT fakt_id), deduplikacja wymiaru (jeden wiersz na klucz) albo AGREGUJ WYMIAR PRZED złączeniem — a do faktów dołączaj tylko wersję wymiaru obowiązującą w dacie zdarzenia.',
-             expect='JOIN z wieloma wierszami wymiaru POWIELA fakty (suma rośnie), a INNER JOIN gubi fakty bez dopasowania (wiersze maleją). Sprawdź liczność wymiaru na klucz i NULL-e; agreguj wymiar przed złączeniem.'),
+             evaluator=_filtr_kwoty_eval(),
+             solution='Kwoty mogą być ujemne, np. zwrot lub korekta: Warszawa 100, Kraków -90. Bez filtra dwa wiersze dają sumę 10; filtr usunął ujemną kwotę i zostawił jeden wiersz oraz sumę 100. Jeśli wszystkie kwoty są nieujemne, sam filtr identycznego zbioru po złączeniu nie może zwiększyć sumy. Wtedy sprawdź, czy zmieniło się zapytanie lub JOIN: inny join może powielać fakty wskutek wielu wersji wymiaru. Porównaj plany, klucze i liczności; nie traktuj COUNT(DISTINCT id) jako automatycznej naprawy błędnej sumy.',
+             expect='Ujemne kwoty usunięte przez filtr mogą podwyższyć sumę; przy nieujemnych kwotach sam filtr tego nie zrobi, więc zbadaj zmiany zapytania i złączeń.'),
         Task(key='prog-h-float-w-kluczu', domain='programowanie', difficulty=3, tags=["edge"],
              title='Programowanie: liczba zmiennoprzecinkowa w kluczu (H)',
              prompt='Słownik po kluczu 0.1 + 0.2 nie znajduje wpisu dodanego pod kluczem 0.3. Dlaczego i czego użyć zamiast tego?',
@@ -871,12 +943,7 @@ def fill() -> None:
              title='Matematyka: potęga a minus (H)',
              prompt='Ile wynosi −3² oraz (−3)²? Podaj obie wartości i wyjaśnij różnicę w zapisie.',
              max_tokens=900,
-             evaluator=must_have([
-                 ['minus 9', '−9', '-9'],
-                 ['9'],
-                 ['nawias', 'nawiasie', 'parentez'],
-                 ['potęgowanie', 'potegowanie', 'silniejsze', 'pierwszeństwo', 'pierwszenstwo'],
-             ]),
+             evaluator=_minus_potegi,
              solution='−3² = −9, bo POTĘGOWANIE jest SILNIEJSZE od minusa: wyrażenie czyta się jako −(3²) = −(9). Natomiast (−3)² = 9, bo NAWIAS obejmuje całą liczbę ze znakiem, więc podnosimy do kwadratu −3. Różnica jest wyłącznie w ZAPISIE, a nie w matematyce — ale prowadzi do poważnych błędów w kodzie i arkuszach: w wielu językach `-3**2` też daje −9 (Python: −9), a `pow(-3, 2)` daje 9. Reguła: minus przed potęgą dotyczy WYNIKU potęgowania, chyba że nawias zmienia kolejność. To pierwszeństwo operatorów: potęgowanie wiąże silniej niż jednoargumentowy minus.',
              expect='−3² = −9 (potęgowanie silniejsze od minusa), (−3)² = 9 (nawias obejmuje znak).'),
         Task(key='pl-h-strona-bierna-podmiot', domain='polski', difficulty=3, tags=["edge"],
@@ -907,12 +974,15 @@ def fill() -> None:
              title='Statystyka: średnia a mediana (H)',
              prompt='W firmie 9 osób zarabia po 4 tys. zł, a prezes 40 tys. zł. Ile wynosi średnia, ile mediana i która lepiej opisuje „typowe” wynagrodzenie?',
              max_tokens=900,
-             evaluator=must_have([
+             evaluator=labeled_pair_guard(
+                 [(r"(?:średnia|srednia)", 7600, 0.01), (r"mediana", 4000, 0.01)],
+                 must_have([
                  ['7600', '7,6', '7.6', '7 600'],
+                 ['4000', '4 000', '4,0', '4.0', '4 tys'],
                  ['dwa środkowe', 'dwie środkowe', 'ciągnie ją w górę', 'posortowaniu'],
                  ['wartość środkowa', 'wartosc srodkowa', 'odporna na wartości skrajne'],
                  ['odporn', 'nie zależy', 'nie zalezy', 'zaniża', 'zawyża'],
-             ]),
+             ])),
              solution='Suma zarobków: 9 × 4000 + 40 000 = 76 000 zł na 10 osób, więc ŚREDNIA to 7600 zł. MEDIANA to wartość środkowa po posortowaniu (przy 10 obserwacjach — średnia z dwóch środkowych, ale obie wynoszą 4000), czyli 4000 zł. „Typowe” wynagrodzenie lepiej opisuje MEDIANA: jest ODPORNA na wartości skrajne, a średnia jest zawyżona przez jedną pensję prezesa (ciągnie ją w górę o 3600 zł). To klasyczny przykład, dlaczego w raportach płacowych podaje się medianę, a nie średnią — średnia nie mówi, ile zarabia przeciętny pracownik, tylko ile wynosi suma podzielona przez liczbę osób. Uwaga: mediana nie ZALEŻY od wartości skrajnych, ale też nie wykorzystuje całej informacji — przy porównaniach podaje się obie miary razem z kwartylami.',
              expect='Średnia 7600 zł, mediana 4000 zł. „Typowe” wynagrodzenie lepiej opisuje mediana — jest odporna na wartość skrajną (pensję prezesa).'),
         Task(key='alg-h-zlozonosc-amortyzowana', domain='algorytmy', difficulty=3, tags=["edge"],
@@ -937,7 +1007,7 @@ def fill() -> None:
                  ['rehash', 'przebudow', 'powiększ', 'powieksz'],
                  ['o(1)', 'stały', 'staly', 'amortyzowan'],
              ]),
-             solution='Decyduje WSPÓŁCZYNNIK WYPEŁNIENIA (load factor): liczba elementów podzielona przez liczbę kubełków. Przy 10 000/10 000 wynosi 1, a po dodaniu 100 000 — 10, czyli w każdym kubełku leży średnio 10 elementów i wyszukiwanie przestaje być stałe (przechodzi w liniowe po łańcuchu KOLIZJI). Naprawa: REHASH — alokacja większej tablicy (typowo podwojenie) i przepisanie wszystkich elementów; biblioteki robią to automatycznie, gdy współczynnik przekroczy próg (np. 0,75). Efekt: operacje wracają do O(1) AMORTYZOWANYM. Uwaga na drugą przyczynę spowolnienia: zła FUNKCJA MIESZAJĄCA, która dla podobnych kluczy daje ten sam kubełek — wtedy rehash nie pomoże, bo kolizje nie zależą od wypełnienia, a od rozkładu kluczy. Dlatego przy własnych kluczach trzeba zadbać o dobry hash (i o to, by hashCode był spójny z equals).',
+             solution='Decyduje WSPÓŁCZYNNIK WYPEŁNIENIA: liczba elementów podzielona przez liczbę kubełków. Przy założeniu, że wszystkie dodane klucze są nowe, a liczba kubełków bez zmian, po dodaniu 100 000 do 10 000 mamy 110 000 / 10 000 = 11. W hashowaniu z łańcuchami oznacza to średnio 11 elementów na kubełek, nie 11 w każdym. Większe obciążenie sprzyja dłuższym łańcuchom KOLIZJI. REHASH do większej tablicy zmniejsza obciążenie; jakość hash i rozkład kluczy również są istotne, a zmiana rozmiaru nie zawsze rozwiąże zły rozkład. O(1) AMORTYZOWANYM jest typowym oczekiwanym kosztem przy odpowiednich założeniach, nie gwarancją dla każdej tablicy.',
              expect='Współczynnik wypełnienia (load factor); po przekroczeniu progu operacje schodzą z O(1) przez kolizje. Naprawa: rehash/powiększenie tablicy (albo lepsza funkcja mieszająca).'),
         Task(key='mvvm-h-komenda-a-stan', domain='mvvm', difficulty=3, tags=["edge", "statyczna"],
              title='MVVM: komenda a stan (H)',

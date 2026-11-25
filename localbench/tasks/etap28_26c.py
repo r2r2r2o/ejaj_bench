@@ -24,13 +24,19 @@ def fill() -> None:
                  ["koszt", "narzut", "opóźnien", "opoznien", "wydajnośc", "wydajnosc", "złożonośc", "zlozonosc"],
              ]),
              solution=(
-                 "Trzeba włączyć KOLEJKOWANIE komunikatów: nadawca zapisuje je lokalnie i "
-                 "PONAWIA, aż odbierze POTWIERDZENIE DOSTARCZENIA, a warstwa pośrednia "
-                 "PRZECHOWUJE je do skutku. To daje GWARANCJĘ dostarczenia przynajmniej raz, ale "
-                 "otwiera problem DUPLIKATÓW — dlatego odbiorca musi być IDEMPOTENTNY albo "
-                 "odrzucać POWTÓRZENIA po KLUCZU operacji. Cena: większy NARZUT (zapis lokalny, "
-                 "potwierdzenia, większe komunikaty), rosnące OPÓŹNIENIE (komunikat leci dopiero, "
-                 "gdy jest kanał), wyższa ZŁOŻONOŚĆ i spadek WYDAJNOŚCI. Wniosek: niezawodność "
+                 "Niezawodność zależy od mechanizmu — trzeba włączyć trwałe KOLEJKOWANIE "
+                 "(KOLEJKA, BUFOR): nadawca zapisuje komunikaty lokalnie i PONAWIA DOSTARCZENIE "
+                 "(PONOWNIE), aż odbierze POTWIERDZENIE (ACK, POTWIERDZONE DOSTARCZENIE), "
+                 "a warstwa pośrednia je PRZECHOWUJE — z WYGAŚNIĘCIEM (timeout komunikatu) "
+                 "i kolejką dead-letter dla tych, których nie dało się doręczyć. To daje "
+                 "GWARANCJĘ dostarczenia przynajmniej raz, ale otwiera problem DUPLIKATÓW "
+                 "(DWA RAZY ten sam komunikat) — dlatego odbiorca musi być IDEMPOTENTNY albo "
+                 "odrzucać POWTÓRZENIA po KLUCZU operacji. Kwalifikacja: POTWIERDZENIE "
+                 "KOLEJKI to nie dowód przetworzenia biznesowego — mówi tylko, że komunikat "
+                 "nie zginął w transporcie; „niezawodność” liczy się do granicy mechanizmu, "
+                 "nie dalej. Cena: większy NARZUT (KOSZT zapisu lokalnego, potwierdzenia, "
+                 "większe komunikaty), rosnące OPÓŹNIENIE (komunikat leci dopiero, gdy jest "
+                 "kanał), wyższa ZŁOŻONOŚĆ i spadek WYDAJNOŚCI. Wniosek: niezawodność "
                  "kupuje się kosztem szybkości i prostoty, więc włącza się ją tam, gdzie utrata "
                  "komunikatu jest naprawdę niedopuszczalna."
              ),

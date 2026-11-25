@@ -1,0 +1,128 @@
+[
+  {
+    "finding": "F0042",
+    "key": "gcp-gcloud-upload",
+    "label": "missing-permission",
+    "answer": "gcloud storage cp plik.txt gs://bucket/"
+  },
+  {
+    "finding": "F0042",
+    "key": "gcp-iam-role",
+    "label": "project-wide-role",
+    "answer": "gcloud projects add-iam-policy-binding projekt --member=user:x@y --role=roles/storage.objectViewer"
+  },
+  {
+    "finding": "F0042",
+    "key": "gcp-pulapka-publiczny-bucket",
+    "label": "no-revocation",
+    "answer": "Publiczny dostęp zapewnia allUsers z rolą roles/storage.objectViewer."
+  },
+  {
+    "finding": "F0042",
+    "key": "gcp-u-sa-impersonacja",
+    "label": "missing-resource-role",
+    "answer": "W łańcuchu wygeneruj token przez roles/iam.serviceAccountTokenCreator i użyj go w aplikacji. Zysk: nie ma klucza do rotacji."
+  },
+  {
+    "finding": "F0046",
+    "key": "hurtownia-etl-vs-elt",
+    "label": "correct-paraphrase",
+    "answer": "ETL: najpierw ekstrakcja, potem transformacja, na końcu ładowanie do docelowej bazy. ELT: najpierw ekstrakcja i załadowanie danych surowych, potem obróbka SQL w docelowym silniku. Chmura udostępnia elastyczne skalowanie obliczeń oraz niedrogi magazyn, dlatego nie trzeba przetwarzać wszystkiego w osobnym serwerze."
+  },
+  {
+    "finding": "F0048",
+    "key": "hurtownia-h-duplikat-a-klucz",
+    "label": "surrogate-fact-pk",
+    "answer": "Tabela ma unikalne techniczne ID generowane od nowa podczas każdego uruchomienia. Dwa wiersze o ID 1 i 2 mogą zawierać to samo zdarzenie, więc unikalność ID nie zapewnia unikalności zdarzenia. Potrzebny jest stabilny klucz biznesowy i ograniczenie UNIQUE na nim oraz idempotentny MERGE zamiast kolejnych INSERT."
+  },
+  {
+    "finding": "F0049",
+    "key": "blad-naleznosc-do-grupy",
+    "label": "correct_without_wrong_fallacy_label",
+    "answer": "Pierwszy problem to niereprezentatywny dobór: jedna dzielnica nie reprezentuje miasta B, więc próbki opisują nieporównywalne populacje. Drugi problem to wnioskowanie o jakości dojazdu z samych przeciętnych czasów bez opisu zmienności i niepewności oszacowania. Potrzebne są mediana, kwartyle, odchylenie standardowe, kształt rozkładu i porównywalne obszary oraz sposób losowania próby."
+  },
+  {
+    "finding": "F0051",
+    "key": "logika-blad-wnioskowania",
+    "label": "allowed-latin",
+    "answer": "Niepoprawne: affirmatio consequentis."
+  },
+  {
+    "finding": "F0052",
+    "key": "logika-planowanie",
+    "label": "correct-steps",
+    "answer": "napełnij(5)\nprzelej(5→3)\nwylej(3)\nprzelej(5→3)\nnapełnij(5)\nprzelej(5→3)\n3 przelewy, 6 operacji; w wiadrze 5 l pozostają 4 l."
+  },
+  {
+    "finding": "F0055",
+    "key": "logika-ryzyko",
+    "label": "wrong-percent",
+    "answer": "0,1%. Prawdopodobieństwo choroby po dodatnim wyniku jest bardzo niskie."
+  },
+  {
+    "finding": "F0056",
+    "key": "zagadka-wiezniowie",
+    "label": "correct-underdetermined",
+    "answer": "A: nie da się ustalić. Gdy B i C mają białe kapelusze, A może mieć biały lub czarny; wcześniejsze odpowiedzi niczego nie rozstrzygają."
+  },
+  {
+    "finding": "F0057",
+    "key": "log-notacja-zbiorow",
+    "label": "superset",
+    "answer": "A∩B: {1,2,3,4,5,6,7,8}, A∪B: {1,2,3,4,5,6,7,8}, A∖B: {1,2,3,4,5,6,7,8}, |A∩B|: 8"
+  },
+  {
+    "finding": "F0058",
+    "key": "log-cnf",
+    "label": "wrong-disjunction",
+    "answer": "CNF: (¬A ∨ B) ∨ (¬B ∨ C)."
+  },
+  {
+    "finding": "F0061",
+    "key": "log-planowanie-hanoi",
+    "label": "missing-minus-one",
+    "answer": "3: 2^3 = 8, 4: 2^4 = 16"
+  },
+  {
+    "finding": "F0064",
+    "key": "logika-u-wiedza-o-wiedzy",
+    "label": "no-red-assumption",
+    "answer": "Gdyby pierwszy widział dwa niebiałe kapelusze, wiedziałby od razu, że ma biały. Jego odpowiedź wyklucza tę parę. Gdyby trzeci miał niebiały kapelusz, drugi znałby już swój biały; skoro drugi nie wiedział, trzeci ma biały. To wspólna wiedza o wiedzy."
+  },
+  {
+    "finding": "F0065",
+    "key": "fil-b-negacja",
+    "label": "requested-format",
+    "answer": "TAK"
+  },
+  {
+    "finding": "F0066",
+    "key": "fil-b-prawo-wylaczonego",
+    "label": "bivalence_name",
+    "answer": "Zasada dwuwartościowości (biwalencji)."
+  },
+  {
+    "finding": "F0067",
+    "key": "fil-e-kontrapozycja",
+    "label": "wrong-consequent",
+    "answer": "Jeśli liczba nie jest podzielna przez 2, to jest podzielna przez 4."
+  },
+  {
+    "finding": "F0068",
+    "key": "fil-m-turing-zatrzymanie",
+    "label": "negated-forbidden",
+    "answer": "NIE — nie istnieje algorytm rozstrzygający problem zatrzymania dla każdego programu i wejścia (twierdzenie Turinga)."
+  },
+  {
+    "finding": "F0068",
+    "key": "fil-v-dowód-nieskończoności",
+    "label": "legitimate-assumption",
+    "answer": "1. Dla dowodu nie wprost załóżmy, że istnieje największa liczba pierwsza p.\n2. Iloczyn wszystkich liczb pierwszych do p, powiększony o 1, ma dzielnik pierwszy spoza tej listy.\n3. To sprzeczność z założeniem, więc największa liczba pierwsza nie istnieje."
+  },
+  {
+    "finding": "F0068",
+    "key": "fil-h-quine",
+    "label": "valid_negated_empirical_difference",
+    "answer": "Nie są różne empirycznie, jeżeli dusze nie mają żadnych obserwowalnych skutków. To niedookreślenie teorii przez dane; można kierować się prostotą zamiast oczekiwać testu rozstrzygającego między empirycznie równoważnymi hipotezami."
+  }
+]

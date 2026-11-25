@@ -10,7 +10,41 @@ Zasady (wyuczone na partiach 1–7):
 from __future__ import annotations
 
 from . import Task, register
-from ..static_eval import must_have
+from ..static_eval import must_have, reject_specific_claim
+
+
+def _octagon(text: str) -> tuple[float, str]:
+    """logo-h-wielokat-wewnetrzny (F0454): kod + KOMENTARZ z poprawnym skrętem.
+
+    135° to kąt wewnętrzny, 45° to skręt żółwia (rt albo lt). Literał 45 z kodu
+    nie liczy się jako komentarz; komentarz głoszący skręt 135° tnie wynik ×0,5.
+    """
+    import re as _re
+
+    low = (text or "").lower()
+    if len(low.strip()) < 3:
+        return 0.0, "pusta odpowiedź"
+    score = 0.0
+    if "to osmiokat" in low:
+        score += 0.2
+    if "repeat 8" in low or "8 [" in low:
+        score += 0.2
+    if _re.search(r"\b(rt|right|lt|left)\s+45\b", low):
+        score += 0.2
+    if "fd :bok" in low or "forward :bok" in low:
+        score += 0.2
+    _kom = " ".join(_ln.split(";", 1)[1] for _ln in low.splitlines() if ";" in _ln)
+    _zly = bool(_re.search(
+        r"(skrę\w*|skre\w*|obró\w*|obro\w*|turn)(\s+\w+){0,2}\s*"
+        r"(o\s+|to\s+|wynosi\s+|jest\s+|=)?\s*135\b", _kom))
+    if _zly:
+        return round(score * 0.5, 2), "komentarz głosi skręt 135° (KARA×0,5)"
+    _kom_ok = ("45" in _kom and (
+        any(_c in _kom for _c in ("skrę", "skre", "obró", "obro", "turn", "żółw", "zolw"))
+        or _re.search(r"\brt\b|\blt\b", _kom)))
+    if _kom_ok:
+        score += 0.2
+    return round(score, 2), f"kod={score - (0.2 if _kom_ok else 0):.1f} | komentarz={'ok' if _kom_ok else 'NIE'}"
 
 
 def fill() -> None:
@@ -49,20 +83,28 @@ def fill() -> None:
                  "dokument, i wyjaśnij, dlaczego łatka NIE realizuje wszystkich oczekiwań intuicji."
              ),
              max_tokens=650,
-             evaluator=must_have([
+             # F0481: „null usuwa" tylko jako wartość POLA w obiekcie łatki —
+             # null na ROOT zastępuje cały dokument, a w tablicy-podmianie
+             # zostaje zwykłym elementem.
+             evaluator=reject_specific_claim(must_have([
                  ["rekurencyjnie", "łączy", "zagnieżdż"],
                  ["y\": 2", "y\":2", "\"y\"", "y pozostaje", "y zostaje"],
                  ["tablic", "array jest warto", "całkowicie zast", "zastępowan"],
                  ["c\": 5", "\"c\"", "nowy klucz"],
                  ["null usuwa", "usunięcie klucza", "usuwa klucz"],
-             ]),
+                 ["root", "korzeń", "korzen", "cały dokument", "caly dokument",
+                  "zostaje elementem", "elementem tablicy", "w tablicy"],
+             ]), ["null nigdy", "null zawsze usuwa", "zawsze usuniecie",
+                   "zawsze usunięcie", "kazdy null usuwa", "każdy null usuwa"]),
              solution=(
                  "Patch przetwarzamy REKURENCYJNIE, klucz po kluczu. Dla `a` zagnieżdżony obiekt "
                  "łączy się z istniejącym: `x` ustawione na null, więc klucz `x` znika, a `y` "
                  "pozostaje równe 2. Dla `b` łatka podaje tablicę, a tablica jest wartością "
                  "atomową — cały array zostaje więc całkowicie zastąpiony przez `[3]`. Klucz `c` "
-                 "nie istniał, więc powstaje nowy klucz `c: 5`. Uwaga: null nigdy nie ustawia "
-                 "wartości null — to zawsze usunięcie klucza."
+                 "nie istniał, więc powstaje nowy klucz `c: 5`. Zakres reguły: null usuwa klucz "
+                 "tylko jako wartość POLA w obiekcie łatki. Dwa wyjątki: null na ROOT zastępuje "
+                 "CAŁY DOKUMENT (nie usuwa wszystkiego po kolei), a null wewnątrz tablicy "
+                 "będącej podmienianą wartością ZOSTAJE ELEMENTEM tej tablicy."
              ),
              expect="Rekurencyjne łączenie, null usuwa klucz, tablica jest zastępowana w całości."),
 
@@ -136,15 +178,12 @@ def fill() -> None:
                  ["rutowani", "router", "klasyfikator", "dwa etapy", "najpierw wybierz"],
              ]),
              solution=(
-                 "Najczęstsza przyczyna to ZA DUŻO NARZĘDZI albo zbyt ogólny OPIS NARZĘDZI: model "
-                 "nie ma sygnału, czym narzędzia się różnią. Środek pierwszy — skrócić listę do "
-                 "minimum i dopisać w opisie, KIEDY narzędzia nie używać. Drugi — WALIDACJA "
-                 "argumentów przez JSON SCHEMA po stronie aplikacji, żeby zły wybór nie przeszedł "
-                 "cicho. Trzeci — RUTOWANIE w dwóch etapach: najpierw klasyfikator wybiera "
-                 "narzędzie, potem model je wywołuje. Dodatkowo warto mieć FALLBACK: gdy model nie "
-                 "jest pewien, ma oddać sterowanie i dopytać użytkownika."
+                 "Problemem może być słabe rozpoznanie intencji i błędny wybór narzędzia mimo "
+                 "poprawnych opisów. Zastosuj zewnętrzny router intencji, dobierz model na podstawie "
+                 "ewaluacji wyboru narzędzia na oznaczonym zbiorze i wymuś tool_choice na podstawie "
+                 "decyzji routera. Sprawdź macierz pomyłek i zmierz skuteczność zmian."
              ),
-             expect="Zbyt wiele/niejasne opisy; walidacja schematem; routing; fallback."),
+             expect="Możliwy błąd rozpoznania intencji; trzy środki, w tym kontrola wyboru narzędzia."),
 
         Task(key="llm-u-rag-ewaluacja", domain="llm", difficulty=5,
              title="RAG: pomiar retrievalu i generacji osobno",
@@ -182,13 +221,7 @@ def fill() -> None:
                  "W komentarzu podaj, ile wynosi kąt skrętu żółwia."
              ),
              max_tokens=450,
-             evaluator=must_have([
-                 ["to osmiokat", "to osmiokat :bok"],
-                 ["repeat 8", "8 ["],
-                 ["rt 45", "right 45", "45"],
-                 ["forward :bok", "fd :bok"],
-                 ["135", "45", "kąt skrętu"],
-             ]),
+             evaluator=lambda t, _=(""): _octagon(t),
              solution=(
                  "to osmiokat :bok\n"
                  "  repeat 8 [fd :bok rt 45]\n"
@@ -201,46 +234,64 @@ def fill() -> None:
              title="Logo: rekurencyjna spirala z malejącym krokiem",
              prompt=(
                  "Napisz procedurę `schodki :n :bok`, która dla :n = 0 nic nie rysuje, a dla "
-                 ":n > 0 rysuje odcinek i wywołuje się z mniejszym licznikiem, za każdym razem "
-                 "skręcając o 90 stopni. Wywołaj ją tak, by powstała spirala z 6 odcinków."
+                 ":n > 0 rysuje odcinek i wywołuje się z mniejszym licznikiem oraz zmienionym "
+                 "bokiem, za każdym razem skręcając o 90 stopni. Wywołaj ją tak, by powstała "
+                 "spirala z 6 odcinków (przy stałym boku powstałby kwadrat, nie spirala)."
              ),
              max_tokens=650,
-             evaluator=must_have([
+             # F0455: stały :bok w rekurencji domyka kwadrat po 4 odcinkach i go
+             # odtwarza — spirala wymaga zmiany długości boku w każdym wywołaniu.
+             # Rekurencja ze stałym bokiem (bez operatora po :bok) to błędna teza.
+             evaluator=reject_specific_claim(must_have([
                  ["to schodki", "schodki"],
                  ["if :n > 0", "if 0 < :n", "if :n &gt; 0"],
                  ["schodki :n - 1"],
                  ["rt 90", "right 90"],
-                 ["schodki 6", "schodki 6 50", "schodki 6 100"],
+                 ["schodki 6", "schodki 6 50", "schodki 6 60", "schodki 6 100"],
                  ["forward :bok", "fd :bok"],
-             ]),
+                 [":bok -", ":bok +", ":bok *", ":bok /", "bok - 10", "bok + 10",
+                  "make \"bok", "zmniejsz", "skróć", "skroc", "krótszy", "krotszy",
+                  "dłuższy", "dluzszy", "maleje", "malej", "rośnie", "rosnie"],
+             ]), [r"schodki\s+:n\s*-\s*1\s+:bok(?!\s*[-+*/])"]),
              solution=(
                  "to schodki :n :bok\n"
                  "  if :n > 0 [\n"
                  "    fd :bok\n"
                  "    rt 90\n"
-                 "    schodki :n - 1 :bok\n"
+                 "    schodki :n - 1 :bok - 10\n"
                  "  ]\n"
                  "end\n\n"
-                 "schodki 6 50"
+                 "schodki 6 60"
              ),
-             expect="Rekurencja z warunkiem :n > 0, obrót 90, wywołanie schodki 6."),
+             expect="Rekurencja z warunkiem :n > 0, obrót 90, bok maleje o 10 (60..10), wywołanie schodki 6 60."),
 
         Task(key="logo-u-gwiazda-zmienna", domain="logo", difficulty=5,
              title="Logo: gwiazda z licznikiem i zmienną długości",
              prompt=(
-                 "Napisz program, który rysuje gwiazdę pięcioramienną, ale każdy kolejny bok jest "
-                 "dłuższy od poprzedniego, a po zamknięciu pętli żółw wraca dokładnie do punktu "
-                 "startu. Użyj zmiennej i policz, ile odcinków powstanie."
+                 "Napisz program, który rysuje 5 kolejnych boków gwiazdy pięcioramiennej "
+                 "(skręt 144°) o rosnących długościach. Użyj zmiennej i policz, ile odcinków "
+                 "powstanie. Wyjaśnij w komentarzu, czy żółw wróci dokładnie do punktu "
+                 "startu i dlaczego."
              ),
              max_tokens=1350,
-             evaluator=must_have([
+             # F0455: przy STAŁYM skręcie 144° i rosnących bokach powrót do startu
+             # jest niemożliwy (domknięcie pentagramu wymaga równych boków) —
+             # stara grupa premiowała obietnicę „wraca do punktu startu”.
+             # Obietnica powrotu to błędna teza (strażnik chroni „NIE wróci”).
+             evaluator=reject_specific_claim(must_have([
                  ["repeat 5", "5 ["],
                  ["make", "set"],
                  ["rt 144", "right 144", "144"],
                  ["fd :", "forward :", "fd :d"],
                  ["5", "pięć"],
-                 ["koniec pętli", "wraca", "punkt startu", "domkni"],
-             ]),
+                 ["nie wróci", "nie wraca", "nie domyka", "nie domknie",
+                  "nie zamyka", "niemożliw", "rzut", "wypadkowa", "nierówne",
+                  "nierowne", "różne długości", "rozne dlugosci"],
+             ]), [r"wraca do punktu startu", r"wroci do punktu startu",
+                   r"wraca do startu", r"wroci do startu",
+                   r"figura domknieta", r"gwiazda domknieta", r"domyka sie",
+                   r"punkt startu osiagalny", r"zamknieta",
+                   r"wraca dokladnie do punktu startu"]),
              solution=(
                  "make \"d 50\n"
                  "repeat 5 [\n"
@@ -248,10 +299,10 @@ def fill() -> None:
                  "  rt 144\n"
                  "  make \"d :d + 10\n"
                  "]\n\n"
-                 "; Powstanie 5 odcinków (repeat 5). Skręt 144 stopnia wynika z 180 - 36.\n"
-                 "; Uwaga: przy rosnącej długości figura NIE wraca do punktu startu — by zamknąć\n"
-                 "; obrys, ostatni obrót trzeba skorygować. Odpowiedź: 5 odcinków.\n"
-                 "#komentarz: punkt startu osiągalny tylko, gdy długości są periodyczne."
+                 "; Powstanie 5 odcinków (repeat 5). Żółw NIE WRÓCI do punktu startu:\n"
+                 "; przy stałym skręcie 144° domknięcie wymaga równych boków (symetria\n"
+                 "; pentagramu), a rosnące długości dają niezerową wypadkową — rzut sumy\n"
+                 "; wektorów na kierunek pierwszego boku nie znika. Odpowiedź: 5 odcinków."
              ),
              expect="repeat 5, rt 144, zmienna :d; 5 odcinków."),
 
@@ -281,25 +332,29 @@ def fill() -> None:
                  "trzeba zmienić, by warunkowy zapis był bezpieczny."
              ),
              max_tokens=1150,
-             evaluator=must_have([
+             # F0491: słaby walidator NIE PRZECHODZI porównania silnego — zgodny
+             # serwer ODRZUCA taki If-Match (412), a nie „przepuszcza mimo zmiany".
+             evaluator=reject_specific_claim(must_have([
                  ["słab", "weak", "w/"],
                  ["bajt", "byte", "identyczn", "znak w znak"],
                  ["if-match", "if-match"],
                  ["silny", "strong"],
                  ["vary", "accept-encoding", "kompresj", "gzip"],
-                 ["modyfikacj", "konflikt", "utraconej aktualizacji", "lost update"],
-             ]),
+                 ["odrzuc", "412", "precondition", "nie przejdzie", "odmówi"],
+             ]), ["warunek przejdzie", "przejdzie mimo", "lost update",
+                   "utraconej aktualizacji", "utracona aktualizacja",
+                   "nadpisze sie nawzajem", "przepuszcza mimo zmiany"]),
              solution=(
                  "ETag ze słabym walidatorem (W/) oznacza, że zasób jest równoważny SEMANTYCZNIE, "
                  "ale nie musi być identyczny BAJT W BAJT — a `If-Match` wymaga porównania SILNEGO. "
-                 "Serwer musi więc albo wysyłać silny ETag do warunkowego zapisu, albo odrzucać "
-                 "warunek słabym walidatorem. Drugi problem to `VARY: Accept-Encoding`: ten sam "
-                 "zasób może przyjść w innej KOMPRESJI, więc ETag musi się różnić dla gzip i "
-                 "tożsamości, inaczej klient porówna wersje z różnych reprezentacji. Bez tej "
-                 "poprawki rośnie ryzyko UTRACONEJ AKTUALIZACJI — dwóch pisarzy nadpisze się "
-                 "nawzajem, bo warunek przejdzie mimo zmiany treści."
+                 "Konsekwencja przy zgodnym serwerze: warunek ze słabym walidatorem NIE PRZEJDZIE "
+                 "i serwer go ODRZUCI (412 Precondition Failed) — zapisy będą się sypać, zamiast "
+                 "być cicho akceptowane. Naprawa: do warunkowego zapisu wysyłać SILNY ETag. Drugi "
+                 "problem to `VARY: Accept-Encoding`: ten sam zasób może przyjść w innej KOMPRESJI, "
+                 "więc każda reprezentacja (gzip i tożsamość) potrzebuje WŁASNEGO silnego walidatora, "
+                 "inaczej klient porówna wersje z różnych reprezentacji."
              ),
-             expect="Słaby ETag nie nadaje się do If-Match; Vary + kompresja psuje porównanie."),
+             expect="Słaby ETag nie przechodzi If-Match (412); Vary wymaga osobnych silnych walidatorów."),
 
         Task(key="rest-u-rate-limit-budzet", domain="rest", difficulty=5,
              title="Limit szybkości: budżet, nagłówki i 429",
@@ -362,25 +417,37 @@ def fill() -> None:
                  "kompilator odmawia, i zaproponuj dwie poprawki o różnej sile."
              ),
              max_tokens=650,
-             evaluator=must_have([
+             # F0473: zawężenie SAMEGO argumentu nic nie daje — po `typeof x ===
+             # 'string'` funkcja nadal może być tą liczbową (iloczyn możliwości:
+             # string × number-fn). Trzeba zawęzić PARĘ (funkcja + argument).
+             evaluator=reject_specific_claim(must_have([
                  ["kontrawariant", "contra", "parametr", "przyjmuje"],
                  ["przecięcie", "intersection", "&"],
-                 ["zawęzi", "narrow", "typeof", "instanc"],
+                 ["pary", "parze", "parę", "dyskrymin", " tag", "tagowan", "razem",
+                  "jednocześnie", "jednoczesnie", "równocześn", "rownooczesn",
+                  "oba naraz", "i funkcję, i argument", "i funkcje, i argument"],
                  ["przeciążeni", "overload", "sygnatur"],
                  ["nigdy", "never", "niemożliw"],
                  ["bezpiecz", "sound", "unsound", "rzutowan", "as any", "as unknown"],
-             ]),
+             # Wzorce BEZ diakrytyków (body jest foldowane, wzorce nie).
+             ]), ["wystarczy zawez", "wystarczy sprawdz", "wystarczy typeof",
+                   "sam argument wystarczy", "samo zawezenie argumentu",
+                   "typeof x === .string. rozwiaz", "straznik typu rozwiaz"]),
              solution=(
-                 "Parametry funkcji są KONTRAWARIANYJNE: skoro wartość może przyjąć tylko string, "
+                 "Parametry funkcji są KONTRAWARIANTNE: skoro wartość może przyjąć tylko string, "
                  "nie wolno podać liczby i odwrotnie — argument typu `string | number` nie pasuje "
-                 "do żadnej gałęzi unii. Najbezpieczniejsze rozwiązanie: ZAWĘZIĆ typ w miejscu "
-                 "wywołania (`typeof x === 'string'`, strażnik typu). Alternatywa to PRZECIĘCIE "
-                 "typów funkcji (overload sygnatur), które przyjmie oba argumenty — ale wewnątrz "
-                 "implementacja i tak musi rozdzielić przypadki, bo parametr jest wtedy "
-                 "niemożliwy do obsłużenia bez sprawdzenia (typ `never`). Trzecie wyjście, rzutowanie "
-                 "przez `as`, jest UNSOUND i psuje bezpieczeństwo typów."
+                 "do żadnej gałęzi unii. Pułapka: zawężenie SAMEGO ARGUMENTU (`typeof x === "
+                 "'string'`) NIC NIE DAJE — funkcja to osobna, nieotagowana wartość i po "
+                 "sprawdzeniu argumentu nadal może być tą liczbową; iloczyn możliwości zawiera "
+                 "parę string × number-fn. Poprawka silna: zawęzić PARĘ RAZEM — dyskryminowana "
+                 "para (funkcja + argument z TAGIEM) albo jedna sygnatura przyjmująca oba typy "
+                 "z rozdzieleniem wewnątrz. Poprawka słabsza: PRZECIĘCIE typów funkcji (OVERLOAD "
+                 "sygnatur), które przyjmie oba argumenty — ale wewnątrz implementacja i tak "
+                 "musi rozdzielić przypadki, bo parametr jest wtedy niemożliwy do obsłużenia "
+                 "bez sprawdzenia (typ `never`). Trzecie wyjście, rzutowanie przez `as`, jest "
+                 "UNSOUND i psuje bezpieczeństwo typów."
              ),
-             expect="Kontrawariancja; zawężenie lub overload; rzutowanie jest unsound."),
+             expect="Kontrawariancja; zawężenie pary (nie samego argumentu) lub overload; rzutowanie unsound."),
 
         Task(key="ts-u-strukturalne-rownanie", domain="typescript", difficulty=5,
              title="TypeScript: typowanie strukturalne i klasy",
@@ -526,24 +593,18 @@ def fill() -> None:
              ),
              max_tokens=1150,
              evaluator=must_have([
-                 ["ibindinglist", "bindinglist", "inotifycollectionchanged"],
                  ["list<t>", "lista nie", "brak powiadomień", "nie zgłasza"],
-                 ["resetbindings", "refresh", "odśwież", "bind"],
-                 ["inotifypropertychanged", "propertychanged", "zmiana właściwości"],
-                 ["właściwości", "kolumn", "wiersz", "wartość"],
-                 ["synchroniczn", "thread", "wątek", "ui"],
+                 ["ibindinglist", "bindinglist"],
+                 ["resetbindings", "currencymanager.refresh"],
              ]),
-             solution=(
-                 "`List<T>` nie implementuje `IBindingList` ani `INotifyCollectionChanged`, więc "
-                 "nie ZGŁASZA powiadomień o dodaniu — grid nie wie o zmianie. Rozwiązanie pierwsze "
-                 "(najmniejsze): po modyfikacji wywołać `ResetBindings`/`Refresh`, ale to tylko "
-                 "odświeżenie widoku. Drugie (właściwe): użyć `BindingList<T>` z "
-                 "`RaiseListChangedEvents` albo kolekcji implementującej `INotifyCollectionChanged`; "
-                 "przy zmianie WARTOŚCI pól dodatkowo `INotifyPropertyChanged`, inaczej zaktualizuje "
-                 "się lista, a nie KOMÓRKA. Wszystkie modyfikacje kolekcji robić na WĄTKU UI — "
-                 "zmiana z wątku tła kończy się wyjątkiem."
-             ),
-             expect="List<T> nie powiadamia; BindingList/INotifyPropertyChanged; wątek UI."),
+             solution=("List<T> nie zgłasza ListChanged po dodaniu wiersza. Mała zmiana: "
+                       "użyj BindingSource i po zmianie wywołaj BindingSource.ResetBindings(false), "
+                       "ewentualnie CurrencyManager.Refresh. Większa: BindingList<T> / IBindingList "
+                       "zgłasza zmiany listy automatycznie. Dla zmian właściwości elementów potrzebne "
+                       "mogą być ich powiadomienia INotifyPropertyChanged; modyfikuj powiązanie na "
+                       "wątku UI. Samo DataGridView.Refresh tylko odmalowuje kontrolkę, a samo "
+                       "INotifyCollectionChanged nie zastępuje IBindingList w WinForms."),
+             expect="List<T> nie zgłasza ListChanged; BindingSource.ResetBindings(false) lub CurrencyManager.Refresh; alternatywnie BindingList/IBindingList."),
 
         Task(key="winforms-u-layout-dpi", domain="winforms", tags=["statyczna"], difficulty=5,
              title="WinForms: DPI, AutoScaleMode i układ kotwiczony",

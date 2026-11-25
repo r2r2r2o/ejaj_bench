@@ -1,0 +1,17 @@
+[
+  {
+    "finding": "F0079",
+    "key": "azure-h-replikacja-a-odczyt-po-przelaczeniu",
+    "answer": "Dwa różne mechanizmy zostały pomylone. Dysk zarządzany z replikacją geograficzną NIE JEST dostępny w regionie zapasowym w zwykłym trybie: replika geograficzna jest ASYNCHRONICZNA (opóźnienie, lag), a jego przełączenie to osobna operacja i w większości konfiguracji dysk obsługuje tylko jedną strefę dostępności — po awarii STREFY dysk w innym regionie wymaga jawnego odtworzenia z kopii zapasowej lub snapshotu. Konto Storage w GRS ma podobny problem: dane w regionie pomocniczym są replikowane asynchronicznie i po przełączeniu (failover, tryb awaryjny) obowiązuje RPO — ostatnie sekundy lub minuty zapisów mogły nie dotrzeć. Stąd „część plików nie istnieje”: to nie utrata, a różnica czasu replikacji. Co przeoczono w projekcie: (1) traktowano replikację jako BACKUP, a replikacja chroni przed awarią infrastruktury, nie przed błędem aplikacji ani przed lagiem, (2) nie sprawdzono, czy dyski są strefowo nadmiarowe, (3) nie było planu odtworzenia z KOPII i testu, jaki jest faktyczny RPO i RTO. Wniosek: georeplikacja obniża ryzyko sprzętowe, ale odtworzenie wymaga jawnej procedury, a dane sprzed przełączenia trzeba traktować jako mogące brakować ostatnich minut."
+  },
+  {
+    "finding": "F0081",
+    "key": "wzorce-falszywy-wzorzec",
+    "answer": "1) Wzorzec może być czystym przypadkiem — przy 2^20 możliwych ciągów zawsze znajdziemy jakiś „ładny” fragment. 2) Próba 20 rzutów jest za mała, by wykryć tendencję (potrzeba setek/tysięcy). 3) Szukanie wzorca PO zobaczeniu danych to wielokrotne testowanie — trzeba by z góry ustalić hipotezę i policzyć p-value z poprawką na liczbę porównań (Bonferroni)."
+  },
+  {
+    "finding": "F0085",
+    "key": "ps-podstawy",
+    "answer": "Cmdlet to polecenie PowerShell (czasownik-rzeczownik, np. Get-ChildItem). Potok `|` przekazuje obiekt wyjściowy do następnego polecenia, np. `Get-ChildItem | Sort-Object Length -Descending | Select-Object -First 5`."
+  }
+]

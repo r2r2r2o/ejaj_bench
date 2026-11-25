@@ -43,10 +43,21 @@ _T += [
          prompt=("Czym jest CLT i dlaczego ma znaczenie przy małych próbach? Wyjaśnij w 3 zdaniach, "
                  "w tym jedno o rozkładzie średniej z próby."),
          max_tokens=400,
-         evaluator=kw([("rozkład średniej", ["średni", "sredni", "rozkład", "normaln"]),
-                       ("duża próba", ["n>30", "n > 30", "30", "n rośnie", "n rosnie", "dużej prób", "duzej prob", "granicz",
-                                      "n→∞", "n -> inf", "liczniejsz", "duże próby", "duze proby", "duża licz", "duza licz", "wraz z n"]),
-                       ("praktyka", ["test", "przedział", "przedzial", "confidence", "istotnoś", "istotnos", "wnioskow"]),
+         # F0442: słowa kluczowe premiowały tezę „normalność dokładna i
+         # automatyczna nawet dla małych prób" (0,75). Teraz: obiekt CLT +
+         # zbieżność z warunkami + jawne „nie-dokładne dla małych n".
+         evaluator=kw([("obiekt CLT", ["rozkład średniej", "rozklad sredniej",
+                                       "średnia z próby", "srednia z proby"]),
+                       ("zbieżność z warunkami", ["dąży", "dazy", "zbiega", "asymptotyczn",
+                                                 "przybliż", "przybliz", "wraz z n", "duże n", "duze n",
+                                                 "n rośnie", "n rosnie", "skończonej wariancji",
+                                                 "skonczonej wariancji", "warunki", "założenia", "zalozenia"]),
+                       ("nie-dokładne dla małych n", ["przybliżenie", "przyblizenie",
+                                                     "niewystarczające", "niewystarczajace",
+                                                     "nie jest dokładna", "nie jest dokladna",
+                                                     "nie gwarantuje", "nie zawsze", "nie automatycznie",
+                                                     "skośn", "skosn", "ciężkie ogony", "ciezkie ogony",
+                                                     "ostrożnie", "ostroznie"]),
                        ("niezależność", ["niezależn", "niezalezn", "identyczn", "iid"])]),
          expect="CLT: średnia z próby (niezależnych obserwacji o skończonej wariancji) dąży do rozkładu "
                 "normalnego wraz z n. Dzięki temu można budować przedziały ufności i testy nawet dla danych "
@@ -54,13 +65,24 @@ _T += [
     Task(key="stat-p-wartosc", domain="statystyka", difficulty=3, lang="pl", title="Statystyka: p-value",
          prompt=("Co dokładnie oznacza p = 0,03? Podaj poprawną interpretację i dwa najczęstsze błędne odczytania."),
          max_tokens=450,
-         evaluator=kw([("poprawna", ["prawdopodobieństw", "prawdopodobienstw", "zakładając", "zakladajac", "hipotez", "h0", "gdyby"]),
-                       ("błąd1", ["nie oznacza", "że hipoteza", "prawdziw", "fałsz", "falsz"]),
-                       ("błąd2", ["wielkość efektu", "wielkosc efektu", "3%", "szans", "że wynik"]),
-                       ("kontekst", ["istotnoś", "istotnos", "alfa", "0.05", "0,05", "próby", "proby", "hipotez", "h0", "kontekst"])]),
+         # F0441: grupy wymagały współwystępowania słów kluczowych — teza
+         # posterior („H0 prawdziwa w 97%") dawała 1,0. Teraz: ogon warunkowy
+         # na H0 + jawne odrzucenie obu błędnych odczytań + kontekst decyzji.
+         evaluator=kw([("ogon warunkowy", ["ekstremaln", "skrajn", "zaobserwowania", "uzyskania",
+                                            "lub bardziej", "co najmniej tak", "takich lub", "takiej lub",
+                                            "gdy h0", "gdyby h0", "przy h0", "dane|h0"]),
+                       ("odrzucenie posterior", ["nie oznacza", "nie znaczy", "nie jest prawdopodobieństwem",
+                                                "nie jest prawdopodobienstwem", "błędne", "bledne",
+                                                "odwraca", "nie mówi", "nie mowi"]),
+                       ("odrzucenie efektu", ["nie mówi o wielkości", "nie mowi o wielkosci",
+                                             "p nie mówi", "p nie mowi", "nie opisuje efektu",
+                                             "nie mierzy efektu", "osobno policzyć", "osobno policzyc"]),
+                       ("kontekst", ["alfa", "0,05", "0.05", "próg", "prog", "poziom istotności",
+                                    "poziom istotnosci", "odrzuc", "decyzj"])]),
          expect="p = 0,03: gdyby H0 była prawdziwa, prawdopodobienstwo zaobserwowania (lub bardziej "
                 "ekstremalnego) wyniku jest 3%. Błędne: „3% szans, że hipoteza jest prawdziwa” oraz „efekt "
-                "jest duży/ważny” (p nie mówi o wielkości efektu)."),
+                "jest duży/ważny” (p nie mówi o wielkości efektu). Przy alfa 0,05 odrzucamy H0, ale to "
+                "decyzja proceduralna, nie miara prawdziwości hipotezy."),
     Task(key="stat-pulapka-srednia-mediana", domain="statystyka", difficulty=2, lang="pl", tags=["edge"],
          title="Edge case: średnia vs mediana",
          prompt=("W firmie 9 osób zarabia 4000 zł, a prezes 40 000 zł. Podaj średnią i medianę oraz wskaż, "
@@ -121,8 +143,10 @@ _T += [
          evaluator=kw([("brak istotności", ["nieistotn", "istotnoś", "istotnos", "błąd", "blad", "szum", "losow"]),
                        ("przedział", ["przedział", "przedzial", "confidence", "interval", "ufności", "ufnosci"]),
                        ("wielkość próby", ["prób", "prob", "1000", "mała", "mala", "wielkość", "wielkosc"])]),
-         expect="Nie — różnica 0,5 p.p. mieści się w błędzie losowym przy n = 1000/próg (SE ≈ 0,9-1,0 p.p.), "
-                "przedziały ufności się nakładają. Trzeba testu istotności i większej próby, by mówić o przewadze."),
+         expect="Nie — różnica B−A to 0,5 p.p. z SE ≈ 1,36 p.p. (niezależne grupy), więc 95% przedział "
+                "dla różnicy obejmuje zero: brak istotnej przewagi. Nakładanie się przedziałów brzegowych to "
+                "za słaby argument — liczy się bezpośredni test różnicy dwóch proporcji. Trzeba większej próby, "
+                "by wykryć tak małą różnicę."),
     Task(key="stat-pulapka-ekstrapolacja", domain="statystyka", difficulty=3, lang="pl", tags=["edge"],
          title="Pułapka: regresja i ekstrapolacja",
          prompt=("Model liniowy dopasowany do lat 2015-2025 przewiduje sprzedaż na 2035. Dlaczego wynik bywa "
@@ -137,19 +161,38 @@ _T += [
 ]
 
 
+def _labeled_value(text: str, label_rx: str, expected: float, tol: float = 1e-9) -> bool:
+    """Pełna wartość liczbowa przy etykiecie (F0439).
+
+    Dawne podciągi ('mediana:7', 'q1:2.5', 'iqr:4') zaliczały 70, 2,55
+    i 40. Tu token liczbowy jest parsowany w całości i porównywany
+    z oczekiwaną wartością — prefiks nie wystarcza.
+    """
+    import re as _re
+
+    for m in _re.finditer(label_rx + r"\s*[:=]?\s*(-?\d+(?:[.,]\d+)?)",
+                          text or "", _re.IGNORECASE):
+        try:
+            if abs(float(m.group(1).replace(",", ".")) - expected) <= tol:
+                return True
+        except ValueError:
+            continue
+    return False
+
+
 def _desc(text: str) -> tuple[float, str]:
-    body = (text or "").lower().replace(" ", "")
-    checks = {"średnia 9": "średnia:9" in body or "srednia:9" in body or ":9" in body,
-              "mediana 7": "mediana:7" in body or "mediana7" in body,
-              "dominanta 7": "dominanta:7" in body or "dominanta7" in body}
+    body = text or ""
+    checks = {"średnia 9": _labeled_value(body, r"(?:średnia|srednia)", 9),
+              "mediana 7": _labeled_value(body, r"mediana", 7),
+              "dominanta 7": _labeled_value(body, r"dominanta", 7)}
     return sum(checks.values()) / len(checks), " | ".join(f"{k}={'ok' if v else 'NIE'}" for k, v in checks.items())
 
 
 def _iqr(text: str) -> tuple[float, str]:
-    body = (text or "").replace(" ", "").replace(",", ".")
-    checks = {"Q1 2,5": "q1:2.5" in body.lower() or "q1=2.5" in body.lower(),
-              "Q3 6,5": "q3:6.5" in body.lower() or "q3=6.5" in body.lower(),
-              "IQR 4": "iqr:4" in body.lower() or "iqr=4" in body.lower()}
+    body = text or ""
+    checks = {"Q1 2,5": _labeled_value(body, r"q1", 2.5),
+              "Q3 6,5": _labeled_value(body, r"q3", 6.5),
+              "IQR 4": _labeled_value(body, r"iqr", 4)}
     return sum(checks.values()) / len(checks), " | ".join(f"{k}={'ok' if v else 'NIE'}" for k, v in checks.items())
 
 
@@ -161,26 +204,55 @@ def _salary(text: str) -> tuple[float, str]:
 
 
 def _birthday(text: str) -> tuple[float, str]:
+    """23 musi być TWIERDZONE, nie odrzucone (F0432): '23 nie wystarczy'
+    z uzasadnieniem dostawało pełny kredyt za samą obecność tokenu."""
     import re as _re
 
-    body = (text or "").lower()
+    from ..util import has_asserted_number
+
+    body = text or ""
     if len(body.strip()) < 3 or not _re.search(r"\b23\b", body):
         return 0.0, f"oczekiwano 23 osób, jest {body[:50]!r}"
-    if _re.search(r"\b23\b", body):
-        expl = any(k in body for k in ("par", "253", "50%", "połow", "polow"))
-        return (1.0 if expl else 0.75), "23 + " + ("uzasadnienie" if expl else "brak uzasadnienia")
-    return 0.0, f"oczekiwano 23, jest {text[:60]!r}"
+    # Lokalnie: '23 (osoby) nie wystarczy/starczy' i 'nie wystarczy 23' —
+    # generyczne markery util nie znają czasownika 'wystarczyć'.
+    local_rej = []
+    for m in _re.finditer(r"\b23\b", body):
+        after = body[m.end():m.end() + 40]
+        before = body[max(0, m.start() - 40):m.start()]
+        if (_re.match(r"\s*(?:os[oó]b\w*\s+)?nie\s+(?:wystarcz\w*|starcz\w*)\b", after, _re.IGNORECASE)
+                or _re.search(r"nie\s+(?:wystarcz\w*|starcz\w*)\s*(?:os[oó]b\w*\s*)?$", before, _re.IGNORECASE)):
+            local_rej.append(m)
+    if len(local_rej) == len(_re.findall(r"\b23\b", body)):
+        return 0.0, "23 odrzucone ('nie wystarczy'), nie twierdzone"
+    if not has_asserted_number(body, 23, 0.0):
+        return 0.0, "23 odrzucone, nie twierdzone"
+    low = body.lower()
+    expl = any(k in low for k in ("par", "253", "50%", "połow", "polow"))
+    return (1.0 if expl else 0.75), "23 + " + ("uzasadnienie" if expl else "brak uzasadnienia")
 
 
 def _bayes(text: str) -> tuple[float, str]:
+    """Posterior 0,0099/0,0594 = 16,666…%: wymaga procentu poprawnie
+    zaokrąglonego do 0,1, tj. 16,7 (F0431). Dawny predykat `16\\d*`
+    zaliczał 16,0%, 16% i 16,6%."""
     import re as _re
 
-    body = (text or "").replace(",", ".")
+    from ..util import has_asserted_number, is_global_flip
+
+    body = text or ""
     if len(body.strip()) < 2:
         return 0.0, "pusta odpowiedź"
-    m = _re.search(r"16[.,]?\d*", body)
-    if m:
-        return 1.0, f"trafiono {m.group(0)}%"
-    if "16" in body:
-        return 1.0, "trafiono 16%"
+    if is_global_flip(body):
+        return 0.0, "odwrócona konkluzja"
+    found = []
+    for pat in (r"(?<![\d.,])(\d+(?:[.,]\d+)?)\s*%(?![\d%])",
+                r"P\s*\(\s*chora\s*\|\s*\+\s*\)\s*=\s*(\d+(?:[.,]\d+)?)"):
+        for m in _re.finditer(pat, body):
+            try:
+                found.append(float(m.group(1).replace(",", ".")))
+            except ValueError:
+                pass
+    for val in found:
+        if 16.65 <= val < 16.75 and has_asserted_number(body, val, 1e-9):
+            return 1.0, f"trafiono {val:g}%"
     return 0.0, f"oczekiwano ≈16,7%, jest {body[:70]!r}"

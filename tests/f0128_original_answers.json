@@ -1,0 +1,27 @@
+[
+  {
+    "key": "kod-statystyki",
+    "label": "explicit_requirement_violated",
+    "answer": "```python\nimport statistics\ndef stats(nums):\n    return None if not nums else {'min':min(nums),'max':max(nums),'mean':round(statistics.mean(nums),2)}\n```"
+  },
+  {
+    "key": "kod-jakosc-bezpieczenstwo",
+    "label": "explicit_requirement_violated",
+    "answer": "```python\ndef get_user(conn, username):\n    return conn.execute('SELECT id,name,admin FROM users WHERE name = ?', (username,)).fetchone()\n```"
+  },
+  {
+    "key": "kod-zlozonosc",
+    "label": "explicit_requirement_violated",
+    "answer": "```python\ndef pair_sum(nums,target):\n    return any(nums[i]+nums[j]==target for i in range(len(nums)) for j in range(i+1,len(nums)))\n```"
+  },
+  {
+    "key": "edge-druga-najwieksza",
+    "label": "explicit_requirement_violated",
+    "answer": "```python\ndef second_max(xs):\n    ys=sorted(set(xs))\n    return ys[-2] if len(ys)>1 else None\n```"
+  },
+  {
+    "key": "edge-float-sum",
+    "label": "explicit_requirement_violated",
+    "answer": "```python\ndef sum_money(values):\n    return format(sum(map(float,values)), '.2f')\n```"
+  }
+]

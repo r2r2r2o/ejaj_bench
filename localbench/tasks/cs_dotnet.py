@@ -9,6 +9,281 @@ import re
 
 from . import Task, any_group, cs_static, matches, register
 
+
+def _average_even_static(text: str, reference: str = '') -> tuple[float, str]:
+    """Wykrywa typowe jawne filtrowanie nieparzystych; nie wykonuje C#."""
+    from ..util import extract_code
+    body = extract_code(text, ('csharp', 'cs', 'c#')) or (text or '')
+    body = re.sub(r'/\*.*?\*/|//[^\n]*', '', body, flags=re.S)
+    # Read a balanced Where argument and examine the entire simple predicate,
+    # not just its prefix: `x % 2 != 0 ? false : true` is even, not odd.
+    # Unknown syntax remains unknown; this is not a C# parser or execution.
+    def unparen(expr):
+        expr=expr.strip()
+        while expr.startswith('(') and expr.endswith(')'):
+            depth=0; closes=None
+            for i,ch in enumerate(expr):
+                if ch=='(': depth+=1
+                elif ch==')':
+                    depth-=1
+                    if depth==0:
+                        closes=i; break
+            if closes!=len(expr)-1: break
+            expr=expr[1:-1].strip()
+        return expr
+    def where_args(code):
+        for m in re.finditer(r'\.Where\s*\(',code,re.I):
+            start=m.end(); depth=1
+            for j in range(start,len(code)):
+                if code[j] in '\"\'': break  # string/char literals: inconclusive
+                if code[j]=='(': depth+=1
+                elif code[j]==')':
+                    depth-=1
+                    if depth==0:
+                        yield m.start(), code[start:j], j
+                        break
+    odd=False
+    for where_start,arg,where_end in where_args(body):
+        # Only the narrow `var name = numbers.Where(...);` form, when the
+        # bound name has no other lexical occurrence, is safely ignored as
+        # an unused deferred query over the input array. No general C# flow
+        # or custom receiver semantics are inferred.
+        prefix=body[max(0,where_start-100):where_start]
+        unused=re.search(r'\bvar\s+(\w+)\s*=\s*numbers\s*$',prefix)
+        if (unused and re.match(r'\s*;',body[where_end+1:])
+            and len(re.findall(r'\b'+re.escape(unused.group(1))+r'\b',body))==1):
+            continue
+        match=re.match(r'^\s*\(?\s*(\w+)\s*\)?\s*=>\s*(.*)$',arg,re.S)
+        if not match: continue
+        var=re.escape(match.group(1)); expr=unparen(match.group(2))
+        odd_atom=(r'(?:\(*\s*'+var+r'\s*%\s*2\s*\)*\s*(?:!=\s*0|==\s*-?1)'
+                  r'|0\s*!=\s*\(*\s*'+var+r'\s*%\s*2\s*\)*'
+                  r'|\(*\s*'+var+r'\s*&\s*1\s*\)*\s*==\s*1'
+                  r'|Math\s*\.\s*Abs\s*\(\s*'+var+r'\s*%\s*2\s*\)\s*==\s*1)')
+        even_atom=r'\(*\s*'+var+r'\s*%\s*2\s*\)*\s*==\s*0'
+        # Also ignore a single unused Count()/Any() on the input's simple odd
+        # predicate. For the ordinary LINQ operations this reads only the int
+        # array and has no effect on the returned even-number query. A consumed
+        # binding, another receiver, an additional operation, or a compound
+        # predicate remains inconclusive. This is not full C# name resolution.
+        if (unused and re.fullmatch(odd_atom,expr,re.I)
+            and re.match(r'\s*\.\s*(?:Count|Any)\s*\(\s*\)\s*;',body[where_end+1:])
+            and len(re.findall(r'\b'+re.escape(unused.group(1))+r'\b',body))==1):
+            continue
+        if re.fullmatch(odd_atom,expr,re.I): odd=True
+        # A top-level leading odd condition conjoined with another condition
+        # cannot select an even value. Do not infer this through `||` or `?:`.
+        parts=expr.split('&&',1)
+        if (len(parts)==2 and parts[1].strip() and '||' not in expr and '?' not in expr
+            and re.fullmatch(odd_atom,unparen(parts[0]),re.I)):
+            odd=True
+        # Negating the direct even predicate with a constant ternary is odd.
+        if re.fullmatch(even_atom+r'\s*\?\s*false\s*:\s*true',expr,re.I): odd=True
+    if odd:
+        return 0.0, 'filtr Where wybiera liczby nieparzyste, nie parzyste'
+    # A simple block-bodied method with exactly one return of literal zero
+    # cannot return a nonzero average. Inspect only its own balanced braces;
+    # methods with strings or richer control flow are left inconclusive.
+    signature=re.search(r'\bAverageEven\s*\(\s*int\s*\[\s*\]\s+\w+\s*\)\s*\{',body)
+    if signature:
+        depth=1; begin=signature.end(); end=None
+        for j in range(begin,len(body)):
+            if body[j] in '\"\'': break
+            if body[j]=='{': depth+=1
+            elif body[j]=='}':
+                depth-=1
+                if depth==0: end=j; break
+        if end is not None:
+            method=body[begin:end]
+            if (len(re.findall(r'\breturn\b',method))==1 and
+                re.search(r'\breturn\s+0(?:\.0+)?[dD]?\s*;',method)):
+                return 0.0, 'metoda zwraca wyłącznie stałe zero, nie średnią'
+    return cs_static(
+        required=[r"\bAverage\s*\(", r"=>", r"\bWhere\s*\("],
+        required_any=[r"\bAny\s*\(", r"Count\s*\(", r"DefaultIfEmpty\s*\(", r"\?\.", r"AverageOrDefault", r"\.Length"],
+    )(text, reference)
+
+def _cs_async_static(text: str, reference: str = '') -> tuple[float, str]:
+    # F0496: sam precheck (ThrowIfCancellationRequested) to za mało — token
+    # musi dotrzeć do wiszącego I/O (2-argumentowe wywołanie HTTP).
+    body = text or ''
+    wired = re.search(r'GetStringAsync\s*\(\s*\w+\s*,\s*\w+\s*\)', body, re.I)
+    wired = wired or re.search(r'GetAsync\s*\(\s*\w+\s*,\s*\w+\s*\)', body, re.I)
+    wired = wired or re.search(r'SendAsync\s*\(', body, re.I)
+    base = cs_static(
+        required=['async\\s+Task<string>\\s+\\w+\\s*\\(', 'return\\s+await\\s+',
+                  '\\.ConfigureAwait\\s*\\(\\s*false\\s*\\)', 'static\\s+async|public\\s+async'],
+        required_any=['GetStringAsync\\s*\\(\\s*\\w+\\s*,\\s*\\w+\\s*\\)',
+                      'GetAsync\\s*\\(\\s*\\w+\\s*,\\s*\\w+\\s*\\)',
+                      'ThrowIfCancellationRequested'],
+        forbidden=['\\.Result\\b', '\\.Wait\\s*\\(', 'async\\s+void'],
+    )(text, reference)
+    if not wired:
+        return min(base[0], 0.5), base[1] + ' | token nie dociera do wiszącego I/O'
+    return base
+
+
+def _cs_nullable_static(text: str, reference: str = '') -> tuple[float, str]:
+    # F0497: dwie strategie łączenia — Join/Where (wzorzec) albo guardy
+    # z koalescencją i interpolacją; obie honorują 4 przypadki obecności.
+    body = text or ''
+    laczenie = (re.search(r'string\.Join', body, re.I) is not None
+                or re.search(r'\$"', body) is not None
+                or re.search(r'\+\s*" "\s*\+', body) is not None)
+    base = cs_static(
+        required=[r'string\?\s+first\s*,\s*string\?\s+last',
+                  r'\.Trim\s*\(\s*\)',
+                  r'IsNullOrWhiteSpace|IsNullOrEmpty|\.Where\s*\(|==\s*""|""\s*==|string\.Empty',
+                  r'static\s+string|public\s+string'],
+        required_any=[r'string\.Join', r'\?\?.*\bif\b', r'Where\s*\(\s*\w+\s*=>', r'\$"'],
+        forbidden=[r'first\s*==\s*null\s*\?\s*""\s*\+\s*last'],
+    )(text, reference)
+    if not laczenie:
+        return min(base[0], 0.5), base[1] + ' | brak łączenia imion (Join/interpolacja)'
+    return base
+
+
+def _cs_equals_static(text: str, reference: str = '') -> tuple[float, str]:
+    # F0498: równość wyznaczają OBA pola (prompt) — Age musi wystąpić
+    # w ciele Equals i w GetHashCode, nie tylko w deklaracji.
+    body = text or ''
+    eq = re.search(r'Equals\s*\([^)]*\)\s*(=>|{)', body)
+    eq_age = eq is not None and 'age' in body[eq.end():eq.end() + 300].lower()
+    gh = re.search(r'GetHashCode\s*\(\s*\)\s*(=>|{)', body)
+    gh_age = gh is not None and 'age' in body[gh.end():gh.end() + 200].lower()
+    base = cs_static(
+        required=[r"IEquatable<Person>", r"public\s+override\s+bool\s+Equals",
+                  r"GetHashCode", r"operator\s*==\s*\(Person", r"operator\s*!=\s*\(Person"],
+        required_any=[r"ReferenceEquals", r"is\s+not", r"HashCode\.Combine", r"StringComparison"],
+    )(text, reference)
+    if not (eq_age and gh_age):
+        return min(base[0], 0.5), base[1] + ' | Equals/GetHashCode ignorują Age'
+    return base
+
+
+def _cs_ef_static(text: str, reference: str = '') -> tuple[float, str]:
+    # F0499: filtr (Where) i kierunek sortowania (Descending) to osobne
+    # twarde wymogi; filtr po materializacji to ten sam błąd co jego brak.
+    body = text or ''
+    base = cs_static(
+        required=['\\.Include\\s*\\(\\s*\\w+\\s*=>', '\\.AsNoTracking\\s*\\(\\s*\\)',
+                  'ToListAsync\\s*\\(|ToList\\s*\\(\\s*\\)', 'async\\s+Task<List<',
+                  '\\.Where\\s*\\(', 'OrderByDescending'],
+        forbidden=['\\.Result\\b', 'ToList\\(\\)\\s*\\.\\s*Include',
+                   'ToList(Async)?\\s*\\([^)]*\\)\\s*\\.\\s*Where'],
+    )(text, reference)
+    if re.search(r'\.Where\s*\(', body) is None:
+        return min(base[0], 0.5), base[1] + ' | brak filtra Where (cała tabela)'
+    if re.search(r'OrderByDescending', body) is None:
+        return min(base[0], 0.5), base[1] + ' | brak sortowania malejącego'
+    return base
+
+
+def _cs_stringbuilder_static(text: str, reference: str = '') -> tuple[float, str]:
+    # F0500: AppendJoin na pustym builderze poprawnie daje pusty wynik —
+    # pętla i jawny guard nie są wtedy wymagane (separator tak).
+    body = text or ''
+    if re.search(r'\.AppendJoin\s*\(', body, re.I):
+        return cs_static(
+            required=['new\\s+StringBuilder\\s*\\(', '\\.AppendJoin\\s*\\(\\s*[\'\"],[\'\"]',
+                      '\\.ToString\\s*\\(\\s*\\)'],
+            forbidden=['\\+\\=\\s*\"', 'ToString\\(\\)\\s*\\.TrimEnd'],
+        )(text, reference)
+    return cs_static(
+        required=['new\\s+StringBuilder\\s*\\(', '\\.Append\\w*\\s*\\(',
+                  '\\.ToString\\s*\\(\\s*\\)', 'foreach|for\\s*\\('],
+        required_any=['Length\\s*==\\s*0|Count\\s*==\\s*0|numbers\\.Length\\s*==\\s*0'],
+        forbidden=['\\+\\=\\s*\"', 'ToString\\(\\)\\s*\\.TrimEnd'],
+    )(text, reference)
+
+
+def _cs_record_static(text: str, reference: str = '') -> tuple[float, str]:
+    # F0501: wzorzec musi być SPAROWANY z właściwą etykietą osi —
+    # same cue strukturalne nie wykrywają zamiany X/Y.
+    body = text or ''
+    base = cs_static(
+        required=[r"\brecord\s+Point", r"\bswitch\b", r"=>"],
+        required_any=[r"\(\s*0\s*,\s*0\s*\)", r"_", r"p\s+is", r"Point\s*\{"],
+    )(text, reference)
+    pary = [
+        re.search(r'\(\s*0\s*,\s*0\s*\)\s*=>\s*["\']origin["\']', body),
+        re.search(r'\(\s*0\s*,\s*_\s*\)\s*=>\s*["\']on Y axis["\']', body),
+        re.search(r'\(\s*_\s*,\s*0\s*\)\s*=>\s*["\']on X axis["\']', body),
+        re.search(r'_\s*=>\s*["\']other["\']', body),
+    ]
+    if not all(pary):
+        return min(base[0], 0.5), base[1] + ' | wzorzec/etykieta osi niezgodne'
+    return base
+
+
+def _cs_di_static(text: str, reference: str = '') -> tuple[float, str]:
+    # F0502: liczą się TYPY w rejestracjach (para serwis+implementacja,
+    # właściwy interfejs klienta, sekcja konfiguracji) — nie konsument.
+    body = text or ''
+    base = cs_static(
+        required=[r'AddScoped\s*<\s*IEmailSender\s*,\s*SmtpEmailSender',
+                  r'AddHttpClient\s*<\s*IPaymentClient',
+                  r'Configure\s*<\s*AppSettings\s*>\s*\([^)]*GetSection\s*\(\s*"AppSettings"',
+                  r'builder\.Services'],
+    )(text, reference)
+    ok = [re.search(r'AddScoped\s*<\s*IEmailSender\s*,\s*SmtpEmailSender', body),
+          re.search(r'AddHttpClient\s*<\s*IPaymentClient', body),
+          re.search(r'Configure\s*<\s*AppSettings\s*>\s*\([^)]*GetSection\s*\(\s*"AppSettings"', body)]
+    if not all(ok):
+        return min(base[0], 0.5), base[1] + ' | rejestracja bez właściwych typów/sekcji'
+    return base
+
+
+def _cs_dispose_static(text: str, reference: str = '') -> tuple[float, str]:
+    # F0506: sealed + protected virtual to CS0549 — poprawne są DWA wzorce:
+    # sealed z private Dispose(bool) albo dziedziczona z protected virtual.
+    # Niezależnie: strumień nabyty i zwalniany idempotentnie (_disposed).
+    body = text or ''
+    sealed = re.search(r'\bsealed\s+class\s+FileReader', body, re.I) is not None
+    prot_virt = re.search(r'protected\s+virtual\s+void\s+Dispose\s*\(\s*bool', body, re.I) is not None
+    priv = re.search(r'private\s+void\s+Dispose\s*\(\s*bool', body, re.I) is not None
+    if sealed and prot_virt and not priv:
+        out = cs_static(
+            required=[r"IDisposable", r"_disposed", r"GC\.SuppressFinalize"],
+            required_any=[r"Dispose\s*\(\s*\)"],
+        )(text, reference)
+        return min(out[0], 0.5), out[1] + ' | sealed + protected virtual to CS0549'
+    base = cs_static(
+        required=[r"IDisposable", r"_disposed", r"GC\.SuppressFinalize",
+                  r"File\.OpenRead|new\s+FileStream|_stream\s*="],
+        required_any=[r"protected\s+virtual\s+void\s+Dispose\s*\(\s*bool",
+                      r"private\s+void\s+Dispose\s*\(\s*bool",
+                      r"void\s+Dispose\s*\(\s*bool",
+                      r"~FileReader|finalizer", r"Dispose\s*\(\s*\)"],
+    )(text, reference)
+    if not (prot_virt or priv):
+        return min(base[0], 0.5), base[1] + ' | brak Dispose(bool)'
+    return base
+
+
+def _cs_counter_static(text: str, reference: str = '') -> tuple[float, str]:
+    # F0503: dysjunkcja strategii — Interlocked (atomowo) albo lock
+    # na OBU ścieżkach (Increment i Value) z TYM SAMYM monitorem.
+    # `++` w spójnym locku jest legalne; goły/połówkowy lock nie.
+    body = text or ''
+    locks = re.findall(r'lock\s*\(\s*(\w+)\s*\)', body)
+    lock_spojny = len(locks) >= 2 and len(set(locks)) == 1
+    if lock_spojny:
+        return cs_static(
+            required=['lock\\s*\\(\\s*\\w+\\s*\\)', '(private|internal)\\s+\\w*int\\s+_\\w+',
+                      'public\\s+int\\s+Value', 'void\\s+Increment\\s*\\(\\s*\\)'],
+        )(text, reference)
+    out = cs_static(
+        required=['Interlocked\\.\\w+\\s*\\(\\s*ref\\s+\\w+', '(private|internal)\\s+\\w*int\\s+_\\w+',
+                  'public\\s+int\\s+Value', 'void\\s+Increment\\s*\\(\\s*\\)'],
+        required_any=['Volatile\\.Read', 'Interlocked\\.CompareExchange', 'lock\\s*\\(\\s*\\w+\\s*\\)'],
+        forbidden=['_value\\s*\\+\\+\\s*;', '_value\\s*\\+=\\s*1\\s*;'],
+    )(text, reference)
+    if re.search(r'Interlocked\.\w+\s*\(\s*ref\s+\w+', body) is None:
+        return min(out[0], 0.5), out[1] + ' | ani Interlocked, ani spójny lock'
+    return out
+
+
 _T: list[Task] = []
 
 
@@ -27,10 +302,7 @@ _T += [
             "używając LINQ. Dla braku liczb parzystych zwróć 0.\n" + CS_ONLY
         ),
         max_tokens=600, kind="cs",
-        evaluator=cs_static(
-            required=[r"\bAverage\s*\(", r"=>", r"\bWhere\s*\("],
-            required_any=[r"\bAny\s*\(", r"Count\s*\(", r"DefaultIfEmpty\s*\(", r"\?\.", r"AverageOrDefault", r"\.Length"],
-        ),
+        evaluator=_average_even_static,
         solution="""
 public static double AverageEven(int[] numbers)
 {
@@ -49,11 +321,7 @@ public static double AverageEven(int[] numbers)
             "i prawidłowym `ConfigureAwait(false)`.\n" + CS_ONLY
         ),
         max_tokens=700, kind="cs",
-                                                evaluator=cs_static(
-            required=['async\\s+Task<string>\\s+\\w+\\s*\\(', 'return\\s+await\\s+', '\\.ConfigureAwait\\s*\\(\\s*false\\s*\\)', 'static\\s+async|public\\s+async'],
-            required_any=['GetStringAsync\\s*\\(\\s*\\w+\\s*,\\s*\\w+\\s*\\)', 'ThrowIfCancellationRequested'],
-            forbidden=['\\.Result\\b', '\\.Wait\\s*\\(', 'async\\s+void'],
-        ),
+        evaluator=_cs_async_static,
         solution="""
 public static async Task<string> GetDataAsync(HttpClient client, string url, CancellationToken ct)
 {
@@ -71,15 +339,7 @@ public static async Task<string> GetDataAsync(HttpClient client, string url, Can
             "Użyj nullable reference types i operatorów `?.` / `??` / `is not null`.\n" + CS_ONLY
         ),
         max_tokens=600, kind="cs",
-                                                evaluator=cs_static(
-            required=[r'string\?\s+first\s*,\s*string\?\s+last',
-                      r'string\.Join\s*\(\s*\'',
-                      r'\.Trim\s*\(\s*\)',
-                      r'IsNullOrWhiteSpace|Where\s*\(',
-                      r'static\s+string|public\s+string'],
-            required_any=[r'Where\s*\(\s*\w+\s*=>', r'\?\?'],
-            forbidden=[r'first\s*==\s*null\s*\?\s*""\s*\+\s*last'],
-        ),
+        evaluator=_cs_nullable_static,
         solution="""
 public static string FormatName(string? first, string? last)
 {
@@ -95,20 +355,12 @@ public static string FormatName(string? first, string? last)
         title="Pułapka: Equals vs ==",
         prompt=(
             "Napisz klasę `Person` z polami `Name` (string) i `Age` (int), implementującą `IEquatable<Person>`, "
-            "z poprawnymi `Equals`, `GetHashCode`, operatorami `==` i `!=`. Zadbaj o wszystkie przypadki wpisane "
+            "z poprawnymi `Equals`, `GetHashCode`, operatorami `==` i `!=`. Równość wyznaczają OBA pola: "
+            "dwa obiekty są równe, gdy mają ten sam Name I ten sam Age. Zadbaj o wszystkie przypadki wpisane "
             "w wzorzec implementacji.\n" + CS_ONLY
         ),
         max_tokens=1000, kind="cs",
-        evaluator=cs_static(
-            required=[
-                r"IEquatable<Person>",
-                r"public\s+override\s+bool\s+Equals",
-                r"GetHashCode",
-                r"operator\s*==\s*\(Person",
-                r"operator\s*!=\s*\(Person",
-            ],
-            required_any=[r"ReferenceEquals", r"is\s+not", r"HashCode\.Combine", r"StringComparison"],
-        ),
+        evaluator=_cs_equals_static,
         solution="""
 public sealed class Person : IEquatable<Person>
 {
@@ -137,11 +389,7 @@ public sealed class Person : IEquatable<Person>
             + CS_ONLY
         ),
         max_tokens=800, kind="cs",
-                        evaluator=cs_static(
-            required=['\\.Include\\s*\\(\\s*\\w+\\s*=>', '\\.AsNoTracking\\s*\\(\\s*\\)', 'ToListAsync\\s*\\(|ToList\\s*\\(\\s*\\)', 'async\\s+Task<List<'],
-            required_any=['\\.Where\\s*\\(', 'OrderByDescending|OrderBy', '\\.ThenInclude\\s*\\('],
-            forbidden=['\\.Result\\b', 'ToList\\(\\)\\s*\\.\\s*Include'],
-        ),
+        evaluator=_cs_ef_static,
         solution="""
 public async Task<List<Order>> GetAsync(int customerId, CancellationToken ct) =>
     await _context.Orders
@@ -161,11 +409,7 @@ public async Task<List<Order>> GetAsync(int customerId, CancellationToken ct) =>
             "Wymóg: użyj `StringBuilder` (nie konkatenacji w pętli) i obsłuż pustą tablicę.\n" + CS_ONLY
         ),
         max_tokens=600, kind="cs",
-                evaluator=cs_static(
-            required=['new\\s+StringBuilder\\s*\\(', '\\.Append\\w*\\s*\\(', '\\.ToString\\s*\\(\\s*\\)', 'foreach|for\\s*\\('],
-            required_any=['Length\\s*==\\s*0|Count\\s*==\\s*0|numbers\\.Length\\s*==\\s*0'],
-            forbidden=['\\+\\=\\s*"', 'ToString\\(\\)\\s*\\.TrimEnd'],
-        ),
+        evaluator=_cs_stringbuilder_static,
         solution="""
 public static string JoinNumbers(int[] numbers)
 {
@@ -190,10 +434,7 @@ public static string JoinNumbers(int[] numbers)
             "w przeciwnym razie 'other'.\n" + CS_ONLY
         ),
         max_tokens=700, kind="cs",
-        evaluator=cs_static(
-            required=[r"\brecord\s+Point", r"\bswitch\b", r"=>"],
-            required_any=[r"\(\s*0\s*,\s*0\s*\)", r"_", r"p\s+is", r"Point\s*\{"],
-        ),
+        evaluator=_cs_record_static,
         solution="""
 public record Point(int X, int Y);
 
@@ -216,10 +457,7 @@ public static string Describe(Point p) => p switch
             "z sekcji konfiguracji. Napisz odpowiednie wywołania.\n" + CS_ONLY
         ),
         max_tokens=1250, kind="cs",
-        evaluator=cs_static(
-            required=[r"AddScoped\s*<\s*IEmailSender", r"AddHttpClient\s*<", r"Configure\s*<|AddOptions", r"\boptions\b"],
-            required_any=[r"builder\.Services", r"AddScoped", r"builder\.Configuration|Configuration"],
-        ),
+        evaluator=_cs_di_static,
         solution="""
 builder.Services.AddScoped<IEmailSender, SmtpEmailSender>();
 builder.Services.AddHttpClient<IPaymentClient, PaymentClient>();
@@ -243,11 +481,7 @@ public sealed class NotificationService
             "dlaczego `counter++` nie jest atomowe.\n" + CS_ONLY
         ),
         max_tokens=1000, kind="cs",
-                        evaluator=cs_static(
-            required=['Interlocked\\.\\w+\\s*\\(\\s*ref\\s+\\w+', '(private|internal)\\s+\\w*int\\s+_\\w+', 'public\\s+int\\s+Value', 'void\\s+Increment\\s*\\(\\s*\\)'],
-            required_any=['Volatile\\.Read', 'Interlocked\\.CompareExchange', 'lock\\s*\\(\\s*\\w+\\s*\\)'],
-            forbidden=['_value\\s*\\+\\+\\s*;', '_value\\s*\\+=\\s*1\\s*;'],
-        ),
+        evaluator=_cs_counter_static,
         solution="""
 public sealed class Counter
 {
@@ -288,8 +522,11 @@ public sealed class Counter
             "(3) `Task` vs `ValueTask`. Każda odpowiedź w osobnej linii."
         ),
         max_tokens=450,
-        evaluator=any_group([["wartoś", "stos", "value type", "referen"], ["baz", "sql", "wyrażen", "drzewo", "zapyta"], ["aloka", "przydzia", "krótk", "cache", "opakow"]]),
-        expect="value/reference; in-memory vs SQL; alokacja",
+        evaluator=lambda text, _r=(""): _eval_cs_pojecia(text),
+        expect=("struct to typ wartościowy (trzymany na stosie), class to typ referencyjny (obiekt na stercie). "
+                "IEnumerable służy do wyliczania elementów, a IQueryable buduje drzewo wyrażeń tłumaczone "
+                "przez providera (np. na SQL). ValueTask unika alokacji na szybkiej ścieżce synchronicznej, "
+                "a Task zawsze alokuje obiekt na stercie."),
     ),
     Task(
         key="cs-dispose", domain="csharp", difficulty=2, lang="pl",
@@ -300,10 +537,7 @@ public sealed class Counter
             "podwójnym zwolnieniem.\n" + CS_ONLY
         ),
         max_tokens=900, kind="cs",
-        evaluator=cs_static(
-            required=[r"IDisposable", r"protected\s+virtual\s+void\s+Dispose\s*\(\s*bool", r"_disposed", r"GC\.SuppressFinalize"],
-            required_any=[r"~FileReader|finalizer", r"Dispose\s*\(\s*\)"],
-        ),
+        evaluator=_cs_dispose_static,
         solution="""
 public sealed class FileReader : IDisposable
 {
@@ -318,7 +552,7 @@ public sealed class FileReader : IDisposable
         GC.SuppressFinalize(this);
     }
 
-    protected virtual void Dispose(bool disposing)
+    private void Dispose(bool disposing)
     {
         if (_disposed) return;
         if (disposing) _stream.Dispose();
@@ -331,13 +565,87 @@ public sealed class FileReader : IDisposable
 ]
 
 
-def _eval_cs_review(text: str) -> tuple[float, str]:
+def _eval_cs_pojecia(text: str) -> tuple[float, str]:
+    # F0505: każdy kierunek osobno (obie połowy); odwrócenie kontrastu
+    # tnie do 0.5. Zdolność (wyliczanie vs drzewo wyrażeń), nie stereotyp.
+    import re as _re
     body = (text or "").lower()
-    issues = {
-        "ToList przed filtrem / pobieranie całości": any(k in body for k in ("tolist()", "całej tabeli", "calej tabeli", "wszystkie zamówienia", "wszystkie zamowienia", "materializ")),
-        "brak using/Dispose dla DbContext": any(k in body for k in ("dispose", "using", "idbcontextfactory", "dependency injection", "wstrzykiw", "wstrzykni", "scoped", "kontener")),
-        "blokujące I/O / brak async": any(k in body for k in ("async", "await", "asynchronicz", "blokując", "blokujac")),
-        "brak AsNoTracking / tracking": any(k in body for k in ("asnotracking", "tracking")),
-    }
-    hits = sum(issues.values())
-    return min(1.0, hits / 3), "wykryte: " + ", ".join(k for k, v in issues.items() if v)
+    s1 = (("struct" in body and any(k in body for k in ("wartoś", "stos", "value")))
+          and (("class" in body or "klas" in body)
+               and any(k in body for k in ("referen", "sterta", "heap"))))
+    a2 = "ienumerable" in body and any(k in body for k in ("wylicz", "enumer", "iterac",
+                                                           "pamięci", "pamieci", "kolekcj"))
+    b2 = "iqueryable" in body and any(k in body for k in ("wyraż", "provider", "dostawc",
+                                                          "tłumacz", "tlumacz", "sql", "baz"))
+    s2 = a2 and b2
+    a3 = "valuetask" in body and any(k in body for k in ("alokac", "przydzia", "unik",
+                                                         "stos", "lekk", "bez heap"))
+    task_solo = _re.search(r"(?<!value)task", body) is not None
+    b3 = task_solo and any(k in body for k in ("alok", "heap", "sterta", "referen",
+                                               "klas", "cięż", "ciez"))
+    s3 = a3 and b3
+    # Odwrócenie sprawdzamy w KLAUZULACH (po [,.;:\n]), nie globalnie —
+    # dobra odpowiedź wymienia obie strony kontrastu w jednym zdaniu.
+    rev = False
+    for kl in _re.split(r"[,.;:\n]", body):
+        if "struct" in kl and not any(k in kl for k in ("wartoś", "stos", "value")) \
+                and any(k in kl for k in ("referen", "sterta", "heap")):
+            rev = True
+        if ("class" in kl or "klas" in kl) and not any(k in kl for k in ("referen", "sterta", "heap")) \
+                and any(k in kl for k in ("wartoś", "value", "stos")):
+            rev = True
+        if "ienumerable" in kl and not any(k in kl for k in ("iqueryable", "wylicz", "enumer")) \
+                and any(k in kl for k in ("sql", "wyrażen", "drzewo", "provider", "tłumacz", "tlumacz")):
+            rev = True
+        if "iqueryable" in kl and not any(k in kl for k in ("ienumerable", "wyraż", "provider", "sql", "tłumacz", "tlumacz")) \
+                and any(k in kl for k in ("wylicz", "enumer", "in-memory", "in memory", "w pamięci", "w pamieci")):
+            rev = True
+        if "valuetask" in kl and not any(k in kl for k in ("unik", "bez alok", "lekk", "oszczęd", "oszczed")) \
+                and any(k in kl for k in ("alokuje", "przydziela", "cięższ", "ciezsz", "zawsze alok")):
+            rev = True
+        if _re.search(r"(?<!value)task", kl) and "valuetask" not in kl \
+                and not any(k in kl for k in ("alokuje", "przydziela", "cięż", "ciez", "nie unik", "nieunik")) \
+                and any(k in kl for k in ("unik", "bez alok", "lżejsz", "lzejsz")):
+            rev = True
+    score = sum((s1, s2, s3)) / 3
+    if rev:
+        return min(score, 0.5), "odwrócony kontrast .NET"
+    detale = ", ".join(n for n, v in (("struct/class", s1), ("enumerable/queryable", s2),
+                                      ("task/valuetask", s3)) if v)
+    return score, "kierunki: " + detale
+
+
+def _eval_cs_review(text: str) -> tuple[float, str]:
+    # F0504: problem liczy się tylko w PARZE z poprawką o właściwym
+    # kierunku — same API-keywordy (także w radach odwrotnych) nie punktują.
+    body = (text or "").lower()
+    p1 = any(k in body for k in ("tolist()", "tolist", "całej tabeli", "calej tabeli",
+                                 "wszystkie zamówienia", "wszystkie zamowienia", "materializ",
+                                 "w pamięci", "w pamieci"))
+    r1 = any(k in body for k in ("iqueryable", "przed tolist", "przedtolist", "przenieś",
+                                 "przenies", "wcześniej", "wczesniej", "filtruj w bazie",
+                                 "filtr w bazie", "where przed", "nie pobieraj"))
+    p2 = any(k in body for k in ("appdbcontext", "dbcontext", "kontekst"))
+    r2 = any(k in body for k in ("wstrzykiw", "wstrzykni", "dependency injection",
+                                 "using", "dispose", "scoped", "factory", "kontener",
+                                 "nie tworz", "nie twórz", "nie ręcznie", "nie recznie"))
+    p3 = "tracking" in body or "śledzen" in body or "sledzen" in body
+    r3 = any(k in body for k in ("asnotracking", "no-tracking", "notracking",
+                                 "bez trackingu", "bez śledzenia", "bez sledzenia",
+                                 "wyłącz", "wylacz"))
+    # Rady odwrotne jawnie zaprzeczają poprawkom — zerują swój problem.
+    odw1 = any(k in body for k in ("więcej tolist", "wiecej tolist", "zostaw tolist",
+                                   "dodaj tolist", "wszystko w pamięci", "wszystko w pamieci",
+                                   "najwcześniej", "najwczesniej", "im wcześniej", "im wczesniej"))
+    odw2 = any(k in body for k in ("twórz ręcznie", "tworz recznie", "ręcznie przez new",
+                                   "recznie przez new", "di tylko spowalnia", "bez di"))
+    odw3 = any(k in body for k in ("włącz śledzenie", "wlacz sledzenie", "włącz tracking",
+                                   "wlacz tracking", "tracking jest dobry", "tracking jest potrzebny",
+                                   "dodaj tracking"))
+    s1 = p1 and r1 and not odw1
+    s2 = p2 and r2 and not odw2
+    s3 = p3 and r3 and not odw3
+    hits = sum((s1, s2, s3))
+    return hits / 3, "pary diagnoza+poprawka: " + ", ".join(
+        n for n, v in (("tolist→iqueryable", s1), ("dbcontext→di/using", s2),
+                       ("tracking→notracking", s3)) if v)

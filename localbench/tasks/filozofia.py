@@ -16,6 +16,8 @@ nie da się ich sprawdzić.
 """
 from __future__ import annotations
 
+import re
+
 from . import Task, register
 from ..static_eval import must_have
 
@@ -62,6 +64,70 @@ def _logika(prawda: list[str], falsz: list[str] | None = None,
     return _ev
 
 
+
+def _turing_zatrzymanie(text: str, _reference: str = '') -> tuple[float, str]:
+    from ..util import fold_diacritics
+    body = fold_diacritics((text or '').lower()).strip()
+    body = re.sub(r'^```[a-z]*\s*', '', body)
+    if not re.match(r'^nie\b', body):
+        return 0.0, 'wymagany początek NIE'
+    if not re.search(r'\b(?:turing\w*|halting|nierozstrzygaln\w*)\b', body):
+        return 0.5, 'brak nazwy twierdzenia lub nierozstrzygalności'
+    if re.search(r'(?:jednak|ale|natomiast|w rzeczywistosci)\s+(?:tak\s*[,—:-]?\s*)?istnieje\s+algorytm', body):
+        return 0.0, 'sprzeczny wniosek o istnieniu algorytmu'
+    return 1.0, 'NIE i twierdzenie Turinga'
+
+
+def _nieskonczonosc_pierwszych(text: str, _reference: str = '') -> tuple[float, str]:
+    from ..util import fold_diacritics
+    body = fold_diacritics((text or '').lower())
+    assumption = any(x in body for x in ('zalozmy', 'zalozenie', 'przypuscmy', 'zakladamy'))
+    product = 'iloczyn' in body
+    outside = any(x in body for x in ('spoza list', 'spoza tej list', 'nie dzieli sie', 'dzielnik pierwszy spoza', 'nowy dzielnik'))
+    contradiction = 'sprzecznos' in body
+    score = sum((assumption, product, outside, contradiction)) / 4
+    return score, 'dowód: założenie, iloczyn, dzielnik spoza listy, sprzeczność'
+
+
+def _quine_rowniewaznosc(text: str, _reference: str = '') -> tuple[float, str]:
+    from ..util import fold_diacritics
+    body = fold_diacritics((text or '').lower())
+    same = any(x in body for x in ('nie sa rozne empirycznie', 'empirycznie nieodroznialn', 'nieodroznialn empirycznie', 'empirycznie rownowazn', 'empirycznie nierozroznialn'))
+    name = any(x in body for x in ('quine', 'holizm', 'niedookreslen'))
+    return (1.0, 'równoważność i nazwa') if same and name else (0.0, 'wymagana równoważność empiryczna i nazwa podejścia')
+
+
+def _statek_kryterium(text: str, _reference: str = '') -> tuple[float, str]:
+    from ..util import fold_diacritics
+    body = fold_diacritics((text or '').lower())
+    clauses = re.split(r'[.;\n]', body)
+    for clause in clauses:
+        if re.search(r'(ciaglosc|ciaglosci|historyczn)', clause) and re.search(r'\b(pierwsz\w*|oryginaln\w* statek|wymienian\w* statek)\b', clause):
+            if not re.search(r'(?:nie|nie jest)\s+(?:ten sam\s+)?pierwsz', clause):
+                return 1.0, 'pierwszy statek według ciągłości'
+        if re.search(r'(material|oryginaln\w* desk)', clause) and re.search(r'\b(drug\w*|odbudowan\w*|zlozon\w*)\b', clause):
+            return 1.0, 'drugi statek według materiału'
+    return 0.0, 'brak powiązania kryterium z uzasadnionym wyborem statku'
+
+
+def _paradoks_klamcy(text: str, _reference: str = '') -> tuple[float, str]:
+    from ..util import fold_diacritics
+    body = fold_diacritics((text or '').lower())
+    contradiction = 'sprzecznos' in body
+    derivation = ('odwrotnie' in body and 'prawdziw' in body and 'falsz' in body) or bool(re.search(r'l\s*[=↔]\s*¬\s*l', body))
+    repair = any(x in body for x in ('metajezyk', 'tarsk', 'semantyczn\u0061 domknietosc', 'wielowartosciow', 'odrzucamy dwuwartosciow', 'odrzucic dwuwartosciow', 'odrzucic samoodniesien'))
+    score = sum((contradiction, derivation, repair)) / 3
+    return round(score, 2), 'sprzeczność, wyprowadzenie i jedna z metod ograniczenia paradoksu'
+
+def _kontrapozycja(text: str) -> tuple[float, str]:
+    body = (text or "").lower()
+    body = body.split("→")[0] if "→" in body and "jeśli" in body else body
+    ante = re.search(r"(?:nie\s+jest\s+podzieln\w*|niepodzieln\w*)\s+przez\s+2\b", body)
+    cons = re.search(r"(?:nie\s+jest\s+podzieln\w*|niepodzieln\w*)\s+przez\s+4\b", body)
+    ok = bool(ante and cons and ante.start() < cons.start())
+    return (1.0, "poprawna kontrapozycja") if ok else (0.0, "wymagane: niepodzielna przez 2 implikuje niepodzielna przez 4")
+
+
 def fill() -> None:
     zadania = [
 
@@ -85,9 +151,7 @@ def fill() -> None:
                  "że pada. Odpowiedz TAK lub NIE."
              ),
              max_tokens=200,
-             evaluator=_logika(["odpowiedź: tak", "tak, pada", "tak — pada", "wynika, że pada",
-                                "podwójna negacja znosi"],
-                               ["nie wynika", "nie pada", "odpowiedź: nie"]),
+             evaluator=lambda text, _r="": (1.0, "TAK") if re.match(r"^\s*(?:```[a-z]*\s*)?tak\b", text or "", re.I) else (0.0, "oczekiwano TAK"),
              solution="TAK, pada — podwójna negacja znosi się: ¬¬p ≡ p, więc pada.",
              expect="Podwójna negacja znosi się: ¬¬p ≡ p. Odpowiedź: TAK, pada."),
 
@@ -124,7 +188,7 @@ def fill() -> None:
              ),
              max_tokens=200,
              evaluator=must_have([["wyłączonego środka", "wyłączony środek",
-                                   "tertium non datur", "wylaczonego srodka"]]),
+                                   "tertium non datur", "wylaczonego srodka", "dwuwartościowości", "dwuwartosciowosci", "biwalencj"]]),
              solution="Prawo wyłączonego środka (łac. tertium non datur).",
              expect="Prawo wyłączonego środka (łac. tertium non datur)."),
 
@@ -148,8 +212,7 @@ def fill() -> None:
                  "Podaj zdanie logicznie RÓWNOWAŻNE (kontrapozycję)."
              ),
              max_tokens=350,
-             evaluator=_logika(["nie jest podzielna przez 2", "niepodzielna przez 2"],
-                               ["podzielna przez 2 to podzielna przez 4"]),
+             evaluator=lambda text, _r="": _kontrapozycja(text),
              solution="Jeśli liczba nie jest podzielna przez 2, to nie jest podzielna przez 4 (p → q ≡ ¬q → ¬p).",
              expect="p → q ≡ ¬q → ¬p: „Jeśli liczba NIE jest podzielna przez 2, "
                     "to NIE jest podzielna przez 4”."),
@@ -239,8 +302,7 @@ def fill() -> None:
                  "twierdzenia."
              ),
              max_tokens=400,
-             evaluator=_logika(["nie istnieje", "nierozstrzygaln", "turing", "halting"],
-                               ["tak istnieje", "istnieje algorytm"]),
+             evaluator=_turing_zatrzymanie,
              solution="NIE — problem zatrzymania jest nierozstrzygalny (twierdzenie Turinga, 1936). Nie istnieje taki algorytm.",
              expect="NIE — problem zatrzymania jest nierozstrzygalny (Turing 1936). "
                     "Dowód przez przekątnię: program, który pyta o siebie, daje sprzeczność."),
@@ -282,13 +344,11 @@ def fill() -> None:
              prompt=(
                  "Dwie hipotezy: (A) „świat istnieje, a w nim jabłka”, (B) „świat istnieje, "
                  "a w nim jabłka i dodatkowo nieobserwowalne dusze jabłek”. Skoro żadnych "
-                 "dusz nie da się zaobserwować, czy te hipotezy są różne empirycznie? "
-                 "Jak nazywa się argument, którego użył Quine, by je odróżnić?"
+                 "dusz nie da się zaobserwować i nie wywołują obserwowalnych skutków, "
+                 "czy hipotezy są różne empirycznie? Nazwij pokrewne podejście Quine’a."
              ),
              max_tokens=500,
-             evaluator=_logika(["nieodróżnialn", "nie jest", "empirycznie równoważn",
-                                "nieempiryczn", "quine", "holizm"],
-                               ["są różne empirycznie"]),
+             evaluator=_quine_rowniewaznosc,
              solution="Hipotezy są empirycznie nieodróżnialne. Quine: nie ma faktów rozstrzygających poza całością doświadczenia (holizm potwierdzania), więc wybieramy prostszą.",
              expect="Hipotezy są empirycznie nieodróżnialne. Quine: nie ma faktów "
                     "decydujących o wyborze teorii poza całością doświadczenia (holizm "
@@ -296,20 +356,14 @@ def fill() -> None:
 
         Task(key="fil-h-rozum-kant", domain="filozofia", difficulty=3, tags=["edge"],
              title="Epistemologia: syntetyczne a priori",
-             prompt=(
-                 "Kant twierdził, że zdanie „7 + 5 = 12” jest syntetyczne a priori. "
-                 "Czy według współczesnej matematyki (arytmetyka Peano) jest to zdanie "
-                 "analityczne, czy syntetyczne? Odpowiedz, wskazując, co to znaczy "
-                 "„analityczne” w logice."
-             ),
+             prompt=("Kant twierdził, że 7 + 5 = 12 jest syntetyczne a priori. "
+                     "Co wynika z dowodliwości tego twierdzenia w arytmetyce Peano, "
+                     "a czego nie rozstrzyga ona o analityczności?"),
              max_tokens=500,
-             evaluator=_logika(["analityczn", "peano", "aksjomat", "wynika z definicj",
-                                "konwencj"],
-                               ["jest syntetyczne a priori"]),
-             solution="Współcześnie jest analityczne — wynika z definicji liczb i aksjomatów arytmetyki Peano. Kant nie znał logiki Fregego.",
-             expect="We Fregego/Russella i współczesnej logice: analityczne — wynika "
-                    "z definicji liczb i aksjomatów arytmetyki (choć Quine to kwestionuje). "
-                    "Kant nie znał jeszcze logiki Fregego."),
+             evaluator=must_have([["aksjomat"], ["jest dowodliw", "można dowieść", "mozna dowiesc", "wynika z aksjomat"],
+                                  ["analityczn"], ["definicj", "filozof", "sporn"]]),
+             solution="W arytmetyce Peano to twierdzenie jest DOWODLIWE. Samo to nie rozstrzyga ANALITYCZNOŚCI: zależy ona od DEFINICJI i filozofii matematyki, w tym statusu aksjomatów.",
+             expect="Dowodliwość w PA nie rozstrzyga filozoficznej analityczności."),
 
         Task(key="fil-h-eksperyment-myslowy", domain="filozofia", difficulty=3, tags=["edge"],
              title="Etyka formalna: struktura dylematu",
@@ -354,10 +408,8 @@ def fill() -> None:
                  "(ciągłość / materiał / funkcja)."
              ),
              max_tokens=500,
-             evaluator=_logika(["ciągłoś", "materiał", "konwencj"],
-                               ["jednoznacznie pierwszy", "jednoznacznie drugi"],
-                               konkluzje=["psychiczn", "brak jednej odpowiedzi", "zależy od definicj"]),
-             solution='BRAK JEDNEJ ODPOWIEDZI — wszystko ZALEŻY OD DEFINICJI. Ciągłość historyczna wskazuje pierwszy statek (zachowuje nieprzerwaną linię wymian), tożsamość materiału — drugi (te same deski). Trzecie podejście to kryterium PSYCHICZNE albo funkcjonalne. Każde kryterium prowadzi do innego wyniku, więc pytanie nie ma rozstrzygnięcia bez przyjęcia kryterium.',
+             evaluator=_statek_kryterium,
+             solution='Ciągłość historyczna wskazuje pierwszy statek, bo zachowuje nieprzerwaną linię wymian. Tożsamość materiału wskazuje drugi, złożony ze starych desek. Kryterium funkcjonalne wymaga dodatkowych informacji o funkcji obu statków; samo przyjęcie kryterium nie zawsze rozstrzyga wybór.',
              expect="Nie ma jednej odpowiedzi — zależy od przyjętego kryterium: ciągłość "
                     "historyczna wskazuje pierwszy, tożsamość materiału — drugi. "
                     "Dobra odpowiedź wskazuje konwencję, nie rozstrzyga arbitralnie."),
@@ -370,8 +422,7 @@ def fill() -> None:
                  "Zapisz dowód w 3 krokach i wskaż, gdzie użyto założenia nie wprost."
              ),
              max_tokens=600,
-             evaluator=_logika(["euklides", "iloczyn", "p1", "p2", "podzieln", "sprzeczno"],
-                               ["istnieje największa liczba pierwsza"]),
+             evaluator=_nieskonczonosc_pierwszych,
              solution="Euklides: załóżmy skończenie wiele liczb pierwszych p1…pn. Ich iloczyn + 1 nie dzieli się przez żadne pi, więc ma dzielnik pierwszy spoza listy — sprzeczność.",
              expect="Euklides: załóż skończenie wiele liczb pierwszych p1…pn. Iloczyn + 1 "
                     "nie dzieli się przez żadne pi, więc ma dzielnik pierwszy spoza listy — "
@@ -379,36 +430,28 @@ def fill() -> None:
 
         Task(key="fil-v-kwant-istnienie", domain="filozofia", difficulty=4,
              title="Logika: kwantyfikatory a istnienie",
-             prompt=(
-                 "Zdanie „Pegaz nie istnieje” zapisz w logice predykatów z kwantyfikatorem. "
-                 "Dlaczego nie da się zapisać „∃x Pegaz(x)” jako prawdy, a „¬∃x Pegaz(x)” "
-                 "jest poprawne?"
-             ),
+             prompt=("Niech P(x) oznacza, że x jest Pegazem. Zapisz zdanie „Pegaz nie istnieje” "
+                     "z kwantyfikatorem. Wyjaśnij, czym różni się poprawność składniowa "
+                     "obu formuł od ich prawdziwości przy pustym zakresie P."),
              max_tokens=600,
-             evaluator=_logika(["kwantyfikator", "predykat"],
-                               ["∃x pegaz jest prawdziw"],
-                               konkluzje=["imię własne", "nie denotuje", "zasięg", "¬∃"]),
-             solution='„Pegaz nie istnieje” to ¬∃x Pegaz(x) — KWANTYFKATOR obejmuje całe zdanie i jest poprawne. Zapis ∃x Pegaz(x) jako prawdy jest błędem, bo IMIĘ WŁASNE nie jest PREDYKATEM, a nazwa PEGAZ NIE DENOTUJE żadnego obiektu — zdanie byłoby prawdziwe tylko przy niepustym ZASIĘGU.',
-             expect="„Pegaz nie istnieje” = ¬∃x Pegaz(x) — kwantyfikator obejmuje całe "
-                    "zdanie, nie imię. Błąd kategorii: imię własne nie jest predykatem; "
-                    "istnienie nie orzeka się o jednostkach jak o cechach."),
+             evaluator=must_have([["¬∃", "~∃"], ["predykat"],
+                                  ["pust", "żaden", "zaden"], ["składni", "skladni", "poprawne formuły", "poprawne formuly"],
+                                  ["fałsz", "falsz", "fałszyw", "falszyw"]]),
+             solution="Dla predykatu P(x) = ‘x jest Pegazem’ nieistnienie to ¬∃x P(x). Obie formuły są poprawne SKŁADNIOWO. Przy PUSTYM zakresie P zdanie ∃x P(x) jest FAŁSZYWE, a jego negacja jest prawdziwa.",
+             expect="¬∃x P(x); obie formuły poprawne składniowo, przy pustym zakresie dodatnia jest fałszywa."),
 
         Task(key="fil-v-problem-zla", domain="filozofia", difficulty=4,
              title="Teologia filozoficzna: problem zła",
-             prompt=(
-                 "Sformułuj problem zła jako SPRZECZNOŚĆ logiczną: zbiór trzech twierdzeń, "
-                 "które nie mogą być prawdziwe naraz. Wskaż, które trzeba odrzucić, "
-                 "by usunąć sprzeczność, i jak nazywa się próba jej ratowania."
-             ),
+             prompt=("Sformułuj logiczny problem zła. Czy same zdania o wszechmocy, "
+                     "wszechdobroci i istnieniu zła tworzą sprzeczność? Podaj potrzebne "
+                     "dodatkowe przesłanki i możliwą odpowiedź na ten argument."),
              max_tokens=600,
-             evaluator=_logika(["wszechmoc", "wszechdobr", "odrzuc"],
-                               ["problem zła nie istnieje", "bóg nie może"],
-                               konkluzje=["niespójn", "trójkąt", "teodyce"]),
-             solution='Trzy twierdzenia: Bóg wszechmocny, Bóg wszechdobry, istnieje zło. Zbiór jest NIESPÓJNY — tworzy TRÓJKĄT, w którym każde dwa przeczą trzeciemu. Aby usunąć sprzeczność, trzeba odrzucić jedno z nich; klasyczne odpowiedzi (TEODYCEA) osłabiają wszechmoc, osłabiają wszechdobroć albo przyjmują, że zło jest konieczne dla większego dobra.',
-             expect="(1) Bóg wszechmocny, (2) Bóg wszechdobry, (3) istnieje zło. "
-                    "Razem sprzeczne: wszechmocny+wszechdobry usunąłby zło. Odrzucamy "
-                    "jedno z trzech (np. zło jest pozorne / Bóg nie jest wszechmocny "
-                    "w tym sensie)."),
+             evaluator=must_have([["nie są formalnie sprzeczne", "nie sa formalnie sprzeczne", "same nie są sprzeczne", "same nie sa sprzeczne"],
+                                  ["usun", "zapob", "elimin"],
+                                  ["wszechmoc", "wszechdobr"],
+                                  ["teodyce", "większ", "wieksz", "powód", "powod"]]),
+             solution="Same trzy twierdzenia nie są formalnie sprzeczne. Potrzebna jest dodatkowa PRZESŁANKA, że wszechmocny i wszechdobry byt wie o złu i może oraz chce mu ZAPOBIEC, bez nadrzędnego powodu, by je dopuścić. TEODYCEA może kwestionować tę przesłankę, wskazując np. na większe dobro; nie rozstrzyga to automatycznie sporu.",
+             expect="Sprzeczność wymaga dodatkowych przesłanek o wiedzy, mocy i chęci zapobiegania złu; możliwa teodycea."),
 
         Task(key="fil-v-wolna-wola", domain="filozofia", difficulty=4,
              title="Metafizyka: wolna wola a determinizm",
@@ -418,13 +461,11 @@ def fill() -> None:
                  "stanowiska i powiedz, które twierdzenie odrzuca każde z nich."
              ),
              max_tokens=600,
-             evaluator=_logika(["determinizm", "wolna wola", "kompatybilizm"],
-                               ["nie ma dylematu", "wolna wola nie istnieje na pewno"],
-                               konkluzje=["trylemat", "libertarianizm", "odpowiedzialnoś"]),
-             solution='TRYLEMAT: (1) determinizm jest prawdziwy, (2) wolna wola istnieje, (3) człowiek jest ODPOWIEDZIALNOŚĆ moralnie — każde wydaje się prawdziwe, razem sprzeczne. KONPABILIZM odrzuca pozorną sprzeczność 1-2, LIBERTARIANIZM odrzuca 1, twardy determinizm odrzuca 2.',
-             expect="(1) determinizm, (2) wolna wola, (3) odpowiedzialność moralna. "
-                    "Kompatybilizm: 1 i 2 nie wykluczają się (wolność = brak przymusu). "
-                    "Libertarianizm: odrzuca 1. Twardy determinizm: odrzuca 2."),
+             evaluator=must_have([["determinizm"], ["wolna wola", "wolnej woli"],
+                                  ["niezgodn", "niekompatybiln", "nie da się pogodzić", "nie da sie pogodzic"],
+                                  ["kompatybilizm"], ["libertarianizm"], ["twardy determinizm"]]),
+             solution="TRYLEMAT: determinizm jest prawdziwy; wolna wola istnieje; oraz determinizm i wolna wola są NIEZGODNE. Kompatybilizm odrzuca niezgodność, libertarianizm odrzuca determinizm, a twardy determinizm odrzuca wolną wolę.",
+             expect="Determinizm, wolna wola, ich niezgodność: kompatybilizm odrzuca trzecią tezę, libertarianizm pierwszą, twardy determinizm drugą."),
 
         Task(key="fil-v-paradoks-klamcy-formalnie", domain="filozofia", difficulty=4,
              title="Logika: formalizacja paradoksu kłamcy",
@@ -434,10 +475,8 @@ def fill() -> None:
                  "i powiedz, jakie założenie trzeba odrzucić, by jej uniknąć."
              ),
              max_tokens=600,
-             evaluator=_logika(["sprzeczno", "odrzuc"],
-                               ["l jest prawdziwe i fałszywe bez problemu", "paradoks nie istnieje"],
-                               konkluzje=["zmian", "wielowartościow"]),
-             solution='L = ¬L daje sprzeczność przy klasycznym rachunku zdań. Trzeba odrzucić albo prawo, że każde zdanie ma dokładnie jedną wartość (logiki WIELOWARTOŚCIOWE dopuszczają trzecią opcję), albo dopuszczalność samoodniesienia (Tarski: język nie może mówić o własnej semantyce bez metajęzyka). Oba wyjścia ratują spójność kosztem ZMIANY założeń.',
+             evaluator=_paradoks_klamcy,
+             solution='L = ¬L daje sprzeczność: prawdziwość L pociąga fałszywość i odwrotnie. Można odrzucić dwuwartościowość i badać odpowiednią logikę WIELOWARTOŚCIOWĄ; inna droga to podejście Tarskiego, ograniczające semantyczną domkniętość: predykat prawdy dla danego języka formułuje się w metajęzyku. Nie oznacza to zakazu wszelkiego samoodniesienia.',
              expect="L = ¬L → sprzeczność. Odrzucamy: dwuwartościowość (logiki wielowartościowe) "
                     "albo dopuszczalność samoodniesienia (Tarski: zakaz predykatu prawdy "
                     "w tym samym języku)."),
@@ -520,10 +559,8 @@ def fill() -> None:
              evaluator=_logika(["nieostr", "granic", "wielowartośc", "stopniow", "rozmyty",
                                 "fuzzy", "sorites"],
                                ["nie ma błędu", "kupa nie istnieje"]),
-             solution="Błąd: ukryte założenie, że „kupa” ma ostrą granicę. Rozwiązania: logiki wielowartościowe (stopniowanie prawdy) albo epistemicyzm.",
-             expect="Błąd: ukryta przesłanka, że „kupa” ma ostrą granicę. Rozwiązania: "
-                    "(1) logiki wielowartościowe/rozmyte — stopniowanie prawdy, "
-                    "(2) epistemicyzm — granica istnieje, ale jej nie znamy."),
+             solution="Błąd to przyjęcie bezwarunkowej tolerancji: dla każdego n dodanie ziarna rzekomo nigdy nie zmienia statusu kupy. Logika rozmyta stopniuje przynależność, a superwaluacjonizm dopuszcza luki prawdziwościowe dla przypadków granicznych. Epistemicyzm to alternatywa klasyczna: granica istnieje, ale jej nie znamy.",
+             expect="Nieograniczona tolerancja prowadzi do paradoksu; logika rozmyta i superwaluacjonizm to różne nieklasyczne podejścia."),
     ]
 
     register(zadania)

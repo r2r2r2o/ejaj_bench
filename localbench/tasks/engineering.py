@@ -5,6 +5,64 @@ import re
 
 from . import Task, any_group, cs_static, register
 
+def _asp_controller(text: str, reference: str = '') -> tuple[float, str]:
+    # F0507: gałąź null musi prowadzić do NotFound — odwrócony warunek
+    # (NotFound dla istniejącego) to błąd mimo wszystkich cue.
+    body = text or ''
+    base = cs_static(
+        required=[r"\[ApiController\]", r"\[Route\s*\(", r"async\s+Task<",
+                  r"CreatedAtAction", r"NotFound\s*\(", r"await\s+"],
+        required_any=[r"\[FromBody\]", r"ActionResult<", r"IActionResult"],
+    )(text, reference)
+    ok = (
+        re.search(r'is\s+null\s*\?\s*NotFound\s*\(\s*\)', body) is not None
+        or re.search(r'is\s+not\s+null\s*\?\s*Ok\s*\(', body) is not None
+        or re.search(r'==\s*null\s*\?\s*NotFound\s*\(\s*\)', body) is not None
+        or re.search(r'!=\s*null\s*\?\s*Ok\s*\(', body) is not None
+        or re.search(r'if\s*\([^)]*is\s+null[^)]*\)\s*\{?\s*return\s+NotFound\s*\(\s*\)', body) is not None
+        or re.search(r'if\s*\([^)]*!=\s*null[^)]*\)\s*\{?\s*return\s+Ok\s*\(', body) is not None
+    )
+    if not ok:
+        return min(base[0], 0.5), base[1] + ' | gałąź null nie prowadzi do NotFound'
+    return base
+
+
+def _asp_middleware(text: str, reference: str = '') -> tuple[float, str]:
+    # F0508: nagłówek PO `await _next` jest nieważny, gdy downstream
+    # zatwierdził odpowiedź — mierzymy czas do nagłówków przez OnStarting
+    # zarejestrowane PRZED next.
+    body = text or ''
+    base = cs_static(
+        required=[r"RequestDelegate", r"InvokeAsync|Invoke\s*\(",
+                  r"Stopwatch", r"X-Elapsed-Ms",
+                  r"AddScoped\s*<\s*IMyService"],
+        required_any=[r"app\.UseMiddleware", r"Response\.Headers"],
+    )(text, reference)
+    m_on = re.search(r'OnStarting', body)
+    m_next = re.search(r'await\s+_next\s*\(', body)
+    if m_on is None or (m_next is not None and m_on.start() > m_next.start()):
+        return min(base[0], 0.5), base[1] + ' | brak OnStarting przed next (nagłówek po commicie)'
+    return base
+
+
+def _asp_validation(text: str, reference: str = '') -> tuple[float, str]:
+    # F0509: w rekordzie pozycyjnym metadata pochodzą z parametrów
+    # konstruktora — atrybuty muszą celować w parametry ([param:]),
+    # nie we właściwości ([property:] nie egzekwuje limitów).
+    body = text or ''
+    base = cs_static(
+        required=[r"Required", r"EmailAddress", r"Range\s*\(\s*18\s*,\s*120\s*\)",
+                  r"StringLength\s*\(\s*50", r"MinimumLength\s*=\s*2",
+                  r"record\s+CreateUserDto"],
+        required_any=[r"400|BadRequest", r"ModelState"],
+    )(text, reference)
+    if re.search(r'\[property\s*:', body, re.I) is not None:
+        return min(base[0], 0.5), base[1] + ' | [property:] nie waliduje rekordu pozycyjnego'
+    if re.search(r'\[param\s*:', body, re.I) is None:
+        return min(base[0], 0.5), base[1] + ' | brak atrybutów na parametrach ([param:])'
+    return base
+
+
 _T: list[Task] = []
 
 
@@ -226,11 +284,7 @@ def read_config(path):
             "Zwróć tylko kod w ```csharp."
         ),
         max_tokens=1650, kind="cs",
-        evaluator=cs_static(
-            required=[r"\[ApiController\]", r"\[Route\s*\(", r"async\s+Task<", r"CreatedAtAction",
-                      r"NotFound\s*\(", r"await\s+"],
-            required_any=[r"\[FromBody\]", r"ActionResult<", r"IActionResult"],
-        ),
+        evaluator=_asp_controller,
         solution="""
 [ApiController]
 [Route("api/tasks")]
@@ -269,11 +323,7 @@ public class TasksController : ControllerBase
             "Zwróć tylko kod w ```csharp."
         ),
         max_tokens=1600, kind="cs",
-        evaluator=cs_static(
-            required=[r"RequestDelegate", r"InvokeAsync|Invoke\s*\(", r"Stopwatch", r"X-Elapsed-Ms",
-                      r"AddScoped\s*<\s*IMyService"],
-            required_any=[r"app\.UseMiddleware", r"Response\.Headers"],
-        ),
+        evaluator=_asp_middleware,
         solution="""
 public sealed class TimingMiddleware
 {
@@ -283,9 +333,15 @@ public sealed class TimingMiddleware
     public async Task InvokeAsync(HttpContext context)
     {
         var sw = Stopwatch.StartNew();
+        // Nagłówek trzeba podpiąć PRZED next: po `await _next` downstream
+        // mógł już wysłać nagłówki (commit) i późniejszy zapis nie zadziała.
+        // Mierzymy więc czas DO NAGŁÓWKÓW (time-to-headers).
+        context.Response.OnStarting(() =>
+        {
+            context.Response.Headers["X-Elapsed-Ms"] = sw.ElapsedMilliseconds.ToString();
+            return Task.CompletedTask;
+        });
         await _next(context);
-        sw.Stop();
-        context.Response.Headers["X-Elapsed-Ms"] = sw.ElapsedMilliseconds.ToString();
     }
 }
 
@@ -304,15 +360,14 @@ app.UseMiddleware<TimingMiddleware>();
             "automatycznie zwraca 400.\nZwróć tylko kod w ```csharp + jedno zdanie wyjaśnienia."
         ),
         max_tokens=1000, kind="cs",
-        evaluator=cs_static(
-            required=[r"Required", r"EmailAddress", r"Range\s*\(\s*18\s*,\s*120\s*\)", r"StringLength\s*\(\s*50"],
-            required_any=[r"record\s+CreateUserDto", r"class\s+CreateUserDto", r"400|BadRequest", r"ModelState"],
-        ),
+        evaluator=_asp_validation,
         solution="""
 public record CreateUserDto(
-    [property: Required, EmailAddress] string Email,
-    [property: Range(18, 120)] int Age,
-    [property: StringLength(50, MinimumLength = 2)] string Name);
+    [param: Required, EmailAddress] string Email,
+    [param: Range(18, 120)] int Age,
+    [param: StringLength(50, MinimumLength = 2)] string Name);
+// Atrybuty celują w PARAMETRY — w rekordzie pozycyjnym to z nich
+// MVC bierze metadata; celowanie we właściwości nie wyegzekwowałoby limitów.
 // [ApiController] automatycznie sprawdza ModelState i zwraca 400 ze szczegółami błędów.
 """,
         expect="Required/EmailAddress/Range/StringLength + wyjaśnienie 400",
@@ -446,16 +501,34 @@ def _ef_migration(text: str) -> tuple[float, str]:
     # słów dawało punkty za przepisanie zadania. Sprawdzamy KONKRETNĄ implementację:
     # łańcuch HasMany(...).WithOne(...).HasForeignKey(...), nazwę klasy encji,
     # pełne polecenia `dotnet ef` oraz DbSet w kontekście.
+    # F0510: sam łańcuch HasMany/WithOne nie wystarcza — liczy się KIERUNEK
+    # (Customer ma wiele Invoices; FK na Invoice) oraz PEŁNE komendy z `dotnet ef`.
+    ma_kierunek = (
+        re.search(r"entity\s*<\s*customer\s*[^>]*>\s*\(\s*\)\s*\.hasmany", body) is not None
+        or re.search(r"hasmany\s*\([^)]*invoice", body) is not None
+        or ("customer" in body and "hasmany" in body
+            and re.search(r"withone\s*\([^)]*(customer|invoice)", body) is not None
+            and re.search(r"entity\s*<\s*invoice", body) is None)
+    )
+    odwrocona = re.search(r"entity\s*<\s*invoice\s*[^>]*>\s*\(\s*\)\s*\.hasmany", body) is not None
     checks = {
-        "łańcuch relacji": bool(re.search(r"hasmany\s*\([^)]*\)\s*\.?\s*withone\s*\(", body)) or
-                            ("hasmany" in body and "withone" in body and "hasforeignkey" in body),
+        "łańcuch relacji": (bool(re.search(r"hasmany\s*\([^)]*\)\s*\.?\s*withone\s*\(", body)) or
+                            ("hasmany" in body and "withone" in body and "hasforeignkey" in body)),
+        "kierunek Customer→Invoices": ma_kierunek and not odwrocona,
         "klasa Invoice": "class invoice" in body or "record invoice" in body,
         "DbSet": "dbset<invoice>" in body or "dbset<invoice>" in body.replace(" ", ""),
-        "migrations add": "migrations add" in body,
-        "database update": "database update" in body,
+        "dotnet ef migrations add": "dotnet ef migrations add" in body,
+        "dotnet ef database update": "dotnet ef database update" in body,
         "DbContext": "dbcontext" in body,
     }
-    return sum(checks.values()) / len(checks), " | ".join(f"{k}={'ok' if v else 'NIE'}" for k, v in checks.items())
+    score = sum(checks.values()) / len(checks)
+    if odwrocona or not ma_kierunek:
+        score = min(score, 0.5)  # odwrócona relacja to sedno błędu
+    if "migrations add" in body and "dotnet ef migrations add" not in body:
+        score = min(score, 0.5)  # goły sufiks bez CLI
+    if "database update" in body and "dotnet ef database update" not in body:
+        score = min(score, 0.5)
+    return score, " | ".join(f"{k}={'ok' if v else 'NIE'}" for k, v in checks.items())
 
 
 def _gh_env_case(text: str) -> tuple[float, str]:

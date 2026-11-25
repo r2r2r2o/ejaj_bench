@@ -28,8 +28,9 @@ def fill() -> None:
                  "Błąd jest w samej NUMERACJI: reguła na INDEKSY dzieci zależy od tego, czy "
                  "korzeń ma numer 1 czy 0. Przy numeracji od JEDEN dzieci to 2i i 2i+1, a "
                  "RODZIC to i/2; przy numeracji od ZERA dzieci to 2i+1 i 2i+2, a RODZIC to "
-                 "(i-1)/2. Pomieszanie obu konwencji daje poprawne przejście tylko dla korzenia "
-                 "(gdzie oba wzory wskazują to samo) i błędy dla reszty. Poprawka: wybrać jedną "
+                 "⌊(i-1)/2⌋, z pominięciem korzenia. Dla indeksu 0 wzory dzieci 2i,2i+1 dają 0,1, "
+                 "a 2i+1,2i+2 dają 1,2: nie są równe. Pozorny sukces dla pierwszego "
+                 "elementu wymaga diagnozy. Poprawka: wybrać jedną "
                  "konwencję, zapisać ją jako funkcje pomocnicze (lewy, prawy, rodzic) i używać "
                  "tylko ich — wtedy pomyłka nie rozprzestrzenia się po kodzie. Weryfikacja: "
                  "test na drzewie o kilku poziomach i sprawdzenie, że każdy element poza "
@@ -88,7 +89,8 @@ def fill() -> None:
                  "stronie, więc koszt staje się LINIOWY. Dla danych losowych GŁĘBOKOŚĆ rośnie "
                  "logarytmicznie, stąd różnica. Zaradzić można przez ROTACJE i samobalansowanie "
                  "(drzewo AVL, czerwono-czarne), LOSOWANIE KOLEJNOŚCI WSTAWIANIA albo zamianę na "
-                 "strukturę odporną z natury (kopiec, drzewo zbalansowane wbudowane w bibliotekę). "
+                 "drzewo zbalansowane wbudowane w bibliotekę. Kopiec pomaga w dostępie do ekstremum, "
+                 "ale zwykły kopiec nie zapewnia logarytmicznego wyszukiwania dowolnego klucza. "
                  "Praktyka: jeśli dane pochodzą z licznika identyfikatorów, uporządkowanie jest "
                  "regułą, nie wyjątkiem — struktura musi mieć WYWAŻANIE albo losową kolejność."
              ),
@@ -108,7 +110,7 @@ def fill() -> None:
                  ["amortyzowan", "uśrednion", "usrednion", "średni koszt", "sredni koszt"],
                  ["podwojen", "dwukrotn", "zwielokrotn", "dwukrotnie", "rozmiar", "pojemnośc", "pojemnosc"],
                  ["przepisan", "kopiowan", "przeniesien", "przepisujemy", "kopiujemy"],
-                 ["stał", "staly", "logarytmiczn", "suma", "szereg", "ciąg geometryczn", "ciag geometryczn"],
+                 ["stał", "staly", "o(1)", "suma", "szereg", "ciąg geometryczn", "ciag geometryczn"],
              ]),
              solution=(
                  "Operacja ma koszt chwilowy duży (gdy trzeba PRZEPISAĆ wszystkie elementy do "
@@ -218,27 +220,27 @@ def fill() -> None:
              ),
              max_tokens=800,
              evaluator=must_have([
-                 ["kopiec", "stog", "kolejk", "priorytet"],
+                 ["kopiec", "stog", "kolejk", "priorytet", "drzew", "uporządkowan", "uporzadkowan"],
                  ["mieszaj", "hash", "słownik", "slownik", "mapa"],
                  ["zbiór", "zbior", "limit", "tysiąc", "najlepsz", "prog"],
                  ["aktualizacj", "zmian", "wstaw", "logarytmicz", "koszt"],
                  ["spójn", "spojn", "stron", "bufor", "odczyt", "widok", "okresow"],
              ]),
              solution=(
-                 "Trzy struktury, każda do jednego zadania: KOPIEC o ograniczonym rozmiarze "
-                 "(KOPIEC z ograniczeniem do N najlepszych) trzyma czołówkę i pozwala w "
-                 "LOGARYTMICZNYM czasie wstawić wynik i odrzucić najsłabszy; SŁOWNIK/MAPA "
-                 "MIESZAJĄCA pozwala w stałym czasie znaleźć wynik danego gracza i uniknąć "
-                 "duplikatów; ZBIÓR/lista z LIMITEM (najlepsze N) służy do prezentacji gotowego "
-                 "WIDOKU. AKTUALIZACJA: sprawdzenie w mapie, czy wynik jest lepszy, a potem "
-                 "wstawienie do kopca i ewentualne odcięcie ogona — koszt LOGARYTMICZNY, więc "
-                 "zmiany nie blokują. SPÓJNOŚĆ: kopiec i mapa muszą być zmieniane razem (jedna "
-                 "operacja, blokada albo pojedynczy wątek właściciel), a ODCZYT dla STO tysięcy "
-                 "obserwujących warto serwować z BUFORA odświeżanego OKRESOWO, żeby pokazywanie "
-                 "nie wymuszało przeliczania. Uwaga: przy odczycie z kopca sortowanie za każdym "
-                 "razem jest zbędne — wystarczy raz przygotowany WIDOK."
+                 "MAPA przechowuje aktualny wynik każdego gracza; użyj też uporządkowanej "
+                 "strukturze, np. zrównoważonym DRZEWIE według pary (wynik, identyfikator); "
+                 "ustal jednoznaczną kolejność remisów. Przy zmianie wyniku usuń stary klucz "
+                 "z drzewa, wstaw nowy i zmień mapę jako jedną operację, np. pod blokadą "
+                 "lub w pojedynczym wątku. Dotyczy to również zmniejszenia wyniku: struktura "
+                 "wszystkich graczy pozwala wtedy znaleźć nową osobę na setnym miejscu. "
+                 "Pierwsze 100 najlepszych pozycji można odczytać z drzewa albo publikować WIDOK atomowo "
+                 "wraz z każdą zatwierdzoną zmianą, tak by odczyt nie widział starej wersji. "
+                 "Okresowe odświeżanie bufora bez synchronizacji daje nieaktualny ranking; "
+                 "jest dopuszczalne tylko po uzgodnieniu opóźnienia. Aktualizacja drzewa "
+                 "kosztuje O(log n), odczyt setki jest ograniczony rozmiarem wyniku; wymaga "
+                 "to pamięci dla wszystkich graczy i synchronizacji aktualizacji i odczytów."
              ),
-             expect="Kopiec ograniczony do N, mapa do wyszukania gracza, gotowy widok w buforze; aktualizacja logarytmiczna."),
+             expect="Uporządkowana struktura wyników i mapa graczy, atomowa aktualizacja i publikacja dokładnego widoku; ewentualne opóźnienie wyłącznie za zgodą."),
 
         Task(key="ds-u-indeks-a-zapytania", domain="struktury_danych", difficulty=5,
              title="Struktury: indeks bazy nie pomaga przy jednym z zapytań",
@@ -262,8 +264,10 @@ def fill() -> None:
                  "przedział i nie pomoże w sortowaniu. Dlatego zapytanie z warunkiem zakresowym "
                  "na kolumnie bez porządku (albo z indeksem mieszającym) nie korzysta z "
                  "przyspieszenia, a niekiedy jest wolniejsze, bo optymalizator wybiera gorszą "
-                 "drogę. Drugi wymiar: indeks ZŁOŻONY działa tylko wtedy, gdy warunek korzysta z "
-                 "jego PREFIKSU (pierwszej kolumny) i porządku KOLEJNOŚCI kolumn. Cena: każdy "
+                 "drogę. Drugi wymiar: indeks ZŁOŻONY jest zwykle najskuteczniejszy przy warunkach "
+                 "na jego wiodących kolumnach, lecz brak warunku na pierwszej kolumnie nie "
+                 "wyklucza użycia indeksu. Zależy to od silnika, wersji i planu; PostgreSQL 18 "
+                 "może w odpowiednich przypadkach użyć skip scan. Cena: każdy "
                  "indeks zwiększa KOSZT ZAPISU i zużycie MIEJSCA, więc nadmiar indeksów spowalnia "
                  "aktualizacje — dobiera się je pod rzeczywiste wzorce zapytań, a nie „na wszelki "
                  "wypadek”."
@@ -308,11 +312,9 @@ def fill() -> None:
              ),
              max_tokens=800,
              evaluator=must_have([
-                 ["blokad", "zamkni", "mutex", "semafor", "wyłączn", "wylaczn", "krytyczn"],
-                 ["niemutowaln", "niezmienialn", "kopiowan", "kopiuj", "atomow", "bezwypadkow"],
-                 ["właściciel", "wlasciciel", "pojedyncz", "kolejk", "przekazywan", "komunikat"],
-                 ["atomow", "compare", "cas", "słowo", "slowo", "porównan", "porownan", "wersjonowan"],
-                 ["wąski", "waski", "współbieżn", "wspolbiezn", "rywalizacj", "spadek", "wydajnośc", "wydajnosc"],
+                 ["blokad", "mutex", "semafor", "krytyczn"],
+                 ["właściciel", "wlasciciel", "kolejk", "przekazywan", "komunikat", "niemutowaln", "kopiow", "atomow", "cas"],
+                 ["koszt", "rywalizacj", "kontencj", "opóźnien", "opoznien", "pamięc", "pamiec", "wydajnośc", "wydajnosc"],
              ]),
              solution=(
                  "Zgubione elementy i zawieszenia to objawy wyścigu: dwie zmiany naraz albo "

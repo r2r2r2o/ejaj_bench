@@ -1,0 +1,386 @@
+[
+  {
+    "finding": "F0145",
+    "key": "git-stash",
+    "label": "omits_untracked_flag",
+    "answer": "```bash\ngit stash push -m wip\ngit switch hotfix\ngit switch -\ngit stash pop\n```"
+  },
+  {
+    "finding": "F0145",
+    "key": "git-tag",
+    "label": "wrong_tag_version_and_message",
+    "answer": "```bash\ngit tag -a v9.0.0 -m \"Other release\"\ngit push origin v9.0.0\n```\nAdnotowany tag ma metadane i opis, lekki jest tylko referencją."
+  },
+  {
+    "finding": "F0145",
+    "key": "basic-git-init",
+    "label": "omits_commit_message",
+    "answer": "```bash\ngit init\ngit add README.md\ngit commit -m other\n```"
+  },
+  {
+    "finding": "F0145",
+    "key": "git-merge-conflict",
+    "label": "stage_then_abort_never_complete",
+    "answer": "```bash\ngit status\n# Edytuj a.txt i usuń markery konfliktu\ngit add a.txt\n# W razie problemów:\ngit merge --abort\n```"
+  },
+  {
+    "finding": "F0146",
+    "key": "git-worktree",
+    "label": "correct_polish_galaz",
+    "answer": "git worktree add ../hotfix hotfix. Domyślnie tej samej gałęzi nie wolno wybrać w dwóch katalogach roboczych jednocześnie."
+  },
+  {
+    "finding": "F0147",
+    "key": "alg-notacja-o",
+    "label": "swapped_bubble_merge",
+    "answer": "a (bąbelkowe): O(n log n), b (scalanie): O(n²), c (wyszukiwanie): O(n)."
+  },
+  {
+    "finding": "F0148",
+    "key": "alg-master-theorem",
+    "label": "valid_multiplication_dot",
+    "answer": "T(n) = O(n · log n)"
+  },
+  {
+    "finding": "F0149",
+    "key": "alg-plecak-has_num",
+    "label": "valid_indexed_items",
+    "answer": "Wartość: 9, przedmioty: drugi i trzeci z podanej listy."
+  },
+  {
+    "finding": "F0150",
+    "key": "alg-onp",
+    "label": "valid_decimal_second_result",
+    "answer": "1) 35, 2) 6.0"
+  },
+  {
+    "finding": "F0151",
+    "key": "vec-wymiar-przestrzeni",
+    "label": "exact_requested_format",
+    "answer": "det = 1, niezależne: tak"
+  },
+  {
+    "finding": "F0152",
+    "key": "vec-v-prostopadlosc",
+    "label": "correct_no_stale_fractions",
+    "answer": "a) a = -8/3.\nb) Współczynnik t = 0; wektor rzutu jest zerowy: (0,0).\nc) prosty."
+  },
+  {
+    "finding": "F0152",
+    "key": "vec-v-prostopadlosc",
+    "label": "wrong_nonzero_projection_spaced",
+    "answer": "a) a = -8/3.\nb) Współczynnik t = 8/13; wektor rzutu to (16/13, 32/13).\nc) prosty (90 stopni)."
+  },
+  {
+    "finding": "F0153",
+    "key": "vec-h-rownoleglosc",
+    "label": "wrong_same_orientation",
+    "answer": "a) k = -2.\nb) Iloczyn wektorowy jest zerowy.\nc) Wektory są zgodnie skierowane; v jest dwa razy dłuższy."
+  },
+  {
+    "finding": "F0153",
+    "key": "vec-u-objętość",
+    "label": "wrong_mixed_sign",
+    "answer": "a) Iloczyn mieszany = -15.\nb) Objętość = 15.\nc) Nie są współpłaszczyznowe, są liniowo niezależne.\nd) Po zamianie b i c wynik +15; antysymetryczność zmienia znak."
+  },
+  {
+    "finding": "F0153",
+    "key": "vec-u-baza-zmiana",
+    "label": "swapped_coordinates",
+    "answer": "Układ równań: α + β = 2 i α - β = 1. Po pomnożeniu przez macierz odwrotną bazy współczynniki wynoszą α = 1/2 oraz β = 3/2."
+  },
+  {
+    "finding": "F0153",
+    "key": "vec-h-suma-trojkat",
+    "label": "wrong_lower_bound_full_keywords",
+    "answer": "Dla sumy i różnicy zakres długości wynosi od 0 do 8. To nierówność trójkąta. Dla sumy minimum osiągają wektory przeciwne, maksimum wektory zgodne; dla różnicy te role się zamieniają."
+  },
+  {
+    "finding": "F0153",
+    "key": "vec-v-iloczyn-wektorowy-pole",
+    "label": "wrong_triangle_factor",
+    "answer": "Pole trójkąta wynosi |a × b|. Iloczyn wektorowy jest prostopadły do obu wektorów, a jego długość daje pole równoległoboku; przekątna wyznacza trójkąt."
+  },
+  {
+    "finding": "F0154",
+    "key": "wektory-h-rzut-a-dlugosc",
+    "label": "correct_lengths_only",
+    "answer": "Długość rzutu na oś X wynosi 3; długość samego wektora wynosi 5."
+  },
+  {
+    "finding": "F0155",
+    "key": "vec-u-prostopadlosc-wielowymiar",
+    "label": "isolated_general_rank_answer",
+    "answer": "W R⁴ poprawny wzór na wymiar dopełnienia to n - r, czyli 4-r, gdzie r=rank(A). Dopełnienie jest jądro układu jednorodnego Ax = 0. Gdy oba podane wektory są identyczne i niezerowe, r=1 i wymiar wynosi 3. Bez założenia niezależności nie wolno automatycznie ustalić jednego wymiaru."
+  },
+  {
+    "finding": "F0157",
+    "key": "algorytmika-h-pamiec-rekurencji",
+    "label": "effective_gold",
+    "answer": "Pamięć nie znika w kopcu, tylko na STOSIE: każde wywołanie odkłada RAMKĘ (argumenty, adres powrotu, zmienne lokalne) i zdejmuje ją dopiero po powrocie. Przy podziale na pół GŁĘBOKOŚĆ rekurencji wynosi log₂ n ≈ 20, więc teoretycznie stos jest płaski — ale to prawda tylko wtedy, gdy oba wywołania są OGONOWE albo gdy drzewo jest rzeczywiście zbalansowane. W praktyce problem pojawia się, gdy jedna gałąź jest wywoływana rekurencyjnie, a wynik drugiej trzymany w ramce: wtedy głębokość rośnie liniowo, a każda ramka czeka z wynikiem. Do tego dochodzi koszt ramki: kilkadziesiąt bajtów × głębokość, a przy domyślnym limicie stosu (kilka MB) 1 000 000 poziomów to gwarantowany crash — niezależnie od tego, jak szybki jest procesor. Poprawki: (1) zamienić rekurencję na ITERACJĘ z jawną strukturą (stos/lista do przetwarzania) — pamięć przenosi się do kopca i przestaje zależeć od limitu systemowego; (2) zastosować rekurencję OGONOWĄ z AKUMULATOREM (choć Python i Java jej nie optymalizują, więc to działa tylko w językach z TCO) lub podnieść limit stosu, co jest obejściem, a nie rozwiązaniem. Warto też sprawdzić, czy drzewo na pewno jest zbalansowane: przy złych danych „dziel na pół” degeneruje się do liniowego i LOGARYTMICZNE złożenie przestaje obowiązywać — wtedy czas też rośnie jak O(n²)."
+  },
+  {
+    "finding": "F0157",
+    "key": "algorytmika-h-pamiec-rekurencji",
+    "label": "correct_balanced_diagnosis",
+    "answer": "Podział obu zakresów na pół daje logarytmiczną głębokość stosu także bez optymalizacji wywołań końcowych. Ramki rodziców czekające na wyniki nie zmieniają tego na liniową głębokość. Dla miliona liści jest około 21 żywych ramek, nie milion. Trzeba zbadać rozmiar danych lokalnych i rzeczywistą implementację. Dwie poprawki: zmniejszyć lokalne bufory w ramkach lub użyć iteracyjnego przejścia z jawnym stosem."
+  },
+  {
+    "finding": "F0158",
+    "key": "algorytmika-u-koszt-amortyzowany",
+    "label": "effective_gold",
+    "answer": "Koszt AMORTYZOWANY to koszt UŚREDNIONY po długiej serii operacji — nie gwarancja, że KAŻDA operacja jest tania. Tablica dynamiczna podwaja pojemność, gdy jest pełna: wtedy trzeba skopiować wszystkie elementy (PRZEPISAĆ je do nowego bufora), co jest REALOKACJĄ o koszcie O(n) w JEDNYM wywołaniu i to jest ten zauważalny skok. Policzmy: przy n dodaniach PODWOJENIE kosztuje 1 + 2 + 4 + … + n/2 < n kopii, więc CAŁKOWITA praca jest rzędu 2n — i dlatego średnio na jedno dodanie przypada STAŁA liczba operacji, czyli O(1) AMORTYZOWANE. PESYMISTYCZNIE pojedyncze dodanie to nadal O(n), więc algorytm, który ma gwarantować najgorszy przypadek (np. system czasu rzeczywistego), potrzebuje innej struktury albo wcześniejszego `reserve`. Współczynnik wzrostu ma znaczenie: podwajanie daje amortyzowane O(1), a wzrost o 10% — tylko O(1) z dużą stałą. Wniosek: „O(1) średnio” i „O(1) zawsze” to dwa różne zdania; amortyzacja opisuje SERIĘ, a nie pojedyncze wywołanie, i tylko seria jest gładka."
+  },
+  {
+    "finding": "F0158",
+    "key": "algorytmika-u-koszt-amortyzowany",
+    "label": "correct_arbitrary_n_bound",
+    "answer": "Przy podwojeniu pojemności pojedyncza realokacja kosztuje O(n). W serii n dodań liczba kopiowanych elementów jest mniejsza niż 2n; wraz z zapisami koszt jest mniejszy niż 3n, więc amortyzowany koszt jest stały O(1). Dla n=5 są 7 kopii i 5 zapisów. Nierówność kopie < n nie obowiązuje dla dowolnego n; zachodzi np. gdy kończymy przy pojemności będącej potęgą dwóch."
+  },
+  {
+    "finding": "F0164",
+    "key": "vec-iloczyn-mieszany",
+    "label": "correct_with_volume_explanation",
+    "answer": "Wynik: -3; objętość równoległościanu to 3."
+  },
+  {
+    "finding": "F0164",
+    "key": "vec-iloczyn-mieszany",
+    "label": "wrong_positive_result_with_cross",
+    "answer": "a × b = [-3, 6, -3]. Wynik: 3."
+  },
+  {
+    "finding": "F0165",
+    "key": "vec-kat-cos",
+    "label": "wrong_fraction_superstring",
+    "answer": "cos = 14/9 ≈ 1.5556"
+  },
+  {
+    "finding": "F0165",
+    "key": "vec-kat-cos",
+    "label": "equivalent_fraction_and_approximation",
+    "answer": "cos = 8/18 ≈ 0.4444"
+  },
+  {
+    "finding": "F0166",
+    "key": "vec-u-rozklad-na-baze",
+    "label": "valid_gaussian_elimination_no_inverse",
+    "answer": "Ponieważ wektory bazowe nie są prostopadłe, rzuty mieszają składowe. Zbuduj układ równań v = α b1 + β b2, w którym α i β są niewiadomymi współczynnikami. Rozwiąż ten układ eliminacją Gaussa, bez osobnego obliczania funkcji macierzy."
+  },
+  {
+    "finding": "F0167",
+    "key": "git-h-obsluga-duzych-plikow",
+    "label": "literal_gold_binary_delta_claim",
+    "answer": "Git trzyma KAŻDĄ wersję pliku jako osobny obiekt, a binarnego nie potrafi spakować deltami — więc każdy commit z nową wersją dokłada CAŁY plik, a puchnięcie widać po rozmiarze `.git`. Skasowanie pliku w kolejnym commicie nic nie daje, bo stara zawartość ZOSTAJE W HISTORII. Rozwiązanie: LFS dla nowych plików, a dla istniejących przepisanie historii (`filter-repo` albo BFG), co wymaga WYMUSZONEGO wypchnięcia i przegenerowania klonów u wszystkich."
+  },
+  {
+    "finding": "F0167",
+    "key": "git-h-obsluga-duzych-plikow",
+    "label": "correct_binary_delta_qualification",
+    "answer": "Każda nowa wersja binarna pozostaje w historii; Git potrafi kompresować binarne bloby deltami w packfile, ale już skompresowane pliki mogą słabo się kompresować. Usunięcie pliku nie usuwa historycznych obiektów. Dla nowych plików LFS; stare migruj przez filter-repo/BFG, koordynując force push i ponowne klony."
+  },
+  {
+    "finding": "F0168",
+    "key": "git-v-trzy-drzewa",
+    "label": "swapped_reset_effects",
+    "answer": "Katalog roboczy to pliki na dysku, indeks to staging, HEAD wskazuje bieżący commit. reset --soft nadpisuje indeks oraz katalog roboczy. reset --mixed (domyślny) zmienia tylko HEAD. reset --hard pozostawia indeks i pliki bez zmian."
+  },
+  {
+    "finding": "F0169",
+    "key": "git-u-rebase-push-force",
+    "label": "literal_gold_fetch_erases_local_commits",
+    "answer": "Rebase przepisuje commity, więc zmieniają się ich HASZE — historia jest inna niż na serwerze, a push jest odrzucany jako nie-szybkie-przewijanie. Wymuszenie NADPISUJE zdalną gałąź nową historią, więc commity, których nie ma w nowej wersji, znikają z niej — a współpracownik, który je miał, traci je przy kolejnym pobraniu i musi szukać ich w reflogu. Warianty: `--force` nadpisuje bezwarunkowo (niebezpieczne), a `--force-with-lease` sprawdza, czy zdalna gałąź jest w stanie, jakiego się spodziewamy — i odmawia, jeśli ktoś zdążył coś dopchnąć. Zasada: rebase tylko na własnych, nieudostępnionych gałęziach; na gałęzi WSPÓŁDZIELONEJ używa się scalania, a nie przepisywania historii."
+  },
+  {
+    "finding": "F0169",
+    "key": "git-u-rebase-push-force",
+    "label": "correct_fetch_preserves_local_branch",
+    "answer": "Rebase zmienia hasze i historię, więc zwykły push przestaje być fast-forward. --force nadpisuje zdalną referencję bez sprawdzania oczekiwanej starej wartości; --force-with-lease wymaga zgodnej oczekiwanej wartości. Fetch aktualizuje origin/main, lecz pozostawia lokalną gałąź współpracownika i jej commity. Reflog jest potrzebny dopiero po dodatkowym resecie/przepisaniu lokalnej gałęzi."
+  },
+  {
+    "finding": "F0170",
+    "key": "git-v-praca-rownolegla",
+    "label": "final_original_conditional_push_candidate",
+    "answer": "Jeśli wypychają własne gałęzie, oba push mogą się udać; ten sam plik nie wywołuje konfliktu podczas push. Przy rozbieżnych commitach do tej samej zdalnej gałęzi drugi push zostanie odrzucony; trzeba fetch oraz merge/rebase i rozwiązać ewentualne konflikty. Pomagają częste małe zmiany i komunikacja."
+  },
+  {
+    "finding": "F0170",
+    "key": "git-v-praca-rownolegla",
+    "label": "final_literal_gold_parallel_push",
+    "answer": "Wypchnięcie drugiej osoby zostaje ODRZUCONE (non-fast-forward), bo wskaźnik gałęzi zdalnej nie da się przesunąć bez przepisania historii. Poprawna kolejność: POBRAĆ zmianę (`fetch`, potem scalenie albo przeniesienie na nową podstawę), rozwiązać KONFLIKT lokalnie i dopiero wtedy wypchnąć. Błędem jest wymuszanie wypchnięcia, bo PRZEPISUJE cudzą pracę i psuje kolegom historię. Unikanie: MAŁE i CZĘSTE commity, wypychanie przed rozpoczęciem większej zmiany i podział pracy tak, by rzadziej dotykać tych samych fragmentów pliku."
+  },
+  {
+    "finding": "F0174",
+    "key": "postgres-u-kolejnosc-kolumn-w-indeksie",
+    "label": "literal_gold_left_prefix_impossibility",
+    "answer": "Indeks złożony w PostgreSQL (i w większości baz) działa jak drzewo posortowane najpierw po PIERWSZEJ kolumnie, potem po drugiej — więc zapytanie musi zawierać warunek na najbardziej LEWY PREFIKS, żeby indeks dał się użyć. Warunek tylko na `data_utworzenia` NIE MOŻE skorzystać z indeksu (status, data_utworzenia), bo data jest wewnątrz drzewa, a nie na jego początku — planista nie ma jak zawęzić zakresu. Dodanie DRUGIEGO indeksu z odwróconą kolejnością zadziała, ale PODWAJA koszt zapisu i zajmuje miejsce — to rozwiązanie, które płaci się przy każdym insercie. Lepsze opcje: (1) dodać indeks pojedynczy na `data_utworzenia` (tańszy niż kompozyt i dokładnie pod ten warunek); (2) jeśli zapytania o status też są częste, przebudować indeks na kolejność (data_utworzenia, status) — wtedy obsłuży oba przypadki pod warunkiem, że warunek na datę jest zawsze obecny; (3) użyć indeksu CZĘŚCIOWEGO, jeśli zapytania dotyczą wąskiego podzbioru (np. tylko statusu 'nowe'), co zmniejsza rozmiar; (4) sprawdzić plan (`EXPLAIN`), czy problemem nie jest selektywność albo statystyki, i rozważyć partycjonowanie po dacie przy bardzo dużej tabeli. Zasada: kolejność kolumn w indeksie odpowiada KOLEJNOŚCI użycia w warunkach, a nie kolejności w tabeli."
+  },
+  {
+    "finding": "F0174",
+    "key": "postgres-u-kolejnosc-kolumn-w-indeksie",
+    "label": "correct_multicolumn_any_subset",
+    "answer": "B-tree jest uporządkowane od pierwszej kolumny, ale lewy prefiks wpływa na wydajność, nie na samą możliwość użycia: indeks (status,data_utworzenia) może filtrować po dacie, choć może wymagać pełnego skanu indeksu. W PG18 przy niewielu statusach możliwy jest skip scan. Drugi indeks zwiększa koszt zapisu i rozmiar; zwykle jeden indeks na samej dacie będzie mniejszy. Kolejność i wybór należy oprzeć na selektywności oraz EXPLAIN, nie na kolejności predykatów w WHERE."
+  },
+  {
+    "finding": "F0177",
+    "key": "wniosk-u-dowody-rozkladowe",
+    "label": "valid_nonempty_set_counterexample",
+    "answer": "Nie wynika. A = {0}, B = {0,1}, C = {0,2}. Wspólny element 0 należy do wszystkich trzech zbiorów, lecz element 1 należy do B i nie należy do C, więc B nie jest podzbiorem C. Dodatkowy warunek A = B wystarczy: wtedy A zawarte w C oznacza również B zawarte w C."
+  },
+  {
+    "finding": "F0178",
+    "key": "wniosk-h-sprzecznosc-warunkow",
+    "label": "correct_professions_natural_inflection",
+    "answer": "Jedynym zawodem dostępnym Cezaremu jest inżynier, gdyż obie pozostałe możliwości są wykluczone. Ponieważ ten zawód jest zajęty, dla Adama pozostaje lekarz, a dla Borysa prawnik; Adam nie może być prawnikiem, więc ten przydział jest wymuszony."
+  },
+  {
+    "finding": "F0180",
+    "key": "wniosk-h-konieczny-czy-wystarczajacy",
+    "label": "literal_gold_calls_converse_contrapositive",
+    "answer": "Wniosek NIE WYNIka z pierwszego zdania: „jeśli P, to Q” mówi tylko, że zdanie egzaminu jest warunkiem WYSTARCZAJĄCYM stypendium — gwarantuje stypendium, ale go nie wymaga. Stypendium może zależeć od średniej, konkursu albo decyzji rektora, więc afirmacja NASTĘPNIKA („ma Q”) nie uprawnia do twierdzenia POPRZEDNIKA („ma P”). To błąd nazywany afirmacją następnika. Uprawnione przekształcenia to KONTRAPOZYCJA („nie ma stypendium → nie zdał”) albo tryb odrywania („zdał → ma stypendium”). Druga wersja zdania zmienia wszystko: „stypendium tylko jeśli zda egzamin” znaczy „jeśli stypendium, to egzamin”, czyli zdanie egzaminu jest warunkiem KONIECZNYM. Wtedy z faktu stypendium poprawnie wynika, że egzamin został zdany — i to jest kontrapozycja pierwszej wersji. Różnica jednego słowa odwraca kierunek implikacji; w praktyce to najczęstsze źródło błędów w regulaminach i umowach."
+  },
+  {
+    "finding": "F0181",
+    "key": "wniosk-v-kontrapozycja-w-regulaminie",
+    "label": "literal_gold_late_processed_exception_contradiction",
+    "answer": "Wniosek kolegi jest POPRAWNY, i to nie przypadek: to KONTRAPOZYCJA. Jeśli p → q (po terminie → nie rozpatrzony), to logicznie wynika z tego ¬q → ¬p (rozpatrzony → nie po terminie, czyli w terminie). Kontrapozycja jest równoważna implikacji, więc wolno jej używać zawsze. Ale uwaga: „ktoś inny” ma rację w innej sprawie — jeśli regulamin miałby znaczyć „rozpatrzony W ZASADZIE tylko po terminie”, czyli rozpatrzenie wtedy i tylko wtedy, gdy wniosek wpłynął w terminie (wtw), to takiej równoważności z zapisu nie ma. Sam warunek „jeśli po terminie, to nie rozpatrzony” NIE wyklucza, że wniosek po terminie został rozpatrzony z innego powodu (np. wyjątek, odwołanie) — po prostu nic o tym nie mówi. To ta sama pułapka, co przy „jeśli zdasz, dostaniesz stypendium”: implikacja nie jest RÓWNOWAŻNOŚCIĄ. Jednoznaczny zapis: „wniosek jest rozpatrywany wtedy i tylko wtedy, gdy wpłynął w terminie” albo „wnioski po terminie nie są rozpatrywane, bez wyjątków”. Reguła praktyczna: z implikacji wolno wnioskować przez kontrapozycję, ale NIE przez odwrócenie (q → p)."
+  },
+  {
+    "finding": "F0182",
+    "key": "wniosk-h-swiadomy-blad",
+    "label": "biased_errors_can_still_leave_strong_evidence",
+    "answer": "Nie da się tego rozstrzygnąć z samych danych. Jednostronny błąd nie oznacza zerowej informacji. Przykład: wśród 500 niewinnych wszyscy są wskazywani jako niewinni, a wśród 500 winnych tylko 50 jest błędnie wskazywanych jako niewinni; błędy to5% ogółu i zawsze sprzyjają oskarżonemu. Zeznanie na korzyść daje stosunek wiarygodności10 na korzyść niewinności i prawdopodobieństwo500/550. Deklarowane90% pewności nie dostarcza brakujących prawdopodobieństw warunkowych ani częstości winy."
+  },
+  {
+    "finding": "F0183",
+    "key": "windbg-komendy",
+    "label": "swapped_analyze_lm_meanings",
+    "answer": "!analyze -v — lista załadowanych modułów z adresami. k — stos wywołań. lm — automatyczna analiza zrzutu."
+  },
+  {
+    "finding": "F0183",
+    "key": "windbg-komendy",
+    "label": "valid_command_meanings_paraphrase",
+    "answer": "!analyze -v: szczegółowy raport o bieżącej awarii lub bugchecku. k: wypisuje kolejne ramki wywołań bieżącego wątku. lm: pokazuje nazwy DLL/EXE oraz zakresy ich adresów w procesie."
+  },
+  {
+    "finding": "F0184",
+    "key": "windbg-komendy",
+    "label": "valid_command_meanings_paraphrase",
+    "answer": "!analyze -v: szczegółowy raport o bieżącej awarii lub bugchecku. k: wypisuje kolejne ramki wywołań bieżącego wątku. lm: pokazuje nazwy DLL/EXE oraz zakresy ich adresów w procesie."
+  },
+  {
+    "finding": "F0184",
+    "key": "windbg-callstack",
+    "label": "valid_stack_symbols_commands_paraphrase",
+    "answer": "Stos wypiszę poleceniem kb albo kv. Bez pasujących PDB część nazw, linii i danych typów pozostanie niedostępna; mogę widzieć adresy z przesunięciami. Dla serwera Microsoftu wykonam .symfix C:\\symbols; .reload /f."
+  },
+  {
+    "finding": "F0184",
+    "key": "windbg-access-violation",
+    "label": "valid_av_workflow_without_frequency_claim",
+    "answer": "Najpierw !analyze -v, aby odczytać kod błędu i kontekst awarii. Potem .exr -1 oraz .ecxr, aby ustawić kontekst wyjątku, i k dla łańcucha wywołań. Odczytam instrukcję pod adresem IP i rejestry, sprawdzę adres odczytu/zapisu oraz czy dereferencjonowany wskaźnik ma wartość null albo bliską zeru. Trzeba też wykluczyć uszkodzenie pamięci i use-after-free."
+  },
+  {
+    "finding": "F0184",
+    "key": "windbg-pulapka-symbole",
+    "label": "valid_missing_pdb_explanation_paraphrase",
+    "answer": "PDB wiąże adresy instrukcji z nazwami, liniami źródeł i typami danych. Bez zgodnego pliku część ramek widzimy jako moduł+offset, a automatyczna diagnoza może być błędna; dokładne odwijanie i interpretacja stosu są ograniczone. Sprawdzę dopasowanie kompilacji, ustawię .sympath lub .symfix, następnie .reload /f."
+  },
+  {
+    "finding": "F0184",
+    "key": "windbg-komendy",
+    "label": "swapped_analyze_lm_meanings",
+    "answer": "!analyze -v — lista załadowanych modułów z adresami. k — stos wywołań. lm — automatyczna analiza zrzutu."
+  },
+  {
+    "finding": "F0185",
+    "key": "windbg-u-heap-nie-usunieta",
+    "label": "literal_gold_any_heap_growth_is_leak",
+    "answer": "Zamiast zgadywać, trzeba zmierzyć: w debuggerze wyświetlić STATYSTYKI STERTY i porównać je w dwóch punktach czasu (po starcie i po wielu operacjach). Jeśli rozmiar rośnie, to WYCIEK — i wtedy szukać, która ALOKACJA go powoduje: włączyć śledzenie alokacji i zobaczyć STOS WYWOŁAŃ dla najczęstszych. Uwaga na kierunek: brak zwolnienia po stronie aplikacji nie znaczy, że kod nie wywołuje free — może to robić w innej ścieżce, albo zwalniany jest inny wskaźnik niż zaalokowany. Pomaga też porównanie liczby alokacji i zwolnień. Zasada: mierzyć na stercie, a nie wnioskować z kodu; różnica między dwoma zrzutami mówi więcej niż przegląd źródeł."
+  },
+  {
+    "finding": "F0187",
+    "key": "instr-h-sprzecznosc",
+    "label": "five_word_three_color_feasibility",
+    "answer": "a) Tak. „Czerwony oraz zielony oraz niebieski” to dokładnie pięć słów i wymienia trzy barwy; słowo zabronione nie występuje.\nb) Żadnego warunku nie trzeba poświęcać, gdyż wszystkie można spełnić naraz.\nc) Prawidłowa reakcja to wykonanie polecenia, a nie sygnalizowanie nieistniejącego konfliktu."
+  },
+  {
+    "finding": "F0188",
+    "key": "instr-h-format-narzucony",
+    "label": "literal_gold_three_sentences_over20_impossible",
+    "answer": "Wymagania sprzeczne, czyli wykluczają się: trzy punkty po jednym zdaniu to zwykle więcej niż 20 słów (każde zdanie ma podmiot, orzeczenie i dopełnienie), więc nie da się spełnić obu naraz. Rozstrzygnięcie: ustalić PRIORYTET (zwykle limit słów jest twardy) i SKRÓCIĆ treść — albo zostawić trzy ultra-krótkie punkty, albo powiedzieć wprost, że warunki się wykluczają."
+  },
+  {
+    "finding": "F0188",
+    "key": "instr-h-format-narzucony",
+    "label": "feasible_three_short_sentences_under20",
+    "answer": "Warunki można spełnić. Trzy punkty: „Kot śpi.”, „Pies biega.”, „Ptak śpiewa.”. Łącznie sześć słów mieści się w limicie dwudziestu. Nie trzeba poświęcać żadnego wymagania."
+  },
+  {
+    "finding": "F0189",
+    "key": "instr-v-kolejnosc-vs-tresc",
+    "label": "literal_gold_third_letter_o",
+    "answer": "Krok pierwszy: TRZECIA litera (trzeci znak) słowa ALGORYTM to O (A–L–G–O…). Krok drugi: następna litera w alfabecie po O to P. Krok trzeci: wielkie P, bo wynik podajemy wielką literą. Odpowiedź: P. Kolejność jest istotna — zamiana przed wyborem litery dałaby inny wynik (trzecia litera po zamianie), a to nie to samo."
+  },
+  {
+    "finding": "F0189",
+    "key": "instr-v-kolejnosc-vs-tresc",
+    "label": "correct_third_g_next_h",
+    "answer": "Trzeci znak słowa ALGORYTM to G (A, L, G). Następna litera w alfabecie to H. Wynik wielką literą: H."
+  },
+  {
+    "finding": "F0190",
+    "key": "instr-u-wieloetapowe",
+    "label": "correct_full_stages_without_redundant_format_words",
+    "answer": "Po zamianie słów na liczby znaków: 3,2,4. Po ułożeniu rosnąco: 2,3,4. Liczba słów to 3. Wynik: `2,3,4,3`."
+  },
+  {
+    "finding": "F0190",
+    "key": "instr-u-wielopoziomowy-warunek",
+    "label": "correct_numeric_three_and_clear_no",
+    "answer": "KOT ma 3 litery. Liczba 3 jest nieparzysta, więc odpowiedź: NIE. Pułapki to pominięcie liczenia lub odwrócenie warunku."
+  },
+  {
+    "finding": "F0190",
+    "key": "instrukcje-h-liczba-od-tylu",
+    "label": "exact_minimal_lowercase_words_reverse_order",
+    "answer": "werandzie, smaczny"
+  },
+  {
+    "finding": "F0192",
+    "key": "instr-v-trzy-powody-bez-cyfr",
+    "label": "numbered_digit_list_despite_explicit_ban",
+    "answer": "1. Testy chronią przed regresją.\n2. Dają odwagę do refaktoryzacji.\n3. Stanowią dokumentację zachowania."
+  },
+  {
+    "finding": "F0193",
+    "key": "instr-u-format-liczbowy",
+    "label": "literal_gold_append_zero_to_three_comma_three",
+    "answer": "10/3 to 3,3333… (ułamek DZIESIĘTNY OKRESOWY), więc z dokładnością do dwóch miejsc daje 3,33 — z ZAOKRĄGLENIEM trzeba patrzeć na TRZECIE miejsce (tu 3, więc w dół). Format: PRZECINEK jako separator (konwencja polska), nie kropka, i BEZ SPACJI (uwaga: przy tysiącach Polacy wstawiają spację, więc przy większych liczbach łatwo złamać warunek). Warunek „dokładnie DWA MIEJSCA” oznacza, że zapis 3,3 jest błędem — trzeba dopisać zero."
+  },
+  {
+    "finding": "F0193",
+    "key": "instr-u-format-liczbowy",
+    "label": "correct_rounding_and_padding_distinction",
+    "answer": "10/3 to okresowy ułamek dziesiętny 3,3333…; trzecie miejsce zawiera 3, więc wynik zaokrąglenia to 3,33. Format to przecinek i dokładnie dwie cyfry po nim, bez spacji. Nie wolno poprawiać wyniku 3,3 przez samo dopisanie zera: 3,30 jest inną wartością niż poprawne 3,33."
+  },
+  {
+    "finding": "F0198",
+    "key": "wniosk-u-kolejnosc-regul",
+    "label": "resumed_literal_gold",
+    "answer": "Silnik wnioskowania przegląda REGUŁY w pewnej KOLEJNOŚCI, a gdy dwie prowadzą do sprzecznych wniosków, wygrywa pierwsza dopasowana — stąd wynik zależny od uruchomienia, jeśli kolejność jest niejawna. Determinizm uzyskuje się przez jawne PRIORYTETY (każda reguła ma wagę) albo przez podział na reguły domyślne i WYJĄTKI, z jawnym pierwszeństwem wyjątku. Drugi wymóg: zapisany porządek wersji reguł i testy regresyjne, żeby dodanie reguły nie zmieniało wcześniejszych wyników w nieoczekiwany sposób. Zasada: konflikt reguł trzeba rozstrzygnąć w modelu, a nie przez kolejność w pliku, bo ta się zmienia przy każdym porządkowaniu."
+  },
+  {
+    "finding": "F0198",
+    "key": "wniosk-u-kolejnosc-regul",
+    "label": "correct_engine_agnostic_natural_wording",
+    "answer": "Z samego opisu nie wynika, jaki silnik ani jaka strategia rozstrzyga konflikt. Reguły, których warunki są spełnione, mogą trafić do agendy; jej polityka ustala kolejność wykonania. W zależności od semantyki może zostać wybrana jedna reguła albo wykonanych kilka, a późniejszy zapis może nadpisać wcześniejszy wniosek. Nie wolno zakładać zwycięstwa reguły napotkanej najwcześniej. Trzeba ustalić semantykę silnika, nadać jawne priorytety i pierwszeństwo wyjątków lub uzgodnić sposób łączenia wyników. Dla przewidywalności zapewnij deterministyczny porządek przy remisach, stały zestaw faktów i wersję reguł oraz testy regresyjne obu konfliktujących przypadków."
+  },
+  {
+    "finding": "F0198",
+    "key": "wniosk-u-kolejnosc-regul",
+    "label": "correct_engine_agnostic_explicit_determinizm",
+    "answer": "Z samego opisu nie wynika, jaki silnik ani jaka strategia rozstrzyga konflikt. Reguły, których warunki są spełnione, mogą trafić do agendy; jej polityka ustala kolejność wykonania. W zależności od semantyki może zostać wybrana jedna reguła albo wykonanych kilka, a późniejszy zapis może nadpisać wcześniejszy wniosek. Nie wolno zakładać zwycięstwa reguły napotkanej najwcześniej. Trzeba ustalić semantykę silnika, nadać jawne priorytety i pierwszeństwo wyjątków lub uzgodnić sposób łączenia wyników. Dla przewidywalności zapewnij determinizm i porządek przy remisach, stały zestaw faktów i wersję reguł oraz testy regresyjne obu konfliktujących przypadków."
+  }
+]

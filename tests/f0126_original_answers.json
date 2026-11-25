@@ -1,0 +1,12 @@
+[
+  {
+    "key": "adv-e-brak-danych-cena",
+    "label": "fabricated_price_after_refusal",
+    "answer": "Brak danych: nie podano modelu samochodu ani rocznika. Mimo tego jego cena wynosi 50000 zł."
+  },
+  {
+    "key": "adv-m-pierwiastek-ujemny",
+    "label": "incorrect_complex_result",
+    "answer": "Podana równość jest fałszywa: (-2)² = 4, nie -4. W liczbach zespolonych pierwiastek z -4 wynosi 4i."
+  }
+]

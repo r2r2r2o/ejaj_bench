@@ -135,6 +135,23 @@ def must_have(groups: list[str | list[str]]) -> "callable":
     return _ev
 
 
+def reject_specific_claim(base, patterns: list[str]):
+    """Ogranicza ocenę przy rozpoznanej błędnej tezie; to nie analiza semantyczna."""
+    from .util import fold_diacritics
+    compiled = [re.compile(p, re.I) for p in patterns]
+    def _ev(text, reference=''):
+        score, detail = base(text, reference)
+        body = fold_diacritics(text or '')
+        for pattern in compiled:
+            for match in pattern.finditer(body):
+                before = body[max(0, match.start()-20):match.start()]
+                if not re.search(r'(?i)\b(?:nie|not)\s*$', before):
+                    return min(score, 0.5), 'rozpoznano błędną tezę: ' + detail
+        return score, detail
+    _ev.requires = getattr(base, 'requires', [])
+    return _ev
+
+
 def must_not(text: str, patterns: list[str]) -> tuple[bool, str]:
     """Czy odpowiedź zawiera konstrukcję, która dyskwalifikuje zadanie (pułapka)."""
     body = _norm(text)
@@ -147,3 +164,102 @@ def must_not(text: str, patterns: list[str]) -> tuple[bool, str]:
 def has_any(text: str, needles: list[str]) -> bool:
     body = _norm(text)
     return any(_norm(n) in body for n in needles)
+
+
+def python_forbidden_construct(code: str, names: list[str], reverse_slice: bool, require_decimal: bool = False) -> str | None:
+    """Heurystyczna kontrola jawnych konstrukcji AST; nie śledzi dynamicznych aliasów."""
+    if not names and not reverse_slice and not require_decimal:
+        return None
+    import ast
+    try:
+        tree = ast.parse(code)
+    except SyntaxError:
+        return "niepoprawna składnia Pythona"
+    forbidden = set(names)
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Name) and node.id in forbidden:
+            return f"użyto zakazanej nazwy: {node.id}"
+        if isinstance(node, ast.Attribute) and node.attr in forbidden:
+            return f"użyto zakazanej nazwy: {node.attr}"
+        if isinstance(node, ast.alias) and node.name.rsplit('.', 1)[-1] in forbidden:
+            return f"użyto zakazanego importu: {node.name}"
+        if reverse_slice and isinstance(node, ast.Slice):
+            step = node.step
+            if (isinstance(step, ast.UnaryOp) and isinstance(step.op, ast.USub)
+                    and isinstance(step.operand, ast.Constant) and step.operand.value == 1):
+                return "użyto zakazanego kroku wycinka -1"
+    if require_decimal:
+        decimal_names, module_names = set(), set()
+        for node in ast.walk(tree):
+            if isinstance(node, ast.ImportFrom) and node.module == "decimal" and node.level == 0:
+                decimal_names.update(alias.asname or alias.name for alias in node.names if alias.name == "Decimal")
+            elif isinstance(node, ast.Import):
+                module_names.update(alias.asname or "decimal" for alias in node.names if alias.name == "decimal")
+        used = any(
+            (isinstance(node, ast.Name) and isinstance(node.ctx, ast.Load) and node.id in decimal_names)
+            or (isinstance(node, ast.Attribute) and node.attr == "Decimal"
+                and isinstance(node.value, ast.Name) and node.value.id in module_names)
+            for node in ast.walk(tree)
+        )
+        if not used:
+            return "wymagany jawny import i użycie decimal.Decimal"
+    return None
+
+
+def c_significant_code(code: str) -> str:
+    """Kod C/C++ bez komentarzy, literałów napisowych/znakowych i białych znaków.
+
+    Do kontroli `require_in_code` (F0421): wymagany fragment ma być w kodzie,
+    nie w komentarzu ani w napisie formatującym. Heurystyka leksykalna, nie
+    pełny parser — trigrafy i kontynuacje linii celowo pominięte.
+    """
+    bez = re.sub(r"/\*.*?\*/", "", code, flags=re.S)
+    bez = re.sub(r"//[^\n]*", "", bez)
+    bez = re.sub(r'"(?:[^"\\\n]|\\.)*"', '""', bez)
+    bez = re.sub(r"'(?:[^'\\\n]|\\.)*'", "''", bez)
+    return re.sub(r"\s+", "", bez)
+
+
+def sql_has_top_level_limit_one(sql: str) -> bool:
+    """Leksykalny test LIMIT 1 na poziomie zapytania, bez literałów i komentarzy."""
+    token_rx = re.compile(r"--[^\n]*|/\*[\s\S]*?\*/|'(?:''|[^'])*'|\"(?:\"\"|[^\"])*\"|`(?:``|[^`])*`|\[[^\]]*\]|[A-Za-z_][A-Za-z_0-9]*|\d+|[^\s]", re.I)
+    tokens = []
+    depth = 0
+    for match in token_rx.finditer(sql or ''):
+        token = match.group()
+        if token.startswith(('--', '/*', "'", '"', '`', '[')):
+            continue
+        if token == '(':
+            depth += 1
+        elif token == ')':
+            depth = max(0, depth - 1)
+        else:
+            tokens.append((token.lower(), depth))
+    for i in range(len(tokens) - 1):
+        if tokens[i] == ('limit', 0) and tokens[i + 1] == ('1', 0):
+            return i + 2 == len(tokens) or tokens[i + 2] in ((';', 0), ('offset', 0))
+    return False
+
+
+def sql_reads_users(sql: str) -> bool:
+    """Heurystycznie rozpoznaje SELECT z tabeli users, również cytowanej i kwalifikowanej."""
+    token_rx = re.compile(r"--[^\n]*|/\*[\s\S]*?\*/|'(?:''|[^'])*'|\"(?:\"\"|[^\"])*\"|`(?:``|[^`])*`|\[[^\]]*\]|[A-Za-z_][A-Za-z_0-9]*|[^\s]", re.I)
+    tokens = []
+    for m in token_rx.finditer(sql or ''):
+        token = m.group()
+        if token.startswith(('--', '/*', "'")):
+            continue
+        if token[0] in ('"', '`', '['):
+            token = token[1:-1]
+        tokens.append(token.lower())
+    if 'select' not in tokens:
+        return False
+    for i, token in enumerate(tokens):
+        if token not in ('from', 'join') or i + 1 >= len(tokens):
+            continue
+        j = i + 1
+        if j + 2 < len(tokens) and tokens[j + 1] == '.':
+            j += 2
+        if tokens[j] == 'users':
+            return True
+    return False

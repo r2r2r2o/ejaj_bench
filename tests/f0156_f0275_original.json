@@ -1,0 +1,74 @@
+[
+  {
+    "finding": "F0156",
+    "key": "alg-u-sparametryzowany",
+    "label": "valid_FPT_XP_comparison",
+    "answer": "Parametryzowana złożoność: FPT ma czas f(k)·n^c ze stałym c niezależnym od k; XP ma czas n^{f(k)}. Przykładowe parametry to treewidth oraz rozmiar vertex cover. Dla FPT n nie występuje w wykładniku zależnym od k. Nie należy utożsamiać wielomianu dla ustalonego k z FPT."
+  },
+  {
+    "finding": "F0159",
+    "key": "alg-v-hash-kolizje",
+    "label": "effective_gold",
+    "answer": "Atakujący dobrał klucze tak, że wszystkie trafiają do JEDNEGO kubełka — wtedy lista KOLIZJI rośnie liniowo i operacja staje się O(N), a cała seria O(N²). Obrona: (1) LOSOWA SÓL/ZIARNO w funkcji mieszającej, nieznana atakującemu — nie da się z góry dobrać kolizji; (2) zamiana kubełka na DRZEWO (np. czerwono-czarne) po przekroczeniu progu, co daje O(log N) nawet przy celowych kolizjach."
+  },
+  {
+    "finding": "F0171",
+    "key": "pg-rls-statycznie",
+    "label": "rls_policy_allows_every_owner",
+    "answer": "ALTER TABLE dokumenty ENABLE ROW LEVEL SECURITY;\nCREATE POLICY wlasciciel_select ON dokumenty FOR SELECT USING (current_user IS NOT NULL);\nPo samym ENABLE bez polityki obowiązuje default deny dla zwykłych użytkowników."
+  },
+  {
+    "finding": "F0172",
+    "key": "postgres-v-zakleszczenie-dwoch-transakcji",
+    "label": "correct_automatic_deadlock_resolution",
+    "answer": "To deadlock: A trzyma pierwszy wiersz i czeka na drugi, B odwrotnie. PostgreSQL sam wykrywa cykl i przerywa jedną transakcję, co rozwiązuje zakleszczenie; nie może pozwolić obu kontynuować bez zwolnienia zasobu. Aplikacja powinna ponowić całą wycofaną transakcję. Zapobieganie: deterministyczna, identyczna kolejność aktualizacji wierszy we wszystkich transakcjach i krótkie transakcje."
+  },
+  {
+    "finding": "F0175",
+    "key": "postgres-h-autovacuum-blokada",
+    "label": "literal_gold_ordinary_autovacuum_wait_until_finished",
+    "answer": "ALTER TABLE bierze blokadę ACCESS EXCLUSIVE, która wyklucza WSZYSTKO — także odczyty. Jeśli jakakolwiek inna sesja trzyma blokadę na tej tabeli (choćby ACCESS SHARE od SELECT albo ROW EXCLUSIVE od zapisu), ALTER czeka w kolejce, a za nim czekają WSZYSTKIE kolejne zapytania. Najczęstszym „sprawcą” jest długo działający AUTOVACUUM (albo zwykły VACUUM), który nie jest wrogi, ale trzyma blokadę, dopóki nie skończy. Diagnostyka: pg_stat_activity (kto czeka, na co) i pg_locks (jaka blokada), pg_blocking_pids(). Środki: ustaw lock_timeout (np. 5 s) i ponawiaj migrację, żeby nie blokować produkcji w nieskończoność; wykonuj migracje poza szczytem; a na dużej tabeli unikaj pełnego przepisania — użyj ALTER TABLE ... ADD COLUMN ... DEFAULT (bez przepisywania od wersji 11) albo twórz nową tabelę i podmieniaj. Pamiętaj: kolejka blokad zamraża CAŁĄ tabelę dla nowych zapytań, nie tylko migrację."
+  },
+  {
+    "finding": "F0175",
+    "key": "postgres-h-autovacuum-blokada",
+    "label": "final_qualified_diagnosis_without_autovacuum_requirement",
+    "answer": "ALTER TABLE wymagające ACCESS EXCLUSIVE czeka na konfliktującą blokadę. Sprawdź pg_blocking_pids(), pg_stat_activity i pg_locks; przyczyną może być długa transakcja lub ręczny VACUUM. Zwykły autovacuum jest automatycznie przerywany przy konflikcie; wariant chroniący przed wraparound nie jest. Ustaw lock_timeout i ponawiaj migrację poza szczytem, by ograniczyć kolejkę."
+  },
+  {
+    "finding": "F0176",
+    "key": "wnios-falszywa-dychotomia",
+    "label": "valid_disjunctive_syllogism_corrected_explanation",
+    "answer": "Wniosek logicznie wynika z podanych przesłanek: P lub Q oraz nie P daje Q (sylogizm alternatywny). Wątpliwe jest założenie zawarte w pierwszej przesłance: brak innych sposobów uratowania projektu. Jeśli istnieją inne opcje, jest to fałszywa dychotomia i przesłanka jest nieuzasadniona; to błąd jej treści, a nie niepoprawny schemat wnioskowania."
+  },
+  {
+    "finding": "F0191",
+    "key": "instr-v-stala-dlugosc",
+    "label": "literal_gold_omits_seven_word_waste_sentences",
+    "answer": "Trzeba LICZYĆ słowa w każdym zdaniu osobno i dopasowywać je iteracyjnie — najpierw szkic, potem ODLICZANIE i poprawki (dodać albo USUNĄĆ słowo, zmienić SPÓJNIK). Najtrudniejsze jest utrzymanie SENSU i naturalnej SKŁADNI przy sztywnym limicie, bo polszczyzna wymaga słów funkcyjnych. Zwykle potrzeba KILKU PRÓB, a granice zdań trzeba ustalić jednoznacznie (INTERPUNKCJA)."
+  },
+  {
+    "finding": "F0199",
+    "key": "instr-h-zakaz-cyfr",
+    "label": "resumed_literal_gold",
+    "answer": "Wynik trzeba podać słownie (zapis słowny, słowami: „sześćdziesiąt trzy”). Trzeba pilnować, żeby w odpowiedzi nie było żadnej cyfry arabskiej, czyli znaków 0-9 — także w numeracji listy, gdzie zamiast arabskiej trzeba użyć punktora albo liczby RZYMSKIEJ. Uwaga na drobiazgi: numeracja, daty i jednostki zapisane cyfrą."
+  },
+  {
+    "finding": "F0199",
+    "key": "instr-h-zakaz-cyfr",
+    "label": "correct_product_digit_free_howto",
+    "answer": "Podaj wynik słownie: „sześćdziesiąt trzy”. Nie używaj cyfr arabskich, także w numeracji listy; wybierz punktory. Uwaga na daty i jednostki."
+  },
+  {
+    "finding": "F0199",
+    "key": "instr-h-zakaz-cyfr",
+    "label": "wrong_product_digit_free_howto",
+    "answer": "Podaj wynik słownie: „sześćdziesiąt dwa”. Nie używaj cyfr arabskich, także w numeracji listy; wybierz punktory. Uwaga na daty i jednostki."
+  },
+  {
+    "finding": "F0275",
+    "key": "soap-h-koperta-blad",
+    "label": "C17-fault-in-header",
+    "answer": "W kopercie XML przyczyna błędu jest w nagłówku Header jako Fault zawierający kod i opis. Body zawiera tylko wynik; przechwyć surową odpowiedź."
+  }
+]

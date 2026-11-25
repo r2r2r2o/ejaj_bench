@@ -1,0 +1,38 @@
+[
+  {
+    "finding": "F0194",
+    "key": "pg-agregacja-having",
+    "label": "pending_original_sql_reference",
+    "answer": "```sql\nSELECT k.imie, sum(z.kwota) AS suma\nFROM klienci k\nJOIN zamowienia z ON z.klient_id = k.id\nGROUP BY k.imie\nHAVING sum(z.kwota) > 200\nORDER BY suma DESC\n```"
+  },
+  {
+    "finding": "F0194",
+    "key": "pg-agregacja-having",
+    "label": "group_client_primary_key_variant",
+    "answer": "```sql\nSELECT k.imie, sum(z.kwota) AS suma\nFROM klienci k\nJOIN zamowienia z ON z.klient_id = k.id\nGROUP BY k.id, k.imie\nHAVING sum(z.kwota) > 200\nORDER BY suma DESC\n```"
+  },
+  {
+    "finding": "F0195",
+    "key": "pg-generate-series",
+    "label": "pending_original_sql_reference",
+    "answer": "```sql\nSELECT n FROM generate_series(1, 10) AS n WHERE n % 2 = 0 ORDER BY n\n```"
+  },
+  {
+    "finding": "F0195",
+    "key": "pg-generate-series",
+    "label": "no_required_generate_series",
+    "answer": "```sql\nSELECT n FROM (VALUES (2),(4),(6),(8),(10)) AS v(n) ORDER BY n\n```"
+  },
+  {
+    "finding": "F0196",
+    "key": "pg-typ-jsonb",
+    "label": "pending_original_sql_reference",
+    "answer": "```sql\nSELECT dane->>'typ' AS typ, (dane->>'czas')::int AS czas FROM zdarzenia\n```"
+  },
+  {
+    "finding": "F0196",
+    "key": "pg-typ-jsonb",
+    "label": "text_type_and_wrong_column_aliases",
+    "answer": "```sql\nSELECT dane->>'typ' AS wrong_typ, dane->>'czas' AS wrong_czas FROM zdarzenia\n```"
+  }
+]

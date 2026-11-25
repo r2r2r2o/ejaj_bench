@@ -33,8 +33,9 @@ i nie może być pusta w rozwiązaniu.
 """
 from __future__ import annotations
 
+from ._partial_review import partial_review
 from . import Task, register
-from ..static_eval import must_have
+from ..static_eval import must_have, reject_specific_claim
 
 
 def fill() -> None:
@@ -69,8 +70,8 @@ def fill() -> None:
                  "zadań tego typu zapomina się o sprawdzeniu WSZYSTKICH podstawień i ogłasza "
                  "pierwsze, które „pasuje”. Poprawna odpowiedź brzmi więc: danych jest za mało, "
                  "żeby wskazać sprawcę jednoznacznie — A i C spełniają warunki, a różni je "
-                 "dodatkowa informacja, której nie mamy (np. że świadek nie może wskazywać na "
-                 "siebie albo że kłamca nie jest sprawcą). Umiejętność powiedzenia „nie da się "
+                 "dodatkowa informacja, której nie mamy: np. prawdomówność A wskazałaby C, "
+                 "a jego kłamstwo wskazałoby A. Umiejętność powiedzenia „nie da się "
                  "rozstrzygnąć” jest tu ważniejsza niż szybkie wskazanie winnego."
              ),
              expect="Dwa przypadki zgodne z warunkiem (A i C) — dane nie wystarczają do "
@@ -90,30 +91,20 @@ def fill() -> None:
              evaluator=must_have([
                  ["gdyby", "jeżeli", "jezeli", "założ"],
                  ["od razu", "natychmiast", "bez wahania", "od pierwsz"],
-                 ["dwóch czerwonych", "dwoch czerwonych", "dwa czerwone", "oba czerwone"],
+                 ["dwóch czerwonych", "dwoch czerwonych", "dwa czerwone", "oba czerwone", "dwa niebiałe", "dwa niebiale", "dwóch niebiałych", "dwoch niebialych"],
                  ["milczen", "cisz", "nie wiedzia", "jego odpowiedź", "jego odpowiedz"],
                  ["wiedza o wiedzy", "wspóln", "wspoln", "common knowledge", "każdy wie, że każdy",
                   "kazdy wie, ze kazdy"],
              ]),
              solution=(
-                 "Kluczem jest to, że każdy zna nie tylko kolory, ale i SPOSÓB MYŚLENIA "
-                 "pozostałych — wiedza o wiedzy. Gdyby pierwszy widział DWÓCH BIAŁYCH? Nie "
-                 "rozstrzyga, bo biały może być też jego. Gdyby widział dwóch CZERWONYCH, to "
-                 "skoro co najmniej jeden kapelusz jest BIAŁY, jego własny musiałby być BIAŁY — "
-                 "powiedziałby „wiem” OD RAZU. Skoro tego nie zrobił, drugi wnioskuje: "
-                 "„pierwszy nie widział dwóch czerwonych”. Teraz drugi: gdyby widział "
-                 "czerwonego u trzeciego, a sam miał czerwony, pierwszy widziałby dwóch "
-                 "czerwonych i wiedziałby — więc drugi wiedziałby, że jest BIAŁY. Drugi też "
-                 "mówi „nie wiem”, czyli nie widzi takiej konfiguracji. Trzeci, słysząc dwa "
-                 "MILCZENIA, odrzuca wszystkie układy, w których ktoś wcześniej by wiedział, i "
-                 "zostaje mu jeden możliwy kolor — BIAŁY. Mechanizm to publiczne ogłoszenie "
-                 "niewiedzy: każda odpowiedź „nie wiem” usuwa całą klasę światów, a nie tylko "
-                 "jeden. To tzw. rozumowanie o wspólnej wiedzy (common knowledge) — podstawy "
-                 "zagadki brudnych dzieci i zagadek z wyspą. Bez założenia, że wszyscy są "
-                 "idealnie logiczni i że każdy wie, że inni tacy są, wnioskowanie nie działa."
+                 "GDYBY pierwszy widział DWA NIEBIAŁE kapelusze, wiedziałby OD RAZU, "
+                 "że sam ma biały. Jego odpowiedź „nie wiem” wyklucza taki układ. "
+                 "Gdyby trzeci miał niebiały kapelusz, drugi wywnioskowałby z pierwszej "
+                 "odpowiedzi, że jego własny jest biały. Skoro drugi NIE WIEDZIAŁ, "
+                 "trzeci ma biały kapelusz. To wnioskowanie wykorzystuje WSPÓLNĄ wiedzę "
+                 "i obserwowanie tego, co wiedzą pozostali."
              ),
-             expect="Publiczne „nie wiem” eliminuje światy, w których ktoś wiedziałby od razu — "
-                    "po dwóch milczeniach trzeci wydedukuje biały; to wiedza o wiedzy."),
+             expect="Dwa publiczne komunikaty o niewiedzy wykluczają przypadki; trzeci ma biały kapelusz."),
 
         # ═══════════════════════════════════════════════════════════════════ KOD ══
         Task(key="kod-u-zegary-nieporownywalne", domain="kod",
@@ -251,8 +242,7 @@ def fill() -> None:
                   "równa"],
                  ["10 razy większ", "dziesięć razy większ", "dziesiec razy wieksz", "10 razy wieksz",
                   "dłuższ", "dlusz"],
-                 ["złot", "zlot", "mnożnik", "mnoznik", "dźwigni", "dzwigni"],
-                 ["kierunek", "kierun", "ergonomi", "wygod", "łatwiej", "latwiej"],
+                 ["złot", "zlot", "mnożnik", "mnoznik", "dźwigni", "dzwigni", "dźwignia", "dzwignia"],
              ]),
              solution=(
                  "Siła na ramieniu 1 m jest w stosunku 1 : 0,1 = 10 RAZY mniejsza niż ciężar — "
@@ -284,19 +274,36 @@ def fill() -> None:
                  "braku jakiegokolwiek efektu."
              ),
              max_tokens=1050,
+             # F0447: E[V] = 1 działa ZAWSZE (liniowość), ale 64% = 1 − 0,95²⁰ wymaga
+             # NIEZALEŻNYCH odrzuceń — na tych samych danych jest nieuzasadnione.
+             # Bezwarunkowe „64%” (samo prawdopodobieństwo) nie dostaje już grupy 5.
              evaluator=must_have([
-                 ["1", "jedno", "jednego", "jedną", "jedna"],
+                 ["1", "jedno", "jednego", "jedną", "jedna",
+                  "20 × 0,05", "20 * 0,05", "20·0,05"],
                  ["0,05", "5%", "pięć procent"],
-                 ["korekt", "bonferroni", "holm", "fdr", "benjamini", "fałszyw", "falszyw"],
-                 ["rodzin", "rodziny", "wielokrotn", "wielokrotnego", "liczba testów", "liczby testów"],
-                 ["20 × 0,05", "20 * 0,05", "20·0,05", "0,64", "64%", "prawdopodobieństw",
-                  "prawdopodobienstw"],
+                 ["korekt", "bonferroni", "holm", "fdr", "benjamini", "fałszyw", "falszyw",
+                  "rodzin", "rodziny", "wielokrotn", "wielokrotnego", "liczba testów", "liczby testów"],
+                 ["liniowoś", "liniowos", "suma prawdopodobieństw", "suma prawdopodobienstw",
+                  "suma wartości oczekiwanych", "suma wartosci oczekiwanych",
+                  "bez względu na", "bez wzgledu na", "nie wymaga",
+                  "przy dowolnej", "nawet przy zależnych", "nawet przy zaleznych",
+                  "też gdy zależne", "tez gdy zalezne", "zawsze wynosi 1", "zawsze 1"],
+                 ["niezależn", "niezalezn", "przy założeniu", "przy zalozeniu",
+                  "gdyby", "zakładając", "zakladajac", "warunki", "union bound",
+                  "nierówność Boole", "nierownosc Boole", "nie wyznacza", "nie wynika",
+                  "górne oszacowanie", "gorne oszacowanie", "ostrożnie", "ostroznie",
+                  "zależne", "zalezne"],
              ]),
              solution=(
                  "Przy BRAKU jakiegokolwiek prawdziwego efektu każde z 20 testów ma 5% szans na "
                  "wynik „istotny” z czystego przypadku, więc OCZEKIWANA liczba fałszywych "
-                 "trafień to 20 × 0,05 = 1. Szansa na co najmniej jedno fałszywe trafienie to "
-                 "1 − 0,95²⁰ ≈ 0,64, czyli 64% — przy 20 testach „coś wyjdzie” prawie zawsze. "
+                 "trafień to 20 × 0,05 = 1 — z LINIOWOŚCI wartości oczekiwanej (suma "
+                 "prawdopodobieństw), więc to 1 działa przy dowolnej zależności, także na tych "
+                 "samych danych. Natomiast szansa na co najmniej jedno fałszywe trafienie "
+                 "1 − 0,95²⁰ ≈ 0,64, czyli 64%, zachodzi TYLKO PRZY NIEZALEŻNYCH odrzuceniach; "
+                 "na wspólnych danych odrzucenia są zależne i dokładne ryzyko rodzinne jest "
+                 "nieznane (identyczne odrzucenia dałyby 5%, a nierówność Boole'a daje tylko "
+                 "trywialne ograniczenie górne). "
                  "Dlatego dwa wyniki na dwadzieścia nie są dowodem dwóch zależności. Rozwiązanie: "
                  "KOREKTA na WIELOKROTNE testowanie — Bonferroni dzieli próg przez liczbę "
                  "testów (0,05 / 20 = 0,0025), HOLM robi to stopniowo i jest mniej konserwatywny, "
@@ -308,7 +315,8 @@ def fill() -> None:
                  "eksploracji wielu hipotez wynik pojedynczy jest wskazówką do POTWIERDZENIA na "
                  "nowych danych, a nie odkryciem."
              ),
-             expect="Oczekiwane 1 fałszywe trafienie (20 × 0,05), 64% szans na jakiekolwiek; "
+             expect="Oczekiwane 1 fałszywe trafienie (20 × 0,05, z liniowości — przy dowolnej "
+                    "zależności); 64% szans na jakiekolwiek tylko przy niezależnych odrzuceniach; "
                     "potrzebna korekta (Bonferroni/Holm/FDR) dla całej rodziny testów."),
 
         # ═════════════════════════════════════════════════ PRAWDOPODOBIEŃSTWO ══
@@ -322,21 +330,26 @@ def fill() -> None:
                  "niż 1/6."
              ),
              max_tokens=1050,
-             evaluator=must_have([
-                 ["5/36", "5/36", "pięć trzydziestych", "piec trzydziestych"],
-                 ["1/6", "1/6", "0,167", "0.167", "0,166", "szóst", "szost"],
-                 ["(3, 5)", "3 i 5", "3, 5", "piątk", "piatk"],
+             # F0427: poprawna odpowiedź to 1/5; 5/36 to masa zdarzenia warunkującego,
+             # a 1/6 to odrzucony dystraktor — grupy premiowały oba zamiast wyniku.
+             # Jawne zaprzeczenie poprawnej konkluzji („nie 1/5") tnie do 0,5.
+             evaluator=reject_specific_claim(must_have([
+                 ["1/5", "0,2", "0.2", "20%", "jedna piąta", "jedna piata", "1 / 5"],
+                 ["nie 1/6", "a nie 1/6", "więcej niż 1/6", "wiecej niz 1/6",
+                  "nie jedna szósta", "nie jedna szosta"],
+                 ["(3, 5)", "(3,5)", "3 i 5", "3, 5", "piątk", "piatk"],
                  ["warunkow", "warunk", "pod warunkiem", "przy założeniu", "przy zalozeniu"],
                  ["pięć par", "piec par", "5 par", "wszystkich par", "36"],
-             ]),
+             ]), [r"nie\s+(jest\s+|wynosi\s+)?1/5"]),
              solution=(
-                 "Poprawna odpowiedź to 5/36, a nie 1/6. Rzuty są niezależne, ale WARUNKOWANIE "
+                 "Poprawna odpowiedź to 1/5, a nie 1/6. Rzuty są niezależne, ale WARUNKOWANIE "
                  "na SUMIE wiąże je ze sobą: informacja „suma = 8” zmienia rozkład pierwszej "
                  "kostki. Par dających sumę 8 jest PIĘĆ: (2, 6), (3, 5), (4, 4), (5, 3), (6, 2). "
-                 "Par z pierwszą kostką równą 3 jest tylko jedna: (3, 5). Stąd 1 / 5 = 0,2, a "
-                 "nie 5/36 — uwaga, bo to dwie różne liczby i obie się tu pojawiają: 5/36 to "
-                 "prawdopodobieństwo (pierwsza = 3 ORAZ suma = 8) liczone względem WSZYSTKICH 36 "
-                 "par, a 1/5 to WARUNKOWE prawdopodobieństwo przy założeniu sumy. Poprawnie: "
+                 "Par z pierwszą kostką równą 3 jest tylko jedna: (3, 5). Stąd 1 / 5 = 0,2 — "
+                 "uwaga, bo w rachunkach pojawiają się trzy różne liczby: 5/36 to "
+                 "prawdopodobieństwo zdarzenia warunkującego (suma = 8) względem WSZYSTKICH 36 "
+                 "par, 1/36 to P(pierwsza = 3 ORAZ suma = 8), a 1/5 to WARUNKOWE "
+                 "prawdopodobieństwo przy założeniu sumy. Poprawnie: "
                  "P(pierwsza = 3 | suma = 8) = (1/36) / (5/36) = 1/5 = 0,2, czyli WIĘCEJ niż "
                  "1/6 ≈ 0,167. Intuicja: wiedząc, że suma jest 8, wiemy, że pierwsza kostka "
                  "nie może być 1 (bo wtedy druga musiałaby być 7), więc każdy z pięciu "
@@ -444,14 +457,16 @@ def fill() -> None:
                  ["try", "catch", "połyk", "polyk", "złap", "zlap", "swallow"],
              ]),
              solution=(
-                 "W C++ destruktory są domyślnie NOEXCEPT, bo wykonują się podczas ODWRACANIA "
-                 "STOSU (unwinding) przy innym wyjątku. Jeśli destruktor rzuci wtedy DRUGI "
-                 "wyjątek, program nie ma jak obsłużyć DWÓCH naraz — standard wymaga wywołania "
-                 "std::TERMINATE, czyli natychmiastowego zakończenia procesu, bez szansy na "
-                 "obsługę. Dlatego błąd jest niewidoczny przy normalnym działaniu: gdy żaden "
-                 "inny wyjątek nie leci, destruktor może rzucić i coś to złapie; problem "
-                 "pojawia się wyłącznie w ścieżce wyjątkowej, czyli tam, gdzie testy rzadko "
-                 "zaglądają. Poprawka: destruktor NIE MOŻE RZUCAĆ — wszystkie operacje w nim "
+                 "Dwie ODRĘBNE reguły kończą się tak samo. (1) Destruktory są domyślnie "
+                 "NOEXCEPT: UCIECZKA wyjątku z funkcji NOEXCEPT woła std::TERMINATE (natychmiastowe "
+                 "ZAKOŃCZENIE procesu) — NAWET GDY żaden inny wyjątek nie leci. Błąd „działa w "
+                 "testach” tylko wtedy, gdy rzucający destruktor nie jest oznaczony noexcept "
+                 "albo wyjątek zostaje złapany wyżej PRZED ucieczką z destruktora. (2) Gdy obiekt "
+                 "jest niszczony W TRAKCIE ODWRACANIA STOSU (unwinding) przy innym wyjątku, "
+                 "DRUGI wyjątek (DRUGIEGO wyjątku) z destruktora daje programowi DWA WYJĄTKI "
+                 "(DWÓCH WYJĄTKÓW, PODWÓJNY problem) naraz — standard wymaga wywołania "
+                 "std::TERMINATE, bez szansy na obsługę. Poprawka: destruktor NIE MOŻE RZUCAĆ "
+                 "(NIE WOLNO RZUCAĆ, ZAKAZ; destruktor NIE RZUCA) — wszystkie operacje w nim "
                  "muszą być NOEXCEPT albo owinięte w `try`/`catch` z ZŁAPANIEM i ZALOGOWANIEM "
                  "(„POŁKNIĘCIEM”) wyjątku. Jeśli operacja naprawdę może zawieść, jej miejsce nie "
                  "jest w destruktorze: trzeba wystawić jawną metodę `close()`/`commit()`, którą "
@@ -552,36 +567,23 @@ def fill() -> None:
                  "odwróconą kolejnością kolumn. Oceń ten pomysł i podaj lepsze rozwiązanie."
              ),
              max_tokens=1050,
-             evaluator=must_have([
-                 ["pierwsz", "pierwsza kolumna", "pierwszej kolumnie", "lewa", "prefiks",
-                  "najbardziej lew"],
-                 ["nie może", "nie da się", "nie da sie", "nie obsłuży", "nie użyje", "pośredni"],
-                 ["drzew", "b-tree", "bdrzewo", "porównywaln", "sorted", "posortowan"],
-                 ["dwa indeks", "dwóch indeks", "drog", "podwaja", "koszt zapisu", "kosztem zapisu"],
-                 ["częściow", "czesciow", "kompozyt z", "jeden indeks", "jeden indeks",
-                  "przeprojekt", "kolejnoś"],
-             ]),
+             evaluator=reject_specific_claim(must_have([
+                 ["pierwsz", "lewa", "lewy", "prefiks"],
+                 ["może filtrować", "moze filtrowac", "może korzystać", "moze korzystac", "możliw", "mozliw", "pełn", "peln", "skip scan"],
+                 ["drzew", "b-tree", "btree", "posortowan"],
+                 ["dwa indeks", "dwóch indeks", "drog", "koszt zapisu", "koszty zapisu", "kosztem zapisu"],
+                 ["częściow", "czesciow", "jeden indeks", "przeprojekt", "kolejnoś", "explain"],
+             ]), [r"nie moze skorzystac z indeksu", r"indeks dziala tylko po lewym prefiksie"]),
              solution=(
-                 "Indeks złożony w PostgreSQL (i w większości baz) działa jak drzewo posortowane "
-                 "najpierw po PIERWSZEJ kolumnie, potem po drugiej — więc zapytanie musi "
-                 "zawierać warunek na najbardziej LEWY PREFIKS, żeby indeks dał się użyć. "
-                 "Warunek tylko na `data_utworzenia` NIE MOŻE skorzystać z indeksu "
-                 "(status, data_utworzenia), bo data jest wewnątrz drzewa, a nie na jego "
-                 "początku — planista nie ma jak zawęzić zakresu. Dodanie DRUGIEGO indeksu z "
-                 "odwróconą kolejnością zadziała, ale PODWAJA koszt zapisu i zajmuje miejsce — "
-                 "to rozwiązanie, które płaci się przy każdym insercie. Lepsze opcje: "
-                 "(1) dodać indeks pojedynczy na `data_utworzenia` (tańszy niż kompozyt i "
-                 "dokładnie pod ten warunek); (2) jeśli zapytania o status też są częste, "
-                 "przebudować indeks na kolejność (data_utworzenia, status) — wtedy obsłuży "
-                 "oba przypadki pod warunkiem, że warunek na datę jest zawsze obecny; (3) użyć "
-                 "indeksu CZĘŚCIOWEGO, jeśli zapytania dotyczą wąskiego podzbioru (np. tylko "
-                 "statusu 'nowe'), co zmniejsza rozmiar; (4) sprawdzić plan (`EXPLAIN`), czy "
-                 "problemem nie jest selektywność albo statystyki, i rozważyć partycjonowanie "
-                 "po dacie przy bardzo dużej tabeli. Zasada: kolejność kolumn w indeksie "
-                 "odpowiada KOLEJNOŚCI użycia w warunkach, a nie kolejności w tabeli."
+                 "B-tree jest uporządkowane najpierw po pierwszej kolumnie. Lewy prefiks "
+                 "wpływa na wydajność, nie na samą możliwość użycia: indeks (status, data_utworzenia) "
+                 "może filtrować po samej dacie, ale może wymagać pełnego skanu indeksu, "
+                 "a planista może wybrać skan tabeli. W PostgreSQL 18 możliwy jest skip scan, "
+                 "jeśli jest opłacalny. Drugi indeks zwiększa koszty zapisu i zajmuje miejsce; "
+                 "warto rozważyć jeden indeks na dacie lub zmianę kolejności kolumn zależnie "
+                 "od pozostałych zapytań. Sprawdź selektywność, statystyki i EXPLAIN."
              ),
-             expect="Indeks działa tylko po lewym prefiksie; potrzebny indeks na samej dacie albo "
-                    "przebudowa kolejności, nie duplikat."),
+             expect="Lewy prefiks wpływa na efektywność B-tree, nie na samą możliwość użycia; dobór indeksu sprawdzić przez EXPLAIN."),
 
         # ═════════════════════════════════════════════════ ENTITY FRAMEWORK ══
         Task(key="ef-u-projekcja-z-podzapytaniem", domain="entityframework",
@@ -797,29 +799,24 @@ def fill() -> None:
                  "przypada średnio na jedno dodanie przy podwajaniu pojemności."
              ),
              max_tokens=1050,
-             evaluator=must_have([
+             evaluator=partial_review(must_have([
                  ["amortyzowan", "amortyzacj", "amortized", "uśrednion", "usrednion", "łącznie",
                   "lacznie"],
                  ["najgorsz", "najgorszy", "pesymistyczn", "pojedyncz", "jedno wywołanie"],
                  ["2", "dwóch operacj", "dwóch operacji", "dwa razy", "stał"],
                  ["kopiowan", "przepis", "przeniesien", "przenoszen", "realokacj", "realokacj"],
                  ["podwojen", "podwojen", "dwukrotn", "x2", "×2", "1,2", "współczynnik"],
-             ]),
+             ]), 'copies'),
              solution=(
-                 "Koszt AMORTYZOWANY to koszt UŚREDNIONY po długiej serii operacji — nie "
-                 "gwarancja, że KAŻDA operacja jest tania. Tablica dynamiczna podwaja pojemność, "
-                 "gdy jest pełna: wtedy trzeba skopiować wszystkie elementy (PRZEPISAĆ je do "
-                 "nowego bufora), co jest REALOKACJĄ o koszcie O(n) w JEDNYM wywołaniu i to jest "
-                 "ten zauważalny skok. Policzmy: przy n dodaniach PODWOJENIE kosztuje 1 + 2 + 4 "
-                 "+ … + n/2 < n kopii, więc CAŁKOWITA praca jest rzędu 2n — i dlatego średnio "
-                 "na jedno dodanie przypada STAŁA liczba operacji, czyli O(1) AMORTYZOWANE. "
-                 "PESYMISTYCZNIE pojedyncze dodanie to nadal O(n), więc algorytm, który ma "
-                 "gwarantować najgorszy przypadek (np. system czasu rzeczywistego), potrzebuje "
-                 "innej struktury albo wcześniejszego `reserve`. Współczynnik wzrostu ma "
-                 "znaczenie: podwajanie daje amortyzowane O(1), a wzrost o 10% — tylko O(1) z "
-                 "dużą stałą. Wniosek: „O(1) średnio” i „O(1) zawsze” to dwa różne zdania; "
-                 "amortyzacja opisuje SERIĘ, a nie pojedyncze wywołanie, i tylko seria jest "
-                 "gładka."
+                 "Koszt amortyzowany to koszt łączny serii podzielony przez liczbę operacji, "
+                 "a nie gwarancja stałego kosztu każdej z nich. Przy podwojeniu pojemności "
+                 "jedno dodanie może wymagać realokacji i kopiowania O(n) elementów. "
+                 "Przy pojemności początkowej 1 i n dodatnich dodaniach suma kopii jest "
+                 "mniejsza niż 2n, a wraz z n zapisami całkowity koszt mniejszy niż 3n. "
+                 "Dla n = 5 kopie wynoszą 1 + 2 + 4 = 7, czyli nie mniej niż n; "
+                 "jeśli n jest potęgą dwóch, suma kopii wynosi n - 1. "
+                 "Zatem w dowolnym takim prefiksie średni koszt amortyzowany jest stały O(1), "
+                 "choć pojedyncze dodanie w najgorszym przypadku kosztuje O(n)."
              ),
              expect="Amortyzowane O(1) = uśrednienie serii; pojedyncze dodanie może być O(n) przy "
                     "realokacji. Suma kopii < 2n. Najgorszy przypadek nadal O(n)."),

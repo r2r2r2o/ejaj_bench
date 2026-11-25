@@ -6,8 +6,242 @@ Każde zadanie ma tag `statyczna` i wzorzec, który przechodzi walidator i audyt
 from __future__ import annotations
 
 from . import Task, register
-from ..static_eval import must_have
+from ..static_eval import must_have, reject_specific_claim
 
+
+
+
+def _pbi_podstawy(text: str, _reference: str = "") -> tuple[float, str]:
+    # F0516: decyzja dla historii to sedno pytania — jej brak tnie do 0.5.
+    body = (text or "").lower()
+    out = must_have([
+        [["import"]],
+        [["directquery", "direct query"]],
+        [["szybk", "wydajn", "pamiec", "cache", "swiezy", "aktualn", "odswiez"]],
+        [["rozmiar", "limit", "obciaz", "obciąż", "zrodl", "źródl"]],
+        [["wybierz import", "wybór importu", "wybor importu", "import dla historii",
+          "import dla historycznych", "rekomenduję import", "rekomenduje import",
+          "stawiam na import", "decyzja: import", "proponuję import",
+          "proponuje import"]],
+    ])(text, _reference)
+    decyzja = any(k in body for k in ("wybierz import", "wybór importu", "wybor importu",
+                                      "import dla historii", "import dla historycznych",
+                                      "rekomenduję import", "rekomenduje import",
+                                      "stawiam na import", "decyzja: import",
+                                      "proponuję import", "proponuje import"))
+    if not decyzja:
+        return min(out[0], 0.5), out[1] + " | brak decyzji dla historii"
+    return out
+
+
+def _dockerfile_artifact(base):
+    import re
+    def _ev(text, reference=''):
+        lines = (text or '').splitlines()
+        instructions = [m for line in lines if (m := re.match(r'^\s*(FROM|COPY|RUN|USER|CMD|ENTRYPOINT)\s+(.+?)\s*$', line, re.I))]
+        stages = []
+        copies = []
+        final_user, final_command = None, False
+        for instruction in instructions:
+            kind, args = instruction.group(1).lower(), instruction.group(2)
+            if kind == 'from':
+                alias = re.search(r'\s+as\s+([\w.-]+)\s*$', args, re.I)
+                stages.append(alias.group(1).lower() if alias else None)
+                copies = []  # liczy się kopia w finalnym etapie, nie poprzednim
+                final_user, final_command = None, False
+            elif kind == 'copy' and len(stages) >= 2:
+                source = re.search(r'--from(?:=|\s+)([^\s]+)', args, re.I)
+                if source:
+                    name = source.group(1).lower()
+                    previous = stages[:-1]
+                    copies.append(name in previous or (name.isdigit() and int(name) < len(previous)))
+            elif kind == 'user' and stages:
+                final_user = args.strip().split()[0].split(':', 1)[0].lower()
+            elif kind in ('cmd', 'entrypoint') and stages:
+                final_command = True
+        score, detail = base(text, reference)
+        if len(stages) < 2 or not any(copies) or not final_user or final_user in ('root', '0') or not final_command:
+            return min(score, .5), 'brak etapów, kopii z wcześniejszego etapu lub nierootowego USER/CMD w finalnym etapie'
+        return score, detail
+    _ev.requires = base.requires
+    return _ev
+
+
+def _compose_artifact(base):
+    import re
+    import yaml
+
+    def _environment(raw):
+        if isinstance(raw, dict):
+            return raw
+        if isinstance(raw, list):
+            return dict(item.split('=', 1) for item in raw if isinstance(item, str) and '=' in item)
+        return {}
+
+    def _env_file_paths(raw):
+        items = raw if isinstance(raw, list) else [raw]
+        return [item.get('path') if isinstance(item, dict) else item for item in items]
+
+    def _volume_matches(raw, declared):
+        for item in raw if isinstance(raw, list) else []:
+            if isinstance(item, str):
+                parts = item.split(':')
+                source, target = (parts[0], parts[1]) if len(parts) >= 2 else (None, None)
+            elif isinstance(item, dict) and item.get('type') == 'volume':
+                source, target = item.get('source'), item.get('target')
+            else:
+                continue
+            if source in declared and target in ('/var/lib/postgresql/data', '/var/lib/postgresql'):
+                return True
+        return False
+
+    def _app_has_db_host(app, name):
+        env = _environment(app.get('environment'))
+        for key, value in env.items():
+            if value is None:
+                continue
+            value = str(value)
+            if re.search(r'(?:^|_)host$', str(key), re.I) and value.lower() == str(name).lower():
+                return True
+            if re.search(r'(?i)(?:host[=:]|@)' + re.escape(str(name)) + r'(?=$|[;:/?\s])', value):
+                return True
+        return False
+
+    def _ev(text, reference=''):
+        body = text or ''
+        candidates = re.findall(r'```(?:yaml|yml)?\s*\n(.*?)```', body, re.I | re.S)
+        lines = body.splitlines()
+        for i, line in enumerate(lines):
+            if re.match(r'^services:\s*(?:#.*)?$', line):
+                end = i + 1
+                while end < len(lines):
+                    cur = lines[end]
+                    if cur.strip() and not cur[0].isspace() and not re.match(r'^(?:volumes|networks|secrets|configs):\s*(?:#.*)?$', cur):
+                        break
+                    end += 1
+                candidates.append('\n'.join(lines[i:end]))
+        valid = False
+        for candidate in candidates:
+            try:
+                doc = yaml.safe_load(candidate)
+                services = doc.get('services', {}) if isinstance(doc, dict) else {}
+                for db_name, db in services.items():
+                    if not isinstance(db, dict) or not re.search(r'(?:^|/)postgres(?::|@|$)', str(db.get('image', '')), re.I):
+                        continue
+                    env = _environment(db.get('environment', {}))
+                    env_file = _env_file_paths(db.get('env_file'))
+                    password_value = env.get('POSTGRES_PASSWORD')
+                    # environment ma pierwszeństwo nad env_file.
+                    password = (bool(re.fullmatch(r'\$\{[^}]+\}', password_value))
+                                if isinstance(password_value, str) else
+                                'POSTGRES_PASSWORD' not in env and '.env' in env_file)
+                    declared = doc.get('volumes') or {}
+                    named = isinstance(declared, dict) and _volume_matches(db.get('volumes'), declared)
+                    for app_name, app in services.items():
+                        if app_name == db_name or not isinstance(app, dict):
+                            continue
+                        dep = app.get('depends_on', {})
+                        spec = dep.get(db_name, {}) if isinstance(dep, dict) else {}
+                        if (isinstance(spec, dict) and spec.get('condition') == 'service_healthy'
+                            and isinstance(db.get('healthcheck'), dict) and db['healthcheck'].get('test')
+                            and named and password and _app_has_db_host(app, db_name)):
+                            valid = True
+            except (yaml.YAMLError, AttributeError, TypeError):
+                continue
+        score, detail = base(text, reference)
+        if not valid:
+            return min(score, .5), 'brak rozpoznanego compose z zależnością, healthcheckiem, wolumenem, hasłem i hostem'
+        return score, detail
+    _ev.requires = base.requires
+    return _ev
+
+def _gof_groups(text: str, _reference: str = "") -> tuple[float, str]:
+    """Liczy różne wzorce w sekcji właściwej rodziny; to analiza statyczna."""
+    import re
+    from ..util import fold_diacritics
+    body = fold_diacritics((text or "").lower())
+    labels = list(re.finditer(r"\b(kreacyjn\w*|tworcz\w*|creational|strukturaln\w*|structural|behawioraln\w*|behavioral)\b", body))
+    patterns = {
+        "kreacyj": [r"singleton", r"abstract\s+factory|fabryk\w*\s+abstrakcyjn\w*", r"factory\s+method|metod\w*\s+fabrykuj\w*", r"builder|budownicz\w*", r"prototype|prototyp\w*"],
+        "struktural": [r"adapter", r"decorator|dekorator", r"facade|fasad\w*", r"proxy|pelnomocnik", r"composite|kompozyt", r"bridge|most", r"flyweight|pylek"],
+        "behawioral": [r"observer|obserwator", r"strategy|strategi\w*", r"command|polecenie", r"state|stan\b", r"template\s+method|metod\w*\s+szablonow\w*", r"chain\s+of\s+responsibility|lancuch\w*\s+odpowiedzialnosc\w*", r"iterator", r"mediator", r"memento|pamiatk\w*", r"visitor|odwiedzajacy", r"interpreter"]
+    }
+    found = {key: set() for key in patterns}
+    for i, label in enumerate(labels):
+        word = label.group()
+        group = ("kreacyj" if word.startswith(("kreacyj", "tworcz", "creational")) else
+                 "struktural" if word.startswith(("struktural", "structural")) else "behawioral")
+        end = labels[i + 1].start() if i + 1 < len(labels) else len(body)
+        section = body[label.end():end]
+        for n, pattern in enumerate(patterns[group]):
+            if re.search(r"\b(?:" + pattern + r")\b", section):
+                found[group].add(n)
+    score = sum(min(len(items), 2) for items in found.values()) / 6
+    return round(score, 2), "liczba wzorców: " + ", ".join(f"{key}={len(items)}" for key, items in found.items())
+
+
+def _android_sdk_structure(text: str, _reference: str = "") -> tuple[float, str]:
+    """Statycznie sprawdza katalogi oraz osobne objaśnienia trzech poziomów."""
+    import re
+    from ..util import fold_diacritics
+    body = fold_diacritics((text or "").lower())
+    dirs = [any(re.search(pattern, body) for pattern in variants) for variants in (
+        (r"\bplatforms\b", r"android\.jar"), (r"\bbuild-tools\b", r"\baapt2?\b", r"\bzipalign\b"),
+        (r"\bplatform-tools\b", r"\badb\b"), (r"\bcmdline-tools\b", r"\bsdkmanager\b", r"\bavdmanager\b"))]
+    labels = list(re.finditer(r"\b(compile|min|target)\s*sdk(?:version)?\b", body))
+    meanings = {"compile": r"kompil|compil|budowan|build", "min": r"najni|najstarsz|minimaln|wspieran|minimum", "target": r"zachowan|deklar|zgodnos|kompatybil|docelow|behavior|opt.in"}
+    levels = set()
+    for i, label in enumerate(labels):
+        end = labels[i + 1].start() if i + 1 < len(labels) else len(body)
+        explanation = body[label.end():end]
+        if re.search(meanings[label.group(1)], explanation):
+            levels.add(label.group(1))
+    score = (sum(dirs) + len(levels)) / 7
+    # Wszystkie cztery katalogi i trzy poziomy są jawnie wymagane. Wynik 5/7
+    # przekracza próg zaliczenia, choć pomija dwa z trzech poziomów API.
+    if sum(dirs) < 4 or len(levels) < 3:
+        score = min(score, .5)
+    return round(score, 2), f"katalogi={sum(dirs)}/4, objaśnione poziomy={len(levels)}/3"
+
+
+def _android_adb_eval(text: str, _reference: str = "") -> tuple[float, str]:
+    """Kontrola statyczna pięciu poleceń i typowych opisów kierunku reverse."""
+    import re
+    from ..util import fold_diacritics
+    body = fold_diacritics((text or "").lower())
+    checks = [bool(re.search(pattern, body)) for pattern in (
+        r"\badb\s+devices\b", r"\badb\s+install\b", r"\bam\s+start\b",
+        r"\blogcat\b", r"\bscreencap\b")]
+    # Osobno wymagamy reverse oraz wskazania urządzenie -> komputer/host.
+    direction = bool(re.search(r"(?:urzadzeni\w*|telefon\w*|device).{0,100}(?:na host|wskazuje host|do host|do komputer|na komputer|na hosta)", body, re.S))
+    direction |= bool(re.search(r"(?:urzadzeni\w*|telefon\w*|device).{0,100}(?:dostep|laczy|laczyc).{0,80}(?:host|komputer)", body, re.S))
+    direction |= bool(re.search(r"(?:host|komputer).{0,80}(?:udostepnia|dostepn\w*).{0,80}(?:urzadzeni|telefon)", body, re.S))
+    reverse = bool(re.search(r"\badb\s+reverse\b", body)) and direction
+    score = (sum(checks) + int(reverse)) / 6
+    # Pięć poprawnych poleceń nie zastępuje wyjaśnienia kierunku reverse.
+    if not reverse:
+        score = min(score, 0.5)
+    return round(score, 2), f"polecenia={sum(checks)}/5, kierunek reverse={reverse}"
+
+
+def _activity_lifecycle_eval(text: str, _reference: str = "") -> tuple[float, str]:
+    import re
+    body = (text or "").lower()
+    starts = [re.search(r"\b" + name + r"\b", body) for name in ("oncreate", "onstart", "onresume")]
+    order = all(starts) and starts[0].start() < starts[1].start() < starts[2].start()
+    restored = any(x in body for x in ("onrestoreinstancestate", "savedinstance", "bundle"))
+    if not order:
+        return 0.0, "wymagana kolejność onCreate → onStart → onResume"
+    return (1.0, "ok") if restored else (0.5, "brak odtworzenia stanu")
+
+
+def _android_two_io_eval(text: str, _reference: str = "") -> tuple[float, str]:
+    body = (text or "").lower()
+    explanation = any(x in body for x in ("zawiesz", "rysuje", "nie odpowiada", "zamraż", "blokuj"))
+    coroutine = any(x in body for x in ("coroutine", "korutyn", "lifecyclescope", "viewmodelscope")) and "dispatchers.io" in body and any(x in body for x in ("dispatchers.main", "wraca na main", "wraca na wątek główny"))
+    executor = any(x in body for x in ("executor", "thread pool", "pula wątków")) and any(x in body for x in ("runonuithread", "handler", ".post", "+ post"))
+    score = 1.0 if explanation and coroutine and executor else (0.5 if explanation and (coroutine or executor) else 0.0)
+    return score, f"skutek={explanation}, korutyny={coroutine}, executor={executor}"
 
 def fill() -> None:
     register([
@@ -63,11 +297,20 @@ def fill() -> None:
                      "pierwszego stylu. Podaj nazwy obu stylów oraz wskaż rolę schematu i "
                      "standardu zgodności."),
              max_tokens=550,
+             # Dobicie 2026-11-24: luźne tokeny (document/rpc/ws-i/xsd) dawały
+             # promptowi 4/4. Grupy to frazy ze wzorca, nieobecne w pytaniu.
              evaluator=must_have([
-                 [["document", "literal"]],
-                 [["rpc", "encoded"]],
-                 [["interoperacyjn", "interop", "ws-i", "kompatybiln"]],
-                 [["xsd", "schema", "xml schema", "zgodn"]],
+                 [["document opisuje", "opisuje dokument", "opisuje cały dokument",
+                   "opis dokumentu", "styl document"]],
+                 [["rpc modeluje", "modeluje operacj", "operację i parametry",
+                   "operacje i parametry", "model operacji"]],
+                 [["schematu xsd", "schemat xsd", "korzysta ze schematu",
+                   "ze schematu", "dokładnie schemą", "dokladnie schema"]],
+                 [["encoded nie spełnia", "encoded nie spelnia",
+                   "nie spełnia ograniczenia", "nie spelnia ograniczenia",
+                   "odrzucane przez ws-i", "zabronione przez ws-i",
+                   "nie utożsamiać", "nie utozsamiac",
+                   "nie należy utożsamiać", "rpc z encoded"]],
              ]),
              expect="`document/literal` opisuje ciało dokładnie schemą XSD i jest zgodne z WS-I, "
                     "więc działa między platformami. `rpc/encoded` koduje typy w samym XML-u według "
@@ -203,17 +446,11 @@ def fill() -> None:
         # =================================================== WZORCE PROJEKTOWE
         Task(key="wzorce-podstawy", domain="wzorce", kind="text", difficulty=1,
              tags=["statyczna"],
-             title="Wzorce projektowe: trzy grupy i po jednym przykładzie (banalne)",
+             title="Wzorce projektowe: trzy grupy i po dwa przykłady (banalne)",
              prompt=("Podziel wzorce projektowe GoF na trzy grupy i podaj po dwa przykłady wzorców "
                      "z każdej grupy."),
              max_tokens=600,
-             evaluator=must_have([
-                 [["kreacyjn", "creational", "tworz"]],
-                 [["strukturaln", "structural"]],
-                 [["behawioraln", "behavioral"]],
-                 [["singleton"]],
-                 [["adapter", "dekorator", "fabryk", "factory", "observer", "strateg"]],
-             ]),
+             evaluator=_gof_groups,
              expect="Kreacyjne (Singleton, Factory Method, Builder, Prototype, Abstract Factory), "
                     "strukturalne (Adapter, Decorator, Facade, Proxy, Composite), behawioralne "
                     "(Observer, Strategy, Command, State, Template Method).",
@@ -318,12 +555,12 @@ def fill() -> None:
                      "budowania i etap uruchomienia na małym obrazie bazowym. Wyjaśnij, po co "
                      "`--from` i `USER`."),
              max_tokens=1050,
-             evaluator=must_have([
+             evaluator=_dockerfile_artifact(must_have([
                  ['tylko wynik', 'tylko artefakt', 'bez toolchaina', 'bez kompilatora', 'nie ma toolchaina'],
                  ['niezmienny szablon', 'read-only', 'tylko do odczytu', 'warstwa zapisywalna'],
                  ['nie-root', 'mniejsza powierzchnia', 'mniejsze ryzyko', 'bez uprawnień roota'],
                  ['mniejszy obraz', 'mniejszy rozmiar', 'kilkaset mb', 'kilka mb', 'smuklejsz'],
-             ]),
+             ])),
              expect="Etap 1 (`FROM node:20 AS builder`) instaluje zależności i buduje artefakt. "
                     "Etap 2 (`FROM node:20-slim`) kopiuje tylko wynik przez `COPY --from=builder`. "
                     "Dzięki temu w obrazie nie ma kompilatorów i dev-dependencji (mniejszy obraz, "
@@ -357,12 +594,12 @@ def fill() -> None:
                      "bazę (`depends_on` z healthcheck), dane bazy mają być w wolumenie, a hasło "
                      "brać z pliku `.env`. Wyjaśnij, jak aplikacja znajdzie bazę po nazwie hosta."),
              max_tokens=1150,
-             evaluator=must_have([
+             evaluator=_compose_artifact(must_have([
                  ['nazwa serwisu', 'nazwie serwisu', 'nazwą hosta jest', 'nazwa uslugi', 'nazwy usługi'],
                  ['dns', 'rozwiązuje', 'rozwiazuje', 'rozwiązywanie nazw', 'wbudowany dns'],
                  ['service_healthy', 'czeka na zdrowie', 'zdrowie kontenera', 'zależność od stanu'],
                  ['nazwany wolumen', 'named volume', 'zarządzany przez docker', 'zarzadzany przez docker'],
-             ]),
+             ])),
              expect="Usługi w jednej sieci domyślnej rozwiązują się po nazwie serwisu (`db`), więc "
                     "connection string to `Host=db`. `depends_on: condition: service_healthy` "
                     "czeka na healthcheck. Wolumen nazwany trzyma dane po `docker compose down`.",
@@ -433,13 +670,15 @@ def fill() -> None:
              expect="readinessProbe mówi, kiedy Pod może przyjmować ruch (nie przechodzi → wyłączony "
                     "z Service, ale żyje). livenessProbe mówi, czy proces żyje (nie przechodzi → "
                     "restart kontenera). Deployment z replicas: 3, resources.limits i probes na /health.",
-             solution="apiVersion: apps/v1\nkind: Deployment\nspec:\n  replicas: 3\n  template:\n    spec:\n"
-                      "      containers:\n        - name: app\n          image: app:1.2\n"
-                      "          resources:\n            limits: {cpu: 500m, memory: 256Mi}\n"
-                      "          readinessProbe:\n            httpGet: {path: /health, port: 8080}\n"
-                      "          livenessProbe:\n            httpGet: {path: /health, port: 8080}\n\n"
-                      "readiness: czy może dostawać ruch (usunięcie z Service). liveness: czy żyje "
-                      "(restart przy zawieszeniu)."),
+             solution=("```yaml\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: app\n"
+                       "spec:\n  replicas: 3\n  selector:\n    matchLabels: {app: app}\n"
+                       "  template:\n    metadata:\n      labels: {app: app}\n    spec:\n"
+                       "      containers:\n        - name: app\n          image: app:1.2\n"
+                       "          resources:\n            limits: {cpu: 500m, memory: 256Mi}\n"
+                       "          readinessProbe:\n            httpGet: {path: /health, port: 8080}\n"
+                       "          livenessProbe:\n            httpGet: {path: /health, port: 8080}\n```\n"
+                       "readiness: gdy sonda nie przechodzi, Pod nie przyjmuje ruchu z Service. "
+                       "liveness: niepowodzenie może spowodować restart kontenera.")),
 
         Task(key="k8s-pulapka-brak-limits", domain="kubernetes", kind="text", difficulty=3,
              tags=["statyczna", "edge"],
@@ -456,15 +695,15 @@ def fill() -> None:
                  [["memory", "ram", "pamiec", "heap"]],
                  [["planowan", "scheduler", "qos", "evict", "brak miejsca"]],
              ]),
-             expect="1) `limits.memory` jest niższy niż realny szczyt aplikacji (JVM/.NET heap + "
-                    "pozaheapowe) → cgroup zabija proces. 2) Limit = request, więc QoS jest "
-                    "Burstable/BestEffort i Pod może zostać wyeksmitowany. Brak `requests` oznacza, "
-                    "że scheduler nie wie, ile węzeł ma rezerwować — upycha Pody, dochodzi do "
-                    "przepakowania i eviction.",
-             solution="OOMKilled: limit pamięci niższy niż szczyt (uwzględnij heap + metadane, "
-                      "JVM w kontenerze potrzebuje -XX:MaxRAMPercentage). Drugi problem: bez requests "
-                      "scheduler nie rezerwuje zasobów — węzeł się przepełnia, QoS spada do "
-                      "BestEffort i Pod jest pierwszy do eviction."),
+             expect="Limit memory i OOM; requests służą planowaniu. Zależnie od admission sam limit może zostać skopiowany do request. Klasa QoS zależy od CPU i pamięci wszystkich kontenerów.",
+             solution=("OOMKilled może wystąpić, gdy limit memory jest za niski względem szczytu "
+                       "aplikacji. Innym mechanizmem jest eviction przy presji pamięci węzła. "
+                       "Requests służą schedulerowi do planowania, więc brak obu deklaracji lub "
+                       "zbyt mały request może sprzyjać nadmiernemu upakowaniu. Jeśli podano limit "
+                       "bez request, a admission nie określił innego request, Kubernetes kopiuje "
+                       "limit do request. BestEffort oznacza brak requests i limits CPU oraz pamięci. "
+                       "Przy równych dodatnich requests i limits CPU oraz memory wszystkich kontenerów "
+                       "QoS jest Guaranteed, a nie BestEffort. Profiluj zużycie i diagnozuj przyczynę.")),
 
         Task(key="k8s-svc-typ-clusterip", domain="kubernetes", kind="text", difficulty=2,
              tags=["statyczna"],
@@ -499,18 +738,16 @@ def fill() -> None:
                      "i jednej wadzie każdego oraz wskaż, który wybrać dla danych historycznych "
                      "o dużym wolumenie."),
              max_tokens=350,
-             evaluator=must_have([
-                 [["import"]],
-                 [["directquery", "direct query"]],
-                 [["szybk", "wydajn", "pamiec", "cache", "swiezy", "aktualn", "odswiez"]],
-                 [["rozmiar", "limit", "obciaz", "obciąż", "zrodl", "źródl"]],
-             ]),
+             # F0516: prompt żąda DECYZJI dla historii — sam opis trybów nie wystarcza.
+             evaluator=_pbi_podstawy,
              expect="Import: dane skopiowane do modelu, szybkie zapytania, ale trzeba odświeżać i "
                     "obowiązuje limit rozmiaru modelu. DirectQuery: zapytania lecą do źródła na "
                     "bieżąco (świeże dane, bez kopii), ale wolniejsze i obciąża źródło.",
              solution="Import: kopia w modelu → bardzo szybko, ale trzeba odświeżać i jest limit "
                       "rozmiaru. DirectQuery: dane na bieżąco ze źródła, ale każde kliknięcie to "
-                      "zapytanie do źródła — wolniej i obciąża bazę."),
+                      "zapytanie do źródła — wolniej i obciąża bazę. Dla dużych danych "
+                      "historycznych wybierz Import — o ile kompresja, dostęp i pojemność "
+                      "na to pozwalają; sam wolumen nie przesądza."),
 
         Task(key="pbi-model-gwiazda", domain="powerbi", kind="text", difficulty=2,
              tags=["statyczna"],
@@ -520,13 +757,16 @@ def fill() -> None:
                      "ustawić powiązania między nimi, żeby filtr tabeli opisowej działał na "
                      "zdarzenia? Podaj nazwę zalecanego schematu i typ kardynalności."),
              max_tokens=1000,
-             evaluator=must_have([
+             # F0517: filtr płynie wymiar→fakt; odwrócona strzałka to błąd.
+             evaluator=reject_specific_claim(must_have([
                  [["gwiazd", "star"]],
                  [["fakt", "fakty"]],
                  [["wymiar", "dimension"]],
                  [["relacj", "relationship"]],
                  [["jeden do wielu", "1:n", "kierunek", "single"]],
-             ]),
+             ]), ["od faktu do wymiaru", "od wiele do", "wiele do 1", "wiele do jeden",
+                   "fakt filtruje wymiar", "filtr płynie od faktu", "filtr plynie od faktu",
+                   "od strony wiele do jeden"]),
              expect="Model gwiazdy: tabela faktów z kluczami obcymi + wymiary opisowe. Mniejszy "
                     "rozmiar (brak duplikacji), prostsze DAX i lepsza kompresja. Relacje: wymiar "
                     "(1) → fakt (wiele), kierunek filtrowania jednokierunkowy, wymiary po stronie "
@@ -543,12 +783,18 @@ def fill() -> None:
                      "tak się dzieje — jaki mechanizm odpowiada za zawężenie kontekstu — i napisz "
                      "poprawną miarę. Podaj nazwy dwóch funkcji DAX, które są do tego potrzebne."),
              max_tokens=700,
-             evaluator=must_have([
+             # F0518: ALLSELECTED honoruje wybór zewnętrzny (selected total),
+             # to NIE jest suma całkowita niezależna od krajalnicy.
+             evaluator=reject_specific_claim(must_have([
                  [["calculate"]],
                  [["all", "removefilters", "allselected"]],
                  [["kontekst filtru", "kontekst filtrow", "context transition"]],
                  [["divide", "mianownik"]],
-             ]),
+             ]), ["allselected ignoruje", "ignoruje wybór w krajalnicy",
+                   "ignoruje wybor w krajalnicy", "ignoruje krajalnic",
+                   "niezależnie od zaznaczonych", "niezaleznie od zaznaczonych",
+                   "allselected zawsze", "allselected daje sumę całkowitą",
+                   "allselected daje sume calkowita"]),
              expect="Licznik i mianownik liczą się w tym samym kontekście filtra, więc zawsze 1. "
                     "Trzeba usunąć filtr w mianowniku: "
                     "`DIVIDE(SUM(fakt[kwota]), CALCULATE(SUM(fakt[kwota]), ALL(fakt)))`. "
@@ -696,11 +942,14 @@ def fill() -> None:
                      "pracy a jego wyłączeniem dla zapytań. Podaj metodę, która to wyłącza, i "
                      "wskaż przypadek, w którym warto jej użyć — uzasadnij kosztem pamięci."),
              max_tokens=900,
+             # F0403: prompt żąda NAZWANIA metody — odpowiedź bez API traci grupę.
              evaluator=must_have([
                  [["dbcontext"]],
                  [["dbset"]],
                  [["tracking", "sledzen", "śledzen", "change tracker"]],
                  [["tylko do odczytu", "read-only", "odczyt", "bez zapisu", "wydajn"]],
+                 [["asnotracking", "notrackingwithidentityresolution",
+                   "querytrackingbehavior", "usequerytrackingbehavior"]],
              ]),
              expect="DbContext to sesja pracy z bazą: DbSety, śledzenie zmian, transakcje, zapis "
                     "przez SaveChanges. Domyślnie encje są śledzone (ChangeTracker), a "
@@ -760,10 +1009,14 @@ def fill() -> None:
              prompt=("Po dodaniu `AsNoTracking()` do zapytania zmiany przestały się zapisywać. "
                      "Dlaczego? Jak poprawnie aktualizować encję w takim scenariuszu (API)?"),
              max_tokens=1000,
+             # F0404: ponowne pobranie ŚLEDZONĄ ścieżką to pełnoprawne lekarstwo —
+             # grupa remediów przyjmuje też wariant requery, nie tylko Update/Attach.
              evaluator=must_have([
                  [["asnotracking"]],
                  [["changetracker", "change tracker", "sledzen", "śledzen", "nie jest sledz"]],
-                 [["update", "attach", "modify", "entry"]],
+                 [["update", "attach", "modify", "entry", "pobierz encję", "pobierz encje",
+                   "pobierz ponownie", "bez asnotracking", "sledzon", "zwykł",
+                   "tracking query"]],
                  [["savechanges"]],
              ]),
              expect="`AsNoTracking()` zwraca encje nieśledzone, więc ChangeTracker nie widzi zmian i "
@@ -846,7 +1099,7 @@ def fill() -> None:
                       "Fetch z JoinFetch — dane pobrane, zanim sesja się zamknie."),
 
         # ============================================================ SQLITE
-        Task(key="sqlite-podstawy", domain="sqlite", kind="sql", difficulty=1,
+        Task(key="sqlite-podstawy", sql_ordered=True, domain="sqlite", kind="sql", difficulty=1,
              title="SQLite: SELECT i typy dynamiczne (banalne)",
              prompt=("W tabeli `pracownicy(id INTEGER, imie TEXT, pensja REAL)` wypisz `imie` i "
                      "`pensja` pracowników z pensją powyżej 4000, posortowanych malejąco po pensji. "
@@ -854,7 +1107,7 @@ def fill() -> None:
              max_tokens=300,
              sql_setup="""
 CREATE TABLE pracownicy (id INTEGER PRIMARY KEY, imie TEXT, pensja REAL);
-INSERT INTO pracownicy VALUES (1,'Ala',5000), (2,'Bob',3500), (3,'Cyril',4200);
+INSERT INTO pracownicy VALUES (1,'Ala',5000), (2,'Bob',3500), (3,'Cyril',4200), (4,'Granica',4000);
 """,
              sql_expected=[("Ala", 5000.0), ("Cyril", 4200.0)],
              expect="SELECT imie, pensja FROM pracownicy WHERE pensja > 4000 ORDER BY pensja DESC;",
@@ -879,7 +1132,8 @@ INSERT INTO pracownicy VALUES (1,'Ala',5000), (2,'Bob',3500), (3,'Cyril',4200);
              ]),
              expect="Kolumna ma afinitet (INTEGER/TEXT/BLOB/REAL/NUMERIC), który sugeruje konwersję "
                     "przy zapisie — ale SQLite nie wymusza typu wartości. `INTEGER PRIMARY KEY` staje "
-                    "się aliasem rowid (szybkie wyszukiwanie po kluczu, monotoniczny identyfikator).",
+                    "się aliasem rowid (poza wyjątkami typu WITHOUT ROWID). Bez AUTOINCREMENT "
+                    "usunięte największe identyfikatory mogą być ponownie użyte.",
              solution="Afinitet to preferencja typu kolumny (INTEGER, TEXT, BLOB, REAL, NUMERIC) — "
                       "SQLite próbuje konwertować, ale nie odrzuca wartości innego typu. INTEGER "
                       "PRIMARY KEY jest aliasem ukrytego rowid, więc klucz jest wydajny i unikalny."),
@@ -899,16 +1153,16 @@ INSERT INTO pracownicy VALUES (1,'Ala',5000), (2,'Bob',3500), (3,'Cyril',4200);
                  [["app.db", "sqlite.db", "na dysku", "plik bazy", "plikow"]],
                  [["wal", "journal", "wspolbieznosc", "współbieżność", "zapis"]],
              ]),
-             expect="`:memory:` tworzy **osobną bazę na każde połączenie** — po zamknięciu połączenia "
-                    "dane znikają. Poprawka: plik (`sqlite.db`) albo współdzielone URI "
-                    "`file::memory:?cache=shared`. WAL włączaj przy wielu odczytach i zapisach: "
-                    "pozwala czytać podczas zapisu i zmniejsza liczbę blokad (`PRAGMA journal_mode=WAL`).",
-             solution=":memory: to baza w pamięci procesu na dane połączenie — nowe połączenie to nowa, "
-                      "pusta baza. Użyj pliku bazy (app.db) albo URI file::memory:?cache=shared. WAL "
-                      "(PRAGMA journal_mode=WAL) warto włączyć przy współbieżnym odczycie i zapisie — "
-                      "czytelnicy nie blokują pisarza."),
+             expect="`:memory:` jest osobną bazą na połączenie. Dla trwałości użyj pliku app.db. "
+                    "Współdzielona baza pamięciowa istnieje do zamknięcia ostatniego połączenia "
+                    "w tym samym procesie, nie jest trwała. WAL wspiera równoległy odczyt i zapis.",
+             solution=":memory: to osobna baza dla każdego połączenia i znika po jego zamknięciu. "
+                      "Dla trwałości użyj pliku bazy app.db. URI file::memory:?cache=shared "
+                      "pozwala współdzielić bazę w jednym procesie tylko dopóki przynajmniej jedno "
+                      "połączenie pozostaje otwarte; to nie jest trwałość. WAL "
+                      "(PRAGMA journal_mode=WAL) umożliwia współbieżny odczyt i zapis."),
 
-        Task(key="sqlite-indeksy", domain="sqlite", kind="sql", difficulty=2,
+        Task(key="sqlite-indeksy", sql_ordered=True, domain="sqlite", kind="sql", difficulty=2,
              title="SQLite: filtr, sortowanie i LIMIT",
              prompt=("Tabela `logi(id INTEGER PRIMARY KEY, poziom TEXT, czas INTEGER)` zawiera wpisy "
                      "poziomów `INFO`, `WARN`, `ERROR`. Wypisz `id` trzech wpisów o **największym** "
@@ -916,9 +1170,9 @@ INSERT INTO pracownicy VALUES (1,'Ala',5000), (2,'Bob',3500), (3,'Cyril',4200);
              max_tokens=300,
              sql_setup="""
 CREATE TABLE logi (id INTEGER PRIMARY KEY, poziom TEXT, czas INTEGER);
-INSERT INTO logi VALUES (1,'INFO',100), (2,'ERROR',300), (3,'ERROR',200), (4,'WARN',400), (5,'ERROR',500);
+INSERT INTO logi VALUES (1,'INFO',100), (2,'ERROR',300), (3,'ERROR',200), (4,'WARN',400), (5,'ERROR',500), (6,'INFO',600);
 """,
-             sql_expected=[(5,), (4,), (2,)],
+             sql_expected=[(6,), (5,), (4,)],
              expect="SELECT id FROM logi ORDER BY czas DESC LIMIT 3;",
              solution="SELECT id FROM logi ORDER BY czas DESC LIMIT 3"),
 
@@ -929,13 +1183,7 @@ INSERT INTO logi VALUES (1,'INFO',100), (2,'ERROR',300), (3,'ERROR',200), (4,'WA
              prompt=("Wymień w kolejności wywołania cyklu życia Activity przy starcie aplikacji "
                      "i wyjaśnij, gdzie odtworzyć stan po obrocie ekranu."),
              max_tokens=900,
-             evaluator=must_have([
-                 [["oncreate"]],
-                 [["onstart"]],
-                 [["onresume"]],
-                 [["onpause", "onstop", "ondestroy"]],
-                 [["onrestoreinstancestate", "onsaveinstancestate", "savedinstance"]],
-             ]),
+             evaluator=_activity_lifecycle_eval,
              expect="onCreate → onStart → onResume (przy starcie), potem onPause → onStop → onDestroy. "
                     "Przy obrocie Activity jest odtwarzana: stan zapisujesz w onSaveInstanceState, a "
                     "odczytujesz w onCreate/onRestoreInstanceState z Bundle.",
@@ -974,15 +1222,7 @@ INSERT INTO logi VALUES (1,'INFO',100), (2,'ERROR',300), (3,'ERROR',200), (4,'WA
                      "oraz pokazać je w interfejsie — opisz dwa podejścia i nazwij mechanizmy, "
                      "których używasz."),
              max_tokens=1000,
-             evaluator=must_have([
-                 [["main thread", "watku glownym", "wątku głównym", "ui thread", "watek glowny"]],
-                 # „ANR" i „NetworkOnMainThreadException" są w treści zadania —
-                 # punkt wymaga SKUTKU (zawieszenie UI, brak odpowiedzi), nie nazwy wyjątku
-                 [["zawiesza", "zawieszenie", "nie odpowiada", "brak odpowiedzi", "zamrozon",
-                   "zamrożon", "rysuje", "odswiez", "odśwież", "płynnoś", "plynnos"]],
-                 [["coroutine", "runonui", "dispatchers", "lifecyclescope", "executor", "asynctask"]],
-                 [["runonuithread", "dispatchers.main", "post", "main"]],
-             ]),
+             evaluator=_android_two_io_eval,
              expect="Wątek główny obsługuje UI — blokujące I/O zawiesza rysowanie i prowadzi do ANR "
                     "(a od Honeycomb jest zakaz sieci na main thread). Poprawnie: praca w "
                     "`lifecycleScope` + `Dispatchers.IO`, a wynik w `Dispatchers.Main` (albo "
@@ -1026,16 +1266,11 @@ INSERT INTO logi VALUES (1,'INFO',100), (2,'ERROR',300), (3,'ERROR',200), (4,'WA
                      "ten z narzędziami wiersza poleceń. Podaj ich nazwy. Wyjaśnij też trzy "
                      "poziomy API: kompilacji, minimalny i docelowy."),
              max_tokens=1000,
-             evaluator=must_have([
-                 [["platforms", "android.jar", "api"]],
-                 [["build-tools", "aapt", "d8", "zipalign"]],
-                 [["platform-tools", "adb"]],
-                 [["cmdtools", "cmdline-tools", "sdkmanager", "avdmanager"]],
-                 [["minsdk", "targetsdk", "compilesdk"]],
-             ]),
+             evaluator=_android_sdk_structure,
              expect="platforms: android.jar dla każdego API. build-tools: aapt2, d8/r8, zipalign — "
                     "narzędzia budowania. platform-tools: adb, fastboot. cmdline-tools: sdkmanager, "
-                    "avdmanager, emulator. compileSdk = API, przeciw któremu kompilujesz; minSdk = "
+                    "avdmanager (cmdline-tools/<wersja>/bin). Emulator ma osobny katalog emulator/. "
+                    "compileSdk = API, przeciw któremu kompilujesz; minSdk = "
                     "najstarsze wspierane urządzenie; targetSdk = API, na którym zadeklarowano "
                     "zgodność zachowania (wpływa na opt-in zmian platformy).",
              solution="platforms: android.jar per API. build-tools: aapt2, d8/r8, zipalign. "
@@ -1049,13 +1284,7 @@ INSERT INTO logi VALUES (1,'INFO',100), (2,'ERROR',300), (3,'ERROR',200), (4,'WA
              prompt=("Podaj polecenia `adb` do: listy urządzeń, instalacji APK, uruchomienia Activity, "
                      "podglądu logów i zrzutu ekranu. Wyjaśnij, co robi `adb reverse`."),
              max_tokens=1000,
-             evaluator=must_have([
-                 [["adb devices"]],
-                 [["adb install", "install"]],
-                 [["logcat"]],
-                 [["screencap", "exec-out", "zrzut"]],
-                 [["reverse", "am start", "shell am"]],
-             ]),
+             evaluator=_android_adb_eval,
              expect="`adb devices`, `adb install app.apk`, `adb shell am start -n pakiet/.Activity`, "
                     "`adb logcat`, `adb exec-out screencap -p > ekran.png`. `adb reverse tcp:8080 "
                     "tcp:8080` sprawia, że `localhost:8080` na urządzeniu wskazuje host — przydatne "

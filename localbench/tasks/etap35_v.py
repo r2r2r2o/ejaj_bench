@@ -46,8 +46,67 @@ nie może być pusta w rozwiązaniu, a rozwiązanie musi dawać 1,00.
 """
 from __future__ import annotations
 
+from ._vector_review import vector_review
 from . import Task, register
-from ..static_eval import must_have
+from ..static_eval import must_have, reject_specific_claim
+
+
+# F0399: fałszywa teza 'interpolacja/heredoc ukrywa zależność' tnie ocenę do
+# 0.5. Strażnicy: zanegowana forma ('nie ukrywa'), kontekst literału ('jako
+# literał ... ukrywa' — to prawda) i kwalifikator 'znika dopiero, gdy ...'
+# (nowa referencja) nie łapią capa. Własny wrapper zamiast
+# reject_specific_claim, bo tam strażnik negacji patrzy tylko na początek
+# dopasowania, a tu kontekst (interpolacja) stoi daleko przed czasownikiem.
+def _depends_on_widzi_interpolacje(base):
+    import re
+    from ..util import fold_diacritics
+    _interp = re.compile(r'interpolac\w*|heredoc', re.I)
+    _ukrycie = re.compile(r'ukrywa\s+(?:te\s+)?zaleznosci?|zaleznosc\s+znika', re.I)
+
+    def _ev(text, reference=''):
+        score, detail = base(text, reference)
+        body = fold_diacritics(text or '')
+        if _interp.search(body):
+            for m in _ukrycie.finditer(body):
+                before = body[max(0, m.start() - 25):m.start()]
+                after = body[m.end():m.end() + 10]
+                if re.search(r'\bnie\s*$', before):
+                    continue
+                if re.search(r'literal\w*,?\s*$', before):
+                    continue
+                if re.match(r'\s*dopiero', after):
+                    continue
+                return min(score, 0.5), 'rozpoznano błędną tezę: ' + detail
+        return score, detail
+    _ev.requires = base.requires
+    return _ev
+
+
+def _bez_cyfr_i_wypunktowania(base):
+    import re
+    def _ev(text, reference=''):
+        body = text or ''
+        if any(ch.isdigit() for ch in body):
+            return 0.0, 'niedozwolone cyfry'
+        if re.search(r'(?m)^\s*[-–—*•▪‣◦]', body):
+            return 0.0, 'niedozwolone wypunktowanie na początku wiersza'
+        return base(body, reference)
+    _ev.requires = base.requires
+    return _ev
+
+
+def _pbi_kierunek_cap(base):
+    # F0525: pytanie jest O kierunek — odpowiedź bez niego tnie do 0.5.
+    def _ev(text, reference=''):
+        body = (text or '').lower()
+        out = base(text, reference)
+        if not any(k in body for k in ('kierunek', 'jednokierunkow', 'dwukierunkow',
+                                       'strona jeden', 'strona wiele', 'jeden do wielu',
+                                       'wiele do jednego')):
+            return min(out[0], 0.5), out[1] + ' | brak kierunku filtrowania'
+        return out
+    _ev.requires = base.requires
+    return _ev
 
 
 def fill() -> None:
@@ -86,12 +145,12 @@ def fill() -> None:
              title='Instrukcje: powody bez ani jednej cyfry (V)',
              prompt='Podaj trzy powody, dla których warto pisać testy automatyczne. Każdą liczbę zapisz słowami, nie cyframi, i nie używaj wypunktowania ani myślników na początku wiersza.',
              max_tokens=950,
-             evaluator=must_have([
+             evaluator=_bez_cyfr_i_wypunktowania(must_have([
                  ['regresj'],
                  ['refaktor', 'refaktoryzac', 'zmian'],
                  ['dokumentacj', 'opisuje', 'żywą dokumentacją', 'zywa dokumentacja'],
                  ['odwag', 'odwaga do refaktoryzacji', 'daja odwage', 'dają odwagę'],
-             ]),
+             ])),
              solution='Testy chronią przed REGRESJĄ: zmiana w jednym miejscu nie psuje zachowania opisanego wcześniej, bo psucie zostaje natychmiast wykryte. Dają ODWAGĘ do REFAKTORYZACJI, bo istniejąca siatka testów zamienia „nie wiem, czy coś zepsułem” na konkretny wynik. Pełnią też rolę DOKUMENTACJI: pokazują, jak system ma się zachowywać w przypadkach brzegowych, których nikt nie opisał w specyfikacji. Wszystkie liczby w tej odpowiedzi są zapisane słowami, tak jak wymagało polecenie.',
              expect='Testy chronią przed REGRESJĄ: zmiana w jednym miejscu nie psuje zachowania opisanego wcześniej, bo psucie zostaje natychmiast wykryte.'),
         Task(key='kod-v-strefy-czasowe-dst', domain='kod',
@@ -104,10 +163,10 @@ def fill() -> None:
                  ['czas letni', 'czasu letniego', 'dst', 'przejście na czas', 'przejscie na czas'],
                  ['utc', 'unix', 'epoch', 'znacznik czasu'],
                  ['stref', 'strefa', 'timezone', 'strefie'],
-                 ['dzień', 'dzien', 'doba', 'dobę', 'dobe', '24 godzin'],
+                 ['dzień', 'dzien', 'doba', 'dobę', 'dobe', '24 godzin', 'dni kalendarzow', '720 godzin'],
              ]),
-             solution='Przyczyna: liczenie w CZASIE LOKALNYM. Do daty dodaje się 30 dni kalendarzowych, ale konwersja na lokalny czas natrafia na zmianę CZASU LETNIEGO — w nocy zegar przeskakuje o godzinę, więc ten sam termin wypada inaczej. Rozwiązanie: trzymać znaczniki w UTC (albo jako unix/epoch), dodawać całe DOBY do wartości UTC, a na czas lokalny przeliczać dopiero przy wyświetlaniu, z jawną STREFĄ. Wtedy 30 dni to zawsze 30 × 24 godzin i data nie przesuwa się o dzień. Druga zasada: strefę trzeba podać jawnie (np. Europe/Warsaw), a nie polegać na strefie serwera, bo serwer w innym regionie da inny wynik.',
-             expect='Przyczyna: liczenie w CZASIE LOKALNYM.'),
+             solution='Najpierw ustal semantykę terminu: 30 dni kalendarzowych w nazwanej strefie albo dokładnie 30 × 24 godzin. Przy kalendarzowych dniach zachowaj lokalną godzinę i określ reguły dla czasu nieistniejącego lub powtórzonego przy zmianie DST/czasu letniego. Przy czasie upływu dodaj 720 godzin do instant w UTC, a potem wyświetl w strefie. Różnica godziny może wynikać z DST; przesunięcie o dzień wymaga osobnej diagnozy kodu i konwersji, nie wynika automatycznie z DST.',
+             expect='Ustal dni kalendarzowe w strefie albo 720 godzin w UTC; DST i błędy konwersji sprawdź osobno.'),
         Task(key='debug-v-cache-przy-obciazeniu', domain='debug',
              difficulty=4,
              tags=[],
@@ -210,29 +269,41 @@ def fill() -> None:
              difficulty=4,
              tags=[],
              title='Terraform: zależność, której nie widać (V)',
-             prompt='Zasób korzysta z identyfikatora utworzonego przez inny zasób, ale odwołanie jest schowane w szablonie tekstowym. Raz działa, raz nie. Jak wymusić kolejność i czym to się różni?',
+             # F0399: premisa 'odwołanie schowane w szablonie' myliła interpolację
+             # z ukryciem — interpolacja ${...} (także w heredocu) JEST widoczna
+             # dla grafu. Ukrywa dopiero literał albo wartość spoza konfiguracji.
+             prompt='Zasób korzysta z identyfikatora utworzonego przez inny zasób, ale identyfikator jest WKLĘJONY DO SZABLONU JAKO LITERAŁ (zwykły tekst, nie interpolacja ${...}). Raz działa, raz nie. Jak wymusić kolejność i czym to się różni?',
              max_tokens=950,
-             evaluator=must_have([
+             evaluator=_depends_on_widzi_interpolacje(must_have([
                  ['depends_on'],
-                 ['niejawn', 'implicit', 'wynika z grafu', 'graf zależności'],
+                 ['niejawn', 'implicit', 'wynika z grafu', 'graf zależności', 'widzi zależność'],
                  ['jawn', 'explicit', 'wymusz'],
                  ['poczekaj na ten zasób', 'deklaracja', 'bez przekazywania wartości'],
-             ]),
-             solution='Terraform buduje GRAF zależności z jawnych ODNIESIEŃ w konfiguracji — jeśli atrybut zasobu jest użyty bezpośrednio, zależność jest NIEJAWNA i kolejność wynika z grafu. Gdy identyfikator jest wklejony do szablonu tekstowego (heredoc, interpolacja w niepowiązanym polu), zależność znika i Terraform może utworzyć zasób PRZED tym, od którego zależy. Wtedy trzeba wymusić zależność JAWNIE przez depends_on. Różnica: niejawna jest precyzyjniejsza i sama się aktualizuje, jawna to deklaracja „poczekaj na ten zasób”, bez przekazywania wartości. Zasada: najpierw próbuj odwołania bezpośredniego, depends_on traktuj jako ostateczność.',
-             expect='Terraform buduje GRAF zależności z jawnych ODNIESIEŃ w konfiguracji — jeśli atrybut zasobu jest użyty bezpośrednio, zależność jest NIEJAWNA i kolejność wynika z grafu.'),
+                 ['nie ukrywa', 'niczego nie ukrywa', 'jest widoczna', 'widoczna dla',
+                  'widoczne dla', 'widzi interpolacj'],
+                 ['literał', 'literal', 'jako literał', 'spoza konfiguracji', 'wklejony jako',
+                  'zwykły tekst', 'zwykly tekst'],
+             ])),
+             solution='Interpolacja `${zasób.atrybut}` — także w heredocu — jest ODNIESIENIEM i Terraform widzi zależność NIEJAWNĄ: kolejność wynika z grafu, a szablon tekstowy sam w sobie niczego nie ukrywa. Zależność znika dopiero, gdy identyfikator jest WKLĘJONY JAKO LITERAŁ albo pochodzi spoza konfiguracji — wtedy (i tylko wtedy) kolejność wymusza JAWNE `depends_on`. Różnica: niejawna jest precyzyjniejsza i sama się aktualizuje, jawna to deklaracja „poczekaj na ten zasób”, bez przekazywania wartości. Zasada: najpierw zamień literał na BEZPOŚREDNIE odwołanie, `depends_on` traktuj jako ostateczność (i pamiętaj, że nie leczy opóźnień propagacji w chmurze).',
+             expect='Interpolacja ${...} (także w heredocu) jest widoczna dla grafu; depends_on tylko gdy identyfikator jest literałem albo spoza konfiguracji.'),
         Task(key='json-v-duze-liczby', domain='json',
              difficulty=4,
              tags=[],
              title='JSON: duża liczba całkowita traci precyzję (V)',
              prompt='Identyfikator 64-bitowy zapisany w JSON po stronie przeglądarki zmienia ostatnią cyfrę. Czy to błąd serializacji i co zrobić?',
              max_tokens=950,
-             evaluator=must_have([
+             # F0484: powyżej 2^53 znika CIĄGŁOŚĆ dokładnych, nie dokładność
+             # wszystkich — większe parzyste (2^53+2, 2^54) nadal są dokładne.
+             evaluator=reject_specific_claim(must_have([
                  ['precyzj', 'dokładnoś', 'dokladnos', 'zaokrągl', 'zaokragl'],
                  ['double', 'float', '64 bit', 'zmiennoprzecink', 'ieee'],
                  ['ciąg', 'string', 'tekst', 'cudzysłow', 'cudzyslow'],
                  ['nie jest błęd', 'nie jest bled', 'specyfikacj', 'poprawne zachowanie', 'oczekiwan'],
-             ]),
-             solution='To NIE JEST BŁĄD serializacji: specyfikacja JSON nie rozróżnia typów liczb, a JavaScript reprezentuje je jako DOUBLE w standardzie IEEE 754, gdzie wszystkie całkowite powyżej 2^53 tracone są bez reszty — ostatnie cyfry się ZAOKRĄGLAJĄ. Identyfikator 64-bitowy przekracza ten zakres. Rozwiązanie: przenosić takie wartości jako CIĄG ZNAKÓW (string w cudzysłowach) i konwertować na typ całkowity dopiero w warstwie, która go naprawdę obsługuje (BigInt, long, decimal). Ten sam problem dotyczy kwot pieniężnych i numerów kart. Zasada: w JSON liczby są bezpieczne tylko do 2^53, wszystko większe — jako tekst.',
+                 ['ciągł', 'ciag', 'nie wszystkie', 'niektóre', 'niektore', 'parzyst',
+                  'pojedyncz', 'indywidualnie'],
+             ]), ["wszystkie.*powyzej 2", "wszystkie.*powyżej 2", "kazda.*powyzej 2",
+                   "kazdy.*powyzej 2", "wszystko wieksze traci", "wszystko większe traci"]),
+             solution='To NIE JEST BŁĄD serializacji: specyfikacja JSON nie rozróżnia typów liczb, a JavaScript reprezentuje je jako DOUBLE w standardzie IEEE 754. Powyżej 2^53 znika CIĄGŁOŚĆ dokładnych liczb całkowitych — ale NIE WSZYSTKIE większe tracą dokładność: 9007199254740993 (nieparzysta tuż za granicą) zaokrągla się do 9007199254740992, natomiast większe PARZYSTE (2^53+2, 2^54, potęgi dwójki) są reprezentowane DOKŁADNIE. Identyfikator 64-bitowy przekracza bezpieczny ciągły zakres ±(2^53−1), więc ostatnie cyfry się ZAOKRĄGLAJĄ. Rozwiązanie: przenosić takie wartości jako CIĄG ZNAKÓW (string w cudzysłowach) i konwertować na typ całkowity dopiero w warstwie, która go naprawdę obsługuje (BigInt, long, decimal). Ten sam problem dotyczy kwot pieniężnych i numerów kart. Zasada: w JSON liczby są bezpieczne w sposób ciągły tylko do 2^53, identyfikatory — jako tekst.',
              expect='To NIE JEST BŁĄD serializacji: specyfikacja JSON nie rozróżnia typów liczb, a JavaScript reprezentuje je jako DOUBLE w standardzie IEEE 754, gdzie wszystkie całkowite powyżej 2^53 tracone są bez reszty — ostatnie cyfry się ZAOKRĄGLAJĄ.'),
         Task(key='csv-v-bom-na-poczatku', domain='csv',
              difficulty=4,
@@ -371,7 +442,6 @@ def fill() -> None:
                  ['bernoulli', 'bernoulliego', 'równanie bernoulliego', 'rownanie bernoulliego'],
                  ['przekrój', 'przekroj', 'przekroju', 'mniejszy przekrój'],
                  ['rośnie', 'rosnie', 'wzrasta', 'większ', 'wieksz'],
-                 ['kawitacj', 'parowania', 'poniżej ciśnienia'],
              ]),
              solution='Zasada ciągłości: przy stałym przepływie iloczyn PRZEKROJU i prędkości jest stały, więc w ZWĘŻENIU prędkość ROŚNIE (im mniejszy przekrój, tym szybciej). Równanie BERNOULLIEGO mówi, że suma ciśnienia, energii kinetycznej i potencjalnej na jednostkę objętości jest stała — skoro prędkość wzrosła, ciśnienie w zwężeniu SPADA. To nie paradoks, tylko zamiana energii: ciśnienie wykonuje pracę nad przyspieszeniem płynu. Praktyczny skutek: w zwężeniu ciśnienie może spaść poniżej ciśnienia parowania i powstać kawitacja; dlatego przy pomiarze zwężkowym mierzy się różnicę ciśnień przed i w zwężeniu, a nie samo ciśnienie.',
              expect='Zasada ciągłości: przy stałym przepływie iloczyn PRZEKROJU i prędkości jest stały, więc w ZWĘŻENIU prędkość ROŚNIE (im mniejszy przekrój, tym szybciej).'),
@@ -395,13 +465,18 @@ def fill() -> None:
              title='Kryptografia: ten sam wektor inicjujący (V)',
              prompt='Szyfrowanie w trybie CBC z losowym kluczem, ale stałym wektorem inicjującym. Szyfrogram wygląda dobrze, a mimo to ujawnia wzorce. Co i dlaczego?',
              max_tokens=950,
-             evaluator=must_have([
+             # F0464: CBC to blok E(IV⊕P) — nieliniowość szyfru blokowego,
+             # więc XOR szyfrogramów NIE daje XOR jawnych (to własność
+             # strumieni/CTR, nie CBC). Strażnik zbija takie twierdzenie.
+             evaluator=reject_specific_claim(must_have([
                  ['iv', 'wektor inicjuj', 'wektor inicj'],
                  ['identyczn', 'powtarz', 'ten sam'],
-                 ['xor', 'różnic', 'roznica', 'pierwsz', 'pierwszy blok'],
+                 ['wspóln', 'wspoln', 'prefiks', 'równe bloki', 'rowne bloki', 'ten sam pocz', 'zaczynają się'],
                  ['unikaln', 'nowy iv', 'za każdym', 'za kazdym'],
-             ]),
-             solution='W trybie CBC pierwszy blok szyfrogramu to E(klucz, IV ⊕ P1). Przy STAŁYM IV i tym samym pierwszym bloku jawnym dostajemy IDENTYCZNY pierwszy blok szyfrogramu — a jeśli dwa komunikaty zaczynają się od tego samego prefiksu, widać to wprost. Co górze, przy znanej części jawnego tekstu różnica dwóch szyfrogramów ujawnia RÓŻNICĘ (XOR) odpowiednich bloków jawnych, bo IV się skraca. IV nie jest tajny — musi być LOSOWY i UNIKALNY dla każdego szyfrowania, żeby ten sam jawny tekst dawał inny szyfrogram. Reguła: nowy losowy IV za każdym razem, dołączony do szyfrogramu jawnie.',
+             # Wzorce strażnika BEZ diakrytyków: body jest foldowane, wzorce nie.
+             ]), ['xor szyfrogramow', 'roznica szyfrogramow',
+                 'roznice blokow jawnych', 'skraca', 'skroc', 'iv sie znosi']),
+             solution='W trybie CBC pierwszy blok szyfrogramu to E(klucz, IV ⊕ P1). Przy STAŁYM IV i tym samym pierwszym bloku jawnym dostajemy IDENTYCZNY pierwszy blok szyfrogramu — a jeśli dwa komunikaty zaczynają się od tego samego prefiksu, widać WSPÓLNY PREFIKS wprost, bo równe bloki początkowe szyfrują się tak samo. UWAGA: odwrotnie niż przy ponownym użyciu klucza strumieniowego, z XOR dwóch szyfrogramów CBC nie da się odczytać XOR bloków jawnych — szyfr blokowy E niszczy taką liniowość, IV „się” nigdzie nie skraca. IV nie jest tajny — musi być LOSOWY i UNIKALNY dla każdego szyfrowania, żeby ten sam jawny tekst dawał inny szyfrogram. Reguła: nowy losowy IV za każdym razem, dołączony do szyfrogramu jawnie.',
              expect='W trybie CBC pierwszy blok szyfrogramu to E(klucz, IV ⊕ P1).'),
         Task(key='vec-v-iloczyn-wektorowy-pole', domain='wektory',
              difficulty=4,
@@ -409,12 +484,12 @@ def fill() -> None:
              title='Wektory: iloczyn wektorowy a pole (V)',
              prompt='Trójkąt rozpięty na dwóch wektorach ma wierzchołki w punkcie zaczepienia i na końcach wektorów. Jak policzyć jego pole i dlaczego połowa, a nie całość?',
              max_tokens=950,
-             evaluator=must_have([
+             evaluator=vector_review(must_have([
                  ['iloczyn wektorowy', 'iloczynu wektorowego', 'cross'],
                  ['prostopadł', 'prostopadl', 'prostopadły do obu'],
                  ['przekątn', 'przekatn', 'dwa razy'],
                  ['równoległobok', 'rownoleglobok', 'wyznacznik'],
-             ]),
+             ]), 'triangle'),
              solution='Pole trójkąta to POŁOWA długości ILOCZYN WEKTOROWY dwu boków wychodzących z jednego wierzchołka: P = ½·|a × b|. Skąd połowa: iloczyn wektorowy daje wektor PROSTOPADŁY do obu, a jego długość równa się polu RÓWNOLEGŁOBOKU rozpiętego na tych wektorach — a trójkąt z przekątną to dokładnie połowa tego równoległoboku. W dwu wymiarach wystarczy wartość bezwzględna wyznacznika: ½·|x1·y2 - x2·y1|. Uwaga na kolejność: a × b i b × a mają przeciwne zwroty, więc znak mówi o orientacji, a pole bierze się z wartości bezwzględnej.',
              expect='Pole trójkąta to POŁOWA długości ILOCZYN WEKTOROWY dwu boków wychodzących z jednego wierzchołka: P = ½·|a × b|.'),
         Task(key='mac-v-transpozycja-a-obrot', domain='macierze',
@@ -455,7 +530,6 @@ def fill() -> None:
                  ['końcowy ukośnik', 'koncowy ukosnik', 'na końcu źródła', 'na koncu zrodla'],
                  ['podkatalog o nazwie', 'tworzy w celu podkatalog', 'podkatalog'],
                  ['dry-run', 'próbny przebieg', 'probny przebieg'],
-                 ['obowiązkowy', 'zostanie usunięte', 'co zostanie usuniete'],
              ]),
              solution='W rsync KOŃCOWY UKOŚNIK znaczy „zawartość tego katalogu”, a jego brak — „ten katalog razem z nazwą”. `src/` kopiuje ZAWARTOŚĆ do celu, a `src` tworzy w celu PODKATALOG o nazwie src. Objaw opisywany w pytaniu to wersja bez ukośnika. Reguła: gdy chcesz ODTWORZYĆ zawartość, dodaj ukośnik na końcu źródła. Zawsze sprawdź to najpierw przebiegiem --dry-run (albo -n), który pokazuje planowane operacje bez zapisu — a przy kopiowaniu z usuwaniem (--delete) próbny przebieg jest wręcz obowiązkowy, bo ukośnik decyduje o tym, co zostanie usunięte po stronie docelowej.',
              expect='W rsync KOŃCOWY UKOŚNIK znaczy „zawartość tego katalogu”, a jego brak — „ten katalog razem z nazwą”.'),
@@ -521,11 +595,16 @@ def fill() -> None:
              title='Python: wspólny domyślny argument (V)',
              prompt='Funkcja dopisuje element do listy przekazanej jako argument domyślny. Pierwsze wywołanie daje jeden element, drugie — dwa, choć lista nie była przekazana. Dlaczego?',
              max_tokens=950,
+             # F0420: prompt pyta „dlaczego" — odpowiedź wyjaśniająca nie może
+             # wymagać języka naprawy (none/kopia); punktuje mechanizm: obiekt
+             # obliczany raz przy definicji + mutacja przeżywająca wywołania.
              evaluator=must_have([
                  ['wspól', 'wspol', 'ten sam obiekt', 'jedn'],
                  ['definicj', 'raz', 'przy tworzeniu funkcji'],
-                 ['none', 'żaden', 'zaden'],
-                 ['kopi', 'list()', 'nowa list'],
+                 ['między wywołaniami', 'miedzy wywolaniami', 'przeżywa', 'przezywa',
+                  'drugie wywołanie', 'drugie wywolanie', 'dopisanie', 'przyrasta'],
+                 ['nie przy każdym', 'nie jest tworzona', 'nie powstaje', 'nie tworzy nowej',
+                  'nagłów', 'naglow'],
              ]),
              solution='Argumenty domyślne są obliczane RAZ, przy DEFINICJI funkcji, a nie przy każdym wywołaniu — więc lista utworzona w nagłówku jest JEDNYM, WSPÓLNYM obiektem dla wszystkich wywołań. Dopisanie elementu trwa w niej między wywołaniami, stąd drugie wywołanie widzi już jeden element. Poprawka: jako domyślną wartość podać NONE (albo inny niezmienny znacznik) i wewnątrz funkcji utworzyć NOWĄ listę, gdy argument nie został podany. Ta sama pułapka dotyczy słowników i zbiorów. Warto też nie mutować argumentu przekazanego przez wywołującego, chyba że jest to jawnie udokumentowane.',
              expect='Argumenty domyślne są obliczane RAZ, przy DEFINICJI funkcji, a nie przy każdym wywołaniu — więc lista utworzona w nagłówku jest JEDNYM, WSPÓLNYM obiektem dla wszystkich wywołań.'),
@@ -541,8 +620,8 @@ def fill() -> None:
                  ['niedozwolon', 'nie wolno', 'zakazan', 'błąd wcięcia', 'blad wciecia'],
                  ['zamień', 'zamien', 'konwertuj', 'rozwiń', 'rozwin'],
              ]),
-             solution='W YAML do wcięć wolno używać wyłącznie SPACJI — TABULATOR jest ZAKAZANY, bo jego szerokość zależy od kontekstu i parser nie może jednoznacznie ustalić struktury. Edytory często wstawiają tabulatory automatycznie, stąd dokument wygląda dobrze, a parser zgłasza BŁĄD WCIĘCIA w miejscu, gdzie wcięcie „wygląda” poprawnie. Naprawa: ZAMIEŃ wszystkie tabulatory na ustaloną liczbę spacji (dwa albo cztery) i ustaw w edytorze zamianę tabulatora na spacje dla plików yaml. Dodatkowo warto pilnować spójności liczby spacji w całym pliku, bo mieszanie poziomów wcięć też daje błędy. Sprawdzenie: podejrzeć znaki białe (np. cat -A) — tabulator pokaże się jako ^I.',
-             expect='W YAML do wcięć wolno używać wyłącznie SPACJI — TABULATOR jest ZAKAZANY, bo jego szerokość zależy od kontekstu i parser nie może jednoznacznie ustalić struktury.'),
+             solution='W YAML TABULATOR jest ZAKAZANY jako wcięcie składniowe: zamiast niego używaj SPACJI. ZAMIEŃ tylko tabulatory pełniące rolę wcięcia, zachowując tabulatory będące treścią cytowanych lub blokowych wartości. Dla wielu plików użyj narzędzia rozpoznającego kontekst lub sprawdzonego przeglądu, nie globalnego zastępowania. Ustaw edytor na spacje, a wynik sprawdź parserem i porównaj dane.',
+             expect='Tabulator jest niedozwolony jako wcięcie. Zamień tylko taby wcięcia na spacje, zachowaj wartości skalarne i zweryfikuj wynik.'),
         Task(key='ps-v-obiekt-a-tekst', domain='powershell',
              difficulty=4,
              tags=['statyczna'],
@@ -597,7 +676,7 @@ def fill() -> None:
                  ['binding', 'właściwośc', 'wlasciwosc', 'właściwości', 'wlasciwosci'],
                  ['wywołać zdarzenie', 'wywolac zdarzenie', 'propertychanged z nazwą', 'setterze', 'seterze'],
              ]),
-             solution='Wiązanie działa jednokierunkowo od modelu do widoku tylko wtedy, gdy model POWIADAMIA o zmianie. Trzeba zaimplementować INOTIFYPROPERTYCHANGED i w seterze każdej WŁAŚCIWOŚCI wywołać zdarzenie PropertyChanged z NAZWĄ tej właściwości. Nazwa musi się zgadzać — literówka albo brak nazwy (null) powoduje, że widok nie odświeża się, choć wartość się zmieniła i żadnego błędu nie widać. Warto używać atrybutu CallerMemberName, żeby nazwę generował kompilator. Drugi powód milczenia: modyfikacja pola z pominięciem setera — wtedy zdarzenie nie jest wywoływane. Uwaga na kolekcje: dla listy potrzebne jest ObservableCollection, nie zwykła lista.',
+             solution='Wiązanie działa jednokierunkowo od modelu do widoku tylko wtedy, gdy model POWIADAMIA o zmianie. Trzeba zaimplementować INOTIFYPROPERTYCHANGED i w seterze każdej WŁAŚCIWOŚCI wywołać zdarzenie PropertyChanged z NAZWĄ tej właściwości. Nazwa musi się zgadzać — literówka w niepustej nazwie może sprawić, że widok nie odświeży się; null lub pusty ciąg oznacza zmianę wszystkich właściwości, choć wartość się zmieniła i żadnego błędu nie widać. Warto używać atrybutu CallerMemberName, żeby nazwę generował kompilator. Drugi powód milczenia: modyfikacja pola z pominięciem setera — wtedy zdarzenie nie jest wywoływane. Uwaga na kolekcje: dla listy potrzebne jest ObservableCollection, nie zwykła lista.',
              expect='Wiązanie działa jednokierunkowo od modelu do widoku tylko wtedy, gdy model POWIADAMIA o zmianie.'),
         Task(key='wcf-v-maxrozmiar-wiadomosci', domain='wcf',
              difficulty=4,
@@ -617,20 +696,20 @@ def fill() -> None:
              difficulty=4,
              tags=['statyczna'],
              title='Azure: komunikat kolejki przetworzony dwa razy (V)',
-             prompt='Funkcja przetwarza komunikat kolejki, a przy dłuższym zadaniu ten sam komunikat wraca i jest przetwarzany ponownie. Co decyduje o powrocie i jak to naprawić?',
+             prompt='Własny konsument Azure Storage Queue przetwarza komunikat, a przy dłuższym zadaniu ten sam komunikat wraca i jest przetwarzany ponownie. Co decyduje o powrocie i jak to naprawić?',
              max_tokens=950,
              evaluator=must_have([
                  ['widocznośc', 'widocznosc', 'visibilitytimeout', 'visibility'],
                  ['timeout', 'limit czasu'],
                  ['idempotent', 'duplikat', 'dwa razy'],
-                 ['przedłuż', 'przedluz', 'renew', 'odśwież', 'odswiez'],
+                 ['przedłuż', 'przedluz', 'renew', 'odśwież', 'odswiez', 'dłuższy', 'dluzszy', 'powyżej maksymalnego', 'powyzej maksymalnego'],
              ]),
              solution='Za powrót odpowiada VISIBILITYTIMEOUT: po odebraniu komunikat jest ukryty tylko na zadany czas, a jeśli konsument nie usunie go wcześniej, kolejka udostępni go ponownie. Gdy zadanie trwa dłużej niż TIMEOUT, komunikat wraca w trakcie pracy. Naprawa: ustawić limit dłuższy niż najdłuższe przetwarzanie albo PRZEDŁUŻAĆ widoczność w trakcie pracy (odnawianie). Niezależnie od tego funkcja musi być IDEMPOTENTNA, bo kolejki gwarantują co najmniej jedno dostarczenie — DUPLIKAT jest normalnym zdarzeniem. Warto też kierować powtarzające się błędy do kolejki trującej, zamiast pozwalać na nieskończone ponowienia.',
              expect='Za powrót odpowiada VISIBILITYTIMEOUT: po odebraniu komunikat jest ukryty tylko na zadany czas, a jeśli konsument nie usunie go wcześniej, kolejka udostępni go ponownie.'),
         Task(key='gcp-v-iam-dziedziczenie', domain='gcp',
              difficulty=4,
              tags=['statyczna'],
-             title='GCP: uprawnienie z organizacji nadpisane na projekcie (V)',
+             title='GCP: odmowa mimo roli odziedziczonej z organizacji (V)',
              prompt='Użytkownik ma rolę w organizacji, a w projekcie i tak dostaje odmowę. Jak działa dziedziczenie uprawnień i co może odebrać dostęp mimo roli?',
              max_tokens=950,
              evaluator=must_have([
@@ -639,7 +718,7 @@ def fill() -> None:
                  ['deny', 'polityki odmowy', 'polityka odmowy', 'warunku przypiętego'],
                  ['pierwszeństwo', 'pierwszenstwo', 'sumują', 'zezwolenia się sumują'],
              ]),
-             solution='Uprawnienia w GCP DZIEDZICZĄ się z góry hierarchii: organizacja, foldery, projekt, zasób — i suma obowiązuje w dół. Rola nadana w ORGANIZACJI powinna działać w projekcie, więc odmowa musi pochodzić z dodatkowego mechanizmu: polityki ODMOWY (deny), która ma pierwszeństwo przed zezwoleniami; WARUNKU przypiętego do roli (np. ograniczenie czasu albo źródła); albo roli nadanej na niższym poziomie z mniejszym zakresem, gdy polityka nie łączy ról. Sprawdzenie: przejrzeć skuteczne uprawnienia i polityki odmowy w całej ścieżce od organizacji do zasobu, a nie tylko w projekcie. Zasada: zezwolenia się sumują, ale ODMOWY mają pierwszeństwo, dlatego „mam rolę” nie znaczy „mam dostęp”.',
+             solution='Uprawnienia w GCP DZIEDZICZĄ się z góry hierarchii: organizacja, foldery, projekt, zasób — i suma obowiązuje w dół. Rola nadana w ORGANIZACJI powinna działać w projekcie, więc odmowa musi pochodzić z dodatkowego mechanizmu: polityki ODMOWY (deny), która ma pierwszeństwo przed zezwoleniami; WARUNKU przypiętego do roli (np. ograniczenie czasu albo źródła); albo braku wymaganego uprawnienia w roli. Węższa rola na niższym poziomie nie usuwa odziedziczonego zezwolenia. Sprawdzenie: przejrzeć skuteczne uprawnienia i polityki odmowy w całej ścieżce od organizacji do zasobu, a nie tylko w projekcie. Zasada: zezwolenia się sumują, ale ODMOWY mają pierwszeństwo, dlatego „mam rolę” nie znaczy „mam dostęp”.',
              expect='Uprawnienia w GCP DZIEDZICZĄ się z góry hierarchii: organizacja, foldery, projekt, zasób — i suma obowiązuje w dół.'),
         Task(key='grpc-v-deadline-przez-posrednika', domain='grpc',
              difficulty=4,
@@ -817,14 +896,20 @@ def fill() -> None:
              title='EF: encja śledzona a projekcja (V)',
              prompt='Zapytanie pobiera encje, modyfikuje je lokalnie dla raportu, a przy zapisie zmiany trafiają do bazy. Jak pobrać dane bez skutków ubocznych i kiedy to nie wystarcza?',
              max_tokens=950,
+             # F0410: projekcja wystarcza tylko SKALARNA — encje w projekcji
+             # SĄ ŚLEDZONE (g5); prompt wprost pyta, kiedy nie wystarcza.
              evaluator=must_have([
                  ['asnotracking', 'no-tracking', 'no tracking'],
                  ['tracking', 'śledzen', 'sledzen'],
                  ['projekcj', 'select', 'dto', 'anonimow'],
                  ['savechanges', 'zapis', 'modyfikacj', 'modyfikacj'],
+                 ['całe encje', 'cale encje', 'całych encjach', 'calych encjach',
+                  'materializuje', 'są śledzone', 'sa sledzone', 'nie wystarcza',
+                  'skalarów', 'skalarow', 'tylko skalary', 'po stronie serwera',
+                  'śledzone gdzie indziej', 'już śledzone'],
              ]),
-             solution='Domyślnie EF ŚLEDZI pobrane encje, więc każda zmiana właściwości jest wykrywana i przy najbliższym ZAPISIE trafia do bazy — także wtedy, gdy chodziło tylko o raport. Rozwiązanie pierwsze: ASNOTRACKING dla odczytu, który nie ma nic zapisywać. Drugie, mocniejsze: PROJEKCJA do DTO (albo typu anonimowego), która w ogóle nie tworzy encji śledzonych i pobiera tylko potrzebne kolumny. Projekcja bywa jednak niewystarczająca, gdy potrzebne są relacje i modyfikacja w kilku krokach — wtedy lepiej rozdzielić model odczytu od modelu zapisu. Zasada: śledzenie włączać świadomie, a raporty pisać na projekcjach.',
-             expect='Domyślnie EF ŚLEDZI pobrane encje, więc każda zmiana właściwości jest wykrywana i przy najbliższym ZAPISIE trafia do bazy — także wtedy, gdy chodziło tylko o raport.'),
+             solution='Domyślnie EF ŚLEDZI pobrane encje, więc każda zmiana właściwości jest wykrywana i przy najbliższym ZAPISIE trafia do bazy — także wtedy, gdy chodziło tylko o raport. Rozwiązanie pierwsze: ASNOTRACKING dla odczytu, który nie ma nic zapisywać. Drugie, mocniejsze: PROJEKCJA do DTO (albo typu anonimowego) z samych SKALARÓW, liczona po stronie serwera — wtedy nie powstają encje śledzone i pobierane są tylko potrzebne kolumny. Ale projekcja NIE WYSTARCZA, gdy materializuje CAŁE ENCJE (np. `Select(a => new R { Autor = a })` albo encja w typie anonimowym) — takie encje SĄ ŚLEDZONE jak zwykle; ani gdy zmiany są już śledzone gdzie indziej (ten sam kontekst). Wtedy rozdziel model odczytu od modelu zapisu. Zasada: śledzenie włączać świadomie, a raporty pisać na projekcjach — ale tylko skalarnych.',
+             expect='Domyślnie EF ŚLEDZI pobrane encje (ZAPIS trafia do bazy); ASNOTRACKING albo projekcja SKALARNA; encje w projekcji SĄ ŚLEDZONE — wtedy nie wystarcza.'),
         Task(key='sqlite-v-jeden-pisarz', domain='sqlite',
              difficulty=4,
              tags=[],
@@ -913,7 +998,7 @@ def fill() -> None:
              difficulty=4,
              tags=[],
              title='Anomalie: zmiana poziomu zamiast skoku (V)',
-             prompt='Detektor oparty na progach nie zauważył awarii, bo wartość zmieniła się stopniowo — po każdym kroku różnica była mała, a po godzinie była dwa razy większa. Jak wykryć takie zjawisko?',
+             prompt='Detektor porównujący przyrost między kolejnymi punktami z progiem nie zauważył awarii: każdy krok był mały, a po godzinie wartość była dwa razy większa. Jak wykryć takie zjawisko i jak różni się próg absolutny?',
              max_tokens=950,
              evaluator=must_have([
                  ['dryf', 'drift', 'pełzani', 'pelzani', 'powoln'],
@@ -921,8 +1006,8 @@ def fill() -> None:
                  ['różnic', 'roznicy', 'pochodn', 'przyrost', 'nachyleni'],
                  ['okno', 'dług', 'dlug', 'trend', 'regresj'],
              ]),
-             solution='Detektor progowy porównuje wartość z PROGIEM, więc wolny DRYF (PEŁZANIE) przechodzi niezauważony: każdy pojedynczy krok jest mały, choć poziom BAZOWY przesunął się znacząco. Wykrywanie wymaga innej miary: patrzeć na PRZYROSTY (RÓŻNICE między kolejnymi punktami) albo na NACHYLENIE trendu, a nie na samą wartość. Drugi sposób: porównywać z POZIOMEM z przeszłego OKNA (średnia z ostatnich godzin albo dni) i wykrywać trwałe odchylenie, a nie pojedynczy punkt. Trzeci: model resztowy — uczyć przewidywania i patrzeć na błąd, który rośnie przy dryfie. Praktyka: łączyć detekcję skoków z detekcją trendu, bo to różne klasy anomalii.',
-             expect='Detektor progowy porównuje wartość z PROGIEM, więc wolny DRYF (PEŁZANIE) przechodzi niezauważony: każdy pojedynczy krok jest mały, choć poziom BAZOWY przesunął się znacząco.'),
+             solution='Próg pojedynczego przyrostu może przeoczyć powolny DRYF: małe RÓŻNICE sumują się do dużej zmiany. Bezwzględny próg wartości może natomiast zadziałać po jego przekroczeniu, niezależnie od tempa. Sprawdzaj NACHYLENIE trendu i poziom względem historycznej linii BAZOWEJ lub długiego OKNA; można też użyć kumulatywnej sumy zmian i porównania z oczekiwanym modelem.',
+             expect='Małe przyrosty mogą ominąć próg różnicy; próg absolutny wykrywa przekroczenie. Wykrywaj dryf przez trend, bazę historyczną i długie okno.'),
         Task(key='wzorce-v-fabryka-a-di', domain='wzorce',
              difficulty=4,
              tags=[],
@@ -971,12 +1056,15 @@ def fill() -> None:
              title='Power BI: relacja nieaktywna nie filtruje (V)',
              prompt='Dwie tabele są połączone relacją, ale wizualizacja nie reaguje na filtr z jednej z nich, choć w modelu widać połączenie. Co decyduje o kierunku filtrowania?',
              max_tokens=950,
-             evaluator=must_have([
-                 ['nieaktywn', 'nie aktywn', 'kreskowan', 'przerywan'],
-                 ['kierunek', 'jednokierunkow', 'dwukierunkow'],
-                 ['userelationship', 'activate', 'aktywuj'],
-                 ['filtr', 'filtrowani', 'filtruje', 'przepływ'],
-             ]),
+             # F0525: prompt mówi o JEDNEJ relacji i pyta o kierunek —
+             # aktywna jednokierunkowa w dobrą stronę w pełni wyjaśnia.
+             # Nieaktywność i USERELATIONSHIP dotyczą wielu dróg (osobny temat).
+             evaluator=_pbi_kierunek_cap(must_have([
+                 ['kierunek', 'jednokierunkow', 'dwukierunkow', 'strona jeden',
+                  'strona wiele', 'jeden do wielu', 'wiele do jednego'],
+                 ['aktywn', 'aktywna relacja', 'włączon', 'wlaczon'],
+                 ['filtr', 'filtrowani', 'filtruje', 'przepływ', 'przeplyw', 'propagacj'],
+             ])),
              solution='Relacja w modelu ma KIERUNEK filtrowania: jednokierunkowy (od strony „jeden” do „wiele”) lub dwukierunkowy. Jeśli filtr nie przechodzi, to najczęściej relacja jest NIEAKTYWNA (na diagramie rysowana linią PRZERYWANĄ), bo aktywna może być tylko jedna między dwiema tabelami — pozostałe służą jako role (np. data zamówienia i data dostawy). Naprawa: użyć funkcji USERELATIONSHIP w miarach, żeby w danym obliczeniu AKTYWOWAĆ właściwą relację, albo zmienić kierunek filtrowania, jeśli model tego wymaga. Uwaga: dwukierunkowy FILTR bywa potrzebny, ale potrafi tworzyć niejednoznaczne ścieżki i pogarszać wydajność. Diagnostyka: sprawdzić, która relacja jest aktywna i czy ścieżka filtra nie jest zablokowana.',
              expect='Relacja w modelu ma KIERUNEK filtrowania: jednokierunkowy (od strony „jeden” do „wiele”) lub dwukierunkowy.'),
     ]

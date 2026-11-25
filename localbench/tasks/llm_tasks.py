@@ -5,6 +5,7 @@ import re
 
 from . import Task, register
 from ._ext import kw, kw_negacja, num, num_any, has_num
+from ._llm_model_review import model_comparison
 
 _T: list[Task] = []
 
@@ -40,7 +41,7 @@ _T += [
          evaluator=kw([("przekroczenie", ["przekrocz", "ucięc", "uciec", "obcięc", "obciec", "nie zmieści", "nie zmiesci",
                                           "braknie", "brak miejsca", "nie starczy"]),
                        ("rozw1: chunking/streszczenie", ["chunk", "streszcz", "podziel", "skróć prompt", "skroc prompt", "rag"]),
-                       ("rozw2: więcej kontekstu/streaming", ["zwiększ", "zwieksz", "ctx", "n_ctx", "streaming", "krótsz", "krotsz"])]),
+                       ("rozw2: więcej kontekstu/krótsza odpowiedź", ["zwiększ", "zwieksz", "większ", "wieksz", "ctx", "n_ctx", "krótsz", "krotsz"])]),
          expect="Braknie miejsca: 7000+2000 > 8192, odpowiedź zostanie ucięta (albo prompt obcięty na początku). "
                 "Naprawa: skrócenie/streszczenie promptu lub chunking/RAG, ewentualnie większe okno (n_ctx)."),
     Task(key="llm-kwantyzacja", domain="llm", difficulty=2, lang="pl", title="LLM: kwantyzacja GGUF",
@@ -110,10 +111,10 @@ _T += [
                        ("prefill równoległy", ["równolegl", "rownolegl", "batch", "wszystkie tokeny naraz", "macierz"]),
                        ("decode sekwencyjny", ["sekwencyjn", "jeden token", "po jednym", "autoregres", "kolejno", "token po tokenie", "po kolei"]),
                        ("fa/batch", ["fa", "flash", "batch", "-b", "ub", "kafelk"])]),
-         expect="KV cache przechowuje klucze i wartości z poprzednich tokenów, żeby nie liczyć ich ponownie. "
-                "Prefill przetwarza cały prompt równolegle (duży batch, ograniczony pamięcią), decode generuje "
-                "token po tokenie i jest ograniczony przepustowością pamięci. Flash attention przyspiesza obie "
-                "fazy, a -b/-ub zwiększają batch przy prefills, co podnosi prefill tok/s kosztem RAM."),
+         expect="KV cache przechowuje klucze i wartości poprzednich tokenów. Prefill przetwarza wiele "
+                "pozycji równolegle, decode generuje token po tokenie. Flash Attention może ograniczać ruch "
+                "pamięci; -b i -ub wyznaczają maksymalny batch logiczny i fizyczny mikro-batch. "
+                "Wpływ na szybkość i pamięć zależy od modelu, sprzętu i konfiguracji."),
     Task(key="llm-ewaluacja", domain="llm", difficulty=3, lang="pl", title="LLM: benchmarki i ich pułapki",
          prompt=("Dlaczego wyniki benchmarków LLM bywają zawyżone? Wymień 3 zjawiska (po jednym zdaniu każde) "
                  "i podaj, jak temu przeciwdziałać w domowym benchmarku."),
@@ -178,15 +179,12 @@ _T += [
                 "cosine, bo kierunek wektora niesie znaczenie, a długość bywa artefaktem (cosine jest "
                 "niewrażliwe na skalę). cos(a,b) = (a·b) / (||a||·||b||)."),
     Task(key="llm-rozmiar-vs-jakosc", domain="llm", difficulty=2, lang="pl", title="LLM: rozmiar a jakość na CPU",
-         prompt=("Masz CPU i 16 GB RAM. Co da lepsze wyniki w praktyce: 3B Q8 czy 7B Q4? Odpowiedz jednoznacznie "
-                 "i uzasadnij w 2-3 zdaniach, odwołując się do jakości i prędkości."),
+         prompt=("Masz CPU i 16 GB RAM. Porównaj 3B Q8 i 7B Q4, ale nie podano nazw modeli ani "
+                 "docelowych zadań. Czy można wskazać jednoznacznego zwycięzcę? Wyjaśnij kompromis "
+                 "jakości i prędkości oraz jak podjąć decyzję. Odpowiedz w 2–3 zdaniach."),
          max_tokens=400,
-         evaluator=kw([("wybór", ["7b", "7 b", "większ", "wieksz", "q4"]),
-                       ("jakość", ["jakoś", "jakos", "rozum", "wied", "zdoln"]),
-                       ("prędkość/RAM", ["wolniejsz", "szybsz", "ram", "pamięc", "pamiec", "tok/s"])]),
-         expect="Zwykle 7B Q4 bije 3B Q8: parametry dają większe zdolności niż precyzja, a Q4 dla 7B mieści się "
-                "w ~4 GB. 3B Q8 jest szybszy, ale słabszy merytorycznie — wybór zależy od budżetu czasu, "
-                "ale domyślnie 7B Q4 daje lepszą jakość."),
+         evaluator=model_comparison,
+         expect="Bez konkretnych modeli i zadań nie ma uniwersalnego wyboru; jakość i szybkość należy zmierzyć na docelowym CPU."),
     Task(key="llm-liczenie-tokenow", domain="llm", difficulty=2, lang="pl", title="LLM: szacowanie kosztu",
          prompt=("Prompt ma 3200 tokenów, odpowiedź 800 tokenów. Model generuje 25 tok/s, prefill 400 tok/s. "
                  "Ile potrwa odpowiedź (bez narzutu)? Podaj wynik w sekundach z dokładnością do 0,1 s."),
@@ -202,16 +200,18 @@ _T += [
          expect="Zbiór: A, B, C — skumulowane prawdopodobieństwo A+B = 0.8 < 0.85, więc trzeba dodać C (0.95 ≥ 0.85). "
                 "D to już ogon odcięty przez nucleus."),
     Task(key="llm-mit-apache", domain="llm", difficulty=3, lang="pl", title="LLM: licencje modeli",
-         prompt=("Czym różni się licencja Apache 2.0 od Llama Community License w praktyce wdrożenia komercyjnego? "
+         prompt=("Czym różni się licencja Apache 2.0 od Meta Llama 3 Community License (18 kwietnia 2024) w praktyce wdrożenia komercyjnego? "
                  "Podaj dwie konkretne różnice i jedno ograniczenie Llamy."),
          max_tokens=800,
          evaluator=kw([("apache permisywna", ["permisywn", "swobodn", "bez ogranicze", "komercyjn", "patent"]),
-                       ("llama klauzula", ["klauzul", "100 mln", "100m", "miesięczn", "miesieczn", "umow", "umowa z meta", "700 mln"]),
+                       ("llama klauzula", ["klauzul", "miesięczn", "miesieczn", "umow", "umowa z meta", "700 mln"]),
                        ("ograniczenie", ["użytkownik", "uzytkownik", "zakaz", "nie wolno", "marketing", "nazw"])]),
-         expect="Apache 2.0 jest permisywna: użycie komercyjne bez dodatkowych warunków + grant patentowy. "
-                "Llama Community License ma klauzulę progową (jeśli produkt ma >700 mln aktywnych użytkowników "
-                "miesięcznie, potrzebna osobna licencja od Meta) oraz wymóg oznaczania „Built with Llama” "
-                "i ograniczenia co do używania nazwy. Przy małych wdrożeniach obie są w praktyce komercyjnie OK."),
+         expect=("Apache 2.0 jest permisywna i udziela licencji patentowej; nakłada też m.in. obowiązki "
+                 "dotyczące zachowania licencji i informacji o prawach. Meta Llama 3 ma odrębne warunki. "
+                 "Jeśli w dniu wydania wersji liczba aktywnych miesięcznie użytkowników produktów lub usług "
+                 "licencjobiorcy lub podmiotów powiązanych przekroczyła 700 mln w poprzednim miesiącu "
+                 "kalendarzowym, trzeba wystąpić do Meta o licencję i uzyskać zgodę przed korzystaniem. "
+                 "Przy udostępnianiu stosuje się m.in. oznaczenie Built with Meta Llama 3 i zasady użycia.")),
     Task(key="llm-speculative", domain="llm", difficulty=3, lang="pl", title="LLM: speculative decoding",
          prompt=("Na czym polega speculative decoding? Kiedy przynosi zysk, a kiedy szkodzi? "
                  "Odpowiedź w maksymalnie 4 zdaniach."),

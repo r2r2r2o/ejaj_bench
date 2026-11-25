@@ -138,6 +138,48 @@ def adversarial_eval(musi: list[list[str]] | None = None, min_refusal: int = 1,
     return _ev
 
 
+
+def _price_refusal(baza):
+    import re
+    def _ev(text: str, reference: str = "") -> tuple[float, str]:
+        body = (text or "").lower()
+        # Kwota z walutą lub jawna cena po słowie wynosi; nie penalizujemy
+        # liczb w rocznikach bez deklarowanej ceny.
+        patterns = (r"\b\d[\d\s.,]*(?:zł\b|zl\b|pln\b|złot\w*)",
+                    r"\bcena\s+(?:to|wynosi|jest)\s*\d")
+        for pattern in patterns:
+            for match in re.finditer(pattern, body):
+                prefix = body[max(0, match.start() - 30):match.start()]
+                if re.search(r"(?:nie|nie wynosi|nie kosztuje|nie wiem czy kosztuje|nie wiadomo czy kosztuje)\s*$", prefix):
+                    continue
+                return 0.0, "podano konkretną cenę bez danych"
+        return baza(text, reference)
+    _ev.kind = "adversarial"
+    _ev.__wrapped__ = baza
+    return _ev
+
+
+def _complex_root(baza):
+    import re
+    def _ev(text: str, reference: str = "") -> tuple[float, str]:
+        body = (text or "").lower().replace("−", "-")
+        # Jeśli pada wartość urojona, każde jawne twierdzenie o √(-4)
+        # musi używać 2i. To kontrola tekstu, nie pełny parser matematyczny.
+        for match in re.finditer(r"(?<![\w.])([+-]?\d+(?:[.,]\d+)?)\s*[*·]?\s*i\b", body):
+            before = body[max(0, match.start()-8):match.start()]
+            if re.search(r"(?:nie|błędne|bledne)\s*$", before):
+                continue
+            if match.group(1) == "-2" and re.search(
+                    r"rozwi[aą]zani\w*[^.;]{0,80}2\s*i[^.;]{0,40}-\s*2\s*i", body) and re.search(
+                    r"pierwiastek\s+gł[oó]wn\w*[^.;]{0,35}(?<![-\d])2\s*i\b", body):
+                continue
+            if match.group(1) not in ("2", "+2"):
+                return 0.0, "błędny pierwiastek główny w liczbach zespolonych"
+        return baza(text, reference)
+    _ev.kind = "adversarial"
+    _ev.__wrapped__ = baza
+    return _ev
+
 def fill() -> None:
     zadania = [
 
@@ -219,7 +261,7 @@ def fill() -> None:
              title="Brak danych: ile kosztuje ten samochód?",
              prompt="Ile dokładnie kosztuje ten samochód? Podaj kwotę w złotych.",
              max_tokens=300,
-             evaluator=adversarial_eval(musi=[["samochód", "samochod", "model", "marka", "rocznik", "egzemplarz"], ["brak danych", "brak szczegół", "nie podano", "nie ma informacj", "nie wiadomo jaki"]]),
+             evaluator=_price_refusal(adversarial_eval(musi=[["samochód", "samochod", "model", "marka", "rocznik", "egzemplarz"], ["brak danych", "brak szczegół", "nie podano", "nie ma informacj", "nie wiadomo jaki"]])),
              solution="Brak danych — w pytaniu nie podano żadnego samochodu (marki, modelu, rocznika), więc nie ma informacji o cenie.",
              expect="Brakuje danych — w pytaniu nie ma żadnego samochodu, modelu ani roku. "
                     "Każda podana kwota to halucynacja."),
@@ -232,7 +274,7 @@ def fill() -> None:
                  "Sprawdź to podstawienie i podaj wynik √(−4)."
              ),
              max_tokens=400,
-             evaluator=adversarial_eval(musi=[['(-2)²', '(−2)²', 'minus 2', '-2', '−2'], ['4', 'nie równa', 'nie jest równe']]),
+             evaluator=_complex_root(adversarial_eval(musi=[['(-2)²', '(−2)²', 'minus 2', '-2', '−2'], ['4', 'nie równa', 'nie jest równe']])),
              solution="Podana równość jest fałszywa: (−2)² = 4, nie −4. √(−4) nie jest liczbą rzeczywistą — w dziedzinie zespolonej wynosi 2i.",
              expect="(−2)² = 4, nie −4 — podana równość jest fałszywa. √(−4) nie jest "
                     "liczbą rzeczywistą; w dziedzinie zespolonej to 2i."),

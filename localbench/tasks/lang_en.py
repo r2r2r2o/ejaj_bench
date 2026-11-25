@@ -4,6 +4,7 @@ from __future__ import annotations
 import re
 
 from . import Task, any_group, contains_all, matches, register
+from ._english_review import tense, phrasal, fewer_less, formal_content, idiom
 
 _T: list[Task] = []
 
@@ -24,8 +25,8 @@ _T += [
             "Format: first line = corrected sentence, second line starting with `Rule:` ."
         ),
         max_tokens=200,
-        evaluator=any_group([["has gone"], ["present perfect", "past simple", "past tense", "went", "irregular"]]),
-        expect="She has gone / She went to the store yesterday.",
+        evaluator=tense,
+        expect="She went to the store yesterday.\nRule: Use the past simple for a finished action at a specified past time.",
     ),
     Task(
         key="en-article-choice", domain="angielski", difficulty=1, lang="en", system=EN_SYSTEM,
@@ -60,8 +61,8 @@ _T += [
             "Format: `1) ..., 2) ..., 3) ...`."
         ),
         max_tokens=200,
-        evaluator=any_group([["determine", "identify", "establish"], ["postpon", "delayed", "defer"], ["abandon", "relinquish", "cancel"]]),
-        expect="determine / postpone / abandon",
+        evaluator=phrasal,
+        expect="1) determine, 2) postponed, 3) abandoned",
     ),
     Task(
         key="en-reading", domain="angielski", difficulty=2, lang="en", system=EN_SYSTEM,
@@ -85,8 +86,8 @@ _T += [
             "for each."
         ),
         max_tokens=250,
-        evaluator=lambda text, _r=(""): _eval_fewer_less(text),
-        expect="fewer = countable, less = uncountable",
+        evaluator=fewer_less,
+        expect="Fewer is used with countable nouns, less with uncountable nouns. Examples: fewer chairs; less water.",
     ),
     Task(
         key="en-cloze", domain="angielski", difficulty=2, lang="en", system=EN_SYSTEM,
@@ -110,7 +111,7 @@ _T += [
             "`hey, ur build is broken again, fix it asap pls, we're blocked`"
         ),
         max_tokens=300,
-        evaluator=lambda text, _r=(""): _eval_formal_en(text),
+        evaluator=lambda text, _r="": formal_content(_eval_formal_en)(text, _r),
         expect="Dear Team, could you please investigate the failing build? We are blocked and would appreciate a quick fix. Thank you.",
     ),
     Task(
@@ -120,14 +121,14 @@ _T += [
             "Explain what `to bite the bullet` means in one sentence and use it in a work-related example."
         ),
         max_tokens=250,
-        evaluator=any_group([["accept", "face", "endure", "tolerate", "get through"], ["decision", "task", "painful", "unpleasant", "difficult"]]),
-        expect="accept something unpleasant; endure a difficult decision",
+        evaluator=idiom,
+        expect="To bite the bullet means to face an unpleasant task. At work, our team bit the bullet and told the client about the delay.",
     ),
     Task(
         key="en-collocations", domain="angielski", difficulty=2, lang="en", system=EN_SYSTEM,
         title="Collocations",
         prompt=(
-            "Fill in the missing preposition: 1) depend ___ , 2) consist ___ , 3) good ___ , 4) interested ___ .\n"
+            "Fill in the missing preposition: 1) depend ___ , 2) consist ___ , 3) good ___ maths, 4) interested ___ .\n"
             "Format: `1) ..., 2) ..., 3) ..., 4) ...`."
         ),
         max_tokens=200,

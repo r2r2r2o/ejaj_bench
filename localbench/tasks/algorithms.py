@@ -102,6 +102,9 @@ def _test():
     assert bsearch(xs, 51) == -1
     assert bsearch([], 5) == -1
     assert bsearch([7], 7) == 0
+    observed = _rpc_tracked_list(list(range(0, 2048, 2)))
+    assert bsearch(observed, 2047) == -1
+    assert observed.reads <= 40, ('zbyt wiele odczytów', observed.reads)
     print('PASS')
 
 _test()
@@ -131,9 +134,15 @@ def _test():
     assert merge_sort([5, 5, 1]) == [1, 5, 5]
     data = [(1, 'a'), (0, 'b'), (1, 'c'), (0, 'd')]
     assert merge_sort(data) == [(0, 'b'), (0, 'd'), (1, 'a'), (1, 'c')], merge_sort(data)
-    original = [4, 2, 9]
+    # Uchwyt pozostaje w dziecku; lokalna lista byłaby tylko kopią RPC.
+    original = _rpc_keep_list([4, 2, 9])
     _ = merge_sort(original)
-    assert original == [4, 2, 9]
+    assert list(original) == [4, 2, 9]
+    # Równe wartości, lecz różne typy dają obserwowalną kolejność po RPC.
+    equal_input = [1, 1.0, 1, 1.0]
+    output = merge_sort(equal_input)
+    assert [type(item) for item in output] == [int, float, int, float]
+    assert equal_input == [1, 1.0, 1, 1.0]
     print('PASS')
 
 _test()
@@ -170,26 +179,32 @@ def _test():
     assert dijkstra({'X': {}}, 'X') == {'X': 0}
     g2 = {'A': {'B': 10}, 'B': {'A': 1}}
     assert dijkstra(g2, 'A') == {'A': 0, 'B': 10}
+    mixed = {'S': {1: 1, 'T': 1}, 1: {}, 'T': {}}
+    assert dijkstra(mixed, 'S') == {'S': 0, 1: 1, 'T': 1}
+    tied = {'S': {(1,): 2, 'A': 2}, (1,): {'Z': 2}, 'A': {'Z': 1}}
+    assert dijkstra(tied, 'S') == {'S': 0, (1,): 2, 'A': 2, 'Z': 3}
     print('PASS')
 
 _test()
 """,
          solution="""
 import heapq
+from itertools import count
 
 
 def dijkstra(graph, start):
     dist = {start: 0}
-    pq = [(0, start)]
+    sequence = count()
+    pq = [(0, next(sequence), start)]
     while pq:
-        d, u = heapq.heappop(pq)
+        d, _, u = heapq.heappop(pq)
         if d > dist.get(u, float('inf')):
             continue
         for v, w in graph.get(u, {}).items():
             nd = d + w
             if nd < dist.get(v, float('inf')):
                 dist[v] = nd
-                heapq.heappush(pq, (nd, v))
+                heapq.heappush(pq, (nd, next(sequence), v))
     return dist
 """),
     Task(key="alg-onp-kod", domain="algorytmy", difficulty=2, lang="pl",
@@ -205,6 +220,9 @@ def _test():
     assert rpn('2 3 4 * +') == 14
     assert abs(rpn('7 2 /') - 3.5) < 1e-9
     assert rpn('-3 4 +') == 1
+    assert rpn('5 3 -') == 2
+    assert rpn('3 5 -') == -2
+    assert rpn('10 3 - 2 *') == 14
     print('PASS')
 
 _test()
@@ -233,26 +251,21 @@ def rpn(expr):
 
 # ------------------------------------------------------------------ pomocnicze
 def _big_o(text: str) -> tuple[float, str]:
+    """Przypisuje każdą klasę do etykiety, zamiast szukać liter w słowach."""
     import re
-
-    low = (text or "").lower()
-    if len(low.strip()) < 3:
-        return 0.0, "pusta odpowiedź"
-    hits, notes = 0, []
-    patterns = [
-        ("bąbelkowe O(n²)", r"(a|bąbelkow|babelkow|bubble)[^.;\n]{0,40}(n\^?2|n²|n\*\*2|kwadrat)"),
-        ("scalanie O(n log n)", r"(b|scalan|merge)[^.;\n]{0,40}n\s*log"),
-        ("wyszukiwanie O(n)", r"(c|nieposortowan|linear|liniow)[^.;\n]{0,40}(o\s*\(n\)|o\(n\)|liniow)"),
-    ]
-    for label, pat in patterns:
-        ok = bool(re.search(pat, low))
-        hits += ok
-        notes.append(f"{label}={'ok' if ok else 'NIE'}")
-    return hits / 3, " | ".join(notes)
+    matches = re.findall(r'(?i)(?<!\w)([abc])\s*(?:\([^()]*\))?\s*[:=]\s*o\s*\(\s*([^()]*)\s*\)', text or '')
+    labels = {}
+    for key, expr in matches:
+        norm = re.sub(r'\s+', '', expr.lower()).replace('·', '*').replace('⋅', '*').replace('×', '*').replace('{', '').replace('}', '')
+        labels.setdefault(key.lower(), []).append(norm)
+    accepted = {'a': {'n²', 'n^2', 'n**2'}, 'b': {'nlogn', 'n*logn', 'nlog₂n', 'n*log₂n', 'nlog2n', 'n*log2n'}, 'c': {'n'}}
+    ok = {k: len(labels.get(k, [])) == 1 and labels[k][0] in allowed for k, allowed in accepted.items()}
+    return (1.0 if all(ok.values()) else 0.0), f"a={ok['a']} | b={ok['b']} | c={ok['c']}"
 
 
 def _master(text: str) -> tuple[float, str]:
     low = (text or "").lower().replace(" ", "")
+    low = low.replace("·", "*").replace("⋅", "*").replace("×", "*")
     if "nlogn" in low or "n*log" in low or "nlog" in low:
         return 1.0, "poprawnie O(n log n)"
     if "n^2" in low or "n²" in low or "o(n2)" in low:
@@ -263,35 +276,31 @@ def _master(text: str) -> tuple[float, str]:
 
 
 def _rpn(text: str) -> tuple[float, str]:
+    """Dwa oznaczone wyniki ONP, z porównaniem liczb zamiast podciągów."""
     import re
-
-    from ..util import numbers
-
-    body = text or ""
-    if len(body.strip()) < 3:
-        return 0.0, "pusta odpowiedź"
-    if not re.search(r"onp|rpn|odwrotn|notacj|wynik|\d\)", body):
-        return 0.0, "brak odpowiedzi na pytanie o wyniki ONP"
-    nums = numbers(body)
-    has_35 = any(abs(v - 35) < 1e-9 for v in nums)
-    has_6 = any(abs(v - 6) < 1e-9 for v in nums)
-    return (0.5 * has_35 + 0.5 * has_6), f"1)->35 {'ok' if has_35 else 'NIE'} | 2)->6 {'ok' if has_6 else 'NIE'}"
+    labels = list(re.finditer(r'(?<![\d.])([12])\s*\)\s*([+-]?\d+(?:[.,]\d+)?)', text or ''))
+    answers = {}
+    for m in labels:
+        answers.setdefault(m.group(1), []).append(float(m.group(2).replace(',', '.')))
+    ok1 = len(answers.get('1', [])) == 1 and answers['1'][0] == 35
+    ok2 = len(answers.get('2', [])) == 1 and answers['2'][0] == 6
+    return (1.0 if ok1 and ok2 else 0.0), f"1→35={ok1} | 2→6={ok2}"
 
 
 def _knapsack(text: str) -> tuple[float, str]:
     import re
-
-    body = text or ""
-    if len(body.strip()) < 3:
-        return 0.0, "pusta odpowiedź"
-    if not re.search(r"warto|przedmiot|plecak", body, re.I):
-        return 0.0, "brak odpowiedzi o wartości i wybranych przedmiotach"
-    val_ok = bool(re.search(r"(warto[śs][ćc]\s*[:=]?\s*9\b|\b9\b)", body)) and not re.search(
-        r"warto[śs][ćc]\s*[:=]?\s*(1[0-9]|[2-9]\d)\b", body)
-    items_ok = ("(3,4)" in body.replace(" ", "") and "(4,5)" in body.replace(" ", "")) or \
-               ("3,4" in body.replace(" ", "") and "4,5" in body.replace(" ", ""))
-    score = 0.6 * val_ok + 0.4 * items_ok
-    return round(score, 2), f"wartość=9 {'ok' if val_ok else 'NIE'} | przedmioty {'ok' if items_ok else 'NIE'}"
+    from ..util import fold_diacritics
+    body = fold_diacritics((text or '').lower())
+    values = re.findall(r'\bwartosc\s*[:=]\s*([+-]?\d+)(?!\d|[.,]\d)', body)
+    value_ok = bool(values) and all(v == '9' for v in values)
+    selection = re.search(r'\bprzedmioty\s*[:=]?\s*([^;\n:.]+)', body)
+    segment = selection.group(1) if selection else ''
+    pairs = {(int(x), int(y)) for x, y in re.findall(r'\(\s*(\d+)\s*,\s*(\d+)\s*\)', segment)}
+    numeric = re.search(r'\b(?:2\s*(?:i|oraz|,)\s*3|3\s*(?:i|oraz|,)\s*2)\b', segment)
+    words = (re.search(r'\bdrug\w*\b', segment) and re.search(r'\btrzeci\w*\b', segment)
+             and not re.search(r'\b(?:pierwsz|czwart)\w*\b', segment))
+    items_ok = pairs == {(3, 4), (4, 5)} or bool(not pairs and (words or (numeric and re.findall(r'\d+', segment) in [['2', '3'], ['3', '2']])))
+    return (1.0 if value_ok and items_ok else 0.0), f'wartosc={value_ok} | przedmioty={items_ok}'
 
 
 def _greedy(text: str) -> tuple[float, str]:

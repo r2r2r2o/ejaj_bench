@@ -25,15 +25,27 @@ def fill() -> None:
                  "ta liczba i jak błędna interpretacja zmienia wnioski."
              ),
              max_tokens=900,
+             # F0441: gołe „szans"/„efekt" premiowały samą błędną tezę („3% szans",
+             # „efekt duży"). Teraz: warunkowe sformułowanie ogona + jawne
+             # odrzucenie błędnego odczytania + ogon „takie lub bardziej skrajne".
              evaluator=must_have([
                  ["null", "zerow", "brak różnic", "brak roznic", "braku różnic", "braku roznic"],
                  ["gdyby", "zakładając", "przy założeniu", "przy zalozeniu", "jeżeli hipoteza",
                   "jezeli hipoteza"],
-                 ["prawdopodobieństw", "prawdopodobienstw", "szans"],
+                 ["prawdopodobieństwo uzyskania", "prawdopodobienstwo uzyskania",
+                  "prawdopodobieństwo zaobserwowania", "prawdopodobienstwo zaobserwowania",
+                  "prawdopodobieństwo danych", "prawdopodobienstwo danych",
+                  "danych przy założeniu", "danych przy zalozeniu",
+                  "wyniku przy założeniu", "wyniku przy zalozeniu",
+                  "zgodność danych", "zgodnosc danych"],
                  ["zależy od liczebności", "zalezy od liczebnosci", "liczebnoś", "liczebnos",
                   "wielkość efektu", "wielkosc efektu", "korekt", "ile testów", "ile testow"],
-                 ["wiarygodn", "nie mówi", "nie mowi", "nie jest prawdopodobieństwem",
-                  "nie jest prawdopodobienstwem", "efekt", "wielkość", "wielkosc"],
+                 ["nie mówi", "nie mowi", "nie znaczy", "nie jest prawdopodobieństwem",
+                  "nie jest prawdopodobienstwem", "nie jest to prawdopodobieństwo",
+                  "nie na pytanie", "błędn", "bledn", "odwraca", "myln",
+                  "nie jest szansą", "nie jest szansa", "wiarygodn"],
+                 ["takiej lub", "takich lub", "lub bardziej", "bardziej skrajn",
+                  "co najmniej tak", "ekstremaln", "danych przy", "dane przy"],
              ]),
              solution=(
                  "p = 0,03 to prawdopodobieństwo uzyskania TAKIEJ lub bardziej skrajnej różnicy "
@@ -121,39 +133,24 @@ def fill() -> None:
         # ══════════════════════════════════════════════════════════════ AZURE ══
         Task(key="azure-h-rola-a-zakres", domain="azure", difficulty=3,
              tags=["statyczna", "edge"],
-             title="Azure: rola przyznana na złym zakresie (H)",
-             prompt=(
-                 "Użytkownik ma rolę „Contributor” na grupie zasobów, a mimo to nie widzi maszyny "
-                 "wirtualnej w portalu. Administrator dodał mu rolę „Reader” na subskrypcji i "
-                 "wtedy zobaczył… mniej. Wyjaśnij, jak działają zakresy i przypisania ról, i "
-                 "dlaczego dodanie roli pogorszyło sytuację."
-             ),
+             title="Azure: rola i zakres uprawnień (H)",
+             prompt=("Użytkownik ma rolę Contributor na grupie zasobów zawierającej VM. "
+                     "Po dodaniu Reader na subskrypcji w portalu widzi mniej zasobów. "
+                     "Czy samo dodanie roli mogło odebrać uprawnienia? Wyjaśnij zakresy "
+                     "i podaj możliwe kroki diagnostyczne."),
              max_tokens=900,
              evaluator=must_have([
-                 ["dziedzicz", "odziedzicz", "spływa", "splywa", "w dół", "w dol", "hierarchi",
-                  "nadrzędn", "nadrzedn"],
-                 ["zakres", "scope", "grupy zasob", "subskrypcj", "poziom"],
-                 ["przypisan", "role assignment", "przypisania ról", "przypisania rol"],
-                 ["plan kontroli", "control plane", "płaszczyzn", "plaszczyzn", "operations",
-                  "działań", "dzialan", "arm"],
-                 ["ogniw", "łańcuch", "lancuch", "po drodze", "pośredni", "posredni"],
+                 ["dziedzicz", "w dół", "w dol"],
+                 ["addytywn", "sumują", "sumuja", "nie odbiera", "nie odebra", "nie zmniejsz"],
+                 ["odczyt", "read", "arm"],
+                 ["deny", "filtr", "tenant", "tożsamość", "tozsamosc", "check access"],
              ]),
-             solution=(
-                 "Uprawnienia w Azure DZIEDZICZĄ się w DÓŁ hierarchii: subskrypcja → GRUPA ZASOBÓW "
-                 "→ zasób, więc rola na grupie obowiązuje w środku. Problem jest zwykle w tym, że "
-                 "„nie widzi maszyny” to kwestia PŁASZCZYZNY KONTROLI (ARM — lista zasobów, "
-                 "odczyt metadanych), a nie operacji na samym zasobie: rola CONTRIBUTOR nie zawiera "
-                 "`*/read` na całej ścieżce (na przykład nie może czytać innych grup zasobów), a "
-                 "portal, rysując listę, zagląda wyżej. Dodanie READER na SUBSKRYPCJI nie "
-                 "pogarsza uprawnień — role są ADDYTYWNE — ale wskazuje na inny mechanizm: "
-                 "wyszukanie zasobu wymaga uprawnień na KAŻDYM OGNIWIE ŁAŃCUCHA (subskrypcja → "
-                 "grupa → zasób), a `Reader` na subskrypcji daje tylko odczyt; jeśli w międzyczasie "
-                 "ktoś dopisał warunek, `deny assignment` albo `management group`, widoczność "
-                 "spada. Diagnostyka: „Check access” i lista PRZYPISAŃ RÓL z ich ZAKRESEM, a nie "
-                 "zgadywanie po nazwie roli."
-             ),
-             expect="Dziedziczenie w dół hierarchii; Contributor nie ma pełnego odczytu w ARM; "
-                    "potrzebne uprawnienia na każdym ogniwie łańcucha; role addytywne."),
+             solution=("Role są addytywne: dodanie Reader nie odbiera uprawnień Contributor. "
+                       "Przypisania dziedziczą się w dół; Contributor na grupie daje odczyt ARM "
+                       "zasobów tej grupy, w tym VM. Nie jest wymagany odczyt każdego przodka. "
+                       "Sprawdź tożsamość i tenant, filtry portalu, zmiany przypisań oraz deny assignment."),
+             expect="Role sumują się i dziedziczą w dół; Contributor obejmuje odczyt VM. "
+                    "Sprawdź tożsamość, filtr, zmiany przypisań i deny assignment."),
 
         # ════════════════════════════════════════════════════════════════ GCP ══
         Task(key="gcp-h-klucz-konta-serwisowego", domain="gcp", difficulty=3,
@@ -175,20 +172,15 @@ def fill() -> None:
                  ["co najmniej", "zasad", "najmniejszych uprawnie", "least privilege", "nadmiarow"],
              ]),
              solution=(
-                 "Przyczyną najczęściej nie jest brak tożsamości, tylko ZAKRES uprawnień: maszyna "
-                 "ma DOMYŚLNE KONTO SERWISOWE z wąskim ZAKRESEM (scope) albo bez ROLI na bucketcie "
-                 "— wystarczyło nadać `roles/storage.objectViewer` na właściwym zasobie. "
-                 "Wygenerowanie KLUCZA JSON „naprawia” to przez obejście: klucz jest SEKRETEM, "
-                 "który trzeba wgrać na maszynę, więc może WYCIEKAĆ, wymaga ROTACJI i nie ma "
-                 "powiązania z tożsamością maszyny — każdy, kto go skopiuje, jest tą aplikacją. "
-                 "Poprawne rozwiązanie jest BEZKLUCZOWE: użyć tożsamości przypisanej do instancji "
-                 "(metadane + token) albo WORKLOAD IDENTITY FEDERATION dla klastrów i CI. Zasada "
-                 "NAJMNIEJSZYCH UPRAWNIEŃ: dać rolę na konkretnym buckecie, nie `Editor` na "
-                 "projekcie; klucze kont serwisowych traktować jak hasła — z rotacją i wykrywaniem "
-                 "WYCIEKU."
+                 "Z samych objawów nie znamy przyczyny: sprawdź, czy maszyna ma "
+                 "przypisane KONTO SERWISOWE, jego ROLE IAM na bucketcie i ZAKRES "
+                 "OAuth (scope) instancji. Obie warstwy muszą pozwalać na dostęp; "
+                 "dodanie roli nie poszerzy niewystarczającego scope. Napraw brakującą "
+                 "tożsamość, rolę lub scope zgodnie z potrzebą, stosując zasadę "
+                 "NAJMNIEJSZYCH UPRAWNIEŃ. Użyj ADC i krótkotrwałego TOKENU z METADANYCH. "
+                 "KLUCZ JSON jest długotrwałym sekretem, grozi WYCIEKIEM i wymaga ROTACJI."
              ),
-             expect="Brak roli/zakresu, nie brak tożsamości; klucz JSON to sekret (wyciek, rotacja); "
-                    "poprawnie Workload Identity / metadane, zasada najmniejszych uprawnień."),
+             expect="Sprawdź konto, role IAM i scope VM; metadane zamiast klucza JSON."),
 
         # ═══════════════════════════════════════════════════════════════ GRPC ══
         Task(key="grpc-h-deadline-rozpycha-sie", domain="grpc", difficulty=3,

@@ -224,22 +224,26 @@ def fill() -> None:
                  # wymagać SKUTKU (pominięty destruktor pochodnej, niezwolnione zasoby)
                  # i konkretnej poprawki (`virtual ~`), nie powtórzenia nazw
                  ["nie zostanie wywołan", "nie wywoła się", "nie wywola sie", "nie jest wywoływan",
-                  "pominięty destruktor", "tylko destruktor klasy bazowej"],
+                  "pominięty destruktor", "tylko destruktor klasy bazowej",
+                  # F0528: warianty „w praktyce” bez klasy-pełnej
+                  "tylko destruktor bazowy", "destruktor pochodnej nie", "nie wykona"],
                  ["niezdefiniowan", "nieokreślon", "undefined"],
                  ["zasob", "uchwyt", "zwolnienie", "nie zwolnione", "nie zwolnion"],
                  ["vtable", "tablic", "vptr", "wirtualn"],
                  ["virtual ~", "= default", "destruktor wirtualn"],
              ]),
              solution=(
-                 "`delete` na wskaźniku typu bazowego przy NIEWIRTUALNYM DESTRUKTORZE woła tylko "
-                 "DESTRUKTOR KLASY BAZOWEJ — destruktor klasy POCHODNEJ NIE ZOSTANIE WYWOŁANY. "
-                 "Pamięć zwalnia się w całości, więc to nie jest zwykły WYCIEK pamięci obiektu, "
-                 "ale nie zwalniają się ZASOBY trzymane przez klasę pochodną (pliki, uchwyty, inna "
-                 "pamięć) — i to jest wyciek. Co gorsza, standard mówi wyraźnie: usuwanie przez "
-                 "wskaźnik bazowy bez wirtualnego destruktora to ZACHOWANIE NIEZDEFINIOWANE, więc "
-                 "teoretycznie może się zdarzyć cokolwiek. Poprawnie: `virtual ~Baza() = default;` "
-                 "w klasie bazowej. Reguła: klasa z wirtualnymi metodami MUSI mieć wirtualny "
-                 "destruktor; jeśli nie ma — destruktor chroniony i niepubliczny."
+                 "Usunięcie przez wskaźnik bazowy bez wirtualnego destruktora to ZACHOWANIE "
+                 "NIEZDEFINIOWANE (undefined) — STANDARD NIE GWARANTUJE żadnego konkretnego "
+                 "wyniku, więc nie ma przyrzeczonego „tylko bazowego”. W praktyce często woła "
+                 "się tylko DESTRUKTOR KLASY BAZOWEJ, a destruktor klasy POCHODNEJ NIE ZOSTANIE "
+                 "WYWOŁANY — wtedy nie zwalniają się ZASOBY trzymane przez pochodną (pliki, "
+                 "UCHWYTY, inna pamięć) i to jest wyciek. Ale to obraz typowy, nie wyrok: przy "
+                 "UB kompilator nie obiecuje nawet tego. Dlatego to nie jest „tylko wyciek” — "
+                 "to błąd o nieokreślonych skutkach. Poprawnie: `virtual ~Baza() = default;` "
+                 "w klasie bazowej (VTABLE i VPTR istnieją dzięki wirtualności). Reguła: klasa "
+                 "z wirtualnymi metodami MUSI mieć wirtualny destruktor; jeśli nie ma — "
+                 "destruktor chroniony i niepubliczny."
              ),
              expect="Woła się tylko destruktor bazowy → zasoby pochodnej nie zwolnione; to UB przy "
                     "delete przez wskaźnik bazowy; potrzebny virtual ~Baza() = default."),
@@ -268,7 +272,10 @@ def fill() -> None:
                  "ZWRACANEJ przez `erase` (zwraca iterator na następny element) i nie robić `++` "
                  "w tym obrocie: `it = v.erase(it);`. Albo przejść od końca (`rbegin`, `erase` nie "
                  "psuje iteratorów przed bieżącym), albo `std::remove_if` + `erase`. To samo dotyczy "
-                 "`push_back`, które przy realokacji unieważnia WSZYSTKIE iteratory i referencje."
+                 "`push_back`, które przy realokacji unieważnia WSZYSTKIE iteratory i referencje. "
+                 "Uwaga o mechanice: samo `++i` na WAŻNYM iteratorze to osobny błąd (POMINIĘTY "
+                 "element, PRZESKOK), nie ubytek ważności — ITERATOR po `erase` traci ważność "
+                 "(INVALIDAT), dopiero jego użycie jest PODWÓJNYM grzechem."
              ),
              expect="erase unieważnia iteratory i przesuwa elementy; i++ dodatkowo przeskakuje; "
                     "poprawnie it = v.erase(it) lub remove_if."),
@@ -302,7 +309,11 @@ def fill() -> None:
                  "`std::move_if_noexcept`: przenoszenie nie rzuci, więc silna gwarancja jest "
                  "osiągalna taniej. Uwaga na WYCIEK: jeśli konstrukcja elementu rzuci w połowie, "
                  "destruktor musi zwolnić już utworzone obiekty — dlatego nosi się je w "
-                 "inteligentnych wskaźnikach, nie w gołej tablicy."
+                 "inteligentnych wskaźnikach, nie w gołej tablicy. Granica: typ TYLKO z "
+                 "rzucającym kopiowaniem i rzutującym przenoszeniem (MOVE bez NOEXCEPT) nie "
+                 "daje silnej gwarancji przy PRZENOSZENIU (move_if_noexcept wybierze MOVE, a "
+                 "porzucone źródło po częściowym przeniesieniu psuje ROLLBACK) — wtedy uczciwie "
+                 "obiecać co najwyżej gwarancję PODSTAWOWĄ albo wymagać kopiowalności."
              ),
              expect="Silna gwarancja = rollback; buduj nowy bufor, swap na końcu; "
                     "move_if_noexcept dla noexcept; sprzątanie przy wyjątku."),
@@ -325,16 +336,15 @@ def fill() -> None:
                  ["koszt", "opłacal", "oplacal", "seq scan tańsz", "tańsz", "tansz", "planner"],
              ]),
              solution=(
-                 "Najczęstsze powody: (1) FUNKCJA albo wyrażenie na kolumnie (`WHERE lower(kol) = …`, "
-                 "`kol::text = …`) — indeks na kolumnie nie pasuje do WYRAŻENIA; potrzebny indeks "
-                 "wyrażeniowy. (2) NIEZGODNE TYPY przy porównaniu (kolumna `VARCHAR`, parametr "
-                 "`TEXT`/`BIGINT`) — operator nie pasuje do operatora indeksu. (3) Niska "
-                 "SELEKTYWNOŚĆ: gdy pasuje dużo WIERSZY, Seq Scan jest po prostu TAŃSZY niż tysiące "
-                 "losowych odczytów. (4) Zdezaktualizowane STATYSTYKI (brak `ANALYZE`) — planner "
-                 "szacuje źle. (5) `LIKE 'wzorzec'` z wieloznacznikiem na początku, inne "
-                 "COLLATION niż indeks. Diagnostyka: `EXPLAIN ANALYZE` (porównanie szacunku z "
-                 "rzeczywistością), `pg_stat_user_indexes` (czy indeks w ogóle jest używany), "
-                 "`@` — nie zgadywać."
+                 "Przy niskiej SELEKTYWNOŚCI lub małej tabeli koszt Seq Scan może być "
+                 "niższy niż dostęp przez indeks; nieaktualne STATYSTYKI mogą pogarszać "
+                 "szacunki. FUNKCJA na kolumnie, np. lower(kol), może wymagać indeksu "
+                 "wyrażeniowego; niezgodny operator, operator class lub TYP też może "
+                 "uniemożliwić dopasowanie. Nie każde rzutowanie szkodzi: varchar i text "
+                 "są binarnie zgodne i samo kol::text nie wyklucza zwykłego indeksu na varchar. "
+                 "LIKE z początkowym wildcardem albo niezgodne COLLATION też mogą mieć "
+                 "znaczenie. Sprawdź EXPLAIN ANALYZE, selektywność, statystyki i rzeczywisty "
+                 "operator; kwalifikowalność indeksu nie oznacza, że planista uzna go za tańszy."
              ),
              expect="Funkcja/wyrażenie na kolumnie, niezgodne typy, niska selektywność, "
                     "nieaktualne statystyki, LIKE z wiodącym wildcardem."),
@@ -344,34 +354,25 @@ def fill() -> None:
              title="PostgreSQL: dwie transakcje blokują się nawzajem (V)",
              prompt=(
                  "Dwie transakcje aktualizują te same dwa wiersze, ale w odwrotnej kolejności. "
-                 "Baza po chwili zabija jedną z nich. Wyjaśnij, dlaczego do tego doszło, dlaczego "
-                 "baza nie może tego rozwiązać sama i jak temu zapobiec."
+                 "PostgreSQL po chwili przerywa jedną z nich. Wyjaśnij przyczynę, jak baza "
+                 "rozwiązuje sytuację, co powinna zrobić aplikacja i jak ograniczyć ryzyko jej powtórzenia."
              ),
              max_tokens=900,
              evaluator=must_have([
-                 # „blokują" i „zabija" są w treści — wymagamy nazwy zjawiska i mechanizmu
                  ["zakleszcz", "deadlock", "cykl oczekiwa", "cykl czekania"],
-                 ["deterministyczn", "stałej kolejności", "stalej kolejnosci", "rosnącym id",
-                  "rosnacym id", "posortowan", "ustalon kolejnoś"],
-                 ["for update", "row lock", "blokada wiersza", "blokadę wiersza"],
-                 ["ofiar", "przerywa", "detekcj", "wykrywa cykl"],
-                 ["arbitraln", "nie wie", "nie może wybrać", "nie moze wybrac", "obie mają rację",
-                  "obie maja racje", "żadna nie jest ważniejsz"],
+                 ["deterministyczn", "stałej kolejności", "stalej kolejnosci", "identyczna kolejność", "identyczna kolejnosc", "rosnącym id", "ustalon kolejnoś"],
+                 ["ofiar", "przerywa", "wycofu", "abort"],
+                 ["ponowi", "ponow", "retry"],
              ]),
              solution=(
-                 "ZAKLESZCZENIE (deadlock): transakcja A trzyma wiersz 1 i czeka na 2, transakcja B "
-                 "trzyma 2 i czeka na 1 — powstaje CYKL OCZEKIWANIA i żadna nie może iść dalej. "
-                 "Baza NIE MOŻE tego rozwiązać sama, bo nie wie, która transakcja jest „ważniejsza” — "
-                 "każda z nich ma rację i każda już wykonała pracę; wybór jest arbitralny, więc "
-                 "PostgreSQL WYKRYWA cykl i PRZERYWA jedną transakcję jako OFIARĘ (błąd "
-                 "`deadlock detected`). Zapobieganie: ustalić DETERMINISTYCZNĄ KOLEJNOŚĆ "
-                 "blokowania (zawsze wiersze po rosnącym `id`, jak w sortowaniu), nie trzymać "
-                 "BLOKAD dłużej niż trzeba (krótkie transakcje), używać `SELECT … FOR UPDATE` w "
-                 "jednej, ustalonej kolejności, albo `FOR UPDATE NOWAIT`/`SKIP LOCKED` tam, gdzie "
-                 "pasuje. Aplikacja musi umieć ponowić przerwaną transakcję."
+                 "To deadlock: A trzyma pierwszy wiersz i czeka na drugi, B odwrotnie, tworząc "
+                 "cykl oczekiwania. PostgreSQL wykrywa cykl i przerywa jedną transakcję, "
+                 "zwalniając jej blokady; nie da się zapewnić kontynuacji obu bez zwolnienia zasobu. "
+                 "Aplikacja powinna ponowić całą wycofaną transakcję. Dla zapobiegania "
+                 "należy stosować deterministyczną kolejność aktualizacji wierszy w każdej "
+                 "transakcji oraz ograniczać czas trzymania blokad."
              ),
-             expect="Cykl oczekiwania; baza nie może wybrać sama i przerywa jedną jako ofiarę; "
-                    "zapobieganie przez stałą kolejność blokowania i krótkie transakcje."),
+             expect="Cykl oczekiwania; PostgreSQL przerywa ofiarę; aplikacja ponawia transakcję; stała kolejność aktualizacji."),
 
         Task(key="postgres-u-write-skew", domain="postgres", difficulty=5,
              tags=["edge"],
@@ -654,11 +655,13 @@ def fill() -> None:
                  "nadal wisi w rejestrze, więc (a) pamięć ROŚNIE w czasie (WYCIEK), (b) zamknięte "
                  "okna dalej dostają zdarzenia i reagują. Systemowe rozwiązania: (1) para "
                  "ODSUB SKRYBUJ/attach-detach wywoływana deterministycznie, najlepiej w miejscu "
-                 "końca CZASU ŻYCIA obiektu (destruktor, `dispose`, blok `using`/`with`); "
+                 "końca CZASU ŻYCIA obiektu (`dispose`, blok `using`/`with`); "
                  "(2) referencje SŁABE (`weak_ptr`, `WeakReference`) po stronie podmiotu — "
                  "obserwator znika sam, gdy nikt inny go nie trzyma; (3) jawny WŁAŚCICIEL "
-                 "subskrypcji i zwalnianie w jego ZAKRESIE. Uwaga na CYKL: model → widok → model "
-                 "tworzy cykl, którego GC nie zbierze, jeśli oba końce są silne."
+                 "subskrypcji i zwalnianie w jego ZAKRESIE. Tracing GC może zebrać "
+                 "nieosiągalny cykl silnych referencji; problemem jest ścieżka od korzenia "
+                 "GC przez żyjący model do widoku. Samo liczenie referencji bez detekcji cykli "
+                 "ma inne ograniczenia."
              ),
              expect="Podmiot trzyma silne referencje do obserwatorów → wyciek i martwe reakcje; "
                     "potrzebny detach/dispose, weak reference, jawny właściciel."),

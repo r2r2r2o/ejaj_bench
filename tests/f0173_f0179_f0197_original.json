@@ -1,0 +1,26 @@
+[
+  {
+    "finding": "F0173",
+    "key": "postgres-v-read-committed-i-niepowtarzalny-odczyt",
+    "label": "literal_gold_share_lock_prevents_all_writes",
+    "answer": "READ COMMITTED gwarantuje tylko, że nie zobaczysz danych NIEZATWIERDZONYCH — i to osobno dla KAŻDEGO POLECENIA. Każdy `SELECT` w transakcji dostaje NOWY SNAPSHOT (migawkę) stanu bazy, więc między dwoma odczytami mogą pojawić się zmiany z innych transakcji, które zdążyły się ZACOMMITOWAĆ. Stąd różnica sum: to NIE POWTARZALNY ODCZYT (i dodatkowo możliwe PHANTOMY, czyli nowe wiersze wpadające do zakresu). Rozwiązania: (1) podnieść POZIOM IZOLACJI do REPEATABLE READ — wtedy cała transakcja pracuje na jednym SNAPSHOCIE i oba odczyty dają ten sam wynik (w PostgreSQL jest to realizowane bez blokad, wersjami wierszy), albo do SERIALIZABLE, jeśli potrzebna jest pełna serializowalność (uwaga: wtedy trzeba obsługiwać błędy przy konflikcie i ponawiać transakcję); (2) użyć BLOKADY (`LOCK TABLE ... IN SHARE MODE` lub `SELECT ... FOR SHARE`), co wstrzyma zapisy — działa, ale kosztuje współbieżność; (3) zebrać wszystkie potrzebne dane JEDNYM zapytaniem (podzapytanie, CTE), żeby nie było drugiego odczytu. Kluczowe nieporozumienie: „transakcja” nie znaczy „spójny obraz” — spójność w sensie ACID dotyczy przejść między stanami, a nie tego, że wszystkie odczyty w transakcji widzą ten sam moment. Do tego służy jawna IZOLACJA."
+  },
+  {
+    "finding": "F0179",
+    "key": "wniosk-u-rozklad-nie-wynika-ze-zbioru",
+    "label": "literal_gold_false_composition_closure",
+    "answer": "Twierdzenie NIE WYNIKA — suma dwóch relacji przechodnich nie MUSI BYĆ PRZECHODNIA. KONTRPRZYKŁAD: `R = {(a, b)}`, `S = {(b, c)}` na zbiorze `{a, b, c}`. Każda z relacji z osobna jest przechodnia (nie ma w niej pary, która wymuszałaby trzecią — przechodniość jest spełniona pusto). W SUMIE `R ∪ S = {(a, b), (b, c)}` mamy `(a, b)` i `(b, c)`, więc przechodniość wymaga pary `(a, c)` — a tej w sumie NIE MA. Intuicja zawodzi, bo przechodniość to warunek o KAŻDEJ parze kroków w JEDNEJ relacji; sklejenie dwóch relacji tworzy NOWE ŚCIEŻKI `a → b → c`, których żadna relacja osobno nie zawierała. Formalnie: przechodniość nie jest zachowana przez sumę (ani przez różnicę), ale jest zachowana przez PRZECIĘCIE i przez ZŁOŻENIE relacji przechodnich ze sobą. To ten sam typ błędu co „suma funkcji ciągłych jest ciągła, więc wszystko jest zachowane” — własność trzeba sprawdzić dla operacji, nie założyć."
+  },
+  {
+    "finding": "F0197",
+    "key": "postgres-h-indeks-nieuzywany",
+    "label": "resumed_literal_gold",
+    "answer": "Najczęstsze powody: (1) FUNKCJA albo wyrażenie na kolumnie (`WHERE lower(kol) = …`, `kol::text = …`) — indeks na kolumnie nie pasuje do WYRAŻENIA; potrzebny indeks wyrażeniowy. (2) NIEZGODNE TYPY przy porównaniu (kolumna `VARCHAR`, parametr `TEXT`/`BIGINT`) — operator nie pasuje do operatora indeksu. (3) Niska SELEKTYWNOŚĆ: gdy pasuje dużo WIERSZY, Seq Scan jest po prostu TAŃSZY niż tysiące losowych odczytów. (4) Zdezaktualizowane STATYSTYKI (brak `ANALYZE`) — planner szacuje źle. (5) `LIKE 'wzorzec'` z wieloznacznikiem na początku, inne COLLATION niż indeks. Diagnostyka: `EXPLAIN ANALYZE` (porównanie szacunku z rzeczywistością), `pg_stat_user_indexes` (czy indeks w ogóle jest używany), `@` — nie zgadywać."
+  },
+  {
+    "finding": "F0197",
+    "key": "postgres-h-indeks-nieuzywany",
+    "label": "corrected_binary_coercible_cast_caveat",
+    "answer": "Planner wybiera Seq Scan, gdy koszt jest niższy: mała tabela lub niska selektywność oznaczają dużo pasujących wierszy i kosztownych losowych odczytów. Nieaktualne statystyki wymagają ANALYZE. Funkcja na kolumnie, np. lower, może wymagać indeksu wyrażeniowego, a rzeczywiście niezgodne typy lub operator/opclass mogą blokować dostęp indeksowy. Nie każde rzutowanie szkodzi: varchar i text są binarnie zgodne, więc samo kol::text lub parametr text nie wyklucza indeksu B-tree na varchar. LIKE z początkowym procentem, niezgodne collation i wzorce również trzeba sprawdzić. Porównaj oszacowania z rzeczywistością w EXPLAIN ANALYZE i sprawdź pg_stat_user_indexes; nie wymuszaj indeksu jako rzekomej poprawy wydajności."
+  }
+]

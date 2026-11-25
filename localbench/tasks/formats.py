@@ -183,45 +183,18 @@ def _test():
     assert wynik == [['a', 'b', 'c'], ['x,y', 'z' + nl + 'w' + q + 'v']], wynik
     assert parsuj_csv('') == []
     assert parsuj_csv(nl) == []
+    assert parsuj_csv(q + q) == [['']]
+    assert parsuj_csv('a,b' + chr(13) + nl + 'c,d' + chr(13) + nl) == [['a', 'b'], ['c', 'd']]
+    assert parsuj_csv(q + 'x' + chr(13) + nl + 'y' + q) == [['x' + chr(13) + nl + 'y']]
     print('PASS')
 
 _test()
 """,
         solution="""\
 def parsuj_csv(tekst):
-    wiersze, pola, pole = [], [], ''
-    w_cudz = False
-    i = 0
-    while i < len(tekst):
-        znak = tekst[i]
-        if w_cudz:
-            if znak == '"':
-                # dwa cudzyslowy w polu = jeden znak cudzyslowu
-                if i + 1 < len(tekst) and tekst[i + 1] == '"':
-                    pole += '"'
-                    i += 1
-                else:
-                    w_cudz = False
-            else:
-                # przecinek i znak nowej linii naleza do pola
-                pole += znak
-        elif znak == '"':
-            w_cudz = True
-        elif znak == ',':
-            pola.append(pole)
-            pole = ''
-        elif znak == chr(10):
-            pola.append(pole)
-            wiersze.append(pola)
-            pola, pole = [], ''
-        else:
-            pole += znak
-        i += 1
-    if pole or pola:
-        pola.append(pole)
-        wiersze.append(pola)
-    return [w for w in wiersze if w != ['']]
-
+    import csv
+    import io
+    return [wiersz for wiersz in csv.reader(io.StringIO(tekst, newline='')) if wiersz]
 """,
         expect="pola wielolinijkowe scalane w jeden rekord",
     ),
@@ -241,13 +214,17 @@ def parsuj_csv(tekst):
                 "South;02;25.10\nEast;01;10.00\nNorth;03;0.50\n"
             )
         },
-        test_code="""
+        test_code=r"""
 def _test():
     r = summary('revenue.csv')
-    assert r[0] == 'North: 301.0', r
-    assert r[1] == 'South: 75.1', r
-    assert r[2] == 'East: 10.0', r
-    assert len(r) == 3
+    import re
+    from decimal import Decimal
+    assert len(r) == 3, r
+    expected = [('North', Decimal('301.00')), ('South', Decimal('75.10')), ('East', Decimal('10.00'))]
+    for item, (region, value) in zip(r, expected):
+        assert isinstance(item, str), r
+        match = re.fullmatch(r'([^:]+):\s*(-?\d+(?:\.\d{1,2})?)', item)
+        assert match and match.group(1) == region and Decimal(match.group(2)) == value, r
     print('PASS')
 
 _test()
@@ -263,15 +240,18 @@ def summary(path):
     ordered = sorted(totals.items(), key=lambda kv: kv[1], reverse=True)
     return [f"{region}: {round(total, 2)}" for region, total in ordered]
 """,
-        expect="North: 301.0, South: 75.1, East: 10.0",
+        expect="North: 301.00, South: 75.10, East: 10.00 (równoważne zapisy dziesiętne są dozwolone)",
     ),
     Task(
         key="yaml-safe-load", domain="json", difficulty=3, lang="pl",
         title="YAML: bezpieczne parsowanie i pułapki",
         prompt=(
-            "Masz plik YAML z konfiguracją. Wyjaśnij, dlaczego `yaml.load(f)` bez `Loader` jest niebezpieczne, "
-            "czym różni się `safe_load` od `FullLoader`, oraz jak zapobiec atakowi typu 'billion laughs'. "
-            "Maksymalnie 4 zdania."
+            # F0486: w PyYAML 6 brak Loader to TypeError — grupy punktują
+            # KONKLUZJE (TypeError, tylko-proste, rozszerzone, rozwinięcie,
+            # limity, pin wersji), nie terminy z pytania.
+            "Masz plik YAML z konfiguracją. W nowszych wersjach PyYAML `yaml.load` wymaga jawnego "
+            "parametru — wyjaśnij dlaczego, czym różnią się wbudowane warianty ładowania, oraz jak "
+            "zapobiec atakowi typu 'billion laughs'. Maksymalnie 4 zdania."
         ),
         max_tokens=400,
         evaluator=lambda text, _r=(""): _yaml_safety(text),
@@ -281,21 +261,37 @@ def summary(path):
 
 
 def _jsonpath(text: str) -> tuple[float, str]:
-    body = (text or "").replace(" ", "")
-    lowered = body.lower()
+    import re as _re
+
+    raw = text or ""
+    # Wyrażenie spod etykiety (format) albo cała odpowiedź.
+    m = _re.search(r"JSONPath\s*:\s*(.+)", raw, _re.I | _re.S)
+    expr = (m.group(1).strip().splitlines()[0] if m else raw).strip(" `")
+    nospace = expr.replace(" ", "")
+    lowered = nospace.lower()
+    filtr_kropka = bool(_re.search(r"@\.status\s*==\s*['\"]paid['\"]", expr, _re.I))
+    filtr_nawias = bool(_re.search(r"@\[['\"]status['\"]\]\s*==\s*['\"]paid['\"]", expr, _re.I))
     checks = {
         # uwaga: napis „status=paid" to PODCIĄG „status==paid", więc trzeba sprawdzać
         # w kolejności od najdłuższego — inaczej `status=='paid'` nie jest tu łapane
-        "filtr statusu paid": ("status=='paid'" in lowered or 'status=="paid"' in lowered
-                               or "status='paid'" in lowered or 'status="paid"' in lowered),
+        # F0477: RFC 9535 wymaga `==`; pojedyncze `=` to błąd dialektu.
+        "filtr statusu == paid": filtr_kropka or filtr_nawias,
         "items": "items" in lowered,
-        "wszystkie elementy [*]": "[*]" in body,
+        "wszystkie elementy [*]": "[*]" in nospace,
         # „sku na końcu" = koniec WYRAŻENIA, nie całej odpowiedzi: wzorzec ma po nim
         # jeszcze zdanie wyjaśnienia, przez co poprawna odpowiedź dostawała 0,80.
-        "sku na końcu": bool(__import__("re").search(r"\]\s*\.\s*sku\b", lowered)),
-        "$ na początku": "$." in body or "$[" in body,
+        # Po sku nie może być dalszej składni (. lub [); wyjaśnienie słowne może.
+        "sku na końcu": bool(_re.search(r"\.\s*sku\b(?![\s]*[\.\[])|"
+                                        r"\['sku'\](?![\s]*[\.\[])|"
+                                        r'\["sku"\](?![\s]*[\.\[])', expr, _re.I)),
+        "$ na początku": expr.startswith("$.") or expr.startswith("$["),
     }
-    return sum(checks.values()) / len(checks), " | ".join(f"{k}={'ok' if v else 'NIE'}" for k, v in checks.items())
+    score = sum(checks.values()) / len(checks)
+    # Pojedyncze `=` w filtrze (nie-RFC) tnie do 0.5, choćby reszta grała.
+    if _re.search(r"status\s*=(?!=)|@\[['\"]status['\"]\]\s*=(?!=)", expr):
+        score = min(score, 0.5)
+        checks["pojedyncze = (nie-RFC)"] = False
+    return round(score, 2), " | ".join(f"{k}={'ok' if v else 'NIE'}" for k, v in checks.items())
 
 
 def _xpath(text: str) -> tuple[float, str]:
@@ -310,11 +306,16 @@ def _xpath(text: str) -> tuple[float, str]:
 
 
 def _yaml_safety(text: str) -> tuple[float, str]:
+    # Martwy przy aktywnym attach() (efektywne są grupy z _grupy_ocena) —
+    # synchronizowany z F0486 na wypadek odpięcia.
     body = (text or "").lower()
     checks = {
-        "wykonanie kodu/obiektów": any(k in body for k in ("obiekt", "wykon", "konstruktor", "kod")),
-        "safe_load": "safe_load" in body or "safe load" in body,
-        "full vs safe": "full" in body or "typy" in body,
-        "billion laughs / aliasy": any(k in body for k in ("billion", "alias", "rozwin", "rozwini", "bomba", "rekuren")),
+        "jawny loader": any(k in body for k in ("typeerror", "niejawny", "domyśln", "domysln", "konstruował", "konstruowal")),
+        "tylko proste": any(k in body for k in ("tylko proste", "tylko typy", "skalary", "ograniczon")),
+        "rozszerzone": any(k in body for k in ("rozszerzone", "timestamp", "full", "więcej typów", "wiecej typow")),
+        "wykonanie kodu/obiektów": any(k in body for k in ("obiekt", "wykon", "konstruktor", "arbitraln")),
+        "rozwinięcie aliasów": any(k in body for k in ("rozwin", "alias", "wykładnicz", "wykladnicz", "bomba")),
+        "limity": any(k in body for k in ("limit", "rozmiar", "głębokoś", "glebokos", "maksymaln", "odrzuc")),
+        "pin wersji": any(k in body for k in ("wersji 6", "wersja 6", "pyyaml 6", "szóstej", "szostej", "od 6")),
     }
     return sum(checks.values()) / len(checks), " | ".join(f"{k}={'ok' if v else 'NIE'}" for k, v in checks.items())

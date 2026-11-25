@@ -16,8 +16,36 @@ Uwaga na specyfikę tych dziedzin:
 """
 from __future__ import annotations
 
+from ._vector_review import vector_review
 from . import Task, register
 from ..static_eval import must_have
+from ._meaning_guards import wrap as meaning_guard
+
+
+def _prostopadlosc(text: str, reference: str = '') -> tuple[float, str]:
+    """Heurystyczne przypisanie czterech wyników do właściwych wielkości."""
+    import re
+    from ..util import fold_diacritics
+    t = fold_diacritics((text or '').lower()).replace('−', '-')
+    a = bool(re.search(r'(?<![\w])a\s*=\s*-(?:8\s*/\s*3|2[.,]667|2\s+2\s*/\s*3)(?![\d/])', t))
+    coeff = bool(re.search(r'\b(?:t|wspolczynnik(?:\s+rzutu)?)\s*(?:t\s*)?(?:=|wynosi|to|jest)\s*0(?!\d|[.,]\d|/)', t))
+    vector = bool(re.search(r'(?:wektor\s+rzutu|rzut(?:\s+u\s+na\s+w)?)\s*(?:jest|to|wynosi|=)?\s*(?:wektorem\s+)?(?:zerow\w*|\(\s*0\s*[,;]\s*0\s*\))', t))
+    angle = bool(re.search(r'\b(?:prosty|prostym|90\s*(?:°|stopni))\b|90\s*°', t))
+    ok = a and coeff and vector and angle
+    return (1.0 if ok else 0.0), f'a={a} | wspolczynnik={coeff} | wektor={vector} | kat={angle}'
+
+
+def _prostopadlosc(text: str, reference: str = '') -> tuple[float, str]:
+    """Heurystyczne przypisanie czterech wyników do właściwych wielkości."""
+    import re
+    from ..util import fold_diacritics
+    t = fold_diacritics((text or '').lower()).replace('−', '-')
+    a = bool(re.search(r'(?<![\w])a\s*=\s*-(?:8\s*/\s*3|2[.,]667|2\s+2\s*/\s*3)(?![\d/])', t))
+    coeff = bool(re.search(r'\b(?:t|wspolczynnik(?:\s+rzutu)?)\s*(?:t\s*)?(?:=|wynosi|to|jest)\s*0(?!\d|[.,]\d|/)', t))
+    vector = bool(re.search(r'(?:wektor\s+rzutu|rzut(?:\s+u\s+na\s+w)?)\s*(?:jest|to|wynosi|=)?\s*(?:wektorem\s+)?(?:zerow\w*|\(\s*0\s*[,;]\s*0\s*\))', t))
+    angle = bool(re.search(r'\b(?:prosty|prostym|90\s*(?:°|stopni))\b|90\s*°', t))
+    ok = a and coeff and vector and angle
+    return (1.0 if ok else 0.0), f'a={a} | wspolczynnik={coeff} | wektor={vector} | kat={angle}'
 
 
 def fill() -> None:
@@ -26,26 +54,23 @@ def fill() -> None:
         # ══════════════════════════════════════════════════════ ANGIELSKI ══
         Task(key="en-h-false-friends", domain="angielski", difficulty=3, tags=["edge", "statyczna"],
              title="English: false friends in Polish-English pairs (hard)",
-             prompt=(
-                 "A Polish student writes: „I have a sensible problem with my computer.” "
-                 "Explain what went wrong and give the correct English word. Name the "
-                 "phonetic phenomenon and give one more example of the same trap."
-             ),
+             prompt=("A student means ‘Aktualnie pracuję w Warszawie’ but writes "
+                     "‘I actually work in Warsaw’. "
+                     "Explain the mistake, give a suitable correction, name the lexical "
+                     "phenomenon, and give one more Polish-English example."),
              max_tokens=550,
              evaluator=must_have([
-                 ["sensible", "sensowny", "reasonable"],
-                 ["sensitive", "wrażliw", "wrazliw"],
-                 ["false friend", "fałszywy przyjaciel", "falszywy przyjaciel", "false-friend"],
-                 ["actual", "aktualnie", "eventual", "pairs", "para"],
+                 ["actually", "actual"],
+                 ["currently", "at present", "now"],
+                 ["false friend", "false-friend", "fałszywy przyjaciel", "falszywy przyjaciel"],
+                 ["eventually", "sympathetic", "eventual", "another pair", "inna para"],
              ]),
-             solution=(
-                 'The student used `sensible` (= rozsądny) where Polish *sensowny* meant '
-                 '`sensitive` (= wrażliwy). These are FALSE FRIENDS (fałszywi przyjaciele '
-                 'tłumaczeniowi) — words that look similar in both languages but differ '
-                 'in meaning. Another classic pair: `actual` (rzeczywisty) vs Polish '
-                 '*aktualny* (current); `eventual` (ostateczny) vs *ewentualny* (possible).'
-             ),
-             expect="sensible → sensitive; false friends; another pair (actual/eventual)."),
+             solution=("Here `actually` normally means ‘in fact’, not Polish `aktualnie` "
+                       "meaning `currently`. A suitable correction is ‘I currently work in Warsaw.’ "
+                       "This is a false-friend lexical trap: similar forms need not share meanings. "
+                       "Another example: English `eventually` means ‘in the end’, while Polish "
+                       "`ewentualnie` can mean ‘possibly’ or ‘alternatively’."),
+             expect="Currently/at present, not actually for aktualnie; false friends; another Polish-English pair."),
 
         Task(key="en-v-article-generic", domain="angielski", difficulty=4,
              title="English: generic reference and articles (very hard)",
@@ -54,30 +79,27 @@ def fill() -> None:
                  "(1) „Lions are dangerous.” (2) „The lion is dangerous.” "
                  "(3) „A lion is dangerous.”\n"
                  "All three can talk about the whole kind rather than one animal. "
-                 "Name the construction used in each and say which one sounds least "
-                 "natural for a general property claim, and why."
+                 "Name the construction used in each and explain how meaning and naturalness "
+                 "can depend on the predicate and context."
              ),
              max_tokens=650,
-             evaluator=must_have([
+             evaluator=meaning_guard(must_have([
                  ["generic reference", "generyczn", "odniesieni ogóln", "odniesieni ogoln"],
                  ["zero article", "brak przedimka", "bez przedimka"],
                  ["definite article", "określon", "okreslon"],
                  ["indefinite article", "nieokreślon", "nieokreslon"],
                  ["species", "gatunek", "class", "klasa"],
-                 ["marginal", "dziwn", "rzadk", "niecodzienn", "definicj"],
-             ]),
+             ]), 'generic'),
              solution=(
-                 'All three are GENERIC (generic reference — o gatunku, nie o jednym lwie), '
-                 'but they work differently. (1) Zero article + plural is the default for '
-                 'generic statements about a whole class/species. (2) The + singular noun '
-                 'is the formal/scientific generic („the lion” as a species), typical of '
-                 'biological writing. (3) A + singular is marginal in generic use — it '
-                 'sounds odd here because „a lion” invites an individual reading and the '
-                 'claim is a general property; it works best in definitions („A lion is a '
-                 'large cat”). So (3) is the odd one for a property claim (indefinite '
-                 'article a/an is marginal here).'
-             ),
-             expect="Generic reference: zero article + plural, the + singular (formal), a + singular odd for properties."),
+                 "All three can express GENERIC reference. (1) Bare plural with ZERO ARTICLE "
+                 "often makes a general statement about members of a CLASS or SPECIES. "
+                 "(2) A DEFINITE ARTICLE with a singular noun can refer to a kind. "
+                 "(3) An INDEFINITE ARTICLE with a singular noun can make a characterizing "
+                 "generalization about an arbitrary member, not just a definition. "
+                 "The choice depends on CONTEXT and predicate: the forms have different "
+                 "restrictions, so there is no universally applicable naturalness ranking."),
+             expect="Bare plural, definite singular kind reference and indefinite singular characterizing generalization; context matters."),
+
 
         Task(key="en-u-modal-epistemic", domain="angielski", difficulty=5,
              title="English: epistemic vs deontic modality (ultra hard)",
@@ -302,12 +324,12 @@ def fill() -> None:
                  "c) Czy przy tym k są zgodnie, czy przeciwnie skierowane?"
              ),
              max_tokens=1000,
-             evaluator=must_have([
+             evaluator=vector_review(must_have([
                  ["-2", "−2", "k = -2", "k=-2"],
                  ["iloczyn wektorow", "cross", "zero", "zerow"],
                  ["przeciwn", "−", "-", "odwrotn"],
                  ["dwa razy", "dwukrotn", "drugi jest", "2 razy"],
-             ]),
+             ]), 'orientation'),
              solution=(
                  'a) v musi być wielokrotnością u: v = t·u. Z pierwszej współrzędnej '
                  '−4 = 2t → t = −2. Sprawdzamy drugą: 6 = −2·(−3) = 6 ✓. Trzecia: '
@@ -328,24 +350,9 @@ def fill() -> None:
                  "c) Jaki jest kąt między u i w? Odpowiedz jednym słowem."
              ),
              max_tokens=650,
-             evaluator=must_have([
-                 ["-8/3", "-2.667", "-2,667", "-8 / 3", "-2⅔", "-2 2/3"],
-                 ["prostopadł", "90", "zerow"],
-                 ["8/13", "0.615", "0,615"],
-                 ["16/13", "1.23", "1,23"],
-                 ["32/13", "2.46", "2,46"],
-             ]),
-             solution=(
-                 'a) u · w = 0: 3a + 4·2 = 0 → 3a = −8 → a = −8/3.\n'
-                 'b) w = (−8/3, 2), |w|² = 64/9 + 4 = 100/9. Współczynnik rzutu '
-                 't = (u · w)/|w|². u · w = 3·(−8/3) + 4·2 = −8 + 8 = 0 — ale przy a = '
-                 '−8/3 wektory są PROSTOPADŁE, więc rzut jest wektorem zerowym '
-                 '(t = 0/100·9 = 0). To pułapka: pytanie sugeruje niezerowy rzut.\n'
-                 'Uwaga do punktu b: przy a = −8/3 rzut wynosi 0 i wektor rzutu to '
-                 '(0,0). Wartości 8/13, 16/13, 32/13 pojawiają się, gdy weźmiemy inny '
-                 'wektor w — nie ten prostopadły.\n'
-                 'c) 90° — bo są prostopadłe.'
-             ),
+             evaluator=_prostopadlosc,
+             solution=('a) a = -8/3. b) Współczynnik t = 0; wektor rzutu to (0, 0). '
+                       'c) prosty. Iloczyn skalarny wynosi zero, a oba wektory są niezerowe.'),
              expect="a = −8/3; rzut zerowy (wektory prostopadłe); kąt 90°."),
 
         Task(key="vec-u-objętość", domain="wektory", difficulty=5,
@@ -358,14 +365,14 @@ def fill() -> None:
                  "d) Jak zmieni się znak wyniku, gdy zamienisz b i c?"
              ),
              max_tokens=1350,
-             evaluator=must_have([
+             evaluator=vector_review(must_have([
                  ["15"],
                  ["objętość", "objetosc", "|15|"],
                  ["nie są współpłaszczyznowe", "nie sa wspolplaszczyznowe", "nie są", "nie sa"],
                  ["liniowo niezależn", "liniowo niezalezn", "niezależn", "niezalezn"],
                  ["−15", "-15", "przeciwn", "zmienia znak"],
                  ["antysymetryczn", "antysymetrycz", "znak"],
-             ]),
+             ]), 'triple'),
              solution=(
                  'a × b dla a = (1, 2, 3) i b = (2, 1, 0): składowa x = 2·0 − 3·1 = −3, '
                  'y = 3·2 − 1·0 = 6, z = 1·1 − 2·2 = −3, czyli a × b = (−3, 6, −3). '

@@ -1,0 +1,58 @@
+[
+  {
+    "finding": "F0206",
+    "key": "rx-email",
+    "label": "reference",
+    "historical": 1.0,
+    "answer": "```regex\n^[\\w.+-]+@[\\w-]+\\.[A-Za-z]{2,6}$\n```"
+  },
+  {
+    "finding": "F0207",
+    "key": "rx-datetime",
+    "label": "reference-invalid-hours",
+    "historical": 1.0,
+    "answer": "```regex\n^\\d{4}-\\d{2}-\\d{2} \\d{2}:\\d{2}$\n```"
+  },
+  {
+    "finding": "F0208",
+    "key": "rx-email",
+    "label": "overpermissive-email",
+    "historical": 1.0,
+    "answer": "```regex\n^[^@]+@[^@]+\\.[A-Za-z]{2,}$\n```"
+  },
+  {
+    "finding": "F0208",
+    "key": "rx-slowa-palindrom",
+    "label": "missing-word-boundary",
+    "historical": 1.0,
+    "answer": "```regex\n\\b(\\w+)\\s+\\1\n```"
+  },
+  {
+    "finding": "F0208",
+    "key": "rx-ipv4",
+    "label": "octet-up-to-259",
+    "historical": 0.8,
+    "answer": "```regex\n^(?:(?:25[0-9]|2[0-4]\\d|1\\d\\d|[1-9]?\\d)\\.){3}(?:25[0-9]|2[0-4]\\d|1\\d\\d|[1-9]?\\d)$\n```"
+  },
+  {
+    "finding": "F0208",
+    "key": "rx-pulapka-cena",
+    "label": "invalid-thousands-grouping",
+    "historical": 1.0,
+    "answer": "```regex\n^[\\d .]+,\\d{2} zł$\n```"
+  },
+  {
+    "finding": "F0209",
+    "key": "rx-nazwane-grupy",
+    "label": "empty-captures",
+    "historical": 1.0,
+    "answer": "```regex\n(?P<data>)(?P<poziom>)(?P<user>)\n```\nOdczytaj pola przez m.groupdict()."
+  },
+  {
+    "finding": "F0209",
+    "key": "rx-nazwane-grupy",
+    "label": "valid-alternative-capture-names",
+    "historical": 0.25,
+    "answer": "```regex\n(?P<date>\\d{4}-\\d{2}-\\d{2}) (?P<severity>[A-Z]+) user=(?P<username>\\w+)\n```\nPola odczytasz jako m.groupdict()."
+  }
+]

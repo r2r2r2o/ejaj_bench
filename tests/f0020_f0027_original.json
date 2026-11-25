@@ -1,0 +1,62 @@
+[
+  {
+    "finding": "F0020",
+    "key": "mat-srednia-wazona",
+    "label": "tenfold",
+    "answer": "Średnia: 43"
+  },
+  {
+    "finding": "F0021",
+    "key": "mat-prawd-rzut",
+    "label": "wrong-percent",
+    "answer": "P = 1/6 = 99%"
+  },
+  {
+    "finding": "F0022",
+    "key": "mat-ciag-geometryczny",
+    "label": "correct-concise",
+    "answer": "q = 2"
+  },
+  {
+    "finding": "F0022",
+    "key": "mat-ciag-geometryczny",
+    "label": "wrong-q",
+    "answer": "q = 3, bo 6·q³ = 48 i q³ = 8."
+  },
+  {
+    "finding": "F0023",
+    "key": "mat-bitowe",
+    "label": "suffixes",
+    "answer": "1) 450, 2) 1011010, 3) 2550"
+  },
+  {
+    "finding": "F0023",
+    "key": "mat-uklad-rownan",
+    "label": "prefixes",
+    "answer": "x = 40, y = 30"
+  },
+  {
+    "finding": "F0025",
+    "key": "mat-vhard-4-funkcja-kwadratowa",
+    "label": "swapped-roles",
+    "answer": "y_w = 6, suma miejsc zerowych = -8."
+  },
+  {
+    "finding": "F0026",
+    "key": "mat-h-pakowanie-zaokraglenie-w-gore",
+    "label": "correct-concise",
+    "answer": "13 aut."
+  },
+  {
+    "finding": "F0026",
+    "key": "mat-h-spread-walutowy",
+    "label": "correct-requested",
+    "answer": "Strata wynosi 48,78 zł, czyli 4,88% kwoty początkowej."
+  },
+  {
+    "finding": "F0027",
+    "key": "mat-h-kolejnosc-dzialan-potegi",
+    "label": "wrong-parenthesis",
+    "answer": "−3² = −9 oraz (−3)² = −9. Nawias nie zmienia potęgowania."
+  }
+]

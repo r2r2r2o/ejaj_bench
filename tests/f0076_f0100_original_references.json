@@ -1,0 +1,57 @@
+[
+  {
+    "finding": "F0076",
+    "key": "azure-blob-upload",
+    "answer": "`az storage blob upload --account-name <konto> --container-name <kontener> --name <blob> --file <plik>` — poświadczenia z `--connection-string`, `--sas-token` albo po `az login` (uwierzytelnianie Entra ID)."
+  },
+  {
+    "finding": "F0086",
+    "key": "ps-blad-terminating",
+    "answer": "Błąd terminating przerywa bieżący potok/skrypt, non-terminating tylko zgłasza i leci dalej. Zatrzymanie wymusza `$ErrorActionPreference = 'Stop'` albo `-ErrorAction Stop` / blok `try { } catch { }`."
+  },
+  {
+    "finding": "F0087",
+    "key": "ps-v-cudzyslowy-rozszerzanie",
+    "answer": "Tekst w APOSTROFACH (pojedyncze cudzysłowy) jest DOSŁOWNY — nic się nie PODSTAWIA. Tekst w cudzysłowach PODWÓJNYCH jest ROZWIJANY, ale tylko dla prostych nazw zmiennych: przy sklejeniu nazwy ze znakiem (dwukropek, właściwość) silnik nie wie, gdzie kończy się NAZWA — trzeba wtedy użyć NAWIASÓW KLAMROWYCH, żeby GRANICE nazwy były jednoznaczne. Dlatego ten sam napis w różnych miejscach daje różne wyniki. Bezpieczne budowanie: używać OPERATORA FORMATU albo składania części zamiast żmudnej interpolacji; przy danych z zewnątrz nie składać tekstu poleceń w ogóle, a przekazywać PARAMETRY — bo podstawienie do tekstu polecenia to wstrzyknięcie kodu."
+  },
+  {
+    "finding": "F0088",
+    "key": "ps-u-blad-a-terminacja",
+    "answer": "PowerShell rozróżnia błędy KOŃCZĄCE i niekończące: większość błędów zewnętrznych jest niekończąca i nie zatrzymuje skryptu. Steruje się tym parametrem ERRORACTION (albo zmienną preferencji), ustawiając STOP. Aby złapać takie błędy, trzeba objąć kod blokiem TRY/CATCH z ErrorAction Stop, albo użyć THROW w miejscu, gdzie błąd ma przerwać pracę. Dodatkowo kod wyjścia skryptu trzeba ustawić jawnie (EXIT z kodem), bo sam wyjątek nie oznacza niepowodzenia dla wywołującego. Uwaga: parametry polecenia mają pierwszeństwo przed preferencją, więc lokalne SilentlyContinue potrafi ukryć błąd."
+  },
+  {
+    "finding": "F0089",
+    "key": "powershell-h-pipeline-a-zmienna",
+    "answer": "PowerShell rozpakowuje potok: jeśli wynikiem jest JEDEN obiekt, zmienna dostaje TEN OBIEKT, a nie tablicę jednoelementową (nie ma czego rozpakowywać). $x.Count na pojedynczym obiekcie działa tylko dlatego, że PowerShell dopisuje właściwość Count wszystkim obiektom — ale np. $x[0] już się nie uda, a foreach po jednym obiekcie też zachowa się inaczej niż po tablicy. Ujednolicenie: wymuś tablicę przez @(...) (@($x).Count) albo użyj @(Get-Process) już przy przypisaniu. Do iteracji „foreach ($p in $x)” działa w obu przypadkach, ale $x.ForEach(...) już nie. Uwaga: przecinek tworzy jednoelementową tablicę, a $x -is [array] pozwala sprawdzić typ. To ta sama rodzina problemów, co NullReferenceException przy pustym wyniku — warto zawsze normalizować do kolekcji."
+  },
+  {
+    "finding": "F0093",
+    "key": "yaml-v-kotwice-merge",
+    "answer": "a) `retries: 3` — pochodzi z mapy `defaults` przez `<<: *d`.\nb) `timeout: 60` — klucz podany wprost w `prod` wygrywa z wartością ze scalanej mapy (merge nie nadpisuje istniejących kluczy).\nc) Kotwica (`&d`) DEFINIUJE wartość i nadaje jej nazwę; alias (`*d`) to odwołanie do tej definicji (referencja, nie kopia w tekście).\nd) Przy scalaniu klucz z mapy WYRAŹNEJ ma priorytet nad kluczem ze scalanej; przy dwóch `<<` wygrywa pierwszy napotkany."
+  },
+  {
+    "finding": "F0095",
+    "key": "yaml-h-kotwica-zakres",
+    "answer": "Kotwica i alias działają TYLKO w obrębie TEGO SAMEGO DOKUMENTU, czyli jednego strumienia YAML (ten sam dokument = ten sam plik). Przy wczytaniu dwóch plików osobno to są dwa niezależne dokumenty, więc alias nie ma się do czego odwołać — kotwica NIE PRZENOSI się między nimi. Trzeba wczytać oba jako jeden DOKUMENT (skleić) albo powtórzyć definicję w drugim pliku."
+  },
+  {
+    "finding": "F0096",
+    "key": "yaml-u-bezpieczne-wczytywanie",
+    "answer": "Domyślny `yaml.load` (bez Loadera) potrafi skonstruować dowolny obiekt z tagów `!!python/object`, a konstruktor może WYKONAĆ kod — stąd uruchomienie polecenia. Zabezpieczenie: używać `safe_load`, nigdy `full_load`/`unsafe_load`/gołego `load`. Do tego WALIDACJA wczytanej struktury względem SCHEMATU (jsonschema, whitelist dozwolonych kluczy) i limit ROZMIARU (bomby aliasów potrafią wygenerować ogromne struktury z małego pliku)."
+  },
+  {
+    "finding": "F0097",
+    "key": "yaml-v-tabulator",
+    "answer": "W YAML do wcięć wolno używać wyłącznie SPACJI — TABULATOR jest ZAKAZANY, bo jego szerokość zależy od kontekstu i parser nie może jednoznacznie ustalić struktury. Edytory często wstawiają tabulatory automatycznie, stąd dokument wygląda dobrze, a parser zgłasza BŁĄD WCIĘCIA w miejscu, gdzie wcięcie „wygląda” poprawnie. Naprawa: ZAMIEŃ wszystkie tabulatory na ustaloną liczbę spacji (dwa albo cztery) i ustaw w edytorze zamianę tabulatora na spacje dla plików yaml. Dodatkowo warto pilnować spójności liczby spacji w całym pliku, bo mieszanie poziomów wcięć też daje błędy. Sprawdzenie: podejrzeć znaki białe (np. cat -A) — tabulator pokaże się jako ^I."
+  },
+  {
+    "finding": "F0099",
+    "key": "androidsdk-v-emulator-wolny",
+    "answer": "Wydajność zależy przede wszystkim od AKCELERACJI SPRZĘTOWEJ (KVM na Linux, HAXM/Hyper-V na Windows) — bez niej emulator działa wolno, bo emuluje instrukcje. Druga rzecz: ARCHITEKTURA obrazu systemu — X86_64 zamiast ARM na komputerze x86. Trzecia: SNAPSHOT/QUICK BOOT zamiast zimnego startu. Czwarta: tryb GPU (sprzętowy rendering). Piąta: rozsądny PRZYDZIAŁ RAM i heap, bo zbyt mały wymusza ciągłe odśmiecanie."
+  },
+  {
+    "finding": "F0100",
+    "key": "androidsdk-u-cicd-podpis",
+    "answer": "Klucz (KEYSTORE + hasła) trzyma się w SEKRETACH potoku (zmienne środowiskowe, Vault), nigdy w repozytorium; plik keystore wstrzykuje się do builda i podaje przez SIGNINGCONFIG z wartości z sekretów. Konsekwencje: (1) trzeba WERSJONOWAĆ i BACKUPOWAĆ keystore — jego UTRATA blokuje aktualizacje w sklepie na zawsze; (2) artefakt ma stały ODCISK (SHA/ FINGERPRINT) klucza, więc weryfikacja podpisu jest częścią potoku; (3) ODTWARZALNOŚĆ wymaga przypięcia wersji narzędzi i CACHE, bo inaczej ten sam commit daje inny plik."
+  }
+]

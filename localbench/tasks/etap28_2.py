@@ -256,7 +256,9 @@ def fill() -> None:
                  'c) Kotwica (`&d`) DEFINIUJE wartość i nadaje jej nazwę; alias (`*d`) '
                  'to odwołanie do tej definicji (referencja, nie kopia w tekście).\n'
                  'd) Przy scalaniu klucz z mapy WYRAŹNEJ ma priorytet nad kluczem '
-                 'ze scalanej; przy dwóch `<<` wygrywa pierwszy napotkany.'
+                 'ze scalanej. Przy `<<: [*a, *b]` pierwsza mapa ma pierwszeństwo nad późniejszą. '
+                 'Powtarzane klucze `<<` są nieprzenośne: mapy YAML wymagają unikalnych kluczy, '
+                 'a zachowanie zależy od parsera.'
              ),
              expect="retries=3, timeout=60 (jawny wygrywa); kotwica definiuje, alias referuje."),
 
@@ -361,19 +363,29 @@ def fill() -> None:
                  "d) Kiedy pętla po pozycji jest mimo to lepsza?"
              ),
              max_tokens=800,
+             # F0400: adresy [0],[1] ZOSTAJĄ (dostają nowe atrybuty), slot [2] znika;
+             # aktualizacja czy wymiana zależy od atrybutu (ForceNew) — instancje
+             # nie 'wędrują' między adresami ani nie przebudowują się automatycznie.
              evaluator=must_have([
-                 ["przebuduj", "odtworzy", "zrekonstruuje", "usuwa i tworzy", "indeks"],
-                 ["przesunięci", "przesunieci", "przenumerow", "zmiana indeksu", "przesuwa"],
+                 ["przebuduj", "odtworzy", "zrekonstruuje", "usuwa i tworzy", "indeks", "wymian"],
+                 ["przesunięci", "przesunieci", "przenumerow", "zmiana indeksu", "przesuwa",
+                  "zostają", "zostaja", "nowe atrybuty", "slot znika", "[2] znika",
+                  "ostatni slot", "zachowane adresy"],
                  ["for_each", "mapy", "mapę", "mape"],
                  ["usuń", "usun", "nowy zasób", "tworzy now", "destroy i create", "zniszcz"],
                  ["tożsamoś", "tozsamosc", "identyfikatorem", "zmiana klucza"],
                  ["kolekcj", "nieuporządkowan", "nieuporzadkowan", "set", "warunkow", "0 lub 1", "włącz/wyłącz"],
+                 ["ForceNew", "zależy od atrybutu", "zalezy od atrybutu", "zależnie od atrybutu",
+                  "zaleznie od atrybutu", "wymusza wymianę", "wymusza wymiane",
+                  "aktualizacja w miejscu", "update in place"],
              ]),
              solution=(
-                 'a) `count` wiąże zasoby z INDEKSEM. Usunięcie środkowej nazwy przesuwa '
-                 'indeksy: instancja z index 2 dostaje index 1, więc Terraform widzi '
-                 'zmianę atrybutów i PRZEBUDOWUJE zasoby (destroy+create) — groźne dla '
-                 'danych i ruchu.\n'
+                 'a) `count` wiąże zasoby z INDEKSEM. Po usunięciu środkowej nazwy adresy '
+                 '[0] i [1] ZOSTAJĄ zadeklarowane, a slot [2] ZNIKA (jego zasób jest '
+                 'usuwany); obiekt pod [1] dostaje NOWE ATRYBUTY (wartości dawnego [2]), '
+                 'a czy to będzie aktualizacja w miejscu czy WYMIANA (destroy+create) '
+                 'zależy od ATRYBUTU (np. ForceNew) — groźne dla danych i ruchu, bo '
+                 'usuwany jest zły zasób.\n'
                  'b) `for_each` wiąże zasób z KLUCZEM (np. nazwą), nie z pozycją — '
                  'usunięcie jednego elementu usuwa tylko jego, reszta zostaje nietknięta.\n'
                  'c) Zmiana klucza = usunięcie starego zasobu i utworzenie nowego '
@@ -382,7 +394,7 @@ def fill() -> None:
                  'i dla nieuporządkowanych zbiorów o równej konfiguracji, gdzie kolejność '
                  'nie ma znaczenia.'
              ),
-             expect="count wiąże indeks (przebudowa przy usunięciu); for_each wiąże klucz; count dla 0/1."),
+             expect="count: zachowane adresy dostają nowe atrybuty, ostatni slot znika (wymiana zależy od atrybutu); for_each wiąże klucz; count dla 0/1."),
     ]
 
     register(zadania)

@@ -1,0 +1,32 @@
+[
+  {
+    "finding": "F0029",
+    "key": "bledy-u-konfiguracja-na-dwoch-maszynach",
+    "label": "two-version-correction",
+    "answer": "To niespójna konfiguracja v1 i v2: rollback jednej maszyny nie tworzy trzeciej wersji, lecz zmienia proporcję z v1,v2,v2 na v1,v1,v2. Niekompatybilny kontrakt lub format może powodować błędy. Odizoluj wadliwe serwery, doprowadź wszystkie do jednej wersji, a następne zmiany wdrażaj etapami z kompatybilnością."
+  },
+  {
+    "finding": "F0033",
+    "key": "debug-u-dwa-objawy-jedna-przyczyna",
+    "label": "correct-filter-diagnosis",
+    "answer": "Dodano filtr uprawnień odrzucający część rekordów, a jego kosztowna funkcja jest wykonywana osobno dla każdego rekordu. To jednocześnie obniża sumy i wydłuża czas odpowiedzi. Porównaj dane wejściowe do agregacji oraz profil wykonania przed i po wdrożeniu."
+  },
+  {
+    "finding": "F0050",
+    "key": "debug-u-wyscig",
+    "label": "conditional_accurate_explanation",
+    "answer": "Jeżeli występuje przeplot między odczytem i zapisem, dwa wątki mogą odczytać tę samą wartość i nadpisać ją, gubiąc inkrementację. += nie ma ogólnej gwarancji atomowości w języku Python, lecz sam podział na bajtkody nie dowodzi, że CPython z GIL przełączy wątek w każdym takim miejscu. Wersja interpretera i śledzenie debuggera mają znaczenie. Breakpoint zmienia timing, ale nie jest synchronizacją ani naprawą. Dwie poprawki: Lock wokół całej operacji albo kolejka queue.Queue do pojedynczego właściciela stanu."
+  },
+  {
+    "finding": "F0062",
+    "key": "log-bitowe-maska",
+    "label": "correct-gold",
+    "answer": "and: 2, or: 15, xor: 13, shl: 22."
+  },
+  {
+    "finding": "F0062",
+    "key": "log-bitowe-maska",
+    "label": "swapped-or-xor",
+    "answer": "and: 2, or: 13, xor: 15, shl: 22."
+  }
+]

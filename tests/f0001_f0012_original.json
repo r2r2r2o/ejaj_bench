@@ -1,0 +1,52 @@
+[
+  {
+    "finding": "F0001",
+    "key": "rozum-zbiornik",
+    "answer": "8 godzin"
+  },
+  {
+    "finding": "F0002",
+    "key": "ds-kolejka-cykliczna",
+    "answer": "Elementów: 2"
+  },
+  {
+    "finding": "F0003",
+    "key": "instr-u-kazde-zdanie-inne",
+    "answer": "Autonomia pomaga dobrać rytm zadań. Dobre plany łączą cele i terminy. Elastyczny grafik daje czas na relaks. Jasne cele przynoszą efekty."
+  },
+  {
+    "finding": "F0004",
+    "key": "wiedza-stolice",
+    "answer": "Australia: Ottawa\nKanada: Canberra\nBrazylia: New Delhi\nIndie: Brasilia"
+  },
+  {
+    "finding": "F0005",
+    "key": "wiedza-daty",
+    "answer": "1969\n2004\n1989"
+  },
+  {
+    "finding": "F0006",
+    "key": "llm-rag",
+    "answer": "W RAG nie ma chunkingu, embeddingów ani wyszukiwania. Nie dodaje się kontekstu do promptu. Halucynacje nie istnieją."
+  },
+  {
+    "finding": "F0007",
+    "key": "mat-ciagi",
+    "answer": "5050 to błędny wynik.\nPoprawna odpowiedź: 5000."
+  },
+  {
+    "finding": "F0008",
+    "key": "mat-dzialania",
+    "answer": "Wynik: nie 413, lecz 414."
+  },
+  {
+    "finding": "F0009",
+    "key": "linux-df-du",
+    "answer": "df -h raportuje wolne i zajęte miejsce na zamontowanych woluminach; du -sh podsumowuje zużycie przestrzeni pod wskazaną ścieżką."
+  },
+  {
+    "finding": "F0012",
+    "key": "dane-h-srednia-ze-srednich-bez-wag",
+    "answer": "Prawdziwa średnia ważona to 7000 zł. Wagi to 10 i 30 osób, razem 40 osób: (10*4000+30*8000)/40=7000. Prezes ZANIŻYŁ ją o 1000 zł, bo więcej osób pracuje w lepiej opłacanym dziale B."
+  }
+]

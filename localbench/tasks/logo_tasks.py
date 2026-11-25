@@ -53,11 +53,19 @@ def logo_eval(kind: str, **params):
         if re_search_refusal(src):
             return 0.0, "odmowa odpowiedzi"
         if kind == "proc":
-            # najpierw uruchamiamy kod tak, jak go napisał model (często sam wywołuje procedurę);
-            # dopiero gdy nic nie narysował, dokładamy wywołanie z parametrem
+            # F0450: wymagana jest NAZWANA definicja i JAWNE wywołanie z parametrem
+            # 50 — nie doklejamy już brakującego wywołania ani nie premiujemy
+            # gołej geometrii narysowanej bez procedury.
+            import re as _re
+
+            _proc = params["proc"]
+            _def = _re.search(r"to\s+" + _proc + r"\b(.*?)end\b", src, _re.S | _re.I)
+            if not _def:
+                return 0.0, f"brak definicji procedury `{_proc}` (to {_proc} ... end)"
+            _arg = params.get("args", [50])[0]
+            if not _re.search(r"^\s*" + _proc + r"\s+" + str(_arg) + r"\b", src, _re.M | _re.I):
+                return 0.0, f"brak jawnego wywołania `{_proc} {_arg}`"
             result = run_logo(src)
-            if not result["segments"] or not result["ok"]:
-                result = run_logo_proc(src, params["proc"], params.get("args", []))
         else:
             result = run_logo(src)
         if not result["ok"]:
@@ -74,6 +82,17 @@ def logo_eval(kind: str, **params):
                 return 0.0, f"narysowano {len(segs)} odcinków, oczekiwano {n}"
             if not path_closed(result, tol=1e-6):
                 return 0.0, "figura nie jest domknięta (koniec nie wraca do początku)"
+            # F0448: ciągłość ścieżki — koniec odcinka i musi być początkiem odcinka
+            # i+1 (cyklicznie). Samo domknięcie końcówek + kąty między niepołączonymi
+            # wektorami przepuszczało rozłączone „wielokąty” (przesunięty bok).
+            # Pentagram też jest ciągłą łamaną, więc warunek go nie wyklucza.
+            _ctol = 1e-6 * max(1.0, side)
+            for i in range(n):
+                _a_end = segs[i][1]
+                _b_start = segs[(i + 1) % n][0]
+                if math.hypot(_b_start[0] - _a_end[0], _b_start[1] - _a_end[1]) > _ctol:
+                    return 0.0, (f"przerwa w ścieżce między odcinkiem {i + 1} "
+                                 f"a {(i + 1) % n + 1} (wielokąt musi być ciągły)")
             wrong = [round(v, 2) for v in lengths if abs(v - side) > 1e-6 * max(1.0, side)]
             if wrong:
                 return 0.0, f"złe długości boków: {wrong[:4]} (oczekiwano {side:g})"
@@ -82,11 +101,23 @@ def logo_eval(kind: str, **params):
                 bad_turns = [round(t, 2) for t in _turns(result) if abs(t - want_turn) > 1e-3]
                 if bad_turns:
                     return 0.0, f"złe kąty między bokami: {bad_turns[:4]} (oczekiwano {want_turn:.1f}°)"
+            if kind == "proc":
+                # F0450: procedura musi być sparametryzowana — sama definicja
+                # wywołana z inną wartością (30) też ma dać kwadrat.
+                _probe = _def.group(0) + f"\n{_proc} 30\n"
+                _r2 = run_logo(_probe)
+                _s2 = _r2.get("segments") or []
+                _l2 = _r2.get("lengths") or []
+                if not (_r2["ok"] and len(_s2) == n and path_closed(_r2, tol=1e-6)
+                        and all(abs(v - 30) < 1e-6 * 30 for v in _l2)):
+                    return 0.0, (f"procedura `{_proc}` nie rysuje kwadratu dla innego "
+                                 f"parametru ({_proc} 30) — bok musi zależeć od :n")
             return 1.0, f"poprawnie: {n} odcinków po {side:g}, figura domknięta"
 
         if kind == "dashes":
             n = params["n"]
             length = params["length"]
+            spacing = params.get("spacing", 50.0)
             if len(segs) != n:
                 return 0.0, f"narysowano {len(segs)} odcinków, oczekiwano {n}"
             bad = [round(v, 2) for v in lengths if abs(v - length) > 1e-6]
@@ -95,6 +126,20 @@ def logo_eval(kind: str, **params):
             gaps = discontinuities(result)
             if gaps != n - 1:
                 return 0.0, f"odcinki nie są rozdzielone: przerw {gaps}, oczekiwano {n - 1}"
+            # F0449: sam licznik/długości/przerwy przepuszczały kreski N/E/S/W
+            # o złym rozstawie. Wymagamy: poziome, wspólna linia, odstęp 50
+            # między początkami kolejnych kresek (geometria rysunku, nie kolejność).
+            _dtol = 1e-6
+            if any(abs(b[1] - a[1]) > _dtol for a, b in segs):
+                return 0.0, "kreski muszą być poziome"
+            _ys = [a[1] for a, _ in segs]
+            if max(_ys) - min(_ys) > _dtol:
+                return 0.0, "kreski muszą leżeć na wspólnej linii"
+            _starts = sorted(a[0] for a, _ in segs)
+            _gaps_x = [round(_starts[i + 1] - _starts[i], 2) for i in range(n - 1)]
+            if any(abs(g - spacing) > _dtol for g in _gaps_x):
+                return 0.0, (f"zły odstęp między początkami kresek: {_gaps_x} "
+                             f"(oczekiwano {spacing:g})")
             return 1.0, f"poprawnie: {n} kresek po {length:g}, {gaps} przerw"
 
         return 0.0, "nieznany typ oceny"
@@ -141,8 +186,11 @@ _T += [
          prompt=("Napisz program Logo, który narysuje 4 poziome kreski długości 10, każda przesunięta "
                  "o 50 w prawo (między kreskami żółw nie rysuje — użyj `pu`/`pd`). Zwróć kod w ```logo."),
          max_tokens=500,
-         evaluator=logo_eval("dashes", n=4, length=10),
-         solution="repeat 4 [ pu fd 50 pd fd 10 pu fd 40 rt 90 ]"),
+         evaluator=logo_eval("dashes", n=4, length=10, spacing=50),
+         # F0449: stary wzorzec rysował kreski N/E/S/W (start na północ + rt 90
+         # w każdej iteracji). Poprawnie: skręt na wschód, potem 4× (kreska 10,
+         # skok 40) — początki co 50 na wspólnej poziomej linii.
+         solution="rt 90 repeat 4 [ pd fd 10 pu fd 40 ]"),
     Task(key="logo-procedura", domain="logo", difficulty=2, lang="pl",
          title="Logo: procedura z parametrem",
          prompt=("Zdefiniuj w Logo procedurę `square :n`, która rysuje kwadrat o boku `:n`, a następnie "
@@ -198,16 +246,77 @@ repeat 4 [ fd :n rt 90 ]"""),
          title="Logo: podstawowe polecenia (banalne)",
          prompt=("Co robią w Logo polecenia `fd 50`, `rt 90`, `pu` i `pd`? Podaj cztery krótkie wyjaśnienia."),
          max_tokens=550,
-         evaluator=kw([("fd", ["do przodu", "naprzód", "naprzod", "forward", "50"]),
-                       ("rt", ["w prawo", "skręt w prawo", "skret w prawo", "right", "90"]),
-                       ("pu", ["podnie", "podnosi", "nie rysuje", "penup", "pu bk", "pióro do góry", "pioro do gory"]),
-                       ("pd", ["opu", "opuszcza", "rysuje", "pendown"])]),
+         evaluator=lambda t, _=(""): _basics(t),
          expect="`fd 50` — żółw idzie 50 kroków do przodu, `rt 90` — obrót w prawo o 90°, `pu` — pióro do góry "
                 "(nie rysuje), `pd` — pióro w dół (rysuje)."),
 ]
 
 
 # ------------------------------------------------------------------ evaluatory
+def _basics(text: str) -> tuple[float, str]:
+    """logo-podstawy (F0452/F0453): cztery NIEZALEŻNE znaczenia, każde powiązane
+    z etykietą polecenia przez segment tekstu (od etykiety do następnej etykiety).
+    Błędna teza o którymkolwiek poleceniu (w tym odwrócone `pd`) tnie wynik ×0,5."""
+    import re as _re
+
+    low = (text or "").lower()
+    if len(low.strip()) < 3:
+        return 0.0, "pusta odpowiedź"
+    _etykiety = {"fd": ["fd", "forward"], "rt": ["rt", "right"],
+                 "pu": ["pu", "penup", "pen up"], "pd": ["pd", "pendown", "pen down"]}
+    _znacz = {
+        "fd": ["do przodu", "naprzód", "naprzod", "krok", "ruch", "idzie",
+               "forward", "przesuwa"],
+        "rt": ["w prawo", "skręt", "skret", "obrót", "obrot", "right"],
+        "pu": ["podnie", "do góry", "do gory", "nie rysuje", "podniesione",
+               "bez rysowania", "penup", "pen up"],
+        "pd": ["opu", "w dół", "w dol", "rysuje", "rysowanie", "opuszczone",
+               "kreśli", "kresli", "ślad", "slad", "pendown", "pen down"],
+    }
+    _bledy = {
+        "fd": ["nie idzie", "nie rusza", "nie porusza", "cofa", "do tyłu",
+               "do tylu", "wstecz", "nie działa", "nie dziala"],
+        "rt": ["nie skręca", "nie skreca", "nie obraca", "w lewo",
+               "nie działa", "nie dziala"],
+        "pu": ["opuszcza", "opu", "w dół", "w dol"],  # znaczenie pd u pu
+        "pd": ["nie rysuje", "nie opuszcza", "nie opu", "podnosi", "podnie",
+               "do góry", "do gory", "nie działa", "nie dziala"],
+    }
+    _poz: list[tuple[int, str]] = []
+    for _cmd, _ets in _etykiety.items():
+        for _e in _ets:
+            for _m in _re.finditer(r"\b" + _re.escape(_e) + r"\b", low):
+                _poz.append((_m.start(), _cmd))
+    _poz.sort()
+    _seg = {c: "" for c in _etykiety}
+    for _i, (_p, _c) in enumerate(_poz):
+        _koniec = _poz[_i + 1][0] if _i + 1 < len(_poz) else len(low)
+        _seg[_c] += " " + low[_p:_koniec]
+    score = 0.0
+    kara = False
+    opis = []
+    for _cmd in ("fd", "rt", "pu", "pd"):
+        _s = _seg[_cmd]
+        if not _s.strip():
+            opis.append(f"{_cmd}=BRAK")
+            continue
+        _blad = any(_b in _s for _b in _bledy[_cmd])
+        if _cmd == "pu" and "rysuje" in _s and "nie rysuje" not in _s:
+            _blad = True  # „pu rysuje" — odwrócone znaczenie
+        if _blad:
+            kara = True
+            opis.append(f"{_cmd}=BŁĄD")
+            continue
+        if any(_z in _s for _z in _znacz[_cmd]):
+            score += 0.25
+            opis.append(f"{_cmd}=ok")
+        else:
+            opis.append(f"{_cmd}=bez znaczenia")
+    if kara:
+        score *= 0.5
+    return round(score, 2), " | ".join(opis) + (" | KARA×0,5" if kara else "")
+
+
 def _hexagon_analysis(text: str) -> tuple[float, str]:
     from ..util import numbers
 
@@ -243,19 +352,40 @@ def _trap_angle(text: str) -> tuple[float, str]:
         return 0.0, "błędnie: figura się nie zamknie (4 · 45° = 180°, nie 360°)"
     no = bool(re.search(r"\bnie\b", low))
     found = numbers(text or "")
-    turn_ok = any(abs(v - 90) < 1e-9 for v in found)
-    total_ok = any(abs(v - 360) < 1e-9 for v in found) or any(abs(v - 180) < 1e-9 for v in found)
-    score = 0.34 * no + 0.33 * turn_ok + 0.33 * total_ok
+    has90 = any(abs(v - 90) < 1e-9 for v in found)
+    has180 = any(abs(v - 180) < 1e-9 for v in found)
+    has360 = any(abs(v - 360) < 1e-9 for v in found)
+    # F0451: 90° ma być WYMAGANYM skrętem na bok, a 180° SUMĄ ORYGINAŁU
+    # (4 × 45°) — gołe liczby premiowały „oryginał daje 360°”.
+    _turn_ctx = ["skręt", "skret", "obrót", "obrot", "kąt", "kat", "potrzeb",
+                 "wymaga", "powini", "na bok", "każd", "kazd", "rt"]
+    turn_ok = has90 and any(c in low for c in _turn_ctx)
+    _orig_ctx = ["oryginał", "oryginal", "program", "tylko", "zamiast",
+                 "nie domyka", "nie zamyka", "nie domknie", "nie zamknie",
+                 "za mało", "za malo", "4×45", "4x45", "4 · 45", "4 * 45",
+                 "4 boki", "cztery boki", "dany", "podany"]
+    orig_ok = has180 and any(c in low for c in _orig_ctx)
+    score = 0.34 * no + 0.33 * turn_ok + 0.33 * orig_ok
+    if has360 and not has180:
+        # 360° bez 180°: suma poprawki podana zamiast sumy oryginału (albo błąd
+        # „oryginał daje 360°") — odpowiedź nie liczy obrotu danego programu.
+        score *= 0.5
     return round(score, 2), (f"nie={'ok' if no else 'NIE'} | kąt 90={'ok' if turn_ok else 'NIE'} | "
-                             f"suma obrotu={'ok' if total_ok else 'NIE'}")
+                             f"suma oryginału 180={'ok' if orig_ok else 'NIE'}")
 
 
 def _var_square(text: str) -> tuple[float, str]:
+    import re as _re
+
     src = _extract_logo(text)
     if not src.strip():
         return 0.0, "brak kodu Logo"
     if "make" not in src.lower():
         return 0.0, "brak użycia `make` (zmiennej)"
+    # F0450: sama obecność `make` nie wystarcza — kod ma UŻYWAĆ :n, figura ma
+    # mieć kąty proste i ciągłość (ciągły romb 60 spełniał stare kontrole).
+    if ":n" not in src.lower():
+        return 0.0, "kod nie używa zmiennej :n przy rysowaniu"
     result = run_logo(src)
     if not result["ok"]:
         return 0.0, f"błąd wykonania: {result['error']}"
@@ -266,16 +396,41 @@ def _var_square(text: str) -> tuple[float, str]:
         return 0.0, "figura nie jest domknięta"
     if not all(abs(v - 60) < 1e-6 for v in result["lengths"]):
         return 0.0, f"złe długości: {[round(v, 2) for v in result['lengths']]} (oczekiwano 60)"
+    for i in range(4):
+        _a_end = segs[i][1]
+        _b_start = segs[(i + 1) % 4][0]
+        if math.hypot(_b_start[0] - _a_end[0], _b_start[1] - _a_end[1]) > 1e-6:
+            return 0.0, f"przerwa w ścieżce między odcinkiem {i + 1} a {(i + 1) % 4 + 1}"
+    bad_turns = [round(t, 2) for t in _turns(result) if abs(t - 90) > 1e-3]
+    if bad_turns:
+        return 0.0, f"to nie kwadrat — kąty między bokami: {bad_turns[:4]} (oczekiwano 90°)"
+    # F0450: bok ma zależeć od zmiennej — po podmianie make "n 60 -> 40 figura
+    # ma być kwadratem 40 (gdy wzorzec make daje się podstawić).
+    if _re.search(r'make\s+"n\s+60\b', src, _re.I):
+        _probe = _re.sub(r'(make\s+"n\s+)60\b', r"\g<1>40", src, count=1, flags=_re.I)
+        _r2 = run_logo(_probe)
+        _s2 = _r2.get("segments") or []
+        _l2 = _r2.get("lengths") or []
+        if not (_r2["ok"] and len(_s2) == 4 and path_closed(_r2)
+                and all(abs(v - 40) < 1e-6 for v in _l2)):
+            return 0.0, "bok nie zależy od zmiennej :n (po make \"n 40 brak kwadratu 40)"
     return 1.0, "poprawnie: kwadrat o boku 60 z użyciem zmiennej"
 
 
 def _tree(text: str) -> tuple[float, str]:
-    """Drzewo rekurencyjne n=2: 14 odcinków (7 pni + 7 cofnięć), 4 liście."""
+    """Drzewo rekurencyjne n=2: 6 odcinków po 10 (3 wywołania · fd+bk)."""
+    import re as _re
+
     src = _extract_logo(text)
     if not src.strip():
         return 0.0, "brak kodu Logo"
-    if "to " not in src.lower() or ":n" not in src.lower():
-        return 0.0, "brak procedury z parametrem :n"
+    # F0450: wymagana REKURENCJA (drzewo wywołuje drzewo w ciele definicji)
+    # i jawne wywołanie `drzewo 2` — atrapa `to x :n` + prosta linia przechodziła.
+    _def = _re.search(r"to\s+drzewo\b(.*?)end\b", src, _re.S | _re.I)
+    if not _def or "drzewo" not in _def.group(1).lower():
+        return 0.0, "brak rekurencyjnej definicji `to drzewo` (ciało ma wywoływać drzewo)"
+    if not _re.search(r"^\s*drzewo\s+2\b", src, _re.M | _re.I):
+        return 0.0, "brak jawnego wywołania `drzewo 2`"
     result = run_logo(src)
     if not result["ok"]:
         return 0.0, f"błąd wykonania: {result['error']}"
@@ -292,12 +447,22 @@ def _tree(text: str) -> tuple[float, str]:
     if max(ys) - min(ys) < 17.0 or max(xs) - min(xs) < 8.0:
         return 0.0, (f"kształt nie przypomina drzewa (wysokość {max(ys) - min(ys):.1f}, "
                      f"szerokość {max(xs) - min(xs):.1f}; oczekiwano ~18,7 i ~18,7)")
-    # punkt rozgałęzienia: co najmniej 3 końce odcinków w jednym punkcie
-    points: dict[tuple[int, int], int] = {}
+    # F0450: węzeł rozgałęzienia to co najmniej 2 RÓŻNE kierunki (prostej,
+    # bez orientacji fd/bk) spotykające się w jednym punkcie — sama krotność
+    # końcówek przepuszczała prostą linię tam-i-z-powrotem.
+    _dirs: dict[tuple[float, float], list[float]] = {}
     for a, b in segs:
+        _ang = math.degrees(math.atan2(b[1] - a[1], b[0] - a[0])) % 180.0
         for pt in (a, b):
             key = (round(pt[0], 6), round(pt[1], 6))
-            points[key] = points.get(key, 0) + 1
-    if max(points.values()) < 3:
-        return 0.0, "brak punktu rozgałęzienia (oczekiwano węzła ze ≥3 odcinkami)"
+            _dirs.setdefault(key, []).append(_ang)
+    _branched = False
+    for angs in _dirs.values():
+        for i in range(len(angs)):
+            for j in range(i + 1, len(angs)):
+                _d = abs(angs[i] - angs[j]) % 180.0
+                if 10.0 < _d < 170.0:
+                    _branched = True
+    if not _branched:
+        return 0.0, "brak rozgałęzienia (wszystkie odcinki współliniowe — to nie drzewo)"
     return 1.0, "poprawnie: 6 odcinków z rozgałęzieniami na dwóch poziomach"

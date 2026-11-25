@@ -1,0 +1,4 @@
+{
+  "F0270": "Przeuczenie oznacza wysoki błąd na treningu i niski błąd na walidacji. Aby temu zapobiec, stosujemy regularyzację.",
+  "F0271": "Przyczyną jest wyciek danych: cecha target w treningu zawiera wynik zdarzenia, którego nie znamy przy predykcji."
+}

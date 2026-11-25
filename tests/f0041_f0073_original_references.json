@@ -1,0 +1,42 @@
+[
+  {
+    "finding": "F0041",
+    "key": "gcp-h-zapytanie-drogi",
+    "answer": "Koszt liczy się od tego, ILE DANYCH PRZEJRZANO, nie od tego, ile zwrócono. Zapytanie bez warunku na INDEKSOWANE pole SKANUJE cały zbiór, więc jeden wynik kosztuje jak całość. Obniżenie: (1) warunek po polu objętym INDEKSEM (w tym ZŁOŻONYM, dopasowanym do kolejności filtrów); (2) PROJEKCJA — pobierać tylko potrzebne POLA, bo płaci się za odczytane dane; (3) AGREGACJA po stronie bazy zamiast ściągania rekordów i liczenia w aplikacji; (4) rozważyć model danych z licznikami, jeśli potrzebne są same liczby."
+  },
+  {
+    "finding": "F0053",
+    "key": "logika-paradoks",
+    "answer": "paradoks kłamcy (samosprzeczność)"
+  },
+  {
+    "finding": "F0060",
+    "key": "log-paradoks-stos",
+    "answer": "Błąd polega na założeniu, że istnieje ostra granica między „stosem” a „kilkoma ziarnami”; predykat jest nieostry (sorites, logika rozmyta/fuzzy)."
+  },
+  {
+    "finding": "F0060",
+    "key": "fil-u-paradoks-postepu",
+    "answer": "Błąd: ukryte założenie, że „kupa” ma ostrą granicę. Rozwiązania: logiki wielowartościowe (stopniowanie prawdy) albo epistemicyzm."
+  },
+  {
+    "finding": "F0069",
+    "key": "fil-h-rozum-kant",
+    "answer": "Współcześnie jest analityczne — wynika z definicji liczb i aksjomatów arytmetyki Peano. Kant nie znał logiki Fregego."
+  },
+  {
+    "finding": "F0071",
+    "key": "fil-v-kwant-istnienie",
+    "answer": "„Pegaz nie istnieje” to ¬∃x Pegaz(x) — KWANTYFKATOR obejmuje całe zdanie i jest poprawne. Zapis ∃x Pegaz(x) jako prawdy jest błędem, bo IMIĘ WŁASNE nie jest PREDYKATEM, a nazwa PEGAZ NIE DENOTUJE żadnego obiektu — zdanie byłoby prawdziwe tylko przy niepustym ZASIĘGU."
+  },
+  {
+    "finding": "F0072",
+    "key": "fil-v-problem-zla",
+    "answer": "Trzy twierdzenia: Bóg wszechmocny, Bóg wszechdobry, istnieje zło. Zbiór jest NIESPÓJNY — tworzy TRÓJKĄT, w którym każde dwa przeczą trzeciemu. Aby usunąć sprzeczność, trzeba odrzucić jedno z nich; klasyczne odpowiedzi (TEODYCEA) osłabiają wszechmoc, osłabiają wszechdobroć albo przyjmują, że zło jest konieczne dla większego dobra."
+  },
+  {
+    "finding": "F0073",
+    "key": "fil-v-wolna-wola",
+    "answer": "TRYLEMAT: (1) determinizm jest prawdziwy, (2) wolna wola istnieje, (3) człowiek jest ODPOWIEDZIALNOŚĆ moralnie — każde wydaje się prawdziwe, razem sprzeczne. KONPABILIZM odrzuca pozorną sprzeczność 1-2, LIBERTARIANIZM odrzuca 1, twardy determinizm odrzuca 2."
+  }
+]

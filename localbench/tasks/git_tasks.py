@@ -7,6 +7,7 @@ przygotowanym repozytorium (stałe daty → deterministyczne hashe).
 from __future__ import annotations
 
 from . import Task, register
+from ._ext import git_required_actions
 from ._ext import git_eval, kw
 
 _T: list[Task] = []
@@ -32,7 +33,7 @@ _T += [
          evaluator=git_eval(SETUP_BASIC[:2] + ["rm -f b.txt && printf 'x\n' > x.txt && git add x.txt && git commit -qm 'init2'",
                                                "printf 'b\n' > b.txt"],
                             ["git add b.txt && git commit --amend -m 'feat: dodaj b'"],
-                            ["commit:feat: dodaj b", "file:b.txt", "cmd:git log --oneline | wc -l::2"]),
+                            ["commit:feat: dodaj b", "file:b.txt", "cmd:git log --oneline | wc -l::2", 'mustcmd:git cat-file -e HEAD:b.txt && test "$(git show HEAD:b.txt)" = b && test "$(git show HEAD:x.txt)" = x && printf VERIFIED::VERIFIED', 'rc:0']),
          solution="git add b.txt\ngit commit --amend -m \"feat: dodaj b\"",
          expect="git add b.txt && git commit --amend -m 'feat: dodaj b' — poprawia ostatni commit (2 commity razem, nie 3)."),
     Task(key="git-cherry-pick", domain="git", difficulty=3, lang="pl", title="Git: przeniesienie commita",
@@ -45,7 +46,7 @@ _T += [
                              "printf 'fix\n' > fix.txt && git add . && git commit -qm 'fix: literówka'",
                              "git checkout -q main"],
                             ["git cherry-pick feature"],
-                            ["branch:main", "file:fix.txt", "commit:fix: literówka"]),
+                            ["branch:main", "file:fix.txt", "commit:fix: literówka", 'mustcmd:test "$(git rev-list --count HEAD)" = 2 && test "$(git log -1 --format=%s)" = "fix: literówka" && test "$(git show HEAD:fix.txt)" = fix && test "$(git diff --name-only HEAD^ HEAD)" = fix.txt && ! git cat-file -e HEAD:f.txt 2>/dev/null && printf VERIFIED::VERIFIED', 'rc:0']),
          solution="git checkout main\ngit cherry-pick feature",
          expect="git checkout main && git cherry-pick feature (lub git cherry-pick <hash> po sprawdzeniu git log feature)"),
     Task(key="git-rebase-interactive", domain="git", difficulty=3, lang="pl", title="Git: squash dwóch commitów",
@@ -55,7 +56,7 @@ _T += [
          max_tokens=600,
          evaluator=git_eval(SETUP_BASIC,
                             ["git reset --soft HEAD~2 && git commit -m 'feat: a+b'"],
-                            ["commit:feat: a+b", "cmd:git log --oneline | wc -l::2"]),
+                            ["commit:feat: a+b", "cmd:git log --oneline | wc -l::2", 'mustcmd:test "$(git show HEAD:b.txt)" = b && test "$(git show HEAD:c.txt)" = c && printf VERIFIED::VERIFIED', 'rc:0']),
          solution="git reset --soft HEAD~2\ngit commit -m \"feat: a+b\"",
          expect="git reset --soft HEAD~2 && git commit -m 'feat: a+b' (albo rebase -i z fixup i GIT_SEQUENCE_EDITOR)."),
     Task(key="git-bisect", domain="git", difficulty=3, lang="pl", title="Git: znajdowanie commita z błędem",
@@ -88,8 +89,8 @@ _T += [
          prompt=("Utwórz tag adnotowany `v1.0.0` z opisem `Release 1.0.0` i wypchnij go do origin. Podaj oba "
                  "polecenia w ```bash i wyjaśnij różnicę między tagiem lekkim a adnotowanym (1 zdanie)."),
          max_tokens=400,
-         evaluator=kw([("tag -a", ["tag -a", "tag  -a", "-a v1.0.0", "git tag -a"]), ("message", ["-m"]),
-                       ("push tag", ["push origin", "push --tags"])]),
+         evaluator=git_required_actions(kw([("tag -a", ["tag -a", "tag  -a", "-a v1.0.0", "git tag -a"]), ("message", ["-m"]),
+                       ("push tag", ["push origin", "push --tags"])]), "tag"),
          expect="git tag -a v1.0.0 -m 'Release 1.0.0'; git push origin v1.0.0. Tag adnotowany ma autora, datę i "
                 "wiadomość (obiekt), lekki to tylko wskaźnik na commit."),
     Task(key="git-stash", domain="git", difficulty=2, lang="pl", title="Git: stash",
@@ -97,18 +98,18 @@ _T += [
                  "zmian, przełączenie na `hotfix`, powrót i przywrócenie zmian (łącznie z nieśledzonymi plikami).\n"
                  "Zwróć polecenia w ```bash."),
          max_tokens=800,
-         evaluator=kw([("stash -u", ["stash", "-u", "--include-untracked", "untracked"]),
-                       ("checkout", ["checkout", "switch"]), ("pop/apply", ["pop", "apply"])]),
+         evaluator=git_required_actions(kw([("stash -u", ["stash", "-u", "--include-untracked", "untracked"]),
+                       ("checkout", ["checkout", "switch"]), ("pop/apply", ["pop", "apply"])]), "stash"),
          expect="git stash push -u -m 'wip'; git switch hotfix; ...; git switch -; git stash pop"),
     Task(key="git-merge-conflict", domain="git", difficulty=3, lang="pl", title="Git: rozwiązywanie konfliktu",
          prompt=("Opisz w 4 krokach procedurę rozwiązania konfliktu merge w pliku `a.txt`: jak znaleźć pliki "
                  "w konflikcie, jak oznaczyć rozwiązanie, jak dokończyć merge i jak przerwać, by wrócić do "
                  "stanu sprzed. Polecenia w ```bash."),
          max_tokens=1150,
-         evaluator=kw([("status/diff", ["git status", "git diff", "--name-only", "unmerged"]),
+         evaluator=git_required_actions(kw([("status/diff", ["git status", "git diff", "--name-only", "unmerged"]),
                        ("edycja markerów", ["<<<<<<<", ">>>>>>>", "edyt", "marker", "rozwiąż", "rozwiaz"]),
                        ("add+commit", ["git add", "git commit", "git merge --continue"]),
-                       ("abort", ["merge --abort", "abort"])]),
+                       ("abort", ["merge --abort", "abort"])]), "merge"),
          expect="git status/diff --name-only → edycja markerów <<<<<<< ======= >>>>>>> → git add a.txt && "
                 "git commit (lub git merge --continue) → w razie problemu git merge --abort."),
     Task(key="git-revert-reset", domain="git", difficulty=3, lang="pl", title="Git: cofanie zmian",
@@ -134,7 +135,7 @@ _T += [
          prompt=("Jak pracować równolegle na dwóch branchach bez klonowania repozytorium? Podaj polecenie `git worktree` "
                  "oraz jedno ograniczenie (czego nie można zrobić na tym samym branchu)."),
          max_tokens=550,
-         evaluator=kw([("worktree add", ["git worktree add"]), ("branch", ["branch", "-b"]),
+         evaluator=kw([("worktree add", ["git worktree add"]), ("branch", ["branch", "-b", "gałą", "gałę", "gala", "gale"]),
                        ("ograniczenie", ["ten sam branch", "tego samego branchu", "tej samej gałęzi", "tej samej galezi",
                                         "jednocześ", "jednoczes", "zajęt", "zajet", "jeden branch"])]),
          expect="git worktree add ../hotfix hotfix — osobny katalog roboczy dla brancha. Ograniczenie: nie można "
@@ -147,7 +148,7 @@ _T += [
          evaluator=git_eval(["git init -q -b main", "printf 'a\n' > a.txt && git add . && git commit -qm 'init'"],
                             ["git switch -c feature", "printf 'x\n' > f.txt", "git add f.txt",
                              "git commit -m 'feat: f'", "git switch main", "git merge feature"],
-                            ["branch:main", "file:f.txt", "commit:feat: f", "cmd:git log --oneline | wc -l::2"]),
+                            ["branch:main", "file:f.txt", "commit:feat: f", "cmd:git log --oneline | wc -l::2", 'mustcmd:git show-ref --verify --quiet refs/heads/feature && git merge-base --is-ancestor feature main && test "$(git show feature:f.txt)" = x && test "$(git show HEAD:f.txt)" = x && test "$(git log -1 --format=%s feature)" = "feat: f" && printf VERIFIED::VERIFIED', 'rc:0']),
              solution="git switch -c feature\necho x > f.txt\ngit add f.txt\n"
                       "git commit -m \"feat: f\"\ngit switch main\ngit merge feature",
          expect="git switch -c feature; ...; git commit -m 'feat: f'; git switch main; git merge feature"),
@@ -157,7 +158,7 @@ _T += [
          max_tokens=400,
          evaluator=git_eval(["git init -q -b main", "printf 'a\n' > a.txt && git add . && git commit -qm 'init'"],
                             ["git tag -a v2.0.0 -m 'Wydanie 2.0'"],
-                            ["cmd:git tag -l::v2.0.0", "cmd:git cat-file -t v2.0.0::tag"]),
+                            ["cmd:git tag -l::v2.0.0", "cmd:git cat-file -t v2.0.0::tag", 'mustcmd:test "$(git for-each-ref --format=\'%(contents:subject)\' refs/tags/v2.0.0)" = "Wydanie 2.0" && printf VERIFIED::VERIFIED', 'rc:0']),
          solution="git tag -a v2.0.0 -m \"Wydanie 2.0\"",
          expect="git tag -a v2.0.0 -m 'Wydanie 2.0'"),
     Task(key="git-real-ignore", domain="git", difficulty=2, lang="pl", title="Git: .gitignore (realny test)",
@@ -171,7 +172,7 @@ _T += [
                              "printf 'l\n' > app.log"],
                             ["git add ."],
                             ["grep:.gitignore::*.log", "grep:.gitignore::!build/keep.txt",
-                             "cmd:git check-ignore app.log::app.log", "cmd:git ls-files build/::build/keep.txt"]),
+                             "cmd:git check-ignore app.log::app.log", "cmd:git ls-files build/::build/keep.txt", 'mustcmd:grep -Fxq "build/*" .gitignore && git check-ignore -q --no-index build/x.bin && git ls-files --error-unmatch build/keep.txt .gitignore >/dev/null && ! git ls-files --error-unmatch build/x.bin >/dev/null 2>&1 && printf VERIFIED::VERIFIED', 'rc:0']),
          solution=("cat > .gitignore <<'EOF'\n*.log\nbuild/*\n!build/keep.txt\nEOF\n"
                    "git add .gitignore\ngit add -f build/keep.txt"),
          expect="*.log / build/* / !build/keep.txt — wyjątek musi być po regule ogólnej."),
@@ -181,12 +182,12 @@ _T += [
                  "(`feat: raport`, `test: raport`) ze zmianami w `r.txt` i `t.txt`, i pozostawić `main` bez zmian.\n"
                  "Zwróć polecenia w ```bash."),
          max_tokens=500,
-         evaluator=git_eval(SETUP_BASIC,
+         evaluator=git_eval(SETUP_BASIC + ["git rev-parse main > .git/lb-main-original"],
                             ["git switch -c feat/raport", "printf 'r\n' > r.txt", "git add r.txt",
                              "git commit -m 'feat: raport'", "printf 't\n' > t.txt", "git add t.txt",
                              "git commit -m 'test: raport'"],
                             ["branch:feat/raport", "file:r.txt", "file:t.txt", "commit:test: raport",
-                             "cmd:git log --oneline main | wc -l::3"]),
+                             "cmd:git log --oneline main | wc -l::3", 'mustcmd:test "$(git rev-parse main)" = "$(cat .git/lb-main-original)" && test "$(git rev-list --count main..HEAD)" = 2 && test "$(git log -1 --format=%s HEAD^)" = "feat: raport" && test "$(git log -1 --format=%s HEAD)" = "test: raport" && git cat-file -e HEAD^:r.txt && git cat-file -e HEAD:t.txt && git diff --name-only HEAD^^ HEAD^ | grep -Fxq r.txt && git diff --name-only HEAD^ HEAD | grep -Fxq t.txt && printf VERIFIED::VERIFIED', 'rc:0']),
              solution="git switch -c feat/raport\necho r > r.txt\ngit add r.txt\ngit commit -m 'feat: raport'\n"
                       "echo t > t.txt\ngit add t.txt\ngit commit -m 'test: raport'",
          expect="git switch -c feat/raport + dwa commity; `git log --oneline main` nadal ma 3 commity."),

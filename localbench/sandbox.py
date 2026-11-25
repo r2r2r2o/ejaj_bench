@@ -565,14 +565,20 @@ def run_bash_sandboxed(script: str, data_files: dict[str, str] | None = None,
         for name, content in (data_files or {}).items():
             target = safe_join(tmp, name)
             os.makedirs(os.path.dirname(target) or tmp, exist_ok=True)
-            with open(target, "w", encoding="utf-8") as fh:
+            # Zachowaj bajty LF zadane w fixture również na Windows; bez
+            # translacji tekstowej, która wprowadzałaby niejawne CRLF.
+            with open(target, "w", encoding="utf-8", newline="\n") as fh:
                 fh.write(content)
-        with open(os.path.join(tmp, "solution.sh"), "w", encoding="utf-8") as fh:
+        with open(os.path.join(tmp, "solution.sh"), "w", encoding="utf-8", newline="\n") as fh:
             fh.write(script)
         # Skrypt i jego pliki pozostają w katalogu zadania. Worker udostępnia
         # go jako jedyny zapisywalny bind-mount; /tmp workera jest prywatny.
         from .isolated_worker import WorkerUnavailable
-        harness = 'bash --noprofile --norc solution.sh > out.txt 2> err.txt; echo "EXIT=$?"'
+        # Próba tego samego interpretera w tym samym workerze PRZED kandydatem.
+        # Kandydat nie może wypisać znacznika na stdout harnessu: jego strumienie
+        # są przekierowane do plików. Nie obchodzimy polityki izolacji.
+        harness = ("bash --noprofile --norc -c 'printf __LB_BASH_HEALTH_OK__' || exit 125; "
+                   "printf '\\n'; bash --noprofile --norc solution.sh > out.txt 2> err.txt; echo \"EXIT=$?\"")
         try:
             proc = worker_run(["bash", "--noprofile", "--norc", "-c", harness],
                               cwd=tmp, timeout=timeout_s, env=_clean_env(),
@@ -583,10 +589,16 @@ def run_bash_sandboxed(script: str, data_files: dict[str, str] | None = None,
         except (WorkerUnavailable, OSError) as exc:
             return 0.0, f"POMINIĘTO: INFRASTRUKTURA: {exc}"
         output = (proc.stdout or "") + (proc.stderr or "")
+        if not re.search(r'(?m)^__LB_BASH_HEALTH_OK__$', proc.stdout or ''):
+            return 0.0, "POMINIĘTO: INFRASTRUKTURA: nieudana próba interpretera Bash w workerze: " + output[:300]
         from .util import safe_join
+        stdout_text = ""
         try:
-            output += open(safe_join(tmp, "out.txt"), encoding="utf-8", errors="replace").read()
-            output += open(safe_join(tmp, "err.txt"), encoding="utf-8", errors="replace").read()
+            with open(safe_join(tmp, "out.txt"), encoding="utf-8", errors="replace", newline="") as fh:
+                stdout_text = fh.read()
+            output += stdout_text
+            with open(safe_join(tmp, "err.txt"), encoding="utf-8", errors="replace", newline="") as fh:
+                output += fh.read()
         except (OSError, ValueError):
             pass
 
@@ -594,8 +606,12 @@ def run_bash_sandboxed(script: str, data_files: dict[str, str] | None = None,
         # punktów za warunki prawdziwe o pustym katalogu — test „inne pliki nietknięte"
         # przechodził nawet wtedy, gdy skrypt w ogóle nie ruszył. Wymagamy, by bash
         # doszedł do końca: EXIT=0 albo EXIT różny od błędów powłoki 126/127.
-        exit_m = re.search(r"EXIT=(\d+)", output)
-        exit_code = int(exit_m.group(1)) if exit_m else None
+        # Status pochodzi wyłącznie z zaufanego harnessu, nie z tekstu
+        # wypisanego przez kandydata w out.txt albo err.txt.
+        exit_m = re.search(r"(?m)^EXIT=(\d+)\s*$", proc.stdout or "")
+        exit_code = int(exit_m.group(1)) if exit_m and proc.returncode == 0 else None
+        if exit_code is None:
+            return 0.0, "POMINIĘTO: INFRASTRUKTURA: brak statusu harnessu Bash: " + output[:300]
         if exit_code in (2, 126, 127):
             return 0.0, f"skrypt się nie wykonał (EXIT={exit_code}): {output.strip()[:200]}"
 
@@ -603,6 +619,20 @@ def run_bash_sandboxed(script: str, data_files: dict[str, str] | None = None,
         for kind, expected in checks:
             if kind == "out_contains":
                 ok = expected in output
+            elif kind == "stdout_exact":
+                ok = stdout_text == expected
+            elif kind == "file_absent":
+                try:
+                    ok = not os.path.lexists(safe_join(tmp, expected))
+                except ValueError:
+                    ok = False
+            elif kind == "file_exact":
+                name, _, contents = expected.partition("::")
+                try:
+                    with open(safe_join(tmp, name), 'rb') as fh:
+                        ok = fh.read() == contents.encode('utf-8')
+                except (ValueError, OSError):
+                    ok = False
             elif kind == "file_exists":
                 try:
                     ok = os.path.exists(safe_join(tmp, expected))
@@ -616,7 +646,7 @@ def run_bash_sandboxed(script: str, data_files: dict[str, str] | None = None,
                 except (ValueError, OSError):
                     ok = False
             elif kind == "exit_zero":
-                ok = "EXIT=0" in output
+                ok = exit_code == 0
             else:
                 ok = False
             hits += bool(ok)

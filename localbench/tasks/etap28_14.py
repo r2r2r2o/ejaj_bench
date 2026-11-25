@@ -1,6 +1,7 @@
 """Etap 28 — partia 9c: dopełnienie V/U do 4/4/4 (linux, git, narzedzia, regex)."""
 from __future__ import annotations
 
+from ._partial_review import partial_review
 from . import Task, register
 from ..static_eval import must_have
 
@@ -96,23 +97,24 @@ def fill() -> None:
                  "się stanie, jak rozwiązać sytuację i jak jej unikać."
              ),
              max_tokens=700,
-             evaluator=must_have([
+             evaluator=partial_review(must_have([
                  ["odrzucon", "rejected", "non-fast-forward", "nie można wypchn"],
                  ["pobierz", "fetch", "pull", "zaktualiz"],
                  ["konflikt", "rozwiązan", "ręczn"],
                  ["przepis", "rebase", "force", "nadpis"],
                  ["małe commity", "częste", "małe zmian", "komunikacj"],
-             ]),
+             ]), 'git_push'),
              solution=(
-                 "Wypchnięcie drugiej osoby zostaje ODRZUCONE (non-fast-forward), bo wskaźnik "
-                 "gałęzi zdalnej nie da się przesunąć bez przepisania historii. Poprawna kolejność: "
-                 "POBRAĆ zmianę (`fetch`, potem scalenie albo przeniesienie na nową podstawę), "
-                 "rozwiązać KONFLIKT lokalnie i dopiero wtedy wypchnąć. Błędem jest wymuszanie "
-                 "wypchnięcia, bo PRZEPISUJE cudzą pracę i psuje kolegom historię. Unikanie: MAŁE "
-                 "i CZĘSTE commity, wypychanie przed rozpoczęciem większej zmiany i podział pracy "
-                 "tak, by rzadziej dotykać tych samych fragmentów pliku."
+                 "Wynik zależy od gałęzi docelowej i historii. Gdy wypychają osobne gałęzie, "
+                 "oba push mogą się udać: sam wspólny plik nie powoduje konfliktu przy push. "
+                 "Jeśli niezależne commity rozchodzą się względem tej samej zdalnej gałęzi, "
+                 "drugi push jest odrzucony jako non-fast-forward. Zrób fetch, następnie "
+                 "merge lub rebase i rozwiąż ewentualny konflikt, po czym wypchnij ponownie. "
+                 "Nie używaj force na wspólnej gałęzi bez uzgodnienia: może nadpisać cudzą "
+                 "pracę. Pomagają komunikacja i częste małe zmiany; konflikt nie jest pewny "
+                 "tylko dlatego, że zmieniono ten sam plik."
              ),
-             expect="Rejected non-fast-forward; fetch + konflikt; nie force na wspólnej gałęzi."),
+             expect="Osobne gałęzie mogą przyjąć oba push; dla rozbieżnych historii tej samej gałęzi możliwy non-fast-forward, fetch i merge/rebase, ewentualny konflikt."),
 
         # ════════════════════════════════════════════════════════════════ GIT U ══
         Task(key="git-u-repozytorium-czesciowe", domain="git", difficulty=5,
@@ -264,7 +266,6 @@ def fill() -> None:
                  ["pierwszym planie", "foreground", "nie odłącza"],
                  ["sygnał", "sigterm", "przekazywan", "obsług"],
                  ["log", "dziennik", "śledź", "śledzeni"],
-                 ["nadzorc", "supervisor", "init", "wielu proces"],
              ]),
              solution=(
                  "Kontener żyje tak długo, jak jego PROCES GŁÓWNY (PID 1). Jeśli polecenie startowe "

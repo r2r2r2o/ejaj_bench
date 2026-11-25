@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 from . import Task, register
-from ..static_eval import must_have
+from ..static_eval import must_have, reject_specific_claim
 
 
 def fill() -> None:
@@ -16,12 +16,15 @@ def fill() -> None:
                  "Powiedz, jak zachowa się typowy parser i dlaczego nie wolno na tym polegać."
              ),
              max_tokens=500,
+             # F0480: punkt za zachowanie typowego parsera i caveat, nie za
+             # wymienienie konkretnych API (prompt o nie nie prosi).
              evaluator=must_have([
                  ["wygrywa ostatni", "ostatni wygrywa", "ostatnia warto"],
-                 ["json.loads", "funkcja loads"],
-                 ["json.parse", "funkcja parse"],
+                 ["parser", "bibliotek", "implementacj", "json.loads", "json.parse"],
                  ["nie jest gwarantowan", "niezdefiniowan", "specyfikacja milczy",
                   "różne implementacje", "interoperacyjn"],
+                 ["wykryw", "odrzuc", "nie wolno produkować", "nie wolno produkowac",
+                  "nie produkować", "nie produkowac"],
              ]),
              solution=(
                  "Większość parserów (`json.loads` po stronie serwera, `JSON.parse` w przeglądarce) "
@@ -90,19 +93,26 @@ def fill() -> None:
                  "Wyjaśnij przyczyny i podaj zasady, które trzeba narzucić przed liczeniem."
              ),
              max_tokens=1150,
-             evaluator=must_have([
-                 ["sortowan", "kolejność kluczy", "leksykograf"],
+             # F0482: JCS (RFC 8785) NIE normalizuje NFC — stringi Unicode są
+             # zachowane; sortowanie surowych nazw po jednostkach kodu UTF-16.
+             evaluator=reject_specific_claim(must_have([
+                 ["sortowan", "kolejność kluczy", "leksykograf", "utf-16", "utf16",
+                  "code unit", "jednostk kodu"],
                  ["spacj", "białe znaki", "whitespace", "minifikacj"],
                  ["reprezentacj liczby", "1.0", "eksponent", "liczb"],
-                 ["unicode", "escapowan", "nfc"],
+                 ["unicode", "escapowan", "zachowan", "bez normalizacji"],
                  ["rfc 8785", "jcs", "kanoniczn", "canonicalizacj"],
-             ]),
+             ]), ["stosuje normalizacj\\w* nfc", "wymaga normalizacji nfc",
+                   "wymaga nfc", "normalizuje do nfc", "normalizacja nfc jest czescia"]),
              solution=(
                  "Skrót zależy od bajtów, a te różnią się na cztery sposoby. Po pierwsze kolejność "
-                 "kluczy — trzeba narzucić sortowanie leksykograficzne. Po drugie spacje i białe "
-                 "znaki — dokument musi być zminifikowany. Po trzecie reprezentacja liczby: 1, 1.0 "
-                 "i 1e0 to ten sam obiekt, a różne bajty. Po czwarte unicode i escapowanie — czy "
-                 "znak idzie surowy, czy jako sekwencja u, i w jakiej normalizacji NFC. Wszystko to "
+                 "kluczy — trzeba narzucić sortowanie: JCS sortuje surowe nazwy właściwości po "
+                 "jednostkach kodu UTF-16 (code units), nie po punktach kodowych ani po "
+                 "zmodyfikowanych formach. Po drugie spacje i białe znaki — dokument musi być "
+                 "zminifikowany. Po trzecie reprezentacja liczby: 1, 1.0 i 1e0 to ten sam obiekt, "
+                 "a różne bajty. Po czwarte unicode i escapowanie — czy znak idzie surowy, czy "
+                 "jako sekwencja u; JCS nie stosuje normalizacji NFC, stringi są ZACHOWANE, więc "
+                 "dwa kanonicznie równoważne stringi to różne wejścia skrótu. Wszystko to "
                  "normuje kanoniczna postać z RFC 8785 (JCS) albo własna, spisana reguła."
              ),
              expect="Sortowanie kluczy, minifikacja, normalizacja liczb i unicode; RFC 8785."),
@@ -140,25 +150,32 @@ def fill() -> None:
                  "drugą. Opisz format różnicy i problemy, które trzeba rozstrzygnąć."
              ),
              max_tokens=750,
-             evaluator=must_have([
+             # F0483: operacja test chroni WARUNEK, ale nie zachowuje nadpisanych
+             # wartości — ta sama łatka replace prowadzi z różnych baseline do
+             # tego samego wyniku. Rollback wymaga starych wartości / baseline.
+             evaluator=reject_specific_claim(must_have([
                  ["json patch", "rfc 6902"],
                  ["merge patch", "7386"],
                  ["indeks", "kolejność", "tablic"],
                  ["niejednoznaczn", "konflikt", "nie da się odtworzyć"],
-                 ["odwracaln", "rollback", "cofn"],
+                 ["rollback", "cofn", "baseline", "stare wartości", "starych wartości",
+                  "poprzedni", "wersji bazowej", "odtworzyć drugą", "odtworzyc druga"],
                  ["test", "\"test\"", "sprawdzeni warunk"],
-             ]),
+             ]), ["latka jest odwracalna", "latka dzieki test.*odwracalna",
+                   "test czyni ja odwracalna", "test zapewnia odwracalnosc"]),
              solution=(
                  "Służą do tego dwa standardy. JSON Patch (RFC 6902) to lista operacji "
                  "add/remove/replace/move/copy/test — daje pełną kontrolę i operację `test`, czyli "
-                 "sprawdzenie warunku przed zmianą, dzięki czemu łatka jest odwracalna i bezpieczna "
-                 "przy konflikcie. Merge Patch (RFC 7386) to prostsze, deklaratywne zastąpienie "
-                 "fragmentów, ale nie umie odróżnić wartości null od usunięcia. Główne problemy: "
-                 "tablice — łatka po indeksie psuje się przy wstawieniu w środku, a po wartościach "
-                 "bywa niejednoznaczna. Bez operacji `test` oraz zapisanego identyfikatora wersji "
-                 "rollback jest niepewny."
+                 "sprawdzenie warunku przed zmianą, co chroni przed konfliktem, ale łatka NIE JEST "
+                 "przez test odwracalna: `test` nie zachowuje nadpisanych wartości, a ta sama "
+                 "łatka replace prowadzi z RÓŻNYCH BASELINE do tego samego wyniku (A→B i C→B "
+                 "mają identyczną łatkę). Rollback wymaga zapisanych STARYCH WARTOŚCI albo wersji "
+                 "bazowej — to co innego niż odtworzenie wyniku do przodu. Merge Patch (RFC 7386) "
+                 "to prostsze, deklaratywne zastąpienie fragmentów, ale nie umie odróżnić wartości "
+                 "null od usunięcia. Główne problemy: tablice — łatka po indeksie psuje się przy "
+                 "wstawieniu w środku, a po wartościach bywa niejednoznaczna."
              ),
-             expect="RFC 6902 z test; problem indeksów tablic; rollback wymaga testu."),
+             expect="RFC 6902 z test; test nie daje odwracalności; rollback wymaga baseline."),
 
         # ════════════════════════════════════════════════════════════════ LLM ══
         Task(key="llm-h-finish-length", domain="llm", difficulty=3, tags=["edge", "statyczna"],
@@ -244,7 +261,6 @@ def fill() -> None:
              max_tokens=650,
              evaluator=must_have([
                  ["gramatyk", "grammar", "constrained decoding", "ograniczony dekoder"],
-                 ["json schema", "json-schema", "schema"],
                  ["gwarantowan", "zawsze poprawn"],
                  ["narzut", "spowalnia", "overhead", "wolniej"],
                  ["semantycz", "sens", "poprawny składniowo"],
@@ -317,24 +333,35 @@ def fill() -> None:
         Task(key="logo-h-kat-zewnetrzny", domain="logo", difficulty=3, tags=["edge", "statyczna"],
              title="Logo: figura zamknięta i suma obrotów",
              prompt=(
-                 "Program wykonuje dwanaście razy odcinek i skręt o trzydzieści stopni. Opisz, co "
-                 "powstanie, i uzasadnij, dlaczego kontur się domyka."
+                 "Program dwanaście razy wykonuje odcinek TEJ SAMEJ długości i skręt "
+                 "o trzydzieści stopni W TĘ SAMĄ stronę. Opisz, co powstanie, i uzasadnij, "
+                 "dlaczego kontur się domyka — oraz czy do domknięcia wystarczą same "
+                 "skręty i jaką rolę gra równość boków."
              ),
              max_tokens=500,
+             # F0456: sama suma 360° gwarantuje tylko powrót KIERUNKU; domknięcie
+             # POZYCJI wymaga równych boków (wektory przeciwne się znoszą).
              evaluator=must_have([
                  ["dwunastokąt", "dwunastobok", "12 boków"],
                  ["360", "pełny obrót"],
-                 ["wraca do punktu", "punkt startu", "zamkni"],
+                 ["wraca do punktu", "punkt startu", "punktu startu", "zamkni"],
                  ["kąt zewnętrzny", "skręt", "obrót o"],
+                 ["powrót kierunku", "powrot kierunku", "ten sam kierunek",
+                  "kierunek wraca", "sama suma", "samo 360", "nie wystarcza",
+                  "nie wystarczy", "suma wektorów", "suma wektorow",
+                  "przy jednym dłuższym", "przy jednym dluzszym",
+                  "nierówne boki", "nierowne boki", "gdyby boki"],
              ]),
              solution=(
-                 "Powstanie dwunastokąt foremny — 12 boków tej samej długości. Kontur się domyka, "
-                 "bo suma skrętów musi dać pełne 360 stopni: 12 razy 30 daje właśnie tyle, czyli po "
-                 "dwunastym boku żółw wraca do punktu startu z tym samym zwrotem. Kąt skrętu jest "
-                 "tu kątem zewnętrznym wielokąta (180 minus kąt wewnętrzny), a nie wewnętrznym — "
-                 "pomylenie tych dwóch daje spiralę zamiast figury."
+                 "Powstanie dwunastokąt foremny — 12 boków TEJ SAMEJ długości ze skrętami "
+                 "w tę samą stronę. SAMA SUMA skrętów 360° gwarantuje tylko POWRÓT KIERUNKU "
+                 "(żółw patrzy jak na starcie), a domknięcie pozycji — powrót do punktu "
+                 "startu — wymaga jeszcze równych boków: przy jednym dłuższym boku kierunek "
+                 "by wrócił, a kontur by się nie zamknął (suma wektorów byłaby niezerowa). "
+                 "Kąt skrętu 30° jest tu kątem zewnętrznym wielokąta (180 minus kąt "
+                 "wewnętrzny 150°) — pomylenie tych dwóch daje spiralę zamiast figury."
              ),
-             expect="Dwunastokąt foremny; 12 x 30 = 360, więc kontur zamknięty."),
+             expect="Dwunastokąt foremny; 360° zwraca kierunek, równe boki domykają pozycję."),
 
         Task(key="logo-h-prostokat-procedura", domain="logo", difficulty=3, tags=["edge", "statyczna"],
              title="Logo: procedura z dwoma parametrami",
@@ -391,11 +418,12 @@ def fill() -> None:
                  "końcowe i zwrot."
              ),
              max_tokens=600,
+             # F0438: krotka (50, 100) już podaje x i y — osobne grupy x=/y=
+             # żądały duplikatów. (Bez „w prawo" w g2: prompt zawiera skręt.)
              evaluator=must_have([
-                 ["(50, 100)", "(50,100)"],
-                 ["wschód", "90 stopni w prawo"],
-                 ["y = 100", "y=100"],
-                 ["x = 50", "x=50"],
+                 ["(50, 100)", "(50,100)", "50, 100", "x = 50", "x=50",
+                  "y = 100", "y=100"],
+                 ["wschód", "wschod", "90 stopni w prawo", "east"],
                  ["kierunek", "zwrot", "patrzy"],
              ]),
              solution=(
@@ -411,30 +439,37 @@ def fill() -> None:
              prompt=(
                  "Napisz procedurę rysującą drzewo binarne o zadanej głębokości: pień, dwa "
                  "odgałęzienia pod kątem, rekurencja i powrót do punktu rozgałęzienia po każdej "
-                 "gałęzi. Zwróć kod w ```logo."
+                 "gałęzi (każde wywołanie nie-bazowe wraca do punktu, z którego ruszyło). "
+                 "Zwróć kod w ```logo."
              ),
              max_tokens=750,
-             evaluator=must_have([
+             # F0455: cofnięcia rodzica po dzieciach łamały niezmiennik (przy n = 1
+             # dzieci nic nie rysują, a rodzic i tak się cofał w bok). Poprawnie:
+             # każde dziecko wraca samo, rodzic cofa tylko własny pień.
+             # Skalowane cofnięcie (o długość gałęzi, nie pnia) to błędna teza.
+             evaluator=reject_specific_claim(must_have([
                  ["to drzewo"],
-                 ["if", "warun"],
-                 ["pu bk", "penup", "podnieś", "podniesc", "podniesienie pióra", "podniesienie piora",
-                  "pióro do góry", "pioro do gory"],
-                 ["bk", "back", "cofnij"],
-                 ["lt", "left", "lewo"],
-                 ["- 1", "-1", "mniejsz"],
-             ]),
+                 ["if :n > 0", "if", "warun", "gdy :n", "dla :n = 0 nic"],
+                 ["drzewo :n - 1", "drzewo :n-1", "rekurenc"],
+                 ["bk :d", "bk", "back", "cofnij", "powrót", "powrot", "wraca"],
+                 ["lt 30", "left", "lewo"],
+                 ["rt 60", "right", "prawo", "60"],
+             ]), [r"pu\s+bk\s+:d\s*\*", r"bk\s+:d\s*\*"]),
              solution=(
                  "to drzewo :n :d\n"
                  "  if :n > 0 [\n"
                  "    fd :d\n"
-                 "    lt 30  drzewo :n - 1 :d * 0.7  pu bk :d * 0.7 pd\n"
-                 "    rt 60  drzewo :n - 1 :d * 0.7  pu bk :d * 0.7 pd\n"
                  "    lt 30\n"
+                 "    drzewo :n - 1 :d * 0.7\n"
+                 "    rt 60\n"
+                 "    drzewo :n - 1 :d * 0.7\n"
+                 "    lt 30\n"
+                 "    bk :d\n"
                  "  ]\n"
                  "end\n\n"
                  "drzewo 4 60"
              ),
-             expect="Rekurencja z warunkiem, pu/pd i bk dla powrotu, lt/rt pod kątem."),
+             expect="Rekurencja z warunkiem, dzieci wracają same, rodzic cofa pień bk :d, lt 30 / rt 60."),
 
         Task(key="logo-u-rozeta", domain="logo", difficulty=5,
              title="Logo: rozeta z obróconych figur",
@@ -520,22 +555,24 @@ def fill() -> None:
                  "nagłówki i sposób sprawdzania postępu."
              ),
              max_tokens=700,
+             # F0492: odpowiedź async-only (202 + monitor w treści, bez Location
+             # i bez 201) jest poprawna — nie narzucamy jednego umieszczenia linku.
              evaluator=must_have([
-                 ["201", "created"],
                  ["202", "accepted"],
-                 ["location"],
-                 ["polling", "odpytyw", "status"],
-                 ["id operacji", "job", "task", "monitor"],
+                 ["location", "link", "uri", "url", "adres"],
+                 ["polling", "odpytyw", "status", "webhook", "w toku"],
+                 ["201", "created", "gotowe", "ukończ", "ukoncz", "final", "docelow"],
              ]),
              solution=(
                  "Gdy zasób powstaje od razu, odpowiadamy `201 Created` z nagłówkiem `Location` "
                  "wskazującym nowy zasób. Gdy przetwarzanie trwa, właściwa odpowiedź to `202 "
-                 "Accepted` i `Location` wskazujące nie zasób, ale ID OPERACJI (job). Klient "
+                 "Accepted`, a identyfikator operacji (job) podajemy w `Location` ALBO w treści "
+                 "odpowiedzi (link do monitora) — obie konwencje są poprawne. Klient "
                  "sprawdza POSTĘP przez POLLING tego adresu (albo webhook), a odpowiedź monitora "
                  "niesie stan — w toku, gotowe, błąd — i po zakończeniu link do utworzonego zasobu. "
                  "Warto dodać `Retry-After` z sugerowanym odstępem."
              ),
-             expect="201 vs 202; Location na job; polling monitora + Retry-After."),
+             expect="202 + id operacji (Location lub treść); polling monitora; link do zasobu."),
 
         Task(key="rest-v-problem-details", domain="rest", difficulty=4,
              title="REST: jednolity format błędów",
@@ -570,13 +607,14 @@ def fill() -> None:
                  "i jego wady."
              ),
              max_tokens=750,
+             # F0493: prompt prosi o wzorzec i WADY — alternatywy (saga/2PC)
+             # niezamawiane, pełny outbox bez nich dostaje całość.
              evaluator=must_have([
                  ["outbox", "skrzynk"],
                  ["transakcj", "atomow"],
                  ["relay", "publisher", "wysyłk", "polling"],
                  ["at-least-once", "co najmniej raz", "duplikat", "idempotentn"],
                  ["opóźnien", "lag", "latencj"],
-                 ["kompensacj", "saga", "dwufaz", "2pc"],
              ]),
              solution=(
                  "Wzorzec to OUTBOX: w tej samej TRANSAKCJI co zmiana danych zapisujemy rekord do "
@@ -597,23 +635,27 @@ def fill() -> None:
                  "transportu i protokołu zmniejszą narzut i czego przy tym pilnować?"
              ),
              max_tokens=750,
-             evaluator=must_have([
+             # F0494: multipleksing usuwa kolejkowanie warstwy HTTP, ale NIE TCP
+             # head-of-line blocking — utrata pakietu stalluje wszystkie strumienie.
+             evaluator=reject_specific_claim(must_have([
                  ["http/2", "http2", "multipleks"],
                  ["keep-alive", "połączen", "tcp"],
                  ["nagłówk", "hpack", "kompresj"],
                  ["batch", "grupowan", "bulk"],
                  ["timeout", "limit czasu", "backoff"],
-                 ["head-of-line", "blokowan", "kolejk"],
-             ]),
+                 ["head-of-line", "blokowan", "kolejk", "utrata pakietu", "strumie"],
+             ]), ["nie blokuja", "nie blokuje innych", "bez kolejkowania",
+                   "eliminuje blokowanie", "usuwa head-of-line", "koniec z head-of-line"]),
              solution=(
                  "Na poziomie transportu: trzymać połączenia (`keep-alive`) zamiast zrywać TCP/TLS "
                  "przy każdym żądaniu, a przy HTTP/2 włączyć MULTIPLEKSING — wiele żądań równolegle "
-                 "po jednym połączeniu, bez kolejkowania. Nagłówki kompresuje HPACK, co przy dużym "
-                 "wolumenie małymi żądaniami daje realny zysk. Na poziomie API: BATCH (grupowanie "
-                 "operacji w jedno żądanie) albo BULK. Czego pilnować: TIMEOUT i BACKOFF przy "
-                 "ponowieniach, limit współbieżności, i świadomość, że w HTTP/2 pojedyncze wolne "
-                 "odpowiedzi nie blokują innych, ale w HTTP/1.1 HEAD-OF-LINE blokuje całe "
-                 "połączenie."
+                 "po jednym połączeniu, co usuwa kolejkowanie WARSTWY HTTP. Nagłówki kompresuje "
+                 "HPACK, co przy dużym wolumenie małymi żądaniami daje realny zysk. Na poziomie "
+                 "API: BATCH (grupowanie operacji w jedno żądanie) albo BULK. Czego pilnować: "
+                 "TIMEOUT i BACKOFF przy ponowieniach, limit współbieżności, i świadomość, że "
+                 "TCP HEAD-OF-LINE BLOCKING ZOSTAJE — utrata pakietu stalluje WSZYSTKIE STRUMIENIE "
+                 "współdzielonego połączenia naraz, bo multipleksing nie usuwa współdzielonego "
+                 "transportu."
              ),
              expect="keep-alive, HTTP/2 multipleks + HPACK, batch; timeout/backoff."),
 

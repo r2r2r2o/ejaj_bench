@@ -372,7 +372,7 @@ def wynik_ok(result: dict) -> bool:
 
 
 def check_stdout(result: dict, expected_lines: list[str],
-                 wymagaj_passed: bool = True) -> tuple[bool, str]:
+                 wymagaj_passed: bool = True, *, unordered: bool = False) -> tuple[bool, str]:
     """Czy program wypisał dokładnie oczekiwane linie (z tolerancją białych znaków).
 
     `wymagaj_passed=False` dla piaskownicy Pythona: tam `passed` znaczy „w teście
@@ -403,6 +403,24 @@ def check_stdout(result: dict, expected_lines: list[str],
         if wynik_ok(result):
             return True, "PASS (program wykonał się; brak oczekiwanych linii)"
         return False, (result.get("output") or "(program zakończył się błędem)")[:600]
+    if unordered:
+        # Dopasowanie dwudzielne zachowuje wielokrotność i tolerancję line_matches;
+        # nie zakłada, że relacja tolerancji jest porządkiem do sortowania.
+        if len(got) != len(want) or any(_SLAD_BLEDU.search(line) for line in got):
+            return False, f"oczekiwano dokładnie {want}, otrzymano {got}"
+        matched: dict[int, int] = {}
+        def assign(i: int, seen: set[int]) -> bool:
+            for j, expected in enumerate(want):
+                if j in seen or not line_matches(got[i], expected):
+                    continue
+                seen.add(j)
+                if j not in matched or assign(matched[j], seen):
+                    matched[j] = i
+                    return True
+            return False
+        if all(assign(i, set()) for i in range(len(got))):
+            return True, "PASS"
+        return False, f"oczekiwano {want} w dowolnej kolejności, otrzymano {got}"
     # porównujemy linia-po-linii z pominięciem diakrytyków i kodowania konsoli:
     # „C++ działa” zalicza zadanie, które oczekuje „C++ dziala” (karałoby za polszczyznę)
     # Wada #63: `len(got) >= len(want)` przepuszczało DOWOLNY nadmiar. Program,

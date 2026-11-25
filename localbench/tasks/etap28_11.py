@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 from . import Task, register
-from ..static_eval import must_have
+from ..static_eval import must_have, reject_specific_claim
 
 
 def fill() -> None:
@@ -39,10 +39,14 @@ def fill() -> None:
                  "wszystkie, a kompilator ma zgłosić błąd, gdy dojdzie czwarty wariant. Opisz technikę."
              ),
              max_tokens=600,
+             # F0471: prompt prosi o TECHNIKĘ, nie o switch — równoważny
+             # łańcuch if-else z never na końcu jest tak samo wyczerpujący.
              evaluator=must_have([
                  ["never"],
-                 ["default"],
-                 ["switch"],
+                 ["default", "assertnever", "assert never", "ostatni else", "ostatnim else",
+                  "końcowy else", "koncowy else", "na końcu łańcucha", "na koncu lancucha"],
+                 ["switch", "if (", "if(", "łańcuch if", "lancuch if", "kaskad",
+                  "else if", "elseif"],
                  ["błąd kompilacji", "nie skompiluje", "exhaustive", "wyczerpuj"],
              ]),
              solution=(
@@ -52,7 +56,9 @@ def fill() -> None:
                  "Gdy dojdzie czwarty wariant, w `default` zostaje niezawężony typ i pojawia się "
                  "BŁĄD KOMPILACJI — to mechanizm wyczerpującego sprawdzenia (exhaustive check). "
                  "Wariant z funkcją `assertNever(x: never): never` daje czytelniejszy komunikat w "
-                 "czasie wykonania."
+                 "czasie wykonania. Równoważna technika to ŁAŃCUCH IF-ELSE: `if (s.kind === 'a') "
+                 "... else if (s.kind === 'b') ... else { assertNever(s); }` — w OSTATNIM ELSE "
+                 "typ też zawęża się do `never`, więc nowy wariant też daje błąd kompilacji."
              ),
              expect="default z przypisaniem do never daje błąd przy nowym wariancie."),
 
@@ -88,20 +94,29 @@ def fill() -> None:
                  "zamówienia — nie były wzajemnie przypisywalne. Opisz technikę i jej koszt."
              ),
              max_tokens=650,
-             evaluator=must_have([
+             # F0475: przecięcie string & {brand} JEST podtypem string (spełnia
+             # każdy człon) — odwrócenie tego kierunku to błąd. Strażnik zbija
+             # tezę „brand nie przypisuje się do string".
+             evaluator=reject_specific_claim(must_have([
                  ["brand", "branded", "opaque", "nominaln"],
                  ["&", "przecięc", "intersection"],
                  ["rzutowan", "rzut", "as UserId", "as OrderId"],
                  ["erased", "znik", "nie istnieje w runtime", "kasowan"],
                  ["walidacj", "sprawdza", "runtime"],
-             ]),
+                 ["do string", "do napisu", "do gołego", "podtyp", "podzbior"],
+             # Wzorce strażnika BEZ diakrytyków: body jest foldowane, wzorce nie.
+             ]), ["nie jest przypisywaln\\w* do (golego |zwyklego |string|napisu)",
+                   "nie przypisze\\w* do string", "ani do golego napisu",
+                   "nie da sie przypisac do string", "nie mozna przypisac do string"]),
              solution=(
                  "Technika to typy ZNACZNIKOWE (branded, inaczej opaque): `type UserId = string & "
                  "{ readonly __brand: 'UserId' }`. Przecięcie (`&`) z fantomowym polem sprawia, że "
-                 "`UserId` nie jest przypisywalny do `OrderId` ani do gołego napisu — TS zachowuje "
-                 "się wtedy NOMINALNIE. Koszt: znacznik istnieje tylko w typach, jest ERASED w "
-                 "kompilacji i NIE ISTNIEJE W RUNTIME, więc wartość trzeba wytworzyć RZUTOWANIEM "
-                 "(`as UserId`) w jednym, kontrolowanym miejscu. To znaczy też, że poprawność "
+                 "`UserId` nie jest przypisywalny do `OrderId` — TS zachowuje się wtedy "
+                 "NOMINALNIE między brandami. Ale uwaga na kierunek: brand JEST PODTYPEM gołego "
+                 "napisu, więc `UserId` przypisze się DO STRING bez rzutowania (przecięcie "
+                 "spełnia każdy człon); to goły napis nie spełnia brandu i wymaga RZUTOWANIA "
+                 "(`as UserId`) w jednym, kontrolowanym miejscu. Koszt: znacznik istnieje tylko "
+                 "w typach, jest ERASED w kompilacji i NIE ISTNIEJE W RUNTIME, więc poprawność "
                  "danych i tak musi sprawdzić WALIDACJA przy wejściu."
              ),
              expect="Branded types przez & z fantomowym polem; erased, wymaga rzutowania i walidacji."),
@@ -113,24 +128,34 @@ def fill() -> None:
                  "obsługując tablice, krotki i unie."
              ),
              max_tokens=750,
-             evaluator=must_have([
+             # F0474: gałąź `(infer U)[] ? ReadonlyArray<U>` gubi krotki (pozycje
+             # i długość) — poprawny szkielet jest HOMOMORFICZNY: mapowanie po
+             # `keyof T` zachowuje tablice i krotki z natury języka.
+             evaluator=reject_specific_claim(must_have([
                  ["mapped", "mapowan"],
                  ["keyof"],
                  ["readonly"],
                  ["extends"],
                  ["krotk", "tuple", "readonlyarray"],
                  ["rekurencj", "rekursj", "zagnieżdż"],
-             ]),
+                 ["homomorficz", "k in keyof", "keyof t", "mapowanie zachow"],
+             # Wzorce BEZ diakrytyków (body jest foldowane, wzorce nie).
+             ]), ["\\(infer U\\)\\[\\] \\? ReadonlyArray", "ReadonlyArray<DeepReadonly<U>>",
+                   "infer U[^.]{0,60}plaska"]),
              solution=(
-                 "Szkielet to typ MAPOWANY po `keyof T` z modyfikatorem `readonly` i warunkiem na "
-                 "wartość: `type DeepReadonly<T> = T extends (infer U)[] ? ReadonlyArray<"
-                 "DeepReadonly<U>> : T extends object ? { readonly [K in keyof T]: DeepReadonly<T[K]> "
-                 "} : T`. Trzy pułapki. Pierwsza: KROTKA — bez osobnej gałęzi dla krotki tablica "
-                 "zamieni się w zwykłą `ReadonlyArray`, tracąc długość i pozycje. Druga: funkcje i "
-                 "typy wbudowane (Date, Map) nie powinny być mapowane w głąb. Trzecia: unia "
-                 "rozdziela się dystrybutywnie, więc warunek trzeba czasem opakować w krotkę, by nie "
-                 "zjadło `null`. REKURENCJA musi mieć warunek stopu, inaczej na typach cyklicznych "
-                 "kompilator się zapętli."
+                 "Szkielet to HOMOMORFICZNY typ mapowany: `type DeepReadonly<T> = T extends "
+                 "Function ? T : T extends object ? { readonly [K in keyof T]: DeepReadonly<T[K]> } "
+                 ": T`. Mapowanie HOMOMORFICZNE (`K in keyof T` wprost po parametrze) ZACHOWUJE "
+                 "strukturę: zastosowane do KROTKI daje krotkę (pozycje i długość ocalone), do "
+                 "tablicy — tablicę. Dlatego osobna gałąź tablicowa wyciągająca element "
+                 "przez infer i zwracająca płaską tablicę tylko do odczytu jest nie tylko "
+                 "zbędna, ale SZKODLIWA: mutable `[string, number]` pasuje do niej z "
+                 "`U = string | number` i zwraca płaską tablicę unii zamiast krotki. Trzy "
+                 "kontrakty. Po pierwsze: funkcje i typy wbudowane (Date, Map) nie są mapowane "
+                 "w głąb (gałąź `Function` / jawna lista). Po drugie: unia rozdziela się "
+                 "dystrybutywnie, więc warunek trzeba czasem opakować w krotkę, by nie zjadło "
+                 "`null`. Po trzecie: REKURENCJA musi mieć warunek stopu (gałąź `: T`), inaczej "
+                 "na typach cyklicznych kompilator się zapętli."
              ),
              expect="Mapped type + readonly + keyof, osobna gałąź dla krotek, warunek stopu."),
 
@@ -360,17 +385,13 @@ def fill_wf() -> None:
                  ["multiline", "acceptsreturn", "jednolinijkow"],
                  ["processcmdkey", "isinputkey", "dialogresult"],
              ]),
-             solution=(
-                 "Enter w polu jednolinijkowym nie trafia do zdarzenia `KeyDown` — jest konsumowany "
-                 "przez mechanizm formularza i mapowany na domyślny przycisk. Dlatego albo "
-                 "przechwytuje się klawisz w `ProcessCmdKey` (nadpisanie w formularzu), albo ustawia "
-                 "`Multiline = True`/`AcceptsReturn`, żeby kontrolka sama obsłużyła Enter, albo "
-                 "podłącza `KeyDown` i ustawia `e.Handled = True` po własnej obsłudze. Trzeba też "
-                 "pamiętać o `IsInputKey`, gdy kontrolka nie dostaje klawisza. Ustawienie "
-                 "`DialogResult` na przycisku decyduje, czy Enter zamknie okno — to właśnie tam "
-                 "ginie przechodzenie między polami."
-             ),
-             expect="Enter ginie w ProcessCmdKey/DialogResult; e.Handled i Multiline/AcceptsReturn."),
+             solution=("Jednolinijkowy TextBox może dostać Enter w KeyDown, np. gdy formularz "
+                       "nie ma AcceptButton. W handlerze sprawdź Keys.Enter, ustaw SuppressKeyPress "
+                       "i przejdź do kolejnego pola. Gdy AcceptButton obsługuje Enter wcześniej, "
+                       "zmień tę konfigurację albo rozważ ProcessCmdKey/IsInputKey. DialogResult "
+                       "określa wynik dialogu, a nie wybiera domyślnego przycisku. Multiline i "
+                       "AcceptsReturn mają znaczenie dla wpisywania nowej linii."),
+             expect="Enter może trafić do KeyDown; uwzględnij AcceptButton i SuppressKeyPress, w razie potrzeby ProcessCmdKey."),
 
         Task(key="winforms-v-dialogresult", domain="winforms", tags=["statyczna"], difficulty=4,
              title="WinForms: okno zamyka się mimo błędnej walidacji",
@@ -416,29 +437,24 @@ def fill_wf() -> None:
         Task(key="winforms-u-timer-reentrancy", domain="winforms", tags=["statyczna"], difficulty=5,
              title="WinForms: timer szybszy niż obsługa",
              prompt=(
-                 "Zdarzenie timera odpala się co dwieście milisekund, a obsługa trwa czasem pół "
+                 "Zdarzenie System.Windows.Forms.Timer odpala się co dwieście milisekund, a synchroniczna obsługa trwa czasem pół "
                  "sekundy. Opisz skutki i rozwiązania."
              ),
              max_tokens=750,
              evaluator=must_have([
-                 ["reentrancy", "nakładan", "ponown", "kolejk"],
-                 ["wątek", "message", "ui"],
-                 ["stop", "start", "wyłącz", "flaga"],
-                 ["async", "await", "tło"],
-                 ["interwał"],
-                 ["opóźnien", "dryf", "lag", "gubion"],
+                 ["wątek", "watek", "message", "ui"],
+                 ["stop", "start", "wyłącz", "wylacz", "flaga"],
+                 ["tło", "tlo", "async", "await"],
+                 ["opóźnien", "opoznien", "dryf", "lag", "pomijan", "gubion"],
              ]),
-             solution=(
-                 "Skutki: zdarzenia nie nakładają się w obrębie jednego wątku, ale KOLEJKUJĄ się w "
-                 "pętli komunikatów — po powrocie z obsługi od razu leci następne, więc interfejs "
-                 "zaczyna przypominać zamrożony. To reentrancy kolejkowa: opóźnienie narasta i "
-                 "INTERWAŁ faktycznie się wydłuża (dryf), a użytkownik traci kontrolę. Rozwiązania: "
-                 "na czas pracy zatrzymać timer (`Stop`) i puścić go w `Finally`, albo trzymać FLAGĘ "
-                 "w toku i pomijać wejście, albo przenieść pracę do `Async`/`Await` z wątkiem TŁA i "
-                 "wracać na UI tylko z wynikiem. Przy pracy cyklicznej lepszy bywa timer jednorazowy "
-                 "uzbrajany po zakończeniu, niż stały interwał."
-             ),
-             expect="Kolejkowanie/reentrancy w pętli komunikatów; Stop-flag albo async."),
+             solution=("System.Windows.Forms.Timer działa na wątku UI. Długi synchroniczny Tick "
+                       "blokuje komunikaty i opóźnia następne wywołania; pomijane interwały nie "
+                       "tworzą kolejki osobnego zdarzenia dla każdego okresu. To samo w sobie nie "
+                       "jest reentrancy; może się ona pojawić przy DoEvents lub async Tick po await. "
+                       "Przenieś długą pracę w tło i wróć z wynikiem na UI; użyj Stop/Start w finally "
+                       "albo flagi, żeby nie rozpoczynać kolejnej pracy. Interwał nie gwarantuje "
+                       "dokładnego harmonogramu."),
+             expect="Forms.Timer: blokada UI i pomijane/opóźnione takty, reentrancy tylko przy oddaniu sterowania; ogranicz nakładanie i przenieś pracę w tło."),
 
         Task(key="winforms-u-doublebuffer", domain="winforms", tags=["statyczna"], difficulty=5,
              title="WinForms: migotanie własnej kontrolki",

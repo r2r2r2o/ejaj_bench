@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 from . import Task, register
-from ..static_eval import must_have
+from ..static_eval import must_have, reject_specific_claim
 
 
 def fill() -> None:
@@ -424,21 +424,29 @@ def fill() -> None:
                  "sposobami liczenia i jak uzyskać wartość dla wiersza."
              ),
              max_tokens=600,
-             evaluator=must_have([
+             # F0519: ta sama suma w wierszach to zwykle brak ŚCIEŻKI FILTRA
+             # (rozłączna tabela) — SUMX po tej samej tabeli jej nie tworzy.
+             evaluator=reject_specific_claim(must_have([
                  ["kolumn", "obliczan", "kontekst wiersza", "poziomie wiersza", "zmaterializowan"],
-                 ["kontekst filtru", "kontekst filtrow", "agregacj", "odpowiedź", "odpowiedz", "chwili zapytania"],
-                 ["sum", "suma", "całośc", "calosc", "globaln", "bez kontekstu", "całej tabeli", "calej tabeli"],
-                 ["iteracj", "wiersz po wierszu", "sumx", "iterator", "przejście", "przejscie"],
-             ]),
+                 ["kontekst filtru", "kontekst filtrow", "kontekstem filtru", "kontekście filtr",
+                  "kontekstu filtr", "agregacj", "odpowiedź", "odpowiedz", "chwili zapytania"],
+                 ["relacj", "rozłączn", "rozlaczn", "grupowani", "podział wierszy", "podzial wierszy",
+                  "ścieżk", "sciezk", "nie dociera", "brak powiązania", "brak powiazania"],
+             ]), ["sumx tworzy", "sumx utworzy", "sumx naprawi", "sumx naprawia",
+                   "sumx zastąpi", "sumx zastepuje", "iterator tworzy relacj",
+                   "iterator naprawia", "sumx wystarczy", "wystarczy przepisać",
+                   "wystarczy przepisac", "naprawi wynik", "rozwiąże problem",
+                   "rozwiaze problem"]),
              solution=(
                  "KOLUMNA OBLICZANA liczy się raz, na POZIOMIE WIERSZA, podczas odświeżania — "
                  "widzi tylko bieżący wiersz. MIARA liczy się w chwili zapytania w KONTEKŚCIE "
                  "FILTRÓW, czyli dla całej grupy wierszy wskazanej przez wizualizację; w tabeli "
-                 "bez podziału kontekst obejmuje CAŁĄ tabelę, więc w każdym wierszu pojawia się "
-                 "ta sama SUMA. Aby uzyskać wartość zależną od wiersza w mierze, trzeba "
-                 "wymusić przejście WIERSZ PO WIERSZU iteratorem (SUMX) albo odwołać się do "
-                 "kolumny obliczanej. Wybór: kolumna, gdy wartość ma być stała i tania; miara, "
-                 "gdy ma reagować na filtry — ale wtedy trzeba rozumieć kontekst."
+                 "bez podziału kontekst obejmuje całą tabelę, więc w każdym wierszu pojawia się "
+                 "ta sama suma. Gdy wiersze wizualizacji pochodzą z tabeli ROZŁĄCZNEJ (brak "
+                 "RELACJI), filtr nie dociera i nie ma ŚCIEŻKI FILTRA — przepisanie SUM na SUMX "
+                 "po tej samej tabeli NIC nie daje, bo iterator liczy tylko wiersze, które "
+                 "dostał. Diagnoza: sprawdzić grupowanie, RELACJE i nadpisania filtra w mierze; "
+                 "SUMX ma sens dopiero, gdy wyrażenie jest naprawdę wierszowe."
              ),
              expect="Kolumna liczy na poziomie wiersza, miara w kontekście filtrów; iterator albo kolumna dla wartości wierszowej."),
 
@@ -507,23 +515,26 @@ def fill() -> None:
                  "odporne na zmianę układu."
              ),
              max_tokens=650,
-             evaluator=must_have([
+             # F0520: CALCULATE NADPISUJE filtr zewnętrzny na tej samej kolumnie
+             # (nie dokłada); KEEPFILTERS daje przecięcie. Inne kolumny zostają.
+             evaluator=reject_specific_claim(must_have([
                  ["kontekst filtru", "kontekst", "filtrowan", "filtr", "nakład", "naklad", "zawęż"],
-                 ["usuwa", "usun", "ignoruje", "reset", "all", "niezależn", "niezalezn", "wyczyszczen"],
-                 ["wiersz", "kategoria", "podział", "podzial", "grupowan", "poziom", "os wizualizacji", "osi wizualizacji"],
-                 ["niezależn", "niezalezn", "zawsze tak", "stała wartość", "stala wartosc", "zdefiniowan"],
-             ]),
+                 ["nadpis", "zastępuj", "zastepuj", "overwrite", "zamiast zewnętrznego", "zamiast zewnetrznego"],
+                 ["keepfilters", "keep filters", "przecięc", "przeciec", "intersection", "część wspóln", "czesc wspoln"],
+                 ["wiersz", "kategoria", "podział", "podzial", "grupowan", "poziom", "innej kolumn", "drugiej kolumn"],
+             ]), ["zawsze nakłada", "zawsze naklada", "zawsze dokłada", "zawsze doklada",
+                   "zawsze się nakłada", "zawsze sie naklada", "nigdy nie nadpisuje",
+                   "nigdy nie zastępuje", "nigdy nie zastepuje"]),
              solution=(
                  "Miara liczy się w KONTEKŚCIE FILTRÓW danej wizualizacji: filtru zewnętrznego, "
-                 "podziału na osi i poziomu grupowania. Filtr nałożony jawnie w formule NIE "
-                 "usuwa kontekstu zewnętrznego — nakłada się na niego, więc wynik zależy od "
-                 "tego, jak podzielona jest wizualizacja. Dlatego ta sama miara daje inną liczbę "
-                 "w tabeli, na wykresie i w karcie. Aby wynik był NIEZALEŻNY od układu, trzeba w "
-                 "formule USUNĄĆ odpowiednie części kontekstu (funkcją czyszczącą filtry, w "
-                 "całości lub w wybranych KOLUMNACH) i dopiero nałożyć własny filtr — wtedy "
-                 "miara jest ZAWSZE taka sama. Zasada: miara „globalna” musi być jawnie "
-                 "odcięta od kontekstu, a miara reagująca na oś — nie; mieszanie obu w jednej "
-                 "formule bez zrozumienia to źródło większości błędnych liczb w raportach."
+                 "podziału na osi i poziomu grupowania. Filtr jawny w CALCULATE na TEJ SAMEJ "
+                 "KOLUMNIE co filtr zewnętrzny NADPISUJE go (overwrite) — nie dokłada się; "
+                 "dopiero KEEPFILTERS daje PRZECIĘCIE (intersection) obu. Filtry z INNYCH "
+                 "KOLUMN zostają, więc wynik zależy od tego, jak podzielona jest wizualizacja: "
+                 "ta sama miara daje inną liczbę w tabeli, na wykresie i w karcie. Odporność: "
+                 "jawnie usuwać albo zachowywać wybrane części kontekstu zależnie od tego, "
+                 "czy miara ma być globalna, czy reagować na oś — niezmienność globalna nie "
+                 "jest wymogiem każdej miary."
              ),
              expect="Kontekst filtru nakłada się na filtr w formule; czyścić kontekst jawnie, żeby wynik był niezależny od osi."),
 
@@ -565,24 +576,32 @@ def fill() -> None:
                  "zawodzi."
              ),
              max_tokens=650,
-             evaluator=must_have([
-                 ["rol", "filt", "reguł", "regul", "ograniczen", "poziom wiersz", "poziomu wiersz"],
-                 ["tożsamośc", "tozsamosc", "użytkownik", "uzytkownik", "grupa", "konto", "przypis"],
-                 ["tabel", "mapowan", "słownik", "slownik", "przypisan", "uprawnien", "relacj"],
-                 ["weryfikacj", "przegląd", "przeglad", "obejśc", "obejsc", "przypadek graniczn"],
-             ]),
+             # F0521: RLS o najmniejszych uprawnieniach dla konsumentów-Viewer;
+             # reguły tam, gdzie potrzebne (propagacja przez relacje); role
+             # statyczne i dynamiczne to osobne wybory.
+             evaluator=reject_specific_claim(must_have([
+                 ["rol", "rls", "reguł", "regul", "ograniczen", "poziom wiersz", "poziomu wiersz"],
+                 ["viewer", "konsument", "najmniejszych uprawnień", "najmniejsze uprawnienia",
+                  "least privilege", "tożsamośc", "tozsamosc", "użytkownik", "uzytkownik"],
+                 ["propagacj", "ścieżk", "sciezk", "relacj", "mapowan", "słownik", "slownik",
+                  "statyczn", "dynamiczn"],
+                 ["weryfikacj", "testować z konta", "testowac z konta", "konto docelowe",
+                  "konto użytkownika", "konto uzytkownika", "obejśc", "obejsc", "przypadek graniczn"],
+             ]), ["każda tabela musi mieć", "kazda tabela musi miec", "wszystkie tabele muszą",
+                   "wszystkie tabele musza", "reguły muszą pokrywać wszystkie",
+                   "reguly musza pokrywac wszystkie", "mapowanie jest obowiązkowe",
+                   "mapowanie jest obowiazkowe"]),
              solution=(
-                 "Dostęp ogranicza się przez ROLE z REGUŁAMI na poziomie WIERSZY, a przypisanie "
-                 "użytkownika do roli wynika z TOŻSAMOŚCI logowania. Trzy rzeczy decydują o "
-                 "poprawności: (1) reguły muszą pokrywać wszystkie tabele — jeśli jedna tabela "
-                 "nie ma ograniczenia, dane wyciekają przez nią (kluczowy błąd: filtr na tabeli "
-                 "faktów, a wymiar bez filtra); (2) przypisanie musi pochodzić z TABELI "
-                 "MAPOWANIA/ SŁOWNIKA, a nie być wpisywane ręcznie w modelu; (3) KIERUNEK "
-                 "relacji i dwukierunkowe filtrowanie mogą OBEJŚĆ ograniczenie. Zawodzą też: "
-                 "testy wykonywane z konta administratora (widzi wszystko i nie pokazuje "
-                 "problemu), eksporty i subskrypcje, które dziedziczą uprawnienia inaczej niż "
-                 "widok, oraz buforowanie. Dlatego każdą rolę trzeba TESTOWAĆ z konta "
-                 "docelowego użytkownika i GRANICZNEGO przypadku."
+                 "Dostęp ogranicza się przez ROLE (RLS) z REGUŁAMI na poziomie WIERSZY dla "
+                 "konsumentów z rolą VIEWER — zasada najmniejszych uprawnień. Reguły definiuje "
+                 "się tam, gdzie są potrzebne, a dostęp płynie przez PROPAGACJĘ w modelu "
+                 "(relacje i ustawienia zabezpieczeń) — nie każda tabela potrzebuje własnej "
+                 "reguły. Role STATYCZNE (stały zestaw) i DYNAMICZNE (filtr z tożsamości "
+                 "użytkownika, z TABELĄ MAPOWANIA/SŁOWNIKIEM) to osobne wybory. Zawodzą: "
+                 "testy z konta administratora (widzi wszystko), OBEJŚCIA przez kierunek "
+                 "relacji, eksporty i buforowanie — każde z własnymi regułami dziedziczenia "
+                 "uprawnień. Dlatego każdą rolę trzeba WERYFIKOWAĆ z konta docelowego "
+                 "użytkownika, sprawdzać ŚCIEŻKI filtra i przypadek GRANICZNY."
              ),
              expect="Role na poziomie wierszy z tożsamości; wszystkie tabele pokryte, mapowanie w słowniku, testować kontem użytkownika."),
 
@@ -780,22 +799,28 @@ def fill() -> None:
                  "to samo albo błąd. Wyjaśnij, dlaczego i jak uzyskać potrzebną wartość."
              ),
              max_tokens=600,
-             evaluator=must_have([
-                 ["relacj", "powiązan", "powiazan", "kierunek", "wiele", "jeden", "strona"],
-                 ["wiersz", "kontekst wiersza", "poziomie wiersza", "bieżąc", "biezac", "ten sam wiersz"],
-                 ["odszuk", "lookup", "related", "pobierz", "wyszukaj", "dopasuj", "klucz"],
-                 ["miar", "miara", "obliczen", "formuł", "formul", "agregacj"],
-             ]),
+             # F0522: RELATED to odszukanie wiele-do-jednego z bieżącego wiersza
+             # (kontekst wiersza), a zwykły filtr płynie jeden-do-wielu — osobne
+             # mechanizmy. Stabilna agregacja bywa też kolumną.
+             evaluator=reject_specific_claim(must_have([
+                 ["wiele-do-jednego", "wiele do jednego", "many-to-one", "many to one",
+                  "z faktu do wymiaru", "z wiersza faktu"],
+                 ["kontekst wiersza", "poziomie wiersza", "bieżąc", "biezac", "ten sam wiersz"],
+                 ["related", "lookup", "odszuk", "pobierz", "wyszukaj", "dopasuj", "klucz"],
+                 ["jeden-do-wielu", "jeden do wielu", "one-to-many", "kierunek filt",
+                  "filtr płynie", "filtr plynie", "propagacj"],
+             ]), ["related wymaga", "related potrzebuje kierunku", "related tylko przy",
+                   "related działa tylko w kierunku", "related dziala tylko w kierunku",
+                   "tylko w kierunku zgodnym z relacją", "tylko w kierunku zgodnym z relacja"]),
              solution=(
-                 "Kolumna obliczana liczy się w KONTEKŚCIE WIERSZA, czyli widzi tylko BIERZĄCY "
-                 "wiersz swojej tabeli — nie może swobodnie sięgnąć do innej tabeli. Wartość z "
-                 "powiązanej tabeli uzyskuje się przez ODSZUKANIE po RELACJI (funkcja "
-                 "odpowiednika „related”), i działa to tylko w kierunku zgodnym z relacją. Jeśli "
-                 "potrzebna jest agregacja po wielu wierszach drugiej tabeli, kolumna obliczana "
-                 "nie jest właściwym narzędziem — tam potrzebna jest MIARA, liczona w kontekście "
-                 "filtrów. Rozróżnienie: kolumna = wartość STAŁA na wiersz, materiałowana przy "
-                 "odświeżeniu; miara = liczona na bieżąco, reaguje na filtry. Błędne użycie obu "
-                 "jest najczęstszym źródłem „liczb, które nie chcą się zmieniać”."
+                 "Kolumna obliczana liczy się w KONTEKŚCIE WIERSZA, czyli widzi tylko BIEŻĄCY "
+                 "wiersz swojej tabeli. RELATED to ODSZUKANIE (lookup) WIELE-DO-JEDNEGO: z "
+                 "bieżącego wiersza faktu pobiera wartość wymiaru po kluczu RELACJI — i jest "
+                 "to mechanizm osobny od kierunku filtrowania: zwykły filtr płynie "
+                 "JEDEN-DO-WIELU (od wymiaru do faktu), a RELATED patrzy pod prąd, z faktu "
+                 "do wymiaru. Agregacja po wierszach potomnych bywa KOLUMNĄ (wynik stały, "
+                 "przy odświeżeniu) albo MIARĄ (dynamiczna, w kontekście filtrów) — zależy, "
+                 "czy wynik ma być zamrożony w czasie odświeżenia, czy reagować na filtry."
              ),
              expect="Kolumna liczy w kontekście wiersza; odszukanie po relacji, a agregacje wymagają miary."),
 
@@ -807,21 +832,28 @@ def fill() -> None:
                  "puste albo zawyżone wartości. Wyjaśnij, jakiego elementu brakuje w modelu."
              ),
              max_tokens=600,
-             evaluator=must_have([
-                 ["kalendarz", "tabela dat", "wymiar czas", "data", "ciągł", "ciagl", "bez luk"],
-                 ["oznaczon", "typ daty", "data jako", "hierarchi", "relacj", "związan", "zwiazan"],
+             # F0523: oznaczenie wymagane w KLASYCZNYM time intelligence
+             # (tryby kalendarzowe rządzą się inaczej); powtórzone daty
+             # unieważniają klucz tabeli dat.
+             evaluator=reject_specific_claim(must_have([
+                 ["kalendarz", "tabela dat", "wymiar czas", "ciągł", "ciagl", "bez luk"],
+                 ["klasyczn", "classic", "tryb", "mode", "oznaczon", "mark"],
                  ["rok", "miesiąc", "miesiac", "kwartał", "kwartal", "dzień", "dzien", "kolumn"],
-                 ["duplikat", "powtórzon", "powtorzon", "unikaln", "luka", "brak dat", "zakres"],
-             ]),
+                 ["duplikat", "powtórzon", "powtorzon", "unikaln", "luka", "brak dat", "zakres",
+                  "unieważnia", "uniewaznia", "klucz"],
+                 ["relacj", "związan", "zwiazan", "powiązan", "powiazan", "fakt"],
+             ]), ["zawsze wymaga oznaczenia", "zawsze trzeba oznaczyc",
+                   "wiersze mnozone", "mnozenie wierszy", "wynik bywa zawyzony"]),
              solution=(
-                 "Funkcje okresów wymagają TABELI DAT (wymiaru CZASU) oznaczonej jako taka, "
-                 "CIĄGŁEJ i bez LUK, z kolumnami ROK, MIESIĄC, KWARTAŁ, DZIEŃ, i powiązanej z "
-                 "tabelami faktów po dacie. Bez oznaczenia silnik nie wie, po czym nawigować; przy "
-                 "LUKACH i BRAKU DNI okresy liczą się niepoprawnie; przy POWTÓRZONYCH wartościach "
-                 "lub kilku relacjach do tej samej tabeli wynik bywa ZAWYŻONY (wiersze mnożone). "
-                 "Tabelę dat buduje się raz i podłącza do wszystkich faktów, także tych bez "
-                 "transakcji w danym dniu — stąd wymóg CIĄGŁOŚCI. Praktyka: nie używać kolumny "
-                 "daty z tabeli faktów jako osi czasu, bo brakuje w niej dni bez zdarzeń."
+                 "Funkcje okresów wymagają TABELI DAT (wymiaru czasu), CIĄGŁEJ i bez LUK, z "
+                 "kolumnami ROK, MIESIĄC, KWARTAŁ, DZIEŃ, i powiązanej RELACJĄ z tabelami "
+                 "faktów po dacie. W KLASYCZNYM time intelligence tabelę trzeba OZNACZYĆ jako "
+                 "tabelę dat — bez oznaczenia silnik nie wie, po czym nawigować; tryby "
+                 "kalendarzowe mają własne zasady. Przy LUKACH okresy liczą się niepoprawnie; "
+                 "POWTÓRZONE wartości UNIEWAŻNIAJĄ klucz tabeli dat (to błąd klucza, nie "
+                 "reguła duplikacji). Tabelę dat buduje się raz i podłącza do "
+                 "wszystkich faktów, także tych bez transakcji w danym dniu — stąd wymóg "
+                 "CIĄGŁOŚCI."
              ),
              expect="Potrzebna ciągła tabela dat oznaczona jako data, bez luk i duplikatów, powiązana z faktami."),
 
@@ -924,26 +956,30 @@ def fill() -> None:
                  "Wyjaśnij, dlaczego tak się dzieje, i jak zaprojektować model poprawnie."
              ),
              max_tokens=650,
-             evaluator=must_have([
-                 ["duplikat", "powtórz", "powtorz", "kilka wierszy", "wielu wierszy", "mnoż", "mnoz"],
+             # F0524: relacja propaguje FILTRY, nie mnoży wierszy — zawyżenia
+             # biorą się z nakładania (overlapping) członkostwa w grupach.
+             evaluator=reject_specific_claim(must_have([
+                 ["propag", "filtr", "przepływ", "przeplyw", "przenos"],
+                 ["nakład", "naklad", "overlapping", "overlap", "nieaddytywn", "wspóln",
+                  "wspoln", "grup"],
                  ["unikaln", "jeden wiersz", "klucz", "brak powtórzeń", "brak powtorzen"],
-                 ["tabela pośrednicząc", "tabela posredniczac", "most", "wymiar", "gwiazd", "normalizacj"],
-                 ["agregacj", "najpierw podsumuj", "grupowan", "zduplikowan", "dwukrotn"],
-             ]),
+                 ["tabela pośrednicząc", "tabela posredniczac", "most", "mostk", "bridge",
+                  "alokacj", "reguła podziału", "regula podzialu", "normalizacj"],
+                 ["agregacj", "najpierw podsumuj", "grupowan", "ziarn"],
+             ]), ["wiersze są mnożone", "wiersze sa mnozone", "mnożenie wierszy",
+                   "mnozenie wierszy", "join mnoży", "join mnozy", "złączenie mnoży",
+                   "zlaczenie mnozy", "fizyczne wiersze się mnożą", "fizyczne wiersze sie mnoza"]),
              solution=(
-                 "Przy relacji WIELE-DO-WIELE jeden wiersz po jednej stronie pasuje do WIELU "
-                 "wierszy po drugiej, więc podczas liczenia sumy wiersze są MNOŻONE przez liczbę "
-                 "dopasowań — stąd PODWOJENIA i inne zawyżenia. Właściwy model to UNIKALNY klucz w "
-                 "tabeli wymiaru i relacja jeden-do-wielu do faktów: każdy wiersz faktów wskazuje "
-                 "JEDEN wiersz wymiaru, więc nie ma mnożenia. Gdy dane źródłowe naprawdę mają "
-                 "wiele-do-wiele (np. wiele kategorii na transakcję), rozwiązania: (1) TABELA "
-                 "POŚREDNICZĄCA z jedną kategorią na wiersz (rozbicie), (2) NAJPIERW PODSUMOWAĆ "
-                 "po odpowiednim ziarnie i dopiero potem wiązać, (3) zdenormalizowana tabela "
-                 "wymiaru z UNIKALNYMI wartościami. Zasada: sumować fakty po ich własnym ziarnie, "
-                 "a wymiary trzymać bez DUPLIKATÓW; relacja wiele-do-wiele w modelu gwiazdy to "
-                 "sygnał, że brakuje wymiaru. Przy sumowaniu z duplikatami stosuje się AGREGACJĘ "
-                 "po właściwym ziarnie (albo GRUPOWANIE), żeby tych samych wierszy nie policzyć "
-                 "DWUKROTNIE."
+                 "Relacja w Power BI PROPAGUJE FILTRY, a nie mnoży fizycznych wierszy: kwoty "
+                 "NAKŁADAJĄ się przez wspólne członkostwo w grupach (overlapping), więc sumy "
+                 "są NIEADDYTYWNE bez duplikowania wierszy w ich własnej komórce. To co innego "
+                 "niż duplikacja w JOIN-ie przed modelem. Właściwy model to UNIKALNY klucz w "
+                 "tabeli wymiaru i relacja jeden-do-wielu do faktów. Gdy dane naprawdę mają "
+                 "wiele-do-wiele, rozwiązania: (1) TABELA POŚREDNICZĄCA (most) z jedną kategorią "
+                 "na wiersz, (2) REGUŁA ALOKACJI (podziału kwoty między grupy), (3) NAJPIERW "
+                 "PODSUMOWAĆ (AGREGACJA po właściwym ZIARNIE z GRUPOWANIEM) i dopiero potem "
+                 "wiązać. Zasada: sumować fakty po ich własnym ziarnie, a wymiary trzymać bez "
+                 "duplikatów."
              ),
              expect="Wiele-do-wiele mnoży wiersze przy sumowaniu; unikalny wymiar i relacja jeden-do-wielu, tabela pośrednicząca."),
 

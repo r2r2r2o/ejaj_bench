@@ -11,32 +11,34 @@ from . import Task, register
 
 
 def _yaml_lista_eval(baza) -> "callable":
-    """Bramka dla `yaml-podstawy`: lista musi miec TRZY POZYCJE, nie sam myslnik.
-
-    Zmierzone: grupa `["-"]` dawala 0,50 za SAMA liste punktowana, bo myslnik
-    stoi w kazdym wypunktowaniu. Myslnika usunac nie mozna (to skladnia YAML),
-    wiec liczymy POZYCJE. Akceptujemy zapis blokowy i przeplywowy `[a, b, c]`.
-    """
-    import re as _re
-
+    """Odczytuje sekcję LISTA bezpiecznym parserem YAML, nie liczy myślników."""
+    import re
+    import yaml
     from ..static_eval import _norm
 
     def _ev(text: str, _r: str = "") -> tuple[float, str]:
-        surowy = text or ""
-        # `_norm()` splaszcza nowe linie do spacji, wiec pozycji NIE liczymy po
-        # liniach — liczymy znaczniki myslnika na poczatku linii w oryginale.
-        pozycje = len(_re.findall(r"(?m)^\s*-\s+\S", surowy))
-        przeplyw = _re.search(r"\[[^\]]*,[^\]]*,[^\]]*\]", surowy) is not None
-        tresc = _norm(surowy)
-        if any(w in tresc for w in ("nie wiem", "nie mam pewnosci", "trudno powiedziec")):
-            return 0.0, "odpowiedz deklaruje brak odpowiedzi"
-        # `- a, - b, - c` w JEDNEJ linii to też poprawna lista YAML (blok w linii).
-        w_linii = len(_re.findall(r"-\s+[^,\s]+", surowy)) >= 3
-        if pozycje < 3 and not przeplyw and not w_linii:
-            return 0.0, "brak listy trzech elementow (pozycji: %d)" % pozycje
-        return baza(text, _r)
+        body = text or ""
+        if len(body) > 20000 or any(x in _norm(body) for x in ("nie wiem", "nie mam pewnosci", "trudno powiedziec")):
+            return 0.0, "brak odpowiedzi lub zbyt duża odpowiedź"
+        marker = re.search(r"(?im)^\s*LISTA\s*:", body)
+        if not marker:
+            return 0.0, "brak sekcji LISTA"
+        fragment = body[marker.start():].strip()
+        fragment = re.sub(r"\n\s*```\s*$", "", fragment)
+        try:
+            parsed = yaml.safe_load(fragment)
+        except yaml.YAMLError:
+            return 0.0, "niepoprawna składnia YAML"
+        if not isinstance(parsed, dict) or not isinstance(parsed.get("LISTA"), list) or len(parsed["LISTA"]) != 3:
+            return 0.0, "lista musi mieć trzy pozycje"
+        typ = _norm(body[:marker.start()])
+        liczba = any(x in typ for x in ("liczb", "int", "integer", "number"))
+        napis = any(x in typ for x in ("napis", "string", "str"))
+        if not (liczba and napis):
+            return 0.5, "wymagane oba typy: liczba i napis"
+        return 1.0, "ok"
 
-    _ev.requires = getattr(baza, "requires", None)  # type: ignore[attr-defined]
+    _ev.requires = getattr(baza, "requires", None)
     return _ev
 
 
@@ -100,9 +102,15 @@ def licz_wywolania(func):
              prompt=("Napisz generator `fib()`, który nieskończenie zwraca kolejne liczby Fibonacciego "
                      "zaczynając od 0, 1, 1, 2, ... Użyj `yield`. Zwróć kod w ```python."),
              max_tokens=400,
+             # F0413: sama 8-elementowa próbka przepuszczała skończoną listę.
+             # isinstance() odpada — przez RPC rodzic widzi proxy, nie generator;
+             # interfejs iteratora sprawdza next(), a wytrwałość dłuższy prefiks.
              test_code='''import itertools
-pierwsze = list(itertools.islice(fib(), 8))
-assert pierwsze == [0, 1, 1, 2, 3, 5, 8, 13], pierwsze
+# interfejs iteratora: zwrócona lista nie ma next() i sypie się tutaj
+assert next(fib()) == 0
+assert list(itertools.islice(fib(), 8)) == [0, 1, 1, 2, 3, 5, 8, 13]
+# 20 próbek nie dowodzi nieskończoności — sprawdza dłuższy prefiks
+assert list(itertools.islice(fib(), 20)) == [0, 1, 1, 2, 3, 5, 8, 13, 21, 34, 55, 89, 144, 233, 377, 610, 987, 1597, 2584, 4181]
 print("PASS")''',
              solution='''def fib():
     a, b = 0, 1
@@ -152,15 +160,22 @@ print("PASS")''',
         Task(key="py-pulapka-plytka-kopia", domain="python", kind="code", difficulty=3,
              tags=["edge"],
              title="Pułapka Python: płytka kopia",
-             prompt=("Napisz funkcję `gleboka(macierz)`, która zwraca **niezależną** kopię listy list, "
-                     "tak żeby zmiana kopii nie zmieniała oryginału. `list(macierz)` NIE wystarczy."
-                     " Zwróć kod w ```python."),
+             # F0412: ćwiczenie ograniczone do komórek skalarnych (macierz liczb) —
+             # kopia wierszy nie uniezależnia zagnieżdżonych komórek-list.
+             prompt=("Napisz funkcję `gleboka(macierz)`, która zwraca **niezależną** kopię macierzy liczb "
+                     "(listy list liczb), tak żeby zmiana kopii nie zmieniała oryginału. "
+                     "`list(macierz)` NIE wystarczy. Zwróć kod w ```python."),
              max_tokens=400,
              test_code='''orig = [[1, 2], [3, 4]]
 kopia = gleboka(orig)
 kopia[0][0] = 99
 assert orig[0][0] == 1, "to była płytka kopia!"
 assert kopia == [[99, 2], [3, 4]]
+# wejście żyje w dziecku: funkcja nie może mutować argumentu
+chowane = _rpc_keep_list([[1, 2], [3, 4]])
+wynik = gleboka(chowane)
+assert wynik == [[1, 2], [3, 4]]
+assert list(chowane) == [[1, 2], [3, 4]]
 print("PASS")''',
              solution='''def gleboka(macierz):
     return [list(wiersz) for wiersz in macierz]'''),
@@ -174,9 +189,9 @@ print("PASS")''',
              # w kazdym wypunktowaniu). Myslnika usunac nie mozna — to skladnia
              # YAML — wiec zadanie mowi wprost, co ma byc w ktorej linii.
              prompt=("Czym różni się `key: 123` od `key: \"123\"` w YAML?\n"
-                     "Odpowiedz w dwóch liniach, dokładnie w tym formacie:\n"
+                     "Podaj odpowiedź w formacie (lista blokowa lub przepływowa):\n"
                      "TYP: <jaki typ ma `123`, a jaki `\"123\">\n"
-                     "LISTA: <trzyelementowa lista YAML, myślnikami>"),
+                     "LISTA: <poprawna trzyelementowa lista YAML>"),
              max_tokens=250,
              evaluator=_yaml_lista_eval(must_have([
                  # `str` zostaje, bo jest nazwą typu w YAML/Pythonie, nie slowem.
@@ -186,8 +201,8 @@ print("PASS")''',
                  # ze odpowiedz w ogole mowi o liscie (blokowo lub przeplywowo).
                  ["lista", "list", "- ", "["],
              ])),
-             expect="Bez cudzysłowów to liczba (int), w cudzysłowach to napis (str). "
-                    "Listę zapisuje się myślnikami: `- a`, `- b`, `- c`.",
+             expect="TYP: Bez cudzysłowów liczba (int), w cudzysłowach napis (str).\n"
+                    "LISTA: [a, b, c]",
              solution=("TYP: bez cudzysłowów 123 to liczba całkowita (int), "
                        "a w cudzysłowach to napis (string).\n"
                        "LISTA:\n- jabłko\n- gruszka\n- śliwka"),

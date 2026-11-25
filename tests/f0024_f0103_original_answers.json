@@ -1,0 +1,23 @@
+[
+  {
+    "finding": "F0024",
+    "key": "mat-zaokraglanie",
+    "label": "correct-paraphrase",
+    "answer": "2.67: binarny float jest nieco mniejszy od wartości dziesiętnej. Użyj Decimal('2.675').quantize(Decimal('0.01'), rounding=ROUND_HALF_UP) z modułu decimal.",
+    "score": 1
+  },
+  {
+    "finding": "F0024",
+    "key": "mat-zaokraglanie",
+    "label": "wrong-result",
+    "answer": "2.68, bo liczba nie jest dokładnie reprezentowalne i wypada odrobinę poniżej. Użyj decimal.Decimal.",
+    "score": 0.5
+  },
+  {
+    "finding": "F0103",
+    "key": "androidsdk-adb",
+    "label": "reversed-reverse-direction",
+    "answer": "Lista: adb devices. Instalacja: adb install app.apk. Activity: adb shell am start -n com.app/.MainActivity. Logi: adb logcat. Zrzut: adb exec-out screencap -p > screen.png. adb reverse tcp:8080 tcp:8080 udostępnia serwer działający na telefonie pod localhost:8080 komputera.",
+    "score": 0.5
+  }
+]

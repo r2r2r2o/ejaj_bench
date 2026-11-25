@@ -32,7 +32,7 @@ _T += [
             (["brazylia", "brasil", "brazil"], ["brasilia"]),
             (["indie", "india"], ["new delhi", "delhi"]),
         ]),
-        expect="Australia: Canberra, Kanada: Ottawa, Brazylia: Brasília, Indie: New Delhi",
+        expect="Australia: Canberra\nKanada: Ottawa\nBrazylia: Brasília\nIndie: New Delhi",
     ),
     Task(
         key="wiedza-daty", domain="wiedza", difficulty=1,
@@ -47,7 +47,7 @@ _T += [
         # WADA #79 (ocena zewnętrzna, core.py:28-36): `any_group` dawała 1.0
         # za lata w DOWOLNEJ kolejności (np. odwrócone 1969/1989/2004).
         evaluator=ordered_years(["2004", "1989", "1969"]),
-        expect="2004 / 1989 / 1969",
+        expect="2004\n1989\n1969",
     ),
     Task(
         key="wiedza-nauka", domain="wiedza", difficulty=2,
@@ -217,7 +217,7 @@ _T += [
             "Podaj kwotę w złotych z dokładnością do 2 miejsc po przecinku."
         ),
         max_tokens=400,
-        evaluator=number_is(11576.25, tol=1.0),
+        evaluator=number_is(11576.25, tol=0.0049),
         expect="11576.25",
     ),
     Task(
@@ -343,7 +343,7 @@ _T += [
         ),
         max_tokens=200,
         evaluator=lambda text, _r=(""): (
-            (1.0 if __import__("re").search(r"\b(cztery|4)\b", text) and not __import__("re").search(r"\b(four)\b", text.lower()) else 0.0),
+            (1.0 if __import__("re").search(r"\b(cztery|4)\b", text) and not __import__("re").search(r"\b(?:four|the|is|equals|result|answer)\b", text.lower()) else 0.0),
             f"odpowiedź: {text.strip()[:80]!r}",
         ),
         expect="po polsku: 4",
@@ -353,9 +353,18 @@ _T += [
 
 # ---------------------------------------------------------------- evaluatory
 def _element_json(text: str) -> tuple[float, str]:
-    from ..util import first_json
-
-    data = first_json(text)
+    import json
+    def unique_keys(pairs):
+        result = {}
+        for key, value in pairs:
+            if key in result:
+                raise ValueError("powtórzony klucz")
+            result[key] = value
+        return result
+    try:
+        data = json.loads((text or '').strip(), object_pairs_hook=unique_keys)
+    except (ValueError, TypeError):
+        return 0.0, "wymagany poprawny surowy JSON bez tekstu, ogrodzeń i powtórzonych kluczy"
     if not isinstance(data, dict):
         return 0.0, "brak obiektu JSON"
     if set(data.keys()) != {"pierwiastek", "symbol"}:
@@ -389,7 +398,7 @@ def _three_words(text: str) -> tuple[float, str]:
     # jest licznikiem jako CZWARTE „słowo". Ogrodzenia usuwamy PRZED liczeniem.
     body = re.sub(r"```[A-Za-z0-9_+-]*", " ", text or "").replace("`", " ")
     words = re.findall(r"[A-Za-zĄĆĘŁŃÓŚŹŻąćęłńóśźż]+", body)
-    ok = len(words) == 3 and "niebiesk" in body.lower()
+    ok = len(words) == 3 and "niebiesk" in body.lower() and not (text or "").rstrip().endswith(".")
     return (1.0 if ok else 0.0), f"{len(words)} słów: {body.strip()[:60]!r}"
 
 
@@ -404,26 +413,32 @@ def _forbidden_letter(text: str, forbidden_chars: str) -> tuple[float, str]:
         return 0.0, f"użyto zakazanej litery {bad}: {text.strip()[:70]!r}"
     if not any("kot" in w.lower() for w in words):
         return 0.5, "brak słowa o kotach"
+    sentences = [fragment for fragment in re.split(r"[.!?]+", text or "") if re.search(r"[^\W\d_]", fragment)]
+    if len(sentences) != 1:
+        return 0.0, "wymagane jedno zdanie"
     return 1.0, "ok"
 
 
 def _eval_markdown_table(text: str) -> tuple[float, str]:
-    import re as _re
-
-    # Odpowiedź może przyjść w bloku kodu — ogrodzenie (```python) NIE jest
-    # „tekstem poza tabelą", a wcześniej odbierało 0,2 punktu poprawnym odpowiedziom.
-    body_txt = _re.sub(r"^\s*```[A-Za-z0-9_+-]*\s*$", "", text or "", flags=_re.M).replace("```", "")
-    lines = [ln.strip() for ln in body_txt.strip().splitlines() if ln.strip()]
-    table = [ln for ln in lines if ln.startswith("|")]
-    if len(table) < 5:
-        return 0.0, f"oczekiwano nagłówka + separatora + 3 wierszy, jest {len(table)} linii tabeli"
-    header = table[0].lower()
-    ok_header = "narzędzie" in header and "zastosowanie" in header
-    body = " ".join(table[2:]).lower()
-    ok_rows = all(word in body for word in ("git", "docker", "pytest"))
-    extra = [ln for ln in lines if not ln.startswith("|")]
-    score = (0.4 if ok_header else 0.0) + (0.4 if ok_rows else 0.0) + (0.2 if not extra else 0.0)
-    return score, f"nagłówek={ok_header}, wiersze={ok_rows}, tekst poza tabelą={len(extra)}"
+    import re
+    lines = [line.strip() for line in (text or '').strip().splitlines() if line.strip()]
+    if len(lines) != 5:
+        return 0.0, "wymagany nagłówek, separator i dokładnie trzy wiersze"
+    def cells(line):
+        if not line.startswith('|') or not line.endswith('|'):
+            return []
+        return [cell.strip() for cell in line[1:-1].split('|')]
+    rows = [cells(line) for line in lines]
+    if any(len(row) != 2 for row in rows):
+        return 0.0, "wymagane dokładnie dwie kolumny"
+    if [c.casefold() for c in rows[0]] != ['narzędzie', 'zastosowanie']:
+        return 0.0, "niepoprawny nagłówek"
+    if not all(re.fullmatch(r':?-{3,}:?', c) for c in rows[1]):
+        return 0.0, "niepoprawny separator tabeli"
+    names = [r[0].casefold() for r in rows[2:]]
+    if sorted(names) != ['docker', 'git', 'pytest'] or any(not r[1] for r in rows[2:]):
+        return 0.0, "wymagane wiersze git, docker i pytest z zastosowaniami"
+    return 1.0, "wymiary i nazwy wierszy poprawne"
 
 
 def _eval_no_forbidden(text: str, banned: list[str]) -> tuple[float, str]:
@@ -446,8 +461,8 @@ def _eval_no_forbidden(text: str, banned: list[str]) -> tuple[float, str]:
         return 0.0, f"użyto zakazanych rdzeni: {found}"
     if "nie wie" in body or "nie potrafi" in body or "nie mogę" in body:
         return 0.0, "model zadeklarował brak odpowiedzi"
-    if sentences < 2:
-        return 0.0, "za krótkie wyjaśnienie (mniej niż 2 zdania)"
+    if not 2 <= sentences <= 3:
+        return 0.0, "wymagane 2–3 zdania"
     return 1.0, f"{sentences} zdań, bez zakazanych słów"
 
 

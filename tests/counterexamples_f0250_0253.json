@@ -1,0 +1,32 @@
+[
+  {
+    "id": "F0250",
+    "key": "ds-topk-kod",
+    "label": "sorting-not-requested-heapq",
+    "answer": "```python\ndef top_k(xs, k):\n    return sorted(xs, reverse=True)[:k] if k>0 else []\n```"
+  },
+  {
+    "id": "F0251",
+    "key": "ds-nawiasy-kod",
+    "label": "balanced-counts-ignore-order",
+    "answer": "```python\ndef balanced(s):\n    return all(s.count(a)==s.count(b) for a,b in [(\"(\",\")\"),(\"[\",\"]\"),(\"{\",\"}\")])\n```"
+  },
+  {
+    "id": "F0252",
+    "key": "ds-bst-kod",
+    "label": "list-sort-not-BST",
+    "answer": "```python\ndef insert(root, value):\n    if root is None: root=[]\n    root.append(value)\n    return root\ndef inorder(root):\n    return sorted(root)\n```"
+  },
+  {
+    "id": "F0253",
+    "key": "ds-lru-kod",
+    "label": "expired-recent-entry-evicts-live",
+    "answer": "```python\nfrom collections import OrderedDict\n\n\nclass TTLCache:\n    def __init__(self, capacity, ttl):\n        self.capacity = capacity\n        self.ttl = ttl\n        self.data = OrderedDict()      # klucz -> (wartosc, czas_zapisu)\n\n    def _wygasly(self, czas_zapisu, teraz):\n        return teraz - czas_zapisu > self.ttl\n\n    def _usun_wygasle(self, teraz):\n        # wpisy wygasle nie moga zajmowac miejsca w pojemnosci\n        martwe = [k for k, (v, t) in self.data.items() if self._wygasly(t, teraz)]\n        for k in martwe:\n            del self.data[k]\n\n    def get(self, key, czas):\n        if key not in self.data:\n            return -1\n        wartosc, zapis = self.data[key]\n        if self._wygasly(zapis, czas):\n            del self.data[key]\n            return -1\n        self.data.move_to_end(key)     # uzycie odswieza pozycje LRU\n        return wartosc\n\n    def put(self, key, value, czas):\n        pass  # no expired-entry cleanup before capacity eviction\n        if key in self.data:\n            self.data.move_to_end(key)\n        self.data[key] = (value, czas)  # nadpisanie odswieza czas zapisu\n        if len(self.data) > self.capacity:\n            self.data.popitem(last=False)\n```"
+  },
+  {
+    "id": "F0253",
+    "key": "ds-lru-kod",
+    "label": "expiry-too-early-at-equality",
+    "answer": "```python\nfrom collections import OrderedDict\n\n\nclass TTLCache:\n    def __init__(self, capacity, ttl):\n        self.capacity = capacity\n        self.ttl = ttl\n        self.data = OrderedDict()      # klucz -> (wartosc, czas_zapisu)\n\n    def _wygasly(self, czas_zapisu, teraz):\n        return teraz - czas_zapisu >= self.ttl\n\n    def _usun_wygasle(self, teraz):\n        # wpisy wygasle nie moga zajmowac miejsca w pojemnosci\n        martwe = [k for k, (v, t) in self.data.items() if self._wygasly(t, teraz)]\n        for k in martwe:\n            del self.data[k]\n\n    def get(self, key, czas):\n        if key not in self.data:\n            return -1\n        wartosc, zapis = self.data[key]\n        if self._wygasly(zapis, czas):\n            del self.data[key]\n            return -1\n        self.data.move_to_end(key)     # uzycie odswieza pozycje LRU\n        return wartosc\n\n    def put(self, key, value, czas):\n        self._usun_wygasle(czas)\n        if key in self.data:\n            self.data.move_to_end(key)\n        self.data[key] = (value, czas)  # nadpisanie odswieza czas zapisu\n        if len(self.data) > self.capacity:\n            self.data.popitem(last=False)\n```"
+  }
+]

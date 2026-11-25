@@ -25,6 +25,7 @@ from .plan import EtaModel, interleave, task_cost
 from .tasks import (CODING_DOMAINS, LANGUAGE_DOMAINS, Task, build_user_prompt,
                      get_task, get_tasks)
 from .util import extract_code, median, truncate
+from ._sql_extract import extract_sql
 
 
 # --------------------------------------------------------------------- kod
@@ -35,7 +36,7 @@ from .util import extract_code, median, truncate
 # użyć (`test_code` importuje je samodzielnie).
 _ZALEZNOSCI_SRODOWISKA = (
     "pandas", "numpy", "scipy", "matplotlib", "sklearn", "sympy", "requests",
-    "yaml", "lxml", "bs4", "sqlalchemy", "pytest",
+    "yaml", "lxml", "bs4", "sqlalchemy", "pytest", "regex",
 )
 
 
@@ -60,103 +61,8 @@ def _run_python(code: str, extra: str | None, data_files: dict[str, str] | None 
     return result
 
 
-def extract_sql(text: str) -> str:
-    blocks = re.findall(r"```sql\s*(.*?)```", text or "", flags=re.S | re.I)
-    if blocks:
-        return blocks[0].strip()
-    blocks = re.findall(r"```\s*(.*?)```", text or "", flags=re.S)
-    for block in blocks:
-        # blok kodu innego języka może zawierać "select" w napisie — nie bierzemy go za SQL
-        if re.search(r"\b(select|with)\b", block, re.I) and not re.search(
-                r"\b(def |import |class |fun |public |static |print\()", block):
-            return block.strip()
-    # Bez ogrodzenia: zapytanie może zaczynać się od CTE (`WITH ... AS (...)`).
-    # Wcześniej cięliśmy od pierwszego `select`, co dla `WITH` zostawiało sierotę
-    # `) SELECT ...` i sqlite zgłaszał `near ")": syntax error` na poprawnym wzorcu.
-    body = text or ""
-    m = re.search(r"\bwith\b.*", body, flags=re.I | re.S)
-    if m and re.search(r"\bselect\b", m.group(0), flags=re.I):
-        return m.group(0).strip()
-    m = re.search(r"\bselect\b.*", body, flags=re.I | re.S)
-    return m.group(0).strip() if m else ""
-
-
-def _run_sql_impl(query: str, setup: str, expected: list[tuple], timeout_s: int = 30) -> dict:
-    if not query.strip():
-        return {"passed": False, "output": "brak zapytania SQL"}
-    if re.search(r"\b(drop|delete|update|insert|alter|create|attach|pragma)\b", query, re.I):
-        return {"passed": False, "output": "zapytanie musi być tylko do odczytu (SELECT)"}
-    # SQLite parsuje SQL kandydata w procesie interpretera C. Nawet SELECT
-    # musi mieć ten sam worker i limit czasu co pozostałe ścieżki wykonawcze.
-    import json
-    from .sandbox import _clean_env, _limits_kwargs, require_host_isolation, worker_run
-    from .isolated_worker import WorkerUnavailable
-    odmowa = require_host_isolation()
-    if odmowa:
-        return odmowa
-    source = r"""
-import json, sqlite3, sys
-payload = json.loads(sys.stdin.read())
-conn = sqlite3.connect(':memory:')
-try:
-    conn.executescript(payload['setup'])
-    cur = conn.execute(payload['query'])
-    rows = [tuple(str(v) if isinstance(v, bytes) else v for v in row)
-            for row in cur.fetchall()]
-    print(json.dumps({'rows': rows}, ensure_ascii=False))
-except sqlite3.Error as exc:
-    print(json.dumps({'error': str(exc)}, ensure_ascii=False))
-finally:
-    conn.close()
-"""
-    with tempfile.TemporaryDirectory(prefix="lb-sql-") as tmp:
-        try:
-            proc = worker_run([sys.executable, "-I", "-B", "-c", source],
-                              cwd=tmp, timeout=timeout_s,
-                              input=json.dumps({"setup": setup, "query": query}),
-                              env=_clean_env(), **_limits_kwargs(512))
-        except subprocess.TimeoutExpired:
-            return {"passed": False, "output": f"TIMEOUT SQL po {timeout_s}s"}
-        except (WorkerUnavailable, OSError) as exc:
-            return {"passed": False, "blocked": True, "safe": False,
-                    "output": f"POMINIĘTO: INFRASTRUKTURA: {exc}"}
-    if proc.returncode != 0:
-        return {"passed": False, "output": f"błąd SQL workera: {(proc.stderr or '')[:400]}"}
-    try:
-        result = json.loads((proc.stdout or "").strip().splitlines()[-1])
-    except (ValueError, IndexError):
-        return {"passed": False, "blocked": True,
-                "output": "POMINIĘTO: INFRASTRUKTURA: nieczytelna odpowiedź workera SQL"}
-    if "error" in result:
-        return {"passed": False, "output": f"błąd SQL: {result['error']}"}
-    rows = result.get("rows", [])
-
-    def _norm_rows(data: list[tuple]) -> list[tuple]:
-        out = []
-        for row in data[:50]:
-            norm = []
-            for v in row:
-                if isinstance(v, float):
-                    norm.append(round(v, 4))
-                elif isinstance(v, int) and not isinstance(v, bool):
-                    norm.append(round(float(v), 4))
-                else:
-                    norm.append(str(v).strip())
-            out.append(tuple(norm))
-        return out
-
-    got, want = _norm_rows(rows), _norm_rows(expected)
-    if got == want:
-        return {"passed": True, "output": f"wynik zgodny ({len(got)} wierszy)"}
-    # tolerancja na kolejnosc, gdy zapytanie nie ma ORDER BY w oczekiwanej kolejnosci
-    if sorted(got) == sorted(want):
-        return {"passed": True, "output": f"wynik zgodny (inna kolejność niż oczekiwana, {len(got)} wierszy)"}
-    return {"passed": False, "output": f"oczekiwano {want[:5]}\notrzymano {got[:5]}"}
-
-
-def _run_sql(query: str, setup: str, expected: list[tuple], timeout_s: int = 30) -> dict:
-    from .sandbox import _stamp_policy
-    return _stamp_policy(_run_sql_impl(query, setup, expected, timeout_s))
+# SQL w izolowanym workerze — moduł własny (#88); re-eksport dla API.
+from .sql_run import _run_sql, _run_sql_impl, _sql_has_forbidden_window
 
 
 def _run_cs(code: str, timeout_s: int = 120) -> dict:
@@ -309,6 +215,25 @@ def _ocen_blok_python(task: Task, code: str) -> tuple[float, str]:
     może mieć kilka bloków i każdy trzeba spróbować osobno."""
     if not code.strip():
         return 0.0, "pusty blok kodu"
+    from .static_eval import python_forbidden_construct
+    problem = python_forbidden_construct(code, task.python_forbid_names, task.python_forbid_reverse_slice, task.python_require_decimal)
+    if problem:
+        return 0.0, problem
+    if task.key == "ds-topk-kod":
+        from ._python_method_review import heapq_call_in_top_k
+        if not heapq_call_in_top_k(code):
+            return 0.0, "wymagane jawne użycie heapq w funkcji top_k (kontrola statyczna)"
+    if task.key == "u-top-python-suma-cyfr":
+        # Kontrola jednego jawnego wyniku, nie dowód wykonania obliczenia.
+        import ast
+        try:
+            tree = ast.parse(code)
+        except SyntaxError:
+            return 0.0, "niepoprawna składnia Pythona"
+        if any(isinstance(n, ast.Constant) and
+               (n.value == 1366 or isinstance(n.value, str) and "1366" in n.value)
+               for n in ast.walk(tree)):
+            return 0.0, "wynik 1366 zapisany na sztywno"
     result = _run_python(code, task.test_code, task.data_files)
     if result.get("blocked") or "POMINIĘTO: INFRASTRUKTURA" in result.get("output", ""):
         raise LLMError("INFRASTRUKTURA: " + result.get("output", "worker nie wystartował"))
@@ -334,8 +259,16 @@ def _ocen_blok_python(task: Task, code: str) -> tuple[float, str]:
     if task.expected_stdout:
         from .native import check_stdout
 
-        ok, detail = check_stdout(result, task.expected_stdout,
-                                  wymagaj_passed=bool(task.test_code))
+        # RPC zwraca raport asercji, nie stdout uruchomionego modułu.
+        # Odrębny przebieg sprawdza wyjście, bez traktowania jego treści jako PASS.
+        stdout_result = _run_python(code, None, task.data_files) if task.test_code else result
+        if stdout_result.get("blocked") or "POMINIĘTO: INFRASTRUKTURA" in stdout_result.get("output", ""):
+            raise LLMError("INFRASTRUKTURA: " + stdout_result.get("output", "worker nie wystartował"))
+        brak_stdout = _brak_zaleznosci(stdout_result.get("output", ""))
+        if brak_stdout:
+            raise LLMError(f"INFRASTRUKTURA: brak pakietu '{brak_stdout}' w środowisku")
+        ok, detail = check_stdout(stdout_result, task.expected_stdout,
+                                  wymagaj_passed=False, unordered=task.stdout_unordered)
         return (1.0 if ok else 0.0), detail
     return 1.0, result["output"][:600]
 
@@ -402,23 +335,42 @@ def _evaluate(task: Task, text: str, cs_compile: bool = False) -> tuple[float, s
             return 0.0, ("brak bloku SQL w odpowiedzi — model nie oddał zapytania "
                          "w ogrodzeniu ```sql``` ani gołym SELECT")
         if task.kind == "sql":
-            result = _run_sql(query, task.sql_setup or "", task.sql_expected or [])
+            if task.sql_forbid_windows and _sql_has_forbidden_window(query):
+                return 0.0, "zadanie zabrania funkcji okienkowych i PERCENTILE_*"
+            result = _run_sql(query, task.sql_setup or "", task.sql_expected or [],
+                              ordered=task.sql_ordered, required_columns=task.sql_required_columns)
             if result.get("blocked"):
                 raise LLMError("INFRASTRUKTURA: " + result["output"])
+            if result["passed"] and task.key == "u-top-sql-mediana":
+                # Dodatkowe zbiory: parzysta liczba elementów i duplikaty.
+                # Każde zapytanie wykonuje się w oddzielnym izolowanym workerze.
+                fixtures = (
+                    ("CREATE TABLE pomiar(id INT, wartosc INT);"
+                     "INSERT INTO pomiar VALUES (1,1),(2,2),(3,3),(4,4);", [(2.5,)]),
+                    ("CREATE TABLE pomiar(id INT, wartosc INT);"
+                     "INSERT INTO pomiar VALUES (1,-5),(2,-5),(3,10),(4,90),(5,90);", [(10.0,)]),
+                )
+                for setup, expected in fixtures:
+                    extra = _run_sql(query, setup, expected)
+                    if extra.get("blocked"):
+                        raise LLMError("INFRASTRUKTURA: " + extra["output"])
+                    if not extra["passed"]:
+                        return 0.0, "dodatkowy przypadek mediany: " + extra["output"][:500]
             return (1.0 if result["passed"] else 0.0), result["output"][:600]
 
         from .native_ext import ToolchainMissing as ExtMissing, run_postgres
 
         try:
-            result = run_postgres(query, task.sql_setup or "", task.sql_expected or [])
+            result = run_postgres(query, task.sql_setup or "", task.sql_expected or [],
+                                  required_columns=task.sql_required_columns,
+                                  required_types=task.pg_required_types,
+                                  require_series=task.pg_require_series)
         except ExtMissing as exc:
             raise LLMError(f"INFRASTRUKTURA: {exc}") from exc
         return (1.0 if result["passed"] else 0.0), result["output"][:600]
 
     if task.kind == "kotlin":
-        from .native_ext import ToolchainMissing as ExtMissing, check_stdout as kt_check
-        from .native_ext import run_kotlin
-
+        from .native_ext import ToolchainMissing as ExtMissing, evaluate_kotlin
         code = extract_code(text, ("kotlin", "kt"))
         if not code.strip():
             return 0.0, "brak bloku kodu kotlin w odpowiedzi"
@@ -426,17 +378,19 @@ def _evaluate(task: Task, text: str, cs_compile: bool = False) -> tuple[float, s
         if banned:
             return 0.0, f"użyto zakazanej konstrukcji: {', '.join(banned)}"
         try:
-            result = run_kotlin(code)
+            return evaluate_kotlin(task, code)
         except ExtMissing as exc:
             raise LLMError(f"INFRASTRUKTURA: {exc}") from exc
-        ok, detail = kt_check(result, task.expected_stdout or [])
-        return (1.0 if ok else 0.0), detail
 
     if task.kind == "cs":
         static_score, static_detail = (task.evaluator(text, "") if task.evaluator else (0.0, "brak evaluatora"))
         if cs_compile:
             code = extract_code(text) or text
-            result = _run_cs(code)
+            if task.key == "cs-linq":
+                from .csharp_linq import run_linq_cases
+                result = run_linq_cases(code)
+            else:
+                result = _run_cs(code)
             if result.get("blocked"):
                 raise LLMError("INFRASTRUKTURA: " + result["output"])
             return (1.0 if result["passed"] else 0.0), f"kompilacja: {result['output'][:300]}"
@@ -454,11 +408,26 @@ def _evaluate(task: Task, text: str, cs_compile: bool = False) -> tuple[float, s
         banned = [w for w in (task.forbid_in_code or []) if w in code]
         if banned:
             return 0.0, f"użyto zakazanej konstrukcji: {', '.join(banned)}"
+        # F0421: wymagana konstrukcja (CO NAJMNIEJ jedna z listy) — sprawdzana
+        # na istotnym kodzie (bez komentarzy/napisów/białych znaków), więc sam
+        # poprawny stdout bez wymaganej formy już nie wystarcza.
+        if task.require_in_code:
+            from .static_eval import c_significant_code
+            znaczacy = c_significant_code(code)
+            if not any(w.replace(" ", "") in znaczacy for w in task.require_in_code):
+                return 0.0, f"brak wymaganej konstrukcji: {' / '.join(task.require_in_code)}"
+        # F0527: koniunkcja konstruktów — każdy z listy musi wystąpić.
+        if task.require_all_in_code:
+            from .static_eval import c_significant_code
+            znaczacy = c_significant_code(code)
+            brak = [w for w in task.require_all_in_code if w.replace(" ", "") not in znaczacy]
+            if brak:
+                return 0.0, f"brak wymaganych konstrukcji: {', '.join(brak)}"
         try:
             result = run_native(task.kind, code, timeout_s=20)
         except ToolchainMissing as exc:
             raise LLMError(f"INFRASTRUKTURA: {exc}") from exc
-        ok, detail = check_stdout(result, task.expected_stdout or [])
+        ok, detail = check_stdout(result, task.expected_stdout or [], unordered=task.stdout_unordered)
         return (1.0 if ok else 0.0), detail
 
     if task.evaluator:

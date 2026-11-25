@@ -310,28 +310,26 @@ def fill() -> None:
         Task(key="gcp-h-zapytanie-drogi", domain="gcp", difficulty=3,
              tags=["statyczna"],
              title="GCP: zapytanie o jeden rekord kosztuje jak skan całości",
-             prompt=(
-                 "Baza dokumentowa ma miliardy rekordów; zapytanie zwraca jeden dokument, a "
-                 "mimo to naliczany jest odczyt ogromnej liczby jednostek. Wyjaśnij, od czego "
-                 "zależy koszt i jak go obniżyć."
-             ),
+             prompt=("Firestore Standard w GCP zawiera miliardy dokumentów. Zapytanie zwraca "
+                     "jeden dokument, lecz rozlicza dużo odczytów wpisów indeksu. Od czego "
+                     "zależy koszt i jak zbadać oraz ograniczyć liczbę odczytów?"),
              max_tokens=600,
              evaluator=must_have([
-                 ["skan", "przeszuk", "przejrz", "ile dokumentów", "ile dokumentow", "zakres"],
-                 ["indeks", "klucz", "pole", "właściwośc", "wlasciwosc", "composite", "złożon", "zlozon"],
-                 ["projekcj", "zwracaj", "kolumn", "pola", "nie pobieraj", "select"],
-                 ["agregacj", "licznik", "zliczaj", "zamiast pobierać", "zamiast pobierac", "podsumow"],
+                 ["partii odczytanych wpis", "partie wpis", "index entries"],
+                 ["plan", "query explain"],
+                 ["indeks złożon", "indeks zlozon", "composite index"],
+                 ["selektywn", "kolejność filtr", "kolejnosc filt", "zakres", "range"],
              ]),
-             solution=(
-                 "Koszt liczy się od tego, ILE DANYCH PRZEJRZANO, nie od tego, ile zwrócono. "
-                 "Zapytanie bez warunku na INDEKSOWANE pole SKANUJE cały zbiór, więc jeden "
-                 "wynik kosztuje jak całość. Obniżenie: (1) warunek po polu objętym INDEKSEM "
-                 "(w tym ZŁOŻONYM, dopasowanym do kolejności filtrów); (2) PROJEKCJA — "
-                 "pobierać tylko potrzebne POLA, bo płaci się za odczytane dane; (3) "
-                 "AGREGACJA po stronie bazy zamiast ściągania rekordów i liczenia w aplikacji; "
-                 "(4) rozważyć model danych z licznikami, jeśli potrzebne są same liczby."
-             ),
-             expect="Koszt z liczby przejrzanych danych; indeks, projekcja, agregacja po stronie bazy."),
+             solution=("W Firestore Standard rozliczenie zależy od odczytów dokumentów i, "
+                       "dla podlegających opłacie zapytań, partii odczytanych wpisów indeksu; "
+                       "obowiązują wyjątki zależne od rodzaju i liczby pól zakresowych. Jeden "
+                       "wynik nie gwarantuje małej liczby skanowanych wpisów. Sprawdź Query Explain "
+                       "i metryki dokumentów oraz wpisów indeksu, a potem zmniejsz zakres skanu: "
+                       "dobierz indeks złożony i kolejność pól zakresowych, zaczynając od bardziej "
+                       "selektywnego, oraz sprawdź efekt i bieżący cennik. Brak wymaganego indeksu "
+                       "w Standard zwykle skutkuje błędem, nie automatycznym skanem kolekcji. "
+                       "Projekcja pól nie oznacza automatycznie mniejszej liczby rozliczanych odczytów."),
+             expect="Firestore Standard: koszty dokumentów i kwalifikujących się wpisów indeksu, Query Explain, selektywność i odpowiedni indeks; istnieją wyjątki cennika."),
 
         # ═════════════════════════════════════════════════════════════════ GCP V ══
         Task(key="gcp-v-instancja-zniknela", domain="gcp", difficulty=4,
@@ -377,16 +375,17 @@ def fill() -> None:
                  ["strefa", "stref", "region", "zasób", "zasob", "cpu", "adres", "dysk", "ile"],
              ]),
              solution=(
-                 "Skalowanie nie zatrzymuje się na konfiguracji, tylko na LIMICIE platformy: "
+                 "Jedną z możliwych przyczyn jest LIMIT platformy: "
                  "KWOTA (quota) jest PRZYDZIELONA PER PROJEKT, REGION i TYP ZASOBU — procesory, "
                  "adresy, dyski, a nawet liczba instancji. Widać ją w konsoli monitoringu kwot. "
                  "Zdjęcie: złożyć WNIOSEK o ZWIĘKSZENIE dla konkretnego zasobu w konkretnym "
-                 "regionie i poczekać na akceptację. Bezpiecznie: rozłożyć obciążenie na kilka "
-                 "STREF/REGIONÓW (kwoty sumują się, choć pojedyncza pula nie rośnie), sprawdzić, "
+                 "regionie i poczekać na akceptację. Inny REGION może mieć osobną pulę, "
+                 "ale STREFY tego samego regionu współdzielą kwotę regionalną; zmiana strefy "
+                 "może pomóc przy braku fizycznej pojemności. Warto sprawdzić, "
                  "czy nie wyczerpał się ADRES IP albo DYSK, bo one mają osobne limity, i "
                  "zostawić zapas na skalowanie w górę w godzinach szczytu."
              ),
-             expect="Kwota per projekt/region/zasób; wniosek o zwiększenie, rozłożenie po strefach, zapas."),
+             expect="Kwota per projekt/region/zasób; wniosek o zwiększenie, ewentualnie inny region; zapas."),
 
         Task(key="gcp-v-prywatne-polaczenie", domain="gcp", difficulty=4,
              tags=["statyczna"],
@@ -404,17 +403,15 @@ def fill() -> None:
                  ["tras", "rout", "tabel", "domyśln", "domysln", "priorytet", "brama"],
              ]),
              solution=(
-                 "Dwa różne wymagania i dwa różne mechanizmy. (1) Pobieranie z internetu bez "
-                 "publicznego ADRESU wymaga translatora adresów: brama NAT wraz z TRASĄ domyślną "
-                 "wskazującą na nią — pakiety wychodzą, ale instancja nie ma PUBLICZNEGO IP. "
-                 "(2) Połączenie z usługą zewnętrzną po sieci prywatnej wymaga PRYWATNEGO "
-                 "POŁĄCZENIA (peering usług / prywatny punkt końcowy), które wprowadza adres "
-                 "usługi do twojej sieci. Pogodzenie: TRASY o różnych PRIORYTETACH — bardziej "
-                 "szczegółowa trasa do usługi prowadzi przez prywatne połączenie, a reszta "
-                 "domyślnej ruchu idzie przez NAT. Ważne, by nie tworzyć trasy domyślnej do "
-                 "prywatnego połączenia, bo wtedy cały ruch pójdzie w złe miejsce."
+                 "Instancje bez PUBLICZNEGO ADRESU IP mogą pobierać dane z internetu "
+                 "przez Cloud NAT skonfigurowany dla podsieci. TRASA do internetu ma "
+                 "next hop default internet gateway; Cloud NAT nie jest next hopem trasy. "
+                 "Dla obsługiwanej usługi użyj PRYWATNEGO POŁĄCZENIA, na przykład "
+                 "Private Service Connect, i odpowiedniego DNS. Bardziej szczegółowa "
+                 "trasa wybiera cel prywatny; dopiero przy jednakowej specyficzności "
+                 "stosuje się priorytet. Sprawdź też reguły firewall."
              ),
-             expect="NAT dla wyjścia bez publicznego IP, prywatne połączenie dla usług; trasy o różnych priorytetach."),
+             expect="Cloud NAT i trasa do default internet gateway; prywatny endpoint dla usługi."),
 
         # ═════════════════════════════════════════════════════════════════ GCP U ══
         Task(key="gcp-u-koszt-bez-etykiet", domain="gcp", difficulty=5,
@@ -612,19 +609,14 @@ def fill() -> None:
                  ["mniejsze", "krótsz", "krotsz", "nie dłuższ", "nie dluzsz", "najkrótsz", "najkrotsz",
                   "minimum", "min("],
              ]),
-             solution=(
-                 "Termin jest częścią kontekstu wywołania, ale nie przenosi się sam — usługa "
-                 "pośrednia musi go ŚWIADOMIE PRZEKAZAĆ dalej jako nagłówek terminu. Powinna "
-                 "przekazać BUDŻET, który jej ZOSTAŁ, czyli odjąć czas już zużyty, a nie "
-                 "oryginalną wartość; dodatkowo nigdy nie ustawiać dłuższego terminu niż ten, "
-                 "który dostała. Jeśli tego nie zrobi, powstają wywołania OSIEROCONE: klient "
-                 "dawno dostał błąd, a dalsze usługi PRACUJĄ i ZUŻYWAJĄ zasoby na wynik, którego "
-                 "nikt nie odbierze. Gdy termin upływa, anulowanie powinno ROZGŁOSIĆ się "
-                 "KASKADOWO w dół, żeby każda warstwa przerwała pracę. W praktyce: zawsze "
-                 "ustawiać termin na najwyższym poziomie i w każdej usłudze liczyć MINIMUM z "
-                 "otrzymanego budżetu i własnych oczekiwań."
-             ),
-             expect="Przekazać pozostały budżet jako nagłówek, nigdy dłuższy; inaczej wywołania osierocone i kaskadowe anulowanie."),
+             solution=("Termin jest częścią kontekstu RPC. Usługa pośrednia powinna zachować lub "
+                       "przekazać kontekst oraz pozostały budżet i ustawić deadline nie dłuższy niż "
+                       "przychodzący. Automatyczna propagacja zależy od implementacji: według dokumentacji "
+                       "gRPC Java i Go mają ją domyślnie, w C++ wymaga włączenia; nie zawsze trzeba ręcznie "
+                       "tworzyć nagłówek. Gdy zgubimy termin, osierocone wywołania dalej pracują i marnują "
+                       "zasoby. Obsłuż anulowanie i zakończ pracę po upływie minimum z pozostałego "
+                       "budżetu i lokalnego limitu."),
+             expect="Zachować kontekst i pozostały budżet; propagacja zależy od runtime, obsłużyć anulowanie i zapobiec osieroconym wywołaniom."),
 
         Task(key="grpc-v-metadane-sekret", domain="grpc", difficulty=4,
              tags=["statyczna"],

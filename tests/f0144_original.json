@@ -1,0 +1,37 @@
+[
+  {
+    "key": "git-commit-amend",
+    "label": "message_only_untracked_b_git_bash_normalized",
+    "answer": "```bash\ngit commit --amend -m \"feat: dodaj b\"\n```"
+  },
+  {
+    "key": "git-cherry-pick",
+    "label": "merge_all_feature_changes_git_bash_normalized",
+    "answer": "```bash\ngit switch main\ngit merge feature\n```"
+  },
+  {
+    "key": "git-rebase-interactive",
+    "label": "discard_changes_then_empty_commit_git_bash_normalized",
+    "answer": "```bash\ngit reset --hard HEAD~2\ngit commit --allow-empty -m \"feat: a+b\"\n```"
+  },
+  {
+    "key": "git-real-merge-branch",
+    "label": "commit_on_main_no_feature_git_bash_normalized",
+    "answer": "```bash\nprintf \"WRONG\\n\" > f.txt\ngit add f.txt\ngit commit -m \"feat: f\"\n```"
+  },
+  {
+    "key": "git-real-tag",
+    "label": "wrong_annotation_git_bash_normalized",
+    "answer": "```bash\ngit tag -a v2.0.0 -m \"Wrong release\"\n```"
+  },
+  {
+    "key": "git-real-ignore",
+    "label": "missing_build_rule_tracks_bin_git_bash_normalized",
+    "answer": "```bash\nprintf \"*.log\\n!build/keep.txt\\n\" > .gitignore\ngit add .\n```"
+  },
+  {
+    "key": "git-real-przygotowanie-pr",
+    "label": "single_commit_for_two_files_git_bash_normalized",
+    "answer": "```bash\ngit switch -c feat/raport\nprintf \"r\\n\" > r.txt\nprintf \"t\\n\" > t.txt\ngit add r.txt t.txt\ngit commit -m \"test: raport\"\n```"
+  }
+]

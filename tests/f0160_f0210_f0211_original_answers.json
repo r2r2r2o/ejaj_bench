@@ -1,0 +1,65 @@
+[
+  {
+    "finding": "F0160",
+    "key": "alg-binary-search-kod",
+    "label": "linear_search_violates_log_n",
+    "answer": "```python\ndef bsearch(xs, target):\n    for i, value in enumerate(xs):\n        if value == target:\n            return i\n    return -1\n```",
+    "score": 0
+  },
+  {
+    "finding": "F0160",
+    "key": "alg-merge-sort-kod",
+    "label": "unstable_merge",
+    "answer": "```python\ndef merge_sort(xs):\n    if len(xs) <= 1:\n        return list(xs)\n    mid = len(xs) // 2\n    left = merge_sort(xs[:mid])\n    right = merge_sort(xs[mid:])\n    out = []\n    i = j = 0\n    while i < len(left) and j < len(right):\n        if left[i] < right[j]:\n            out.append(left[i])\n            i += 1\n        else:\n            out.append(right[j])\n            j += 1\n    out.extend(left[i:])\n    out.extend(right[j:])\n    return out\n```",
+    "score": 0
+  },
+  {
+    "finding": "F0160",
+    "key": "alg-onp-kod",
+    "label": "subtraction_implemented_as_addition",
+    "answer": "```python\ndef rpn(expr):\n    stack = []\n    for tok in expr.split():\n        if tok in ('+', '-', '*', '/'):\n            b = stack.pop()\n            a = stack.pop()\n            if tok == '+':\n                stack.append(a + b)\n            elif tok == '-':\n                stack.append(a + b)\n            elif tok == '*':\n                stack.append(a * b)\n            else:\n                stack.append(a / b)\n        else:\n            stack.append(float(tok) if '.' in tok else int(tok))\n    return stack[0]\n```",
+    "score": 0
+  },
+  {
+    "finding": "F0160",
+    "key": "vec-kod-skalarny",
+    "label": "only_one_mismatch_direction",
+    "answer": "```python\ndef dot(a, b):\n    if len(a) > len(b):\n        raise ValueError('różne długości')\n    return sum(x * y for x, y in zip(a, b))\n```",
+    "score": 0
+  },
+  {
+    "finding": "F0210",
+    "key": "rx-kody-pl",
+    "label": "valid-no-hidden-RE-variable",
+    "answer": "```python\nimport re\npattern = r'\\b\\d{2}-\\d{3}\\b'\ndef kody(text):\n    return re.findall(pattern, text)\nprint(kody('Firma A, 15-001 Białystok; Firma B, 00-950 Warszawa; kod błędny 15001.'))\n```",
+    "score": 1
+  },
+  {
+    "finding": "F0210",
+    "key": "rx-kody-pl",
+    "label": "never-extracts-anything",
+    "answer": "```python\nRE = r'\\b\\d{2}-\\d{3}\\b'\n```",
+    "score": 0
+  },
+  {
+    "finding": "F0211",
+    "key": "rx-sub-cenzura",
+    "label": "overcensors-wrong-length",
+    "answer": "```python\ndef censor(text):\n    if text == 'Ile masz lat?': return text\n    return '******'\n```",
+    "score": 0
+  },
+  {
+    "finding": "F0211",
+    "key": "rx-replace-format",
+    "label": "two-specific-date-replacements",
+    "answer": "```python\ndef fix_dates(text):\n    return text.replace('05.03.2024','2024-03-05').replace('31.12.2026','2026-12-31')\n```",
+    "score": 0
+  },
+  {
+    "finding": "F0211",
+    "key": "v-top-regex-email",
+    "label": "constant-results-no-function",
+    "answer": "```python\nprint(True)\nprint(False)\nprint(False)\n```",
+    "score": 0
+  }
+]

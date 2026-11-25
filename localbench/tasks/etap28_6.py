@@ -441,10 +441,10 @@ def fill() -> None:
              ),
              max_tokens=500,
              evaluator=must_have([
-                 ['nowe linie', 'nowych linii', 'zachowuje podział', 'każda linia osobno'],
-                 ['złożenie', 'zlozenie', 'skleja spacjami', 'zamienia na spacje', 'jedną linię'],
-                 ['skryptów i poleceń', 'skryptow i polecen', 'polecenia do wykonania', 'uruchomienie', 'shebang'],
-                 ['akapit', 'proza', 'ciągły tekst', 'ciagly tekst'],
+                 ['nowe linie', 'nowych linii', 'zachowuje podział', 'każda linia osobno', 'zachowuje znaki końca wiersza'],
+                 ['złożenie', 'zlozenie', 'skleja spacjami', 'zamienia na spacje', 'jedną linię', 'zastępuje pojedyncze przejścia', 'zastepuje pojedyncze przejscia'],
+                 ['skryptów i poleceń', 'skryptow i polecen', 'polecenia do wykonania', 'uruchomienie', 'shebang', 'skrypt powłoki', 'skrypt powloki'],
+                 ['akapit', 'akapicie', 'proza', 'prozy', 'ciągły tekst', 'ciagly tekst'],
              ]),
              solution=(
                  "Pionowa kreska (`|`) zachowuje NOWE LINIE — każda linia zostaje osobną linią, "
@@ -483,17 +483,18 @@ def fill() -> None:
              ),
              max_tokens=500,
              evaluator=must_have([
-                 ["ten sam dokument", "tym samym dokumencie", "w obrębie dokumentu", "jednego dokumentu"],
+                 ["ten sam dokument", "tego samego dokumentu", "tym samym dokumencie", "w obrębie dokumentu", "jednego dokumentu"],
                  ["nie przenosi", "nie przechodzi", "nie działa między", "nie dzialaja", "lokaln"],
                  ["osobny", "oddzieln", "osobnymi", "niezależn"],
                  ["dokument", "stream", "plik", "wczyt"],
              ]),
              solution=(
-                 "Kotwica i alias działają TYLKO w obrębie TEGO SAMEGO DOKUMENTU, czyli jednego strumienia YAML "
-                 "(ten sam dokument = ten sam plik). "
+                 "Kotwica i alias działają TYLKO w obrębie TEGO SAMEGO DOKUMENTU. "
+                 "Jeden plik lub strumień może zawierać wiele dokumentów, a granica dokumentu kończy zasięg kotwicy. "
                  "Przy wczytaniu dwóch plików osobno to są dwa niezależne dokumenty, więc alias nie "
                  "ma się do czego odwołać — kotwica NIE PRZENOSI się między nimi. Trzeba wczytać oba "
-                 "jako jeden DOKUMENT (skleić) albo powtórzyć definicję w drugim pliku."
+                 "jako jeden składniowo poprawny DOKUMENT albo powtórzyć definicję w drugim pliku; "
+                 "samo połączenie plików w strumień wielu dokumentów nie wystarczy."
              ),
              expect="Kotwica jest lokalna dla dokumentu; nie działa między osobnymi plikami."),
 
@@ -554,11 +555,11 @@ def fill() -> None:
              ),
              max_tokens=600,
              evaluator=must_have([
-                 ['równoważne', 'rownowazne', 'równoważn', 'rownowazn', 'identyczne znaczenie'],
+                 ['równoważne', 'rownowazne', 'równoważn', 'rownowazn', 'identyczne znaczenie', 'wszystkie trzy zapisy'],
                  ['wartość pusta', 'wartosc pusta', 'none', 'nil', 'nullem'],
-                 ['nieobecny w mapie', 'nie ma go w mapie', 'klucza nie ma', 'nie istnieje w mapie'],
+                 ['nieobecny w mapie', 'nie ma go w mapie', 'klucza nie ma', 'nie istnieje w mapie', 'nie należy', 'nie nalezy'],
                  ['pusty napis', 'pustym napisem', 'zerowej długości', 'zerowej dlugosci', 'pusty łańcuch'],
-                 ['składnia `in`', 'operator in', 'klucz in ', 'get(', 'sprawdzać obecność', 'sprawdzac obecnosc'],
+                 ['składnia `in`', 'operator in', 'klucz in ', 'get(', 'sprawdzać obecność', 'sprawdzac obecnosc', '" in mapa', "' in mapa", 'obecność badaj', 'obecnosc badaj'],
              ]),
              solution=(
                  "`klucz:` (bez wartości), `klucz: null` i `klucz: ~` są równoważne — to wartość pusta "
@@ -585,15 +586,14 @@ def fill() -> None:
                  ["walidacj", "schemat", "schema", "jsonschema", "whitelist", "dozwolon"],
                  ["rozmiar", "limit", "bomb", "bombardowanie", "rekurencj", "zasob"],
              ]),
-             solution=(
-                 "Domyślny `yaml.load` (bez Loadera) potrafi skonstruować dowolny obiekt z tagów "
-                 "`!!python/object`, a konstruktor może WYKONAĆ kod — stąd uruchomienie polecenia. "
-                 "Zabezpieczenie: używać `safe_load`, nigdy `full_load`/`unsafe_load`/gołego "
-                 "`load`. Do tego WALIDACJA wczytanej struktury względem SCHEMATU (jsonschema, "
-                 "whitelist dozwolonych kluczy) i limit ROZMIARU (bomby aliasów potrafią "
-                 "wygenerować ogromne struktury z małego pliku)."
-             ),
-             expect="yaml.load z tagami !!python/object wykonuje kod; safe_load + schemat + limit rozmiaru."),
+             solution=("Niebezpieczny `yaml.load(data, Loader=yaml.UnsafeLoader)` lub "
+                       "`yaml.unsafe_load` może konstruować obiekty z tagów !!python/object "
+                       "i wykonać kod. We współczesnym PyYAML 6 wywołanie yaml.load bez "
+                       "argumentu Loader kończy się TypeError, a nie wykonaniem obiektu. "
+                       "Dla niezaufanych danych używaj safe_load, walidacji względem schematu "
+                       "i limitów rozmiaru, głębokości oraz zasobów; safe_load nie zastępuje "
+                       "kontroli zasobów ani walidacji danych."),
+             expect="UnsafeLoader/unsafe_load może konstruować obiekty i wykonać kod; PyYAML 6 wymaga Loader. safe_load, schemat i limit zasobów."),
 
         Task(key="yaml-u-merge-wielopoziomowy", domain="yaml", difficulty=5, tags=["statyczna"],
              title="YAML: merge key w kilku poziomach (ultra hard)",
@@ -655,20 +655,34 @@ def fill() -> None:
                  "i jak to sprawdzić?"
              ),
              max_tokens=900,
+             # F0398: plan najpierw ODŚWIEŻA stan (czyta obiekty znane ze stanu),
+             # a pusty stan przy deklarującej konfiguracji dałby '+ create', nie
+             # 'No changes' — stąd grupy: mechanizm, zakres, refresh/drift oraz
+             # odrzucenie tezy 'pusty stan tłumaczy objaw'.
              evaluator=must_have([
                  ["stan", "state", "tfstate", "plik stanu"],
-                 ["nie wie", "nie odzwierciedla", "rozjechany", "drift", "nie sprawdza", "nie pyta"],
-                 ["refresh", "odśwież", "odswiez", "refresh-only", "import"],
-                 ["pusty stan", "stan jest pusty", "inny backend", "zły backend", "zly backend", "workspace"],
+                 ["workspace", "backend", "katalog", "zakres", "scope", "poświadczen",
+                  "poswiadczen", "credentials", "profil", "konto", "zły stan", "zly stan",
+                  "inny stan"],
+                 ["refresh", "odśwież", "odswiez", "refresh-only", "drift", "import",
+                  "state list"],
+                 ["+ create", "create", "tworzenie", "nie tłumaczy", "nie tlumaczy",
+                  "nie wyjaśnia", "nie wyjasnia"],
              ]),
              solution=(
-                 "Terraform porównuje konfigurację z PLIKIEM STANU, a nie z rzeczywistością — jeśli "
-                 "stan jest PUSTY albo wskazuje INNY BACKEND/workspace, to nie wie o zasobach i "
-                 "uważa, że nie ma nic do zmiany. Sprawdzenie: `terraform state list`, "
-                 "`terraform refresh` (albo `plan -refresh-only`) pokaże DRIFT, a `terraform "
-                 "import` wprowadzi istniejące zasoby do stanu."
+                 "Plan najpierw ODŚWIEŻA stan (refresh czyta obiekty znane ze stanu) "
+                 "i porównuje konfigurację z ODŚWIEŻONYM stanem. „No changes” przy "
+                 "pustej konsoli to zwykle: (1) zły ZAKRES — plan w złym KATALOGU "
+                 "(pusta efektywna konfiguracja), zły WORKSPACE albo BACKEND lub "
+                 "poświadczenia wskazujące inny stan; sprawdź katalog, "
+                 "`terraform workspace show` i konfigurację backendu; (2) wyłączony "
+                 "refresh (`-refresh=false`) przy zasobach usuniętych poza "
+                 "Terraformem — wtedy `terraform refresh` albo `plan -refresh-only` "
+                 "pokaże DRIFT; (3) naprawdę nic nie zadeklarowano. Sam PUSTY stan "
+                 "przy konfiguracji deklarującej zasoby dałby `+ create`, nie "
+                 "„No changes” — więc „pusty stan” nie tłumaczy objawu."
              ),
-             expect="Plan bazuje na stanie; pusty/zły backend → import + refresh."),
+             expect="Plan porównuje z odświeżonym stanem; sprawdź zakres (katalog/workspace backend) i drift; pusty stan sam nie tłumaczy."),
 
         Task(key="terraform-h-licznik-indeks", domain="terraform", difficulty=3, tags=["edge", "statyczna"],
              title="Terraform: usunięcie elementu z listy (hard)",
@@ -677,20 +691,29 @@ def fill() -> None:
                  "przebudować dwa ostatnie zasoby. Wyjaśnij dlaczego i co zrobić."
              ),
              max_tokens=500,
+             # F0400: zachowane [0],[1] dostają nowe atrybuty, slot [2] znika;
+             # przebudowa w tym scenariuszu wynika z ForceNew, nie z 'wędrówki'.
              evaluator=must_have([
                  ["indeks", "index", "pozycj", "indeksow"],
-                 ["przesun", "przesuwa", "przenumer", "zmienia numer", "nowy indeks"],
+                 ["przesun", "przesuwa", "przenumer", "zmienia numer", "nowy indeks",
+                  "zostają", "zostaja", "nowe atrybuty", "zmiana atrybutów",
+                  "zmiana atrybutow", "slot znika", "zachowane adresy"],
                  ["for_each", "map", "po nazwie", "po kluczu"],
                  ["identyfikacj", "tożsamo", "tozsamo", "adres w stanie", "address"],
+                 ["ForceNew", "wymusza wymianę", "wymusza wymiane", "zależy od atrybutu",
+                  "zalezy od atrybutu", "zależnie od atrybutu", "zaleznie od atrybutu",
+                  "aktualizacja w miejscu"],
              ]),
              solution=(
                  "`count` identyfikuje zasoby INDEKSEM (0, 1, 2) — po usunięciu środkowego elementu "
-                 "PRZESUWA się numeracja pozostałych, więc Terraform widzi zmianę tożsamości "
-                 "zasobów (nowy INDEKS) i planuje przebudowę. Rozwiązanie: użyć `for_each` z MAPĄ "
-                 "(klucz nazwowy), bo wtedy IDENTYFIKACJA idzie po nazwie, a usunięcie jednego "
-                 "elementu nie rusza pozostałych."
+                 "adresy [0] i [1] ZOSTAJĄ, ale obiekt pod [1] dostaje NOWE ATRYBUTY (wartości "
+                 "dawnego [2]); skoro zmieniony atrybut wymusza WYMIANĘ (ForceNew), Terraform "
+                 "planuje przebudowę, a nieistniejący już slot [2] jest po prostu usuwany. Dwa "
+                 "ostatnie zasoby w planie to więc wymiana [1] i usunięcie [2]. Rozwiązanie: użyć "
+                 "`for_each` z MAPĄ (klucz nazwowy), bo wtedy IDENTYFIKACJA idzie po nazwie, "
+                 "a usunięcie jednego elementu nie rusza pozostałych."
              ),
-             expect="count używa indeksu, który się przesuwa; for_each identyfikuje po nazwie."),
+             expect="Zachowane [0],[1] dostają nowe atrybuty (wymiana, bo ForceNew), slot [2] znika; for_each identyfikuje po nazwie."),
 
         Task(key="terraform-h-zaleznosc-cykliczna", domain="terraform", difficulty=3, tags=["edge", "statyczna"],
              title="Terraform: zależność cykliczna (hard)",
@@ -722,24 +745,34 @@ def fill() -> None:
                  "wyboru."
              ),
              max_tokens=1050,
+             # F0400: zachowane adresy dostają nowe atrybuty, ostatni slot znika;
+             # przebudowa sąsiadów zależy od atrybutu (ForceNew), nie jest automatyczna.
              evaluator=must_have([
                  ["for_each", "map", "zbior", "zbiór", "set"],
                  ["indeks", "index", "numer", "pozycj"],
-                 ["usuni", "usuwa", "usunięcie", "reindeks", "przesun"],
+                 ["usuni", "usuwa", "usunięcie", "reindeks", "przesun",
+                  "nowe atrybuty", "zachowane adresy", "slot znika", "ostatni slot",
+                  "wymian", "ForceNew"],
                  ["klucz", "nazw", "identyfik", "tożsamo", "tozsamo"],
                  ["stabiln", "niezmienn", "powtarzaln", "determinist"],
                  ["warunek", "conditional", "if", "opcjonaln", "warunkow"],
+                 ["ForceNew", "zależy od atrybutu", "zalezy od atrybutu",
+                  "zależnie od atrybutu", "zaleznie od atrybutu", "wymusza wymianę",
+                  "wymusza wymiane", "aktualizacja w miejscu"],
              ]),
              solution=(
                  "`count` jest dobry, gdy liczba jest pochodną WARUNKU (włącz/wyłącz zasób: "
                  "`count = var.enabled ? 1 : 0`) — to warunkowe tworzenie 0 albo 1 sztuki. "
                  "Używanie `count` nad listą "
-                 "jest błędem, bo tożsamość opiera się na INDEKSIE: USUNIĘCIE elementu "
-                 "PRZESUWA numery i powoduje przebudowę sąsiadów. Reguła: dla kolekcji "
-                 "identyfikowanych po KLUCZU (nazwie) używaj `for_each` z mapą lub zbiorem — "
-                 "tożsamość jest wtedy STABILNA i niezmiennicza względem kolejności."
+                 "jest błędem, bo tożsamość opiera się na INDEKSIE: po USUNIĘCIU elementu "
+                 "zachowane adresy dostają NOWE ATRYBUTY (wartości sąsiada), ostatni slot "
+                 "znika, a każda zmiana atrybutu grozi WYMIANĄ zasobu — czy będzie to "
+                 "aktualizacja w miejscu czy przebudowa zależy od ATRYBUTU (np. ForceNew). "
+                 "Reguła: dla kolekcji identyfikowanych po KLUCZU (nazwie) używaj `for_each` "
+                 "z mapą lub zbiorem — tożsamość jest wtedy STABILNA i niezmiennicza "
+                 "względem kolejności."
              ),
-             expect="count do warunkowego włączania, for_each do kolekcji o stabilnym kluczu."),
+             expect="count do warunkowego włączania; nad listą zachowane adresy dostają nowe atrybuty (wymiana zależy od atrybutu); for_each do kolekcji o stabilnym kluczu."),
 
         Task(key="terraform-v-stan-zdalny-blokada", domain="terraform", difficulty=4, tags=["statyczna"],
              title="Terraform: dwie osoby, jeden stan (very hard)",
@@ -771,20 +804,29 @@ def fill() -> None:
                  "Wyjaśnij dlaczego i jak ograniczyć ekspozycję."
              ),
              max_tokens=600,
+             # F0402: referencja ID/ARN (bezpieczna) to nie to samo co pobranie
+             # PLAINTEXTU do zwykłego atrybutu (nadal ląduje w stanie) — stąd g6.
              evaluator=must_have([
                  ["stan", "state", "tfstate"],
                  ["jawn", "plain", "niezaszyfrowan", "niezaszyfrow", "czysty tekst", "plaintext"],
                  ["sensitive", "wrażliw", "wrazliw", "maskuje", "ukrywa", "redakcj"],
-                 ["secrets manager", "vault", "ssm", "zewnętrzn", "zewnetrzn", "generuj poza"],
+                 ["secrets manager", "vault", "ssm", "zewnętrzn", "zewnetrzn", "generuj poza",
+                  "arn", "identyfikator"],
                  ["szyfrowan", "szyfrowanie", "kms", "dostęp", "dostep"],
+                 ["secret_string", "secret string", "nadal w stanie", "ląduje w stanie",
+                  "laduje w stanie", "zapisuje wartość w stanie", "do zwykłego atrybutu",
+                  "do zwyklego atrybutu", "pobranie plaintextu", "pobranie wartości",
+                  "pobranie wartosci"],
              ]),
              solution=(
                  "Plik STANU przechowuje wartości atrybutów JAWNIE — `sensitive = true` tylko "
                  "MASKUJE je w wyjściu, nie szyfruje stanu. Ograniczenie ekspozycji: generować "
-                 "hasła POZA Terraformem (SECRETS MANAGER/Vault/SSM) i tylko referencjonować, "
+                 "hasła POZA Terraformem (SECRETS MANAGER/Vault/SSM) i referencjonować tylko "
+                 "IDENTYFIKATOR (ARN/nazwę) — natomiast pobranie PLAINTEXTU (`secret_string` "
+                 "z data source) do zwykłego atrybutu `password` nadal ZAPISUJE wartość W STANIE; "
                  "SZYFROWAĆ backend (KMS, SSE) i ograniczać DOSTĘP do stanu jak do sekretu."
              ),
-             expect="Stan trzyma wartości jawnie; sensitive tylko maskuje — sekrety w Vault/SSM + KMS."),
+             expect="Stan trzyma jawnie; sensitive maskuje — referencjonuj ID/ARN, nie pobieraj plaintextu do atrybutu; Vault/SSM + KMS."),
 
         Task(key="terraform-u-migracja-stanu", domain="terraform", difficulty=5, tags=["statyczna"],
              title="Terraform: przeniesienie zasobu do modułu (ultra hard)",
@@ -818,6 +860,8 @@ def fill() -> None:
                  "konfiguracji. Zaprojektuj strukturę i wskaż ryzyka."
              ),
              max_tokens=700,
+             # F0401: workspaces = nazwane stany W JEDNEJ konfiguracji backendu
+             # (wspólne poświadczenia); osobny backend/katalog to izolacja uprawnień.
              evaluator=must_have([
                  ["moduł", "modul", "module", "wspólny kod", "wspolny kod"],
                  ["workspace", "katalog", "osobny stan", "oddzielny stan", "per środowisko", "per srodowisko"],
@@ -825,17 +869,22 @@ def fill() -> None:
                  ["stan", "state", "backendu", "backend"],
                  ["różnic", "roznic", "jeśli", "jesli", "warunk", "count", "for_each"],
                  ["dryf", "drift", "rozjazd", "plan", "niezmienn", "test"],
+                 ["w ramach jednej", "w ramach jednego", "dzielą backend", "dziela backend",
+                  "ten sam backend", "wspólne poświadczenia", "wspolne poswiadczenia",
+                  "izolacj"],
              ]),
              solution=(
                  "Wspólny MODUŁ z parametrami (zmienne/`tfvars`) i osobne wywołanie na każde "
                  "środowisko — dzięki temu kod jest jeden, a różnice są danymi. Każde środowisko "
-                 "musi mieć OSOBNY STAN i osobny BACKEND (workspaces albo osobne katalogi), bo "
-                 "wspólny stan miesza środowiska. Różnice między środowiskami wyrażaj ZMIENNYMI, a "
-                 "nie kopiowaniem modułu; unikaj rozgałęzień `if` w środku modułu. Ryzyka: DRYF "
-                 "między środowiskami (dev bywa „ręcznie poprawiany”), więc `plan` w CI na każdym "
-                 "środowisku i okresowa kontrola NIEZMIENNOŚCI."
+                 "musi mieć OSOBNY STAN: workspaces to nazwane stany W RAMACH JEDNEJ konfiguracji "
+                 "backendu (wspólne poświadczenia i polityki dostępu), a osobne katalogi z własnym "
+                 "backendem dają dodatkowo IZOLACJĘ uprawnień — bo wspólny stan miesza środowiska. "
+                 "Różnice między środowiskami wyrażaj ZMIENNYMI, a nie kopiowaniem modułu; unikaj "
+                 "rozgałęzień `if` w środku modułu. Ryzyka: DRYF między środowiskami (dev bywa "
+                 "„ręcznie poprawiany”), więc `plan` w CI na każdym środowisku i okresowa kontrola "
+                 "NIEZMIENNOŚCI."
              ),
-             expect="Jeden moduł + tfvars + osobny stan/backend per środowisko; kontroluj drift."),
+             expect="Jeden moduł + tfvars; osobny STAN per środowisko (workspaces w jednym backendzie albo katalogi z izolacją); kontroluj drift."),
 
         Task(key="terraform-u-import-vs-generate", domain="terraform", difficulty=5, tags=["statyczna"],
              title="Terraform: istniejąca infrastruktura do kodu (ultra hard)",

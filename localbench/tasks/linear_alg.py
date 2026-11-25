@@ -241,6 +241,13 @@ def _test():
         pass
     else:
         raise AssertionError('brak ValueError')
+    for a, b in [([1], [1, 2]), ([], [1]), ([1], [])]:
+        try:
+            dot(a, b)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError('brak ValueError dla nierównych długości')
     print('PASS')
 
 _test()
@@ -301,41 +308,41 @@ def _norm_vec(text: str) -> tuple[float, str]:
 
 
 def _mixed(text: str) -> tuple[float, str]:
-    body = text or ""
-    if len(body.strip()) < 3:
-        return 0.0, "pusta odpowiedź"
-    if _has_numbers(body, [-3]) and not _has_numbers(body, [3]):
-        return 1.0, "poprawnie −3"
-    if _has_numbers(body, [3]) and not _has_numbers(body, [-3]):
-        return 0.0, "błędny znak: −3 (kolejność a, b, c ma znaczenie)"
-    if _has_numbers(body, [-3]):
-        return 0.7, "wynik −3 podany, ale obok pojawia się 3 (prawdopodobnie objętość)"
-    return 0.0, "oczekiwano −3"
+    body = (text or '').replace('−', '-')
+    matches = list(re.finditer(r'(?i)\bwynik\s*[:=]\s*([+-]?\d+(?:[.,]\d+)?)', body))
+    if matches:
+        values = [float(m.group(1).replace(',', '.')) for m in matches]
+        return (1.0 if values == [-3.0] else 0.0), f'oznaczony wynik: {values}'
+    if re.fullmatch(r'\s*-3(?:[.,]0+)?\s*[.!]?\s*', body):
+        return 1.0, 'poprawnie −3'
+    return 0.0, 'oczekiwano oznaczonego wyniku −3'
 
 
 def _cos(text: str) -> tuple[float, str]:
-    body = (text or "").replace(" ", "")
-    if "4/9" in body:
-        return 1.0, "poprawnie 4/9"
-    if _has_numbers(text, [4 / 9]):
-        return 0.9, "poprawnie 0,4444 (brak ułamka dokładnego)"
-    return 0.0, "oczekiwano cos = 4/9 ≈ 0,4444"
+    from fractions import Fraction
+    body = (text or '').replace('−', '-')
+    m = re.search(r'(?i)\bcos(?:inus)?\s*=\s*([+-]?\d+)\s*/\s*(\d+)', body)
+    if not m or int(m.group(2)) == 0:
+        return 0.0, 'brak ułamka przypisanego do cos'
+    value = Fraction(int(m.group(1)), int(m.group(2)))
+    if value != Fraction(4, 9):
+        return 0.0, f'błędna wartość cos: {value}'
+    suffix = body[m.end():]
+    approx = re.search(r'(?:≈|~|≃|\b(?:okolo|około|w przybliżeniu|w przyblizeniu)\s*)\s*([+-]?\d+[.,]\d+)', suffix, re.I)
+    if approx and abs(float(approx.group(1).replace(',', '.')) - 4/9) <= .0001:
+        return 1.0, 'poprawny ułamek i przybliżenie'
+    return 0.5, 'poprawny ułamek, brak poprawnego przybliżenia'
 
 
 def _indep(text: str) -> tuple[float, str]:
-    low = (text or "").lower()
-    if len(low.strip()) < 3:
-        return 0.0, "pusta odpowiedź"
-    if not re.search(r"niezależn|niezalezn|independent|det|wyznacznik", low):
-        return 0.0, "brak odpowiedzi o (nie)zależności i wyznaczniku"
-    ok_det = _has_numbers(text, [1])
-    # "tak" musi wystąpić; "nie" wykluczamy tylko jako samodzielną odpowiedź (np. "Nie, ..."
-    # albo "nie są niezależne") — słowa typu "niezależne" nie mogą fałszować wyniku
-    yes = re.search(r"\btak\b", low) is not None
-    no = re.search(r"^\s*nie\b|\bnie (są|sa|jest)\b|\bniezależne:\s*nie", low) is not None
-    ok_yes = yes and not no
-    score = 0.5 * ok_det + 0.5 * ok_yes
-    return round(score, 2), f"det=1 {'ok' if ok_det else 'NIE'} | odpowiedź tak {'ok' if ok_yes else 'NIE'}"
+    from ..util import fold_diacritics
+    body = fold_diacritics((text or '').lower())
+    det = re.search(r'\b(?:det|wyznacznik)\s*(?:=|wynosi|to)\s*([+-]?\d+(?:[.,]\d+)?)', body)
+    ok_det = bool(det and float(det.group(1).replace(',', '.')) == 1)
+    explicit_no = re.search(r'\b(?:niezalezn\w*\s*:\s*nie|nie\s+(?:sa|jest)\s+(?:liniowo\s+)?niezalezn\w*)', body)
+    yes = re.search(r'\bniezalezn\w*\s*:\s*tak\b|\btak\b|\b(?:sa|jest)\s+(?:liniowo\s+)?niezalezn\w*', body)
+    ok_yes = bool(yes and not explicit_no)
+    return (1.0 if ok_det and ok_yes else 0.0), f"det=1 {ok_det} | niezależne {ok_yes}"
 
 
 def _both_products(text: str) -> tuple[float, str]:
@@ -372,10 +379,15 @@ def _linear_system(text: str) -> tuple[float, str]:
         return 0.0, "pusta odpowiedź"
     if not re.search(r"[xy]", body, re.I):
         return 0.0, "brak odpowiedzi x/y"
-    xs = [float(v) for v in re.findall(r"x\s*=\s*(-?\d+(?:[.,]\d+)?)", body, re.I)]
-    ys = [float(v) for v in re.findall(r"y\s*=\s*(-?\d+(?:[.,]\d+)?)", body, re.I)]
-    ok_x = any(abs(v - 3) < 1e-9 for v in xs) if xs else _has_numbers(body, [3])
-    ok_y = any(abs(v - 1) < 1e-9 for v in ys) if ys else _has_numbers(body, [1])
+    def values(var):
+        raw = re.findall(var + r"\s*=\s*([-+−]?\d+(?:[.,]\d+)?)", body, re.I)
+        try:
+            return [float(v.replace(",", ".").replace("−", "-")) for v in raw]
+        except ValueError:
+            return [float('nan')]
+    xs, ys = values('x'), values('y')
+    ok_x = all(abs(v - 3) < 1e-9 for v in xs) if xs else _has_numbers(body, [3])
+    ok_y = all(abs(v - 1) < 1e-9 for v in ys) if ys else _has_numbers(body, [1])
     return round(0.5 * ok_x + 0.5 * ok_y, 2), f"x=3 {'ok' if ok_x else 'NIE'} | y=1 {'ok' if ok_y else 'NIE'}"
 
 

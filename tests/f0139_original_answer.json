@@ -1,0 +1,1 @@
+"W SQL AVG pomija NULL: przed wczytaniem wartości to 10 i NULL, potem 5 i 5; SUM wynosi 10 i COUNT(*) wynosi 2 w obu przypadkach, lecz AVG zmienia się z 10 na 5, dlatego kontroluj COUNT(kwota), liczbę NULL i definicję miary."

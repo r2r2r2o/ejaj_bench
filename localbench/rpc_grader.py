@@ -379,6 +379,28 @@ class _Session:
             kwargs={k: _encode_arg(v) for k, v in kwargs.items()},
         )
 
+    def keep_list(self, values: list) -> Any:
+        """Przechowuje listę w dziecku jako uchwyt, by obserwować jej mutację."""
+        if type(values) is not list:
+            raise TypeError("keep_list wymaga listy")
+        return self._request("keep_list", value=_encode_arg(values))
+
+    def tracked_list(self, values: list) -> Any:
+        """Lista w dziecku mierząca jawne indeksowania i iteracje."""
+        if type(values) is not list:
+            raise TypeError("tracked_list wymaga listy")
+        return self._request("tracked_list", value=_encode_arg(values))
+
+    def sql_trace(self, conn: Any, start: bool = False) -> Any:
+        """Trace zapytań połączenia istniejącego w procesie kandydata."""
+        if not isinstance(conn, _ObjectProxy) or conn._session is not self:
+            raise TypeError("wymagane połączenie RPC tej sesji")
+        return self._request("sqlite_trace_start" if start else "sqlite_trace_read", target=conn._target())
+
+    def log_capture(self, start: bool = False) -> Any:
+        """Obserwacja standardowego logging w dziecku, nie granica zaufania."""
+        return self._request("logging_capture_start" if start else "logging_capture_read")
+
     def call_op(self, op: str, target: dict, **payload) -> Any:
         return self._request(op, target=target, **payload)
 
@@ -456,11 +478,55 @@ def _num(v):
     return None
 
 
+class _TrackedInt(int):
+    # Element zachowuje licznik po list(nums), kopiowaniu i wycinkach.
+    # Wyniki działań są zwykłymi int; nie jest to ogólny licznik złożoności.
+    def __new__(cls, value, owner):
+        obj = int.__new__(cls, value)
+        obj.owner = owner
+        return obj
+
+    def __add__(self, other):
+        self.owner.ops += 1
+        return int.__add__(self, other)
+
+    def __radd__(self, other):
+        self.owner.ops += 1
+        return int.__radd__(self, other)
+
+    def __sub__(self, other):
+        self.owner.ops += 1
+        return int.__sub__(self, other)
+
+    def __rsub__(self, other):
+        self.owner.ops += 1
+        return int.__rsub__(self, other)
+
+
+class _TrackedList(list):
+    # Mierzy odczyty i część operacji arytmetycznych także po kopii elementów.
+    def __init__(self, values):
+        self.reads = 0
+        self.ops = 0
+        super().__init__(_TrackedInt(v, self) if type(v) is int else v for v in values)
+
+    def __getitem__(self, key):
+        value = super().__getitem__(key)
+        self.reads += len(value) if isinstance(key, slice) else 1
+        return value
+
+    def __iter__(self):
+        for value in super().__iter__():
+            self.reads += 1
+            yield value
+
+
 class _Worker:
     def __init__(self):
         self.modul = None
         self.objects = {}
         self._next = 1
+        self.traces = {}
 
     def handle(self, v):
         for h, o in self.objects.items():
@@ -607,6 +673,51 @@ def _main():
                         out[n] = _W.enc(v, 0, True)
                 val = {"t": "dict", "v": [
                     [{"t": "p", "v": k}, x] for k, x in out.items()]}
+            elif op in ("keep_list", "tracked_list"):
+                obj = _W.dec(req["value"])
+                if type(obj) is not list:
+                    raise TypeError("operacja wymaga listy")
+                if op == "tracked_list":
+                    obj = _TrackedList(obj)
+                val = {"t": "obj", "v": {"handle": _W.handle(obj), "type": "list"}}
+            elif op == "logging_capture_start":
+                import logging
+                events = []
+                class Capture(logging.Handler):
+                    def emit(self, record):
+                        if len(events) < 200:
+                            events.append((record.levelno, record.getMessage()[:2000]))
+                previous = getattr(_W, 'log_capture_handler', None)
+                root = logging.getLogger()
+                if previous is not None:
+                    root.removeHandler(previous)
+                handler = Capture()
+                root.addHandler(handler)
+                _W.log_capture_handler = handler
+                _W.log_capture_events = events
+                val = _W.enc(None)
+            elif op == "logging_capture_read":
+                if not hasattr(_W, 'log_capture_events'):
+                    raise ValueError('nie uruchomiono capture logging')
+                val = _W.enc(_W.log_capture_events)
+            elif op == "sqlite_trace_start":
+                import sqlite3
+                conn = _W.target(req["target"])
+                if not isinstance(conn, sqlite3.Connection):
+                    raise TypeError("wymagane połączenie sqlite3")
+                handle = req["target"]["handle"]
+                events = []
+                _W.traces[handle] = events
+                def record(statement):
+                    if len(events) < 200:
+                        events.append(statement)
+                conn.set_trace_callback(record)
+                val = _W.enc(None)
+            elif op == "sqlite_trace_read":
+                handle = req["target"]["handle"]
+                if handle not in _W.traces:
+                    raise ValueError("nie uruchomiono trace SQLite")
+                val = _W.enc(_W.traces[handle])
             elif op == "call":
                 fn = _W.target(req["target"])
                 args = [_W.dec(a) for a in req.get("args", [])]
@@ -644,13 +755,24 @@ _main()
 
 
 # ============================================================== gradowanie
+def _write_fixtures(tmp: str, data_files: dict[str, str]) -> None:
+    from .util import safe_join
+
+    for name, content in data_files.items():
+        target = safe_join(tmp, name)
+        os.makedirs(os.path.dirname(target) or tmp, exist_ok=True)
+        with open(target, "w", encoding="utf-8", newline="\n") as fh:
+            fh.write(content)
+
+
 def _wykonaj_testy_w_rodzicu(test_code: str, session: "_Session",
                              data_files: dict[str, str], meta: bool,
                              solver_src: str, tmp: str) -> tuple[int, str]:
-    """Asercje biegną TUTAJ, w procesie gradera. Dziecko ich nie widzi."""
+    """Asercje korzystają z prywatnego katalogu gradera, nie z katalogu dziecka."""
     import ast
     import contextlib
 
+    _write_fixtures(tmp, data_files)
     licznik = [0]
 
     def _lb_assert(warunek, *a):
@@ -670,6 +792,17 @@ def _wykonaj_testy_w_rodzicu(test_code: str, session: "_Session",
 
     g: dict[str, Any] = {"__name__": "__ocena__", "_lb_assert": _lb_assert}
     g.update(session.snapshots)
+    # Testy w rodzicu mogą świadomie zachować zdalną listę i sprawdzić
+    # jej stan po wywołaniu zamiast porównywać lokalną kopię argumentu.
+    g["_rpc_keep_list"] = session.keep_list
+    g["_rpc_tracked_list"] = session.tracked_list
+    g["_rpc_logging_start"] = lambda: session.log_capture(start=True)
+    g["_rpc_logging_read"] = session.log_capture
+    from .static_eval import sql_has_top_level_limit_one, sql_reads_users
+    g["_rpc_sql_trace_start"] = lambda conn: session.sql_trace(conn, start=True)
+    g["_rpc_sql_trace_read"] = session.sql_trace
+    g["_sql_top_level_limit_one"] = sql_has_top_level_limit_one
+    g["_sql_reads_users"] = sql_reads_users
 
     class _ModulProxy:
         """Moduł, którego stanowe obiekty muszą POWSTAĆ W DZIECKU.
@@ -693,17 +826,6 @@ def _wykonaj_testy_w_rodzicu(test_code: str, session: "_Session",
         _zapisane_moduly[_m] = sys.modules.get(_m)
         sys.modules[_m] = _ModulProxy(session, _m)
 
-    # Zadania z `open(...)` czytają pliki DANYCH, nie pliki gradera.
-    _prawdziwy_open = open
-
-    def _open(path, *a, **kw):
-        nazwa = os.path.basename(str(path))
-        if nazwa in data_files and not kw.get("w") and not kw.get("a"):
-            return io.StringIO(data_files[nazwa])
-        return _prawdziwy_open(path, *a, **kw)
-
-    g["open"] = _open
-
     if meta:
         # `kod-test-jednostkowy` dzieli WŁASNY plik po sygnaturze harnessu.
         # Odtwarzamy ten plik w katalogu gradera (kod modelu + test_code),
@@ -724,9 +846,7 @@ def _wykonaj_testy_w_rodzicu(test_code: str, session: "_Session",
     try:
         drzewo = _Licznik().visit(ast.parse(test_code, "<testy>"))
         ast.fix_missing_locations(drzewo)
-        # `pd.read_csv('sales.csv')` omija nasz `open` proxy (C-level I/O).
-        # Pliki danych leżą w tym samym tmpdirze, więc na czas testów
-        # ustawiamy cwd gradera i przywracamy je w finally.
+        # open, pathlib i np. pd.read_csv widzą te same lokalne pliki.
         os.chdir(tmp)
         with contextlib.redirect_stdout(bufor), contextlib.redirect_stderr(bufor):
             exec(compile(drzewo, "<testy>", "exec"), g)
@@ -765,12 +885,7 @@ def run_rpc(code: str, test_code: str, data_files: dict[str, str] | None,
         return _odmowa
 
     with tempfile.TemporaryDirectory(prefix="lb-rpc-") as tmp:
-        from .util import safe_join
-        for name, content in data_files.items():
-            target = safe_join(tmp, name)
-            os.makedirs(os.path.dirname(target) or tmp, exist_ok=True)
-            with open(target, "w", encoding="utf-8") as fh:
-                fh.write(content)
+        _write_fixtures(tmp, data_files)
         for nazwa, tresc in {
             "kod/solucja.py": solver_src,
             "ocena/worker.py": _WORKER_SRC,
@@ -871,8 +986,9 @@ def run_rpc(code: str, test_code: str, data_files: dict[str, str] | None,
         # 2) snapshot przestrzeni nazw kandydata -> globals testów w RODZICU.
         try:
             session.snapshot()
-            n, blad = _wykonaj_testy_w_rodzicu(
-                test_code, session, data_files, meta, solver_src, tmp)
+            with tempfile.TemporaryDirectory(prefix="lb-rpc-grader-") as grader_tmp:
+                n, blad = _wykonaj_testy_w_rodzicu(
+                    test_code, session, data_files, meta, solver_src, grader_tmp)
         except _RpcError as exc:
             return _fail(f"BLAD: {exc}")
         except BaseException as exc:

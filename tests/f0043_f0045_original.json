@@ -1,0 +1,12 @@
+[
+  {
+    "finding": "F0043",
+    "key": "kt-null-safety",
+    "answer": "fun main() {\n    val a: String? = null\n    val b: String? = \"kot\"\n    println(a?.length ?: -1)\n    println(b?.length ?: 0)\n}"
+  },
+  {
+    "finding": "F0045",
+    "key": "kt-when-wyrazenie",
+    "answer": "fun ocena(punkty: Int): String = if(punkty >= 90) \"celujacy\" else \"dostateczny\"\nfun main() { println(ocena(95)); println(ocena(60)) }"
+  }
+]

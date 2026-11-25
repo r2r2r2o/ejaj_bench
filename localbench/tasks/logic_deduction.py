@@ -8,6 +8,7 @@ import re
 
 from . import Task, register
 from ._ext import kw
+from ..static_eval import must_have
 
 _T: list[Task] = []
 
@@ -67,11 +68,11 @@ _T += [
     Task(key="log-planowanie-wiezienie", domain="logika", difficulty=3, lang="pl",
          title="Logika: planowanie (3 misjonarze)",
          prompt=("Trzech misjonarzy i trzech kanibali ma przeprawić się łodzią mieszczącą 2 osoby. "
-                 "Na żadnym brzegu kanibale nie mogą przewyższać liczebnie misjonarzy. Ile minimalnie "
+                 "Na żadnym brzegu, na którym są misjonarze, kanibale nie mogą przewyższać ich liczebnie. Ile minimalnie "
                  "przeprawień (w obie strony) potrzeba? Format: `Przeprawienia: <liczba>`."),
          max_tokens=700,
          evaluator=lambda t, _=(""): _missionaries(t),
-         expect="Przeprawienia: 11 (5 w stronę docelową + 6 powrotów)."),
+         expect="Przeprawienia: 11 (6 w stronę docelową + 5 powrotów)."),
     Task(key="log-stoliki", domain="logika", difficulty=3, lang="pl",
          title="Logika: wnioskowanie z ograniczeń",
          prompt=("Trzy osoby siedzą przy stole w rzędzie: Anna, Bartek i Celina. Anna nie siedzi na końcu, "
@@ -85,11 +86,10 @@ _T += [
          prompt=("Wyjaśnij paradoks stosu (sorites) w 3 zdaniach: gdzie leży błąd rozumowania i jak nazywa "
                  "się to zjawisko?"),
          max_tokens=400,
-         evaluator=kw([("granica", ["granic", "próg", "prog", "nieostr", "niejasn", "ostre"]),
-                       ("błąd", ["błąd", "blad", "niepoprawn", "wnioskowani", "pytanie", "precyzj"]),
-                       ("nazwa", ["sorites", "stos", "nieostrość", "nieostrosc", "rozmyte", "fuzzy"])]),
-         expect="Błąd polega na założeniu, że istnieje ostra granica między „stosem” a „kilkoma ziarnami”; "
-                "predykat jest nieostry (sorites, logika rozmyta/fuzzy)."),
+         evaluator=must_have([["dodanie jednego ziarna", "dodanie ziarna", "dodawanie ziarna", "tolerancj"],
+                              ["nieostr", "rozmyt", "fuzzy", "graniczn"],
+                              ["sorites", "stos"]]),
+         expect="Sorites: bezwarunkowe założenie, że dodanie jednego ziarna nigdy nie zmienia statusu stosu, prowadzi do paradoksu; predykat jest nieostry."),
     Task(key="log-planowanie-hanoi", domain="logika", difficulty=2, lang="pl",
          title="Logika: wieża Hanoi — liczba ruchów",
          prompt=("Ile minimalnie ruchów trzeba, aby przełożyć wieżę Hanoi z 3 krążkami? A dla 4 krążków? "
@@ -121,9 +121,11 @@ _T += [
 def _test():
     rows = truth_table(['a', 'b', 'and'])
     assert len(rows) == 4, rows
-    assert rows == [(False, False, False), (False, True, False), (True, False, False), (True, True, True)], rows
+    assert all(isinstance(row, tuple) and len(row) == 3 and all(type(x) is bool for x in row) for row in rows), rows
+    assert sorted(rows) == [(False, False, False), (False, True, False), (True, False, False), (True, True, True)], rows
     rows2 = truth_table(['a', 'not', 'b', 'or'])
-    assert rows2 == [(False, False, True), (False, True, True), (True, False, False), (True, True, True)], rows2
+    assert len(rows2) == 4 and all(isinstance(row, tuple) and len(row) == 3 and all(type(x) is bool for x in row) for row in rows2), rows2
+    assert sorted(rows2) == [(False, False, True), (False, True, True), (True, False, False), (True, True, True)], rows2
     print('PASS')
 
 _test()
@@ -166,44 +168,43 @@ def _int_set(text: str) -> set[int]:
 
 
 def _sets(text: str) -> tuple[float, str]:
-    """A∩B, A∪B, A∖B, |A∩B| — każdy element osobno (zbiory porównywane bez powtórzeń)."""
+    """Każda etykieta ma własne, jawnie ograniczone pole zbioru."""
     body = text or ""
-    if len(body.strip()) < 5:
-        return 0.0, "pusta odpowiedź"
-    checks = [
-        ("A∩B", {4, 5, 6}),
-        ("A∪B", {1, 2, 3, 4, 5, 6, 7, 8}),
-        ("A∖B", {1, 2, 3}),
-    ]
+    checks = [(r"(?<![|\w])A\s*∩\s*B(?!\s*\|)", {4, 5, 6}, "A∩B"),
+              (r"A\s*∪\s*B", set(range(1, 9)), "A∪B"),
+              (r"A\s*[∖\\-]\s*B", {1, 2, 3}, "A∖B")]
     hits, notes = 0, []
-    for label, want in checks:
-        idx = body.find(label)
-        if idx < 0:  # warianty zapisu: "A n B", "A and B", "część wspólna"
-            variants = {"A∩B": ("a ∩ b", "część wspólna", "czesc wspolna", "przecięcie", "przeciecie"),
-                        "A∪B": ("a ∪ b", "suma"), "A∖B": ("a ∖ b", "a - b", "różnica", "roznica")}[label]
-            idx = min((body.lower().find(v) for v in variants if body.lower().find(v) >= 0), default=-1)
-        if idx < 0:
-            notes.append(f"{label}=NIE (brak etykiety)")
-            continue
-        segment = body[idx:idx + 90]
-        got = _int_set(segment)
-        ok = want <= got and len(got & want) == len(want)
+    for label, want, name in checks:
+        m = re.search(label + r"\s*[:=]\s*\{([^{}]*)\}", body, re.I)
+        content = m.group(1) if m else ""
+        valid = bool(m and re.fullmatch(r"\s*\d+(?:\s*[,;]\s*\d+)*\s*", content))
+        ok = bool(valid and _int_set(content) == want)
         hits += ok
-        notes.append(f"{label}={'ok' if ok else 'NIE'}")
-    card = any(abs(v - 3) < 1e-9 for v in _nums_in(body))
+        notes.append(f"{name}={'ok' if ok else 'NIE'}")
+    m = re.search(r"\|\s*A\s*∩\s*B\s*\|\s*[:=]\s*(\d+)(?!\d)", body, re.I)
+    card = bool(m and int(m.group(1)) == 3)
     return (hits + card) / 4, " | ".join(notes) + f" | |A∩B|={'ok' if card else 'NIE'}"
 
 
 def _cnf(text: str) -> tuple[float, str]:
-    low = (text or "").lower().replace(" ", "").replace("∧", "∧")
-    if len(low) < 5:
-        return 0.0, "pusta odpowiedź"
-    ok = all(part in low for part in ("¬a", "b")) and all(part in low for part in ("¬b", "c"))
-    # wymagamy postaci dwóch klauzul
-    two_clauses = ("∨b" in low or "orb" in low or "vb" in low) and ("∨c" in low or "orc" in low or "vc" in low)
-    hit = ok and two_clauses
-    return (1.0 if hit else 0.0), ("poprawnie: (¬A ∨ B) ∧ (¬B ∨ C)" if hit else
-                                  "brak dwóch klauzul (¬A ∨ B) i (¬B ∨ C)")
+    """Sprawdza dwie klauzule i spójnik między nimi, z dopuszczeniem przemienności."""
+    body = (text or "").lower()
+    m = re.search(r"(?:cnf\s*[:=]\s*)?\(([^()]*)\)\s*(∧|&|\band\b)\s*\(([^()]*)\)", body)
+    if not m:
+        return 0.0, "wymagana koniunkcja dwóch klauzul CNF"
+    clauses = []
+    for part in (m.group(1), m.group(3)):
+        literals = re.split(r"\s*(?:∨|\||\bor\b)\s*", part.strip())
+        parsed = []
+        for lit in literals:
+            lm = re.fullmatch(r"\s*(¬|~|!|not\s+)?\s*([abc])\s*", lit)
+            if not lm:
+                return 0.0, "niepoprawny literał lub spójnik klauzuli"
+            parsed.append((bool(lm.group(1)), lm.group(2)))
+        clauses.append(frozenset(parsed))
+    expected = {frozenset({(True, "a"), (False, "b")}), frozenset({(True, "b"), (False, "c")})}
+    ok = set(clauses) == expected
+    return (1.0, "poprawna koniunkcja klauzul") if ok else (0.0, "błędne klauzule CNF")
 
 
 def _sudoku(text: str) -> tuple[float, str]:
@@ -254,17 +255,9 @@ def _seating(text: str) -> tuple[float, str]:
 
 
 def _hanoi(text: str) -> tuple[float, str]:
-    """Wymaga poprawnych par: 3 -> 7 oraz 4 -> 15 (kolejność etykieta: wartość)."""
     body = text or ""
-    pairs = {(int(a), int(b)) for a, b in re.findall(r"(\d+)\s*[:→=-]+\s*(\d+)", body)}
-    flat = _int_set(body)
-    mentions = re.search(r"hanoi|krąż|kraz|dysku|dysk", body, re.I) is not None
-    has7 = (3, 7) in pairs or (mentions and 7 in flat and 3 in flat)
-    has15 = (4, 15) in pairs or (mentions and 15 in flat and 4 in flat)
-    if re.search(r"2\s*\^\s*3|2³|2\*\*3", body):
-        has7 = True
-    if re.search(r"2\s*\^\s*4|2⁴|2\*\*4", body):
-        has15 = True
+    pairs = {(int(a), int(b)) for a, b in re.findall(r"(?<!\d)([34])\s*[:→=]\s*(\d+)(?!\d|\s*\^)", body)}
+    has7, has15 = (3, 7) in pairs, (4, 15) in pairs
     return (0.5 * has7 + 0.5 * has15), f"3->7 {'ok' if has7 else 'NIE'} | 4->15 {'ok' if has15 else 'NIE'}"
 
 
@@ -283,17 +276,11 @@ def _demorgan(text: str) -> tuple[float, str]:
 
 
 def _bitops(text: str) -> tuple[float, str]:
-    low = (text or "").lower()
-    from ..util import numbers
-
-    found = numbers(text or "")
     want = {"and": 2, "or": 15, "xor": 13, "shl": 22}
     hits, notes = 0, []
     for label, value in want.items():
-        idx = low.find(label)
-        segment = low[idx:idx + 20] if idx >= 0 else ""
-        got = numbers(segment)
-        ok = bool(got) and any(abs(g - value) < 1e-9 for g in got[:2])
+        matches = list(re.finditer(rf"(?<![\w]){label}\s*[:=]\s*([+-]?\d+)(?![\d]|[.,]\d)", text or "", re.I))
+        ok = bool(matches and int(matches[-1].group(1)) == value)
         hits += ok
         notes.append(f"{label}={'ok' if ok else 'NIE'}")
     return hits / 4, " | ".join(notes)

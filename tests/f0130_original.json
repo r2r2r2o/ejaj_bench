@@ -1,0 +1,4 @@
+{
+  "key": "kod-u-atomowy-zapis-wielu-plikow",
+  "answer": "Naiwna pętla zapisuje pliki PO KOLEI, więc przerwanie w połowie zostawia stan POŁOWICZNY: część plików nowa, część stara. Sama obsługa wyjątku nie wystarcza, bo (1) nie każda awaria jest wyjątkiem — zabicie procesu i brak prądu nie wołają `except`, (2) kasowanie po błędzie samo może się przerwać, (3) niszczy się stare dane przed zapisaniem nowych, więc wycofanie nie ma do czego wrócić. Poprawne wykonanie jest ATOMOWE (wszystko albo nic): zapisujemy każdy plik pod nazwą tymczasową w KATALOGU TYMCZASOWYM na tym samym nośniku, czekamy na potwierdzenie zapisu (flush + fsync), a dopiero potem PRZENOSIMY (rename) pliki na miejsce — pojedyncze przeniesienie w obrębie systemu plików jest niepodzielne. Rollback: przygotowane pliki tymczasowe usuwamy w `finally`, a stare wersje trzymamy do chwili, gdy wszystkie nowe są na miejscu. To sekwencja przygotuj → potwierdź → przemianuj, a nie nadpisz-po-kolei."
+}

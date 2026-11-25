@@ -16,6 +16,21 @@ from . import Task, register
 from ..static_eval import must_have
 
 
+
+def _bounded_csv_eval(baza):
+    import re
+    from ..util import fold_diacritics
+    def _ev(text: str, reference: str = "") -> tuple[float, str]:
+        body = fold_diacritics((text or "").lower())
+        disk = any(x in body for x in ("zewnetrzn", "na dysku", "dyskowej", "spill", "sqlite", "partycjon"))
+        bound = bool(re.search(r"(?:ograniczon|limit|maksymaln).{0,70}(?:liczb|kardynaln).{0,40}(?:kontrah|klucz)", body))
+        score, detail = baza(text, reference)
+        if not (disk or bound):
+            return min(score, 0.5), "brak sposobu ograniczenia pamięci agregacji po kluczach"
+        return score, detail
+    _ev.requires = baza.requires
+    return _ev
+
 def fill() -> None:
     zadania = [
 
@@ -223,46 +238,22 @@ def fill() -> None:
                  "gdzie łatwo o błąd."
              ),
              max_tokens=1200,
-             evaluator=must_have([
-                 ['chunksize', 'iterator', 'iterat', 'partiami', 'kawałk', 'kawalk'],
-                 # B.2x: grupy przeformułowane po audycie FN. Odpowiedź poprawna
-                 # dostawała 0,50, bo wymagaliśmy DOSŁOWNYCH fraz, których nikt
-                 # nie pisze: „nie wczyt" (odpowiedź: „nie można wczytać całego
-                 # pliku naraz"), „średnia z sumy", „stała pamięć".
-                 # Teraz każda grupa ma warianty, które padają w normalnej prozie —
-                 # ale nadal po JEDNYMmechanizmie: czytanie w kawałkach, unikanie
-                 # całości w RAM, agregacja przyrostowa, średnia z sumy/licznika,
-                 # top-N bez sortowania całości, pamięć niezależna od rozmiaru.
-                 ['chunksize', 'iterator', 'iterat', 'partiami', 'kawałk', 'kawalk',
-                  'strumieniow', 'fragment po fragmencie', 'porcjami'],
-                 # `naraz` USUNIĘTE: to słowo bywa gdziekolwiek („próba wczytania
-                 # całego pliku naraz") i dawało grupę za darmo. Fraza musi mówić
-                 # o CAŁOŚCI i o PAMIĘCI, nie o samym słowie.
-                 ['nie można wczytać całego', 'nie mozna wczytac calego', 'nie wczyt',
-                  'nie ładuj', 'nie ladowac', 'bez ładowania całości', 'nie do pamięci',
-                  'nie zmieści się w pamięci', 'nie zmiesci sie w pamieci',
-                  'całości do pamięci', 'calosci do pamieci', 'nie mieści się w pamieci'],
-                 ['agregat', 'suma przyrostow', 'licznik', 'przyrostow', 'na bieżąco',
-                  'na biezaco', 'aktualizuj', 'kumuluj', 'sumujemy'],
-                 ['średnia z sumy', 'srednia z sumy', 'suma / licznik', 'suma przez licznik',
-                  'iloraz sumy', 'suma podzielona', 'total_sum', 'podzielić sumę',
-                  'podzielic sume', 'suma / liczba', 'suma / n'],
-                 ['heapq', 'heap', 'największ', 'najwieksz', 'top 10',
-                  'most_common', 'najczęstsz', 'najczestsz'],
-                 ['stała pamięć', 'stala pamiec', 'o(1)', 'nie rośnie z rozmiarem',
-                  'nie rosnie z rozmiarem', 'niezależna od rozmiaru',
-                  'niezalezna od rozmiaru', 'nie zależy od rozmiaru',
-                  'nie zalezy od rozmiaru', 'mniej niż 4 gb', 'poniżej 4 gb'],
-             ]),
-             solution=(
-                 "Czytać strumieniowo w kawałkach (`chunksize`, iterator `csv.reader`) — nigdy nie "
-                 "wczytywać całości do pamięci. Sumę i liczbę rekordów trzymać jako agregaty "
-                 "przyrostowe, a średnią policzyć na końcu jako średnia z sumy (suma / licznik) — "
-                 "(nie uśredniać średnich z kawałków — to klasyczny błąd). Top 10: słownik "
-                 "agregujący po kontrahencie, ewentualnie `heapq` na końcu. Pamięć pozostaje "
-                 "stała (praktycznie O(1)), poza rozmiarem słownika kontrahentów."
-             ),
-             expect="Strumień + agregaty przyrostowe; średnia z sumy i licznika, top przez heap."),
+             evaluator=_bounded_csv_eval(must_have([
+                 ['strumieniow', 'iterator', 'chunksize', 'partiami', 'kawałk'],
+                 ['licznik', 'liczby rekord', 'liczba rekord'],
+                 ['suma / licznik', 'sume przez liczbe', 'sumę przez liczbę', 'średnia z sumy'],
+                 ['zewnętrzn', 'zewnetrzn', 'dysk', 'spill', 'partycjon', 'sqlite', 'ograniczon'],
+                 ['top 10', 'heap', 'dziesięc', 'dziesiec'],
+                 ['błąd', 'blad', 'brakuj', 'nie uśrednia', 'nie usrednia', 'wartości'],
+             ])),
+             solution=("Czytać CSV strumieniowo iteratorem; utrzymywać sumę i licznik, a średnią "
+                       "wyliczyć jako suma / licznik. Nie uśredniać średnich z partii. Liczba "
+                       "kontrahentów może być ogromna, więc słownik bez limitu nie gwarantuje "
+                       "4 GB RAM. Użyj zewnętrznego sortowania po kluczu lub dyskowej agregacji "
+                       "(np. SQLite z ograniczonym cache); strumieniowo sumuj każdą grupę, a "
+                       "następnie utrzymuj kopiec top 10. Limituj bufory i kontroluj miejsce na "
+                       "dysku, poprawność kwot oraz brakujące wartości."),
+             expect="Strumień i suma / licznik; nieograniczony słownik może przekroczyć RAM. Dyskowa agregacja lub zewnętrzny sort oraz ograniczony kopiec top 10."),
 
         # ══════════════════════════════════════════════════════ HURTOWNIA ══
         Task(key="hurtownia-h-scd1-vs-scd2", domain="hurtownia", difficulty=3, tags=["edge", "statyczna"],
@@ -449,7 +440,8 @@ def fill() -> None:
                  "Potrzebne są wymiary KONFORMOWANE: jeden wspólny wymiar klienta dzielony przez oba "
                  "strumienie, z tym samym KLUCZEM biznesowym i identyczną DEFINICJĄ atrybutów "
                  "(ta sama semantyka, ta sama historia). W praktyce robi się to magistralą "
-                 "(data warehouse bus) — wspólny wymiar i wspólne ziarno faktów. Jeśli źródła mają "
+                 "(data warehouse bus) — wspólny wymiar. Fakty mogą zachować różne ziarna; "
+                 "agregujemy je osobno do wspólnego poziomu porównania. Jeśli źródła mają "
                  "różne identyfikatory, konieczna jest tabela MAPOWANIA do wspólnego klucza. "
                  "Do tego uzgodniona WERSJONOWANIE/SCD, inaczej ta sama osoba ma różne atrybuty "
                  "w obu hurtowniach w tym samym dniu."

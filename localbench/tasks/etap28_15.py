@@ -1,6 +1,7 @@
 """Etap 28 — partia 10a: algorytmy, android, androidsdk (dopełnienie do 4/4/4)."""
 from __future__ import annotations
 
+from ._partial_review import partial_review
 from . import Task, register
 from ..static_eval import must_have
 
@@ -92,7 +93,8 @@ def fill() -> None:
              title="Algorytmy: tablica mieszająca pod atakiem",
              prompt=(
                  "Serwer przyjmuje klucze od użytkowników i chowa je w tablicy mieszającej. "
-                 "Przy spreparowanych danych czas odpowiedzi rośnie z kwadratowego na liniowy. "
+                 "Przy dobrym haszowaniu i ograniczonym zapełnieniu oczekiwany koszt operacji jest stały; "
+                 "przy spreparowanych danych rośnie do liniowego. "
                  "Wyjaśnij mechanizm i podaj dwa sposoby obrony."
              ),
              max_tokens=650,
@@ -275,29 +277,29 @@ def fill() -> None:
              tags=["statyczna"],
              title="Algorytmy: parametr, który czyni problem łatwym",
              prompt=(
-                 "Problem jest NP-trudny, ale w praktyce rozwiązujesz go szybko, bo interesują cię "
-                 "przypadki o małym parametrze strukturalnym. Wyjaśnij ideę takiego podejścia, "
-                 "podaj dwa przykłady parametrów i wyjaśnij różnicę między klasami złoŜoności."
+                 "Problem jest NP-trudny, ale interesują cię przypadki o małym parametrze "
+                 "strukturalnym. Wyjaśnij ideę parametryzacji, podaj dwa przykłady "
+                 "parametrów i porównaj klasy FPT i XP pod względem zależności czasu "
+                 "od rozmiaru wejścia n oraz parametru k."
              ),
              max_tokens=800,
-             evaluator=must_have([
-                 ["parametryzowan", "sparametryzowan", "fpt", "fixed-parameter"],
-                 ["f(k)", "funkcja wykładnicza od k", "wykładniczy od k", "nie od n"],
-                 ["drzewowa szerokoś", "drzewowa szerokosc", "treewidth", "wierzchołków pokrycia",
-                  "vertex cover", "średnic"],
-                 ["jądro", "jadro", "kernel", "kernelizacja", "redukcj"],
-                 ["W[1]", "W[2]", "w-hierarch", "w-hierarchii"],
-             ]),
+             evaluator=partial_review(must_have([
+                 ["fpt", "fixed-parameter"],
+                 ["xp"],
+                 ["f(k)", "f (k)"],
+                 ["n^c", "n^{c}", "nᶜ", "wykładnik niezależny", "wykladnik niezalezny", "stały wykładnik", "stalym wykladnik"],
+                 ["n^{f(k)}", "n^f(k)", "wykładnik zależny od k", "wykladnik zalezn", "parametr w wykładniku", "parametr w wykladniku"],
+                 ["treewidth", "szerokoś", "szerokosc", "vertex cover", "pokrycia wierzchołk", "pokrycia wierzcholk", "stopień", "stopien"],
+             ]), 'fpt_xp'),
              solution=(
-                 "To PARAMETRYZOWANA złożoność (FPT — fixed-parameter tractable): koszt "
-                 "wykładniczy zależy wyłącznie od małego parametru K, a od rozmiaru wejścia "
-                 "zostaje wielomian — zapis O(F(K)·N^c). Parametrami bywają DRZEWOWA SZEROKOŚĆ "
-                 "(treewidth) grafu, ROZMIAR POKRYCIA WIERZCHOŁKÓW albo maksymalne stopień "
-                 "wierzchołka. Kluczowa technika to KERNELIZACJA: w wielomianowym czasie redukujemy "
-                 "instancję do JĄDRA o rozmiarze zależnym tylko od K. Nie każdy problem jest FPT — "
-                 "te trudniejsze leżą w HIERARCHII W[1], W[2],..."
+                 "Złożoność parametryzowana bada czas w zależności od rozmiaru n i parametru k. "
+                 "FPT dopuszcza czas O(f(k)·n^c), gdzie c jest stałe niezależnie od k; "
+                 "XP dopuszcza czas n^{f(k)}, a więc wykładnik może zależeć od k. "
+                 "Przykładowe parametry to szerokość drzewowa (treewidth) oraz rozmiar "
+                 "pokrycia wierzchołkowego (vertex cover). Małe k może pozwolić na szybkie "
+                 "rozwiązanie, choć zależy to także od funkcji f i stałych."
              ),
-             expect="FPT: koszt O(f(k)·n^c), parametry jak treewidth; W[1] dla trudniejszych."),
+             expect="FPT: f(k)·n^c, c niezależne od k; XP: n^{f(k)}. Np. treewidth i rozmiar vertex cover."),
 
         # ═════════════════════════════════════════════════════════════ ANDROID H ══
         Task(key="android-h-obrot-ekranu", domain="android", difficulty=3,
@@ -495,8 +497,7 @@ def fill() -> None:
                  ["wersj", "version", "rewizj", "revision", "etag", "updated_at"],
                  ["idempot", "idempotentn", "klucz idempotentn", "client id", "uuid"],
                  ["konflikt", "conflict", "kolizj"],
-                 ["last write", "wygraj", "ostatni zapis", "wektor", "vector clock", "timestamp"],
-                 ["kolejk", "outbox", "queue", "kolejka zmian", "pending"],
+                 ["last write", "ostatni zapis", "wektor", "vector clock", "scalanie", "scal", "merge", "ręczn", "reczn", "użytkownik", "uzytkownik"],
              ]),
              solution=(
                  "Trzy filary. (1) WERSJONOWANIE: każdy rekord ma WERSJĘ/ETAG; zapis z nieaktualną "
@@ -634,13 +635,14 @@ def fill() -> None:
              ]),
              solution=(
                  "Wydajność zależy przede wszystkim od AKCELERACJI SPRZĘTOWEJ (KVM na Linux, "
-                 "HAXM/Hyper-V na Windows) — bez niej emulator działa wolno, bo emuluje instrukcje. "
+                 "WHPX na Windows) — bez niej emulator działa wolno. HAXM jest historyczny: "
+                 "Android Emulator 36.2 i nowszy go nie używa. "
                  "Druga rzecz: ARCHITEKTURA obrazu systemu — X86_64 zamiast ARM na komputerze x86. "
                  "Trzecia: SNAPSHOT/QUICK BOOT zamiast zimnego startu. Czwarta: tryb GPU "
                  "(sprzętowy rendering). Piąta: rozsądny PRZYDZIAŁ RAM i heap, bo zbyt mały "
                  "wymusza ciągłe odśmiecanie."
              ),
-             expect="Akceleracja (KVM/HAXM), obraz x86_64, snapshoty, GPU, RAM."),
+             expect="Akceleracja (KVM/WHPX), odpowiedni obraz systemu, snapshoty, GPU i RAM."),
 
         Task(key="androidsdk-v-rozmiar-apk", domain="androidsdk", difficulty=4,
              tags=["statyczna"],
@@ -739,7 +741,9 @@ def fill() -> None:
                  "Klucz (KEYSTORE + hasła) trzyma się w SEKRETACH potoku (zmienne środowiskowe, "
                  "Vault), nigdy w repozytorium; plik keystore wstrzykuje się do builda i podaje "
                  "przez SIGNINGCONFIG z wartości z sekretów. Konsekwencje: (1) trzeba WERSJONOWAĆ "
-                 "i BACKUPOWAĆ keystore — jego UTRATA blokuje aktualizacje w sklepie na zawsze; "
+                 "i BACKUPOWAĆ keystore. Przy Play App Signing utracony klucz upload można "
+                 "zresetować, bo Google zarządza kluczem podpisującym aplikację; bez takiego "
+                 "zarządzania utrata jedynego klucza podpisującego może uniemożliwić aktualizacje; "
                  "(2) artefakt ma stały ODCISK (SHA/ FINGERPRINT) klucza, więc weryfikacja "
                  "podpisu jest częścią potoku; (3) ODTWARZALNOŚĆ wymaga przypięcia wersji "
                  "narzędzi i CACHE, bo inaczej ten sam commit daje inny plik."

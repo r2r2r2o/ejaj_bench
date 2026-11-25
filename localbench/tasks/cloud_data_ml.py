@@ -11,6 +11,184 @@ from . import Task, register
 STATIC = ["statyczna"]
 
 
+
+def _gcp_storage_upload(text: str, _reference: str = '') -> tuple[float, str]:
+    """Rozpoznaje typowe polecenia uploadu i uprawnienie; nie uruchamia CLI."""
+    import re
+    import shlex
+    from ..util import fold_diacritics
+
+    body = fold_diacritics((text or '').lower()).replace('\\\n', ' ')
+    # Białe listy opcji ułatwiają oddzielenie ich wartości od źródła/celu.
+    # Nieznana opcja bez '=' daje niejednoznaczny wynik, nie udajemy parsera CLI.
+    boolean_flags = {'--recursive', '-r', '-R', '--no-clobber', '-n', '--quiet', '-q',
+                     '--continue-on-error', '-c', '--all-versions', '--print-created-message', '-v'}
+    boolean_flags = {flag.lower() for flag in boolean_flags}
+    value_flags = {'--project', '--impersonate-service-account', '--account', '--billing-project',
+                   '--content-type', '--content-language', '--content-encoding', '--cache-control',
+                   '--content-disposition', '--custom-metadata', '--storage-class', '--manifest-path',
+                   '--if-generation-match', '--verbosity', '--format'}
+    cmd = False
+    for match in re.finditer(r'\bgcloud\s+storage\s+cp\b', body):
+        raw = re.split(r'[`\n]', body[match.start():], maxsplit=1)[0]
+        try:
+            lexer = shlex.shlex(raw, posix=True, punctuation_chars=';&|')
+            lexer.whitespace_split = True
+            tokens = list(lexer)
+        except ValueError:
+            continue
+        stop = next((i for i, token in enumerate(tokens) if token and all(c in ';&|' for c in token)), len(tokens))
+        tokens = tokens[:stop]
+        args, i, options_end, malformed = [], 3, False, False
+        while i < len(tokens):
+            token = tokens[i]
+            if token == '--' and not options_end:
+                options_end = True
+            elif not options_end and token.startswith('-') and token != '-':
+                key, eq, value = token.partition('=')
+                if eq:
+                    if key not in value_flags or not value:
+                        malformed = True
+                        break
+                elif key in value_flags:
+                    if i + 1 >= len(tokens) or tokens[i + 1].startswith('-'):
+                        malformed = True
+                        break
+                    i += 1
+                elif key not in boolean_flags:
+                    malformed = True
+                    break
+            else:
+                args.append(token)
+            i += 1
+        if (not malformed and len(args) >= 2
+                and re.fullmatch(r'gs://[^/\s]+(?:/[^\s]*)?', args[-1])
+                and all(not re.match(r'(?!file://)[a-z][a-z0-9+.-]*://', arg) for arg in args[:-1])):
+            cmd = True
+            break
+    permission = False
+    for match in re.finditer(r'(?<![\w.])(?:roles/)?storage\.(?:objects\.create|objectcreator|objectadmin|admin)\b', body):
+        before = body[max(0, match.start()-30):match.start()]
+        after = body[match.end():match.end()+40]
+        if (not re.search(r'\b(?:nie|bez|not|without|nie\s+(?:jest|sa)\s+(?:potrzebn\w*|wymagan\w*))\s*$', before)
+                and not re.match(r'\s+(?:nie\s+(?:jest|sa)\s+(?:wymagan|potrzebn)|is\s+not\s+required)', after)):
+            permission = True
+            break
+    if cmd and permission:
+        return 1.0, 'polecenie uploadu i uprawnienie tworzenia obiektu'
+    return (0.5 if cmd or permission else 0.0), 'wymagane polecenie uploadu gcloud i uprawnienie tworzenia obiektu'
+
+
+def _gcp_bucket_iam(text: str, _reference: str = '') -> tuple[float, str]:
+    """Wiąże bucket, użytkownika i rolę z tym samym poleceniem (nie wykonuje CLI)."""
+    import re
+    import shlex
+    body = (text or '').replace('\\\n', ' ')
+    for line in body.splitlines():
+        match = re.search(r'\bgcloud\s+storage\s+buckets\s+add-iam-policy-binding\b', line, re.I)
+        if not match:
+            continue
+        try:
+            command = line[match.start():].split('`', 1)[0]
+            lexer = shlex.shlex(command, posix=True, punctuation_chars=';&|')
+            lexer.whitespace_split = True
+            tokens = list(lexer)
+        except ValueError:
+            continue
+        stop = next((i for i, t in enumerate(tokens) if t and all(c in ';&|' for c in t)), len(tokens))
+        tokens = tokens[:stop]
+        if len(tokens) < 5 or not re.fullmatch(r'gs://[^/\s]+/?', tokens[4], re.I):
+            continue
+        opts = {}
+        i = 5
+        while i < len(tokens):
+            t = tokens[i]
+            if t.startswith('--') and '=' in t:
+                key, value = t.split('=', 1)
+                opts.setdefault(key.lower(), []).append(value)
+            elif t.lower() in ('--role', '--member') and i + 1 < len(tokens):
+                opts.setdefault(t.lower(), []).append(tokens[i + 1])
+                i += 1
+            i += 1
+        role = opts.get('--role', [])
+        member = opts.get('--member', [])
+        if (len(role) == len(member) == 1 and role[0].lower() == 'roles/storage.objectviewer'
+                and re.fullmatch(r'user:[^\s:]+', member[0], re.I)):
+            return 1.0, 'wiązanie roli Object Viewer dla użytkownika na buckecie'
+    return 0.0, 'wymagane bucketowe wiązanie gcloud z użytkownikiem i rolą Object Viewer w tym samym poleceniu'
+
+
+def _gcp_public_revoke(text: str, _reference: str = '') -> tuple[float, str]:
+    import re
+    import shlex
+    from ..util import fold_diacritics
+
+    body = fold_diacritics((text or '').lower()).replace('\\\n', ' ')
+    identity = bool(re.search(r'\b(?:allusers|allauthenticatedusers)\b', body))
+    permission = any(x in body for x in ('storage.objectviewer', 'storage.objects.get', 'odczyt obiekt'))
+    # Komenda jest dowodem cofnięcia tylko gdy usuwa publiczne wiązanie
+    # na buckecie i wskazuje tę samą rolę. Pozostała proza nie naprawia
+    # błędnych flag polecenia.
+    commands = re.compile(r'\bgcloud\s+storage\s+buckets\s+remove-iam-policy-binding\b')
+    matches = list(commands.finditer(body))
+    valid_command = False
+    for match in matches:
+        command = re.split(r'[`\n]', body[match.start():], maxsplit=1)[0]
+        try:
+            lexer = shlex.shlex(command, posix=True, punctuation_chars=';&|')
+            lexer.whitespace_split = True
+            tokens = list(lexer)
+        except ValueError:
+            continue
+        stop = next((i for i, token in enumerate(tokens) if token and all(c in ';&|' for c in token)), len(tokens))
+        tokens = tokens[:stop]
+        if len(tokens) < 5 or not re.fullmatch(r'gs://[^/\s]+/?', tokens[4]):
+            continue
+        options = {}
+        i = 5
+        while i < len(tokens):
+            token = tokens[i]
+            if token.startswith('--') and '=' in token:
+                key, value = token.split('=', 1)
+                options.setdefault(key, []).append(value)
+            elif token in ('--role', '--member') and i + 1 < len(tokens):
+                options.setdefault(token, []).append(tokens[i + 1])
+                i += 1
+            i += 1
+        if (options.get('--member') in (['allusers'], ['allauthenticatedusers'])
+                and options.get('--role') == ['roles/storage.objectviewer']):
+            valid_command = True
+            break
+    if matches:
+        revoke = valid_command
+    else:
+        actions = re.finditer(r'\b(?:usun\s+(?:wiazani\w*|uprawnien\w*|rol\w*|publiczn\w*)|cofnij\b|cofniecie\b)', body)
+        revoke = any(not re.search(r'\b(?:nie|bez|nie\s+nalezy)\s*$', body[max(0, action.start()-30):action.start()])
+                     for action in actions)
+    if identity and permission and revoke:
+        return 1.0, 'tożsamość, odczyt i cofnięcie'
+    return (0.5 if identity or permission or revoke else 0.0), 'brak tożsamości, uprawnienia odczytu lub cofnięcia'
+
+def _etl_elt_eval(text: str, _reference: str = "") -> tuple[float, str]:
+    """Rozróżnia kolejność transformacji i ładowania w obu opisach."""
+    import re
+    from ..util import fold_diacritics
+    body = fold_diacritics((text or "").lower())
+    labels = list(re.finditer(r"\b(etl|elt)\b", body))
+    segments = {}
+    for i, label in enumerate(labels):
+        end = labels[i + 1].start() if i + 1 < len(labels) else len(body)
+        segments[label.group()] = body[label.end():end]
+    def order(part: str, transform_first: bool) -> bool:
+        transform = re.search(r"transform|przeksztalc|obrobk|czyszcz|przetwarz", part)
+        load = re.search(r"ladow|laduj|zaladow|trafiaj", part)
+        return bool(transform and load and ((transform.start() < load.start()) == transform_first))
+    etl = order(segments.get("etl", ""), True)
+    elt = order(segments.get("elt", ""), False)
+    cloud = any(x in body for x in ("skalow", "elastyczn", "moc obliczeni", "tani", "niedrog"))
+    return (int(etl) + int(elt) + int(cloud)) / 3, f"ETL={etl} | ELT={elt} | chmura={cloud}"
+
+
 def _azure_upload_eval() -> "callable":
     """Bramka dla `azure-blob-upload`: polecenie musi BYĆ poleceniem Azure CLI.
 
@@ -21,23 +199,14 @@ def _azure_upload_eval() -> "callable":
 
     Podciągi tego nie odróżnią, bo `az storage blob upload` trafia też
     w `blob-upload`. Dlatego parsujemy pierwszą linię polecenia: bierzemy stertę
-    flag `--x` i sprawdzamy, czy należą do zestawu realnych flag tej komendy.
+    flag `--x` i wykrywamy znane błędne flagi; nie rozstrzygamy poprawności pozostałych.
     """
     import re as _re
 
     from ..static_eval import _norm
 
-    # Flagi, ktore `az storage blob upload` NAPRAWDE ma (--help).
-    FLAGI = {
-        "--account-name", "--account-key", "--container-name", "--name", "--file",
-        "--connection-string", "--sas-token", "--auth-mode", "--overwrite",
-        "--content-type", "--metadata", "--no-progress", "--blob-type",
-        "--tier", "--timeout", "--tags", "--validate-content-md5",
-    }
-    # Flagi czesto mylone z prawdziwymi — ich obecnosc nie jest bledem samym
-    # w sobie, ale NIE MOGA liczyc sie jako poprawna flaga.
-    # `--container` NIE jest tu błędem: Azure CLI akceptuje je jako prefiks
-    # `--container-name`. Błędem są skróty, których parser nie zna.
+    # Odmowa tylko dla znanych niepoprawnych opcji: lista wszystkich opcji
+    # CLI zmienia się między wersjami i nie jest wiarygodną białą listą.
     BLEDNE = {"--source", "--destination", "--blob", "--account", "--key",
               "--local-path", "--path", "--file-path", "--dest"}
 
@@ -57,23 +226,33 @@ def _azure_upload_eval() -> "callable":
             polecenie_ok = False
             przyczyna = "brak `az storage blob upload`"
 
+        # 1b) F0076: deklarowane uwierzytelnianie Entra ID BEZ `--auth-mode login`
+        # w poleceniu to fałszywy opis mechanizmu — domyślny tryb CLI to `key`,
+        # więc samo `az login` danych nie uwierzytelni. Historyczna referencja
+        # („poświadczenia z `--connection-string`, `--sas-token` albo po `az login`
+        # (uwierzytelnianie Entra ID)”) pada. Wąsko: tylko słowo `entra`, bo gołe
+        # „uwierzytelnianie po az login” przechodzi (HEAD-test, przypadek B).
+        # Wyjątek: `--account-key` — jedyna różnica merytoryczna wobec odpowiedzi A
+        # z HEAD-testu; klucz działa bez `--auth-mode login`.
+        if polecenie_ok and "entra" in tresc \
+                and not _re.search(r"auth-mode\s+login", surowy) \
+                and "--account-key" not in surowy:
+            return 0.0, ("opisane uwierzytelnianie Entra ID wymaga `--auth-mode login` "
+                         "w poleceniu (domyślnie CLI używa klucza konta)")
+
         # 2) flagi. Porównujemy NAZWĘ bez `--`, bo odpowiedzi podają też
         # `--container <container-name>` — przy dopasowaniu całego tokenu
         # `--container-name` z metatekstu udawało prawdziwą flagę.
         nazwy = {f.lstrip("-") for f in _re.findall(r"--[a-z][a-z-]*", surowy)}
         # `container` wykluczamy: to akceptowany prefiks `container-name`
         zle = sorted(n for n in nazwy if n in {b.lstrip("-") for b in BLEDNE} - {"container"})
-        nieznane = sorted(n for n in nazwy if n not in {f.lstrip("-") for f in FLAGI}
-                          and n not in {"container", "help", "output", "query", "verbose",
-                                        "debug", "only-show-errors", "subscription",
-                                        "resource-group"})
-        zle = sorted(set(zle) | set(nieznane))
         flagi = {"--" + n for n in nazwy}
+        krotkie = set(_re.findall(r"(?<![\w-])-[cnf](?=\s|=|$)", surowy))
         # 3) minimalny zestaw, ktory czyni polecenie wykonywalnym
         # `--container` jest akceptowane przez Azure CLI jako prefiks `--container-name`
-        ma_cel = ("--container-name" in flagi) or ("--container" in flagi)
-        ma_nazwe = "--name" in flagi
-        ma_plik = "--file" in flagi
+        ma_cel = ("--container-name" in flagi) or ("--container" in flagi) or "-c" in krotkie
+        ma_nazwe = "--name" in flagi or "-n" in krotkie
+        ma_plik = "--file" in flagi or "-f" in krotkie
         ma_konto = "--account-name" in flagi
         ma_poswiadczenie = bool({"--connection-string", "--sas-token", "--account-key"} & flagi) or \
             any(w in tresc for w in ("az login", "entra", "managed identity", "auth-mode login",
@@ -119,19 +298,28 @@ def fill() -> None:
              max_tokens=500,
              evaluator=_azure_upload_eval(),
              expect="`az storage blob upload --account-name <konto> --container-name <kontener> "
-                    "--name <blob> --file <plik>` — poświadczenia z `--connection-string`, "
-                    "`--sas-token` albo po `az login` (uwierzytelnianie Entra ID)."),
+                    "--name <blob> --file <plik> --auth-mode login` — po `az login` "
+                    "uwierzytelnianie danych używa tokenu Entra ID; tożsamość wymaga "
+                    "odpowiedniej roli danych, np. Storage Blob Data Contributor."),
         Task(key="azure-funkcja-trigger", domain="azure", difficulty=3, tags=STATIC,
              title="Azure Functions: trigger HTTP",
              prompt=("Napisz funkcję Azure Functions (Python) z triggerem HTTP, która zwraca "
                      "`{'status': 'ok'}`. Pokaż dekorator `@app.route` albo `function.json` "
                      "i wyjaśnij model hostingu."),
              max_tokens=550,
-             evaluator=must_have([["http", "route", "trigger"], ["def ", "function"],
-                                  ["req", "request", "httprequest"]]),
-             expect="Model v2 (Python): `@app.route(route=\"ping\")` + `def ping(req: "
-                    "func.HttpRequest) -> func.HttpResponse`, zwrot `func.HttpResponse(json.dumps(...))`. "
-                    "Model v1: `function.json` z \"type\": \"httpTrigger\", \"direction\": \"in\"."),
+             # v1 (function.json) i v2 (dekorator) są alternatywami.
+             # Jest to kontrola statyczna elementów, nie wykonanie funkcji.
+             evaluator=must_have([["@app.route", "httptrigger"], ["def "],
+                                  ["httpresponse"], ["json.dumps", "application/json"],
+                                  ["consumption", "skalow", "skaluje", "scale", "plan hosting"]]),
+             expect=("```python\nimport json\nimport azure.functions as func\n"
+                     "app = func.FunctionApp()\n"
+                     "@app.route(route='ping')\n"
+                     "def ping(req: func.HttpRequest) -> func.HttpResponse:\n"
+                     "    return func.HttpResponse(json.dumps({'status': 'ok'}), "
+                     "mimetype='application/json')\n```\n"
+                     "Host Azure Functions obsługuje trigger; plan Consumption skaluje instancje "
+                     "zależnie od ruchu, również do zera.")),
         Task(key="azure-rbac-vs-sas", domain="azure", difficulty=3, tags=STATIC,
              title="Azure: RBAC vs SAS",
              prompt=("Czym różni się kontrola dostępu RBAC od SAS w Azure Storage? Kiedy użyć "
@@ -161,8 +349,7 @@ def fill() -> None:
              prompt=("Jakim poleceniem `gcloud` wysłać plik do bucketa Cloud Storage? Podaj "
                      "polecenie i wyjaśnij wymagane uprawnienie."),
              max_tokens=900,
-             evaluator=must_have([["gsutil", "gcloud storage"], ["cp", "copy"],
-                                  ["bucket", "gs://"]]),
+             evaluator=_gcp_storage_upload,
              expect="`gcloud storage cp plik.txt gs://moj-bucket/` (dawniej `gsutil cp`). "
                     "Wymaga roli np. `roles/storage.objectCreator` (lub wyższej) na buckecie."),
         Task(key="gcp-bigquery-zapytanie", domain="gcp", difficulty=2, tags=STATIC,
@@ -180,8 +367,7 @@ def fill() -> None:
              prompt=("Jak w GCP nadać użytkownikowi dostęp tylko do odczytu obiektów w jednym "
                      "buckecie? Podaj rolę i polecenie `gcloud`."),
              max_tokens=900,
-             evaluator=must_have([["storage.objectviewer", "objectviewer"],
-                                  ["add-iam-policy-binding", "iam"]]),
+             evaluator=_gcp_bucket_iam,
              expect="Rola `roles/storage.objectViewer` na poziomie bucketu: "
                     "`gcloud storage buckets add-iam-policy-binding gs://bucket "
                     "--member=user:x@y --role=roles/storage.objectViewer`. "
@@ -192,8 +378,7 @@ def fill() -> None:
              prompt=("Bucket w GCP jest publicznie dostępny. Jakie uprawnienie za to odpowiada "
                      "i jak je cofnąć?"),
              max_tokens=800,
-             evaluator=must_have([["allusers", "allauthenticatedusers"],
-                                  ["remove-iam-policy-binding", "storage.objectviewer", "iam"]]),
+             evaluator=_gcp_public_revoke,
              expect="Za publiczność odpowiada `allUsers` (lub `allAuthenticatedUsers`) z rolą "
                     "`roles/storage.objectViewer`. Cofnięcie: `gcloud storage buckets "
                     "remove-iam-policy-binding gs://b --member=allUsers "
@@ -230,9 +415,8 @@ def fill() -> None:
                      "Jaka jest najczęstsza przyczyna i co trzeba włączyć?"),
              max_tokens=700,
              evaluator=must_have([["http/2", "http2", "h2"], ["proxy", "nginx", "tls", "h2c"]]),
-             expect="gRPC wymaga HTTP/2 (strumieniowania). Nginx domyślnie proxuje HTTP/1.1 — "
-                    "trzeba ustawić `listen 443 ssl http2` / `grpc_pass` i zadbać o TLS (albo h2c). "
-                    "Przeglądarki wymagają TLS do HTTP/2 dla gRPC-web."),
+             expect="Natywny gRPC wymaga HTTP/2; sprawdź obsługę protokołu po obu stronach proxy. "
+                    "W nginx włącz HTTP/2 i użyj grpc_pass do backendu gRPC; TLS lub h2c zależy od konfiguracji."),
 
         # -------------------------------------------- OLAP / hurtownia danych
         Task(key="olap-gwiazda-vs-platek", domain="olap", difficulty=2, tags=STATIC,
@@ -261,7 +445,7 @@ def fill() -> None:
              title="Hurtownia: ETL vs ELT",
              prompt=("Czym różni się ETL od ELT? Dlaczego w chmurze częściej stosuje się ELT?"),
              max_tokens=900,
-             evaluator=must_have([["etl"], ["elt"], ["transform", "transformacj", "przeksztalc"]]),
+             evaluator=_etl_elt_eval,
              expect="ETL: Transform przed załadowaniem (dane czyszczone po drodze, do hurtowni "
                     "trafiają już gotowe). ELT: ładuj surowe dane do hurtowni i transformuj w niej "
                     "(dbt, SQL) — możliwe dzięki taniej i skalowalnej mocy chmury oraz "

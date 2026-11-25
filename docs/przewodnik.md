@@ -225,8 +225,12 @@ models:
 * **bash** — `_run_bash` zapisuje skrypt do `solution.sh`, uruchamia `bash` w tmpdir i sprawdza warunki
   (`out_contains`, `file_exists`, `file_contains`, `exit_zero`). Model dostaje punkty tylko wtedy, gdy skrypt
   naprawdę działa na przygotowanych danych.
-* **terraform / typescript / csharp / PowerShell** — ocena strukturalna (wymagane i zakazane wzorce);
-  dla C# opcjonalnie prawdziwa kompilacja `dotnet build` (`--cs-compile`).
+* **terraform / typescript / csharp / PowerShell** — ocena strukturalna (wymagane i zakazane wzorce).
+  Dla C# `--cs-compile` włącza opcjonalną kompilację; w `cs-linq` uruchamia również
+  siedem przypadków i sprawdza bezpośrednie wywołanie LINQ w kodzie IL metody.
+  Ten test nie rozpoznaje wywołania LINQ wyłącznie w metodzie pomocniczej, nie dowodzi
+  poprawności dla wszystkich danych ani odporności na manipulację procesem. Wymaga .NET SDK
+  w `PATH` oraz dostępnej izolacji wykonawczej. Domyślny tryb pozostaje statyczny.
 * **Zagadki** — liczba musi być poprawna; przy zagadce „bocian i szpak” poprawna odpowiedź to **0 razy**,
   bo „zmiana” dotyczy wyłącznie szyku zdania (szpak przez cały czas dziobie bociana).
 

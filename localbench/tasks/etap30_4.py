@@ -41,12 +41,13 @@ def fill() -> None:
                  "średnia z PRÓBY wziętej tylko z godzin 9–15 nie opisuje całego dnia. To błąd "
                  "DOBORU PRÓBY (obciążenie próby), a wniosek cierpi na UOGÓLNIENIE poza ZAKRES "
                  "danych — ekstrapolację z wąskiego okna na całość. Ma też cechy BŁĘDU "
-                 "SYSTEMATYCZNEGO, bo godziny poranne są niereprezentatywne w znanym kierunku "
-                 "(wieczorem zwykle więcej ruchu, więc średnia rośnie, a nie losowo się myli). "
+                 "SYSTEMATYCZNEGO, jeśli okno pomiaru różni się od całej populacji; sam jego wybór "
+                 "nie dowodzi jednak, czy i w którą stronę średnia całodzienna się różni. "
                  "Skutek dla decyzji: porównanie „nowy system 3 s vs stary 4 s” może odwrócić się "
                  "w godzinach szczytu. Naprawa nie polega na poprawieniu tej jednej liczby, ale "
                  "na procedurze WERYFIKACJI ZAŁOŻEŃ: przy każdym wniosku wypisać przesłanki, "
-                 "sprawdzić, z jakiej POPULACJI pochodzą dane, i szukać danych, które mogłyby "
+                 "sprawdzić, z jakiej POPULACJI pochodzą dane, zebrać pomiary z różnych godzin i "
+                 "ważyć je według rzeczywistego ruchu oraz szukać danych, które mogłyby "
                  "wniosek OBALIĆ (fałsyfikacja) — zamiast zbierać potwierdzenia. Reguła: wniosek "
                  "jest tak mocny jak najsłabsze założenie, na którym stoi."
              ),
@@ -277,8 +278,9 @@ def fill() -> None:
              prompt=(
                  "Funkcja asynchroniczna pobiera strony w pętli i wykonuje `await`, ale program "
                  "przez cały czas zajmuje jeden rdzeń, a pozostałe zadania nie ruszają. Dodatkowo "
-                 "w środku jest `time.sleep(1)` „na wszelki wypadek”. Wyjaśnij oba objawy i "
-                 "nazwij dokładnie, co blokuje pętlę zdarzeń."
+                 "w środku jest `time.sleep(1)` „na wszelki wypadek”. Wyjaśnij oba objawy, "
+                 "rozdziel ich przyczyny (co blokuje pętlę, a co obciąża CPU) i nazwij "
+                 "dokładnie, co blokuje pętlę zdarzeń."
              ),
              max_tokens=1100,
              evaluator=must_have([
@@ -291,13 +293,18 @@ def fill() -> None:
                  ["to_thread", "run_in_executor", "executor", "wątek roboczy", "watek roboczy",
                   "bibliotek", "synchronicznego"],
                  ["create_task", "gather", "współbieżnie", "wspolbieznie", "równolegle", "rownolegle"],
+                 # F0416: sleep(0.2) daje wall 0.2 s przy cpu ~0 — spanie zatrzymuje
+                 # pętlę, ale NIE spala CPU; zajęty rdzeń ma osobną przyczynę.
+                 ["nie spala", "wątek śpi", "watek spi", "osobną przyczynę",
+                  "osobna przyczyne", "osobne źródło", "osobne zrodlo", "nie zawiesza"],
              ]),
              solution=(
                  "PĘTLA ZDARZEŃ (EVENT LOOP) jest jednowątkowa: `AWAIT` ODDAJE STEROWANIE tylko "
                  "wtedy, gdy wywołana funkcja naprawdę czeka asynchronicznie. `TIME.SLEEP` "
                  "BLOKUJE WĄTEK, więc pętla stoi i żadne inne ZADANIE nie może się wykonać — "
-                 "program zużywa jeden rdzeń w 100% i nie robi postępu w innych TASK-ach. "
-                 "`asyncio.sleep` zamiast tego oddaje sterowanie. Drugi objaw ma to samo źródło: "
+                 "to pierwszy objaw: brak postępu. Samo spanie NIE SPALA CPU (wątek śpi) — "
+                 "zajęty rdzeń ma OSOBNĄ PRZYCZYNĘ: synchroniczne LICZENIE albo await, który "
+                 "NIE ZAWIESZA wykonywania i kręci się bez oddawania sterowania. Innymi słowy "
                  "kod SYNCHRONICZNY (biblioteka bez wersji async, ciężkie liczenie, I/O plikowe) "
                  "wywołany bezpośrednio w korutynie blokuje PĘTLĘ ZDARZEŃ na cały czas trwania. "
                  "Poprawnie: używać `asyncio.sleep`, a kod blokujący wypchnąć do wątku przez "
@@ -375,8 +382,9 @@ def fill() -> None:
                  "sumie NIE MA. Intuicja zawodzi, bo przechodniość to warunek o KAŻDEJ parze "
                  "kroków w JEDNEJ relacji; sklejenie dwóch relacji tworzy NOWE ŚCIEŻKI `a → b → c`, "
                  "których żadna relacja osobno nie zawierała. Formalnie: przechodniość nie jest "
-                 "zachowana przez sumę (ani przez różnicę), ale jest zachowana przez PRZECIĘCIE i "
-                 "przez ZŁOŻENIE relacji przechodnich ze sobą. To ten sam typ błędu co „suma funkcji "
+                 "zachowana przez sumę (ani przez różnicę), ale jest zachowana przez PRZECIĘCIE. "
+                 "Złożenie dwóch różnych relacji przechodnich nie musi być przechodnie. "
+                 "To ten sam typ błędu co „suma funkcji "
                  "ciągłych jest ciągła, więc wszystko jest zachowane” — własność trzeba sprawdzić "
                  "dla operacji, nie założyć."
              ),

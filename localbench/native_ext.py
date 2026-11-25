@@ -118,7 +118,10 @@ def _run(cmd: list[str], cwd: str, timeout_s: int, stdin_data: str | None = None
 
 
 # --------------------------------------------------------------- PostgreSQL
-def _run_postgres_impl(query: str, setup: str, expected: list[tuple], timeout_s: int = 60) -> dict:
+def _run_postgres_impl(query: str, setup: str, expected: list[tuple], timeout_s: int = 60,
+                       required_columns: dict[int, str] | None = None,
+                       required_types: dict[int, tuple[int, ...]] | None = None,
+                       require_series: bool = False) -> dict:
     """Wykonuje SELECT w prawdziwym PostgreSQL i porównuje wynik z oczekiwanym.
 
     `expected` to lista krotek — porównujemy wartości po normalizacji typów
@@ -137,7 +140,7 @@ def _run_postgres_impl(query: str, setup: str, expected: list[tuple], timeout_s:
     if not (runner and node):
         raise ToolchainMissing("brak node lub paczki PGlite (tools/pg)")
 
-    payload = json.dumps({"setup": setup, "query": query})
+    payload = json.dumps({"setup": setup, "query": query, "requireGenerateSeries": require_series})
     # WASM rezerwuje duży obszar pamięci WIRTUALNEJ — RLIMIT_AS go ubija
     # ("WebAssembly.Memory(): could not allocate memory"). Jak przy JVM: sam timeout.
     # Katalog runnera/PGlite to kod projektu, nie katalog zadania: worker
@@ -158,6 +161,18 @@ def _run_postgres_impl(query: str, setup: str, expected: list[tuple], timeout_s:
 
     if not data.get("ok"):
         return {"passed": False, "output": f"błąd PostgreSQL: {data.get('error', '')[:400]}"}
+
+    if require_series and data.get("series_executed") is not True:
+        return {"passed": False, "output": "nie potwierdzono wymaganej zależności od pg_catalog.generate_series w analizie planu"}
+
+    columns = data.get("columns") or []
+    types = data.get("types") or []
+    for index, name in (required_columns or {}).items():
+        if index >= len(columns) or columns[index] != name:
+            return {"passed": False, "output": f"kolumna {index + 1}: wymagano aliasu {name!r}, otrzymano {columns}"}
+    for index, allowed in (required_types or {}).items():
+        if index >= len(types) or types[index] not in allowed:
+            return {"passed": False, "output": f"kolumna {index + 1}: wymagano typu OID {allowed}, otrzymano {types}"}
 
     def norm_row(row) -> tuple:
         if isinstance(row, dict):
@@ -193,7 +208,7 @@ def _run_postgres_impl(query: str, setup: str, expected: list[tuple], timeout_s:
 
 
 # ------------------------------------------------------------------- Kotlin
-def _run_kotlin_impl(code: str, timeout_s: int = 40) -> dict:
+def _run_kotlin_impl(code: str, timeout_s: int = 40, main_class: str | None = None) -> dict:
     """Kompiluje kod Kotlina przez kotlinc i uruchamia na JVM."""
     ktc = kotlinc_path()
     java = _which("java")
@@ -213,7 +228,8 @@ def _run_kotlin_impl(code: str, timeout_s: int = 40) -> dict:
             return {"passed": False, "stage": "kompilacja",
                     "output": f"KOMPILACJA NIEUDANA:\n{comp['output']}"}
         # JVM rezerwuje dużo pamięci wirtualnej — jak przy Javie, nie limitujemy RLIMIT_AS
-        run = _run([java, "-XX:+UseSerialGC", "-Xmx256m", "-jar", jar],
+        entry = ["-cp", jar, main_class] if main_class else ["-jar", jar]
+        run = _run([java, "-XX:+UseSerialGC", "-Xmx256m", *entry],
                    cwd=tmp, timeout_s=timeout_s, memory_mb=None)
         if run.get("blocked"):
             raise ToolchainMissing(run["output"])
@@ -221,15 +237,96 @@ def _run_kotlin_impl(code: str, timeout_s: int = 40) -> dict:
                 "output": run["output"] or "(brak wyjścia)"}
 
 
-def run_postgres(query: str, setup: str, expected: list[tuple], timeout_s: int = 60) -> dict:
+def run_postgres(query: str, setup: str, expected: list[tuple], timeout_s: int = 60,
+                 required_columns: dict[int, str] | None = None,
+                 required_types: dict[int, tuple[int, ...]] | None = None,
+                 require_series: bool = False) -> dict:
     from .sandbox import _stamp_policy
-    return _stamp_policy(_run_postgres_impl(query, setup, expected, timeout_s))
+    return _stamp_policy(_run_postgres_impl(query, setup, expected, timeout_s, required_columns, required_types, require_series))
 
 
-def run_kotlin(code: str, timeout_s: int = 40) -> dict:
+def run_kotlin(code: str, timeout_s: int = 40, main_class: str | None = None) -> dict:
     from .sandbox import _stamp_policy
-    return _stamp_policy(_run_kotlin_impl(code, timeout_s))
+    return _stamp_policy(_run_kotlin_impl(code, timeout_s, main_class))
 
+
+
+
+
+def _direct_b_elvis(code: str) -> bool:
+    """Wykrywa Elvis dla b oraz prostych aliasów b/b?.length (heurystyka)."""
+    import re
+    tokens = re.compile(r'"""[\s\S]*?"""|"(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\'|//[^\n]*|/\*[\s\S]*?\*/')
+    clean = tokens.sub(lambda m: re.sub(r'[^\n]', ' ', m.group()), code)
+    # Tylko proste przypisania val: bez zgadywania wartości wywołań i bez
+    # łączenia gałęzi. Kolejność deklaracji jest istotna.
+    aliases = {'b'}
+    declaration = re.compile(
+        r'\bval[ \t]+([A-Za-z_]\w*)[ \t]*(?::[ \t]*[\w?.<>]+[ \t]*)?='
+        r'[ \t]*\(*[ \t]*([A-Za-z_]\w*)[ \t]*(?:\?\.[ \t]*length)?[ \t]*\)*[ \t]*(?=[;\n}]|$)'
+    )
+    for assignment in declaration.finditer(clean):
+        name, source = assignment.groups()
+        if source in aliases:
+            aliases.add(name)
+    names = '|'.join(re.escape(name) for name in sorted(aliases, key=len, reverse=True))
+    for match in re.finditer(r'(?<![\w.])(?:' + names + r')\s*(?:\?\.\s*length)?\s*\)*\s*\?:', clean):
+        # `?: throw` / `?: error(...)` odrzuca null, nie podstawia wartości.
+        rest = clean[match.end():].lstrip()
+        if not re.match(r'(?:throw\b|error\s*\(|TODO\s*\()', rest):
+            return True
+    return False
+
+def _kotlin_null_probe(code: str) -> str | None:
+    """Podmienia dokładnie rozpoznane deklaracje; None oznacza brak sondy.
+
+    To nie jest parser Kotlina: pomijamy niejednoznaczne deklaracje zamiast
+    zgadywać ich zakres lub modyfikować napisy/komentarze.
+    """
+    import re
+    tokens = re.compile(r'"""[\s\S]*?"""|"(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\'|//[^\n]*|/\*[\s\S]*?\*/')
+    clean = tokens.sub(lambda m: re.sub(r'[^\n]', ' ', m.group()), code)
+    patterns = [
+        (re.compile(r'(?m)^[ \t]*val[ \t]+a[ \t]*:[ \t]*String[ \t]*\?[ \t]*=[ \t]*(null)\b'), '"cztery"'),
+        (re.compile(r'(?m)^[ \t]*val[ \t]+b[ \t]*:[ \t]*String[ \t]*\?[ \t]*=[ \t]*("kot")'), '"siedemn"'),
+    ]
+    changes = []
+    for pattern, replacement in patterns:
+        matches = [m for m in pattern.finditer(code) if clean[m.start():m.start(1)].strip()]
+        if len(matches) != 1:
+            return None
+        changes.append((matches[0].start(1), matches[0].end(1), replacement))
+    for start, end, replacement in sorted(changes, reverse=True):
+        code = code[:start] + replacement + code[end:]
+    return code
+
+
+def evaluate_kotlin(task, code: str) -> tuple[float, str]:
+    """Uruchom program, a jeśli zadanie wymaga, również test funkcji."""
+    if task.key == "kt-null-safety" and _direct_b_elvis(code):
+        return 0.0, "długość b nie może używać wartości zastępczej"
+    ok, detail = check_stdout(run_kotlin(code), task.expected_stdout or [])
+    if ok and task.key == "kt-null-safety":
+        probe = _kotlin_null_probe(code)
+        if probe is not None:
+            ok, detail = check_stdout(run_kotlin(probe), ['6', '7'])
+            if not ok:
+                detail = 'wynik nie zależy poprawnie od wartości a i b: ' + detail
+    if ok and task.key == "kt-when-wyrazenie" and task.kotlin_test_code:
+        ok, detail = check_kotlin_ocena(code, task.kotlin_test_code)
+    return (1.0 if ok else 0.0), detail
+
+def check_kotlin_ocena(code: str, test_code: str) -> tuple[bool, str]:
+    """Osobny proces JVM testuje funkcję; nie chroni przed manipulacją JVM."""
+    import re
+    package = re.search(r"(?m)^\s*package\s+([A-Za-z_][\w.]*)\s*(?:;|$)", code)
+    name = ((package.group(1) + ".") if package else "") + "__LocalbenchOcenaProbe"
+    probe = run_kotlin(code + "\n\n" + test_code, main_class=name)
+    expected = ["ndst"] * 3 + ["dostateczny"] * 3 + ["dobry"] * 3 + ["celujacy"] * 3
+    actual = [line.strip() for line in (probe.get("output") or "").splitlines()]
+    if not probe.get("passed") or actual != expected:
+        return False, "test funkcji ocena na zakresach i granicach: " + str(probe.get("output", ""))[:400]
+    return True, "PASS"
 
 def check_stdout(result: dict, expected_lines: list[str]) -> tuple[bool, str]:
     """Czy program wypisał dokładnie oczekiwane linie (tolerancja białych znaków)."""

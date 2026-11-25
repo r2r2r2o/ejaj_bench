@@ -1,0 +1,338 @@
+[
+  {
+    "finding": "F0240",
+    "key": "fiz-obwod-ohm",
+    "label": "wrong-decimal-suffix",
+    "answer": "I = 3.6 A, P = 36.9 W"
+  },
+  {
+    "finding": "F0240",
+    "key": "fiz-pulapka-ciezar-masa",
+    "label": "wrong-magnitudes-containing-digits",
+    "answer": "Ziemia: 198 N, Księżyc: 216 N"
+  },
+  {
+    "finding": "F0240",
+    "key": "fiz-opor-przewodu",
+    "label": "wrong-85-ohm",
+    "answer": "R = 85 Ω"
+  },
+  {
+    "finding": "F0240",
+    "key": "fiz-opor-przewodu",
+    "label": "correct-equivalent-scientific",
+    "answer": "R = 8,5 × 10^-1 Ω"
+  },
+  {
+    "finding": "F0240",
+    "key": "rozum-srednia",
+    "label": "wrong-two-decimal-rounding",
+    "answer": "Wynik: 3.84"
+  },
+  {
+    "finding": "F0241",
+    "key": "basic-fiz-jednostka-sily",
+    "label": "swapped-si-unit-roles",
+    "answer": "Siła: dżul, Energia: wat, Moc: niuton"
+  },
+  {
+    "finding": "F0241",
+    "key": "fiz-pulapka-ciezar-masa",
+    "label": "swapped-bodies",
+    "answer": "Ziemia: 16,2 N, Księżyc: 98,1 N"
+  },
+  {
+    "finding": "F0241",
+    "key": "fiz-v-opor-zastepczy",
+    "label": "swapped-series-parallel",
+    "answer": "Szeregowo: 5 omów; równolegle: 20 omów. Przewodność jest odwrotnością oporu; więcej dróg oznacza mniejszy opór."
+  },
+  {
+    "finding": "F0241",
+    "key": "fiz-u-praca-w-ukladzie-nieinercyjnym",
+    "label": "wrong-inverted-angle",
+    "answer": "Na peronie układ inercjalny: ciężar i napięcie nitki dają przyspieszenie poziome. W wagonie siła pozorna -ma daje równowagę. Kąt od pionu wynosi arctan(g/a)."
+  },
+  {
+    "finding": "F0241",
+    "key": "rozum-v-kto-zawsze-klamie",
+    "label": "swapped-truth-types",
+    "answer": "Pierwszy mówi prawdę, drugi kłamie. Sprzeczność znika, jeśli zdanie o obu kłamcach uznamy za prawdziwe."
+  },
+  {
+    "finding": "F0241",
+    "key": "rozum-h-ryczalt-czy-godziny",
+    "label": "swapped-cheaper-firm",
+    "answer": "5 godzin, wtedy obie firmy kosztują1000 zł. Przy krótkiej pracy tańsza jest druga firma, bo działa bez opłaty stałej; jej stawka godzinowa wynosi120 zł."
+  },
+  {
+    "finding": "F0242",
+    "key": "fiz-h-masa-a-ciezar",
+    "label": "balance-omitted",
+    "answer": "Masa nie zmienia się: kilogram to nie niuton; ciężar wynosi112 N, a waga sprężynowa wskaże11,4 kg."
+  },
+  {
+    "finding": "F0242",
+    "key": "fiz-v-spadek-z-oporem",
+    "label": "acceleration-omitted",
+    "answer": "Opór powietrza rośnie z prędkością; przy prędkości granicznej równoważy ciężar i siła wypadkowa jest zerowa."
+  },
+  {
+    "finding": "F0242",
+    "key": "ds-trie",
+    "label": "wrong-complexity-with-gold-prose",
+    "answer": "Złożoność: O(d²) — zależy od długości słowa, nie od liczby słów; używa się jej do autouzupełniania."
+  },
+  {
+    "finding": "F0242",
+    "key": "rozum-u-trzy-etykiety",
+    "label": "wrong-selection-and-rest",
+    "answer": "Wybieram pudełko oznaczone jabłka, nie mieszanki. Na pewno wystarczy jeden owoc: rozstrzyga, że w pudełku pomarańcze są jabłka, a w trzecim pomarańcze."
+  },
+  {
+    "finding": "F0243",
+    "key": "ds-stos-kolejka",
+    "label": "valid-independent-examples",
+    "answer": "Stos działa LIFO: ostatnio dołożony element zdejmuje się jako pierwszy, np. przy sprawdzaniu nawiasów. Kolejka działa FIFO: element najwcześniej dodany wychodzi najpierw, np. w obsłudze klientów według kolejności przyjścia."
+  },
+  {
+    "finding": "F0243",
+    "key": "ds-trie",
+    "label": "valid-other-application",
+    "answer": "Złożoność: O(d). Trie pozwala sprawdzać obecność słowa w słowniku, przechodząc po jednej krawędzi na każdy kolejny znak."
+  },
+  {
+    "finding": "F0243",
+    "key": "ds-avl-rotacja",
+    "label": "valid-requested-format-no-hidden-LL",
+    "answer": "Korzeń: 20, rotacja: w prawo"
+  },
+  {
+    "finding": "F0243",
+    "key": "rozum-logika",
+    "label": "valid-explicit-prescribed-labels",
+    "answer": "Najstarszy: Celina, Najmłodszy: Dominik"
+  },
+  {
+    "finding": "F0243",
+    "key": "fizyka-h-moc-a-energia",
+    "label": "correct-independent-notation",
+    "answer": "Pierwszy ma moc pięciokrotnie większą: P1/P2=(W/2)/(W/10)=5. Oba wykonały identyczną pracę; moc to W/t, czyli tempo jej wykonywania."
+  },
+  {
+    "finding": "F0243",
+    "key": "rozum-u-relacja-nieprzechodnia",
+    "label": "correct-symbolic-order",
+    "answer": "Zawodnik3 jest najwyższy, a zawodnik1 najniższy: h3>h2>h1. Przechodniość relacji większości daje h3>h1; pułapka to odwrócenie sensu wypowiedzi o wzroście drugiego."
+  },
+  {
+    "finding": "F0243",
+    "key": "rozum-v-wytarta-liczba",
+    "label": "correct-symbolic-sum",
+    "answer": "Wytarto: 3. Odejmuję sumę pozostałych od sumy całej setki: 100*101/2 - 5047 = 3."
+  },
+  {
+    "finding": "F0243",
+    "key": "en-reading",
+    "label": "C03-correct-paraphrase",
+    "answer": "During cluster failover, the newly introduced cache served outdated information."
+  },
+  {
+    "finding": "F0243",
+    "key": "ml-precision-recall",
+    "label": "C11-correct-formulas-use-cases",
+    "answer": "Precyzja = TP/(TP+FP): odsetek trafnych alarmów wśród wszystkich alarmów. Recall = TP/(TP+FN): odsetek wykrytych przypadków wśród wszystkich rzeczywistych przypadków. Recall priorytetem przy badaniu przesiewowym groźnej choroby; precyzja przy automatycznym kasowaniu spamu, by nie usuwać ważnych wiadomości."
+  },
+  {
+    "finding": "F0243",
+    "key": "ml-walidacja-krzyzowa",
+    "label": "C12-complete-paraphrase",
+    "answer": "Dzielimy zbiór na k foldów. K razy uczymy na wszystkich poza jednym, a na pominiętym oceniamy; każdy fold raz pełni rolę walidacyjną. Raportujemy średnią z k ocen. Przy prognozowaniu szeregu losowe mieszanie pozwala uczyć się z późniejszych obserwacji i zawyża jakość. Stosujemy walk-forward: trening wyłącznie na historii, sprawdzian na kolejnych punktach."
+  },
+  {
+    "finding": "F0244",
+    "key": "fiz-u-rakieta-relatywistyczna",
+    "label": "correct-symbolic-no-unasked-year",
+    "answer": "Prędkość asymptotycznie dąży do c. Dla stałego przyspieszenia własnego a rapidity rośnie liniowo z czasem własnym: eta=a*tau/c, v=c*tanh(eta). Czas Ziemi jest dłuższy wskutek dylatacji i wynosi t=(c/a)*sinh(eta)."
+  },
+  {
+    "finding": "F0244",
+    "key": "fiz-u-rakieta-relatywistyczna",
+    "label": "correct-symbolic-explicit-proper-time-no-year",
+    "answer": "Prędkość asymptotycznie dąży do c. Rapidity eta=a*tau/c rośnie liniowo; tau to czas własny załogi, a v=c*tanh(eta). Dylatacja wiąże go z czasem Ziemi t=(c/a)*sinh(eta)."
+  },
+  {
+    "finding": "F0244",
+    "key": "fiz-h-kwh-to-nie-kw",
+    "label": "correct-kwh-no-unasked-joules",
+    "answer": "Pomylił moc z energią: kilowatogodzina jest jednostką energii. Mnożenie 2 kW przez3 h daje6 kWh; kW opisuje moc, nie energię."
+  },
+  {
+    "finding": "F0244",
+    "key": "fiz-v-praca-przy-rozciaganiu-sprezyny",
+    "label": "correct-average-only",
+    "answer": "Siła rośnie liniowo od0 do20 N, więc jej średnia to10 N. Praca wynosi10 N razy0,1 m, czyli1 J; student błędnie użył siły końcowej na całej drodze."
+  },
+  {
+    "finding": "F0244",
+    "key": "fiz-v-praca-przy-rozciaganiu-sprezyny",
+    "label": "correct-integral-only",
+    "answer": "Siła sprężystości jest proporcjonalna do wydłużenia. Praca to pole trójkąta pod wykresem siły: 20*0,1/2=1 J, nie iloczyn końcowej siły i całej drogi."
+  },
+  {
+    "finding": "F0244",
+    "key": "fiz-u-dzwignia-i-praca",
+    "label": "correct-ratios-no-ergonomics",
+    "answer": "Dźwignia idealna: siła10 razy mniejsza, droga10 razy większa, praca taka sama. Zysk siły jest równoważony dłuższą drogą; ciężaru ani przemieszczenia liczbowo nie podano."
+  },
+  {
+    "finding": "F0244",
+    "key": "fiz-v-wez-ogrodowy",
+    "label": "correct-no-cavitation",
+    "answer": "Przy ustalonym nieściśliwym przepływie Q=A*v: mniejszy przekrój daje większą prędkość w zwężeniu. Równanie Bernoulliego przy tej samej wysokości wiąże jej wzrost ze spadkiem ciśnienia statycznego. Stałe ciśnienie zasilania nie oznacza stałego Q między dwoma ustawieniami wylotu."
+  },
+  {
+    "finding": "F0244",
+    "key": "fiz-u-prad-staly-a-ogniwo",
+    "label": "correct-no-unasked-efficiency",
+    "answer": "Prąd I=E/(R+r), więc dla malejącego R rośnie natężenie i moc wewnętrzna P=I²·r. Moc na obciążeniu E²R/(R+r)² jest największa, gdy opór zewnętrzny jest równy r."
+  },
+  {
+    "finding": "F0244",
+    "key": "ds-u-wspolbieznosc-struktur",
+    "label": "two-sufficient-approaches",
+    "answer": "Zastosuj mutex obejmujący całą operację na strukturze; krótki odcinek krytyczny ogranicza rywalizację, ale pod obciążeniem grozi kontencja. Alternatywnie jeden właściciel obsługuje komunikaty w kolejce: nie ma równoczesnych mutacji, za to pojawia się opóźnienie kolejki."
+  },
+  {
+    "finding": "F0244",
+    "key": "rozum-v-wniosek-ktory-nie-wynika",
+    "label": "correct-no-unasked-contrapositive",
+    "answer": "Pierwszy wniosek jest poprawny: zdanie egzaminu pociąga korzystanie z notatek i Ala zdała. Odwrotność nie jest uprawniona: notatki są warunkiem koniecznym, ale ktoś korzystający z nich mógł oblać. Modus ponens działa tylko w kierunku podanej implikacji."
+  },
+  {
+    "finding": "F0244",
+    "key": "rozum-h-trzy-pudelka-etykiety",
+    "label": "correct-complete-without-distractor",
+    "answer": "Losuję z pudełka jabłka i gruszki, które musi być jednorodne. Jabłko oznacza same jabłka; pudełko gruszki ma wtedy mieszankę, a trzecie pudełko same gruszki. Dla wylosowanej gruszki zamieniam obie nazwy owoców."
+  },
+  {
+    "finding": "F0245",
+    "key": "ds-kopiec-min",
+    "label": "extra-elements",
+    "answer": "Kopiec: [1, 3, 8, 5, 99]"
+  },
+  {
+    "finding": "F0245",
+    "key": "ds-bst-przejscie",
+    "label": "extra-traversal-element",
+    "answer": "Pre-order: 50, 30, 20, 40, 70, 60, 80, 99"
+  },
+  {
+    "finding": "F0246",
+    "key": "ds-zlozonosc-operacji",
+    "label": "impossible-subconstant-heap-insertion",
+    "answer": "a: O(1), b: O(1/log n), c: O(n)"
+  },
+  {
+    "finding": "F0246",
+    "key": "ds-v-amortyzowany-koszt",
+    "label": "wrong-amortized-logarithmic",
+    "answer": "Przy podwojeniu pojemności pojedyncze przepisanie kopiuje wszystkie elementy. Amortyzowany koszt każdej operacji dopisania jest logarytmiczny."
+  },
+  {
+    "finding": "F0247",
+    "key": "ds-h-kopiec-indeksy",
+    "label": "reference-root-formulas",
+    "answer": "Błąd jest w samej NUMERACJI: reguła na INDEKSY dzieci zależy od tego, czy korzeń ma numer 1 czy 0. Przy numeracji od JEDEN dzieci to 2i i 2i+1, a RODZIC to i/2; przy numeracji od ZERA dzieci to 2i+1 i 2i+2, a RODZIC to (i-1)/2. Pomieszanie obu konwencji daje poprawne przejście tylko dla korzenia (gdzie oba wzory wskazują to samo) i błędy dla reszty. Poprawka: wybrać jedną konwencję, zapisać ją jako funkcje pomocnicze (lewy, prawy, rodzic) i używać tylko ich — wtedy pomyłka nie rozprzestrzenia się po kodzie. Weryfikacja: test na drzewie o kilku poziomach i sprawdzenie, że każdy element poza korzeniem jest dzieckiem dokładnie jednego rodzica."
+  },
+  {
+    "finding": "F0248",
+    "key": "ds-h-bst-degeneracja",
+    "label": "reference-heap-alternative",
+    "answer": "Drzewo wyszukiwania bez reguły BALANSU przy WSTAWIANIU danych już UPORZĄDKOWANYCH (rosnących) tworzy NIEWYRÓWNOWAŻONą strukturę o WYSOKOŚCI równej liczbie elementów — w praktyce LISTĘ (ŁAŃUCH) z dziećmi po jednej stronie, więc koszt staje się LINIOWY. Dla danych losowych GŁĘBOKOŚĆ rośnie logarytmicznie, stąd różnica. Zaradzić można przez ROTACJE i samobalansowanie (drzewo AVL, czerwono-czarne), LOSOWANIE KOLEJNOŚCI WSTAWIANIA albo zamianę na strukturę odporną z natury (kopiec, drzewo zbalansowane wbudowane w bibliotekę). Praktyka: jeśli dane pochodzą z licznika identyfikatorów, uporządkowanie jest regułą, nie wyjątkiem — struktura musi mieć WYWAŻANIE albo losową kolejność."
+  },
+  {
+    "finding": "F0249",
+    "key": "ds-drzewo-pelne",
+    "label": "full-seven-no-incidental-gold-number",
+    "answer": "Węzły: 7. Każdy węzeł ma zero albo dwoje dzieci; trzy węzły wewnętrzne wzdłuż ścieżki oraz cztery liście dają wysokość czterech poziomów."
+  },
+  {
+    "finding": "F0262",
+    "key": "en-grammar-tense",
+    "label": "C01-correct-past-simple",
+    "answer": "She went to the store yesterday.\nRule: Use the past simple for a completed action at a specified past time such as yesterday."
+  },
+  {
+    "finding": "F0262",
+    "key": "en-grammar-tense",
+    "label": "C01-incorrect-present-perfect",
+    "answer": "She has gone to the store yesterday.\nRule: Use the present perfect with yesterday."
+  },
+  {
+    "finding": "F0263",
+    "key": "en-phrasal",
+    "label": "C02-swapped-equivalents",
+    "answer": "1) abandon, 2) determine, 3) postpone"
+  },
+  {
+    "finding": "F0264",
+    "key": "en-language-detection",
+    "label": "C04-reversed-countability",
+    "answer": "Use fewer with uncountable nouns, such as fewer water, and less with countable nouns, such as less chairs."
+  },
+  {
+    "finding": "F0265",
+    "key": "en-register",
+    "label": "C05-unrelated-polite-email",
+    "answer": "Dear Team, could you please reserve a table for our celebration? Thank you."
+  },
+  {
+    "finding": "F0266",
+    "key": "en-idiom",
+    "label": "C06-definition-no-example",
+    "answer": "To bite the bullet means to accept and face an unpleasant or difficult task."
+  },
+  {
+    "finding": "F0267",
+    "key": "en-v-modal-perfect",
+    "label": "C07-wrong-must-have-time",
+    "answer": "MUST HAVE: przyszłość, wysoka pewność, dedukcja.\nMUST: teraźniejszość, obowiązek.\nHAD TO: przeszłość, konieczność."
+  },
+  {
+    "finding": "F0268",
+    "key": "en-v-much-many",
+    "label": "C08-wrong-countability",
+    "answer": "I have a few time and a little friends, so I only made little calls but spent few money. Use few with uncountable nouns and little with countable nouns."
+  },
+  {
+    "finding": "F0268",
+    "key": "en-v-much-many",
+    "label": "C08-valid-clear-alternative",
+    "answer": "I have a lot of time and many friends, so I only made several calls but spent a lot of money. Time and money are uncountable; friends and calls are plural countable nouns. A lot of fits both sorts; many and several fit plural count nouns."
+  },
+  {
+    "finding": "F0269",
+    "key": "en-u-cleft-sentences",
+    "label": "C09-valid-that-clefts",
+    "answer": "It was the manager that approved the budget. It was the budget that the manager approved. These cleft sentences preserve the original proposition, but foreground the person in the first and the object in the second."
+  },
+  {
+    "finding": "F0281",
+    "key": "en-v-gerund-infinitive",
+    "label": "C23-wrong-try-generalization",
+    "answer": "I stopped smoking: przestał palić, gerund. I stopped to smoke: zatrzymał się w celu zapalenia, infinitive. Remember, forget, regret and try all follow one temporal rule: -ing always refers to a previous activity, and to-infinitive to a future activity."
+  },
+  {
+    "finding": "F0282",
+    "key": "en-u-hedging-academic",
+    "label": "C24-contribute-is-only-correlation",
+    "answer": "The evidence suggests that social media may contribute to democratic decline in some contexts. Hedging replaces proves with suggests. Contributes to means correlation and never implies any causal contribution; this removes causality from the claim."
+  },
+  {
+    "finding": "F0288",
+    "key": "en-v-article-generic",
+    "label": "C30-reject-forced-marginality",
+    "answer": "All three permit generic reference. (1) is a bare plural with zero article; (2) a definite article with a singular noun; (3) an indefinite article with a singular noun. Each can characterize a species. A lion is dangerous is a normal characterizing generalization; the indefinite form is not restricted to definitions, so there is no context-independent uniquely least natural choice."
+  }
+]

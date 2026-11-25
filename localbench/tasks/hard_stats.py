@@ -7,6 +7,7 @@ przy asymetrycznych wypłatach, fałszywe alarmy przy niskiej bazie.
 from __future__ import annotations
 
 from . import Task, number_is, register
+from ._ext import labeled_pair_guard
 from ..static_eval import must_have
 from ..util import numbers
 
@@ -184,31 +185,42 @@ def fill() -> None:
                      "• Kierunek B: mężczyźni 5/50, kobiety 40/100.\n"
                      "Łącznie: mężczyźni 65/150 (43,3%), kobiety 65/150 (43,3%). "
                      "Policz odsetki przyjęć dla obu płci na każdym kierunku i porównaj z wynikiem "
-                     "łącznym. Który kierunek faworyzuje kobiety, a który mężczyzn? Wyjaśnij, "
-                     "dlaczego wynik łączny odwraca kierunek zależności, i nazwij to zjawisko."),
+                     "łącznym. Który kierunek faworyzuje kobiety, a który mężczyzn? Sprawdź na "
+                     "liczbach, czy wynik łączny rzeczywiście ODWRACA kierunek zależności między "
+                     "płcią a przyjęciem, i nazwij to, co pokazują te liczby."),
              max_tokens=600,
+             # F0444: warstwy idą w PRZECIWNYCH kierunkach (A→M 60/50, B→K 40/10),
+             # a łącznie jest remis 43,3:43,3 — nie ma klasycznego odwrócenia Simpsona
+             # (to wymagałoby jednego kierunku w warstwach i przeciwnego łącznie).
              evaluator=must_have([
                  # UWAGA: gołe "a" łapało każdą literę — wymagamy nazwy kierunku/wniosku
-                 # kierunek A faworyzuje KOBIETY (50% vs 60% - nie; 60% M, 50% K)
-                 [["kierunek a faworyzuje mezczyzn", "a faworyzuje mezczyzn",
-                   "na a mezczyzni", "w a mezczyzni"]],
-                 [["kierunek b faworyzuje kobiet", "b faworyzuje kobiet",
-                   "na b kobiety", "w b kobiety"]],
-                 [["simpson", "paradoks", "agregacj", "zmienn", "ukryt"]],
+                 [["60%", "50%", "0,6", "0,5", "0.6", "0.5",
+                   "kierunek a faworyzuje mezczyzn",
+                   "a faworyzuje mezczyzn", "na a mezczyzni", "w a mezczyzni"]],
+                 [["40%", "10%", "0,4", "0,1", "0.4", "0.1",
+                   "kierunek b faworyzuje kobiet",
+                   "b faworyzuje kobiet", "na b kobiety", "w b kobiety"]],
+                 [["13/30", "remis", "równe", "rowne", "takie same",
+                   "nie odwraca", "nie ma odwrócenia", "nie ma odwrocenia",
+                   "brak odwrócenia", "brak odwrocenia", "nie jest klasyczn",
+                   "przeciwne kierunki", "przeciwnych kierunkach", "agregacj",
+                   "simpson"]],
              ]),
-             expect="Na kierunku A kobiety mają WYŻSZĄ zdolność przyjęcia (25/50 = 50%) niż "
-                    "mężczyźni (60/100 = 60%)? Nie — 50% < 60%, więc na A mężczyźni lepiej. "
-                    "Na B: kobiety 40% vs mężczyźni 10%. Łącznie obie grupy mają dokładnie "
-                    "43,3%, bo kobiety częściej aplikowały na trudniejszy kierunek. Klasyczny "
-                    "paradoks Simpsona — kierunek (A/B) jest zmienną zakłócającą.",
-             solution='KIERUNEK A FAWORYZUJE MĘŻCZYZN: przyjęto 60% mężczyzn i 50% kobiet. KIERUNEK B FAWORYZUJE KOBIETY: przyjęto 40% kobiet i tylko 10% mężczyzn. Ale w sumie obie płcie mają 43,3%, bo kobiety składały się głównie na kierunek B (trudniejszy), a mężczyźni na A — to PARADOKS SIMPSONA, czyli odwrócenie zależności po AGREGACJI warstw.'),
+             expect="Kierunek A faworyzuje mężczyzn (60/100 = 60% vs 25/50 = 50%), kierunek B "
+                    "faworyzuje kobiety (40/100 = 40% vs 5/50 = 10%). Łącznie obie płcie mają "
+                    "dokładnie 43,3% (65/150, remis), bo kobiety częściej aplikowały na "
+                    "trudniejszy kierunek. To NIE jest klasyczne odwrócenie Simpsona: warstwy "
+                    "idą w przeciwnych kierunkach, a agregacja daje remis, nie odwrócenie.",
+             solution='KIERUNEK A FAWORYZUJE MĘŻCZYZN: przyjęto 60% mężczyzn (60/100) i 50% kobiet (25/50). KIERUNEK B FAWORYZUJE KOBIETY: przyjęto 40% kobiet (40/100) i tylko 10% mężczyzn (5/50). Łącznie obie płcie mają 43,3% (65/150 = 13/30, REMIS), bo kobiety składały się głównie na trudniejszy kierunek B, a mężczyźni na A. To NIE JEST klasyczne odwrócenie Simpsona: warstwy idą w PRZECIWNYCH KIERUNKACH, więc wynik łączny niczego nie odwraca — agregacja zmienia obraz (remis zamiast różnic), ale odwrócenie wymagałoby jednego kierunku w warstwach i przeciwnego łącznie.'),
 
         Task(key="stat-hard-5-mediana-parzysta", domain="statystyka", difficulty=3,
              title="Statystyka: mediana i rozstęp przy parzystej liczbie danych",
              prompt=("Dane: 3, 7, 8, 10, 12, 15. Podaj medianę oraz rozstęp (max − min). "
                      "Napisz obie liczby."),
              max_tokens=350,
-             evaluator=_two_values(9.0, 12.0),
+             evaluator=labeled_pair_guard(
+                 [(r"mediana\w*", 9.0, 0.01), (r"rozst[eę]p\w*", 12.0, 0.01)],
+                 _two_values(9.0, 12.0)),
              expect="Mediana = (8+10)/2 = 9 (przy parzystej liczbie uśredniamy dwa środkowe). "
                     "Rozstęp = 15 − 3 = 12. Pułapka: wzięcie tylko jednej ze środkowych wartości "
                     "(8 albo 10) zamiast średniej.",
@@ -220,23 +232,35 @@ def fill() -> None:
              title="Statystyka: korelacja bez przyczynowości w praktyce (ekstremalne)",
              prompt=("Sprzedaż lodów i liczba utonięć są silnie skorelowane w skali roku "
                      "(r = 0,9). Ktoś wnioskuje: „lody powodują utonięcia”. Podaj zmienną "
-                     "zakłócającą oraz wyjaśnij, jak zmieniłby się wynik, gdyby policzyć "
-                     "korelację tylko w miesiącach letnich."),
+                     "zakłócającą oraz wyjaśnij, czy z rocznego r = 0,9 wynika, ile wyniesie "
+                     "korelacja policzona tylko w miesiącach letnich."),
              max_tokens=550,
+             # F0445: roczne r = 0,9 NIE wyznacza letniego r (przykłady dają +1
+             # albo −1 przy tym samym pooled r); lato też nie ustala temperatury.
              evaluator=must_have([
                  [["temperatur", "upal", "gorac", "gorąc", "pogod", "sezon", "lato"]],
-                 [["spad", "spadl", "spadł", "spada", "zmalej", "zmalał", "znik", "znikn",
-                   "slabsz", "słabsz", "nieistotn", "zero"]],
-                 [["zakloc", "zakłóc", "confound", "wspoln", "wspóln", "trzecia"]],
+                 [["nie wynika", "nie da się wywnioskować", "nie da sie wywnioskowac",
+                   "nie można wywnioskować", "nie mozna wywnioskowac",
+                   "nie wyznacza", "niejednoznaczn", "nie identyfik", "nie wiadomo",
+                   "dowolna", "dowolny", "dowolnego znaku", "+1", "−1",
+                   "zależy od danych", "zalezy od danych"]],
+                 [["zakloc", "zakłóc", "confound", "wspoln", "wspóln", "trzecia",
+                   "nie ustala", "lato to nie stała", "lato to nie stala",
+                   "latem też się zmienia", "latem tez sie zmienia",
+                   "zmienność w lecie", "zmiennosc w lecie"]],
              ]),
-             expect="Zmienną zakłócającą jest temperatura / sezon (upał). Upał jednocześnie "
-                    "zwiększa sprzedaż lodów i liczbę kąpieli (a więc i utonięć). Po policzeniu "
-                    "korelacji TYLKO w miesiącach letnich (czyli przy ustalonej temperaturze) "
-                    "związek powinien zniknąć lub mocno osłabnąć — bo zniknie źródło wspólnej zmienności.",
+             expect="Zmienną zakłócającą jest temperatura / sezon (upał): wspólna przyczyna obu "
+                    "zjawisk. Z rocznego r = 0,9 NIE wynika letnie r — przy tym samym pooled r "
+                    "lato może dać +1 albo −1 w zależności od danych. Lato nie ustala temperatury "
+                    "(w lipcu bywa 18 i 34 stopnie), więc upał zostaje wiarygodnym zakłóceniem, "
+                    "a nie udowodnionym wnioskiem.",
              solution="Zmienna zakłócająca (confound) to temperatura: wspólna przyczyna obu "
-                      "zjawisk. Po ograniczeniu analizy do miesięcy letnich, czyli przy ustalonej "
-                      "temperaturze, korelacja spada niemal do zera — związek znika, więc był "
-                      "pozorny i nie ma podstaw do wniosku o przyczynowości."),
+                      "zjawisk. Ale z rocznego r = 0,9 nie wynika, ile wyniesie korelacja letnia: "
+                      "dwa zbiory po cztery punkty mają ten sam pooled r = 0,9, a w lecie jeden "
+                      "daje +1, drugi −1 — znak i siła zależą od danych, nie od rocznej liczby. "
+                      "Dodatkowo lato nie ustala temperatury (w lipcu bywa 18 i 34 stopnie), więc "
+                      "ograniczenie do lata nie usuwa zmienności wspólnej przyczyny. Upał zostaje "
+                      "wiarygodnym zakłóceniem (confound), ale sam prompt go nie dowodzi."),
 
         Task(key="stat-hard-6-przedzial", domain="statystyka", difficulty=4,
              title="Statystyka: co naprawdę znaczy przedział ufności 95%",
@@ -265,22 +289,38 @@ def fill() -> None:
                  # czyli w WYLICZENIE błędu. Teraz grupa wymaga deklaracji wyboru:
                  # albo czasownik wyboru przy literze, albo „(b) jest poprawna"
                  # w formie oznajmującej. Pilnuje tego bramka `_wybor_litery()`.
-                 # B.2x: wzorce deklaracji wyboru. Bramka `_wybor_litery()` sprawdza
-                 # je na POCZĄTKU odpowiedzi; tutaj zostają, żeby grupa liczyła się
-                 # do sumy (inaczej 4 grupy dawały maksimum 3/4).
-                 ["poprawna jest (b)", "poprawna jest b", "poprawna interpretacja to (b)",
-                  "poprawna interpretacja to b", "prawidłowa jest (b)", "prawidlowa jest (b)",
+                 # F0438: deklarację wyboru sprawdza już bramka `_wybor_litery()`;
+                 # grupa 1 to sens pokrycia (parafraza dopuszczalna), nie cytat.
+                 # Dobicie 2026-11-24 (test_wybranie_b): bramka daje tylko pass/fail
+                 # całości, a krótkie wskazanie B z częściowym uzasadnieniem musi
+                 # zaliczyć grupę — wracają HEAD-owe deklaracje jako alternatywy.
+                 # Bezpieczne: bramka i tak zeruje odpowiedzi wybierające (A).
+                 ["95% takich przedziałów", "95% takich przedzialow", "95% przedziałów",
+                  "95% przedzialow", "przedziałów pokrywa", "przedzialow pokrywa",
+                  "pokrywa prawdziw", "pokryje prawdziw", "zawiera prawdziw",
+                  "powtarzanych prób", "powtarzanych prob", "powtarzaniu",
+                  "długim okresie", "dlugim okresie", "procedura", "częstościow",
+                  "czestosciow", "95 ze 100", "19 na 20", "19/20",
+                  "poprawna jest (b)", "poprawna jest b",
+                  "poprawna interpretacja to (b)", "poprawna interpretacja to b",
+                  "prawidłowa jest (b)", "prawidlowa jest (b)",
                   "odpowiedź b", "odpowiedz b", "wybieram b", "odpowiedz b.",
                   "odpowiedź b.", "b jest poprawna", "(b) jest poprawna",
-                  # `_norm()` NIE usuwa markdownu — model pisze **B**, `B`, *B*
                   "**b** jest poprawna", "**b** jest prawidlowa", "`b` jest poprawna",
                   "*b* jest poprawna", "**b** jest", "b) jest poprawna"],
                  # (A) myli: parametr traktowany jako zmienna losowa
                  [["nie jest losow", "nie jest zmienn", "jest stał", "jest stal", "ustalon",
-                   "nie zmienia sie", "nie podlega losowan"]],
+                   "nie zmienia sie", "nie podlega losowan", "stała liczba",
+                   "stala liczba", "jedna liczba", "nie ma rozkładu", "bez rozkładu",
+                   "nie zależy od próby", "nie zalezy od proby", "taki sam",
+                   "ten sam parametr"]],
                  # (C) myli: przedział ufności vs rozrzut obserwacji
                  [["rozrzut", "rozstęp", "rozstep", "zakres obserwacji", "nie przedział",
-                   "nie jest przedziałem", "predykcyjn", "przedział dla średniej"]],
+                   "nie jest przedziałem", "predykcyjn", "przedział dla średniej",
+                   "nie dla pojedynczych", "nie dla pojedynczej",
+                   "nie opisuje obserwacji", "zmienność osobnicza",
+                   "zmiennosc osobnicza", "średnia, nie obserwacje",
+                   "srednia, nie obserwacje", "dotyczy średniej", "dotyczy sredniej"]],
             ])),
              expect="Poprawna jest (B). Przedział ufności to procedura: przy powtarzaniu losowań "
                     "95% TAKICH przedziałów pokryje prawdziwy parametr. (A) jest błędne, bo "
@@ -294,23 +334,35 @@ def fill() -> None:
         Task(key="stat-vhard-3-pulapka-sredniej", domain="statystyka", difficulty=5,
              title="Statystyka: ten sam zbiór, dwie sprzeczne średnie (ekstremalne)",
              prompt=("Firma podaje: „nasz klient wydaje średnio 120 zł”. Analityk liczy na tych "
-                     "samych danych średnią 45 zł. Obie liczby są poprawne przy różnych założeniach. "
+                     "samych danych sprzedażowych z kwartału średnią 45 zł; populacja to klienci "
+                     "z co najmniej jednym zakupem. Obie liczby są poprawne przy różnych założeniach. "
                      "Wyjaśnij, jak to możliwe, i podaj, która liczba jest właściwa do pytania "
                      "„ile średnio wydaje jeden klient”."),
              max_tokens=600,
+             # F0446: klientów jest MNIEJ niż transakcji, więc średnia NA KLIENTA
+             # jest WIĘKSZA (120 zł), a na transakcję mniejsza (45 zł) — wzorzec
+             # miał role i nierówność odwrócone. Spójne warianty alternatywne
+             # (inna populacja/okno) przechodzą grupami mechanizmu.
              evaluator=must_have([
                  [["paragon", "transakcj", "zamowien", "zamówień", "rachunk"]],
                  [["klient", "osob", "kupujac", "kupując", "kupujacy", "kupujący"]],
                  [["mianownik", "dziel", "dziele", "dzielenie", "przez liczbe", "przez liczbę",
                    "na transakcj", "na klienta", "na osobe", "na osobę"]],
+                 [["120 na klienta", "120 zł na klienta", "na klienta 120",
+                   "120 to na klienta", "120 — na klienta", "mniejszy mianownik",
+                   "mianownik mniejszy", "większa średnia", "wieksza srednia",
+                   "klientów jest mniej", "klientow jest mniej",
+                   "transakcji jest więcej", "transakcji jest wiecej",
+                   "na klienta wypada więcej", "na klienta wypada wiecej"]],
              ]),
-             expect="Różnica jest w mianowniku: 120 zł to średnia NA TRANSAKCJĘ (paragon), "
-                    "a 45 zł to średnia NA KLIENTA. Klient robi kilka transakcji, więc dzielenie "
-                    "przez liczbę klientów (mniejszą) daje mniej. Do pytania „ile średnio wydaje "
-                    "jeden klient” właściwa jest 45 zł — ale trzeba jawnie powiedzieć, przez co dzielimy.",
-             solution="Obie liczby są poprawne, bo dzielą inną sumę przez inny mianownik: 120 zł "
-                      "to średnia na transakcję (paragon), 45 zł — na klienta (klient robi kilka "
-                      "zakupów, więc mianownik jest mniejszy... a suma ta sama). Do pytania o "
-                      "wydatki jednego klienta właściwe jest 45 zł; bez zdefiniowania mianownika "
+             expect="Różnica jest w mianowniku: 120 zł to średnia NA KLIENTA, a 45 zł to średnia "
+                    "NA TRANSAKCJĘ (paragon). Klientów jest mniej niż transakcji, więc mniejszy "
+                    "mianownik daje większą średnią. Do pytania „ile średnio wydaje jeden klient” "
+                    "właściwe jest 120 zł — ale trzeba jawnie powiedzieć, przez co dzielimy.",
+             solution="Obie liczby są poprawne, bo dzielą tę samą sumę przez inny mianownik: 120 zł "
+                      "to średnia NA KLIENTA, 45 zł — NA TRANSAKCJĘ (paragon). Klientów jest mniej "
+                      "niż transakcji (każdy robi co najmniej jeden zakup), więc mniejszy mianownik "
+                      "daje większą średnią: 120 na klienta, 45 na paragon. Do pytania o wydatki "
+                      "jednego klienta właściwe jest 120 zł; bez zdefiniowania mianownika "
                       "każda średnia jest niejednoznaczna."),
     ])

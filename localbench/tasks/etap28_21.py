@@ -77,18 +77,13 @@ def fill() -> None:
                  ["wycofan", "rollback", "poprzedni", "wstecz", "rewizj", "historia"],
                  ["przyczyn", "opis", "log", "zdarzen", "nie usuwaj", "zachowaj", "diagnoz"],
              ]),
-             solution=(
-                 "Aktualizacja krok po kroku (ROLLING) przesuwa zasoby partiami i czeka, aż nowe "
-                 "będą GOTOWE. Jeśli nowa wersja nie przechodzi SONDY/albo nie startuje, "
-                 "aktualizacja staje na progu dostępności i dalej nie idzie — to zachowanie "
-                 "POPRAWNE, chroni przed pełną awarią. Postępowanie: (1) nie usuwać zasobów, "
-                 "zebrać PRZYCZYNĘ z opisu, dzienników i zdarzeń; (2) WYCOFAĆ się do POPRZEDNIEJ "
-                 "REWIZJI z HISTORII, żeby przywrócić działanie; (3) dopiero potem naprawić "
-                 "przyczynę w nowej wersji. Uwaga: parametry strategii (maksymalna niedostępność "
-                 "i maksymalny nadmiar) decydują, ile zapasu jest w trakcie — przy jednej "
-                 "instancji nie ma gdzie się cofnąć bez przerwy, więc warto mieć zapas."
-             ),
-             expect="Aktualizacja czeka na gotowość nowych zasobów; wycofać do poprzedniej rewizji, potem diagnozować."),
+             solution=("RollingUpdate czeka na gotowość nowych Podów; błędna sonda lub problem "
+                       "uruchomienia może zatrzymać aktualizację. Zbierz opis, zdarzenia i logi, "
+                       "sprawdź historię i wycofaj do poprzedniej rewizji. Przy jednej replice "
+                       "maxUnavailable: 0 i maxSurge: 1 mogą utrzymać stary zdrowy Pod, aż nowy "
+                       "będzie gotowy, jeśli są zasoby i aplikacja na to pozwala. To nie gwarantuje "
+                       "dostępności, gdy jedyny stary Pod już nie działa."),
+             expect="Sprawdzić gotowość, przyczynę i historię, wykonać rollback; strategia surge i stan starego Poda warunkują dostępność."),
 
         # ═══════════════════════════════════════════════════════════ KUBERNETES V ══
         Task(key="k8s-v-pamiec-limit", domain="kubernetes", difficulty=4,
@@ -97,7 +92,7 @@ def fill() -> None:
              prompt=(
                  "Zasób co jakiś czas restartuje się bez śladu w dzienniku aplikacji; kod kończy "
                  "się nagle, bez wyjątku. Wyjaśnij, jaki mechanizm to powoduje, i jak odróżnić "
-                 "dwa rodzaje limitu pamięci."
+                 "limit pamięci kontenera od presji pamięci na węźle i roli request."
              ),
              max_tokens=650,
              evaluator=must_have([
@@ -106,20 +101,13 @@ def fill() -> None:
                  ["143", "137", "sygnał", "sygnal", "wyjścia", "wyjscia", "ostatni stan", "powód zakończenia", "powod zakonczenia"],
                  ["próg", "prog", "wolniejsz", "średni", "sredni", "narast", "szczyt", "profiluj"],
              ]),
-             solution=(
-                 "Dwa mechanizmy wyglądają podobnie. (1) Przekroczenie LIMITU pamięci kontenera "
-                 "kończy proces sygnałem zabicia (KOD 137) — w dzienniku aplikacji nie ma nic, "
-                 "bo proces nie zdążył nic napisać; widać to w POWODZIE zakończenia i OSTATNIM "
-                 "STANIE zasobu. (2) Przekroczenie ŻĄDAŃ (request) na węźle powoduje, że "
-                 "HARMONOGRAM w ogóle nie umieści zasobu albo usunie go przy nacisku na pamięć "
-                 "(ewiction) — też bez błędu aplikacji. Rozróżnienie: sprawdzić, czy to limit "
-                 "kontenera, czy nacisk na węźle. Naprawa: ŻĄDANIA ustawić na realne zużycie w "
-                 "SPOCZYNKU, LIMIT na SZCZYT z zapasem — ale nie na sztywno „dużo”, bo zbyt "
-                 "wysoki limit pozwala jednemu zasobowi zjeść węzeł, a zbyt niski gwarantuje "
-                 "zabijanie. Warto PROFILOWAĆ zużycie i ustalać wartości z danych, nie z "
-                 "przeczucia."
-             ),
-             expect="Limit kontenera daje zabicie (kod 137), żądania na węźle dają brak miejsca; profilować zużycie."),
+             solution=("Limit memory kontenera może przy presji pamięci doprowadzić do OOMKilled; "
+                       "sprawdź ostatni stan, powód zakończenia i kod 137 oraz zdarzenia. Request to "
+                       "wartość używana przy planowaniu, nie drugi sufit: samo przekroczenie request "
+                       "nie zabija procesu. Przy MemoryPressure kubelet może wyeksmitować Pod, "
+                       "uwzględniając m.in. priorytet i zużycie względem żądania; scheduler wybiera "
+                       "węzeł, a nie usuwa działającego Poda. Profiluj rzeczywiste zużycie i szczyt."),
+             expect="OOMKilled i cgroup to co innego niż eviction przez kubelet; request nie jest limitem zużycia."),
 
         Task(key="k8s-v-konfiguracja-w-obrazie", domain="kubernetes", difficulty=4,
              tags=["statyczna"],
@@ -166,19 +154,14 @@ def fill() -> None:
                  ["wybór", "wybor", "etykiet", "label", "kierunek", "ruch przychodz", "wychodz", "wychodz"],
                  ["obserwacj", "audyt", "tryb", "log", "najpierw", "etap", "stopniow", "stopniow"],
              ]),
-             solution=(
-                 "Zasady działają na zasadzie DOMYŚLNEGO OTWARCIA: dopóki nie ma żadnej, cały "
-                 "ruch jest DOZWOLONY. Pierwsza zasada, która WYBIERA dany zasób etykietami, "
-                 "przełącza go w tryb DOMYŚLNEGO ODMOWY — i od tej chwili przepuszczone jest "
-                 "tylko to, co JAWNIE wymieniono, w DANYM KIERUNKU. Dlatego wdrożenie „wszystkich "
-                 "zasad naraz” zrywa ruch: zapomniano o ruchu odpowiedzi, o usługach "
-                 "systemowych (DNS!) i o sondach. Wdrażanie: (1) NAJPIERW obserwacja i tryb "
-                 "tylko raportujący (albo rejestrowanie przepływów), żeby zobaczyć rzeczywiste "
-                 "zależności; (2) potem zasady ETAPAMI, obszar po obszarze; (3) osobna zasada "
-                 "dla DNS i sond; (4) reguła domyślnej odmowy dla całej przestrzeni nazw jako "
-                 "ostatni krok, gdy wszystko jest opisane."
-             ),
-             expect="Domyślnie wszystko otwarte; pierwsza zasada wybierająca zasób zamyka. Wdrażać etapami, pamiętać o DNS i sondach."),
+             solution=("Bez wybierającej polityki Pod jest domyślnie nieizolowany. NetworkPolicy "
+                       "wybiera Pody etykietami i izoluje oddzielnie kierunek ingress lub egress; "
+                       "zezwolenia z kilku polityk się sumują. Zezwól na wymagane połączenia po obu "
+                       "stronach, w tym DNS. Odpowiedzi na dozwolone połączenia są dozwolone automatycznie, "
+                       "a standardowa NetworkPolicy dopuszcza ruch między Podem i jego węzłem, więc "
+                       "sondy lokalnego kubeleta nie wymagają osobnej reguły. Rozszerzenia CNI mogą "
+                       "działać inaczej. Najpierw obserwacja przepływów, potem zmiany etapami."),
+             expect="Izolacja kierunkowa i suma zezwoleń; DNS i inicjowanie połączeń, odpowiedzi i ruch własnego węzła mają wyjątki; wdrażać etapami."),
 
         # ═══════════════════════════════════════════════════════════ KUBERNETES U ══
         Task(key="k8s-u-dostep-do-sekretow", domain="kubernetes", difficulty=5,

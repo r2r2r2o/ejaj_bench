@@ -224,33 +224,25 @@ def fill() -> None:
         Task(key="java-u-poziom-izolacji", domain="java", difficulty=5,
              title="Java: raport widzi wiersze, których nigdy nie było",
              prompt=(
-                 "Raport uruchamiany w trakcie pracy aplikacji pokazuje sumę, która nie "
+                 "Raport złożony z wielu zapytań uruchamiany w trakcie pracy aplikacji pokazuje sumę, która nie "
                  "odpowiada żadnemu stanowi bazy: część wierszy już jest, część jeszcze nie. "
                  "Opisz, jaka właściwość transakcji za to odpowiada i jak wybrać poziom izolacji "
                  "świadomie."
              ),
              max_tokens=800,
              evaluator=must_have([
-                 ["poziom izolacji", "izolacj", "isolation", "read committed", "repeatable"],
-                 ["niepowtarzaln", "niejednoznacz", "phantom", "duch", "ulotn", "wiersze pojawiają"],
-                 ["spójn", "spojn", "snapshot", "migawk", "odczyt migawk", "jednolity obraz"],
-                 ["blokad", "lock", "zakres", "przedział", "przedzial", "serializ", "kolejkowan"],
-                 ["koszt", "wydajnoś", "wydajnosc", "współbieżn", "wspolbiezn", "wycofan", "konflikt"],
+                 ["read committed", "izolacj", "isolation"],
+                 ["snapshot", "migawk", "spójn", "spojn"],
+                 ["repeatable read", "powtarzaln", "serializ"],
+                 ["koszt", "współbieżn", "wspolbiezn", "wycofan", "konflikt", "retry", "ponowien"],
              ]),
-             solution=(
-                 "Za objaw odpowiada POZIOM IZOLACJI. Przy domyślnym poziomie odczytu "
-                 "zatwierdzonego każda instrukcja widzi inny stan, więc długi raport czyta "
-                 "NIEJEDNOLITY obraz w czasie — pojawiają się WIERSZE DUCHY i suma nie "
-                 "odpowiada żadnemu momentowi. Rozwiązania: podnieść poziom do powtarzalnego "
-                 "odczytu albo lepiej do odczytu ze SPÓJNEJ MIGAWKI (snapshot), gdzie cała "
-                 "transakcja widzi JEDEN obraz danych; w niektórych bazach trzeba jeszcze "
-                 "zadbać o BLOKADĘ ZAKRESU, bo inaczej duplikaty nadal występują. Cena jest "
-                 "realna: dłuższe transakcje zwiększają sprzeczność z WSPÓŁBIEŻNOŚCIĄ, mogą "
-                 "powstawać KONFLIKTY wymagające WYCOFANIA transakcji i ponowienia. Dlatego "
-                 "poziom izolacji dobiera się do konkretnego odczytu, a nie globalnie „na "
-                 "wszelki wypadek”."
-             ),
-             expect="Poziom izolacji i niejednolity obraz; migawka lub serializacja, kosztem współbieżności i wycofań."),
+             solution=("Izolacja wpływa na spójność wielozapytaniowego raportu. Na przykład "
+                       "w PostgreSQL READ COMMITTED tworzy migawkę dla każdej instrukcji, "
+                       "więc różne zapytania mogą widzieć różne zatwierdzone stany. REPEATABLE READ "
+                       "w jednej transakcji daje spójną migawkę transakcji. Zależnie od bazy i "
+                       "wymagań możliwa jest serializacja; sprawdź koszty długich transakcji, "
+                       "współbieżność i konieczność ponowienia po konflikcie."),
+             expect="Dla wielozapytaniowego raportu dobierz izolację właściwą dla bazy; PostgreSQL REPEATABLE READ zapewnia migawkę transakcji, z kosztami długich transakcji."),
 
         Task(key="java-u-kontekst-ladowania", domain="java", difficulty=5,
              title="Java: klasa widzi inną kopię typu niż reszta aplikacji",
@@ -300,9 +292,10 @@ def fill() -> None:
                  "WSPÓŁDZIELONEJ, MUTOWALNEJ kolekcji — to EFEKT UBOCZNY i WYŚCIG, więc elementy "
                  "giną albo trafiają dwa razy. Poprawnie: potok ma być BEZSTANOWY, a wynik "
                  "zbiera ZBIERACZ (collector) albo REDUKCJA, która zakłada nowy AKUMULATOR na "
-                 "wątek i scala je na końcu. Drugi objaw to utrata KOLEJNOŚCI — równoległy "
-                 "potok domyślnie nie zachowuje kolejności spotkania, więc jeśli ma znaczenie, "
-                 "trzeba ją jawnie wymusić (co ogranicza równoległość). Trzecia rzecz to "
+                 "wątek i scala je na końcu. KOLEJNOŚĆ zależy od źródła i operacji: uporządkowany "
+                 "List.parallelStream().map(...).toList() zachowuje encounter order, natomiast "
+                 "forEach z efektami ubocznymi nie gwarantuje kolejności; forEachOrdered ją zachowuje. "
+                 "Trzecia rzecz to "
                  "OPŁACALNOŚĆ: podział (Spliterator) i scalanie mają NARZUT, więc zysk jest "
                  "tylko przy dużych, kosztownych porcjach i danych, które dobrze się dzielą; "
                  "przy małych zadaniach albo źródle o złym PODZIALE wynik jest gorszy niż "

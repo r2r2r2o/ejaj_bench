@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from . import Task, register
 from ..static_eval import must_have
+from ._soap_review import fault_body
 
 
 def fill() -> None:
@@ -106,18 +107,12 @@ def fill() -> None:
                  ["nawias", "nawias klamrow", "granic", "granice nazwy", "dwukropek", "ogranicz"],
                  ["format", "operator", "składni", "skladni", "unikaj", "nie buduj", "łączen", "laczen"],
              ]),
-             solution=(
-                 "Tekst w APOSTROFACH (pojedyncze cudzysłowy) jest DOSŁOWNY — nic się nie "
-                 "PODSTAWIA. Tekst w cudzysłowach PODWÓJNYCH jest ROZWIJANY, ale tylko dla "
-                 "prostych nazw zmiennych: przy sklejeniu nazwy ze znakiem (dwukropek, "
-                 "właściwość) silnik nie wie, gdzie kończy się NAZWA — trzeba wtedy użyć NAWIASÓW "
-                 "KLAMROWYCH, żeby GRANICE nazwy były jednoznaczne. Dlatego ten sam napis w "
-                 "różnych miejscach daje różne wyniki. Bezpieczne budowanie: używać OPERATORA "
-                 "FORMATU albo składania części zamiast żmudnej interpolacji; przy danych z "
-                 "zewnątrz nie składać tekstu poleceń w ogóle, a przekazywać PARAMETRY — bo "
-                 "podstawienie do tekstu polecenia to wstrzyknięcie kodu."
-             ),
-             expect="Apostrofy bez podstawiania, cudzysłowy rozwijają; granice nazwy w nawiasach, format zamiast sklejania."),
+             solution=("Pojedyncze cudzysłowy są dosłowne, podwójne rozwijają zmienne. "
+                       "Nawiasy klamrowe wyznaczają granice nazwy: ${name}: ; "
+                       "dostęp do właściwości w tekście wymaga podwyrażenia $($object.Property), "
+                       "a nie ${object.Property}. Operator formatu -f też pozwala budować tekst. "
+                       "Dane przekazuj jako parametry zamiast tworzyć tekst polecenia."),
+             expect="Pojedyncze cudzysłowy są dosłowne, podwójne interpolują. ${name}: wyznacza granice nazwy; $($object.Property) oblicza właściwość. Można użyć -f i parametrów."),
 
         Task(key="ps-v-pulapka-wynik-pusty", domain="powershell", difficulty=4,
              tags=["statyczna"],
@@ -157,25 +152,18 @@ def fill() -> None:
              ),
              max_tokens=650,
              evaluator=must_have([
-                 ["uwierzytelnien", "uwierzytelnien", "kerberos", "ntlm", "negocjacj", "logowan"],
-                 ["podwójn", "podwojn", "przekaz", "delegacj", "drugie przeskok", "hop", "łańcuch", "lancuch"],
-                 ["zaufan", "domena", "grupa", "konfiguracj", "strefa", "winrm", "zaufanie"],
-                 ["poświadczen", "poswiadczen", "jawn", "podaj", "credential", "przekazan"],
+                 ["kerberos", "ntlm", "negotiate"],
+                 ["autoryzacj", "acl", "security descriptor", "uprawnienia endpoint"],
+                 ["winrm", "konfiguracj", "endpoint"],
+                 ["poświadczen", "poswiadczen", "credential", "tożsamoś", "tozsamos"],
              ]),
-             solution=(
-                 "Połączenie zdalne wymaga UWIERZYTELNIENIA, a to zależy od RELACJI ZAUFANIA "
-                 "między maszynami: w domenie działa KERBEROS i możliwe jest PRZEKAZANIE "
-                 "poświadczeń (DELEGACJA), poza domeną zostaje NEGOCJACJA bez przekazania — więc "
-                 "drugi przeskok (do kolejnego zasobu) kończy się brakiem uprawnień. Objaw "
-                 "„u jednego działa” wynika z tego, że tam połączenie jest lokalne albo maszyna "
-                 "jest ZAUFANA i skonfigurowana (zaufanie, KONFIGURACJA usługi zdalnej). "
-                 "Rozwiązania: jawnie PRZEKAZAĆ POŚWIADCZENIA dla operacji wymagającej drugiego "
-                 "przeskoku, użyć konfiguracji z zaufaniem, albo zrezygnować z łańcucha i "
-                 "wykonać operację na maszynie docelowej. Nigdy nie „naprawiać” tego przez "
-                 "dawanie kontu większych uprawnień — problem jest w przepływie tożsamości, nie w "
-                 "prawach."
-             ),
-             expect="Zależy od zaufania i Kerberosa; bez delegacji drugi przeskok pada, trzeba przekazać poświadczenia."),
+             solution=("Uwierzytelnienie i autoryzacja to osobne etapy. Sprawdź mechanizm "
+                       "Kerberos lub NTLM, nazwę hosta i SPN, konto i poświadczenia oraz WinRM. "
+                       "To samo konto może mieć inne uprawnienia lub ACL konfiguracji endpointu "
+                       "na obu maszynach; porównaj także ograniczenia UAC. Jeśli polecenie z hosta "
+                       "zdalnego używa trzeciego zasobu, sprawdź dodatkowo drugi hop i delegację; "
+                       "sama odmowa nie dowodzi tej przyczyny."),
+             expect="Porównaj Kerberos/NTLM, poświadczenia, WinRM i uprawnienia endpointu; drugi hop i delegację sprawdzaj, jeśli występuje trzeci zasób."),
 
         # ═════════════════════════════════════════════════════════════════ POWERSHELL U ══
         Task(key="ps-u-automatyzacja-bezpieczna", domain="powershell", difficulty=5,
@@ -219,16 +207,18 @@ def fill() -> None:
                  "ona od niepowodzenia samego połączenia i jak dotrzeć do sedna."
              ),
              max_tokens=600,
-             evaluator=must_have([
+             evaluator=fault_body(must_have([
                  ["kopert", "envelope", "cial", "xml"],
                  ["fault"],
                  ["kod", "code", "opis", "reason", "szczegół", "szczegol", "komunikat"],
                  ["nagłów", "naglow", "header", "surow", "status"],
-             ]),
+             ])),
              solution=(
                  "Odpowiedź ma KOPERTĘ z NAGŁÓWKIEM i CIAŁEM, a błąd aplikacyjny wraca w "
                  "ciele jako element FAULT z własnym KODEM i OPISEM — inaczej niż błąd "
-                 "transportu, który widać w statusie HTTP. Biblioteki często pokazują tylko "
+                 "transportu, np. braku połączenia lub przekroczenia czasu. Sam status HTTP nie "
+                 "wystarcza do klasyfikacji: odpowiedź błędu HTTP może zawierać SOAP Fault. "
+                 "Biblioteki często pokazują tylko "
                  "ogólny komunikat i gubią szczegóły, więc trzeba PRZECHWYCIĆ SUROWĄ treść "
                  "odpowiedzi i odczytać FAULT: jego KOD i SZCZEGÓŁY. Praktyka: logować pełną "
                  "kopertę błędu po stronie klienta, rozróżniać błąd protokołu (niedostępny "

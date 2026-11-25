@@ -50,6 +50,7 @@ def fizzbuzz(n):
     ),
     Task(
         key="kod-statystyki", domain="kod", difficulty=1, lang="pl",
+        python_forbid_names=["statistics"],
         title="Statystyki z przypadkami brzegowymi",
         prompt=(
             "Napisz `stats(nums)` zwracające `{'min','max','mean'}` — mean zaokrąglona do 2 miejsc, "
@@ -381,8 +382,12 @@ def _test():
     conn = sqlite3.connect(':memory:')
     conn.execute('CREATE TABLE users (id INTEGER PRIMARY KEY, name TEXT, admin INTEGER)')
     conn.execute("INSERT INTO users (name, admin) VALUES ('ala', 0), ('bob', 1)")
+    _rpc_sql_trace_start(conn)
     row = get_user(conn, 'bob')
     assert row is not None and ('bob' in row), row
+    statements = _rpc_sql_trace_read(conn)
+    user_queries = [sql for sql in statements if _sql_reads_users(sql)]
+    assert user_queries and all(_sql_top_level_limit_one(sql) for sql in user_queries), statements
     assert get_user(conn, "x' OR '1'='1") is None
     print('PASS')
 
@@ -410,6 +415,12 @@ def _test():
     assert pair_sum([2, 2], 4) is True
     assert pair_sum([], 0) is False
     assert pair_sum([1], 2) is False
+    # Zdalny obiekt pozwala mierzyć odczyty tam, gdzie działa kod kandydata.
+    values = _rpc_tracked_list(list(range(120)))
+    assert pair_sum(values, -1) is False
+    assert values.reads <= 8 * 120
+    # Licz także dodawania/odejmowania elementów po zwykłej kopii listy.
+    assert values.ops <= 8 * 120
     print('PASS')
 
 _test()
@@ -469,7 +480,7 @@ def _test():
     def broken_2(price, is_member):
         if price <= 0:
             raise ValueError()
-        return price * 0.85 if is_member else price * 0.9  # zle: 15% czlon / 10% zwykly, ale 5% zamiast 15% czlonkowskiego
+        return price * 0.9  # błąd: członek dostaje tylko 10% rabatu
     caught = 0
     for broken in (broken_1, broken_2):
         try:

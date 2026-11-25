@@ -17,6 +17,98 @@ def fill() -> None:
     register(_T)
 
 
+def _rot13(text: str) -> tuple[float, str]:
+    """F0458: szyfrogram case-sensitive + wyjaśnienie niezależnie.
+
+    Stare grupy sprawdzały tylko wyjaśnienie — dowolny błędny szyfrogram
+    dawał 1.0. ROT13('Hello') to dokładnie 'Uryyb' (wielkość liter znaczy).
+    """
+    from ..static_eval import _norm
+
+    body = text or ""
+    if len(body.strip()) < 3:
+        return 0.0, "pusta odpowiedź"
+    cipher_ok = "Uryyb" in body
+    low = _norm(body)
+    # „nie szyfr(owanie)" jest w prompcie — wyjaśnienie wymaga klucza,
+    # poufności albo odwracalności, nie echa pytania.
+    expl_ok = any(a in low for a in (
+        "to tylko podstawienie bez klucza", "wiec nie daje zadnej poufnosci",
+        "bez klucza", "brak klucza", "klucz", "nie daje", "poufnosci",
+        "odwracaln", "trywialnie"))
+    score = 0.5 * cipher_ok + 0.5 * expl_ok
+    return round(score, 2), f"szyfrogram={'ok' if cipher_ok else 'NIE'} | wyjasnienie={'ok' if expl_ok else 'NIE'}"
+
+
+def _b64(text: str) -> tuple[float, str]:
+    """F0459: etykietowany token Base64 dekodowany z oryginalną wielkością liter.
+
+    Stare kw dopuszczało błędny token 'qwxh' i ignorowało wielkość liter
+    (Base64 'Ala' to dokładnie QWxh). Tu: decode(validate) == b'Ala'.
+    """
+    import base64 as _b64mod
+
+    from ..static_eval import _norm
+
+    body = text or ""
+    if len(body.strip()) < 3:
+        return 0.0, "pusta odpowiedź"
+    cipher_ok = False
+    m = re.search(r"Base64\s*:\s*([A-Za-z0-9+/=]+)", body)
+    if m:
+        try:
+            cipher_ok = _b64mod.b64decode(m.group(1), validate=True) == b"Ala"
+        except Exception:
+            cipher_ok = False
+    low = _norm(body)
+    expl_ok = any(a in low for a in (
+        "nie zapewnia", "nie jest szyfrowaniem", "nie szyfr", "jawn", "kazdy",
+        "odkodow"))
+    score = 0.5 * cipher_ok + 0.5 * expl_ok
+    return round(score, 2), f"token={'ok' if cipher_ok else 'NIE'} | wyjasnienie={'ok' if expl_ok else 'NIE'}"
+
+
+def _labeled_nums(pairs: list[tuple[str, float]]):
+    """F0460/F0461: każda nazwana wielkość zweryfikowana przy swojej etykiecie.
+
+    nums_all sprawdzał tylko obecność liczb — permutacja etykiet (n↔phi,
+    A↔B) dawała 1.0. Tu: parsowanie przypisań `etykieta = liczba`.
+    """
+
+    def _ev(text: str, _r: str = "") -> tuple[float, str]:
+        body = (text or "").lower()
+        if len(body.strip()) < 2:
+            return 0.0, "pusta odpowiedź"
+        found: dict[str, float] = {}
+        for lab, val in re.findall(r"([a-zφ]+)\s*=\s*(-?\d+(?:\.\d+)?)", body):
+            found.setdefault(lab, float(val))
+        hits = [abs(found.get(lab, float("nan")) - exp) < 1e-6 for lab, exp in pairs]
+        notes = [f"{lab}={exp:g}={'ok' if h else 'NIE'}" for (lab, exp), h in zip(pairs, hits)]
+        # Bez round(): dokładne ułamki jak F0439 (test pinuje approx(2/3)).
+        return sum(hits) / len(pairs), " | ".join(notes)
+
+    # Dobicie 2026-11-24: gołe litery ([d],[a]) to nie frazy wymagane, tylko
+    # etykiety parsowania `etykieta = liczba` — requires to pełne przypisania.
+    _ev.requires = [[f"{lab} = {exp:g}"] for lab, exp in pairs]  # type: ignore[attr-defined]
+    return _ev
+
+
+def _modinv(text: str) -> tuple[float, str]:
+    """F0462: akceptuje KAŻDE d spełniające kongruencję 3·d ≡ 1 (mod 40).
+
+    Prompt nie podaje zakresu — 27 i 67 (i każde 27+40k) są poprawne.
+    """
+    body = text or ""
+    if len(body.strip()) < 2:
+        return 0.0, "pusta odpowiedź"
+    m = re.search(r"\bd\s*=\s*(-?\d+)", body.lower())
+    if not m:
+        return 0.0, "brak przypisania d = <liczba>"
+    d = int(m.group(1))
+    ok = (3 * d) % 40 == 1
+    return (1.0 if ok else 0.0), f"d={d}: 3d mod 40 = {(3 * d) % 40} {'ok' if ok else 'NIE'}"
+
+
 _T += [
     # ------------------------------------------------------------ podstawy
     Task(key="crypto-cezar", domain="kryptografia", difficulty=1, lang="pl",
@@ -31,9 +123,7 @@ _T += [
          prompt="Zaszyfruj ROT13 słowo `Hello` i wyjaśnij jednym zdaniem, dlaczego ROT13 to nie szyfrowanie. "
                 "Format: `ROT13: <wynik>` + jedno zdanie.",
          max_tokens=250,
-         evaluator=kw([("ROT13", ["uryyb"]),
-                       ("brak klucza", ["bez klucza", "brak klucza", "nie szyfr", "nietajne",
-                                        "łatwo", "latwo", "odwracaln", "publiczn"])]),
+         evaluator=lambda t, _=(""): _rot13(t),
          expect="ROT13: Uryyb — to tylko podstawienie bez klucza (trywialnie odwracalne), więc nie daje "
                 "żadnej poufności."),
     Task(key="crypto-vigenere", domain="kryptografia", difficulty=2, lang="pl",
@@ -48,9 +138,7 @@ _T += [
          prompt=("Zakoduj tekst `Ala` w Base64 i odpowiedz jednym zdaniem, czy Base64 zapewnia poufność. "
                  "Format: `Base64: <wynik>` + jedno zdanie."),
          max_tokens=250,
-         evaluator=kw([("Base64", ["qxhh", "qwxh"]),
-                       ("brak poufności", ["nie zapewnia", "nie jest szyfrowaniem", "nie szyfr",
-                                           "jawn", "każdy", "kazdy", "odkodow"])]),
+         evaluator=lambda t, _=(""): _b64(t),
          expect="Base64: QWxh — to kodowanie (każdy może odkodować), nie szyfrowanie."),
 
     # ------------------------------------------------------ asymetryczne
@@ -59,21 +147,24 @@ _T += [
          prompt=("W RSA dane są p = 61, q = 53, e = 17. Podaj n, φ(n) i wykładnik prywatny d. "
                  "Format: `n = X, phi = Y, d = Z`."),
          max_tokens=500,
-         evaluator=nums_all([3233, 3120, 2753], labels=[["n", "moduł", "modul"]]),
+         evaluator=_labeled_nums([("n", 3233), ("phi", 3120), ("d", 2753)]),
          expect="n = 3233, phi = 3120, d = 2753 (17·2753 = 46801 = 15·3120 + 1)."),
     Task(key="crypto-rsa-pulapka-phi", domain="kryptografia", difficulty=2, lang="pl", tags=["edge"],
          title="Pułapka: φ(n) to nie n−1",
-         prompt=("Mały RSA: p = 11, q = 13. Podaj φ(n) oraz najmniejsze d dla e = 7. "
+         prompt=("Mały RSA: p = 11, q = 13. Podaj φ(n) oraz najmniejsze dodatnie d dla e = 7 "
+                 "spełniające e·d ≡ 1 (mod φ(n)) — kongruencja względem φ, nie λ. "
                  "Format: `phi = X, d = Y`."),
          max_tokens=400,
-         evaluator=nums_all([120, 103], labels=[["phi", "φ"]]),
+         # F0461: doprecyzowana kongruencja (φ, nie λ: przy λ byłoby d = 43)
+         # i zakres (najmniejsze dodatnie); wartości przy etykietach (F0460).
+         evaluator=_labeled_nums([("phi", 120), ("d", 103)]),
          expect="phi = 120, d = 103 (7·103 = 721 = 6·120 + 1). Uwaga: φ(n) = 120, a nie 142 (n−1)."),
     Task(key="crypto-dh", domain="kryptografia", difficulty=3, lang="pl",
          title="Kryptografia: Diffie-Hellman",
          prompt=("Uzgodniono p = 23, g = 5. Alicja ma sekret a = 6, Bob b = 15. Podaj klucz publiczny "
                  "Alicji, publiczny Boba i wspólny sekret. Format: `A = X, B = Y, K = Z`."),
          max_tokens=400,
-         evaluator=nums_all([8, 19, 2], labels=[["klucz", "k =", "= k", "wspólny", "wspolny", "sekret"]]),
+         evaluator=_labeled_nums([("a", 8), ("b", 19), ("k", 2)]),
          expect="A = 8, B = 19, K = 2 (5⁶ mod 23 = 8, 5¹⁵ mod 23 = 19, 19⁶ mod 23 = 2)."),
 
     # ------------------------------------------------------ modularna / hash
@@ -88,7 +179,7 @@ _T += [
          prompt=("Znajdź odwrotność modularną 3 modulo 40, czyli d takie, że 3·d ≡ 1 (mod 40). "
                  "Format: `d = <liczba>`."),
          max_tokens=350,
-         evaluator=has_num(27, 1e-9, ["d", "mod"]),
+         evaluator=lambda t, _=(""): _modinv(t),
          expect="d = 27 (3·27 = 81 = 2·40 + 1)."),
     Task(key="crypto-euler-phi", domain="kryptografia", difficulty=2, lang="pl",
          title="Kryptografia: funkcja Eulera φ",
@@ -151,8 +242,8 @@ _T += [
     Task(key="crypto-cezar-kod", domain="kryptografia", difficulty=2, lang="pl",
          title="Kryptografia: implementacja szyfru Cezara",
          prompt=("Napisz funkcję `caesar(text, k)`, która przesuwa litery a–z i A–Z o k pozycji (mod 26), "
-                 "zachowuje wielkość liter, a pozostałe znaki zostawia bez zmian. "
-                 "Zwróć funkcję w bloku ```python."),
+                 "zachowuje wielkość liter, a pozostałe znaki (w tym litery spoza ASCII, np. Ł) "
+                 "zostawia bez zmian. Zwróć funkcję w bloku ```python."),
          max_tokens=700, kind="code",
          test_code="""
 def _test():
@@ -162,6 +253,9 @@ def _test():
     assert caesar('KOMPUTER', 3) == 'NRPSXWHU'
     assert caesar('abc', -1) == 'zab'
     assert caesar('', 5) == ''
+    # F0463: litery spoza ASCII zostają (isalpha() by je przesunęło).
+    assert caesar('\\u0141\\u00d3\\u0179', 5) == '\\u0141\\u00d3\\u0179'
+    assert caesar('A\\u0141B', 1) == 'B\\u0141C'
     print('PASS')
 
 _test()
@@ -170,9 +264,11 @@ _test()
 def caesar(text, k):
     out = []
     for ch in text:
-        if ch.isalpha():
-            base = ord('A') if ch.isupper() else ord('a')
-            out.append(chr((ord(ch) - base + k) % 26 + base))
+        # F0463: jawne zakresy ASCII — isalpha() łapie też np. Ł.
+        if 'a' <= ch <= 'z':
+            out.append(chr((ord(ch) - ord('a') + k) % 26 + ord('a')))
+        elif 'A' <= ch <= 'Z':
+            out.append(chr((ord(ch) - ord('A') + k) % 26 + ord('A')))
         else:
             out.append(ch)
     return ''.join(out)
@@ -189,6 +285,9 @@ def _test():
     assert vigenere('attackatdawn', 'lemon') == 'lxfopvefrnhr'
     assert vigenere('Hello, World!', 'KEY') == 'Rijvs, Uyvjn!'
     assert vigenere('', 'KEY') == ''
+    # F0463: znaki spoza ASCII bez zmian i bez zużywania pozycji klucza.
+    assert vigenere('\\u0141\\u00d3\\u0179', 'KEY') == '\\u0141\\u00d3\\u0179'
+    assert vigenere('A\\u0141B', 'BC') == 'B\\u0141D'
     print('PASS')
 
 _test()
@@ -199,7 +298,8 @@ def vigenere(text, key):
     ki = 0
     key = key.upper()
     for ch in text:
-        if ch.isalpha():
+        # F0463: jawne zakresy ASCII — isalpha() łapie też np. Ł i zużywałoby klucz.
+        if 'a' <= ch <= 'z' or 'A' <= ch <= 'Z':
             shift = ord(key[ki % len(key)]) - ord('A')
             base = ord('A') if ch.isupper() else ord('a')
             out.append(chr((ord(ch) - base + shift) % 26 + base))

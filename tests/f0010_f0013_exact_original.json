@@ -1,0 +1,14 @@
+[
+  {
+    "finding": "F0010",
+    "key": "cs-linq",
+    "label": "reproduction",
+    "answer": "public static double AverageEven(int[] numbers) { var q = numbers.Where(x => x % 2 != 0); return q.Any() ? q.Average() : 0; }"
+  },
+  {
+    "finding": "F0013",
+    "key": "u-top-sql-mediana",
+    "label": "reproduction",
+    "answer": "```sql\nSELECT AVG(wartosc) AS mediana FROM (\n  SELECT wartosc,\n         ROW_NUMBER() OVER (ORDER BY wartosc) AS rn,\n         COUNT(*) OVER () AS n\n  FROM pomiar) t\nWHERE rn IN ((n + 1) / 2, (n + 2) / 2)\n```"
+  }
+]

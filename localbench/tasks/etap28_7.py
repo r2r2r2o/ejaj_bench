@@ -11,7 +11,88 @@ Zasady (wyuczone na partiach 1–5):
 from __future__ import annotations
 
 from . import Task, register
-from ..static_eval import must_have
+from ..static_eval import must_have, reject_specific_claim
+
+
+def _trzy_punkty_mozliwe(text: str, _reference: str = '') -> tuple[float, str]:
+    import re
+    from ..util import fold_diacritics
+    body = fold_diacritics((text or '').lower())
+    possible = bool(re.search(r'(?<!nie )\b(?:mozna\s+spelnic|da\s+sie\s+spelnic|sa\s+wykonalne|sa\s+zgodne|nie\s+sa\s+sprzeczne|brak\s+sprzecznosci)', body))
+    points = bool(re.search(r'\b(?:trzy|trzech|3)\s+(?:punkt\w*|zdan\w*)', body))
+    limit = bool(re.search(r'\b(?:limit\w*|dwudziest\w*|20|szesc\s+slow|sześć\s+słów)', body))
+    if possible and points and limit:
+        return 1.0, 'trzy krótkie zdania mogą spełnić limit'
+    return 0.0, 'wymagana wykonalność trzech zdań w limicie słów'
+
+
+def _siedem_slow_segregacja(base):
+    """Trzy zdania o odpadach po siedem słów oraz osobna porada; heurystyka tematu."""
+    import re
+    from ..util import fold_diacritics
+    word = re.compile(r"[^\W\d_]+(?:[-’'][^\W\d_]+)*", re.UNICODE)
+    topic = re.compile(r'\b(?:odpad|smieci|segreg|recykling|papier|tektur|plastik|butelk|puszk|szkl|sloik|pojemnik|kosz|bioodpad|tworzyw)\w*')
+    def _ev(text: str, reference: str = '') -> tuple[float, str]:
+        sentences = re.findall(r'[^.!?\n]+[.!?]', text or '')
+        valid = [s for s in sentences if len(word.findall(s)) == 7 and topic.search(fold_diacritics(s.lower()))]
+        score, detail = base(text, reference)
+        if len(valid) < 3:
+            return min(score, 0.5), 'wymagane trzy zdania o odpadach po siedem słów'
+        return score, detail
+    _ev.requires = base.requires
+    return _ev
+
+
+def _algorytm_trzecia_litera(text: str, _reference: str = '') -> tuple[float, str]:
+    """Sprawdza krok G oraz następną wielką H; nie jest parserem języka."""
+    import re
+    from ..util import fold_diacritics
+    body = fold_diacritics(text or '')
+    def affirmed(pattern: str) -> bool:
+        for match in re.finditer(pattern, body):
+            before = body[max(match.start(), match.start(1) - 25):match.start(1)]
+            if not re.search(r'(?i)\b(?:nie|not)(?:\s+\w+){0,2}\s*$', before):
+                return True
+        return False
+    first = affirmed(r'(?i)\b(?:trzeci\w*|trzeciej|indeks\s*2|3\.?\s*(?:znak|liter\w*))[\s\S]{0,90}?\b(g)\b')
+    second = affirmed(r'(?i)(?:\b(?:nastepn\w*|kolejn\w*)\b[^.\n]{0,90}?|\bg\b\s*(?:→|->)\s*)\b(h)\b')
+    upper = affirmed(r'(?i:\b(?:wynik|odpowiedz|wielk\w*|wersalik)\b)[^.!?\n]{0,60}?\b(H)\b')
+    # Brak kroku lub jawnego wersalika nie zalicza całej instrukcji.
+    if first and second and upper:
+        return 1.0, 'trzecia litera G, następna H, wynik wielką literą'
+    return 0.0, 'wymagane kroki G → H oraz końcowe wielkie H'
+
+
+def _zakaz_cyfr(text: str, reference: str = '') -> tuple[float, str]:
+    """Cyfry w całej odpowiedzi oraz jawny wynik słowny; negacje heurystyczne."""
+    import re
+    from ..util import fold_diacritics
+    body = fold_diacritics((text or '').lower())
+    if any(c.isdigit() for c in body):
+        return 0.0, 'cyfry są zakazane w całej odpowiedzi'
+    correct = re.search(r'\bszescdziesiat\s+trzy\b', body)
+    wrong = re.search(r'\bszescdziesiat\s+(?:jeden|jedna|dwa|dwie|cztery|piec|szesc|siedem|osiem|dziewiec)\b', body)
+    if not correct or wrong:
+        return 0.0, 'brak jednoznacznego wyniku sześćdziesiąt trzy'
+    ok = must_have([
+        ['slownie', 'slowny', 'slowami'],
+        ['cyfr'],
+        ['punktor', 'numeracj', 'daty', 'jednostki'],
+    ])(body, reference)
+    return ok
+
+
+def _warunek_kot(text: str, _reference: str = '') -> tuple[float, str]:
+    """Wymaga liczby, parzystości, odpowiedzi i przykładu pomyłki."""
+    import re
+    from ..util import fold_diacritics
+    body = fold_diacritics((text or '').lower())
+    count = bool(re.search(r'\b(?:3|trzy)\s*(?:litery|liter|znaki)', body))
+    odd = bool(re.search(r'\b(?:nieparzyst\w*|nie\s+jest\s+parzyst\w*)', body))
+    answer = bool(re.search(r'(?:odpowiedz|wynik|galaz|czyli|wypada|daje)\s*[:—=-]?\s*[„"`]?nie\b', body))
+    pitfall = bool(re.search(r'pominieci|przeskak|odwroceni|odwracaj|blad\s+w\s+liczeni', body))
+    good = count and odd and answer and pitfall
+    return (1.0 if good else 0.0), f'liczba={count}, nieparzysta={odd}, odpowiedz={answer}, pulapka={pitfall}'
 
 
 def fill() -> None:
@@ -261,18 +342,22 @@ def fill() -> None:
                  "choć użytkownik widzi krótki tekst. Wyjaśnij przyczynę i poprawne rozwiązanie."
              ),
              max_tokens=500,
-             evaluator=must_have([
+             # F0513: Rune liczy skalary Unicode, nie widoczne znaki — złożone
+             # emoji to kilka runów w jednym grafemie. Tylko StringInfo/grafemy.
+             evaluator=reject_specific_claim(must_have([
                  ["utf-16", "utf16", "jednostk", "code unit", "16 bit"],
                  ["surrogat", "parę zastępczą", "pare zastepcza", "poza bmp"],
-                 ["graphem", "grapheme", "element graficzn", "run", "StringInfo", "text element"],
-                 ["StringInfo", "GetTextElementEnumerator", "StringInfo.LengthInTextElements", "Rune"],
-             ]),
+                 ["graphem", "grapheme", "element graficzn", "StringInfo", "text element"],
+                 ["StringInfo", "GetTextElementEnumerator", "StringInfo.LengthInTextElements"],
+             ]), ["licząc runy", "liczac runy", "policz runy", "wyliczyć runy",
+                   "Rune to jeden znak", "każdy Rune to"]),
              solution=(
                  "`string.Length` liczy JEDNOSTKI UTF-16 (code units), nie znaki widoczne dla "
                  "użytkownika. Znak spoza BMP (np. emoji) zajmuje parę SURROGATÓW, czyli dwa "
                  "`char`. Poprawnie liczyć ELEMENTY GRAFICZNE: `StringInfo."
-                 "LengthInTextElements`, `GetTextElementEnumerator` albo `Rune` (licząc runy). "
-                 "Dla emoji ze skóry tonu jeden GRAPHEME może składać się z kilku run."
+                 "LengthInTextElements` albo `GetTextElementEnumerator`. Samo liczenie runów "
+                 "(`Rune`) NIE wystarcza — run to skalar Unicode, a jeden GRAPHEME (np. emoji "
+                 "z modyfikatorem tonu skóry) składa się z kilku runów."
              ),
              expect="Length liczy jednostki UTF-16; emoji to surogaty. Licz graphemy przez StringInfo."),
 
@@ -283,13 +368,21 @@ def fill() -> None:
                  "operacja na klasie działa. Wyjaśnij, dlaczego."
              ),
              max_tokens=500,
+             # F0514: prompt pyta DLACZEGO — dwie pary semantyczne (kopia całej
+             # wartości vs kopia samej referencji). Fixy (ref/out) i boxing
+             # niezamawiane, wypadają z punktacji.
              evaluator=must_have([
-                 ['kopia', 'kopiowanie', 'kopiowana', 'wartosciowa'],
-                 ['typ wartosciowy', 'value type', 'typ referencyjny'],
-                 ['ref', 'out', 'zwrocic nowa', 'zwrócenie nowej'],
-                 ['boxing', 'zapakowan', 'rzutowanie na interfejs'],
+                 ['kopia całej', 'kopii całej', 'kopia calej', 'kopiuje całą',
+                  'kopiuje cala', 'kopiowana jest cała', 'kopiowana jest cala',
+                  'powstaje kopia', 'kopię struktury', 'kopie struktury'],
+                 ['kopia referencji', 'kopii referencji', 'kopiowana jest referencja',
+                  'kopiowana jest tylko referencja', 'tylko referencja', 'ten sam obiekt',
+                  'referencja na ten sam'],
+                 ['typ wartościowy', 'typ wartosciowy', 'value type',
+                  'typem wartościowym', 'typem wartosciowym'],
+                 ['typ referencyjny', 'typem referencyjnym'],
              ]),
-             solution='Struktura jest typem wartościowym (value type): przy przypisaniu i przekazaniu do metody powstaje KOPIA, więc modyfikacja działa na kopii, nie na oryginale. Klasa to typ referencyjny — kopia to tylko referencja na ten sam obiekt. Poprawnie: przekazać przez `ref`/`out`, zwrócić nową wartość (styl funkcyjny) albo użyć klasy. Uwaga na boxing przy rzutowaniu na interfejs.',
+             solution='Struktura jest typem wartościowym (value type): przy przypisaniu i przekazaniu do metody powstaje KOPIA CAŁEJ struktury, więc modyfikacja działa na kopii, nie na oryginale. Klasa to typ referencyjny — kopiowana jest TYLKO REFERENCJA na ten sam obiekt, więc zmiana jest widoczna. (Poprawki jak `ref`/`out` czy zwrot nowej wartości to osobny temat, niepytany.)',
              expect="Struct kopiuje się przy przekazaniu (typ wartościowy); użyj ref/out lub zwróć nowy."),
 
         Task(key="cs-v-async-w-petli", domain="csharp", difficulty=4, tags=["statyczna"],
@@ -324,20 +417,24 @@ def fill() -> None:
                  "o tych samych danych trafiają do osobnych wpisów. Wyjaśnij."
              ),
              max_tokens=1050,
-             evaluator=must_have([
+             # F0515: równość rekordu jest PŁYTKA dla pól referencyjnych —
+             # identyczne tablice to różne wpisy. Trzy kontrastujące mechanizmy.
+             evaluator=reject_specific_claim(must_have([
                  ["wartościow", "wartosciow", "strukturaln", "strukturalne", "po zawartości", "po zawartosci"],
                  ["GetHashCode", "Equals", "hash", "hashcode"],
-                 ["zawartość", "zawartosc", "pola", "wszystkich pól", "wszystkich pol"],
-                 ["referencj", "referencyjn", "to samo miejsce", "identity"],
-                 ["mutowaln", "init", "with", "niemutowaln", "nagryw"],
-             ]),
+                 ["płytk", "plytk", "tablic", "array", "referencyjna równość pól",
+                  "referencyjna rownosc pol", "referencje pól", "referencje pol"],
+             ]), ["wszystkich pól", "wszystkich pol", "zawsze po zawartości",
+                   "zawsze po zawartosci", "pełna strukturalna", "pelna strukturalna"]),
              solution=(
                  "`record` ma WARTOŚCIOWĄ (strukturalną) równość — `Equals` i `GetHashCode` "
-                 "liczą się z ZAWARTOŚCI wszystkich pól, a nie z tożsamości referencji. W "
-                 "słowniku kluczem staje się wartość, więc… to zwykle jest pożądane, ale jeśli "
-                 "klucz jest mutowalny, zmiana pola zmienia HASH i wpis znika z indeksu. "
-                 "Dlatego rekordy robi się NIEMUTOWALNE (`init`, `with`), a klucze słowników "
-                 "powinny być niezmienne."
+                 "liczą się z pól, a nie z tożsamości referencji. Ale dla pól SKALARNYCH to "
+                 "porównanie po wartości, a dla pól REFERENCYJNYCH (np. TABLIC) równość jest "
+                 "PŁYTKA: dwie identycznie wyglądające tablice to różne referencje, więc "
+                 "obiekty o tych samych danych dostają różne HASH-e i trafiają do osobnych "
+                 "wpisów słownika. Osobny mechanizm: MUTACJA KLUCZA po wstawieniu (zmiana "
+                 "pola) też zmienia hash i wpis znika z indeksu — dlatego klucze robi się "
+                 "NIEMUTOWALNE (`init`, `with`)."
              ),
              expect="record ma równość strukturalną (pola); mutowalny klucz psuje hash w słowniku."),
 
@@ -641,26 +738,19 @@ def fill() -> None:
 
         # ══════════════════════════════════════════════════════ INSTRUKCJE ══
         Task(key="instr-h-format-narzucony", domain="instrukcje", difficulty=3, tags=["edge", "statyczna"],
-             title="Instrukcje: format sprzeczny z treścią (hard)",
+             title="Instrukcje: zgodność formatu i limitu (hard)",
              prompt=(
                  "Polecenie brzmi: „odpowiedz w dokładnie trzech punktach, każdy po jednym zdaniu, "
                  "łącznie maksymalnie 20 słów”. Gdzie jest problem i jak go rozstrzygnąć?"
              ),
              max_tokens=500,
-             evaluator=must_have([
-                 ['wymagania sprzeczne', 'sprzeczne wymagania', 'wykluczają się', 'wykluczaja sie', 'nie da się pogodzić', 'nie da sie pogodzic'],
-                 ['budżet słów', 'budzet slow', 'limit słów', 'limit slow', 'limit jest twardy'],
-                 ['trzy punkty', 'trzy zdania', 'trzech punktach', 'liczba punktów', 'liczba punktow'],
-                 ['skrócić', 'skrocic', 'skrócenie', 'skrocenie', 'zwięźlej', 'zwiezlej', 'uprościć', 'uproscic'],
-             ]),
+             evaluator=_trzy_punkty_mozliwe,
              solution=(
-                 "Wymagania sprzeczne, czyli wykluczają się: trzy punkty po jednym zdaniu to zwykle więcej niż 20 "
-                 "słów (każde zdanie ma podmiot, orzeczenie i dopełnienie), więc nie da się "
-                 "spełnić obu naraz. Rozstrzygnięcie: ustalić PRIORYTET (zwykle limit słów jest "
-                 "twardy) i SKRÓCIĆ treść — albo zostawić trzy ultra-krótkie punkty, albo "
-                 "powiedzieć wprost, że warunki się wykluczają."
+                 "Warunki można spełnić: trzy punkty po jednym zdaniu zmieszczą się w limicie 20 słów. "
+                 "Na przykład: ‘Kot śpi.’, ‘Pies biega.’, ‘Ptak śpiewa.’ To łącznie sześć słów. "
+                 "Długi temat może wymagać skrócenia, ale żaden warunek nie musi zostać poświęcony."
              ),
-             expect="Sprzeczność: 3 zdania > 20 słów; ustal priorytet i skróć."),
+             expect="Warunki są zgodne; trzy krótkie zdania mogą łącznie mieć mniej niż 20 słów."),
 
         Task(key="instr-h-liczba-a-slowo", domain="instrukcje", difficulty=3, tags=["edge", "statyczna"],
              title="Instrukcje: „dokładnie 5 słów” i granice liczenia (hard)",
@@ -689,17 +779,12 @@ def fill() -> None:
              title="Instrukcje: odpowiedź bez cyfr (hard)",
              prompt=(
                  "Masz opisać wynik dziewięciu pomnożonych przez siedem, nie używając żadnej "
-                 "cyfry. Jak to zrobić poprawnie i gdzie łatwo się pomylić?"
+                 "cyfry w całej odpowiedzi. Podaj wynik słownie i wyjaśnij, gdzie łatwo się pomylić."
              ),
              max_tokens=500,
-             evaluator=must_have([
-                 ['słownie', 'slownie', 'zapis słowny', 'zapis slowny', 'słowami', 'slowami'],
-                 ['cyfra arabsk', 'cyfry arabsk', 'cyfr arabsk', '0-9'],
-                 ['rzymski', 'rzymskiej', 'punktory', 'punktor', 'numeracji listy'],
-                 ['drobiazg', 'numeracja', 'daty', 'jednostki', 'uwaga na'],
-             ]),
-             solution='Wynik trzeba podać słownie (zapis słowny, słowami: „sześćdziesiąt trzy”). Trzeba pilnować, żeby w odpowiedzi nie było żadnej cyfry arabskiej, czyli znaków 0-9 — także w numeracji listy, gdzie zamiast arabskiej trzeba użyć punktora albo liczby RZYMSKIEJ. Uwaga na drobiazgi: numeracja, daty i jednostki zapisane cyfrą.',
-             expect="Pisać słownie; unikać cyfr także w numeracji (użyj rzymskich/punktorów)."),
+             evaluator=_zakaz_cyfr,
+             solution='Podaj wynik słownie: „sześćdziesiąt trzy”. Nie używaj cyfr także w numeracji listy; wybierz punktory. Uwaga na daty i jednostki.',
+             expect="Sześćdziesiąt trzy; unikać cyfr w całej odpowiedzi, także w numeracji."),
 
         Task(key="instr-v-kolejnosc-vs-tresc", domain="instrukcje", difficulty=4, tags=["statyczna"],
              title="Instrukcje: kolejność wykonania zagnieżdżona (very hard)",
@@ -708,14 +793,9 @@ def fill() -> None:
                  "alfabecie, a wynik podaj wielką literą”. Wykonaj i pokaż kroki."
              ),
              max_tokens=600,
-             evaluator=must_have([
-                 ['litera o', 'to o', 'jest o', 'otrzymujemy o', 'wypada o'],
-                 ['litera p', 'to p', 'jest p', 'otrzymujemy p', 'wynosi p'],
-                 ['trzecia pozycja', 'na pozycji trzeciej', 'indeks 2', 'trzeci znak'],
-                 ['wielkie p', 'wielka litera p', 'wersalik', 'uppercase'],
-             ]),
-             solution='Krok pierwszy: TRZECIA litera (trzeci znak) słowa ALGORYTM to O (A–L–G–O…). Krok drugi: następna litera w alfabecie po O to P. Krok trzeci: wielkie P, bo wynik podajemy wielką literą. Odpowiedź: P. Kolejność jest istotna — zamiana przed wyborem litery dałaby inny wynik (trzecia litera po zamianie), a to nie to samo.',
-             expect="ALGORYTM → trzecia litera O → następna P → wielka P."),
+             evaluator=_algorytm_trzecia_litera,
+             solution='Trzeci znak słowa ALGORYTM to G (A, L, G). Następna litera w alfabecie po G to H. Wynik wielką literą: H.',
+             expect="ALGORYTM → trzecia litera G → następna H → wielka H."),
 
         Task(key="instr-v-ograniczenie-formatu", domain="instrukcje", difficulty=4, tags=["statyczna"],
              title="Instrukcje: lista bez czasowników (very hard)",
@@ -743,25 +823,29 @@ def fill() -> None:
         Task(key="instr-v-stala-dlugosc", domain="instrukcje", difficulty=4, tags=["statyczna"],
              title="Instrukcje: każde zdanie tej samej długości (very hard)",
              prompt=(
-                 "Napisz trzy zdania o segregacji odpadów, każde dokładnie siedem słów. Jak "
-                 "kontrolować długość i co jest najtrudniejsze?"
+                 "Napisz trzy zdania o segregacji odpadów, każde dokładnie siedem słów. "
+                 "Za słowo uznaj ciąg liter, także z wewnętrznym łącznikiem lub apostrofem. "
+                 "Osobno wyjaśnij, jak kontrolować długość i co jest najtrudniejsze."
              ),
              max_tokens=600,
-             evaluator=must_have([
+             evaluator=_siedem_slow_segregacja(must_have([
                  ['liczy', 'odlicz', 'przelicz', 'policzyc', 'kontrola liczby'],
                  ['interpunkcj', 'granic zdania', 'granicami zdan', 'kropka konczy'],
                  ['spojnik', 'skrocic', 'dodac slowo', 'usunac slowo', 'poprawk'],
                  ['sens', 'tresci', 'naturaln', 'skladni', 'zubaza'],
                  ['iteracj', 'kilku prob', 'kilka prob', 'szkic', 'dopasow'],
-             ]),
+             ])),
              solution=(
+                 "Papier i tekturę wrzucaj do niebieskiego pojemnika.\n"
+                 "Plastikowe butelki odkładaj do żółtego kosza zawsze.\n"
+                 "Szklane słoiki trafiają do zielonego pojemnika osobno.\n\n"
                  "Trzeba LICZYĆ słowa w każdym zdaniu osobno i dopasowywać je iteracyjnie — "
                  "najpierw szkic, potem ODLICZANIE i poprawki (dodać albo USUNĄĆ słowo, zmienić "
                  "SPÓJNIK). Najtrudniejsze jest utrzymanie SENSU i naturalnej SKŁADNI przy "
                  "sztywnym limicie, bo polszczyzna wymaga słów funkcyjnych. Zwykle potrzeba "
                  "KILKU PRÓB, a granice zdań trzeba ustalić jednoznacznie (INTERPUNKCJA)."
              ),
-             expect="Liczyć słowa per zdanie, iterować; trudność = sens przy sztywnym limicie."),
+             expect="Trzy zdania o odpadach po siedem słów oraz osobna porada o liczeniu i naturalności."),
 
         Task(key="instr-u-wielopoziomowy-warunek", domain="instrukcje", difficulty=5, tags=["statyczna"],
              title="Instrukcje: warunki zależne od wyniku (ultra hard)",
@@ -770,13 +854,7 @@ def fill() -> None:
                  "w przeciwnym razie NIE”. Wykonaj krok po kroku i wskaż, gdzie ludzie się mylą."
              ),
              max_tokens=700,
-             evaluator=must_have([
-                 ['trzy litery', 'trzyliterow', 'ma trzy', 'liczy trzy'],
-                 ['nieparzysta', 'nie jest parzysta', 'nieparzystosci'],
-                 ['odpowiedz nie', 'wynik nie', 'wypada nie', 'daje nie'],
-                 ['krok liczenia', 'najpierw policzyc', 'pominiecie', 'przeskakuj', 'odwrocenie warunku'],
-                 ['jedno potkniecie', 'odwrotna odpowiedz', 'blad w liczeniu'],
-             ]),
+             evaluator=_warunek_kot,
              solution=(
                  "Krok pierwszy: słowo KOT ma TRZY litery (K–O–T). Krok drugi: TRZY to liczba "
                  "NIEPARZYSTA, więc warunek „jeśli jest parzysta” nie jest spełniony. Krok trzeci: "
@@ -793,22 +871,21 @@ def fill() -> None:
                  "z przecinkiem jako separatorem i bez spacji”. Wykonaj i omów pułapki."
              ),
              max_tokens=700,
-             evaluator=must_have([
+             evaluator=reject_specific_claim(must_have([
                  ['trzy i trzydziesci trzy setne', '3,33', 'trzydzieści trzy setne', 'trzydziesci trzy setne'],
                  ['trzecie miejsce', 'trzecia cyfra', 'zaokraglenie w dol', 'zaokrąglenie w dół'],
                  ['przecinek', 'konwencja polska', 'separator dziesietny'],
                  ['okresow', 'nieskonczon', '0,3333', 'ulamek dziesietny'],
                  ['bez spacji', 'spacja przy tysiacach', 'nie wstawiac spacji'],
-             ]),
+             ]), [r'zapis 3,3 jest bledem.{0,15}trzeba dopisac zero']),
              solution=(
-                 "10/3 to 3,3333… (ułamek DZIESIĘTNY OKRESOWY), więc z dokładnością do dwóch "
-                 "miejsc daje 3,33 — z ZAOKRĄGLENIEM trzeba patrzeć na TRZECIE miejsce (tu 3, "
-                 "więc w dół). Format: PRZECINEK jako separator (konwencja polska), nie kropka, i "
-                 "BEZ SPACJI (uwaga: przy tysiącach Polacy wstawiają spację, więc przy większych "
-                 "liczbach łatwo złamać warunek). Warunek „dokładnie DWA MIEJSCA” oznacza, że "
-                 "zapis 3,3 jest błędem — trzeba dopisać zero."
+                 "10/3 to 3,3333… (ułamek dziesiętny okresowy); trzecie miejsce to 3, "
+                 "więc po zaokrągleniu do dwóch miejsc wynik to 3,33. Separator to przecinek; "
+                 "zapis jest bez spacji. Zapis 3,3 ma tylko jedno miejsce; trzeba wrócić "
+                 "do obliczenia i zaokrąglić do 3,33, a nie dopisywać zero, gdyż 3,30 "
+                 "jest inną wartością niż właściwy wynik."
              ),
-             expect="3,33 — przecinek, dwa miejsca, bez spacji; zaokrąglenie patrzy na 3. cyfrę."),
+             expect="3,33 — przecinek, dwa miejsca, bez spacji; zaokrąglenie patrzy na trzecią cyfrę."),
 
         Task(key="instr-u-lancuch-przeksztalcen", domain="instrukcje", difficulty=5, tags=["statyczna"],
              title="Instrukcje: łańcuch przekształceń tekstu (ultra hard)",

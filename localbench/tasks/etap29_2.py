@@ -35,11 +35,11 @@ def fill() -> None:
                  # i formy odmienione („jest inżynierem” vs „jest inżynier”).
                  ["cezary — inzynier", "cezary - inzynier", "cezary jest inzynierem",
                   "cezary inzynier", "cezary: inzynier", "cezary – inzynier",
-                  "cezary** - inzynier", "cezary musi byc inzynierem", "cezary to inzynier"],
+                  "cezary** - inzynier", "cezary musi byc inzynierem", "cezary to inzynier", "cezaremu jest inzynier"],
                  ["adam - lekarz", "adam jest lekarzem", "adam lekarz", "adam: lekarz",
-                  "adam** - lekarz", "adam musi byc lekarzem", "adam to lekarz"],
+                  "adam** - lekarz", "adam musi byc lekarzem", "adam to lekarz", "dla adama pozostaje lekarz"],
                  ["borys - prawnik", "borys jest prawnikiem", "borys prawnik", "borys: prawnik",
-                  "borys** - prawnik", "borys musi byc prawnikiem", "borys to prawnik"],
+                  "borys** - prawnik", "borys musi byc prawnikiem", "borys to prawnik", "dla borysa prawnik", "dla borysa pozostaje prawnik"],
                  ["wyklucz", "wyklucza", "zostaje", "zostaje mu", "jedyne", "jedyn"],
              ]),
              solution=(
@@ -247,9 +247,9 @@ def fill() -> None:
              tags=["edge"],
              title="Python: wątki nie przyspieszają liczenia (V)",
              prompt=(
-                 "Program liczy sumy w pętli w czterech wątkach i działa tak samo szybko jak "
-                 "w jednym. Wyjaśnij, dlaczego, jaka blokada za to odpowiada, i kiedy wątki "
-                 "w Pythonie naprawdę pomagają."
+                 "Program liczy sumy w pętli w czterech wątkach (CPython ze standardowym "
+                 "GIL-em) i działa tak samo szybko jak w jednym. Wyjaśnij, dlaczego, jaka "
+                 "blokada za to odpowiada, i kiedy wątki w Pythonie naprawdę pomagają."
              ),
              max_tokens=800,
              evaluator=must_have([
@@ -257,9 +257,16 @@ def fill() -> None:
                  ["wątk", "watk", "współbieżn", "wspolbiezn"],
                  ["i/o", "io", "wejścia", "wejscia", "sieci", "dysku", "czekan", "blokując", "blokujac"],
                  ["proces", "multiprocessing", "wieloprocesow"],
+                 # F0415: diagnoza dotyczy CPython ze standardowym GIL-em, nie
+                 # buildów free-threaded (od 3.13) — zakres trzeba nazwać.
+                 # Dług-09: „ze standardowym" jest w prompcie (wyciek 0.6) —
+                 # grupa wymaga nazwania alternatywy/wersji, nie echa promptu.
+                 ["free-threaded", "free threaded", "bez gila", "no-gil", "nogil",
+                  "3.13", "3.14", "od wersji 3", "buildzie free", "buildzie bez"],
              ]),
              solution=(
-                 "W CPythonie działa GIL (GLOBAL INTERPRETER LOCK): w danej chwili tylko jeden "
+                 "W CPythonie ze standardowym GIL-em (GLOBAL INTERPRETER LOCK) — czyli nie w "
+                 "buildzie free-threaded dostępnym od wersji 3.13 — w danej chwili tylko jeden "
                  "WĄTEK wykonuje kod Pythona, więc cztery wątki liczące w pętli nie robią nic "
                  "równolegle — dzielą jedną blokadę i suma czasu jest ta sama. Wątki pomagają "
                  "przy operacjach WEJŚCIA/WYJŚCIA (I/O): sieć, dysk, czekanie na odpowiedź — GIL "
@@ -275,32 +282,41 @@ def fill() -> None:
              tags=["statyczna"],
              title="EF Core: śledzenie nadpisuje cudze zmiany (V)",
              prompt=(
-                 "Dwie instancje aplikacji czytają ten sam rekord, modyfikują różne pola i zapisują. "
-                 "EF Core zapisuje cały wiersz, więc zmiana jednej instancji ginie. Wyjaśnij, "
-                 "dlaczego tak się dzieje, jak wykryć konflikt i jak go rozwiązać."
+                 "Dwie instancje aplikacji czytają ten sam rekord; pierwsza zmienia cenę "
+                 "i zapisuje, druga — mając w pamięci stare dane — zmienia opis i zapisuje. "
+                 "Kiedy zmiana pierwszej instancji ginie, a kiedy nie? Wyjaśnij mechanizm "
+                 "(co trafia do UPDATE), jak wykryć konflikt i jak go rozwiązać."
              ),
              max_tokens=900,
              evaluator=must_have([
-                 # „śledzenie" i „konflikt" są w treści — wymagamy nazwy mechanizmu
-                 # i wyjątku, czyli tego, czego w prompcie NIE MA
-                 ["update całego wiersza", "update calego wiersza", "całego wiersza", "calego wiersza",
-                  "wszystkie kolumny", "wszystkich kolumn"],
-                 ["ostatni wygrywa", "last write", "nadpisuje zmiany", "nadpisuje cudz"],
+                 # F0406: tracking jest na POZIOMIE WŁAŚCIWOŚCI (snapshot) — niezmienione
+                 # lokalnie pole NIE trafia do SET. Utrata wymaga konfliktu o to samo
+                 # pole albo pełnego Update() na odłączonej encji.
+                 ["poziomie właściwości", "poziomie wlasciwosci", "poziom właściwości",
+                  "poziom wlasciwosci", "tylko zmienione", "tylko zmodyfikowane",
+                  "snapshot", "migawk", "nie trafia do set", "nie trafiają do set",
+                  "property level", "porównuje ze stanem", "porownuje ze stanem"],
+                 ["ostatni wygrywa", "last write", "nadpisuje zmiany", "nadpisuje cudz",
+                  "to samo pole", "te same pola", "to samo pol", "wspólne pole",
+                  "wspolne pole", "pełnego update", "pelnego update", "odłączonej encji",
+                  "odlaczonej encji"],
                  ["rowversion", "token wersji", "tokenu wersji", "kolumn", "wersj"],
                  ["dbupdateconcurrencyexception", "dbupdateconcurrency"],
              ]),
              solution=(
-                 "EF Core ŚLEDZI encje w KONTEKŚCIE i przy `SaveChanges` generuje UPDATE całego "
-                 "wiersza ze wszystkimi zmienionymi polami — nie wie, że ktoś inny zmienił inne "
-                 "pole, więc zmiana drugiej instancji GINIE (wzorzec „ostatni wygrywa”). "
-                 "Rozwiązanie: kontrola WSPÓŁBIEŻNOŚCI optymistycznej — kolumna `RowVersion` "
-                 "(token wersji): przy zapisie EF dokłada warunek „wersja się nie zmieniła”. Gdy "
-                 "ktoś zapisał wcześniej, wersja się różni i EF rzuca WYJĄTEK "
-                 "`DbUpdateConcurrencyException` — to jest wykrycie KONFLIKTU. Obsługa: odświeżyć "
+                 "EF porównuje bieżące wartości z MIGAWKĄ (snapshotem) kontekstu na POZIOMIE "
+                 "WŁAŚCIWOŚCI i do UPDATE wkłada tylko ZMIENIONE pola — niezmieniona lokalnie "
+                 "cena NIE trafia do SET, choćby w bazie była już inna. Utrata zmiany wymaga "
+                 "więc albo konfliktu o TO SAMO pole (wtedy „ostatni zapis wygrywa”), albo "
+                 "pełnego update'u (`Update()` na odłączonej encji oznacza wszystko jako "
+                 "Modified). Wykrycie: token współbieżności — kolumna `RowVersion` (token "
+                 "wersji): przy zapisie EF dokłada warunek „wersja się nie zmieniła”, a przy "
+                 "rozjeździe rzuca WYJĄTEK `DbUpdateConcurrencyException`. Obsługa: odświeżyć "
                  "encję, scalić zmiany pól albo pokazać użytkownikowi komunikat. Samo "
                  "`AsNoTracking` nic nie daje — ono tylko wyłącza ŚLEDZENIE przy odczycie."
              ),
-             expect="Śledzenie + UPDATE całego wiersza → ostatni wygrywa; RowVersion/token wersji "
-                    "daje wyjątek DbUpdateConcurrencyException przy konflikcie."),
+             expect="UPDATE niesie tylko zmienione pola (poziom właściwości vs snapshot); utrata "
+                    "przy tym samym polu albo pełnym Update → ostatni wygrywa; RowVersion daje "
+                    "DbUpdateConcurrencyException."),
     ]
     register(zadania)

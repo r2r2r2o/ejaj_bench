@@ -20,6 +20,39 @@ from . import Task, register
 from ..static_eval import must_have
 
 
+def _subset_counterexample(text: str, reference: str = '') -> tuple[float, str]:
+    """Weryfikuje jawne skończone zbiory i kilka wystarczających warunków."""
+    import re
+    body = text or ''
+    found = re.findall(r'(?<![\w])([ABC])\s*=\s*(?:\{([^{}]*)\}|(∅))', body)
+    sets = {}
+    for name, contents, empty in found:
+        if name in sets:
+            return 0.0, 'wielokrotna definicja zbioru'
+        parts = [] if empty or not contents.strip() else [x.strip() for x in contents.split(',')]
+        if len(parts) > 50 or any(not re.fullmatch(r'[\w+-]+', x) for x in parts):
+            return 0.0, 'nieobsługiwane elementy zbioru'
+        sets[name] = set(parts)
+    if set(sets) != {'A', 'B', 'C'}:
+        return 0.0, 'potrzebne jawne skończone zbiory A, B, C'
+    witness = sets['A'] <= sets['B'] and sets['A'] <= sets['C'] and not sets['B'] <= sets['C']
+    no = bool(re.search(r'(?i)\bnie\s+(?:wynika|musi|jest)', body))
+    condition = False
+    # Dopuszczamy wybrane, logicznie wystarczające warunki; nie jest to parser dowodów.
+    markers = r'(?i)(?:dodatkow\w*|warunek|wystarczy|przy\s+założeniu)'
+    patterns = [r'\b(?:A\s*=\s*B|B\s*=\s*A|B\s*=\s*C|C\s*=\s*B)\b',
+                r'\bB\s*(?:⊆|\\subseteq|\\subset)\s*(?:A|C)\b',
+                r'\bB\s*∪\s*C\s*=\s*C\b']
+    for marker in re.finditer(markers, body):
+        clause = re.split(r'[.;\n]', body[marker.start():], maxsplit=1)[0][:180]
+        if re.search(r'(?i)\b(?:nie\s+(?:wystarczy|wystarcza|gwarantuje|zapewnia|czyni|implikuje|jest\s+(?:warunk|wystarczaj))|niewystarczaj\w*|niewystarczaln\w*)', clause):
+            continue
+        if any(re.search(pat, clause) for pat in patterns):
+            condition = True
+            break
+    return (1.0 if witness and no and condition else 0.0), f'kontrprzykład={witness} | odpowiedź nie={no} | wystarczający warunek={condition}'
+
+
 def fill() -> None:
     zadania = [
         # ══════════════════════════════════════════════════════════════════ KOD U ══
@@ -36,31 +69,26 @@ def fill() -> None:
              ),
              max_tokens=1100,
              evaluator=must_have([
-                 # „atomowo" i „wszystko albo nic" to POJĘCIA, których prompt nie używa —
-                 # bez nich odpowiedź nie nazywa własności, o którą pytamy
                  ["atomow", "wszystko albo nic", "niepodzieln"],
-                 ["fsync", "flush", "potwierdzen", "potwierdz zapis", "synchronizacj dysk"],
-                 ["rename", "przemianowan", "przeniesien", "przenoszen"],
-                 ["katalog tymczasow", "katalogu tymczasow", "staging", "osobny katalog",
-                  "inne miejsce", "obok pliku"],
-                 ["rollback", "wycof", "cofniec", "sprząt", "sprzat", "porządk", "porzadk"],
+                 ["fsync", "flush", "potwierdzen"],
+                 ["rename", "przemianowan", "zamian"],
+                 ["katalog tymczasow", "katalogu tymczasow", "staging", "osobny katalog"],
+                 ["rollback", "wycof", "odzyskiwan", "recovery", "sprząt", "sprzat"],
+                 ["manifest", "wskaźnik", "wskaznik", "generacj", "wersj katalog"],
              ]),
-             solution=(
-                 "Naiwna pętla zapisuje pliki PO KOLEI, więc przerwanie w połowie zostawia stan "
-                 "POŁOWICZNY: część plików nowa, część stara. Sama obsługa wyjątku nie wystarcza, "
-                 "bo (1) nie każda awaria jest wyjątkiem — zabicie procesu i brak prądu nie wołają "
-                 "`except`, (2) kasowanie po błędzie samo może się przerwać, (3) niszczy się stare "
-                 "dane przed zapisaniem nowych, więc wycofanie nie ma do czego wrócić. "
-                 "Poprawne wykonanie jest ATOMOWE (wszystko albo nic): zapisujemy każdy plik pod "
-                 "nazwą tymczasową w KATALOGU TYMCZASOWYM na tym samym nośniku, czekamy na "
-                 "potwierdzenie zapisu (flush + fsync), a dopiero potem PRZENOSIMY (rename) pliki "
-                 "na miejsce — pojedyncze przeniesienie w obrębie systemu plików jest niepodzielne. "
-                 "Rollback: przygotowane pliki tymczasowe usuwamy w `finally`, a stare wersje "
-                 "trzymamy do chwili, gdy wszystkie nowe są na miejscu. To sekwencja "
-                 "przygotuj → potwierdź → przemianuj, a nie nadpisz-po-kolei."
-             ),
-             expect="Zapis atomowy: pliki tymczasowe w katalogu roboczym, fsync, potem rename; "
-                    "wyjątek nie wystarcza (zabicie procesu), rollback przez sprzątanie."),
+             solution=("Wyjątek i sprzątanie nie chronią przed utratą zasilania; kasowanie może "
+                       "się przerwać i zniszczyć stare dane. Sekwencja rename poszczególnych "
+                       "plików nie jest atomowa jako całość: awaria między nimi daje mieszankę. "
+                       "Przy współpracujących czytelnikach przygotuj nową generację w katalogu "
+                       "tymczasowym na tym samym systemie plików, zapisz dane, fsync plików "
+                       "i katalogów zgodnie z gwarancjami platformy. Następnie atomowo zamień "
+                       "jeden manifest lub wskaźnik aktywnej generacji i fsync katalogu po rename. "
+                       "Czytelnicy muszą odczytywać tę samą generację według wskaźnika; starej "
+                       "nie usuwa się przed końcem ich odczytów. Recovery po restarcie sprawdza "
+                       "manifest i sprząta nieopublikowane generacje; rollback nie może zależeć "
+                       "wyłącznie od finally. Bez takiego protokołu ani transakcyjnego systemu "
+                       "plików nie ma ogólnej atomowości wielu niezależnych nazw."),
+             expect="Przygotuj i utrwal generację; atomowo opublikuj jeden manifest/wskaźnik przy współpracujących czytelnikach, zapewnij recovery i sprzątanie."),
 
         # ══════════════════════════════════════════════════════════ PROGRAMOWANIE U ══
         Task(key="prog-u-bariera-pamieci", domain="programowanie", difficulty=5,
@@ -113,15 +141,13 @@ def fill() -> None:
              evaluator=must_have([
                  ["asymptot", "dąży", "dazy", "zbliża", "zbliza", "nigdy nie osi", "nie przekrocz"],
                  ["tanh", "hiperboliczn", "artanh", "rapidity", "pośpiech", "pospiech"],
-                 ["dylatacj", "sinh", "cosh", "lorentz"],
-                 ["0,77", "0.77", "77%", "0,76", "0,78"],
-                 ["pęd", "ped", "parametr pośpiechu", "parametr pospiechu", "czas własny", "czas wlasny"],
+                 ["czas własny", "czas wlasny", "czasem własnym", "czasem wlasnym", "tau", "τ"],
              ]),
              solution=(
                  "Klasyczne `v = g·t` jest nierelatywistyczne — przy dużych prędkościach PRĘDKOŚĆ "
                  "NIE MOŻE osiągnąć ani przekroczyć `c`; wynik DĄŻY do `c` ASYMPTOTYCZNIE i nigdy "
-                 "jej nie przegoni. Liniowo rośnie **pęd właściwy** (a właściwie parametr "
-                 "pośpiechu, ang. rapidity), a nie prędkość. Poprawny rachunek: dla stałego "
+                 "jej nie przegoni. Liniowo z czasem własnym rośnie parametr "
+                 "pośpiechu (ang. rapidity), a nie prędkość. Poprawny rachunek: dla stałego "
                  "przyspieszenia własnego `a` i CZASU WŁASNEGO załogi `τ` prędkość względem Ziemi "
                  "to `v = c·tanh(a·τ/c)`. Stąd po roku czasu WŁASNEGO załogi: `a·τ/c ≈ 1,03`, "
                  "więc `v ≈ 0,77 c` — a nie 100%. Dylatacja czasu sprawia, że ZIEMIA mierzy inny, "
@@ -136,17 +162,22 @@ def fill() -> None:
              tags=["edge"],
              title="Prawdopodobieństwo: ruina gracza z niesprawiedliwą monetą (U)",
              prompt=(
-                 "Gracz zaczyna z 10 zł, gra do momentu, gdy wygra 20 zł albo wszystko straci. "
-                 "W każdej rundzie wygrywa 1 zł z prawdopodobieństwem 0,45 albo przegrywa 1 zł "
-                 "z prawdopodobieństwem 0,55. Naiwna odpowiedź „50%, bo stawka jest symetryczna” "
-                 "jest błędna. Podaj prawdopodobieństwo wygranej i wyjaśnij, dlaczego wynik jest "
-                 "wrażliwy na wysokość kapitału startowego."
+                 "Gracz zaczyna z 10 zł i gra niezależnymi rundami do momentu, gdy jego "
+                 "kapitał osiągnie 20 zł (górna bariera — stan końcowy, nie zysk netto) "
+                 "albo spadnie do 0. W każdej rundzie wygrywa 1 zł z prawdopodobieństwem "
+                 "0,45 albo przegrywa 1 zł z prawdopodobieństwem 0,55. Naiwna odpowiedź "
+                 "„50%, bo stawka jest symetryczna” jest błędna. Podaj prawdopodobieństwo "
+                 "wygranej i wyjaśnij, dlaczego wynik jest wrażliwy na wysokość kapitału "
+                 "startowego."
              ),
              max_tokens=900,
              evaluator=must_have([
                  ["q/p", "0,55/0,45", "0,45/0,55", "1,22", "1.22", "(q/p)"],
-                 ["potęg", "poteg", "wykładnicz", "wykladnicz", "1,222^", "do potęgi"],
-                 ["0,118", "0,12", "11,8%", "≈11", "11%", "około 11", "okolo 11"],
+                 ["potęg", "poteg", "wykładnicz", "wykladnicz", "1,222^", "do potęgi",
+                  "rekurencj", "rekurenc", "równaniu różnicowym", "rownaniu roznicowym"],
+                 # F0428: 0,1185 → 11,9% (12% w całości), nie 11%.
+                 ["0,118", "0,12", "11,8%", "11.8%", "11,9%", "11.9%", "≈12", "12%",
+                  "około 12", "okolo 12", "0,1185"],
                  ["kapitału startow", "kapitalu startow", "bufor", "rezerwa", "startowej kwoty"],
                  ["ruin", "błądzeni", "bladzeni", "pochłaniaj", "pochlaniaj", "absorb"],
              ]),
@@ -155,16 +186,18 @@ def fill() -> None:
                  "RUINY gracza. Dla prawdopodobieństwa wygranej `p = 0,45` i przegranej "
                  "`q = 0,55` wzór to `P = (1 − (q/p)^i) / (1 − (q/p)^N)`, gdzie `i = 10` to "
                  "KAPITAŁ startowy, a `N = 20` cel. Stosunek `q/p = 0,55/0,45 ≈ 1,222`, więc "
-                 "`P = (1 − 1,222^10) / (1 − 1,222^20) ≈ (1 − 7,45) / (1 − 55,5) ≈ 0,118`, czyli "
-                 "około **11%**, a nie 50%. Widać POTĘGĘ (mnożnik rośnie WYKŁADNICZO z liczbą "
+                 "`P = (1 − 1,222^10) / (1 − 1,222^20) ≈ (1 − 7,44) / (1 − 55,4) ≈ 0,1185`, "
+                 "czyli około **12%** (11,9%), a nie 50%. Widać POTĘGĘ (mnożnik rośnie "
+                 "WYKŁADNICZO z liczbą "
                  "kroków): przewaga kasyna kumuluje się, dlatego wynik jest tak wrażliwy na "
                  "wysokość KAPITAŁU startowego — z 10 zł gracz ma mały BUFOR i wypada szybko, "
                  "a przy większym kapitale względem celu szansa rośnie. Prawdopodobieństwo "
-                 "przegranej to 89%; bariery są ABSORBUJĄCE (gra się kończy), więc nie da się "
+                 "przegranej to 88%; bariery są ABSORBUJĄCE (gra się kończy), więc nie da się "
                  "„odkuć” po spadku do zera."
              ),
-             expect="P ≈ 11% ze wzoru ruiny gracza (q/p = 0,55/0,45); przewaga rośnie wykładniczo, "
-                    "więc wynik zależy od kapitału startowego; bariery pochłaniające."),
+             expect="P ≈ 12% (0,1185) ze wzoru ruiny gracza (q/p = 0,55/0,45) przy barierach "
+                    "0 i 20; przewaga rośnie wykładniczo, więc wynik zależy od kapitału "
+                    "startowego; bariery pochłaniające."),
 
         # ══════════════════════════════════════════════════════════════ PYTHON U ══
         Task(key="py-u-domkniecie-petla-pozniej", domain="python", difficulty=5,
@@ -182,41 +215,50 @@ def fill() -> None:
                  ["późne wiązanie", "pozne wiazanie", "late binding", "późnym wiązaniu",
                   "poznym wiazaniu", "domknięc", "domkniec"],
                  ["zakres", "scope", "komórk", "komork", "referencj", "wskazuj", "odwołuj", "odwoluj"],
+                 # F0414: domyślny argument WIĄŻE referencję do obiektu obliczonego
+                 # przy definicji — nie kopiuje wartości; `defaultdict` nie jest
+                 # naprawą domknięcia, więc nie punktuje jako alternatywa.
                  ["obliczany od razu", "obliczana od razu", "przy tworzeniu", "w chwili tworzenia",
-                  "wartość jest kopiowana", "wartosc jest kopiowana", "zamraża", "zamraza"],
+                  "wiąże referencj", "wiaze referencj", "zapamiętuje referencj",
+                  "zapamietuje referencj", "zamraża", "zamraza"],
                  ["mutable", "mutowal", "współdziel", "wspoldziel", "ta sama lista",
                   "między wywołaniami", "miedzy wywolaniami"],
-                 ["partial", "defaultdict", "fabryk", "factory"],
+                 ["partial", "fabryk", "factory"],
              ]),
              solution=(
                  "Wszystkie lambdy dzielą JEDNĄ zmienną `i` z pętli — to PÓŹNE WIĄZANIE "
                  "(late binding): DOMKNIĘCIE zapamiętuje ZAKRES i zmienną, a nie jej wartość, "
                  "więc wszystkie widzą `i` po zakończeniu pętli, czyli 4. `lambda i=i: i` tworzy "
-                 "DOMYŚLNY ARGUMENT, który jest obliczany od razu przy tworzeniu funkcji, więc "
-                 "każda dostaje własną kopię wartości — dlatego działa. Osobna pułapka: `lambda "
-                 "i=[], i=i: i` (albo domyślna lista w dowolnej funkcji) jest MUTOWALNA i "
-                 "współdzielona między wywołaniami — zmiany przeżywają między wezwaniami, co "
-                 "rzadko jest tym, czego się chce. Inne poprawne wyjścia: `functools.partial`, "
-                 "FABRYKA funkcji (funkcja, która zwraca lambdę z parametrem `i`) albo "
-                 "`defaultdict`/lista gotowych wyników. Wadą `i = i` jest zaszycie wartości w "
-                 "sygnaturze (gorzej się testuje); fabryka jest czytelniejsza, ale dłuższa."
+                 "DOMYŚLNY ARGUMENT, który jest obliczany od razu przy tworzeniu funkcji — każda "
+                 "lambda WIĄŻE referencję do obiektu obliczonego w chwili definicji (dla "
+                 "niemutowalnych liczb działa to jak zamrożenie wartości), dlatego działa. "
+                 "Osobna pułapka: domyślna lista w nagłówku funkcji, np. `def f(x=[])`, jest "
+                 "MUTOWALNA i współdzielona między wywołaniami — to TEN SAM obiekt, nie kopia, "
+                 "więc zmiany przeżywają między wezwaniami, co rzadko jest tym, czego się chce. "
+                 "Inne poprawne wyjścia: `functools.partial`, FABRYKA funkcji (funkcja, która "
+                 "zwraca lambdę z parametrem `i`) albo lista gotowych wyników. Wadą `i = i` jest "
+                 "zaszycie wartości w sygnaturze (gorzej się testuje); fabryka jest czytelniejsza, "
+                 "ale dłuższa."
              ),
              expect="Późne wiązanie: lambda pamięta zmienną i ze wspólnego zakresu (4); i=i "
-                    "zamraża wartość; domyślna lista jest mutowalna i współdzielona."),
+                    "wiąże referencję obliczoną przy definicji; domyślna lista jest mutowalna "
+                    "i współdzielona."),
 
         # ══════════════════════════════════════════════════ ENTITYFRAMEWORK U ══
         Task(key="ef-u-n-plus-jeden-projekcja", domain="entityframework", difficulty=5,
              tags=["statyczna"],
              title="EF Core: N+1 ukryte w rzutowaniu (U)",
              prompt=(
-                 "Zapytanie `var x = db.Autory.Select(a => new { a.Nazwa, Ksiazki = a.Ksiazki.ToList() })` "
-                 "wykonuje jedno zapytanie na autorów i dodatkowo jedno na każdego autora. "
-                 "Zamiana na `.Include(a => a.Ksiazki)` też nie zawsze wystarcza. Wyjaśnij, "
+                 "Na EF Core 3.x zapytanie `var x = db.Autory.Select(a => new { a.Nazwa, Ksiazki = "
+                 "a.Ksiazki.ToList() })` wykonuje jedno zapytanie na autorów i dodatkowo jedno na "
+                 "każdego autora. Zamiana na `.Include(a => a.Ksiazki)` też nie zawsze wystarcza. Wyjaśnij, "
                  "dlaczego rzutowanie na typ anonimowy psuje wczytywanie powiązanych danych, "
-                 "czym różni się `Include` od projekcji, i co zrobić, gdy tabela ma tysiące "
-                 "autorów po kilka tysięcy książek."
+                 "czym różni się `Include` od projekcji, czy to zachowanie zależy od wersji, "
+                 "i co zrobić, gdy tabela ma tysiące autorów po kilka tysięcy książek."
              ),
              max_tokens=1000,
+             # F0405: zachowanie zależy od wersji — na EF Core 3.x klient + N+1,
+             # od EF Core 5 zwykle jeden LEFT JOIN (wtedy grozi kartezjan, nie N+1).
              evaluator=must_have([
                  ["n+1", "n + 1", "zapytanie na każd", "zapytania na każd", "osobne zapytani"],
                  ["ignorowan", "jest ignorowane", "nie działa", "nie dziala", "gubi",
@@ -225,24 +267,28 @@ def fill() -> None:
                   "kilka zapytan"],
                  ["asnotracking", "no tracking", "bez śledzen", "bez sledzen"],
                  ["paginac", "stronicow", "kartezjań", "kartezjan", "duplikat", "pamięc", "pamiec"],
+                 ["ef core 5", "efcore 5", "od wersji 5", "wersji 5", "wersja 5", "ef core 3",
+                  "wersji 3", "zależy od wersji", "zalezy od wersji", "left join",
+                  "wygenerowany sql", "wygenerowane sql", "sprawdź sql", "sprawdz sql"],
              ]),
              solution=(
-                 "Rzutowanie na TYP ANONIMOWY z `a.Ksiazki.ToList()` w środku `Select` całkowicie "
-                 "gubi wczytywanie powiązanych danych: EF nie potrafi przełożyć takiego "
-                 "wywołania na SQL, więc wykonuje zapytanie główne, a potem dla KAŻDEGO autora "
-                 "osobne zapytanie o książki — klasyczny problem N+1. `Include` (EAGER loading) "
-                 "działa tylko wtedy, gdy zapytanie ZWRACA encje; przy RZUTOWANIU/PROJEKCJI "
-                 "`Include` jest ignorowane, bo nie ma już encji, do której można dołączyć. "
-                 "Zamiast tego: projekcja, ale czysto SQL-owa (`Select(a => new { a.Nazwa, "
-                 "Ksiazki = a.Ksiazki.Select(k => k.Tytul) })`), albo `Include` + rzutowanie "
-                 "po stronie klienta. Przy tysiącach autorów po kilka tysięcy książek jedno "
-                 "wielkie zapytanie z JOINem puchnie (efekt kartezjański i duplikaty), więc "
-                 "stosujemy `AsSplitQuery()` — kilka ROZDZIELONYCH zapytań — oraz "
-                 "`AsNoTracking()` (bez ŚLEDZENIA encji, mniej pamięci) i PAGINACJĘ/"
-                 "STRONICOWANIE, żeby nie wciągać całości do pamięci."
+                 "Zachowanie zależy od WERSJI (i providera) — rozstrzyga wygenerowany SQL. Na "
+                 "EF Core 3.x `a.Ksiazki.ToList()` w `Select` nie tłumaczy się na SQL: EF wykonuje "
+                 "zapytanie główne, a potem dla KAŻDEGO autora osobne zapytanie o książki — "
+                 "klasyczny problem N+1 (ewaluacja po stronie klienta). Od EF Core 5 ten sam "
+                 "kształt zwykle tłumaczy się na JEDNO zapytanie z LEFT JOIN (SQL Server) — wtedy "
+                 "grozi efekt KARTEZJAŃSKI i duplikaty, nie N+1. Niezależnie od wersji `Include` "
+                 "(EAGER loading) działa tylko wtedy, gdy zapytanie ZWRACA encje; przy "
+                 "RZUTOWANIU/PROJEKCJI `Include` jest IGNOROWANE, bo nie ma już encji, do której "
+                 "można dołączyć. Zamiast tego: projekcja, ale czysto SQL-owa (`Select(a => new "
+                 "{ a.Nazwa, Ksiazki = a.Ksiazki.Select(k => k.Tytul) })`), albo `Include` + "
+                 "rzutowanie po stronie klienta. Przy tysiącach autorów stosujemy "
+                 "`AsSplitQuery()` — kilka ROZDZIELONYCH zapytań — oraz `AsNoTracking()` "
+                 "(bez ŚLEDZENIA encji, mniej pamięci) i PAGINACJĘ/STRONICOWANIE, żeby nie "
+                 "wciągać całości do pamięci."
              ),
-             expect="Rzutowanie psuje Include (tylko dla encji) i daje N+1; projekcja SQL-owa, "
-                    "AsSplitQuery, AsNoTracking, paginacja."),
+             expect="N+1 na EF Core 3.x (klient); od EF 5 zwykle jeden LEFT JOIN (kartezjan); "
+                    "Include tylko dla encji; projekcja SQL-owa, AsSplitQuery, AsNoTracking, paginacja."),
 
         # ══════════════════════════════════════════════════ WNIOSKOWANIE U ══
         Task(key="wniosk-u-dowody-rozkladowe", domain="wnioskowanie", difficulty=5,
@@ -255,26 +301,11 @@ def fill() -> None:
                  "warunek czyni zdanie prawdziwym."
              ),
              max_tokens=900,
-             evaluator=must_have([
-                 ["nie wynika", "nie musi", "nie jest prawdą", "nie jest prawda", "fałsz", "falsz"],
-                 ["zbiór pust", "zbior pust", "zbiorem pustym", "pusty zbiór", "pusty zbior"],
-                 ["przechodni", "transit", "symetryczn", "nie jest symetryczn"],
-                 ["{1}", "{2}", "b = {", "c = {", "b={", "c={"],
-                 ["dodatkow", "warunek", "założ", "zaloż", "przy założeniu", "przy zalozeniu"],
-             ]),
-             solution=(
-                 "NIE WYNIKA — to błąd przechodniości, który łatwo popełnić. KONTRPRZYKŁAD: "
-                 "A jest ZBIOREM PUSTYM, wtedy jest podzbiorem każdego zbioru, ale B i C mogą "
-                 "być dowolne i wcale nie muszą być w relacji (np. B = {1}, C = {2}). Inny "
-                 "kontrprzykład: A = {1}, B = {1, 2}, C = {1, 3} — A jest podzbiorem B i C, a B "
-                 "nie jest podzbiorem C. Relacja PODZBIORU jest PRZECHODNIA tylko w jedną stronę: "
-                 "jeśli B ⊆ C i A ⊆ B, to A ⊆ C — ale z „A ⊆ B i A ⊆ C” nie wynika nic o relacji "
-                 "między B i C. Zdanie staje się prawdziwe przy dodatkowym warunku, np. gdy "
-                 "A = B (albo gdy B ∪ C = C, czyli B ⊆ C założone z góry); sama PRZEMIENNOŚĆ "
-                 "nie wystarcza, bo podzbiór nie jest relacją symetryczną."
-             ),
-             expect="Nie wynika: kontrprzykład A = zbiór pusty, B = {1}, C = {2}; potrzebny "
-                    "dodatkowy warunek (np. A = B), bo podzbiór nie jest symetryczny."),
+             evaluator=_subset_counterexample,
+             solution=("Nie wynika. A = {0}, B = {0,1}, C = {0,2}: A zawiera się w B i C, "
+                       "ale 1 należy do B, nie do C. Dodatkowy warunek A = B wystarczy, "
+                       "bo wówczas z A ⊆ C dostajemy B ⊆ C."),
+             expect="Nie wynika: np. A={0}, B={0,1}, C={0,2}. Wystarczy dodatkowo A=B."),
 
         # ══════════════════════════════════════════════════════════ ANOMALIE U ══
         Task(key="anom-u-szum-zygzak", domain="anomalie", difficulty=5,

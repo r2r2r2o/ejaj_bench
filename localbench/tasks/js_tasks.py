@@ -6,6 +6,23 @@ import re
 from . import Task, register
 from ._ext import js_eval, kw
 
+_DEBOUNCE_CLOCK = r'''
+// Zaufany wirtualny zegar: deterministyczne kroki, bez zależności od schedulera.
+let now=0, nextId=1;
+const timers=new Map();
+globalThis.setTimeout=(fn,delay)=>{const id=nextId++; timers.set(id,{fn,when:now+Number(delay)}); return id;};
+globalThis.clearTimeout=(id)=>timers.delete(id);
+function advance(ms) {
+  const end=now+ms;
+  while (true) {
+    const due=[...timers.entries()].filter(([,v])=>v.when<=end).sort((a,b)=>a[1].when-b[1].when||a[0]-b[0])[0];
+    if (!due) break;
+    now=due[1].when; timers.delete(due[0]); due[1].fn();
+  }
+  now=end;
+}
+'''
+
 _T: list[Task] = []
 
 
@@ -36,10 +53,26 @@ _T += [
          evaluator=js_eval(r"reduce", """
 const data = [{t:'a',v:1},{t:'b',v:2},{t:'a',v:3}];
 const g = groupBy(data, 't');
-if (!g.a || g.a.length !== 2 || g.b.length !== 1) throw new Error('zle grupowanie: ' + JSON.stringify(g));
+if (!globalThis.__lb_group_reduce_calls.has(data)) throw new Error('groupBy nie używa reduce na tablicy wejściowej');
+if (!Array.isArray(g.a) || !Array.isArray(g.b) || g.a.length !== 2 || g.b.length !== 1 ||
+    g.a[0] !== data[0] || g.a[1] !== data[2] || g.b[0] !== data[1] ||
+    Reflect.ownKeys(g).length !== 2) throw new Error('zle elementy lub dodatkowe grupy');
+if (Reflect.ownKeys(groupBy([], 't')).length !== 0) throw new Error('pusta tablica ma puste grupy');
+const h = groupBy(data, 'v');
+if (!Array.isArray(h['1']) || h['1'][0] !== data[0] || h['2'][0] !== data[1] || h['3'][0] !== data[2]) throw new Error('zly klucz');
+const tricky=[{t:'__proto__'},{t:'constructor'},{t:'toString'}];
+const j=groupBy(tricky,'t');
+for (const x of tricky) if (!Object.hasOwn(j,x.t) || j[x.t].length!==1 || j[x.t][0]!==x) throw new Error('klucz prototypowy');
 console.log('PASS');
+""", export_names=('groupBy',), prelude_js="""
+const __lb_original_reduce = Array.prototype.reduce;
+globalThis.__lb_group_reduce_calls = new WeakSet();
+Array.prototype.reduce = function(...args) {
+  globalThis.__lb_group_reduce_calls.add(this);
+  return Reflect.apply(__lb_original_reduce, this, args);
+};
 """),
-         expect="arr.reduce((acc, el) => { (acc[el[key]] ??= []).push(el); return acc; }, {})"),
+         expect="arr.reduce((acc, el) => { (acc[el[key]] ??= []).push(el); return acc; }, Object.create(null))"),
     Task(key="js-async-await", domain="javascript", difficulty=2, lang="pl", title="JS: async i kolejność",
          prompt=("W jakiej kolejności wypiszą się logi A, B, C, D? Uzasadnij jednym zdaniem (mikrotaski vs makrotaski).\n\n"
                  "```js\nconsole.log('A');\nsetTimeout(() => console.log('D'), 0);\nPromise.resolve().then(() => console.log('C'));\n"
@@ -89,8 +122,12 @@ const r2 = flatten([1,[2,[3,[4]]]], Infinity);
 if (JSON.stringify(r2) !== JSON.stringify([1,2,3,4])) throw new Error('inf: '+JSON.stringify(r2));
 const r3 = flatten([1,[2]]);
 if (JSON.stringify(r3) !== JSON.stringify([1,2])) throw new Error('default: '+JSON.stringify(r3));
+const r4 = flatten([1,[2,[3,[4]]]], 2);
+if (JSON.stringify(r4) !== JSON.stringify([1,2,3,[4]])) throw new Error('depth2: '+JSON.stringify(r4));
+const r0 = flatten([1,[2]], 0);
+if (JSON.stringify(r0) !== JSON.stringify([1,[2]])) throw new Error('depth0: '+JSON.stringify(r0));
 console.log('PASS');
-"""),
+""", export_names=('flatten',)),
          expect="arr.flat(depth) lub rekurencyjna implementacja z Array.isArray"),
     Task(key="js-protypy", domain="javascript", difficulty=3, lang="pl", title="JS: prototypy i class",
          prompt=("Dlaczego dodawanie metody do `Array.prototype` jest ryzykowne? Podaj dwa konkretne problemy "
@@ -127,14 +164,18 @@ console.log('PASS');
                  "Eksportuj przez `export function debounce`.\nZwróć kod w ```js."),
          max_tokens=550,
          evaluator=js_eval(r"setTimeout|clearTimeout", """
-let calls = 0;
-const d = debounce(() => calls++, 50);
-d(); d(); d();
-if (calls !== 0) throw new Error('debounce wywolal od razu');
-await new Promise(r => setTimeout(r, 120));
-if (calls !== 1) throw new Error('oczekiwano 1 wywolania, jest ' + calls);
+const calls=[];
+const d=debounce((...args)=>calls.push({at:now,args}),50);
+d('first'); advance(40); d('last',7); advance(10);
+if (calls.length!==0) throw new Error('wywolano przed cisza po ostatnim wywolaniu');
+advance(39);
+if (calls.length!==0) throw new Error('zbyt wczesne wywolanie');
+advance(1);
+if (calls.length!==1 || calls[0].at!==90 || JSON.stringify(calls[0].args)!=='["last",7]') throw new Error('zly czas lub argumenty');
+d('again'); advance(50);
+if (calls.length!==2 || calls[1].at!==140 || calls[1].args[0]!=='again') throw new Error('kolejna seria');
 console.log('PASS');
-"""),
+""", export_names=('debounce',), prelude_js=_DEBOUNCE_CLOCK),
          expect="let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }"),
 ]
 
@@ -146,7 +187,7 @@ SOLUTIONS = {
     const k = el[key];
     (acc[k] ??= []).push(el);
     return acc;
-  }, {});
+  }, Object.create(null));
 }
 """,
     "js-flatten": """export function flatten(arr, depth = 1) {

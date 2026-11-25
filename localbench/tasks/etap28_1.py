@@ -63,6 +63,22 @@ def _xml_ns_eval(baza) -> "callable":
     return _ev
 
 
+
+def _csv_quote_eval(baza):
+    """Wymaga dokładnego pola i opisu cytowania oraz podwojenia znaków."""
+    from ..util import fold_diacritics
+    def _ev(text: str, _r: str = "") -> tuple[float, str]:
+        raw = text or ""
+        correct = '"Mówi ""cześć"" i wychodzi"' in raw
+        body = fold_diacritics(raw.lower())
+        wrapped = any(x in body for x in ("cudzyslow", "obejmuj", "otacz", "ujmuj", "cytow"))
+        doubled = any(x in body for x in ("podwaj", "podwoj", "dwukrotn", "dwa cudzyslow", "zdublow"))
+        if not correct:
+            return 0.0, "wymagany dokładny zapis pola CSV"
+        return (1.0, "ok") if wrapped and doubled else (0.5, "wyjaśnij cytowanie i podwojenie")
+    _ev.requires = getattr(baza, "requires", None)
+    return _ev
+
 def fill() -> None:
     zadania = [
 
@@ -76,12 +92,12 @@ def fill() -> None:
                  "Podaj dokładny zapis i wyjaśnij regułę."
              ),
              max_tokens=450,
-             evaluator=must_have([
+             evaluator=_csv_quote_eval(must_have([
                  ["\"\"", 'podwojny cudzysłów', 'podwoic cudzysłów'],
                  ["cudzysłow", "cudzyslow"],
                  ["podwojenie", "podwoić", "podwoic", "dwa cudzysłowy", "dwa cudzyslowy", "zdublowan"],
                  ["rfc 4180", "rfc4180", "standard", "konwencj"],
-             ]),
+             ])),
              solution=(
                  'Pole zapisujemy w cudzysłowach, a każdy cudzysłów w środku podwajamy: '
                  '"Mówi ""cześć"" i wychodzi". Reguła pochodzi z RFC 4180: cudzysłów '
@@ -95,7 +111,7 @@ def fill() -> None:
              prompt=(
                  "Plik ma nagłówek `id,nazwa,opis` (3 kolumny). Wiersz danych wygląda tak:\n"
                  "`7,Ala,miła,spokojna`\n"
-                 "Wyjaśnij, co zrobi parser CSV i dlaczego wiersz NIE ma 4 kolumn. "
+                 "Wyjaśnij, dlaczego parser widzi cztery pola mimo trzech kolumn w nagłówku. "
                  "Podaj, jak powinien wyglądać poprawny zapis."
              ),
              max_tokens=550,
@@ -107,7 +123,7 @@ def fill() -> None:
                  ["nie jest błęd", "parser ma rację", "poprawnie", "to nie błąd parsera"],
              ]),
              solution=(
-                 'Parser widzi 4 pola, nie 4 kolumny: przecinek jest separatorem, więc '
+                 'Parser widzi 4 pola: przecinek jest separatorem, więc '
                  '`miła,spokojna` rozpada się na dwa pola i wiersz ma 4 kolumny przy '
                  'nagłówku 3-kolumnowym. To NIE błąd parsera — plik jest źle zapisany. '
                  'Poprawnie — pole w cudzysłowach: `7,Ala,"miła,spokojna"`.'

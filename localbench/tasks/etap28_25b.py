@@ -34,7 +34,7 @@ INSERT INTO dziecko VALUES (1,1,'x'),(2,2,'y'),(3,99,'sierota'),(4,NULL,'bez rod
              expect="SELECT d.id FROM dziecko d WHERE d.rodzic_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM rodzic r WHERE r.id = d.rodzic_id) ORDER BY d.id;",
              solution="SELECT d.id FROM dziecko d WHERE d.rodzic_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM rodzic r WHERE r.id = d.rodzic_id) ORDER BY d.id"),
 
-        Task(key="sqlite-h-typ-kolumny", domain="sqlite", kind="sql", difficulty=3,
+        Task(key="sqlite-h-typ-kolumny", sql_ordered=True, domain="sqlite", kind="sql", difficulty=3,
              tags=["edge"],
              title="SQLite: wybrać tylko wiersze z poprawnym typem wartości",
              prompt=(
@@ -47,13 +47,13 @@ INSERT INTO dziecko VALUES (1,1,'x'),(2,2,'y'),(3,99,'sierota'),(4,NULL,'bez rod
              max_tokens=600,
              sql_setup="""
 CREATE TABLE pomiary (id INTEGER PRIMARY KEY, wartosc NUMERIC);
-INSERT INTO pomiary VALUES (1,'10'),(2,10),(3,'12.5'),(4,'brak'),(5,NULL),(6,'3'),(7,'1e3');
+INSERT INTO pomiary VALUES (1,'10'),(2,10),(3,'12.5'),(4,'brak'),(5,NULL),(6,'3'),(7,'1e3'),(8,0),(9,-7);
 """,
-             sql_expected=[(6, 3.0), (1, 10.0), (2, 10.0), (3, 12.5), (7, 1000.0)],
+             sql_expected=[(9, -7), (8, 0), (6, 3.0), (1, 10.0), (2, 10.0), (3, 12.5), (7, 1000.0)],
              expect="SELECT id, wartosc FROM pomiary WHERE typeof(wartosc) IN ('integer','real') ORDER BY wartosc, id;",
              solution="SELECT id, wartosc FROM pomiary WHERE typeof(wartosc) IN ('integer','real') ORDER BY wartosc, id"),
 
-        Task(key="sqlite-h-wspolbiezny-dostep", domain="sqlite", kind="sql", difficulty=3,
+        Task(key="sqlite-h-wspolbiezny-dostep", sql_ordered=True, domain="sqlite", kind="sql", difficulty=3,
              tags=["edge"],
              title="SQLite: najnowszy wpis na użytkownika",
              prompt=(
@@ -72,7 +72,7 @@ INSERT INTO dziennik VALUES (1,'ala',100),(2,'bob',100),(3,'ala',300),(4,'bob',3
              solution="SELECT d.uzytkownik, d.id FROM dziennik d WHERE d.id = (SELECT d2.id FROM dziennik d2 WHERE d2.uzytkownik = d.uzytkownik ORDER BY d2.ts DESC, d2.id DESC LIMIT 1) ORDER BY d.uzytkownik"),
 
         # ══════════════════════════════════════════════════════════ SQLITE V — realny SQL ══
-        Task(key="sqlite-v-dane-na-dysku", domain="sqlite", kind="sql", difficulty=4,
+        Task(key="sqlite-v-dane-na-dysku", sql_ordered=True, domain="sqlite", kind="sql", difficulty=4,
              title="SQLite: różnice między dwiema wersjami tabeli",
              prompt=(
                  "Przed migracja dane skopiowano do tabeli `osoby_nowe`; teraz trzeba sprawdzic, "
@@ -91,7 +91,7 @@ INSERT INTO osoby_nowe VALUES (1,'Ala'),(2,'Robert'),(4,'Dana');
              expect="SELECT id, imie FROM osoby_stare EXCEPT SELECT id, imie FROM osoby_nowe ORDER BY id;",
              solution="SELECT id, imie FROM osoby_stare EXCEPT SELECT id, imie FROM osoby_nowe ORDER BY id"),
 
-        Task(key="sqlite-v-plan-zapytania", domain="sqlite", kind="sql", difficulty=4,
+        Task(key="sqlite-v-plan-zapytania", sql_ordered=True, domain="sqlite", kind="sql", difficulty=4,
              title="SQLite: znaleźć konta niezgodne z zapisem operacji",
              prompt=(
                  "Tabela `konta(id, saldo)` powinna zgadzac sie z suma `kwota` z tabeli "
@@ -110,7 +110,7 @@ INSERT INTO operacje VALUES (1,1,100),(2,1,50),(3,2,-10),(4,2,10),(5,3,50);
              expect="SELECT k.id FROM konta k LEFT JOIN operacje o ON o.id_konta = k.id GROUP BY k.id, k.saldo HAVING k.saldo <> COALESCE(SUM(o.kwota), 0) ORDER BY k.id;",
              solution="SELECT k.id FROM konta k LEFT JOIN operacje o ON o.id_konta = k.id GROUP BY k.id, k.saldo HAVING k.saldo <> COALESCE(SUM(o.kwota), 0) ORDER BY k.id"),
 
-        Task(key="sqlite-v-wersja-bazy", domain="sqlite", kind="sql", difficulty=4,
+        Task(key="sqlite-v-wersja-bazy", sql_ordered=True, domain="sqlite", kind="sql", difficulty=4,
              title="SQLite: wykryć duplikaty w zaimportowanych danych",
              prompt=(
                  "Po imporcie w tabeli `import_wiersze(id, email, ts)` sa powtorzone adresy. "
@@ -127,7 +127,7 @@ INSERT INTO import_wiersze VALUES (1,'a@x.pl',10),(2,'b@x.pl',10),(3,'a@x.pl',20
              expect="SELECT email, COUNT(*) FROM import_wiersze GROUP BY email HAVING COUNT(*) > 1 ORDER BY COUNT(*) DESC, email;",
              solution="SELECT email, COUNT(*) FROM import_wiersze GROUP BY email HAVING COUNT(*) > 1 ORDER BY COUNT(*) DESC, email"),
 
-        Task(key="sqlite-v-wsad-bulk", domain="sqlite", kind="sql", difficulty=4,
+        Task(key="sqlite-v-wsad-bulk", sql_ordered=True, domain="sqlite", kind="sql", difficulty=4,
              title="SQLite: najnowszy wpis w każdym poziomie logu",
              prompt=(
                  "Tabela `logi(id INTEGER PRIMARY KEY, poziom TEXT, czas INTEGER)` miesza wpisy "
@@ -138,14 +138,14 @@ INSERT INTO import_wiersze VALUES (1,'a@x.pl',10),(2,'b@x.pl',10),(3,'a@x.pl',20
              max_tokens=650,
              sql_setup="""
 CREATE TABLE logi (id INTEGER PRIMARY KEY, poziom TEXT, czas INTEGER);
-INSERT INTO logi VALUES (1,'INFO',100),(2,'ERROR',300),(3,'ERROR',200),(4,'WARN',400),(5,'ERROR',500),(6,'INFO',450),(7,'WARN',150);
+INSERT INTO logi VALUES (1,'INFO',100),(2,'ERROR',300),(3,'ERROR',200),(4,'WARN',400),(5,'ERROR',500),(6,'INFO',450),(7,'WARN',150),(8,'ERROR',500);
 """,
-             sql_expected=[("ERROR", 5, 500), ("INFO", 6, 450), ("WARN", 4, 400)],
+             sql_expected=[("ERROR", 8, 500), ("INFO", 6, 450), ("WARN", 4, 400)],
              expect="SELECT poziom, id, czas FROM logi l WHERE id = (SELECT l2.id FROM logi l2 WHERE l2.poziom = l.poziom ORDER BY l2.czas DESC, l2.id DESC LIMIT 1) ORDER BY poziom;",
              solution="SELECT poziom, id, czas FROM logi l WHERE id = (SELECT l2.id FROM logi l2 WHERE l2.poziom = l.poziom ORDER BY l2.czas DESC, l2.id DESC LIMIT 1) ORDER BY poziom"),
 
         # ══════════════════════════════════════════════════════════ SQLITE U — realny SQL ══
-        Task(key="sqlite-u-wybor-silnika", domain="sqlite", kind="sql", difficulty=5,
+        Task(key="sqlite-u-wybor-silnika", sql_ordered=True, sql_required_columns={1: "stan"}, domain="sqlite", kind="sql", difficulty=5,
              title="SQLite: stan konta na wskazany moment",
              prompt=(
                  "Tabela `operacje(id INTEGER PRIMARY KEY, konto TEXT, kwota NUMERIC, ts INTEGER)` "
@@ -163,7 +163,7 @@ INSERT INTO operacje VALUES (1,'A',100,10),(2,'A',-30,20),(3,'B',50,15),(4,'A',2
              expect="SELECT konto, SUM(kwota) AS stan FROM operacje WHERE ts <= 40 GROUP BY konto ORDER BY konto;",
              solution="SELECT konto, SUM(kwota) AS stan FROM operacje WHERE ts <= 40 GROUP BY konto ORDER BY konto"),
 
-        Task(key="sqlite-u-model-danych-aplikacji", domain="sqlite", kind="sql", difficulty=5,
+        Task(key="sqlite-u-model-danych-aplikacji", sql_ordered=True, sql_required_columns={2: "stan"}, domain="sqlite", kind="sql", difficulty=5,
              title="SQLite: narastający stan konta po każdej operacji",
              prompt=(
                  "Tabela `operacje(id INTEGER PRIMARY KEY, konto TEXT, kwota NUMERIC, ts INTEGER)` "

@@ -46,6 +46,109 @@ def _tf_evaluator(required: list[str], forbidden: list[str] | None = None,
     return _ev
 
 
+def _tf_env_scisla_lista(text: str, _r: str = "") -> tuple[float, str]:
+    """F0396: sprawdza drzewo HCL, bez wykonania konfiguracji Terraform."""
+    import hcl2
+    from lark import Tree, UnexpectedInput
+
+    from ..util import extract_code
+
+    code = (extract_code(text, ("hcl", "terraform", "tf")) or text).strip() + "\n"
+    try:
+        ast = hcl2.parses(code)
+    except UnexpectedInput:
+        return 0.0, "niepoprawna składnia HCL"
+
+    def parts(node):
+        return [part for part in node.children
+                if isinstance(part, Tree) and part.data != "new_line_or_comment"]
+
+    def single(node, rule):
+        children = parts(node)
+        return children[0] if len(children) == 1 and children[0].data == rule else None
+
+    def expression(node):
+        while node is not None and node.data == "expr_term" and len(parts(node)) == 1:
+            node = parts(node)[0]
+        return node
+
+    def atom(node):
+        if node is not None and node.data == "identifier" and len(node.children) == 1:
+            return str(node.children[0])
+        return None
+
+    def literal(node):
+        if node is None or node.data != "string":
+            return None
+        chunks = parts(node)
+        if any(chunk.data != "string_part" or len(chunk.children) != 1 or parts(chunk)
+               for chunk in chunks):
+            return None  # bez interpolacji i dyrektyw szablonów
+        raw = "".join(str(chunk.children[0]) for chunk in chunks)
+        try:
+            return json.loads('"' + raw + '"')
+        except ValueError:
+            return None
+
+    def block_bodies(body, kind, label=None):
+        prefix = [kind] if label is None else [kind, label]
+        for block in parts(body):
+            if block.data == "block":
+                *labels, inner = parts(block)
+                if [atom(node) or literal(node) for node in labels] == prefix:
+                    yield inner
+
+    def attributes(body):
+        pairs = [(atom(name), expression(value)) for node in parts(body)
+                 if node.data == "attribute" for name, value in (parts(node),)]
+        result = dict(pairs)
+        return result if len(result) == len(pairs) else {}
+
+    root = single(ast, "body")
+    variables = list(block_bodies(root, "variable", "environment")) if root is not None else []
+    if len(variables) != 1:
+        return 0.0, 'wymagana jedna definicja variable "environment"'
+    variable = attributes(variables[0])
+    validations = list(block_bodies(variables[0], "validation"))
+    if atom(variable.get("type")) != "string" or len(validations) != 1:
+        return 0.0, "wymagany typ string i jeden blok validation"
+    validation = attributes(validations[0])
+    condition = validation.get("condition")
+    expected_form = "condition musi być contains([lista], var.environment)"
+    if condition is None or condition.data != "function_call":
+        return 0.0, expected_form
+    call = parts(condition)
+    if len(call) != 2 or atom(call[0]) != "contains" or call[1].data != "arguments":
+        return 0.0, expected_form
+    arguments = call[1]
+    args = parts(arguments)
+    if len(args) != 2:
+        return 0.0, expected_form
+    # HCL2 pomija w AST token rozwinięcia argumentów; sprawdzamy jego pozycję.
+    if code[args[1].meta.end_pos:arguments.meta.end_pos].lstrip().startswith("..."):
+        return 0.0, expected_form
+    items, reference = map(expression, args)
+    if (items is None or items.data != "tuple" or reference is None
+            or reference.data != "get_attr_expr_term"):
+        return 0.0, expected_form
+    obj, attr = parts(reference)
+    if atom(expression(obj)) != "var" or atom(single(attr, "identifier")) != "environment":
+        return 0.0, expected_form
+
+    allowed = {"dev", "staging", "prod"}
+    actual = {literal(expression(item)) for item in parts(items)}
+    if actual - allowed:
+        return 0.0, "lista zawiera wartości spoza dev, staging, prod lub wyrażenia nieliteralne"
+    if not actual:
+        return 0.0, "lista dozwolonych wartości jest pusta"
+    if actual != allowed:
+        return 0.5, f"brak wartości: {', '.join(sorted(allowed - actual))}"
+    if not all((literal(node) or "").strip() for node in
+               (variable.get("description"), validation.get("error_message"))):
+        return 0.5, "wymagane niepuste description i error_message"
+    return 1.0, "dokładny zestaw dev, staging, prod"
+
+
 _T += [
     # ------------------------------------------------------------ TERRAFORM
     Task(
@@ -166,15 +269,13 @@ output "instance_ids" {
         key="tf-module-inputs", domain="terraform", difficulty=2, lang="pl",
         title="Terraform: moduł i walidacja zmiennej",
         prompt=(
-            "Napisz definicję `variable \"environment\"` z typem, opisem i `validation`, która dopuszcza tylko "
-            "wartości z listy `dev`, `staging`, `prod`. Użyj `contains`. Dodaj `error_message`.\n"
+            "Napisz definicję `variable \"environment\"` typu `string` z opisem i jednym blokiem `validation`. "
+            "Warunek ma mieć postać `contains([…], var.environment)` z literalną listą dopuszczającą "
+            "dokładnie `dev`, `staging`, `prod` w dowolnej kolejności. Dodaj `error_message`.\n"
             "Zwróć tylko kod HCL w ```hcl."
         ),
         max_tokens=500, kind="tf",
-        evaluator=_tf_evaluator(
-            required=[r'variable\s+"environment"', r'type\s*=\s*string', r'validation\s*\{',
-                      r'contains\s*\(', r'error_message'],
-        ),
+        evaluator=_tf_env_scisla_lista,
         solution="""
 variable "environment" {
   type        = string
@@ -217,7 +318,12 @@ paths:
           application/json:
             schema: {$ref: '#/components/schemas/Task'}
       responses:
-        '201': {description: Created}
+        '201':
+          description: Created
+          headers:
+            Location:
+              description: URL utworzonego zadania
+              schema: {type: string}
   /tasks/{id}:
     patch:
       parameters:
@@ -248,7 +354,7 @@ components:
             "Format: `sukces: XXX, brak pola: XXX, ...`."
         ),
         max_tokens=300,
-        evaluator=matches(r"201.*(400|422).*(400|422).*409.*401.*429"),
+        evaluator=lambda text, _r=(""): _status_codes(text),
         expect="201 / 400 lub 422 / 400 / 409 / 401 / 429",
     ),
     Task(
@@ -257,13 +363,16 @@ components:
         prompt=(
             "Które metody HTTP są idempotentne, a która nie? Wymień: GET, POST, PUT, PATCH, DELETE. "
             "Dla PATCH wyjaśnij jednym zdaniem, dlaczego idempotencja bywa problematyczna. "
-            "Format: `GET: tak/nie, POST: ..., ...`."
+            "Format: `GET: tak/nie, ..., PATCH: tak/nie/zależy, ...`."
         ),
         max_tokens=350,
         evaluator=lambda text, _r=(""): _idempotent(text),
-        solution=("GET: tak, POST: nie, PUT: tak, PATCH: tak (zgodnie z semantyką częściowej aktualizacji — "
-                  "powtórzenie tego samego merge powoduje ten sam stan), DELETE: tak. PATCH bywa problematyczny, "
-                  "bo jego idempotencja zależy od przyjętej semantyki (merge vs. operacje przyrostowe)."),
+        # F0489: RFC 5789 nie gwarantuje idempotencji PATCH — zależy od dokumentu
+        # (merge bywa idempotentny, operacje przyrostowe nie). Bezwarunkowe „tak" to błąd.
+        solution=("GET: tak, POST: nie, PUT: tak, PATCH: zależy (sama metoda, RFC 5789, NIE jest idempotentna "
+                  "z definicji — powtórzenie tego samego merge daje ten sam stan, ale dokument z operacjami "
+                  "przyrostowymi już nie), DELETE: tak. PATCH bywa problematyczny, bo jego idempotencja zależy "
+                  "od przyjętej semantyki."),
     ),
     Task(
         key="rest-paginacja", domain="rest", difficulty=2, lang="pl",
@@ -274,8 +383,7 @@ components:
             "zapytania oraz pole zwracane w treści odpowiedzi. Maksymalnie 4 zdania."
         ),
         max_tokens=400,
-        evaluator=any_group([["kursor", "keyset"], ["duplikat", "pomini", "przesun"],
-                             ["next_cursor", "page_token", "pole w odpowiedzi"]]),
+        evaluator=lambda text, _r=(""): _paginacja(text),
         solution=("Użyj paginacji kursorowej (keyset): zamiast offset stosuj kursor oparty na kluczu sortowania, "
                   "bo offset przy zmieniających się danych powoduje duplikaty i pominięcia. Parametry: `limit` i "
                   "`cursor`; w odpowiedzi zwróć `next_cursor` (null na końcu)."),
@@ -302,9 +410,11 @@ components:
             "Zwróć tylko Dockerfile w ```dockerfile."
         ),
         max_tokens=900, kind="tf",
+        # F0397: COPY --from musi wskazywać ZADEKLAROWANY alias (backreference),
+        # nie literalny 'build' — nazwa etapu jest dowolna.
         evaluator=_tf_evaluator(
             required=[r"FROM\s+\S+\s+AS\s+\w+", r"FROM\s+python:3\.12-slim", r"USER\s+(?!root)\w+",
-                      r"HEALTHCHECK", r"EXPOSE\s+8000", r"COPY\s+--from=build"],
+                      r"HEALTHCHECK", r"EXPOSE\s+8000", r"FROM\s+\S+\s+AS\s+(\w+)[\s\S]*?COPY\s+--from=\1"],
             forbidden=[r"FROM\s+python:3\.12-slim\s+AS\s+runtime\s*\n.*?USER\s+root"],
         ),
         solution="""
@@ -329,7 +439,10 @@ CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
 
 
 def _openapi(text: str) -> tuple[float, str]:
+    # F0487: Location związany z 201 (prompt wymaga) + filtr status związany
+    # z sekcją GET (nie wolno wisieć gdziekolwiek w pliku).
     body = text or ""
+    get_sekcja = re.split(r"(?im)^\s*post\s*:", body, maxsplit=1)[0]
     checks = {
         "openapi 3": bool(re.search(r"openapi:\s*['\"]?3\.\d", body)),
         "GET /tasks": bool(re.search(r"/tasks:", body)) and bool(re.search(r"get:", body, re.I)),
@@ -338,17 +451,125 @@ def _openapi(text: str) -> tuple[float, str]:
         "schemat Task z enum": bool(re.search(r"Task:", body)) and "enum" in body,
         "201": "201" in body,
         "404": "404" in body,
+        "Location przy 201": bool(re.search(r"201[\s\S]{0,400}location|location[\s\S]{0,400}201", body, re.I)),
+        "filtr status w GET": "status" in get_sekcja.lower() and "query" in get_sekcja.lower(),
     }
-    return sum(checks.values()) / len(checks), " | ".join(f"{k}={'ok' if v else 'NIE'}" for k, v in checks.items())
+    score = sum(checks.values()) / len(checks)
+    # Prompt wprost wymaga „201 + Location" — brak nagłówka tnie do 0.5.
+    if not checks["Location przy 201"]:
+        score = min(score, 0.5)
+    return round(score, 2), " | ".join(f"{k}={'ok' if v else 'NIE'}" for k, v in checks.items())
+
+
+def _paginacja(text: str) -> tuple[float, str]:
+    """F0490: rozpoznaje nazwy parametrów zapytania osobno od pól odpowiedzi."""
+    from ..util import fold_diacritics
+
+    low = fold_diacritics((text or "").replace("`", "")).lower()
+    name = r"[a-z_][a-z0-9_-]*"
+    sep = r"(?:\s*,\s*(?:(?:i|oraz|and)\s+)?|[ \t]+(?:i|oraz|and)[ \t]+)"
+    param_list = rf"{name}(?:{sep}{name})*"
+    params = set()
+    for names in re.findall(
+        rf"\b(?:parametr(?:y)?(?:[ \t]+(?:zapytania|wejsciowe|query|url))?\s*[:=]\s*"
+        rf"|parametry(?:[ \t]+zapytania)?[ \t]+to[ \t]+"
+        rf"|klient[ \t]+(?:wysyla|przesyla|przekazuje|podaje)[ \t]+)({param_list})\b",
+        low,
+    ):
+        params.update(re.split(sep, names))
+    for query in re.findall(rf"\?({name}=[^\s<>;\[\]()]+)", low):
+        params.update(re.findall(rf"(?:^|&)({name})=", query))
+    response_fields = set()
+    for names in re.findall(
+        rf"\b(?:pole[ \t]+(?:w[ \t]+)?odpowiedzi|w[ \t]+(?:tresci[ \t]+)?odpowiedzi"
+        rf"|odpowiedz\s*:|odpowiedz[ \t]+(?:zawiera|zwraca)|serwer[ \t]+zwraca)\s*:?\s*"
+        rf"(?!nie\b)"
+        rf"(?:(?:zwroc|zwracaj|zwraca|umiesc|przekaz)[ \t]+)?"
+        rf"(?:pol[ea][ \t]+)?({param_list})\b",
+        low,
+    ):
+        response_fields.update(re.split(sep, names))
+    noise = {"get", "null", "pole", "pola", "zwroc", "zwracaj", "zwraca"}
+    response_fields -= noise
+    # Nazwa pola może też być parametrem (np. cursor używany w obie strony),
+    # ale tylko jeśli została niezależnie nazwana w kontekście zapytania.
+    params -= noise
+    checks = {
+        "metoda kursorowa": "kursor" in low or "keyset" in low,
+        "uzasadnienie": any(k in low for k in ("duplikat", "pomini", "przesun", "przesuw")),
+        "pole odpowiedzi": bool(response_fields),
+        f"2 parametry ({sorted(params)})": len(params) >= 2,
+    }
+    score = sum(checks.values()) / len(checks)
+    if len(params) < 2 or not response_fields:
+        score = min(score, 0.5)  # prompt wymaga nazw po obu stronach interfejsu
+    return round(score, 2), " | ".join(f"{k}={'ok' if v else 'NIE'}" for k, v in checks.items())
+
+
+def _status_codes(text: str) -> tuple[float, str]:
+    """F0488: kody wiązane z ETYKIETOWANYMI przypadkami, nie z kolejnością.
+
+    Stare `matches(201.*(400|422).*(400|422)...)` pozwalało na 422 przy
+    niepoprawnym JSON — a 422 zakłada poprawną składniowo treść (walidacja
+    semantyczna PO udanym parsowaniu). Tu: slot JSON przyjmuje tylko 400,
+    jawne 422 w tym slocie tnie do 0.5.
+    """
+    from ..util import fold_diacritics
+
+    def _slot(label: str) -> str:
+        lab = fold_diacritics(label.lower())
+        if "uwierzyteln" in lab or "auth" in lab:
+            return "auth"
+        if "pol" in lab or "wymagan" in lab:  # pole/pola/polu…
+            return "pole"
+        if "json" in lab or "niepoprawny" in lab or "skladni" in lab:
+            return "json"
+        if "konflikt" in lab or "duplikat" in lab:
+            return "konflikt"
+        if "limit" in lab or "przekrocz" in lab or "throttl" in lab or "ratelimit" in lab:
+            return "limit"
+        if "sukces" in lab or "success" in lab or "ok" in lab:
+            return "sukces"
+        return ""
+
+    oczekiwane = {"sukces": {201}, "pole": {400, 422}, "json": {400},
+                  "konflikt": {409}, "auth": {401}, "limit": {429}}
+    dane: dict[str, int] = {}
+    for m in re.finditer(r"([^:,\n]{2,40}?):\s*(\d{3})", text or ""):
+        slot = _slot(m.group(1))
+        if slot and slot not in dane:
+            dane[slot] = int(m.group(2))
+    traf = {s: (dane.get(s) in dozw) for s, dozw in oczekiwane.items()}
+    score = sum(traf.values()) / len(oczekiwane)
+    if dane.get("json") == 422:
+        score = min(score, 0.5)  # 422 wymaga poprawnej składni
+    notes = [f"{s}={dane.get(s, '?')}({'ok' if ok else 'NIE'})" for s, ok in traf.items()]
+    return round(score, 2), " | ".join(notes)
 
 
 def _idempotent(text: str) -> tuple[float, str]:
+    # F0489: bezwarunkowe „PATCH: tak" to błąd (metoda nie jest idempotentna
+    # z definicji) — wymagana kwalifikacja (zależy/warunkowo/nie zawsze).
     body = (text or "").lower()
+    m_patch = re.search(r"patch\s*:\s*tak\b", body)
+    patch_tak = m_patch is not None
+    kw = ("zależ", "zalez", "warunk", "nie zawsze", "może być",
+          "moze byc", "merge patch", "json merge", "json patch",
+          "przyrostow", "z definicji")
+    patch_kw = any(k in body for k in kw)
+    # Kwalifikator musi stać PRZY „PATCH: tak" (okno ±80) — odległe „zależy"
+    # ze śmiecia nie legalizuje bezwarunkowego tak (dryf testu śmieciowego).
+    kw_blisko = (m_patch is not None and any(
+        k in body[max(0, m_patch.start() - 80):m_patch.end() + 80] for k in kw))
+    patch_ok = (patch_kw and not patch_tak) or (patch_tak and kw_blisko)
     checks = {
         "GET tak": re.search(r"get:\s*tak", body) is not None,
         "POST nie": re.search(r"post:\s*nie", body) is not None,
         "PUT tak": re.search(r"put:\s*tak", body) is not None,
         "DELETE tak": re.search(r"delete:\s*tak", body) is not None,
-        "PATCH wyjaśnione": "patch" in body and any(k in body for k in ("zależ", "zalez", "zgodnie", "merge patch", "json merge")),
+        "PATCH warunkowo": patch_ok,
     }
-    return sum(checks.values()) / len(checks), " | ".join(f"{k}={'ok' if v else 'NIE'}" for k, v in checks.items())
+    score = sum(checks.values()) / len(checks)
+    if patch_tak and not kw_blisko:
+        score = min(score, 0.5)  # bezwarunkowe „PATCH: tak" to sedno błędu
+    return round(score, 2), " | ".join(f"{k}={'ok' if v else 'NIE'}" for k, v in checks.items())

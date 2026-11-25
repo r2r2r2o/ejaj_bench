@@ -24,15 +24,14 @@ def fill() -> None:
                  ["getorelse", "getvalue", "contains", "sprawdzaj", "sprawdzenie obecnoś", "sprawdzenie obecnos", "wartość zastępcz", "wartosc zastepcz"],
              ]),
              solution=(
-                 "Typ niepusty jest gwarancją kompilatora tylko w kodzie tego języka. Wartości z "
-                 "JAVY przychodzą jako typ PLATFORMOWY — kompilator nie wie, czy mogą być puste, "
-                 "i pozwala je traktować jak niepuste bez sprawdzenia. Drugi powód: operator "
-                 "odczytu z mapy zwraca wartość pustą, gdy klucza NIE MA, a typ wyniku bywa "
-                 "niepusty mimo to. Poprawnie: sprawdzać OBECNOŚĆ klucza, używać GETORELSE z "
-                 "wartością zastępczą albo GETVALUE, który zgłasza wyjątek z nazwą klucza — a na "
-                 "granicy z JAVĄ jawnie deklarować typy i nie ufać adnotacjom biblioteki."
+                 "Jedna możliwość to typ PLATFORMOWY z JAVY, który może wnieść null "
+                 "mimo pozornie niepustego typu. Nie wynika to jednak jednoznacznie "
+                 "z opisu. W zwykłej kotlinowej mapie operator GET zwraca V?, gdy "
+                 "brak KLUCZA zwróci null; kompilator wymaga obsługi wartości nullable. "
+                 "Można użyć bezpiecznego wywołania, GETORELSE lub GETVALUE "
+                 "(które dla brakującego klucza zgłasza wyjątek)."
              ),
-             expect="Typ platformowy z Javy i brak klucza w mapie; getOrElse/getValue albo sprawdzanie obecności."),
+             expect="Map.get zwraca V?; typ platformowy Javy to osobna możliwa przyczyna."),
 
         Task(key="kt-h-lista-niemodyfikowalna", domain="kotlin", difficulty=3,
              tags=["edge"],

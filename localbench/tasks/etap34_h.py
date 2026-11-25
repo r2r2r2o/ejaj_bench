@@ -49,7 +49,8 @@ def fill() -> None:
              title="Rozumowanie: trzy pudełka, wszystkie etykiety fałszywe (H)",
              prompt=(
                  "Na stole stoją trzy pudełka z etykietami „jabłka”, „gruszki” i „jabłka i "
-                 "gruszki”. Wiadomo, że KAŻDA etykieta jest błędna. Wolno ci wyciągnąć JEDEN "
+                 "gruszki”. W jednym pudełku są same jabłka, w jednym same gruszki, a w jednym "
+                 "mieszanka obu owoców. KAŻDA etykieta jest błędna. Wolno ci wyciągnąć JEDEN "
                  "owoc z JEDNEGO pudełka, nie zaglądając do środka. Jak rozpoznać zawartość "
                  "wszystkich trzech pudełek?"
              ),
@@ -91,30 +92,16 @@ def fill() -> None:
              ),
              max_tokens=850,
              evaluator=must_have([
-                 ["243,90", "243.90", "243,9", "243 euro", "243,90 euro"],
-                 ["951,22", "951.22", "951,2", "951 zł"],
                  ["48,78", "48.78", "48,8", "około 49", "okolo 49", "49 zł"],
-                 ["4,88", "4.88", "4,9", "4,87", "ponad 4"],
-                 ["nie jest odwrotnoś", "nie jest odwrotnos", "odwrotnoś", "odwrotnos", "spread",
-                  "różnica kurs", "roznica kurs"],
+                 ["4,88", "4.88", "4,9", "4,87"],
              ]),
              solution=(
-                 "Klient dostaje 1000 / 4,10 = 243,90 euro. Przy wymianie z powrotem kantor "
-                 "kupuje po 3,90, więc dostaje 243,90 · 3,90 = 951,22 zł. Strata wynosi "
-                 "48,78 zł, czyli 4,88%. Uwaga na drugą wersję rachunku — gdyby klient wymieniał "
-                 "w odwrotnej kolejności (najpierw kupno euro, potem sprzedaż), wynik zależy od "
-                 "kierunku, a nie od „odwrotności kursu”. Sedno: SPREAD to RÓŻNICA KURSÓW, a nie "
-                 "ich iloraz, i właśnie dlatego dwie transakcje po różnych cenach NIE znoszą "
-                 "się. Iloraz 4,10 / 3,90 = 1,051 mówi, że kantor zarabia 5,1% na KAŻDYM "
-                 "pełnym obrocie — ale strata klienta nie jest równa temu procentowi, bo "
-                 "procenty liczy się od różnych podstaw (od złotówek przy kupnie, od euro przy "
-                 "sprzedaży). To typowy błąd: „kurs kupna i sprzedaży są prawie równe, więc "
-                 "nic nie tracę”. W praktyce spread jest kosztem STAŁYM na obrót, a nie "
-                 "odwrotnością kursu; przy wymianie w obie strony traci się zawsze, choćby kurs "
-                 "wrócił do punktu wyjścia."
+                 "Klient kupuje 1000 / 4,10 ≈ 243,90 euro. Następnie sprzedaje je "
+                 "za 1000 × 3,90 / 4,10 ≈ 951,22 zł. Strata wynosi 48,78 zł, "
+                 "czyli około 4,88% kwoty początkowej. Powodem jest różnica kursów "
+                 "kupna i sprzedaży (spread)."
              ),
-             expect="243,90 EUR, potem 951,22 zł — strata 48,78 zł (4,88%); spread to różnica "
-                    "kursów, nie odwrotność."),
+             expect="Strata około 48,78 zł, czyli 4,88% kwoty początkowej."),
 
         # ════════════════════════════════════════════════════════════════ DANE ══
         Task(key="dane-h-zaokraglanie-na-sumie", domain="dane",
@@ -134,23 +121,15 @@ def fill() -> None:
                   "zaokrąglanie kumuluje", "kumuluj"],
                  ["błąd", "blad", "kumulacj", "narast"],
              ]),
-             solution=(
-                 "Rację ma klient. Correct jest liczenie VAT OD SUMY, a nie od każdej pozycji "
-                 "osobno: 100 · 0,035 = 3,50 zł netto, VAT 23% = 0,805 zł → 0,81 zł, brutto "
-                 "4,31 zł. System liczący osobno robi ZAOKRĄGLANIE 100 RAZY: VAT od jednej "
-                 "pozycji to 0,00805 zł, a po zaokrągleniu do groszy — 0,01 zł. Suma daje więc "
-                 "100 · 0,01 = 1,00 zł VAT zamiast 0,81 zł, czyli 0,19 zł różnicy (około 23%) — "
-                 "i to przy pozycji wartej trzy grosze. To BŁĄD ZAOKRĄGLEŃ, który KUMULUJE się "
-                 "wraz z liczbą pozycji: każda zaokrąglana wartość to +/−0,005 zł, a przy "
-                 "stu pozycjach KUMULACJA może sięgnąć groszy, przy tysiącach — złotówek. "
-                 "Reguła podatkowa i księgowa jest jednoznaczna: podstawą opodatkowania jest "
-                 "SUMA netto dokumentu, VAT liczy się raz i raz się go zaokrągla; zaokrąglanie "
-                 "pozycji dopuszczalne tylko jako wartość pomocnicza, nigdy jako podstawa sumy. "
-                 "Wniosek ogólny: zaokrąglaj na końcu, nie w środku — i nie licz sumy z liczb, "
-                 "które już zostały zaokrąglone."
-             ),
-             expect="VAT liczy się od sumy: 3,50 zł netto → 0,81 zł VAT. Zaokrąglanie pozycji "
-                    "kumuluje błąd (0,01 × 100)."),
+             solution=("Przy zaokrągleniu do groszy 100 razy VAT z pozycji 0,035 zł to "
+                       "100 × 0,01 = 1,00 zł. Licząc od sumy 3,50 zł netto, VAT wynosi "
+                       "0,805 zł, czyli 0,81 zł: różnica to 0,19 zł. Zaokrąglanie pozycji "
+                       "kumuluje różnice; ta kumulacja nie oznacza automatycznie błędu prawnego. "
+                       "Dopuszczalność sposobu fakturowania zależy od jurysdykcji i konkretnych "
+                       "zasad: w Polsce przepisy przewidują również sumowanie kwot podatku "
+                       "z poszczególnych pozycji. Bez ustalenia metody nie da się stwierdzić, "
+                       "że klient ma rację co do prawidłowości faktury."),
+             expect="Od sumy 0,81 zł; suma zaokrąglonych pozycji 1,00 zł, różnica 0,19 zł. Ocena prawna zależy od metody i przepisów."),
 
         # ═══════════════════════════════════════════════════════ PROGRAMOWANIE ══
         Task(key="prog-h-porownanie-float", domain="programowanie",
@@ -346,12 +325,16 @@ def fill() -> None:
                  "naprawić."
              ),
              max_tokens=900,
+             # F0424: pięć bajtów to nie napis — wypisanie blokiem bajtów (fwrite
+             # z jawną liczbą) jest pełnoprawną naprawą obok terminowanego napisu.
              evaluator=must_have([
                  ["zakończeni", "zakonczeni", "terminator", "null", "nul", "\\0"],
-                 ["6 bajt", "6 bajtów", "5 + 1", "pięć bajtów plus", "o jeden większ"],
+                 ["6 bajt", "6 bajtów", "5 + 1", "pięć bajtów plus", "o jeden większ",
+                  "fwrite", "jawnej liczby", "jawna liczba", "jawną liczb", "z długością",
+                  "z dlugoscia", "liczbą bajtów", "liczba bajtow"],
                  ["poza bufor", "za bufor", "poza granic", "czyta dalej", "nie wie, gdzie",
                   "nie zna końca", "nie zna konca"],
-                 ["strncpy", "snprintf", "buf[4]", "buf\\[4\\]", "= 0", "= '\\\\0'"],
+                 ["strncpy", "snprintf", "buf[4]", "buf\\[4\\]", "= 0", "= '\\\\0'", "fwrite"],
                  ["długoś", "dlugos", "strlen", "liczbę znak", "liczbe znak"],
              ]),
              solution=(
@@ -393,11 +376,14 @@ def fill() -> None:
                   "zwracaj wartosc", "std::string nazwa"],
              ]),
              solution=(
-                 "Reguła wiązania referencji do obiektu TYMCZASOWEGO WYDŁUŻA jego CZAS ŻYCIA, "
-                 "ale tylko do KOŃCA PEŁNEGO WYRAŻENIA — czyli do ŚREDNIKA. Przypisanie "
-                 "referencji do literału (const std::string& r = z literałem) faktycznie żyje dłużej, "
-                 "bo kompilator tworzy obiekt w miejscu "
-                 "zmiennej. Jednak w `return std::string(\"abc\") + sufiks;` tymczasowy napis "
+                 "Reguła WYDŁUŻANIA CZASU ŻYCIA (lifetime) obiektu TYMCZASOWEGO (temporary) "
+                 "przez bezpośrednie wiązanie z LOKALNĄ stałą referencją działa — ale `return` "
+                 "to WYJĄTEK od tej reguły: reguła nie obejmuje zwracania referencji. W "
+                 "`return std::string(\"abc\") + sufiks;` wynik operatora żyje tylko do KOŃCA "
+                 "PEŁNEGO WYRAŻENIA (ŚREDNIK) — i to jest TEN przypadek. Przypisanie referencji "
+                 "do literału (const std::string& r = z literałem) faktycznie żyje dłużej, "
+                 "bo kompilator tworzy obiekt w miejscu zmiennej. Jednak w tym `return` "
+                 "tymczasowy napis "
                  "powstaje jako wynik operatora, a referencja do niego wraca do wołającego "
                  "już po zakończeniu wyrażenia — obiekt zostaje zniszczony, a wołający dostaje "
                  "referencję WISZĄCĄ. Kompilator milczy, bo kod jest formalnie poprawny: "
@@ -512,25 +498,16 @@ def fill() -> None:
                  ["przegląd", "przeglad", "odczyt wszystk", "odczyt wszystk", "danych"],
              ]),
              solution=(
-                 "Administrator się myli, choć formalnie Edytor to nie Właściciel. Edytor (i "
-                 "Przeglądający) to role PODSTAWOWE (basic) z epoki sprzed IAM szczegółowego: "
-                 "obejmują tysiące uprawnień we wszystkich usługach naraz. Edytor pozwala "
-                 "tworzyć, zmieniać i usuwać zasoby oraz MODYFIKOWAĆ POLITYKI IAM w obrębie "
-                 "projektu — czyli konto może podnieść sobie uprawnienia, nadając rolę "
-                 "Właściciela sobie albo innemu kontu, a potem robić już wszystko. Do tego daje "
-                 "ODCZYT WSZYSTKICH DANYCH, w tym tych, których konto nie powinno widzieć. "
-                 "Różnica wobec Właściciela jest więc wąska: Właściciel może dodatkowo zmieniać "
-                 "rozliczenia i zarządzać dostępem do całego projektu. Zasada NAJMNIEJSZYCH "
-                 "UPRAWNIEŃ wymaga czegoś innego: ról WĄSKICH, przypisanych do KONKRETNYCH "
-                 "zasobów — np. `roles/storage.objectViewer` na jednym bucketcie, "
-                 "`roles/pubsub.publisher` na jednym temacie. Do tego należało: nadać rolę na "
-                 "poziomie zasobu, a nie projektu; nie dawać możliwości zmiany IAM; włączyć "
-                 "log audytu i alert na zmianę polityki. Role podstawowe są wygodne w "
-                 "prototypie i niebezpieczne w produkcji — nie mają zastosowania, w którym były "
-                 "„bezpiecznym kompromisem”."
+                 "Editor to SZEROKA rola PODSTAWOWA i sama w sobie może dawać nadmierny "
+                 "dostęp do zasobów i DANYCH. Nie jest to jednak WŁAŚCICIEL: rola Editor "
+                 "nie przyznaje bezpośrednio `resourcemanager.projects.setIamPolicy` "
+                 "do zmiany polityki IAM projektu. Zgłoszoną możliwość zmiany uprawnień "
+                 "trzeba zbadać: inne role, dziedziczenie lub uprawnienia specyficzne "
+                 "dla usług mogą mieć znaczenie. Przeanalizuj skuteczne uprawnienia i "
+                 "logi, a następnie stosuj zasadę NAJMNIEJSZYCH uprawnień oraz WĄSKIE "
+                 "role na konkretnych zasobach."
              ),
-             expect="Role podstawowe (Editor/Viewer/Owner) są szerokie: Editor zmienia polityki IAM "
-                    "i czyta wszystkie dane; potrzebne role wąskie na zasobach."),
+             expect="Editor jest szeroki, ale sam nie nadaje project setIamPolicy; sprawdzić inne nadania i stosować minimalne uprawnienia."),
 
         # ════════════════════════════════════════════════════════════════ GRPC ══
         Task(key="grpc-h-streaming-bez-backpressure", domain="grpc",

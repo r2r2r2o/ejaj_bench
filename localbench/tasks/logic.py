@@ -35,7 +35,7 @@ _T += [
             "Format: `Niepoprawne: <nazwa błędu>`."
         ),
         max_tokens=250,
-        evaluator=any_group([["niepoprawne", "błęd", "niesłuszn"], ["odwrócenie implikacji", "afirmacja następnika", "affirming the consequent"]]),
+        evaluator=lambda text, _r="": _eval_fallacy(text),
         expect="Niepoprawne: afirmacja następnika (odwrócenie implikacji).",
     ),
     Task(
@@ -60,7 +60,7 @@ _T += [
         ),
         max_tokens=800,
         evaluator=lambda text, _r=(""): _eval_jugs(text),
-        expect=("napełnij(5)\nprzelej(5→3)\nwylej(3)\nprzelej(5→3) — w wiadrze 5 l zostają 2 l\n"
+        expect=("napełnij(5)\nprzelej(5→3)\nwylej(3)\nprzelej(5→3) — w wiadrze 3 l zostają 2 l\n"
                 "napełnij(5)\nprzelej(5→3) — w wiadrze 5 l zostaje 4 l"),
     ),
     Task(
@@ -99,11 +99,14 @@ _T += [
             "na czym polega problem z tym zdaniem, i wskaż jego nazwę."
         ),
         max_tokens=300,
-        evaluator=any_group([["paradoks", "kłamca", "kłamc"], ["sprzeczno", "nie może", "wyklucza", "samo się"]]),
-        expect="paradoks kłamcy (samosprzeczność)",
+        evaluator=any_group([["epimenides", "epimenid"],
+                             ["fałszyw", "falszyw", "nie musi być sprzeczn", "nie musi byc sprzeczn"],
+                             ["nie wszyscy", "nie każdy", "nie kazdy", "ktoś", "ktos", "niektór", "niektor"]]),
+        expect="Paradoks Epimenidesa: zdanie może być fałszywe, bo ktoś z Kreteńczyków czasem mówi prawdę." ,
     ),
     Task(
         key="logika-bitowe", domain="logika", difficulty=2, tags=["code"],
+        python_forbid_names=["bin", "bit_count"],
         title="Logika bitowa (implementacja)",
         prompt=(
             "Napisz `count_bits(n)` zwracające liczbę jedynek w binarnej reprezentacji liczby całkowitej "
@@ -154,10 +157,18 @@ def count_bits(n):
         # Tolerancja 0,6 była pomyłką: skala 0,167% mieściła się w niej każda liczba
         # z przedziału 0–0,77, więc odpowiedź „0” dostawała pełny punkt. Odpowiedź ma
         # podać PROCENT z dokładnością do 0,1, więc dopuszczamy 16,6–16,8 oraz 0,166–0,168.
-        evaluator=one_of([16.7, 0.167], tol=0.1),
+        evaluator=number_is(16.7, tol=0.049),
         expect="16.7% (0.0099 / (0.0099+0.0495))",
     ),
 ]
+
+
+def _eval_fallacy(text: str) -> tuple[float, str]:
+    name = any_group([["odwrócenie implikacji", "afirmacja następnika", "affirming the consequent", "affirmatio consequentis"]])
+    if name(text)[0] == 0:
+        return 0.0, "brak nazwy błędu"
+    return any_group([["niepoprawne", "błęd", "niesłuszn", "nie jest poprawne"],
+                      ["odwrócenie implikacji", "afirmacja następnika", "affirming the consequent", "affirmatio consequentis"]])(text)
 
 
 def _eval_knights(text: str) -> tuple[float, str]:
@@ -169,18 +180,43 @@ def _eval_knights(text: str) -> tuple[float, str]:
 
 
 def _eval_jugs(text: str) -> tuple[float, str]:
-    body = (text or "").lower()
-    steps = [ln for ln in body.splitlines() if any(k in ln for k in ("napełnij", "przelej", "wylej", "napelnij"))]
-    import re as _re
-    has_4 = bool(_re.search(r"\b4\s*l\b|\b4\s*litr", body)) or "4 l" in body
-    mentions_5l = "5 l" in body or "5l" in body or "(5)" in body
-    if not steps:
-        return 0.0, "brak sekwencji kroków"
-    if not has_4 or not mentions_5l:
-        return 0.3, f"{len(steps)} kroków, ale brak wyniku 4 l / wiadra 5 l"
-    # klasyczne rozwiązanie ma 6-8 kroków; dopuszczamy 5-9
-    ok_len = 5 <= len(steps) <= 9
-    return (1.0 if ok_len else 0.6), f"{len(steps)} kroków (oczekiwane 5-9)"
+    """Symulacja sekwencji na dwóch wiadrach; przelew do pełna/wyczerpania."""
+    import re
+    from ..util import fold_diacritics
+    body = fold_diacritics((text or "").lower()).replace("→", "->")
+    ops = []
+    for line in body.splitlines():
+        m = re.search(r"\b(napelnij|wylej|przelej)\s*\(\s*([35])(?:\s*(?:->|=>)\s*([35]))?\s*\)", line)
+        if not m:
+            continue
+        op, first, second = m.groups()
+        first = int(first)
+        second = int(second) if second else None
+        if (op == "przelej" and (second is None or first == second)) or (op != "przelej" and second is not None):
+            return 0.0, "nieprawidłowe argumenty operacji"
+        ops.append((op, first, second, line))
+    if not ops:
+        return 0.0, "brak poprawnie zapisanych operacji"
+    state = {3: 0, 5: 0}
+    transfers = 0
+    for op, src, dest, line in ops:
+        if op == "napelnij":
+            state[src] = src
+        elif op == "wylej":
+            state[src] = 0
+        else:
+            amount = min(state[src], dest - state[dest])
+            state[src] -= amount
+            state[dest] += amount
+            transfers += 1
+        annotation = re.search(r"w wiadrze\s*([35])\s*l\s*zostaj\w*\s*(\d+)\s*l", line)
+        if annotation and state[int(annotation.group(1))] != int(annotation.group(2)):
+            return 0.0, "błędny opis stanu wiadra"
+    if state[5] != 4 and state[3] != 4:
+        return 0.0, f"sekwencja kończy się stanem (5 l: {state[5]}, 3 l: {state[3]})"
+    if transfers != 3 or len(ops) != 6:
+        return 0.6, f"odmierzono 4 l, ale nie minimalną sekwencją: {transfers} przelewy, {len(ops)} operacji"
+    return 1.0, "4 l; minimalnie 3 przelewy i 6 operacji"
 
 
 def _eval_tautology(text: str) -> tuple[float, str]:

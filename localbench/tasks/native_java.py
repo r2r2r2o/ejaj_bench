@@ -69,7 +69,7 @@ def fill() -> None:
              prompt=("Policz częstości znaków w napisie `\"aba\"` używając `HashMap<Character,Integer>` "
                      "i wypisz `a=2` oraz `b=1`. Kolejność nie ma znaczenia — wypisz w dwóch liniach."
                      " Zwróć kod w ```java."),
-             expected_stdout=["a=2", "b=1"],
+             expected_stdout=["a=2", "b=1"], stdout_unordered=True,
              max_tokens=800,
              solution='''import java.util.HashMap;
     import java.util.Map;

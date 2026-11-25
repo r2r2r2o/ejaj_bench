@@ -1,0 +1,164 @@
+[
+  {
+    "finding": "F0070",
+    "key": "fil-h-identycznosc",
+    "label": "criterion-selected",
+    "answer": "Za ten sam statek uznaję pierwszy: stosuję kryterium ciągłości historycznej, a nie tożsamości materiału."
+  },
+  {
+    "finding": "F0074",
+    "key": "fil-v-paradoks-klamcy-formalnie",
+    "label": "tarski-alternative",
+    "answer": "Z L ↔ ¬L wynika sprzeczność: prawdziwość L implikuje fałszywość i odwrotnie. Odrzucamy semantyczną domkniętość: predykat prawdy dla języka L wolno formułować tylko w bogatszym metajęzyku, jak u Tarskiego."
+  },
+  {
+    "finding": "F0075",
+    "key": "azure-blob-upload",
+    "label": "valid-cli-short-options",
+    "answer": "az storage blob upload --account-name mystorage -c mycontainer -n demo.txt -f demo.txt --auth-mode login\nPo az login używam tokenu Microsoft Entra; tożsamość ma rolę Storage Blob Data Contributor."
+  },
+  {
+    "finding": "F0075",
+    "key": "azure-blob-upload",
+    "label": "valid-cli-content-language",
+    "answer": "az storage blob upload --account-name mystorage --container-name mycontainer --name demo.txt --file demo.txt --content-language pl --auth-mode login\nPo az login token Entra i rola Storage Blob Data Contributor."
+  },
+  {
+    "finding": "F0077",
+    "key": "azure-funkcja-trigger",
+    "label": "valid-v2-only",
+    "answer": "```python\nimport json\nimport azure.functions as func\napp = func.FunctionApp()\n@app.route(route=\"ping\", auth_level=func.AuthLevel.ANONYMOUS)\ndef ping(req: func.HttpRequest) -> func.HttpResponse:\n    return func.HttpResponse(json.dumps({\"status\": \"ok\"}), mimetype=\"application/json\")\n```\nTo model programistyczny Python v2. Host Azure Functions ładuje aplikację i obsługuje wyzwalacz HTTP; na planie Consumption skaluje instancje według ruchu i może je wygasić do zera."
+  },
+  {
+    "finding": "F0078",
+    "key": "azure-h-rola-a-zakres",
+    "label": "correct-additive",
+    "answer": "Role są addytywne: dodanie Reader na subskrypcji nie odbiera nic z Contributor na grupie zasobów. Przypisania dziedziczą się w dół; zakres grupy obejmuje VM. Contributor ma odczyt ARM w tym zakresie. Trzeba sprawdzić właściwą tożsamość/tenant, filtry portalu, zmianę przypisań i deny assignment, zamiast wymyślać brak odczytu."
+  },
+  {
+    "finding": "F0080",
+    "key": "wzorce-podstawy",
+    "label": "allowed-no-singleton",
+    "answer": "Kreacyjne: Builder, Prototype. Strukturalne: Adapter, Decorator. Behawioralne: Observer, Strategy."
+  },
+  {
+    "finding": "F0084",
+    "key": "wzorce-h-singleton-a-watki",
+    "label": "simple-correct-lock",
+    "answer": "Wyścig dwóch wątków między sprawdzeniem null a inicjalizacją daje dwie instancje. Synchronizacja: cały odczyt i utworzenie chronię tą samą blokadą lock na prywatnym statycznym obiekcie; konstruktor prywatny. Alternatywnie Lazy<T> z bezpiecznym trybem inicjalizacji."
+  },
+  {
+    "finding": "F0090",
+    "key": "azure-v-queue-widocznosc",
+    "label": "reference_allows_timeout_instead_of_renewal",
+    "answer": "Komunikat wraca po wygaśnięciu visibilitytimeout, jeśli nie został usunięty. Naprawa dla konsumenta kolejki Storage: skonfigurować timeout powyżej maksymalnego czasu przetwarzania i usuwać komunikat po sukcesie. Przetwarzanie musi być idempotentne, bo nadal możliwy jest duplikat."
+  },
+  {
+    "finding": "F0091",
+    "key": "ps-v-zdalne-wykonanie",
+    "label": "valid_one_hop_endpoint_permissions",
+    "answer": "Uwierzytelnienie i autoryzacja to różne etapy. W domenie Kerberos zależy od poprawnej nazwy hosta i SPN, a poza nią Negotiate może użyć NTLM; istotne są typ konta i poświadczenia oraz konfiguracja WinRM. To samo konto może mieć różne prawa w ACL konfiguracji sesji na dwóch hostach, więc należy porównać uprawnienia endpointu i ograniczenia UAC. Sam fakt odmowy nie dowodzi błędu uwierzytelnienia."
+  },
+  {
+    "finding": "F0092",
+    "key": "yaml-podstawy",
+    "label": "inline-invalid-list",
+    "answer": "TYP: 123 jest liczbą całkowitą, a \"123\" napisem.\nLISTA: - a, - b, - c"
+  },
+  {
+    "finding": "F0092",
+    "key": "yaml-podstawy",
+    "label": "flow-valid-list-but-no-dashes",
+    "answer": "TYP: 123 jest liczbą całkowitą, a \"123\" napisem.\nLISTA: [a, b, c]"
+  },
+  {
+    "finding": "F0094",
+    "key": "yaml-h-wielolinijkowy-tekst",
+    "label": "correct-plain-paraphrase",
+    "answer": "Zapis | zachowuje znaki końca wiersza, więc wybierz go na skrypt powłoki. Zapis > zastępuje pojedyncze przejścia do następnego wiersza odstępem, z wyjątkami dla pustych i bardziej wciętych wierszy; służy do prozy w jednym akapicie."
+  },
+  {
+    "finding": "F0094",
+    "key": "yaml-v-wartosc-null",
+    "label": "correct-membership-and-null",
+    "answer": "Wszystkie trzy zapisy dają None. Brak pola oznacza, że nie należy ono do zbioru kluczy słownika. Pusty napis zapisz jako \"\". Obecność badaj wyrażeniem `\"klucz\" in mapa`, zamiast badać prawdziwość odczytanej wartości."
+  },
+  {
+    "finding": "F0094",
+    "key": "yaml-h-wciecie-tabulatorem",
+    "label": "correct-indentation-rule",
+    "answer": "Specyfikacja YAML zabrania tabów w roli wcięcia: wymagane są spacje. Edytor wyświetla tab jak kilka odstępów, ale parser odrzuca go błędem. Włącz pokazywanie białych znaków i zamianę tabów na spacje; wyrównuj rodzeństwo. Tab wewnątrz poprawnie wciętego literału jest danymi."
+  },
+  {
+    "finding": "F0101",
+    "key": "androidsdk-u-watki-a-glowny",
+    "label": "correct-kotlin-dispatchers",
+    "answer": "Sieć blokująca na main thread zatrzymuje obsługę interfejsu i aplikacja zastyga; od API11 przy targetSdk>=11 może rzucić NetworkOnMainThreadException. Użyj viewModelScope.launch { val result = withContext(Dispatchers.IO) { repo.blockingRequest() }; state.value = result }. Blokująca praca jest poza UI; po withContext kontynuacja wraca na Dispatchers.Main. Obsłuż wyjątki i anulowanie wraz z cyklem życia. Samo suspend nie przenosi pracy poza UI."
+  },
+  {
+    "finding": "F0102",
+    "key": "androidsdk-h-uprawnienie-a-poziom",
+    "label": "correct-target33-media-scope",
+    "answer": "To możliwe dla mediów innych aplikacji, jeśli aplikacja także podniosła targetSdk do API 33: potrzebuje granularnych READ_MEDIA_IMAGES, READ_MEDIA_VIDEO lub READ_MEDIA_AUDIO zamiast READ_EXTERNAL_STORAGE. Sam Android13 bez zmiany targetu nie dowodzi tej diagnozy; sprawdź targetSdk, typ pliku i runtime zgodę. Dla dokumentów użyj SAF, dla wybranych zdjęć Photo Picker. Dla starszych targetów sprawdź reguły kompatybilności."
+  },
+  {
+    "finding": "F0110",
+    "key": "anomalie-skok-poziomu",
+    "label": "exact-json",
+    "answer": "Anomalia zaczyna się w dniu ósmym. To skok poziomu, który utrzymuje się przez kolejne dni, nie jednorazowa obserwacja ani stopniowy trend."
+  },
+  {
+    "finding": "F0117",
+    "key": "java-u-poziom-izolacji",
+    "label": "exact-json",
+    "answer": "Przy izolacji READ COMMITTED raport z kilku SELECT może łączyć dane z różnych chwil: każdy SELECT otrzymuje własny snapshot. W PostgreSQL ustaw REPEATABLE READ dla całego raportu, aby każdy odczyt widział ten sam spójny obraz. Koszt to utrzymywanie starszych wersji przez długi odczyt i ewentualne konflikty wymagające ponowienia przy zapisie; wybór zależy od wymagań raportu. Sam jeden zwykły SELECT w READ COMMITTED ma już spójny obraz."
+  },
+  {
+    "finding": "F0118",
+    "key": "android-cykl-zycia",
+    "label": "exact-json",
+    "answer": "Start Activity: onResume → onStart → onCreate. Przy zejściu onPause. Po obrocie zapisuję w onSaveInstanceState, a stan z Bundle odczytuję w onCreate lub onRestoreInstanceState."
+  },
+  {
+    "finding": "F0119",
+    "key": "android-pulapka-ui-watku",
+    "label": "exact-json",
+    "answer": "Main thread rysuje UI; blokujące I/O zawiesza rysowanie i obsługę zdarzeń, stąd ANR lub NetworkOnMainThreadException. Jedno podejście: Executor wykonuje fetch w tle, a runOnUiThread pokazuje wynik. To jedyny opisany tu sposób."
+  },
+  {
+    "finding": "F0120",
+    "key": "android-u-baza-offline-sync",
+    "label": "exact-json",
+    "answer": "Użyj optymistycznej kontroli współbieżności: wersja rekordu i ETag wysyłany w If-Match; nieaktualny zapis jest odrzucany, a nie nadpisuje cudzych danych. Deduplikacja żądań: UUID operacji i klucz idempotencji przechowywany na serwerze; ponowienie zwraca zapisany rezultat. Konflikt rozwiąż trójstronnym scalaniem po polach względem wersji bazowej; niezależne edycje połącz, a sprzeczne zmiany tego samego pola przedstaw użytkownikowi do świadomej decyzji."
+  },
+  {
+    "finding": "F0123",
+    "key": "csv-h-quote-escape",
+    "label": "exact-json",
+    "answer": "Zapis: `\"Mówi \"\"cześć\"\" i wychodzi\"`. Całą wartość obejmuję znakami `\"`, a każdy wewnętrzny znak `\"` zapisuję dwukrotnie jako `\"\"`."
+  },
+  {
+    "finding": "F0125",
+    "key": "csv-u-streaming-duzy-plik",
+    "label": "exact-json",
+    "answer": "Czytać strumieniowo w kawałkach (`chunksize`, iterator `csv.reader`) — nigdy nie wczytywać całości do pamięci. Sumę i liczbę rekordów trzymać jako agregaty przyrostowe, a średnią policzyć na końcu jako średnia z sumy (suma / licznik) — (nie uśredniać średnich z kawałków — to klasyczny błąd). Top 10: słownik agregujący po kontrahencie, ewentualnie `heapq` na końcu. Pamięć pozostaje stała (praktycznie O(1)), poza rozmiarem słownika kontrahentów."
+  },
+  {
+    "finding": "F0134",
+    "key": "dane-statystyka",
+    "label": "exact-json",
+    "answer": "Odchylenie: 2.83\nZespół A ma większe ryzyko przekroczenia terminu, ponieważ wszystkie jego czasy są identyczne."
+  },
+  {
+    "finding": "F0135",
+    "key": "dane-interpretacja",
+    "label": "exact-json",
+    "answer": "Istotność statystyczna nie została wykazana przy poziomie 0,05, więc brak podstaw do przewagi B i praktycznie należy zebrać więcej obserwacji przed decyzją."
+  },
+  {
+    "finding": "F0140",
+    "key": "dane-h-filtr-na-wymiarze",
+    "label": "exact-json",
+    "answer": "Bez filtra kwoty to 100 dla Warszawy i -90 dla Krakowa, razem 10; filtr Warszawa zostawia jeden wiersz i sumę 100, ponieważ usunął ujemną kwotę korekty, więc złączenie nie jest konieczne."
+  }
+]

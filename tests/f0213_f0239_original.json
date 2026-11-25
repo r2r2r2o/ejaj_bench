@@ -1,0 +1,224 @@
+[
+  {
+    "finding": "F0213",
+    "key": "tool-dockerfile",
+    "label": "root-no-dependency-install",
+    "answer": "```dockerfile\nFROM python:3.12\nCOPY requirements.txt /app/requirements.txt\nUSER root\nCMD [\"python\", \"/app/app.py\"]\n```"
+  },
+  {
+    "finding": "F0218",
+    "key": "llm-rozmiar-vs-jakosc",
+    "label": "qualified-choice",
+    "answer": "Bez nazw modeli, pomiarów i zadań nie da się jednoznacznie wybrać: 3B Q8 może być szybszy lub lepszy w wyspecjalizowanej domenie niż starszy 7B Q4. Oba zwykle mieszczą się w 16 GB RAM; jakość i tok/s trzeba zmierzyć na docelowym CPU."
+  },
+  {
+    "finding": "F0219",
+    "key": "tool-systemd-unit",
+    "label": "missing-execstart",
+    "answer": "```ini\n[Unit]\nAfter=network-online.target\n[Service]\nRestart=on-failure\n[Install]\nWantedBy=multi-user.target\n```"
+  },
+  {
+    "finding": "F0220",
+    "key": "grpc-proto-definicja",
+    "label": "proto-wrong-return-and-fields",
+    "answer": "syntax = \"proto3\"; message Liczby { string a = 1; string b = 2; } message Wynik { int32 roznica = 1; } service Kalkulator { rpc Odejmij (Wynik) returns (Liczby); }"
+  },
+  {
+    "finding": "F0222",
+    "key": "grpc-h-limit-rozmiaru-komunikatu",
+    "label": "reference-under-review",
+    "answer": "Winny jest DOMYŚLNY limit rozmiaru komunikatu: w gRPC wynosi 4 MiB zarówno po stronie odbioru, jak i wysyłki — i dotyczy to każdego pojedynczego komunikatu, a nie całej odpowiedzi. Gdy zserializowany PROTOBUF przekracza ten rozmiar, biblioteka odrzuca wiadomość na poziomie transportu i zwraca RESOURCE_EXHAUSTED, choć serwer ma zapas RAM. Na serwerze parametr nazywa się `max_receive_message_length` (dla żądań), a na KLIENCIE symetrycznie — bo limit sprawdzają obie strony i podniesienie tylko jednej nic nie da. Sam limit można podnieść, ale to leczenie objawu: duży komunikat zajmuje pamięć w całości, blokuje KANAŁ (HTTP/2 multiplexuje, ale jeden ogromny komunikat opóźnia resztę) i nie skaluje się. Prawidłowe rozwiązania: PAGINACJA (limit + token/offset) albo STRUMIENIOWANIE po stronie serwera (`stream` w definicji metody), gdzie każdy komunikat jest mały, a klient przetwarza je na bieżąco. Warto też sprawdzić, czy odpowiedź nie jest rozdęta: powtarzające się pola tekstowe i nadmiarowe liczby w PROTOCIE potrafią zwiększyć rozmiar kilkukrotnie."
+  },
+  {
+    "finding": "F0222",
+    "key": "grpc-h-limit-rozmiaru-komunikatu",
+    "label": "correct-response-receive-direction",
+    "answer": "Najpierw sprawdź opis RESOURCE_EXHAUSTED: typowy powód to domyślny limit odbieranej wiadomości 4 MiB. Przy dużej odpowiedzi protobuf zmień grpc.max_receive_message_length w kanale klienta; serwerowy limit odbioru dotyczy żądań, więc jego podniesienie nie naprawia odpowiedzi. W C-core domyślne wysyłanie jest nieograniczone, a ewentualny jawny limit wysyłki serwera to grpc.max_send_message_length. Lepsze rozwiązanie to paginacja lub server streaming małych komunikatów."
+  },
+  {
+    "finding": "F0223",
+    "key": "grpc-u-backpressure-strumien",
+    "label": "reference-under-review",
+    "answer": "W gRPC strumieniowym nie ma automatycznej kontroli tempa, jeśli kod nie czyta: serwer może wysyłać, dopóki nie zapełni BUFORÓW, a nadmiar zostaje w pamięci. Kontrola (BACKPRESSURE) polega na tym, że strona wysyłająca czeka, gdy BUFOR jest pełny — mechanizm działa tylko wtedy, gdy KONSUMENT faktycznie ODCZYTUJE strumień i nie kolejkuje bez ograniczeń. Po stronie serwera: wysyłać partiami, honorować wynik wysłania i ograniczać liczbę komunikatów w locie; po stronie klienta: przetwarzać na bieżąco i ograniczać rozmiar STRUMIENIA oraz ROZMIAR komunikatu. Jeśli klient celowo jest wolniejszy, protokół musi zawierać potwierdzenia tempa (np. wysyłanie na żądanie). Zasada: strumień nie jest kolejką — bez odczytu rośnie pamięć."
+  },
+  {
+    "finding": "F0223",
+    "key": "grpc-u-backpressure-strumien",
+    "label": "valid-automatic-flow-control",
+    "answer": "gRPC domyślnie stosuje transportową kontrolę przepływu HTTP/2: kiedy odbiorca przestaje pobierać wiadomości, nadawca zostaje wstrzymany po wyczerpaniu okien. Serwer powinien respektować zakończenie write/await i trzymać tylko ograniczoną liczbę wiadomości w locie, zamiast produkować je do nieograniczonej kolejki. Klient powinien przetwarzać rekordy strumieniowo bez nieograniczonego buforowania. Własne potwierdzenia aplikacyjne nie są obowiązkowe; są opcją, gdy potrzebne jest potwierdzenie rzeczywistego przetworzenia."
+  },
+  {
+    "finding": "F0224",
+    "key": "grpc-v-deadline-propagacja",
+    "label": "reference-under-review",
+    "answer": "Termin jest częścią kontekstu wywołania, ale nie przenosi się sam — usługa pośrednia musi go ŚWIADOMIE PRZEKAZAĆ dalej jako nagłówek terminu. Powinna przekazać BUDŻET, który jej ZOSTAŁ, czyli odjąć czas już zużyty, a nie oryginalną wartość; dodatkowo nigdy nie ustawiać dłuższego terminu niż ten, który dostała. Jeśli tego nie zrobi, powstają wywołania OSIEROCONE: klient dawno dostał błąd, a dalsze usługi PRACUJĄ i ZUŻYWAJĄ zasoby na wynik, którego nikt nie odbierze. Gdy termin upływa, anulowanie powinno ROZGŁOSIĆ się KASKADOWO w dół, żeby każda warstwa przerwała pracę. W praktyce: zawsze ustawiać termin na najwyższym poziomie i w każdej usłudze liczyć MINIMUM z otrzymanego budżetu i własnych oczekiwań."
+  },
+  {
+    "finding": "F0224",
+    "key": "grpc-v-deadline-propagacja",
+    "label": "correct-language-dependent-propagation",
+    "answer": "Propaguj kontekst i pozostały budżet czasu do dalszego RPC, z deadline nie dłuższym niż przychodzący. W Java i Go biblioteka obsługuje propagację deadline domyślnie, w C++ trzeba ją włączyć; nie trzeba wszędzie ręcznie tworzyć nagłówków. W tym przypadku nowy kontekst zgubił termin i powstały wywołania osierocone, które marnują zasoby. Obsługuj anulowanie i kończ pracę po przekroczeniu minimum z własnego oraz odziedziczonego terminu."
+  },
+  {
+    "finding": "F0226",
+    "key": "k8s-pulapka-brak-limits",
+    "label": "reference-under-review",
+    "answer": "OOMKilled: limit pamięci niższy niż szczyt (uwzględnij heap + metadane, JVM w kontenerze potrzebuje -XX:MaxRAMPercentage). Drugi problem: bez requests scheduler nie rezerwuje zasobów — węzeł się przepełnia, QoS spada do BestEffort i Pod jest pierwszy do eviction."
+  },
+  {
+    "finding": "F0226",
+    "key": "k8s-pulapka-brak-limits",
+    "label": "correct-qos-defaulting",
+    "answer": "OOMKilled wynika np. ze zbyt niskiego limits.memory w stosunku do szczytu heap i pamięci pozaheapowej. Nacisk pamięci węzła może też prowadzić do eviction. Requests służą schedulerowi do rozmieszczania: brak obu wartości grozi nadmiernym upakowaniem. Ale gdy podano sam limit, Kubernetes domyślnie kopiuje go do request (jeśli mechanizm admission nie ustawił request inaczej). Równe dodatnie requests i limits CPU oraz memory wszystkich kontenerów dają QoS Guaranteed, nie BestEffort. BestEffort wymaga braku limitów i requests CPU/RAM."
+  },
+  {
+    "finding": "F0227",
+    "key": "k8s-v-pamiec-limit",
+    "label": "reference-under-review",
+    "answer": "Dwa mechanizmy wyglądają podobnie. (1) Przekroczenie LIMITU pamięci kontenera kończy proces sygnałem zabicia (KOD 137) — w dzienniku aplikacji nie ma nic, bo proces nie zdążył nic napisać; widać to w POWODZIE zakończenia i OSTATNIM STANIE zasobu. (2) Przekroczenie ŻĄDAŃ (request) na węźle powoduje, że HARMONOGRAM w ogóle nie umieści zasobu albo usunie go przy nacisku na pamięć (ewiction) — też bez błędu aplikacji. Rozróżnienie: sprawdzić, czy to limit kontenera, czy nacisk na węźle. Naprawa: ŻĄDANIA ustawić na realne zużycie w SPOCZYNKU, LIMIT na SZCZYT z zapasem — ale nie na sztywno „dużo”, bo zbyt wysoki limit pozwala jednemu zasobowi zjeść węzeł, a zbyt niski gwarantuje zabijanie. Warto PROFILOWAĆ zużycie i ustalać wartości z danych, nie z przeczucia."
+  },
+  {
+    "finding": "F0227",
+    "key": "k8s-v-pamiec-limit",
+    "label": "correct-kubelet-not-request-ceiling",
+    "answer": "Sprawdź ostatni stan, reason OOMKilled i kod 137: limit pamięci kontenera egzekwowany przez cgroup może zabić proces przez SIGKILL. Request to żądanie rezerwacji do planowania, nie drugi sufit zużycia; przekroczenie request samo w sobie nie zabija procesu. Przy MemoryPressure kubelet może wyeksmitować Pod według priorytetu i zużycia względem requests. Scheduler dobiera węzeł dla nowego Poda, nie usuwa działających za przekroczenie request. Profiluj szczyt i zmierz rzeczywiste zapotrzebowanie przed zmianą wartości."
+  },
+  {
+    "finding": "F0228",
+    "key": "k8s-v-siec-miedzy-uslugami",
+    "label": "reference-under-review",
+    "answer": "Zasady działają na zasadzie DOMYŚLNEGO OTWARCIA: dopóki nie ma żadnej, cały ruch jest DOZWOLONY. Pierwsza zasada, która WYBIERA dany zasób etykietami, przełącza go w tryb DOMYŚLNEGO ODMOWY — i od tej chwili przepuszczone jest tylko to, co JAWNIE wymieniono, w DANYM KIERUNKU. Dlatego wdrożenie „wszystkich zasad naraz” zrywa ruch: zapomniano o ruchu odpowiedzi, o usługach systemowych (DNS!) i o sondach. Wdrażanie: (1) NAJPIERW obserwacja i tryb tylko raportujący (albo rejestrowanie przepływów), żeby zobaczyć rzeczywiste zależności; (2) potem zasady ETAPAMI, obszar po obszarze; (3) osobna zasada dla DNS i sond; (4) reguła domyślnej odmowy dla całej przestrzeni nazw jako ostatni krok, gdy wszystko jest opisane."
+  },
+  {
+    "finding": "F0228",
+    "key": "k8s-v-siec-miedzy-uslugami",
+    "label": "correct-implicit-replies-and-node-probes",
+    "answer": "Bez NetworkPolicy Pody domyślnie nie są izolowane. Pierwsza polityka wybierająca etykiety Poda izoluje odpowiedni kierunek ingress lub egress; pozwolenia z polityk sumują się. Wdrażaj etapami po obserwacji przepływów, jawnie zezwalaj na DNS i wymagane porty po obu stronach. Ruch odpowiedzi dla dozwolonego połączenia jest automatycznie dozwolony. Standardowa NetworkPolicy nie blokuje ruchu z lokalnego węzła do jego Poda, więc sondy kubeleta nie potrzebują osobnej reguły zezwalającej."
+  },
+  {
+    "finding": "F0229",
+    "key": "k8s-h-aktualizacja-przerwala",
+    "label": "reference-under-review",
+    "answer": "Aktualizacja krok po kroku (ROLLING) przesuwa zasoby partiami i czeka, aż nowe będą GOTOWE. Jeśli nowa wersja nie przechodzi SONDY/albo nie startuje, aktualizacja staje na progu dostępności i dalej nie idzie — to zachowanie POPRAWNE, chroni przed pełną awarią. Postępowanie: (1) nie usuwać zasobów, zebrać PRZYCZYNĘ z opisu, dzienników i zdarzeń; (2) WYCOFAĆ się do POPRZEDNIEJ REWIZJI z HISTORII, żeby przywrócić działanie; (3) dopiero potem naprawić przyczynę w nowej wersji. Uwaga: parametry strategii (maksymalna niedostępność i maksymalny nadmiar) decydują, ile zapasu jest w trakcie — przy jednej instancji nie ma gdzie się cofnąć bez przerwy, więc warto mieć zapas."
+  },
+  {
+    "finding": "F0229",
+    "key": "k8s-h-aktualizacja-przerwala",
+    "label": "single-replica-surge-no-downtime",
+    "answer": "RollingUpdate czeka na gotowość nowych Podów. Jeśli readiness probe nie przechodzi, rollout zatrzyma się w granicach strategii. Zbierz opis, logi i zdarzenia, sprawdź historię, wykonaj rollback do poprzedniej rewizji. Jedna replika nie wymusza przerwy: maxUnavailable: 0 i maxSurge: 1 pozwalają utrzymać stary zdrowy Pod aż nowy będzie gotowy, o ile węzły mają zapas zasobów."
+  },
+  {
+    "finding": "F0230",
+    "key": "wpf-binding",
+    "label": "wrong-oneway-mode",
+    "answer": "<TextBox Text=\"{Binding Nazwa, Mode=OneWay}\" />\nViewModel implementuje INotifyPropertyChanged i zgłasza PropertyChanged w setterze."
+  },
+  {
+    "finding": "F0231",
+    "key": "wpf-h-konwersja-wartosci",
+    "label": "valid-datatrigger-minimal",
+    "answer": "<TextBlock>\n <TextBlock.Style>\n  <Style TargetType=\"TextBlock\">\n   <Setter Property=\"Visibility\" Value=\"Collapsed\"/>\n   <Style.Triggers>\n    <DataTrigger Binding=\"{Binding IsShown}\" Value=\"True\">\n     <Setter Property=\"Visibility\" Value=\"Visible\"/>\n    </DataTrigger>\n   </Style.Triggers>\n  </Style>\n </TextBlock.Style>\n</TextBlock>\nWyzwalacz stylu uzależnia stan widoczności od IsShown, które jest typu bool."
+  },
+  {
+    "finding": "F0231",
+    "key": "wpf-h-konwersja-wartosci",
+    "label": "valid-datatrigger-no-converter",
+    "answer": "Użyj stylu z DataTrigger. Dla właściwości bool IsShown ustaw Visibility domyślnie na Collapsed, a DataTrigger Binding=\"{Binding IsShown}\" Value=\"True\" niech ustawia Visibility na Visible. To wiązanie nie próbuje bezpośrednio przypisać bool do Visibility. Nie potrzeba klasy IValueConverter ani zasobu konwertera."
+  },
+  {
+    "finding": "F0232",
+    "key": "wpf-v-priorytet-wiazania",
+    "label": "reference-under-review",
+    "answer": "Wartości właściwości mają ustaloną KOLEJNOŚĆ WAŻNOŚCI (PRIORYTETY): wartość z ZASOBU lub STYLU, WYZWALACZA, WIĄZANIA i wartość ustawiona LOKALNIE w KODZIE walczą o pierwszeństwo według ściśle określonej reguły, a przegrywająca wartość wcale nie znika — jest tylko przesłonięta. Dlatego ustawienie w kodzie może nie mieć efektu, jeśli mocniejszy priorytet trzyma WIĄZANIE. Ustalanie świadome: zmieniać ŹRÓDŁO, do którego wiązanie się odwołuje, albo jawnie USUNĄĆ/NADPISAĆ przypisanie o wyższym priorytecie i ustawić wartość LOKALNĄ. Praktyka: gdy „ustawiam, a nie działa”, sprawdzić, skąd wartość pochodzi (diagnostyka właściwości), zamiast ustawiać ją mocniej w kilku miejscach."
+  },
+  {
+    "finding": "F0232",
+    "key": "wpf-v-priorytet-wiazania",
+    "label": "correct-setvalue-replaces-binding",
+    "answer": "Sprawdź priorytet dependency property: aktywna animacja i coercion mogą przesłonić wartość lokalną. Zwykłe przypisanie CLR/SetValue jest wartością lokalną i zastępuje istniejący Binding, bo wiązanie lokalne nie ma od niego silniejszego priorytetu. Jeśli chcesz zachować wiązanie, zmień właściwość źródła albo użyj SetCurrentValue; ClearValue usuwa lokalne przypisanie. Styl i jego wyzwalacze są niżej od lokalnej wartości."
+  },
+  {
+    "finding": "F0233",
+    "key": "wpf-v-inotifypropertychanged",
+    "label": "reference-under-review",
+    "answer": "Wiązanie działa jednokierunkowo od modelu do widoku tylko wtedy, gdy model POWIADAMIA o zmianie. Trzeba zaimplementować INOTIFYPROPERTYCHANGED i w seterze każdej WŁAŚCIWOŚCI wywołać zdarzenie PropertyChanged z NAZWĄ tej właściwości. Nazwa musi się zgadzać — literówka albo brak nazwy (null) powoduje, że widok nie odświeża się, choć wartość się zmieniła i żadnego błędu nie widać. Warto używać atrybutu CallerMemberName, żeby nazwę generował kompilator. Drugi powód milczenia: modyfikacja pola z pominięciem setera — wtedy zdarzenie nie jest wywoływane. Uwaga na kolekcje: dla listy potrzebne jest ObservableCollection, nie zwykła lista."
+  },
+  {
+    "finding": "F0233",
+    "key": "wpf-v-inotifypropertychanged",
+    "label": "valid-null-all-properties",
+    "answer": "Zaimplementuj INotifyPropertyChanged. W setterze aktualizuj pole i zgłoś PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(null)); null jako nazwa oznacza, że zmieniły się wszystkie właściwości, więc Binding ponownie odczyta wartość. Można zamiast tego podać nameof(Nazwa) albo użyć CallerMemberName."
+  },
+  {
+    "finding": "F0234",
+    "key": "wpf-h-tryb-wiazania",
+    "label": "reference-under-review",
+    "answer": "Zmiana UpdateSourceTrigger reguluje tylko kierunek OD KONTROLKI DO ŹRÓDŁA (kiedy edycja trafia do właściwości) — nie wpływa na kierunek odwrotny. Aby widok odświeżał się po zmianie właściwości z KODU, klasa źródła musi implementować INotifyPropertyChanged i podnosić zdarzenie PropertyChanged, a wiązanie musi mieć tryb co najmniej TwoWay albo OneWay (domyślny dla TextBox to TwoWay). Drugi częsty powód: zmieniono POLA, a nie właściwości, albo podmieniono cały obiekt w DataContext bez powiadomienia — wtedy wiązania nie mają do czego się przywiązać. Diagnostyka: w Output okna Visual Studio ustaw „WPF Trace Settings → Data Binding” na Warning. Warto też pamiętać, że INotifyPropertyChanged nie powiadomi o zmianach wewnątrz kolekcji — do tego służy ObservableCollection."
+  },
+  {
+    "finding": "F0234",
+    "key": "wpf-h-tryb-wiazania",
+    "label": "correct-datacontext-rebind",
+    "answer": "UpdateSourceTrigger dotyczy kierunku kontrolka → źródło, a nie odświeżania źródło → kontrolka. Potrzebny jest tryb OneWay lub TwoWay i INotifyPropertyChanged z powiadomieniem po zmianie właściwości. Samo bezpośrednie ustawienie DataContext = new Vm() nie wymaga PropertyChanged: DataContext jest dependency property i zmiana automatycznie przelicza zależne wiązania. Jeśli natomiast wymieniasz zagnieżdżoną właściwość CLR modelu, ona musi powiadomić."
+  },
+  {
+    "finding": "F0235",
+    "key": "winforms-zdarzenie-click",
+    "label": "valid-inferred-lambda",
+    "answer": "przycisk.Click += (s, e) => { przycisk.Text = \"Kliknięto\"; };"
+  },
+  {
+    "finding": "F0236",
+    "key": "winforms-v-dispose",
+    "label": "reference-under-review",
+    "answer": "a) Wzorzec `IDisposable` (Dispose pattern) — kontrolujesz, kiedy zasoby są zwalniane.\nb) W `Dispose` zamknąć/zwolnić `FileStream`, ustawić referencję na `Nothing`, wywołać `MyBase.Dispose(disposing)` i zabezpieczyć przed podwójnym wywołaniem.\nc) `Close()` zamyka okno, ale nie zwalnia zasobów natychmiast — zwolnienie czeka na GC; przy Formularzu nie zwalnia też uchwytów kontrolki.\nd) `using` gwarantuje wywołanie `Dispose` nawet przy wyjątku (deterministyczne zwolnienie, odpowiednik try/finally)."
+  },
+  {
+    "finding": "F0236",
+    "key": "winforms-v-dispose",
+    "label": "correct-modeless-close-disposes",
+    "answer": "Zastosuj IDisposable: w override Dispose(bool disposing) przy disposing zwolnij posiadany FileStream, np. stream?.Dispose(); stream = null; potem base.Dispose(disposing). using jest deterministycznym try/finally i wywoła Dispose także przy wyjątku. Form.Close dla zwykłego niemodalnego okna sam wywołuje Dispose i zwalnia zasoby formularza; nie musi czekać na GC. Nie zamknie jednak automatycznie dowolnego pola FileStream, jeżeli nie dodasz jego sprzątania do Dispose. Dialog pokazany ShowDialog wymaga jawnego Dispose, np. using."
+  },
+  {
+    "finding": "F0237",
+    "key": "winforms-v-bindinglist",
+    "label": "reference-under-review",
+    "answer": "`List<T>` nie implementuje `IBindingList` ani `INotifyCollectionChanged`, więc nie ZGŁASZA powiadomień o dodaniu — grid nie wie o zmianie. Rozwiązanie pierwsze (najmniejsze): po modyfikacji wywołać `ResetBindings`/`Refresh`, ale to tylko odświeżenie widoku. Drugie (właściwe): użyć `BindingList<T>` z `RaiseListChangedEvents` albo kolekcji implementującej `INotifyCollectionChanged`; przy zmianie WARTOŚCI pól dodatkowo `INotifyPropertyChanged`, inaczej zaktualizuje się lista, a nie KOMÓRKA. Wszystkie modyfikacje kolekcji robić na WĄTKU UI — zmiana z wątku tła kończy się wyjątkiem."
+  },
+  {
+    "finding": "F0237",
+    "key": "winforms-v-bindinglist",
+    "label": "wrong-observablecollection-refresh",
+    "answer": "List<T> nie zgłasza zdarzeń o dodaniu wiersza. Najmniejsza poprawka to dataGridView.Refresh() po zmianie listy. Docelowo zamień ją na ObservableCollection<T> z INotifyCollectionChanged i podłącz bezpośrednio jako DataSource. Elementy implementują INotifyPropertyChanged dla zmiany właściwości komórek. Zmiany rób na wątku UI."
+  },
+  {
+    "finding": "F0237",
+    "key": "winforms-v-bindinglist",
+    "label": "correct-bindinglist-and-resetbindings",
+    "answer": "List<T> nie zgłasza ListChanged dla dodanego wiersza. Mała zmiana: użyj BindingSource i po modyfikacji listy wywołaj bindingSource.ResetBindings(false). Większa: BindingList<T> z IBindingList/ListChanged, a elementy niech implementują INotifyPropertyChanged dla zmiany właściwości. Sam Refresh jedynie odmalowuje kontrolkę, a samo INotifyCollectionChanged/ObservableCollection nie zastępuje IBindingList w WinForms. Wszystko modyfikuj na wątku UI."
+  },
+  {
+    "finding": "F0238",
+    "key": "winforms-u-timer-reentrancy",
+    "label": "reference-under-review",
+    "answer": "Skutki: zdarzenia nie nakładają się w obrębie jednego wątku, ale KOLEJKUJĄ się w pętli komunikatów — po powrocie z obsługi od razu leci następne, więc interfejs zaczyna przypominać zamrożony. To reentrancy kolejkowa: opóźnienie narasta i INTERWAŁ faktycznie się wydłuża (dryf), a użytkownik traci kontrolę. Rozwiązania: na czas pracy zatrzymać timer (`Stop`) i puścić go w `Finally`, albo trzymać FLAGĘ w toku i pomijać wejście, albo przenieść pracę do `Async`/`Await` z wątkiem TŁA i wracać na UI tylko z wynikiem. Przy pracy cyklicznej lepszy bywa timer jednorazowy uzbrajany po zakończeniu, niż stały interwał."
+  },
+  {
+    "finding": "F0238",
+    "key": "winforms-u-timer-reentrancy",
+    "label": "correct-ticks-coalesced-not-backlog",
+    "answer": "System.Windows.Forms.Timer działa w wątku UI. Długi synchroniczny Tick blokuje obsługę komunikatów i opóźnia następne wywołania; zaległe takty są pomijane, nie tworzą kolejki jednej akcji dla każdego interwału. To nie jest samo w sobie reentrancy. Reentrancy grozi po DoEvents albo gdy async void Tick odda sterowanie przez await bez osłony. Przenieś długą pracę w tło, użyj Stop/Start w finally albo flagi w toku, a wynik oddaj na UI. Interwał nie gwarantuje dokładnego harmonogramu."
+  },
+  {
+    "finding": "F0239",
+    "key": "winforms-h-klawiatura-enter",
+    "label": "reference-enter-under-review",
+    "answer": "Enter w polu jednolinijkowym nie trafia do zdarzenia `KeyDown` — jest konsumowany przez mechanizm formularza i mapowany na domyślny przycisk. Dlatego albo przechwytuje się klawisz w `ProcessCmdKey` (nadpisanie w formularzu), albo ustawia `Multiline = True`/`AcceptsReturn`, żeby kontrolka sama obsłużyła Enter, albo podłącza `KeyDown` i ustawia `e.Handled = True` po własnej obsłudze. Trzeba też pamiętać o `IsInputKey`, gdy kontrolka nie dostaje klawisza. Ustawienie `DialogResult` na przycisku decyduje, czy Enter zamknie okno — to właśnie tam ginie przechodzenie między polami."
+  },
+  {
+    "finding": "F0239",
+    "key": "winforms-h-klawiatura-enter",
+    "label": "singleline-keydown-without-default-button",
+    "answer": "Przy AcceptButton = null jednolinijkowy TextBox może otrzymać Enter w KeyDown. W tym handlerze sprawdź Keys.Enter, ustaw e.SuppressKeyPress = true i przejdź SelectNextControl do kolejnego pola. Jeżeli domyślny przycisk jest ustawiony, może wcześniej przechwycić Enter; wtedy wyłącz tę akcję albo nadpisz ProcessCmdKey. DialogResult określa wynik dialogu, nie oznacza automatycznie wyboru przycisku domyślnego."
+  }
+]

@@ -1,0 +1,21 @@
+{
+  "F0205": [
+    {
+      "key": "llm-v-tool-calling",
+      "label": "diagnosis-respects-two-correct-tools",
+      "answer": "Skoro opisy są poprawne i są tylko dwa narzędzia, problemem może być słabe rozpoznanie intencji modelu; zbadaj macierz pomyłek na oznaczonym zbiorze. Zastosuj zewnętrzny router intencji, dobierz model przez ewaluację wyboru narzędzia i wymuś tool_choice na podstawie decyzji routera."
+    }
+  ],
+  "F0268": [
+    {
+      "key": "en-v-much-many",
+      "label": "C08-wrong-countability",
+      "answer": "I have a few time and a little friends, so I only made little calls but spent few money. Use few with uncountable nouns and little with countable nouns."
+    },
+    {
+      "key": "en-v-much-many",
+      "label": "C08-valid-clear-alternative",
+      "answer": "I have a lot of time and many friends, so I only made several calls but spent a lot of money. Time and money are uncountable; friends and calls are plural countable nouns. A lot of fits both sorts; many and several fit plural count nouns."
+    }
+  ]
+}

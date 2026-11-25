@@ -104,14 +104,14 @@ def revenue_by_region(df):
         key="dane-pandas-czyszczenie", domain="dane", difficulty=3, lang="pl",
         title="pandas: czyszczenie danych",
         prompt=(
-            "Plik `messy.csv` ma kolumny `imie`, `wiek`, `miasto`. Wiek bywa pusty lub jako tekst z przecinkiem. "
+            "Plik `messy.csv` ma kolumny `imie`, `wiek`, `miasto`. Wiek bywa pusty lub jako tekst z przecinkiem (np. 30,0); przyjmij, że niepuste poprawne wartości są całkowite. "
             "Napisz `clean(df)` zwracające DataFrame bez wierszy z brakującym wiekiem, z kolumną `wiek` jako int, "
             "a braki w `miasto` uzupełnione napisem `'brak'`.\n"
             "Zwróć tylko kod w bloku ```python."
         ),
         max_tokens=900, kind="code",
         data_files={
-            "messy.csv": "imie,wiek,miasto\nAla,30,Warszawa\nBob,,Kraków\nCyd,25,\nDee,nieznany,Gdańsk\nEve,40,Gdańsk\n"
+            "messy.csv": "imie,wiek,miasto\nAla,\"30,0\",Warszawa\nBob,,Kraków\nCyd,25,\nDee,nieznany,Gdańsk\nEve,40,Gdańsk\n"
         },
         test_code="""
 import pandas as pd
@@ -121,6 +121,7 @@ def _test():
     out = clean(df)
     assert list(out['imie']) == ['Ala', 'Cyd', 'Eve'], out
     assert str(out['wiek'].dtype).startswith('int'), out['wiek'].dtype
+    assert out['wiek'].tolist() == [30, 25, 40], out['wiek'].tolist()
     assert out['miasto'].tolist() == ['Warszawa', 'brak', 'Gdańsk'], out['miasto'].tolist()
     print('PASS')
 
@@ -131,7 +132,7 @@ import pandas as pd
 
 def clean(df):
     df = df.copy()
-    df['wiek'] = pd.to_numeric(df['wiek'], errors='coerce')
+    df['wiek'] = pd.to_numeric(df['wiek'].astype('string').str.replace(',', '.', regex=False), errors='coerce')
     df = df.dropna(subset=['wiek'])
     df['wiek'] = df['wiek'].astype(int)
     df['miasto'] = df['miasto'].fillna('brak')
@@ -140,7 +141,7 @@ def clean(df):
         expect="3 wiersze, wiek int, miasto bez NaN",
     ),
     Task(
-        key="dane-sql-join", domain="dane", difficulty=2, lang="pl",
+        key="dane-sql-join", sql_ordered=True, domain="dane", difficulty=2, lang="pl",
         title="SQL: JOIN i agregacja",
         prompt=(
             "Baza SQLite ma tabele:\n"
@@ -212,19 +213,20 @@ INSERT INTO zamowienia VALUES
             "Dwa zespoły mają czasy realizacji (w dniach):\n"
             "A: 5, 5, 5, 5, 5\nB: 1, 3, 5, 7, 9\n"
             "(1) Podaj odchylenie standardowe (populacyjne) dla B z dokładnością do 2 miejsc.\n"
-            "(2) Który zespół ma większe ryzyko przekroczenia terminu i dlaczego (jedno zdanie)?\n"
+            "(2) Termin wynosi 5 dni; przekroczenie oznacza czas większy niż 5 dni. "
+            "Który zespół częściej przekroczył ten termin w podanych danych i dlaczego (jedno zdanie)?\n"
             "Format: pierwsza linia `Odchylenie: X.XX`, potem uzasadnienie."
         ),
         max_tokens=400,
         # prompt: „podaj odchylenie … potem uzasadnienie” — sama liczba nie wystarcza
-        evaluator=number_is(2.83, tol=0.02, min_uzasadnienie=3),
-        expect="2.83 (odchylenie populacyjne dla B)",
+        evaluator=lambda text, _r="": _eval_sd_risk(text),
+        expect="Odchylenie: 2.83\nZespół B przekroczył termin w 2 z 5 przypadków, a A w żadnym.",
     ),
     Task(
         key="dane-interpretacja", domain="dane", difficulty=3, lang="pl",
         title="Interpretacja wyników A/B",
         prompt=(
-            "Test A/B: grupa A (n=1000) konwersja 10%, grupa B (n=1000) konwersja 11%. p-value = 0.15.\n"
+            "Test A/B: grupa A (n=1000) konwersja 10%, grupa B (n=1000) konwersja 11%. p-value = 0.15, przyjmij poziom istotności 0,05.\n"
             "Czy można stwierdzić, że B jest lepsze? Odpowiedz jednym zdaniem i podaj praktyczny wniosek.\n"
             "Musisz użyć słów: `istotność` oraz `większa próba` albo `brak podstaw`."
         ),
@@ -236,11 +238,27 @@ INSERT INTO zamowienia VALUES
 ]
 
 
+
+def _eval_sd_risk(text: str) -> tuple[float, str]:
+    import re
+    lines = (text or '').strip().splitlines()
+    if lines and lines[0].strip().startswith('```'):
+        lines = lines[1:]
+        if lines and lines[-1].strip() == '```':
+            lines = lines[:-1]
+    first = lines[0] if lines else ''
+    number = bool(re.fullmatch(r'\s*odchylenie\s*:\s*2[.,]8[12345]\s*', first, re.I))
+    reasoning = ' '.join(lines[1:]).lower()
+    team_b = bool(re.search(r'\b(?:zesp[oó]ł\s+)?b\b', reasoning))
+    reason = any(x in reasoning for x in ('2 z 5', 'dwa z pięciu', 'dwa z pieciu', '2/5', '40%', '7 i 9', '7 oraz 9', 'dwóch przypad', 'dwoch przypad'))
+    score = 0.5 * number + 0.5 * (team_b and reason)
+    return score, f"odchylenie={number}, zespół B i uzasadnienie={team_b and reason}"
+
 def _eval_ab(text: str) -> tuple[float, str]:
-    body = (text or "").lower()
+    import re
+    body = (text or "").lower().replace('`', '')
     mentions_p = "istotn" in body
-    correct_stance = any(s in body for s in ("brak podstaw", "nie można", "nie ma podstaw", "nie istotn", "nieistotn"))
-    next_step = any(s in body for s in ("większa prób", "wieksza prob", "większej prób", "dłuższ", "wiecej danych", "więcej danych"))
-    score = 0.4 * mentions_p + 0.4 * correct_stance + 0.2 * next_step
-    detail = f"istotność={mentions_p}, poprawny wniosek={correct_stance}, next_step={next_step}"
-    return score, detail
+    correct_stance = bool(re.search(r"(?:brak|nie ma) podstaw (?:do|by|aby)|nie można stwierdzić|nie mozna stwierdzic|nie osiąga progu|nie osiagnal|nie została wykazana", body))
+    next_step = any(x in body for x in ("potrzeba większa prób", "większej prób", "wiecej danych", "więcej danych", "więcej obserwacji", "wiecej obserwacji", "zebrać więcej", "zebrac wiecej", "dłuższ"))
+    score = (0.2 * mentions_p + 0.4 * correct_stance + 0.4 * next_step)
+    return score, f"istotność={mentions_p}, poprawny wniosek={correct_stance}, dalszy krok={next_step}"

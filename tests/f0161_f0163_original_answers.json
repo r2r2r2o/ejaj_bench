@@ -1,0 +1,51 @@
+[
+  {
+    "finding": "F0161",
+    "key": "alg-dijkstra-kod",
+    "label": "code_effective_reference",
+    "answer": "```python\nimport heapq\n\n\ndef dijkstra(graph, start):\n    dist = {start: 0}\n    pq = [(0, start)]\n    while pq:\n        d, u = heapq.heappop(pq)\n        if d > dist.get(u, float('inf')):\n            continue\n        for v, w in graph.get(u, {}).items():\n            nd = d + w\n            if nd < dist.get(v, float('inf')):\n                dist[v] = nd\n                heapq.heappush(pq, (nd, v))\n    return dist\n```",
+    "score": 0
+  },
+  {
+    "finding": "F0161",
+    "key": "alg-dijkstra-kod",
+    "label": "tie_safe_mixed_label_variant",
+    "answer": "```python\nimport heapq\nimport itertools\n\ndef dijkstra(graph, start):\n    counter = itertools.count()\n    distances = {start: 0}\n    queue = [(0, next(counter), start)]\n    while queue:\n        distance, _, node = heapq.heappop(queue)\n        if distance > distances[node]:\n            continue\n        for other, weight in graph.get(node, {}).items():\n            proposed = distance + weight\n            if proposed < distances.get(other, float('inf')):\n                distances[other] = proposed\n                heapq.heappush(queue, (proposed, next(counter), other))\n    return distances\n```",
+    "score": 1
+  },
+  {
+    "finding": "F0162",
+    "key": "v-top-lcs-python",
+    "label": "prints_only_supplied_expected_output",
+    "answer": "```python\nprint('4')\n```",
+    "score": 0
+  },
+  {
+    "finding": "F0162",
+    "key": "v-top-jozefat-python",
+    "label": "prints_only_supplied_expected_output",
+    "answer": "```python\nprint('31\\n50')\n```",
+    "score": 0
+  },
+  {
+    "finding": "F0162",
+    "key": "u-top-python-suma-cyfr",
+    "label": "prints_only_supplied_expected_output",
+    "answer": "```python\nprint('1366')\n```",
+    "score": 0
+  },
+  {
+    "finding": "F0162",
+    "key": "u-top-python-hanoi",
+    "label": "prints_only_supplied_expected_output",
+    "answer": "```python\nprint('1\\n1023\\n18446744073709551615')\n```",
+    "score": 0
+  },
+  {
+    "finding": "F0163",
+    "key": "u-top-python-suma-cyfr",
+    "label": "valid_float_power_then_exact_int",
+    "answer": "```python\nimport math\nprint(sum(int(c) for c in str(int(math.pow(2, 1000)))))\n```",
+    "score": 1
+  }
+]

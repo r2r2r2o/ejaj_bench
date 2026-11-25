@@ -5,6 +5,7 @@ import re
 
 from . import Task, register
 from ._ext import kw, has_num
+from ._shard07_review import zero_fallback
 
 _T: list[Task] = []
 
@@ -87,6 +88,7 @@ _T += [
          evaluator=lambda t, _=(""): _clock(t),
          expect="Kąt: 7,5° — wskazówka godzinowa nie stoi na 3, o 3:15 jest na 3,25 h → 97,5°, minutowa 90°."),
     Task(key="edge-druga-najwieksza", domain="kod", difficulty=3, lang="pl", tags=["edge"],
+         python_forbid_names=["sorted", "sort"],
          title="Edge case: druga największa liczba",
          prompt=("Napisz funkcję `second_max(xs)`, która zwraca drugą największą **różną** wartość albo `None`, "
                  "gdy nie istnieje. Musi działać w O(n) i nie sortować.\nZwróć kod w ```python."),
@@ -137,10 +139,11 @@ _test()
          prompt=("Funkcja `getCount(cfg)` ma zwrócić `cfg.count`, a jeśli brak — 0. Dlaczego `return cfg.count || 10` "
                  "jest błędne, gdy count może być 0? Podaj poprawną wersję z `??`.\nKod w ```js."),
          max_tokens=350,
-         evaluator=kw([("falsy", ["falsy", "0 jest", "zero jest", "0 ||", "traktuje 0", "0 jako brak", "0 jako falsy"]),
-                       ("nullish", ["??", "null", "undefined"]), ("poprawka", ["cfg.count ??", "count ??"])]),
-         expect="`||` traktuje 0 jako brak wartości i zwraca 10. Poprawnie: `return cfg.count ?? 10;`"),
+         evaluator=zero_fallback(kw([("falsy", ["falsy", "0 jest", "zero jest", "0 ||", "traktuje 0", "0 jako brak", "0 jako falsy"]),
+                       ("nullish", ["??", "null", "undefined"]), ("poprawka", ["cfg.count ??", "count ??"])])),
+         expect="`||` traktuje 0 jako falsy i zwraca 10. Poprawnie: `return cfg.count ?? 0;`"),
     Task(key="edge-float-sum", domain="kod", difficulty=4, lang="pl", tags=["edge"],
+         python_require_decimal=True,
          title="Edge case: suma pieniędzy bez błędów zmiennoprzecinkowych",
          prompt=("Napisz funkcję `sum_money(values)`, która sumuje kwoty w złotych (stringi jak '10.55', '0.1'), "
                  "zwraca string z dwoma miejscami po przecinku i NIE ma błędu 0.1+0.2. Użyj `Decimal`.\n"
@@ -190,22 +193,29 @@ def last_n2(xs, n):
 """),
     Task(key="edge-unicode", domain="kod", difficulty=3, lang="pl", tags=["edge"],
          title="Edge case: długość stringa i Unicode",
-         prompt=("Napisz funkcję `char_count(s)`, która liczy **znaki widoczne dla użytkownika** (emoji „👨‍👩‍👧” to 1 znak, "
-                 "polskie „ł” to 1). Nie wolno używać zewnętrznych bibliotek.\nZwróć kod w ```python."),
+         prompt=("Napisz funkcję `char_count(s)`, która liczy rozszerzone klastry grafemów Unicode "
+                 "(emoji „👨‍👩‍👧” to 1, polskie „ł” to 1). Wolno użyć zainstalowanego pakietu "
+                 "`regex` z wzorcem `\\X`. Zwróć kod w ```python."),
          max_tokens=600, kind="code",
          test_code="""
 def _test():
+    assert char_count('') == 0
     assert char_count('abc') == 3
     assert char_count('żółć') == 4
     assert char_count('👍') == 1
+    assert char_count('👨‍👩‍👧') == 1
+    assert char_count('a\\u0301') == 1
+    assert char_count('🇵🇱🇫🇷') == 2
+    assert char_count('👍🏽') == 1
+    assert char_count('👨‍👩‍👧a\\u0301') == 2
     print('PASS')
 
 _test()
 """,
-         solution="""def char_count(s):
-    # Znaki widoczne dla użytkownika: w przybliżeniu len(s);
-    # dla pełnej obsługi emoji ZWJ potrzebne grapheme clusters (np. pakiet `regex`).
-    return len(s)
+         solution="""import regex
+
+def char_count(s):
+    return len(regex.findall(r'\\X', s))
 """),
     Task(key="edge-big-int", domain="kod", difficulty=3, lang="pl", tags=["edge"],
          title="Edge case: silnia i duże liczby",

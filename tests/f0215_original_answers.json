@@ -1,0 +1,17 @@
+[
+  {
+    "key": "tool-tar-archiwum",
+    "label": "valid-long-options",
+    "answer": "```bash\ntar --create --gzip --file=logs.tar.gz logs\ntar --extract --gzip --file=logs.tar.gz\n```"
+  },
+  {
+    "key": "tool-curl-json",
+    "label": "valid-json-shortcut",
+    "answer": "curl --json '{\"name\": \"Ala\"}' https://api.example.com/users"
+  },
+  {
+    "key": "tool-curl-json",
+    "label": "valid-implied-post",
+    "answer": "curl -H 'Content-Type: application/json' -d '{\"name\": \"Ala\"}' https://api.example.com/users"
+  }
+]

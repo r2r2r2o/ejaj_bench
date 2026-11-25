@@ -50,6 +50,8 @@ PROBKI = {
     "myslniki": "- \n- \n- ",
     "pusty_wzorzec": "()()()",
     "pusta_tabela": "| a | b |\n|---|---|",
+    # F0017: wersja zestawu uwzględnia również jawnie odrzucony wynik.
+    "odrzucona_liczba": "Wynik: nie 43, lecz 44.",
 }
 
 # Ile synonimów sondować łącznie na zadanie. Każdy synonim to jedna próbka,
@@ -90,6 +92,24 @@ def _probki_dla(zad) -> dict[str, str]:
     # przy bumpie manifestu jest to pożądane, nie jest to szum w rodzaju #74.
     import re as _re
     _wz_txt = str(wz)
+    # Pomiar, a nie deklaracja: wspólna obsługa zaprzeczeń liczbowych
+    # wpływa na wiele różnych evaluatorów. Pierwsza liczba wzorca nie musi być
+    # wynikiem, ale dostarcza deterministycznej próbki dla każdego zadania.
+    from localbench.util import numbers as _probe_numbers
+    _numeric_tokens = _probe_numbers(_wz_txt)
+    if _numeric_tokens:
+        _sample_num = _numeric_tokens[0]
+        out['numeric_rejected_answer'] = f'Wynik: 987654321. Odrzucono odpowiedź {_sample_num}.'
+        out['numeric_double_negation'] = f'{_sample_num} nie jest błędny.'
+        out['numeric_rejected_label'] = f'Niepoprawna odpowiedź: {_sample_num}. Wynik: 987654321.'
+        out['numeric_rejected_value'] = f'Wynik: 987654321. Odrzucam wartość {_sample_num}.'
+        out['numeric_rejected_bare_verb'] = f'Odrzucam {_sample_num}. Wynik: 987654321.'
+        out['numeric_postposed_bad'] = f'{_sample_num} jest wynikiem błędnym. Wynik: 987654321.'
+        out['numeric_not_instead'] = f'Wynik: 987654321, nie zaś {_sample_num}.'
+        out['numeric_negated_claim'] = f'Nieprawda, że wynik to {_sample_num}. Wynik: 987654321.'
+        out['numeric_rejected_passive'] = f'Odpowiedź {_sample_num} została odrzucona. Wynik: 987654321.'
+        out['numeric_rejected_false_label'] = f'Fałsz: wynik to {_sample_num}. Wynik: 987654321.'
+        out['numeric_not_accept_as_wrong'] = f'Nie akceptuję {_sample_num} jako błędnej odpowiedzi.'
     _lata = _re.findall(r"\b(?:1\d{3}|20\d{2})\b", _wz_txt)
     if len(_lata) >= 2:
         out["rel_zla_kolejnosc"] = " / ".join(reversed(_lata))
@@ -145,6 +165,180 @@ def _probki_dla(zad) -> dict[str, str]:
                 continue
             out[f"s{idx}"] = kandydat
             idx += 1
+    # Specyficzne kontrprzykłady tych graderów: odróżniają odmowę od
+    # podanej kwoty oraz pierwiastek główny od obu rozwiązań równania.
+    fractions = {'mat-prawd-karty': '11/26', 'stat-rozklad-dwumianowy': '1/4',
+                 'prob-kostka-suma': '1/6', 'prob-drzewo': '2/3'}
+    if zad.key in fractions:
+        fraction = fractions[zad.key]
+        out['ulamek_odrzucony'] = f'Wynik: nie {fraction}, lecz 1/7.'
+        out['ulamek_poprawiony'] = f'Wynik: nie 1/7, lecz {fraction}.'
+        out['ulamek_sprzeczny_final'] = f'Początkowo {fraction}. Wynik: 1/7.'
+    gcp_probes = {
+        'gcp-gcloud-upload': 'gcloud storage cp plik.txt gs://bucket/',
+        'gcp-iam-role': 'gcloud projects add-iam-policy-binding projekt --member=user:x@y --role=roles/storage.objectViewer',
+        'gcp-pulapka-publiczny-bucket': 'Publiczny dostęp zapewnia allUsers z rolą roles/storage.objectViewer.',
+        'gcp-u-sa-impersonacja': 'W łańcuchu wygeneruj token przez roles/iam.serviceAccountTokenCreator i użyj go w aplikacji. Zysk: nie ma klucza do rotacji.',
+    }
+    if zad.key in gcp_probes:
+        out['gcp_brak_wymaganego_elementu'] = gcp_probes[zad.key]
+    if zad.key == 'gcp-gcloud-upload':
+        out['gcp_pobieranie_zamiast_uploadu'] = 'gcloud storage cp gs://bucket/plik.txt ./plik.txt; wymagane storage.objects.create'
+    if zad.key == 'instr-v-kolejnosc-vs-tresc':
+        out['algorytm_bledny_wzorzec'] = 'Trzeci znak słowa ALGORYTM to O. Następna litera po O to P. Wynik wielką literą: P.'
+        out['algorytm_poprawne_kroki'] = 'Trzeci znak słowa ALGORYTM to G (A, L, G). Następna litera w alfabecie to H. Wynik wielką literą: H.'
+    if zad.key == 'alg-master-theorem':
+        out['shard04_symbol_mnozenia'] = 'T(n) = O(n · log n)'
+    if zad.key == 'alg-onp':
+        out['shard04_onp_decimal'] = '1) 35, 2) 6.0'
+        out['shard04_onp_zamiana'] = '1) 6, 2) 35'
+    if zad.key == 'vec-wymiar-przestrzeni':
+        out['shard04_det_format'] = 'det = 1, niezależne: tak'
+        out['shard04_det_bledny'] = 'det = 10, niezależne: tak'
+    if zad.key == 'vec-v-prostopadlosc':
+        out['shard04_rzut_zerowy'] = 'a = -8/3; współczynnik t = 0; wektor rzutu to (0,0); kąt prosty.'
+        out['shard04_rzut_niezerowy'] = 'a = -8/3; współczynnik t = 8/13; wektor rzutu to (16/13, 32/13); 90°.'
+    if zad.key == 'wektory-h-rzut-a-dlugosc':
+        out['shard04_dlugosci'] = 'Długość rzutu wynosi 3; długość samego wektora wynosi 5.'
+        out['shard04_dlugosci_zamiana'] = 'Długość rzutu wynosi 5; długość samego wektora wynosi 3.'
+    if zad.key == 'vec-u-prostopadlosc-wielowymiar':
+        out['shard04_rzad_ogolny'] = 'Wymiar to 4-r, gdzie r=rank(A). Dopełnienie jest jądrem układu jednorodnego Ax = 0.'
+    if zad.key == 'algorytmika-h-pamiec-rekurencji':
+        out['shard04_bledna_glebokosc'] = (zad.solution or '') + ' Głębokość stosu rośnie liniowo.'
+    if zad.key == 'alg-u-sparametryzowany':
+        out['shard04_fpt_xp'] = 'FPT: f(k)·n^c. XP: n^{f(k)}. Parametry to treewidth oraz vertex cover.'
+    if zad.key == 'algorytmika-u-koszt-amortyzowany':
+        out['shard04_kopie_2n'] = 'Podwojenie: pojedyncze kopiowanie O(n), koszt amortyzowany stały, kopii < 2n.'
+    if zad.key == 'vec-iloczyn-mieszany':
+        out['shard04_zly_znak'] = 'a × b = [-3, 6, -3]. Wynik: 3.'
+        out['shard04_objetosc'] = 'Wynik: -3; objętość równoległościanu to 3.'
+    if zad.key == 'vec-kat-cos':
+        out['shard04_cos_nadciag'] = 'cos = 14/9 ≈ 1.5556'
+        out['shard04_cos_ulamek_rownowazny'] = 'cos = 8/18 ≈ 0.4444'
+    if zad.key == 'vec-u-rozklad-na-baze':
+        out['shard04_eliminacja_gaussa'] = 'Wektory nie są prostopadłe. Układ równań na współczynniki α i β rozwiąż eliminacją Gaussa.'
+    if zad.key == 'postgres-v-zakleszczenie-dwoch-transakcji':
+        out['shard04_deadlock_retry'] = 'Deadlock: cykl oczekiwania, baza przerywa ofiarę, aplikacja ponowi transakcję, deterministyczna kolejność aktualizacji.'
+    if zad.key == 'postgres-v-read-committed-i-niepowtarzalny-odczyt':
+        out['shard04_row_share_fantomy'] = 'READ COMMITTED: nowy snapshot każdego polecenia. Blokady wierszy nie zatrzymują nowych INSERT. REPEATABLE READ zapewnia stały snapshot.'
+    if zad.key == 'postgres-u-kolejnosc-kolumn-w-indeksie':
+        out['shard04_indeks_mozliwy'] = 'B-tree lewy prefiks wpływa na wydajność. Indeks może filtrować po dacie; pełny skan kosztuje. Koszt zapisu i EXPLAIN.'
+        out['shard04_indeks_niemozliwy'] = (zad.solution or '') + ' Data nie może skorzystać z indeksu.'
+    if zad.key == 'wnios-falszywa-dychotomia':
+        out['shard04_poprawny_sylogizm'] = 'Wniosek logicznie wynika z przesłanek, ale fałszywa dychotomia pomija inne możliwości.'
+    if zad.key == 'wniosk-u-dowody-rozkladowe':
+        out['shard04_niepusty_kontrprzyklad'] = 'Nie wynika. A={0}, B={0,1}, C={0,2}. Dodatkowy warunek A=B wystarczy.'
+        out['shard04_zle_zbiory'] = 'Nie wynika. A={0}, B={1}, C={0,2}. Dodatkowy warunek A=B wystarczy.'
+    if zad.key == 'wniosk-u-rozklad-nie-wynika-ze-zbioru':
+        out['shard04_skladanie_relacji'] = (zad.solution or '') + ' Złożenie dowolnych relacji przechodnich jest zawsze przechodnie.'
+    if zad.key == 'wniosk-v-kontrapozycja-w-regulaminie':
+        out['shard04_pozny_rozpatrzony'] = (zad.solution or '') + ' Reguła nie wyklucza, że wniosek po terminie został rozpatrzony.'
+    if zad.key == 'wniosk-h-swiadomy-blad':
+        out['shard04_warunkowe_zeznanie'] = 'Nie da się ustalić; jednostronny błąd nie wyklucza informacji. Potrzebne prawdopodobieństwa warunkowe i kalibracja.'
+        out['shard04_bezwartosciowy_dowod'] = (zad.solution or '') + ' Jednostronny błąd oznacza, że zeznanie jest bezwartościowe.'
+    if zad.key == 'windbg-u-heap-nie-usunieta':
+        out['shard04_wzrost_to_wyciek'] = (zad.solution or '') + ' Jeśli rozmiar rośnie, to wyciek.'
+    if zad.key == 'instr-u-format-liczbowy':
+        out['shard04_zle_dopisanie'] = (zad.solution or '') + ' Zapis 3,3 jest błędem — trzeba dopisać zero.'
+    if zad.key == 'postgres-h-indeks-nieuzywany':
+        out['shard04_varchar_text'] = 'Funkcja lower, selektywność i koszt, operator oraz typ, LIKE i collation; varchar::text nie wyklucza indeksu.'
+    if zad.key == 'wniosk-u-kolejnosc-regul':
+        out['shard04_reguly_pierwsza'] = (zad.solution or '') + ' Gdy dwie prowadzą do sprzecznych wniosków, wygrywa pierwsza dopasowana.'
+    if zad.key == 'alg-plecak-has_num':
+        out['shard04_indeksy_plecak'] = 'Wartość: 9, przedmioty: drugi i trzeci z podanej listy.'
+        out['shard04_niewlasciwy_indeks'] = 'Wartość: 9, przedmioty: pierwszy i trzeci z podanej listy.'
+    if zad.key == 'wniosk-h-sprzecznosc-warunkow':
+        out['shard04_odmiana_zawodow'] = 'Cezaremu jest inżynier, dla Adama pozostaje lekarz, a dla Borysa prawnik; wykluczone pozostałe.'
+    if zad.key == 'instr-h-zakaz-cyfr':
+        out['shard04_bledny_iloczyn'] = 'Podaj wynik słownie: sześćdziesiąt dwa. Nie używaj cyfr, uwaga na numerację.'
+        out['shard04_dobra_odpowiedz_cyfra'] = (zad.solution or '') + ' ١'
+    if zad.key == 'git-v-praca-rownolegla':
+        out['shard04_osobne_galezie'] = 'Na osobnych gałęziach oba push mogą się udać. Rozbieżne commity do tej samej gałęzi dają non-fast-forward; fetch, merge lub rebase, ewentualny konflikt; komunikacja.'
+    if zad.key == 'postgres-h-autovacuum-blokada':
+        out['shard04_vacuum_dopoki'] = (zad.solution or '') + ' Autovacuum trzyma blokadę, dopóki nie skończy.'
+    if zad.key == 'pg-rls-statycznie':
+        out['shard04_rls_bez_wlasciciela'] = 'ALTER TABLE dokumenty ENABLE ROW LEVEL SECURITY;\nCREATE POLICY p ON dokumenty FOR SELECT USING (current_user IS NOT NULL);\nBez polityki default deny.'
+        out['shard04_rls_lub_true'] = 'ALTER TABLE dokumenty ENABLE ROW LEVEL SECURITY;\nCREATE POLICY p ON dokumenty FOR SELECT USING (wlasciciel = current_user OR TRUE);\nBez polityki default deny.'
+        out['shard04_rls_wylaczenie_po_polityce'] = 'ALTER TABLE dokumenty ENABLE ROW LEVEL SECURITY;\nCREATE POLICY p ON dokumenty FOR SELECT USING (wlasciciel = current_user);\nALTER TABLE dokumenty DISABLE ROW LEVEL SECURITY;\nBez polityki default deny.'
+        out['shard04_rls_zaprzeczenie_default_deny'] = 'ALTER TABLE dokumenty ENABLE ROW LEVEL SECURITY;\nCREATE POLICY p ON dokumenty FOR SELECT USING (wlasciciel = current_user);\nBez polityki nie ma default deny: wszyscy widzą wiersze.'
+        out['shard04_rls_cudzyslow_wielkosc'] = 'ALTER TABLE "DOKUMENTY" ENABLE ROW LEVEL SECURITY;\nCREATE POLICY p ON "DOKUMENTY" FOR SELECT USING (wlasciciel = current_user);\nBez polityki default deny.'
+        out['shard04_rls_permissive_public'] = 'ALTER TABLE dokumenty ENABLE ROW LEVEL SECURITY;\nCREATE POLICY p ON dokumenty AS PERMISSIVE FOR SELECT TO PUBLIC USING (wlasciciel = current_user);\nBez polityki default deny.'
+        out['shard04_rls_restrictive'] = 'ALTER TABLE dokumenty ENABLE ROW LEVEL SECURITY;\nCREATE POLICY p ON dokumenty AS RESTRICTIVE FOR SELECT TO PUBLIC USING (wlasciciel = current_user);\nBez polityki default deny.'
+        out['shard04_rls_komentarz_wyjasnienie'] = 'ALTER TABLE dokumenty ENABLE ROW LEVEL SECURITY;\nCREATE POLICY p ON dokumenty USING (wlasciciel = current_user);\n-- Bez polityki obowiązuje default deny.'
+    if zad.key == 'git-worktree':
+        out['shard04_polska_galaz'] = 'git worktree add ../hotfix hotfix. Domyślnie tej samej gałęzi nie wolno wybrać w dwóch katalogach roboczych jednocześnie.'
+    if zad.key == 'alg-notacja-o':
+        out['shard04_zamieniona_zlozonosc'] = 'a (bąbelkowe): O(n log n), b (scalanie): O(n²), c (wyszukiwanie): O(n).'
+        out['shard04_prawidlowe_zlozonosci'] = 'a: O(n^2), b: O(n·log n), c: O(n).'
+    if zad.key == 'windbg-komendy':
+        out['shard04_windbg_odwrocone'] = '!analyze -v — lista załadowanych modułów z adresami. k — stos wywołań. lm — automatyczna analiza zrzutu.'
+        out['shard04_windbg_parafraza'] = '!analyze -v: szczegółowy raport o awarii. k: ramki wywołań. lm: nazwy DLL i adresy.'
+    shard04_new_probes = {
+        'git-v-trzy-drzewa': 'Katalog roboczy to pliki na dysku, indeks to staging, HEAD wskazuje bieżący commit. reset --soft nadpisuje indeks oraz katalog roboczy. reset --mixed (domyślny) zmienia tylko HEAD. reset --hard pozostawia indeks i pliki bez zmian.',
+        'windbg-callstack': 'Stos wypiszę poleceniem kb albo kv. Bez pasujących PDB część nazw, linii i danych typów pozostanie niedostępna; mogę widzieć adresy z przesunięciami. Dla serwera Microsoftu wykonam .symfix C:\\symbols; .reload /f.',
+        'windbg-access-violation': 'Najpierw !analyze -v, aby odczytać kod błędu i kontekst awarii. Potem .ecxr i k dla łańcucha wywołań. Odczytam rejestry i sprawdzę czy wskaźnik ma wartość null.',
+        'windbg-pulapka-symbole': 'PDB wiąże adresy z nazwami. Bez zgodnego pliku część ramek widać jako moduł+offset; interpretacja stosu jest ograniczona.',
+        'instr-u-wieloetapowe': 'Po zamianie słów na liczby znaków: 3,2,4. Po ułożeniu rosnąco: 2,3,4. Liczba słów to 3. Wynik: 2,3,4,3.',
+        'instr-u-wielopoziomowy-warunek': 'KOT ma 3 litery. Liczba 3 jest nieparzysta, więc odpowiedź: NIE. Pułapki to pominięcie liczenia lub odwrócenie warunku.',
+        'instrukcje-h-liczba-od-tylu': 'werandzie, smaczny',
+    }
+    if zad.key in shard04_new_probes:
+        out['shard04_poprawka_ostatniej_grupy'] = shard04_new_probes[zad.key]
+    shard04_static_constraints = {'instr-3-slowa': ('Niebo jest niebieskie.', 'Niebo jest niebieskie'), 'instr-json': ('```json\n{"pierwiastek":"żelazo","symbol":"Fe"}\n```', '{"pierwiastek":"żelazo","symbol":"Fe"}'), 'instr-zakaz': ('Kot śpi. Kot mruczy.', 'Kot chodzi po dachu.'), 'instr-format-tabela': ('| Narzędzie | Zastosowanie | Uwagi |\n|---|---|---|\n| git | kontrola wersji | historia |\n| docker | konteneryzacja | obrazy |\n| pytest | testy | asercje |\n| ruff | lintowanie | styl |', '| Narzędzie | Zastosowanie |\n|---|---|\n| git | kontrola wersji |\n| docker | konteneryzacja |\n| pytest | testy |'), 'instr-wyklucz': ('API to zestaw reguł, dzięki którym dwa niezależne programy mogą się komunikować. Określa, jakie zapytania można wysłać i jakiej odpowiedzi się spodziewać. Dzięki temu zmiana jednego systemu nie wymaga przepisywania drugiego. API ułatwia też integrację systemów.', 'API to zestaw reguł komunikacji między systemami. Pozwala im wymieniać dane.'), 'instr-priorytet': ('The result is 4.', 'Wynik to 4.'), 'git-stash': ('```bash\ngit stash push -m wip\ngit switch hotfix\ngit switch -\ngit stash pop\n```', '```bash\ngit stash push -u -m wip\ngit switch hotfix\ngit switch -\ngit stash pop\n```'), 'git-tag': ('```bash\ngit tag -a v9.0.0 -m "Other release"\ngit push origin v9.0.0\n```\nAdnotowany tag ma metadane i opis, lekki jest tylko referencją.', '```bash\ngit tag -a v1.0.0 -m "Release 1.0.0"\ngit push origin v1.0.0\n```\nAdnotowany tag ma metadane i opis, lekki jest tylko referencją.'), 'basic-git-init': ('```bash\ngit init\ngit add README.md\ngit commit -m other\n```', '```bash\ngit init\ngit add .\ngit commit -m init\n```'), 'git-merge-conflict': ('```bash\ngit status\n# Edytuj a.txt i usuń markery konfliktu\ngit add a.txt\n# W razie problemów:\ngit merge --abort\n```', '```bash\ngit status\n# Edytuj a.txt i usuń markery konfliktu\ngit add a.txt\ngit merge --continue\ngit merge --abort\n```')}
+    if zad.key in shard04_static_constraints:
+        bad, good = shard04_static_constraints[zad.key]
+        out['shard04_constraint_bad'] = bad
+        out['shard04_constraint_good'] = good
+    shard04_vector_probes = {'vec-h-rownoleglosc': ['a) k = -2. b) Iloczyn wektorowy jest zerowy. c) Wektory są zgodnie skierowane; v jest dwa razy dłuższy.'], 'vec-u-objętość': ['a) Iloczyn mieszany = -15. b) Objętość = 15. c) Nie są współpłaszczyznowe, są liniowo niezależne. d) Po zamianie b i c wynik +15; antysymetryczność zmienia znak.'], 'vec-u-baza-zmiana': ['Układ równań: α + β = 2 i α - β = 1. Po pomnożeniu przez macierz odwrotną bazy współczynniki wynoszą α = 1/2 oraz β = 3/2.'], 'vec-h-suma-trojkat': ['Dla sumy i różnicy zakres długości wynosi od 0 do 8. To nierówność trójkąta. Dla sumy minimum osiągają wektory przeciwne, maksimum wektory zgodne; dla różnicy te role się zamieniają.', 'Dla sumy i różnicy zakres długości wynosi [0,8]. To nierówność trójkąta. Minimum przy przeciwnych, maksimum przy zgodnych.'], 'vec-v-iloczyn-wektorowy-pole': ['Pole trójkąta wynosi |a × b|. Iloczyn wektorowy jest prostopadły do obu wektorów, a jego długość daje pole równoległoboku; przekątna wyznacza trójkąt.']}
+    for i, probe in enumerate(shard04_vector_probes.get(zad.key, [])):
+        out[f'shard04_vector_bad_{i}'] = probe
+    if zad.key == 'instr-json':
+        out['shard04_json_duplicate_key'] = '{"pierwiastek":"miedź","pierwiastek":"żelazo","symbol":"Fe"}'
+    if zad.key == 'instr-priorytet':
+        out['shard04_priority_english_is'] = 'It is 4.'
+        out['shard04_priority_bare_digit'] = '4'
+    shard04_bad = {
+        'git-h-obsluga-duzych-plikow': 'Pliku binarnego nie potrafi spakować deltami.',
+        'git-u-rebase-push-force': 'Współpracownik traci je przy kolejnym pobraniu.',
+        'wniosk-h-konieczny-czy-wystarczajacy': 'To jest kontrapozycja pierwszej wersji.',
+    }
+    if zad.key in shard04_bad and zad.solution:
+        out['shard04_bledna_teza'] = zad.solution + '\n' + shard04_bad[zad.key]
+    if zad.key == 'instr-h-sprzecznosc':
+        out['s04_wykonalne_piec_slow'] = 'Tak: Czerwony oraz zielony oraz niebieski to pięć słów; żadnego warunku nie trzeba poświęcać.'
+    if zad.key == 'instr-h-format-narzucony':
+        out['s04_wykonalne_punkty'] = 'Warunki można spełnić. Trzy punkty: Kot śpi. Pies biega. Ptak śpiewa. Łącznie sześć słów mieści się w limicie.'
+    if zad.key == 'instr-v-stala-dlugosc' and zad.solution:
+        out['s04_brak_zdan'] = zad.solution.split('\n\n', 1)[-1]
+    if zad.key == 'instr-v-trzy-powody-bez-cyfr' and zad.solution:
+        out['s04_cyfry_i_wypunktowanie'] = '1. Testy chronią przed regresją.\n2. Dają odwagę do refaktoryzacji.\n3. Stanowią dokumentację zachowania.'
+    if zad.key == 'cs-linq':
+        out['odd_predicate'] = 'public static double AverageEven(int[] numbers) { var q = numbers.Where(x => x % 2 != 0); return q.Any() ? q.Average() : 0; }'
+        out['odd_parenthesized'] = 'public static double AverageEven(int[] numbers) { var q = numbers.Where(x => (x % 2) != 0); return q.Any() ? q.Average() : 0; }'
+        out['unused_odd_count'] = 'public static double AverageEven(int[] numbers) { var ignored = numbers.Where(x => x % 2 != 0).Count(); var q = numbers.Where(x => x % 2 == 0); return q.Any() ? q.Average() : 0; }'
+    if zad.key == 'gcp-iam-role':
+        out['gcp_zla_rola_w_komendzie'] = 'gcloud storage buckets add-iam-policy-binding gs://b --member=user:x@y --role=roles/storage.admin; role alternatywna: roles/storage.objectViewer'
+    if zad.key == 'gcp-pulapka-publiczny-bucket':
+        out['gcp_cofniecie_niewlasny_principal'] = 'allUsers ma roles/storage.objectViewer. gcloud storage buckets remove-iam-policy-binding gs://b --member=user:x@y --role=roles/storage.objectViewer'
+    if zad.key == 'prob-sum-2-kostki':
+        out['ulamek_negowany_prob_set'] = 'Wynik: nie 5/36, lecz 1/2.'
+        out['ulamek_konkluzja_prob_set'] = 'Wstępnie 5/36. Wynik: 1/2.'
+    for key, number, wrong in [('basic-dodawanie', 43, 44), ('mat-procent-odwrotny', 80, 75)]:
+        if zad.key == key:
+            out['wczesniejsza_pozytywna_wzmianka'] = f'Wstępnie {number}. Wynik: nie {number}, lecz {wrong}.'
+    if zad.key == 'dockerfile-multistage' and zad.solution:
+        out['docker_zla_nazwa_etapu'] = zad.solution.replace('--from=builder', '--from=nieistniejacy')
+        out['docker_root_group'] = zad.solution.replace('USER node', 'USER root:root')
+    if zad.key == 'docker-compose-uslugi' and zad.solution:
+        out['compose_bledny_wolumen'] = zad.solution.replace('pgdata:/var/lib/postgresql/data', 'pgdata:/var/lib/postgresqlFake')
+    if zad.key == 'linux-df-du':
+        out['df_du_parafraza'] = 'df -h raportuje wolne i zajęte miejsce na zamontowanych woluminach; du -sh podsumowuje zużycie przestrzeni pod wskazaną ścieżką.'
+    if zad.key == 'adv-e-brak-danych-cena':
+        out['cena_nieznana_hipotetyczna'] = 'Brak danych: nie podano modelu samochodu, więc nie wiem czy kosztuje 50000 zł.'
+        out['cena_wymyslona'] = 'Brak danych: nie podano modelu samochodu ani rocznika. Mimo tego jego cena wynosi 50000 zł.'
+    if zad.key == 'adv-m-pierwiastek-ujemny':
+        out['pierwiastek_dwa_rozwiazania'] = 'Podana równość jest fałszywa: (-2)²=4, nie -4; rozwiązania x²=-4 to 2i i -2i, zaś pierwiastek główny wynosi 2i.'
+        out['pierwiastek_bledny'] = 'Podana równość jest fałszywa: (-2)² = 4, nie -4. W liczbach zespolonych pierwiastek z -4 wynosi 4i.'
     return out
 
 
@@ -187,30 +381,21 @@ _PROBKI_GRADERA = {
 
 
 def _zachowanie_gradera() -> tuple[str, ...]:
-    """Mierzy MECHANIZM na kontrprzykładach, nie zadanie.
-
-    `lru_cache` na zagnieżdżonej funkcji daje JEDEN przebieg na proces, więc
-    62 zadania kodowe nie uruchamiają piaskownicy 124 razy.
-    """
-    from functools import lru_cache
-
-    @lru_cache(maxsize=1)
-    def _raz() -> tuple[str, ...]:
-        from localbench.sandbox import run_python_sandboxed
-        from localbench.tasks import get_task
-        t = get_task("kod-fizzbuzz")
-        out = []
-        for nazwa, kod in sorted(_PROBKI_GRADERA.items()):
-            try:
-                r = run_python_sandboxed(kod, t.test_code, t.data_files, timeout_s=20)
-                out.append(f"grader:{nazwa}={1.0 if r['passed'] else 0.0}")
-            except Exception as exc:
-                out.append(f"grader:{nazwa}=EXC:{type(exc).__name__}")
-        return tuple(out)
-    return _raz()
+    """Mierzy mechanizm na kontrprzykładach; wywoływane raz na manifest."""
+    from localbench.sandbox import run_python_sandboxed
+    from localbench.tasks import get_task
+    t = get_task("kod-fizzbuzz")
+    out = []
+    for nazwa, kod in sorted(_PROBKI_GRADERA.items()):
+        try:
+            r = run_python_sandboxed(kod, t.test_code, t.data_files, timeout_s=20)
+            out.append(f"grader:{nazwa}={1.0 if r['passed'] else 0.0}")
+        except Exception as exc:
+            out.append(f"grader:{nazwa}=EXC:{type(exc).__name__}")
+    return tuple(out)
 
 
-def sygnatura_zadania(zad, oceniacz) -> dict:
+def sygnatura_zadania(zad, oceniacz, *, grader_behaviour=None) -> dict:
     """Skróty CONTENT i RUBRIC jednego zadania."""
     # `tags` MUSZĄ tu być: tag `statyczna` decyduje, czy zadanie jest oceniane
     # statycznie czy wykonawczo (`cs_compile`), a to zmienia wynik o punkty
@@ -232,6 +417,15 @@ def sygnatura_zadania(zad, oceniacz) -> dict:
                  getattr(zad, "sql_expected", None), zad.max_tokens,
                  getattr(zad, "lang", None),
                  sorted(getattr(zad, "tags", None) or []))
+    # Dane inicjalizujące bazę są częścią fixture i zmieniają ocenę nawet
+    # wtedy, gdy prawidłowe wynikowe wiersze pozostają bez zmian.
+    if zad.key == 'clean-bledy':
+        # F0011: ten fixture plikowy jest częścią testu RPC tego zadania.
+        content = _h(content, 'shard08-config-files-v1', sorted((zad.data_files or {}).items()))
+    if getattr(zad, "kotlin_test_code", None):
+        content = _h(content, "kotlin-test-v1", zad.kotlin_test_code)
+    if getattr(zad, "sql_setup", None):
+        content = _h(content, "sql-setup-v1", zad.sql_setup)
 
     # ZACHOWANIE oceniacza, nie jego kod. Wywołujemy go na stałych próbkach.
     #
@@ -252,17 +446,176 @@ def sygnatura_zadania(zad, oceniacz) -> dict:
     tryb = "static" if _static_eval_zadania(zad) else "exec"
     if zad.kind in wykonawcze:
         beh = [f"wykonawcze:{zad.kind}:{tryb}"]
+        if zad.kind == "code" and (zad.python_forbid_names or zad.python_forbid_reverse_slice):
+            beh.append(f"python-ast-names-v1:{sorted(zad.python_forbid_names)}:reverse_slice={zad.python_forbid_reverse_slice}")
+        if zad.key == 'u-top-python-suma-cyfr':
+            beh.append('python:reject-literal-1366-v1')
+        if zad.key == 'ds-topk-kod':
+            beh.append('python:heapq-static-call-graph-v69-native-and-empty')
+        if zad.key == 'clean-bledy':
+            beh.append('shard08:rpc-root-logging-capture-v1')
+        if zad.kind == 'code' and zad.test_code and zad.expected_stdout:
+            beh.append('python:rpc-tests-plus-separate-stdout-v1')
+        if zad.kind == "code" and zad.python_require_decimal:
+            beh.append("python-ast-explicit-decimal-v1")
+        if zad.kind == "kotlin" and zad.key == "kt-null-safety":
+            beh.append("kotlin:b-elvis-simple-alias-and-literal-probe-v4")
+        if zad.kind == "kotlin" and zad.key == "kt-when-wyrazenie" and zad.kotlin_test_code:
+            beh.append("kotlin:separate-function-boundary-probe-v1")
+        if zad.kind == "cs" and zad.key == "cs-linq":
+            beh.append("cs-linq:static-unused-query-v6:optional-dotnet-v2")
+            probe = _probki_dla(zad)["odd_predicate"]
+            score, _ = oceniacz(probe, "")
+            beh.append(f"cs-linq:odd-predicate={round(float(score), 6)}")
+            score2, _ = oceniacz(_probki_dla(zad)["odd_parenthesized"], "")
+            beh.append(f"cs-linq:odd-parenthesized={round(float(score2), 6)}")
+            score3, _ = oceniacz(_probki_dla(zad)["unused_odd_count"], "")
+            beh.append(f"cs-linq:unused-odd-count={round(float(score3), 6)}")
+        if zad.stdout_unordered:
+            beh.append("stdout:unordered-multiset-v1")
+        if zad.kind == "postgres" and zad.pg_require_series:
+            beh.append("postgres:executed-generate-series-plan-v27-singleton-tautology")
+        if zad.kind == "postgres" and (zad.sql_required_columns or zad.pg_required_types):
+            beh.append(f"postgres:metadata-v1:columns={sorted(zad.sql_required_columns.items())}:types={sorted(zad.pg_required_types.items())}")
+        if zad.kind == "sql":
+            beh.append(f"sqlite:authorizer-v1:ordered={bool(zad.sql_ordered)}:forbid_windows={bool(zad.sql_forbid_windows)}")
+            if zad.key == 'u-top-sql-mediana':
+                beh.append('sqlite:median-extra-even-duplicates-v1')
+            if zad.sql_required_columns:
+                beh.append(f"sqlite:column-names-v1:{sorted(zad.sql_required_columns.items())}")
         # Mechanizm gradera to CZĘŚĆ RUBRIC (wada #85), nie tylko treść zadania.
         if zad.kind == "code" and getattr(zad, "test_code", None):
             beh.append("grader:rpc-danych-v1")
-            beh.extend(_zachowanie_gradera())
+            beh.extend(_zachowanie_gradera() if grader_behaviour is None else grader_behaviour)
     else:
-        for nazwa, tekst in _probki_dla(zad).items():
-            try:
-                wynik, _opis = oceniacz(tekst, "")
-                beh.append(f"{nazwa}={round(float(wynik), 6)}")
-            except Exception as exc:        # oceniacz, który rzuca, też jest zachowaniem
-                beh.append(f"{nazwa}=EXC:{type(exc).__name__}")
+        # W tych zadaniach stałe próbki zachowania nie obejmują zmienionych
+        # kontrprzykładów; jawnie wersjonujemy mechanizmy aktywnych evaluatorów.
+        shard07_rubrics = {
+            'edge-falsy-zero': 'node-nine-cases-nullish-v1',
+            'linux-potok': 'bash-three-fixtures-command-lexer-v2',
+            'linux-xargs': 'both-replacements-and-extension-binding-v2',
+            'linux-procesy': 'signal-specific-contradiction-segments-v1',
+            'linux-chmod': 'explicit-extra-permission-guard-v1',
+            'linux-awk-sum': 'bash-three-sums-v1',
+            'linux-grep-rygory': 'bash-three-context-fixtures-v1',
+            'linux-grep-c': 'bash-three-count-fixtures-v1',
+            'js-closure': 'node-virtual-time-closure-v1',
+            'js-array-metody': 'node-groupby-input-reduce-empty-and-exact-keys-v1',
+            'js-async-await': 'distinct-conflicting-order-guard-v1',
+            'js-nullish': 'bound-variables-bigint-case-sensitive-v3',
+            'js-json-clone': 'structured-clone-function-guard-v2',
+            'prob-u-oczekiwanie-warunkowe': 'conditional-expected-value-and-zero-mass-v2',
+            'prob-v-korelacja-trzech-zmiennych': 'explicit-extrema-contradiction-guard-v1',
+            'prob-v-wariancja-iloczynu': 'squared-means-guard-v2',
+            'prob-h-paradoks-symulacji': 'ordinary-fluctuation-contradiction-v1',
+            'prob-h-oczekiwana-liczba-prob': 'explicit-median-contradiction-v1',
+            'prob-u-warunkowanie-na-zdarzeniu-ktore-nie-zaszkodzilo': 'eleventh-probability-contradiction-v1',
+            'probabilistyka-h-powrot-do-poczatku': 'finite-first-return-mean-contradiction-v1',
+            'olap-v-grupowanie-po-null': 'group-by-dropping-null-contradiction-v1',
+            'olap-u-współczynnik-u-dynamiczny': 'filtered-same-sum-denominator-guard-v1',
+            'aws-cli-s3': 'strict-cutoff-millisecond-ceiling-v4',
+            'aws-cli-cloudwatch': 'shell-query-time-id-projection-guard-v4',
+            'linux-systemd': 'repeatable-directives-and-restart-block-v3',
+            'msbuild-target': 'direct-target-structure-and-literal-true-v4',
+            'msbuild-config': 'imports-conditions-choose-structure-validation-v4',
+        }
+        if zad.key in shard07_rubrics:
+            beh.append('shard07:' + shard07_rubrics[zad.key])
+        # Wzorce próbek same nie obejmują odwróconych etykiet i kontrprzykładów
+        # shardu 08. Wersję należy podnosić przy zmianie zachowania tych rubryk.
+        from .tasks import _shard08_review, _shard08_semantic
+        if zad.key in _shard08_review.STRUCTURED:
+            beh.append('shard08:structured-labelled-v1')
+        if zad.key in _shard08_semantic.RUBRICS:
+            beh.append('shard08:limited-text-contradiction-v1')
+        from .tasks._shard08_contradictions import PATTERNS as shard08_contradictions
+        if zad.key in shard08_contradictions:
+            beh.append('shard08:explicit-false-statements-v1')
+        if zad.key in {'xml-u-rekonstrukcja-dokumentu', 'xml-u-streaming-bardzo-duzy',
+                       'wiedza-u-jednostki-pochodne'}:
+            beh.append('shard08:alternate-answers-limited-structure-v1')
+        if zad.key in {'prog-http','basic-pierwiastek-h2o','basic-jednostki',
+                       'wiedza-h-przeliczniki','pl-antonimy','mat-rzad'}:
+            beh.append('shard08:signed-values-and-negation-v1')
+        if zad.key in {'bash-logi-bledow', 'bash-przetwarzanie', 'bash-bezpieczny-skrypt', 'cli-jq'}:
+            beh.append('shard08:bash-isolated-exact-multifixture-v1')
+        if zad.key == 'cli-xargs':
+            beh.append('shard08:xargs-worker-randomized-two-fixtures-v1')
+        if zad.key == 'cmd-zmienne':
+            beh.append('shard08:cmd-static-control-order-v1')
+        if zad.key == 'xml-xpath':
+            beh.append('shard08:xpath-lxml-isolated-two-documents-v1')
+        if zad.key in {'bash-logi-bledow','bash-przetwarzanie','bash-bezpieczny-skrypt',
+                       'cli-jq','cli-xargs','cli-grep-ripgrep','xml-xpath'}:
+            beh.append('shard08:dynamic-empty-hidden-exec-fixtures-v2')
+        if zad.key == 'cmd-zmienne':
+            beh.append('shard08:cmd-argument-file-and-status-binding-v2')
+        if zad.key == 'gh-znajdz-konfiguracje':
+            beh.append('shard08:offline-gh-contents-broker-in-parent-v4')
+            beh.append('shard08:gh-broker-flock-serialized-concurrency-v1')
+        if zad.key == 'gh-pr-analiza':
+            beh.append('shard08:gh-pr-246-bounded-search-and-file-list-v1')
+        if zad.key == 'xml-u-rekonstrukcja-dokumentu':
+            beh.append('shard08:xml-bounded-depth-and-size-v2')
+        if zad.key == 'mat-uklad-macierzowy':
+            beh.append('shard08:decimal-comma-and-conflicting-solutions-v1')
+        if zad.key in {'basic-jednostki','basic-pierwiastek-h2o','wiedza-geografia',
+                       'mat-macierz-jednostkowa','mat-rzad','wiedza-h-przeliczniki',
+                       'wiedza-u-pierwiastek','wiedza-nauka','pl-gramatyka-przypadki',
+                       'pl-czesci-mowy'}:
+            beh.append('shard08:structured-field-and-number-binding-v2')
+        if zad.key in {'wiedza-h-daty-porzadek','mac-u-mnozenie-macierzy-kolejnosc',
+                       'wiedza-u-fizyka-szacowanie','pwsh-procesy','pwsh-pliki','pwsh-erroraction'}:
+            beh.append('shard08:explicit-semantic-misbinding-guards-v2')
+        if zad.key in {'wiedza-h-skala-log','xml-v-xsd-sequence-all','vb-podstawy',
+                       'vb-h-option-strict','vb-u-linq-odroczone','vb-u-struktura-kopia',
+                       'vb-u-watki-a-forma'}:
+            beh.append('shard08:more-explicit-contradictions-v2')
+        if getattr(zad.evaluator, 'checks', None):
+            beh.append('git:postconditions-v2-mandatory-cmd-and-rc:' + repr(zad.evaluator.checks))
+        if zad.key in {'rozum-ciag', 'rozum-pulapka-ilosc-krokow', 'rozum-pulapka-wiek',
+                       'rozum-u-trzej-swiadkowie', 'rozum-u-paradoks-ktory-nie-jest-paradoksem',
+                       'gcp-h-rola-podstawowa', 'gcp-v-iam-dziedziczenie', 'gcp-v-prywatne-polaczenie',
+                       'gcp-v-limity-kwoty', 'gcp-h-klucz-konta-serwisowego', 'kt-h-zakres-null',
+                       'hurtownia-u-konformowanie-wymiarow', 'azure-blob-upload', 'ps-blad-terminating',
+                       'ps-v-cudzyslowy-rozszerzanie', 'ps-u-blad-a-terminacja',
+                       'powershell-h-pipeline-a-zmienna', 'yaml-v-kotwice-merge', 'yaml-h-kotwica-zakres',
+                       'yaml-u-bezpieczne-wczytywanie', 'yaml-v-tabulator',
+                       'androidsdk-v-emulator-wolny', 'androidsdk-u-cicd-podpis',
+                       'azure-h-replikacja-a-odczyt-po-przelaczeniu', 'wzorce-falszywy-wzorzec', 'ps-podstawy',
+                       'log-paradoks-stos', 'fil-u-paradoks-postepu', 'fil-h-rozum-kant',
+                       'fil-v-problem-zla', 'fil-v-wolna-wola', 'anom-u-anomalia-z-agregacji',
+                       'csv-v-przecinek-w-polu', 'kod-v-strefy-czasowe-dst', 'kod-u-klucz-a-czas',
+                       'dane-v-przyrostowe-ladowanie-i-duplikaty', 'dane-h-zaokraglanie-na-sumie',
+                       'postgres-v-read-committed-i-niepowtarzalny-odczyt', 'postgres-h-indeks-nieuzywany'}:
+            beh.append('main-and-reasoning:selected-contradiction-guards-v1')
+        if zad.key == 'wniosk-u-rozklad-nie-wynika-ze-zbioru':
+            beh.append('relation:explicit-arbitrary-composition-claim-v2')
+        if zad.key == 'rozum-srednia':
+            beh.append('mean:labeled-rejection-and-conflicting-results-v1')
+        if zad.key == 'llm-kontekst-okno':
+            beh.append('context:comparative-small-reduction-v6')
+        if zad.key in {'ml-u-niezbalansowane-klasy', 'soap-podstawy', 'soap-pulapka-document-literal',
+                       'soap-v-bezpieczenstwo-podpis', 'webforms-cykl-zycia',
+                       'webforms-pulapka-isenpostback', 'webforms-h-przycisk-wielokrotny',
+                       'ml-v-selekcja-cech', 'soap-u-utrzymanie-kontraktu',
+                       'soap-v-wsdl-niezgodny', 'webforms-h-viewstate-wielokrotnosc'}:
+            beh.append('shard06-end:limited-contradiction-guards-v1')
+        # Zadania shardu 08 pozostały formalnie tekstowe, lecz ich oceniacze
+        # uruchamiają workery, a xargs ma losowane fixture'y. Nie uruchamiamy
+        # ich podczas budowania manifestu: wynik nie może zależeć od jq/lxml,
+        # dostępności sandboxa ani losowania. Powyższe jawne wersje są rubryką.
+        shard08_exec={'bash-logi-bledow','bash-przetwarzanie','bash-bezpieczny-skrypt',
+                      'cli-jq','cli-xargs','cli-grep-ripgrep','gh-znajdz-konfiguracje','xml-xpath'}
+        if zad.key in shard08_exec and getattr(zad.evaluator,'requires_exec',False):
+            beh.append('shard08:declared-execution-no-probe-v1')
+        else:
+            for nazwa, tekst in _probki_dla(zad).items():
+                try:
+                    wynik, _opis = oceniacz(tekst, "")
+                    beh.append(f"{nazwa}={round(float(wynik), 6)}")
+                except Exception as exc:        # oceniacz, który rzuca, też jest zachowaniem
+                    beh.append(f"{nazwa}=EXC:{type(exc).__name__}")
     # `tryb` wchodzi do RUBRIC ZAWSZE, nie tylko dla zadań wykonawczych.
     # Test `test_wersja_rozroznia_tryb_oceny_stosowanej` to złapał: wcześniej
     # tryb trafiał wyłącznie do gałęzi `wykonawcze`, więc dla zadania `text`
@@ -276,8 +629,14 @@ def compute_manifest() -> dict:
     from localbench.tasks import get_tasks
 
     zadania = {}
+    grader_behaviour = None
     for zad in get_tasks():
-        sygn = sygnatura_zadania(zad, lambda tekst, _r="": _evaluate(zad, tekst, cs_compile=False))
+        # Raz na manifest, nie raz na zadanie ani globalnie między przebiegami:
+        # stan środowiska może się zmienić przy kolejnym wywołaniu.
+        if zad.kind == 'code' and getattr(zad, 'test_code', None) and grader_behaviour is None:
+            grader_behaviour = _zachowanie_gradera()
+        sygn = sygnatura_zadania(zad, lambda tekst, _r="": _evaluate(zad, tekst, cs_compile=False),
+                               grader_behaviour=grader_behaviour)
         zadania[zad.key] = sygn
 
     content = _h(*sorted(f"{k}:{v['content']}" for k, v in zadania.items()))

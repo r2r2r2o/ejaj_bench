@@ -112,11 +112,23 @@ class Task:
     stop: list[str] = field(default_factory=list)
     json_schema: dict | None = None
     test_code: str | None = None
+    kotlin_test_code: str | None = None        # dodatkowy test funkcji na JVM
     data_files: dict[str, str] | None = None   # pliki danych dla kind="code"/"sql"
     sql_setup: str | None = None               # DDL + dane dla kind="sql"
     sql_expected: list[tuple] | None = None    # oczekiwany wynik zapytania
+    sql_ordered: bool = False                  # kolejność wierszy jest wymagana
+    sql_required_columns: dict[int, str] = field(default_factory=dict)  # indeks -> wymagany alias
+    pg_require_series: bool = False           # wykonany generate_series w planie PostgreSQL
+    pg_required_types: dict[int, tuple[int, ...]] = field(default_factory=dict)  # kolumna -> dozwolone OID typów PostgreSQL
+    sql_forbid_windows: bool = False           # zakaz funkcji okienkowych i PERCENTILE_*
     expected_stdout: list[str] | None = None    # dla kind="c"/"cpp"/"java": oczekiwane linie wyjścia
+    stdout_unordered: bool = False             # dokładny multizbiór linii, kolejność dowolna
     forbid_in_code: list[str] = field(default_factory=list)  # np. ["strlen"] — zadanie tego zakazuje
+    require_in_code: list[str] = field(default_factory=list)  # F0421: np. ["(double)", "(float)"] — kod musi zawierać CO NAJMNIEJ jeden (po usunięciu komentarzy/napisów C i białych znaków)
+    require_all_in_code: list[str] = field(default_factory=list)  # F0527: jak wyżej, ale WSZYSTKIE naraz (koniunkcja konstruktów)
+    python_forbid_names: list[str] = field(default_factory=list)  # nazwy wykrywane w AST
+    python_forbid_reverse_slice: bool = False
+    python_require_decimal: bool = False       # jawny import i użycie decimal.Decimal
     evaluator: Callable[[str, str], tuple[float, str]] | None = None
     expect: str | None = None                  # kanoniczna poprawna odpowiedz (autotest)
     solution: str | None = None                # referencyjny kod (autotest testow)
@@ -388,6 +400,19 @@ def label_from_prompt(prompt: str) -> str | None:
     return None
 
 
+def _answer_label_matches(text: str, label: str):
+    """Etykieta nie jest konkluzją, gdy bezpośrednio określono ją jako błędną.
+
+    Ograniczona kontrola prefiksu: nie zastępuje analizy języka naturalnego.
+    """
+    from ..util import fold_diacritics
+    for match in re.finditer(re.escape(label), text or '', flags=re.I):
+        before=fold_diacritics((text or '')[max(0,match.start()-40):match.start()]).lower()
+        if re.search(r'\b(?:niepoprawna|bledna|falszywa|odrzucona)\s+$', before):
+            continue
+        yield match
+
+
 def label_numbers(text: str, label: str) -> list[float]:
     """Liczby stojące za OSTATNIĄ etykietą, za którą liczba w ogóle występuje.
 
@@ -395,12 +420,34 @@ def label_numbers(text: str, label: str) -> list[float]:
     a nie pierwsze (przypadkowe) trafienie w treści.
     """
     out: list[float] = []
-    for m in re.finditer(re.escape(label), text or "", flags=re.I):
+    for m in _answer_label_matches(text, label):
         end = text.find("\n", m.end())
         got = numbers(text[m.end(): end if end != -1 else len(text)])
         if got:
             out = got
     return out
+
+
+def label_segment(text: str, label: str) -> str:
+    """Tekst za OSTATNIĄ etykietą z liczbą (do końca linii) — do testu odrzucenia."""
+    out = ""
+    for m in _answer_label_matches(text, label):
+        end = text.find("\n", m.end())
+        seg = text[m.end(): end if end != -1 else len(text)]
+        if numbers(seg):
+            out = seg
+    return out
+
+
+def conclusion_text(text: str) -> str:
+    """Tekst linii konkluzji (krótki nagłówek + ostatnia linia z liczbami)."""
+    lines = number_lines(text)
+    if not lines:
+        return ""
+    parts = [lines[-1]]
+    if len(lines) > 1 and len(lines[0].strip()) <= HEADLINE_MAX:
+        parts = [lines[0]] + parts
+    return "\n".join(parts)
 
 
 def _brak_uzasadnienia(body: str, prog: int) -> str | None:
@@ -450,6 +497,8 @@ def number_is(expected: float, tol: float = 0.0, use_last: bool = False,
               "label": label, "min_uzasadnienie": min_uzasadnienie}
 
     def _ev(text: str, _r: str = "") -> tuple[float, str]:
+        from ..util import has_asserted_number
+
         body = text or ""
         exp, t, lb = params["expected"], params["tol"], params.get("label")
         if not body.strip():
@@ -462,6 +511,14 @@ def number_is(expected: float, tol: float = 0.0, use_last: bool = False,
                     return 0.0, (
                         f"zła liczba przy etykiecie: oczekiwano {exp}, "
                         f"`{lb}` {[round(v, 4) for v in przy_etykiecie[:6]]}")
+                # F0017: liczba przy etykiecie, którą kandydat odrzuca
+                # ("Wynik: nie 413, lecz 414"), NIE jest twierdzeniem.
+                seg = label_segment(body, lb)
+                if not has_asserted_number(seg, exp, t):
+                    return 0.0, (
+                        f"odrzucona liczba przy etykiecie: oczekiwano {exp}, "
+                        f"`{lb}` {[round(v, 4) for v in przy_etykiecie[:6]]} "
+                        f"(wartość zanegowana)")
                 # wymog uzasadnienia obowiazuje TAKZE przy etykiecie — inaczej
                 # „Następna: 42” bez zdania uzasadnienia dostawaloby pelny punkt
                 brak = _brak_uzasadnienia(body, params.get("min_uzasadnienie") or 0)
@@ -477,6 +534,13 @@ def number_is(expected: float, tol: float = 0.0, use_last: bool = False,
         if not ok:
             return 0.0, (f"zła konkluzja: oczekiwano {exp}, "
                          f"w konkluzji {[round(v, 4) for v in zbior[:6]]}")
+        # F0017: wartość w konkluzji, którą kandydat odrzuca
+        # ("5050 to błędny wynik. Poprawna odpowiedź: 5000."), NIE jest twierdzeniem.
+        sprawdzany = body if params["use_last"] else conclusion_text(body)
+        if not has_asserted_number(sprawdzany, exp, t):
+            return 0.0, (f"odrzucona wartość w konkluzji: oczekiwano {exp}, "
+                         f"w konkluzji {[round(v, 4) for v in zbior[:6]]} "
+                         f"(wartość zanegowana)")
         # Zadanie wymagajace uzasadnienia: sama liczba to za malo.
         brak = _brak_uzasadnienia(body, params.get("min_uzasadnienie") or 0)
         if brak:
@@ -491,11 +555,14 @@ def number_is(expected: float, tol: float = 0.0, use_last: bool = False,
 def one_of(values: list[float], tol: float = 1e-9) -> Callable[[str, str], tuple[float, str]]:
     """Jak `number_is`, ale akceptuje KAŻDĄ z dopuszczalnych wartości (ten sam wymóg konkluzji)."""
     def _ev(text: str, _r: str = "") -> tuple[float, str]:
+        from ..util import has_asserted_number
+
         got = conclusion_numbers(text)
         if not got:
             return 0.0, f"brak liczby w konkluzji (oczekiwano jednej z {values})"
+        sprawdzany = conclusion_text(text or "")
         for v in values:
-            if any(abs(f - v) <= tol for f in got):
+            if any(abs(f - v) <= tol for f in got) and has_asserted_number(sprawdzany, v, tol):
                 return 1.0, f"trafiono {v} w konkluzji {[round(x, 4) for x in got[:4]]}"
         return 0.0, f"zła konkluzja: oczekiwano jednej z {values}, jest {[round(x, 4) for x in got[:6]]}"
 
@@ -852,6 +919,21 @@ def _load() -> None:
     # zostają bez zmian, więc nadal istnieje jeden punkt prawdy o odpowiedzi.
     from . import _grupy_ocena
     _grupy_ocena.attach(_REGISTRY)
+
+    # Wybrane poprawki wymagają pierwszeństwa nad późnymi grupami oceny.
+    from . import _integracja_review
+    _integracja_review.attach(_REGISTRY)
+    from . import _shard07_completion
+    _shard07_completion.attach(_REGISTRY)
+    # Shard 08: celowe pierwszeństwo nad starszymi grupami i wzorcami.
+    from . import _shard08_review
+    _shard08_review.attach(_REGISTRY)
+    # Strip ogrodzenia ``` dla evaluatorów parsujących cały tekst.
+    from . import _fence_strip
+    _fence_strip.attach(_REGISTRY)
+    # Jawne literalne requires dla zadań liczonych przez test etap28 (ostatnie).
+    from . import _literal_requires
+    _literal_requires.attach(_REGISTRY)
 
     keys = [t.key for t in _REGISTRY]
     duplicates = {k for k in keys if keys.count(k) > 1}

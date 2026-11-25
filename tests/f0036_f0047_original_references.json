@@ -1,0 +1,37 @@
+[
+  {
+    "finding": "F0036",
+    "key": "gcp-h-rola-podstawowa",
+    "answer": "Administrator się myli, choć formalnie Edytor to nie Właściciel. Edytor (i Przeglądający) to role PODSTAWOWE (basic) z epoki sprzed IAM szczegółowego: obejmują tysiące uprawnień we wszystkich usługach naraz. Edytor pozwala tworzyć, zmieniać i usuwać zasoby oraz MODYFIKOWAĆ POLITYKI IAM w obrębie projektu — czyli konto może podnieść sobie uprawnienia, nadając rolę Właściciela sobie albo innemu kontu, a potem robić już wszystko. Do tego daje ODCZYT WSZYSTKICH DANYCH, w tym tych, których konto nie powinno widzieć. Różnica wobec Właściciela jest więc wąska: Właściciel może dodatkowo zmieniać rozliczenia i zarządzać dostępem do całego projektu. Zasada NAJMNIEJSZYCH UPRAWNIEŃ wymaga czegoś innego: ról WĄSKICH, przypisanych do KONKRETNYCH zasobów — np. `roles/storage.objectViewer` na jednym bucketcie, `roles/pubsub.publisher` na jednym temacie. Do tego należało: nadać rolę na poziomie zasobu, a nie projektu; nie dawać możliwości zmiany IAM; włączyć log audytu i alert na zmianę polityki. Role podstawowe są wygodne w prototypie i niebezpieczne w produkcji — nie mają zastosowania, w którym były „bezpiecznym kompromisem”."
+  },
+  {
+    "finding": "F0037",
+    "key": "gcp-v-iam-dziedziczenie",
+    "answer": "Uprawnienia w GCP DZIEDZICZĄ się z góry hierarchii: organizacja, foldery, projekt, zasób — i suma obowiązuje w dół. Rola nadana w ORGANIZACJI powinna działać w projekcie, więc odmowa musi pochodzić z dodatkowego mechanizmu: polityki ODMOWY (deny), która ma pierwszeństwo przed zezwoleniami; WARUNKU przypiętego do roli (np. ograniczenie czasu albo źródła); albo roli nadanej na niższym poziomie z mniejszym zakresem, gdy polityka nie łączy ról. Sprawdzenie: przejrzeć skuteczne uprawnienia i polityki odmowy w całej ścieżce od organizacji do zasobu, a nie tylko w projekcie. Zasada: zezwolenia się sumują, ale ODMOWY mają pierwszeństwo, dlatego „mam rolę” nie znaczy „mam dostęp”."
+  },
+  {
+    "finding": "F0038",
+    "key": "gcp-v-prywatne-polaczenie",
+    "answer": "Dwa różne wymagania i dwa różne mechanizmy. (1) Pobieranie z internetu bez publicznego ADRESU wymaga translatora adresów: brama NAT wraz z TRASĄ domyślną wskazującą na nią — pakiety wychodzą, ale instancja nie ma PUBLICZNEGO IP. (2) Połączenie z usługą zewnętrzną po sieci prywatnej wymaga PRYWATNEGO POŁĄCZENIA (peering usług / prywatny punkt końcowy), które wprowadza adres usługi do twojej sieci. Pogodzenie: TRASY o różnych PRIORYTETACH — bardziej szczegółowa trasa do usługi prowadzi przez prywatne połączenie, a reszta domyślnej ruchu idzie przez NAT. Ważne, by nie tworzyć trasy domyślnej do prywatnego połączenia, bo wtedy cały ruch pójdzie w złe miejsce."
+  },
+  {
+    "finding": "F0039",
+    "key": "gcp-v-limity-kwoty",
+    "answer": "Skalowanie nie zatrzymuje się na konfiguracji, tylko na LIMICIE platformy: KWOTA (quota) jest PRZYDZIELONA PER PROJEKT, REGION i TYP ZASOBU — procesory, adresy, dyski, a nawet liczba instancji. Widać ją w konsoli monitoringu kwot. Zdjęcie: złożyć WNIOSEK o ZWIĘKSZENIE dla konkretnego zasobu w konkretnym regionie i poczekać na akceptację. Bezpiecznie: rozłożyć obciążenie na kilka STREF/REGIONÓW (kwoty sumują się, choć pojedyncza pula nie rośnie), sprawdzić, czy nie wyczerpał się ADRES IP albo DYSK, bo one mają osobne limity, i zostawić zapas na skalowanie w górę w godzinach szczytu."
+  },
+  {
+    "finding": "F0040",
+    "key": "gcp-h-klucz-konta-serwisowego",
+    "answer": "Przyczyną najczęściej nie jest brak tożsamości, tylko ZAKRES uprawnień: maszyna ma DOMYŚLNE KONTO SERWISOWE z wąskim ZAKRESEM (scope) albo bez ROLI na bucketcie — wystarczyło nadać `roles/storage.objectViewer` na właściwym zasobie. Wygenerowanie KLUCZA JSON „naprawia” to przez obejście: klucz jest SEKRETEM, który trzeba wgrać na maszynę, więc może WYCIEKAĆ, wymaga ROTACJI i nie ma powiązania z tożsamością maszyny — każdy, kto go skopiuje, jest tą aplikacją. Poprawne rozwiązanie jest BEZKLUCZOWE: użyć tożsamości przypisanej do instancji (metadane + token) albo WORKLOAD IDENTITY FEDERATION dla klastrów i CI. Zasada NAJMNIEJSZYCH UPRAWNIEŃ: dać rolę na konkretnym buckecie, nie `Editor` na projekcie; klucze kont serwisowych traktować jak hasła — z rotacją i wykrywaniem WYCIEKU."
+  },
+  {
+    "finding": "F0044",
+    "key": "kt-h-zakres-null",
+    "answer": "Typ niepusty jest gwarancją kompilatora tylko w kodzie tego języka. Wartości z JAVY przychodzą jako typ PLATFORMOWY — kompilator nie wie, czy mogą być puste, i pozwala je traktować jak niepuste bez sprawdzenia. Drugi powód: operator odczytu z mapy zwraca wartość pustą, gdy klucza NIE MA, a typ wyniku bywa niepusty mimo to. Poprawnie: sprawdzać OBECNOŚĆ klucza, używać GETORELSE z wartością zastępczą albo GETVALUE, który zgłasza wyjątek z nazwą klucza — a na granicy z JAVĄ jawnie deklarować typy i nie ufać adnotacjom biblioteki."
+  },
+  {
+    "finding": "F0047",
+    "key": "hurtownia-u-konformowanie-wymiarow",
+    "answer": "Potrzebne są wymiary KONFORMOWANE: jeden wspólny wymiar klienta dzielony przez oba strumienie, z tym samym KLUCZEM biznesowym i identyczną DEFINICJĄ atrybutów (ta sama semantyka, ta sama historia). W praktyce robi się to magistralą (data warehouse bus) — wspólny wymiar i wspólne ziarno faktów. Jeśli źródła mają różne identyfikatory, konieczna jest tabela MAPOWANIA do wspólnego klucza. Do tego uzgodniona WERSJONOWANIE/SCD, inaczej ta sama osoba ma różne atrybuty w obu hurtowniach w tym samym dniu."
+  }
+]

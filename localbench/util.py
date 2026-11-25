@@ -365,6 +365,131 @@ def numbers(text: str) -> list[float]:
     return found
 
 
+# ------------------------------------------------- F0017: odrzucenie wartości
+# Ocena zewnętrzna: 100 zadań liczbowych nagradzało liczbę, którą kandydat
+# jawnie odrzucił ("5050 to błędny wynik. Poprawna odpowiedź: 5000." -> 1.0,
+# "Wynik: nie 413, lecz 414." -> 1.0). Stara reguła sprawdzała tylko OBECNOŚĆ
+# oczekiwanej wartości w konkluzji/etykiecie, bez względu na to, czy kandydat
+# ją twierdził, czy zanegował. Ten helper odróżnia twierdzenie od odrzucenia
+# po kontekście pozycyjnym (okno znaków wokół wystąpienia liczby).
+#
+# "lecz/but" PRZED liczbą NIE jest odrzuceniem — "nie 413, lecz 414" twierdzi
+# 414, odrzuca 413. Dlatego markery "lecz/but" celowo pominięto.
+_REJ_BEFORE = re.compile(
+    r"\b(?:nie|nie\s+zas|nie\s+wynosi|nie\s+jest|not|zamiast|instead(?: of)?|bledny|wrong|false|incorrect|"
+    r"(?:nieprawda|falsz|nie\s+jest\s+prawda)\s*,?\s*ze\s+(?:(?:wynik|odpowiedz)\s+(?:to|wynosi|jest)\s+)?|"
+    r"(?<!nie )falsz\s*:\s*(?:wynik|odpowiedz)\s+(?:to|wynosi|jest)|"
+    r"nie\s+akceptuje(?:\s+(?:wartosci|odpowiedzi|wyniku))?|"
+    r"nie\s+jest\s+to|nie\s+moze\s+to\s+byc|"
+    r"(?:odrzucam|odrzucamy|odrzucono|wykluczam|wykluczamy|wykluczono)"
+    r"(?:\s+(?:wartosc|odpowiedz|wynik))?|"
+    r"niepoprawny\s+wynik\s+to|niepoprawna\s+odpowiedz\s*:|"
+    r"bledna\s+odpowiedz|bledny\s+wynik)\s*$")
+_REJ_AFTER = re.compile(
+    r"^\s*(?:(?:to|jest|is)\s+(?:(?:wynik\w*|odpowiedz\w*|wartosc\w*)\s+)?"
+    r"(?:bledn\w*|zl(?:y|a|e|ym|ej|ego)|niepoprawn\w*|falszyw\w*|wykluczon\w*|"
+    r"nieprawda|wrong|false|incorrect)\b|odrzucono\b|odpada\b|"
+    r"zostal(?:a|o)?\s+odrzucon\w*\b|nie\s+(?:jest|to)\b)")
+# Negating an explicit rejection is not itself a rejection. This does not
+# claim that "nie wykluczam" proves the number; it preserves the helper's
+# existing limited convention that non-rejected mentions are considered.
+_REJ_BEFORE_DOUBLE_NEG = re.compile(
+    r"\bnie\s+(?:odrzucam|odrzucamy|odrzucono|wykluczam|wykluczamy|wykluczono)"
+    r"(?:\s+(?:wartosc|odpowiedz|wynik))?\s*$")
+# Negacja błędu jest potwierdzeniem, nie odrzuceniem samej wartości.
+_REJ_AFTER_DOUBLE_NEG = re.compile(
+    r"^\s*nie\s+jest\s+(?:(?:wynik\w*|odpowiedz\w*|wartosc\w*)\s+)?"
+    r"(?:bledn\w*|bledem|zl(?:y|a|e|ym|ej|ego)|niepoprawn\w*|falszyw\w*|wykluczon\w*)\b")
+_TOKEN_RE = re.compile(r"-?\d{1,3}(?:[ \u00a0]\d{3})+(?:[.,]\d+)?|-?\d+(?:[.,]\d+)?")
+
+
+def _rejected_mention(before: str, after: str) -> bool:
+    before_reject = bool(_REJ_BEFORE.search(before) and not _REJ_BEFORE_DOUBLE_NEG.search(before))
+    # "Nie akceptuję 43 jako błędnej odpowiedzi" negates the *classification*
+    # as wrong, not the number itself. Only this narrow construction is handled.
+    if (re.search(r'\bnie\s+akceptuje(?:\s+(?:wartosci|odpowiedzi|wyniku))?\s*$',before)
+        and re.match(r'^\s+jako\s+(?:(?:wartosc|odpowiedz|wynik)\s+)?(?:bledn\w*|niepoprawn\w*|falszyw\w*)\b',after)):
+        before_reject = False
+    return bool(before_reject or (_REJ_AFTER.search(after) and not _REJ_AFTER_DOUBLE_NEG.search(after)))
+
+
+def _fold_rejection(text: str) -> str:
+    """Małe litery + ASCII (bez diakrytyków) do szukania markerów odrzucenia."""
+    t = (text or "").lower()
+    t = t.replace("\u2212", "-").replace("\u2013", "-").replace("\u2014", "-")
+    return fold_diacritics(t)
+
+
+def _parse_token(raw: str) -> float | None:
+    """Parsuje token liczbowy tak jak `numbers()` (uproszczona wersja)."""
+    cleaned = raw.replace(" ", "").replace("\u00a0", "")
+    if "," in cleaned and "." in cleaned:
+        cleaned = cleaned.replace(",", "")
+    elif "," in cleaned:
+        head, _, tail = cleaned.rpartition(",")
+        if len(tail) == 3 and head not in ("", "0", "-0"):
+            cleaned = head + tail
+        else:
+            cleaned = f"{head}.{tail}"
+    try:
+        return float(cleaned)
+    except ValueError:
+        return None
+
+
+def is_global_flip(text: str) -> bool:
+    """Fraza odwrócenia sensu z audytu: 'To nieprawda, jest dokładnie odwrotnie.'"""
+    folded = _fold_rejection(text)
+    return "nieprawda" in folded and ("odwrotnie" in folded or "przeciwnie" in folded)
+
+
+def has_asserted_number(text: str, expected: float, tol: float = 0.0) -> bool:
+    """Czy `expected` występuje w tekście jako TWIERDZENIE (nie odrzucenie).
+
+    Zwraca False, gdy:
+      * tekst zawiera globalną frazę odwrócenia sensu, albo
+      * każde wystąpienie `expected` stoi w kontekście odrzucenia
+        ("nie 413", "5050 to błędny", "zamiast 5050", "not 413 but 414").
+    Zwraca True, gdy choć jedno wystąpienie jest wolne od markerów
+    odrzucenia w oknie ±30 znaków.
+    """
+    if is_global_flip(text):
+        return False
+    folded = _fold_rejection(text)
+    for m in _TOKEN_RE.finditer(folded):
+        val = _parse_token(m.group(0))
+        if val is None or abs(val - expected) > tol:
+            continue
+        before = folded[max(0, m.start() - 30):m.start()]
+        after = folded[m.end():m.end() + 30]
+        if _rejected_mention(before, after):
+            continue  # to wystąpienie jest odrzuceniem — szukaj dalej
+        return True
+    return False
+
+
+def has_asserted_fraction(text: str, fraction: str) -> bool:
+    """Sprawdza jawny ułamek i jego negację na indeksach oryginalnego tekstu.
+
+    To heurystyka, nie parser dyskursu. Normalizacja nie usuwa białych znaków,
+    więc zakresy regexu pozostają zgodne z analizowanym napisem.
+    """
+    if is_global_flip(text):
+        return False
+    body = _fold_rejection(text)
+    parts = fraction.split('/')
+    if len(parts) != 2 or not all(re.fullmatch(r'-?\d+', p.strip()) for p in parts):
+        return False
+    numerator, denominator = (p.strip() for p in parts)
+    pat = re.compile(r'(?<![\d/+-])' + re.escape(numerator) + r'\s*/\s*' + re.escape(denominator) + r'(?![\d/])')
+    for match in pat.finditer(body):
+        before = body[max(0, match.start()-30):match.start()]
+        after = body[match.end():match.end()+30]
+        if not _rejected_mention(before, after):
+            return True
+    return False
+
+
 # ------------------------------------------------------------------- sciezki
 def safe_join(root: str, rel: str) -> str:
     """Dolacza sciezke do root, blokujac wyjscie poza katalog roboczy (path traversal)."""

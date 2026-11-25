@@ -101,22 +101,16 @@ def fill() -> None:
                  ["znacznik", "timestamp", "czas", "granic", "opóźnien", "opoznien", "spóźnion", "spoznion"],
                  ["wtórn", "wtorn", "duplikat", "sum", "agregacj"],
              ]),
-             solution=(
-                 "Ładowanie nie jest IDEMPOTENTNE: każde uruchomienie robi `INSERT` wierszy "
-                 "wybranych po ZNACZNIKU CZASU, więc ten sam wiersz trafia do tabeli wielokrotnie "
-                 "i SUMY w raportach rosną. Że ponowne uruchomienie nic nie zmienia, potwierdza "
-                 "to wprost — dobry ładunek przy powtórzeniu daje identyczny wynik. Poprawki: "
-                 "(1) `UPSERT`/`MERGE` po KLUCZU BIZNESOWYM (naturalnym) — wstawiaj albo "
-                 "AKTUALIZUJ, nigdy nie dubluj; (2) granica pobierania musi być ODPORNA na "
-                 "opóźnienia: znacznik czasu z zapasem (`>=` z oknem) albo numer zmiany (LSN, "
-                 "wersja) zamiast zegara, bo transakcje zatwierdzone po odczycie wypadają z "
-                 "zakresu i gubią się; (3) warstwa raportowa powinna deduplikować po kluczu, jeśli "
-                 "dane historyczne są już zdublowane; (4) kontrola jakości: liczba wierszy i sumy "
-                 "kontrolne przed i po. Sama zmiana `INSERT` na `UPDATE` nie wystarczy, bo nowe "
-                 "wiersze też muszą się pojawiać."
-             ),
-             expect="Brak idempotencji — INSERT bez klucza dubluje; potrzebny upsert po kluczu "
-                    "biznesowym i granica odporna na opóźnienia (LSN/okno), kontrola sum."),
+             solution=("Niezmienione sumy po powtórzeniu nie potwierdzają, że INSERT dubluje wiersze: "
+                       "przy ponownym wstawieniu tych samych dodatnich kwot suma by wzrosła. "
+                       "Nie dowodzą też pełnej idempotencji: znacznik czasu mógł przesunąć granicę "
+                       "i powtórzenie mogło pobrać zero wierszy, albo raport maskuje zmiany. "
+                       "Sprawdź faktyczny zestaw wejściowy, watermark, duplikaty, klucz biznesowy, "
+                       "liczbę wierszy, sumy oraz transformacje raportu. Jeśli występują duplikaty, "
+                       "zapewnij idempotentny UPSERT/MERGE po właściwym kluczu i wersji; dobierz "
+                       "granicę odporną na opóźnienia (LSN lub okno z deduplikacją), a historyczne "
+                       "duplikaty napraw po ustaleniu reguł danych."),
+             expect="Niezmieniony raport nie dowodzi ani duplikacji, ani pełnej idempotencji; zbadaj wejście, granicę, klucze i raport, zanim wybierzesz naprawę."),
 
         # ══════════════════════════════════════════════════════════════ FIZYKA ══
         Task(key="fiz-v-dwuznaczny-uklad-sil", domain="fizyka", difficulty=4, tags=["edge"],

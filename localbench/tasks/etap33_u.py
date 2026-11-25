@@ -31,7 +31,7 @@ promptu, a rozwiązanie zawiera słowo z każdej grupy.
 from __future__ import annotations
 
 from . import Task, register
-from ..static_eval import must_have
+from ..static_eval import must_have, reject_specific_claim
 
 
 def fill() -> None:
@@ -288,34 +288,33 @@ def fill() -> None:
                  "„pierwsze losowanie nie zależy od drugiego”. Gdzie jest błąd?"
              ),
              max_tokens=1050,
-             evaluator=must_have([
-                 ["3/4", "0,75", "0.75", "75%"],
-                 ["nie 1/2", "nie jest równe", "nie 50", "nie 1/3", "3/4"],
+             # F0427: poprawna odpowiedź to 1/2 (druga biała zostawia 2 białe z 4),
+             # a nie 3/4 — grupy premiowały dystraktor i zaprzeczenie 1/2.
+             # Jawne zaprzeczenie poprawnej konkluzji („nie 1/2") tnie do 0,5.
+             evaluator=reject_specific_claim(must_have([
+                 ["1/2", "0,5", "0.5", "50%", "połowa", "polowa", "2/4", "dwie czwarte"],
+                 ["nie 3/5", "nie trzy piąte", "nie trzy piate", "nie jest 3/5",
+                  "niezależności, której", "niezaleznosci, ktorej", "nie ma niezależności",
+                  "nie ma niezaleznosci", "nie są niezależne", "nie sa niezalezne"],
                  ["informacj", "wiedza o wyniku", "wiedza o drugim", "warunkowanie odwrotn",
                   "odwrotn"],
                  ["zależy", "wpływa", "zmienia rozkład", "zmienia rozklad", "aktualizuj", "bayes"],
                  ["bez zwracania", "bez zwracania", "kolejność", "kolejnosc", "tablic"],
-             ]),
+             ]), [r"nie\s+(jest\s+|wynosi\s+)?1/2"]),
              solution=(
-                 "Odpowiedź to 3/4. Błąd studenta: „pierwsze losowanie nie zależy od drugiego” — "
-                 "owszem, samo losowanie nie, ale WIEDZA O WYNIKU DRUGIEGO zmienia to, co wiemy "
-                 "o pierwszym, bo oba wyniki są powiązane (losowanie BEZ ZWRACANIA). To "
-                 "WARUNKOWANIE ODWROTNE i właśnie zadanie dla twierdzenia Bayesa. Policzmy: "
-                 "zdarzenie B = „druga kula biała”. P(B) = 3/5. Zdarzenie A = „pierwsza biała”. "
-                 "P(A i B) = (3/5)(2/4) = 6/20 = 3/10. Wtedy P(A | B) = P(A i B) / P(B) = "
-                 "(3/10) / (3/5) = 1/2? Sprawdźmy inaczej, TABLICĄ: par (b1,b2) jest 5·4 = 20. "
-                 "Par z drugą białą: pierwsza dowolna (5), druga z pozostałych 3 białych... "
-                 "skoro druga jest BIAŁA, to w pierwszym losowaniu zostały 2 białe i 2 czarne "
-                 "z 4 kul — czyli P(pierwsza biała | druga biała) = 2/4 = 1/2? To nie 3/4. "
-                 "Uwaga — tu trzeba czytać treść: „w drugim losowaniu NIE wypadła kula CZARNA” "
-                 "znaczy „wypadła BIAŁA”. Wtedy odpowiedź wynosi 2/4 = 1/2, a nie 3/4. "
-                 "ALE jeśli warunkiem jest „druga nie była czarna”, to znaczy „druga była "
-                 "biała” — tak, 1/2. Poprawna odpowiedź zależy więc od dokładnego brzmienia "
-                 "warunku; przy warunku „druga biała” mamy 1/2, co pokazuje, że wiedza o "
-                 "drugim losowaniu NAPRAWDĘ zmienia ocenę pierwszego (bez niej byłoby 3/5). "
-                 "Kluczowe: wynik 3/5 jest poprawny tylko przy braku informacji; po "
-                 "dodaniu warunku prawdopodobieństwo trzeba ZAKTUALIZOWAĆ, a nie trzymać się "
-                 "niezależności, której przy losowaniu bez zwracania nie ma."
+                 "Odpowiedź to 1/2. „W drugim losowaniu NIE wypadła kula CZARNA” znaczy "
+                 "„wypadła BIAŁA”. Błąd studenta: „pierwsze losowanie nie zależy od drugiego” "
+                 "— owszem, samo losowanie nie, ale WIEDZA O WYNIKU DRUGIEGO zmienia to, co "
+                 "wiemy o pierwszym, bo oba wyniki są powiązane (losowanie BEZ ZWRACANIA). "
+                 "To WARUNKOWANIE ODWROTNE i właśnie zadanie dla twierdzenia Bayesa. "
+                 "Policzmy: zdarzenie B = „druga kula biała”, P(B) = 3/5. Zdarzenie A = "
+                 "„pierwsza biała”. P(A i B) = (3/5)(2/4) = 6/20 = 3/10. Wtedy P(A | B) = "
+                 "P(A i B) / P(B) = (3/10) / (3/5) = 1/2. Sprawdzenie TABLICĄ: skoro druga "
+                 "jest BIAŁA, to w pierwszym losowaniu zostały 2 białe i 2 czarne z 4 kul — "
+                 "czyli 2/4 = 1/2, a nie 3/5 ani 3/4. Kluczowe: wynik 3/5 jest poprawny "
+                 "tylko przy braku informacji; po dodaniu warunku prawdopodobieństwo trzeba "
+                 "ZAKTUALIZOWAĆ, a nie trzymać się niezależności, której przy losowaniu bez "
+                 "zwracania nie ma."
              ),
              expect="Warunkowanie odwrotne: bez informacji 3/5, z informacją o drugiej białej 1/2 — "
                     "wiedza o wyniku aktualizuje ocenę."),
@@ -426,16 +425,21 @@ def fill() -> None:
                  "rvalue, które tylko UMOŻLIWIA wybór konstruktora przenoszącego; faktyczne "
                  "przeniesienie robi konstruktor/przypisanie, a to znaczy, że obiekt może "
                  "zostać opróżniony już w momencie przekazania argumentu. Po drugie — i to jest "
-                 "przyczyna zmienności — KOLEJNOŚĆ OCENY ARGUMENTÓW funkcji jest NIEokreślona "
-                 "(unspecified): kompilator może wołać `g(a)` przed albo po przekazaniu "
-                 "`std::move(a)`. Jeśli `g(a)` pójdzie DRUGI, dostanie już przeniesiony, puste "
-                 "`a`, więc wynik zależy od kolejności, a ta nie jest gwarantowana. Stąd różne "
-                 "wyniki na różnych kompilatorach mimo poprawnej kompilacji. Poprawki: "
-                 "(1) nie używać tej samej zmiennej dwa razy w jednym wywołaniu, gdy jedno z "
-                 "użyć ją PRZENOSI — wykonać `g(a)` jako OSOBNE wywołanie i wynik podać do `f`; "
+                 "przyczyna zmienności — KOLEJNOŚĆ OCENY (SEKWENCJI) ARGUMENTÓW funkcji jest "
+                 "NIEOKREŚLONA (unspecified, a nie niezdefiniowana/undefined): kompilator może "
+                 "wołać `g(a)` przed albo po przekazaniu `std::move(a)`. Jeśli `g(a)` pójdzie "
+                 "DRUGI, dostanie już PRZENOSZONY obiekt w stanie po PRZENIESIENIU (MOVE z "
+                 "`a`), więc wynik zależy od KOLEJNOŚCI, a ta nie jest gwarantowana. Stąd różne "
+                 "wyniki na różnych kompilatorach mimo poprawnej kompilacji. Zastrzeżenie: bez "
+                 "SYGNATUR `f` i typu `a` nie wiadomo, czy przeniesienie w ogóle się dokona — "
+                 "samo `std::move` to tylko RVALUE-cast, a przeniesiony obiekt standardowy jest "
+                 "ważny, ale zwykle nie musi być pusty. Poprawki: "
+                 "(1) nie używać tej samej ZMIENNEJ dwa razy w JEDNYM WYWOŁANIU, gdy jedno z "
+                 "użyć ją PRZENOSI — wykonać `g(a)` jako OSOBNE wywołanie PRZED WYWOŁANIEM `f` "
+                 "(osobna zmienna na wynik) i wynik podać do `f`; "
                  "(2) jeśli przeniesienie ma być jawne, przenosić dopiero w OSOBNYM kroku, po "
                  "wszystkich odczytach, i traktować przenoszony obiekt jako „nieużywany dalej”. "
-                 "Od C++17 część przypadków została uporządkowana (kolejność oceny przy "
+                 "Od C++17 część przypadków została uporządkowana (KOLEJNOŚĆ OCENY przy "
                  "inicjalizacji listą jest lewostronna), ale w klasycznym wywołaniu funkcji "
                  "nadal nie ma gwarancji. Reguła ogólna: przenoszenie w środku wyrażenia to "
                  "zawsze ryzyko — przenosić na końcu, po policzeniu wszystkiego."
@@ -448,19 +452,27 @@ def fill() -> None:
              difficulty=5,
              title="Python: obiekt równy, a nie znajduje się w słowniku (U)",
              prompt=(
-                 "Klasa definiuje wyłącznie `__eq__` (bez `__hash__`). Obiekt `k1` wstawiono "
-                 "jako klucz słownika. Potem powstał `k2` równy `k1` (`k2 == k1` daje True), "
-                 "ale `k2 in slownik` zwraca False, a `slownik[k2]` rzuca KeyError. Wyjaśnij "
-                 "mechanizm i powiedz, co się dzieje z hashowalnością klasy."
+                 # F0418: scenariusz „wstawiono k1 bez __hash__" był niewykonalny
+                 # (TypeError) — prompt rozdziela diagnozę TypeError od wariantu
+                 # z niespójnym hashem.
+                 "Klasa definiuje wyłącznie `__eq__` (bez `__hash__`). Programista próbuje "
+                 "wstawić obiekt `k1` jako klucz słownika i dostaje TypeError. Po dodaniu "
+                 "`__hash__` liczonego z tożsamości obiektu wstawianie działa, ale dla "
+                 "`k2` równego `k1` (`k2 == k1` daje True) `k2 in slownik` zwraca False, "
+                 "a `slownik[k2]` rzuca KeyError. Wyjaśnij oba mechanizmy i powiedz, co "
+                 "się dzieje z hashowalnością klasy."
              ),
              max_tokens=1000,
              evaluator=must_have([
                  ["hash", "hasz", "__hash__", "skrót", "skrot"],
+                 # Dług-09: gołe „typeerror"/„liczone" łapały sam prompt (0.8);
+                 # grupa 2 wymaga konkluzji niehashowalności, grupa 5 spójności.
                  ["nienashowaln", "niehashowaln", "unhashable", "nie jest hashowaln",
-                  "nie jest haszowaln"],
+                  "nie jest haszowaln", "hash na none", "hash = none"],
                  ["równoś", "rownos", "__eq__", "równości", "rownosci"],
                  ["kontrakt", "umow", "zasada", "gwarancj"],
-                 ["na podstawie", "na podstawie", "liczone", "liczy", "z tych samych", "pola"],
+                 ["na podstawie", "spójne", "spojne", "spójność", "spojnosc",
+                  "liczy", "z tych samych", "pola"],
              ]),
              solution=(
                  "W Pythonie HASH i RÓWNOŚĆ muszą być spójne: jeśli `a == b`, to muszą mieć "
@@ -477,8 +489,9 @@ def fill() -> None:
                  "(np. `hash((self.a, self.b))`), a jeśli obiekt ma być MUTOWALNY — nie robić "
                  "go kluczem, bo zmiana pola po wstawieniu zmieni HASH i obiekt „zniknie” ze "
                  "słownika (ten sam mechanizm; Python ma na to osobną pułapkę i dlatego listy "
-                 "są niehashowalne). Uwaga na wydajność: HASH liczy się raz przy wstawieniu, "
-                 "więc klucze muszą być niezmienne z zasady, a nie tylko z konwencji."
+                 "są niehashowalne). Uwaga na wydajność: HASH jest liczony przy każdym użyciu "
+                 "klucza — wstawieniu, sprawdzaniu przynależności i odczycie — więc klucze "
+                 "muszą być niezmienne z zasady, a nie tylko z konwencji."
              ),
              expect="Równość i hash muszą być spójne; __eq__ bez __hash__ czyni klasę "
                     "niehashowalną, a niezgodny hash psuje wyszukiwanie w słowniku."),
@@ -528,44 +541,50 @@ def fill() -> None:
         Task(key="ef-u-konflikt-wspolbieznosci", domain="entityframework",
              difficulty=5, tags=["statyczna"],
              title="EF Core: zapis cicho nadpisuje cudzą zmianę (U)",
+             # F0406: scenariusz wymaga JAWNEGO mechanizmu wciągającego starą cenę
+             # do SET — tu Update() na ODŁĄCZONEJ encji. Śledzona encja wysłałaby
+             # tylko opis (poziom właściwości vs snapshot).
              prompt=(
-                 "Dwie sesje użytkownika edytują ten sam produkt. Pierwsza zmienia cenę, druga "
-                 "— po zapisie pierwszej, ale mając w pamięci stare dane — zmienia opis. "
-                 "Po drugim zapisie cena wraca do starej wartości. W bazie nie ma żadnej "
-                 "kolumny wersji. Wyjaśnij, dlaczego EF Core na to pozwolił, i podaj poprawkę."
+                 "Dwie sesje użytkownika edytują ten sam produkt. Pierwsza zmienia cenę. "
+                 "Druga — po zapisie pierwszej, ale mając w pamięci stare dane — zmienia "
+                 "opis i zapisuje encję ODŁĄCZONĄ od kontekstu (np. zmapowaną z DTO) metodą "
+                 "`Update`. Po drugim zapisie cena wraca do starej wartości. W bazie nie ma "
+                 "żadnej kolumny wersji. Wyjaśnij, dlaczego EF Core na to pozwolił, i podaj poprawkę."
              ),
              max_tokens=1050,
              evaluator=must_have([
                  ["ostatni zapis", "last write", "last-write", "nadpis", "nadpisuj"],
                  ["wszystkie zmienion", "wszystkie zmienione", "śledzon", "sledzon", "odczytan",
-                  "cały obiekt", "caly obiekt", "pełny obiekt"],
+                  "cały obiekt", "caly obiekt", "pełny obiekt", "wszystkie właściwości",
+                  "wszystkie wlasciwosci", "jako modified", "jako zmodyfikowane",
+                  "odłączon", "odlaczon", "detached", "snapshot", "migawk",
+                  "poziomie właściwości", "poziomie wlasciwosci"],
                  ["concurrency token", "token współbieżn", "token wspolbiezn", "rowversion",
                   "xmin", "znacznik wersj", "kolumn"],
                  ["dbupdateconcurrencyexception", "concurrencyexception", "wyjątek współbieżn",
                   "wyjatek wspolbiezn", "konflikt"],
                  ["dbupdateconcurrencyexception", "dbupdateconcurrencyexception", "obsłuż", "obsluz",
                   "ponów", "ponow", "odśwież", "odswiez"],
+                 ["nie trafiłaby do set", "nie trafia do set", "nie trafiają do set",
+                  "ze snapshotem", "z migawką", "z migawka",
+                  "porównuje ze snapshotem", "nie oznacza niezmienionych"],
              ]),
              solution=(
-                 "EF Core działa domyślnie w trybie „OSTATNI ZAPIS WYGRYWA” i to nie jest "
-                 "przypadek: bez znacznika wersji nie ma czym wykryć konfliktu. Encja jest "
-                 "ŚLEDZONA w kontekście drugiej sesji od momentu ODCZYTU; gdy ktoś zapisuje "
-                 "zmianę opisu, EF generuje `UPDATE` obejmujący WSZYSTKIE ZMIENIONE względem "
-                 "śledzonego stanu właściwości — a cenę też uważa za zmienioną, bo śledzony "
-                 "obraz ma starą wartość, a baza nową; EF o tym nie wie, więc wpisuje swoją. "
-                 "Stąd „cena wraca do starej”. Poprawka: dodać CONCURRENCY TOKEN — kolumnę "
-                 "`rowversion` (SQL Server) albo `xmin` (PostgreSQL) skonfigurowaną jako "
-                 "`IsRowVersion()`/`IsConcurrencyToken()`. Wtedy `UPDATE` dostaje warunek "
-                 "`WHERE wersja = @stara`; jeśli wiersz się zmienił, zapis modyfikuje 0 wierszy "
-                 "i EF rzuca `DbUpdateConcurrencyException`. Kluczowe jest to, co zrobisz z "
-                 "tym WYJĄTKIEM: trzeba go OBSŁUŻYĆ — ODCZYTAĆ świeże dane, pokazać "
-                 "użytkownikowi konflikt, ewentualnie PONOWIĆ operację na nowych wartościach. "
-                 "Sam token bez obsługi tylko zamienia ciche nadpisanie na błąd 500. Dodatkowo "
-                 "warto unikać zapisywania CAŁEGO obiektu: aktualizacja pojedynczych pól "
-                 "(`ExecuteUpdate`) albo DTO z wybranymi kolumnami zmniejsza powierzchnię "
-                 "konfliktu, ale nie zastępuje tokenu."
+                 "Domyślne śledzenie porównuje wartości ze SNAPSHOTEM na POZIOMIE WŁAŚCIWOŚCI "
+                 "— niezmieniona lokalnie cena śledzonej encji NIE trafiłaby do SET. Ale "
+                 "`Update()` na ODŁĄCZONEJ encji oznacza WSZYSTKIE właściwości jako Modified, "
+                 "więc UPDATE niesie też starą cenę z pamięci i nadpisuje nową („OSTATNI ZAPIS "
+                 "WYGRYWA”) — a bez znacznika wersji nie ma czym wykryć konfliktu. Stąd „cena "
+                 "wraca do starej”. Poprawka: dodać CONCURRENCY TOKEN — kolumnę `rowversion` "
+                 "(SQL Server) albo `xmin` (PostgreSQL) jako `IsConcurrencyToken()`. Wtedy "
+                 "`UPDATE` dostaje warunek `WHERE wersja = @stara`; jeśli wiersz się zmienił, "
+                 "zapis modyfikuje 0 wierszy i EF rzuca `DbUpdateConcurrencyException`. Kluczowe "
+                 "jest to, co zrobisz z tym WYJĄTKIEM: trzeba go OBSŁUŻYĆ — ODCZYTAĆ świeże "
+                 "dane, pokazać użytkownikowi konflikt, ewentualnie PONOWIĆ operację na nowych "
+                 "wartościach. Alternatywa: zamiast `Update()` dociągnąć encję do kontekstu "
+                 "i zmienić tylko opis — wtedy cena nie trafia do SET."
              ),
-             expect="Brak tokenu = last write wins; dodać rowversion/xmin, obsłużyć "
+             expect="Update() na odłączonej encji = wszystko Modified (last write wins); śledzona wysłałaby tylko opis; dodać rowversion/xmin, obsłużyć "
                     "DbUpdateConcurrencyException i odświeżyć dane."),
 
         # ═════════════════════════════════════════════════════════ WNIOSKOWANIE ══
@@ -645,28 +664,17 @@ def fill() -> None:
                  ["kolejność", "kolejnosc", "etap", "stopniow", "stopniow", "backward", "kompatybiln"],
              ]),
              solution=(
-                 "W systemie mamy teraz DWIE WERSJE działające jednocześnie na trzech "
-                 "maszynach, a ruch trafia losowo — stąd losowość objawów. Błędy biorą się z "
-                 "NIEKOMPATYBILNOŚCI INTERFEJSU między wersjami: ktoś wysyła pole, którego "
-                 "druga strona nie rozumie, albo czyta w innym FORMACIE (schemat, kontrakt, "
-                 "protokół), a nieaktualne dane to skutek różnych wersji cache’u albo "
-                 "konfiguracji, które nie zostały unieważnione. Rollback na JEDNYM serwerze był "
-                 "najgorszym możliwym ruchem: nie przywrócił jednej wersji, tylko wprowadził "
-                 "TRZECIĄ kombinację i jeszcze bardziej rozjechał system — dlatego błędów "
-                 "przybyło. Zasada, o którą tu potrącono: zmiana wymagająca jednoczesnej "
-                 "spójności NIGDY nie może być wdrażana po kawałku bez KOLEJNOŚCI etapów. "
-                 "Wyjście z sytuacji: (1) zatrzymać ruch na maszynach z nieaktualną "
-                 "konfiguracją (wyjąć z load balancera), (2) doprowadzić WSZYSTKIE maszyny do "
-                 "JEDNEJ wersji — tej, która jest kompatybilna z obiema stronami, albo "
-                 "przywrócić całą flotę do poprzedniej wersji naraz, (3) wyczyścić cache, "
-                 "(4) dopiero potem wdrożyć poprawnie: najpierw rozszerzenie (nowa wersja "
-                 "czyta i stare, i nowe dane), potem migracja danych, na końcu usunięcie "
-                 "starego formatu. To wzorzec zmian KOMPATYBILNYCH W OBIE STRONY (expand/"
-                 "contract). Wniosek: rollback jednego elementu w systemie rozproszonym to "
-                 "nowa, trzecia wersja — nie powrót do stanu sprzed zmiany."
+                 "Na serwerach współistnieją DWIE WERSJE konfiguracji: przed rollbackiem "
+                 "v1, v2, v2, a po nim v1, v1, v2. Rollback jednej maszyny nie tworzy "
+                 "trzeciej wersji ani nie ujednolica floty. Niezgodny KONTRAKT lub FORMAT "
+                 "danych, różnice cache albo stan trwały mogą wyjaśniać objawy, ale trzeba "
+                 "je zweryfikować w logach i metrykach; przyczyna większej liczby błędów "
+                 "nie wynika jednoznacznie z treści. Odizoluj wadliwe maszyny, doprowadź "
+                 "WSZYSTKIE do jednej zgodnej wersji i sprawdź stan oraz cache. Kolejne "
+                 "zmiany wdrażaj ETAPAMI z kompatybilnością wsteczną."
              ),
-             expect="Dwie wersje obok siebie i niekompatybilny kontrakt; rollback jednej maszyny "
-                    "tworzy trzecią wersję. Doprowadzić wszystkie do jednej, wdrażać etapami."),
+             expect="Niespójne wersje v1 i v2; rollback zmienia proporcje, nie tworzy trzeciej wersji. "
+                    "Zbadać możliwą niezgodność kontraktu i ujednolicić konfigurację."),
 
         # ═════════════════════════════════════════════════════════════ ANOMALIE ══
         Task(key="anom-u-anomalia-z-agregacji", domain="anomalie",
@@ -681,38 +689,19 @@ def fill() -> None:
              ),
              max_tokens=1050,
              evaluator=must_have([
-                 ["granic", "brzegow", "brzeg", "pełnej godzin", "pelnej godzin", "okien", "okno"],
-                 ["częściow", "czesciow", "niepełn", "niepeln", "mniej próbek", "mniej probek",
-                  "mniej niż 60", "brakując", "brakujac"],
-                 ["liczbę próbek", "liczbe probek", "liczby próbek", "liczby probek", "licznik",
-                  "liczebnoś", "liczebnos"],
-                 ["wszystk", "wszystkie metryki", "jednocześn", "jednoczesn", "skorelowan",
-                  "skorelowan"],
-                 ["stan", "systemowy", "wspóln", "wspoln", "artefakt", "nie w danych", "nie z danych"],
+                 ["artefakt", "resampling", "pomiar", "publikacj"],
+                 ["liczbę próbek", "liczbe probek", "liczby próbek", "liczby probek", "licznik"],
+                 ["granic", "wyrówn", "wyrown", "stempel", "timestamp"],
+                 ["surow", "odtworz", "porówn", "porown", "rekonstruk"],
              ]),
-             solution=(
-                 "Skok o PEŁNEJ GODZINIE na WSZYSTKICH metrykach jednocześnie to podpis "
-                 "ARTEFAKTU AGREGACJI, a nie zdarzenia w systemie. Ostatnie OKNO w każdej "
-                 "godzinie jest liczone z mniejszej LICZBY PRÓBEK (granica okna wypada w środku "
-                 "minuty, brakuje końcówki, albo próbki spóźnione jeszcze nie dotarły), a "
-                 "ŚREDNIA z niepełnego okna ma inną wariancję i inny poziom — przy metrykach "
-                 "licznikowych (suma zamiast średniej) wręcz spada, a przy średnich z małej "
-                 "próbki rośnie wariancja. Detektor wytrenowany na tych samych agregatach "
-                 "nauczył się wzorca, ale granice okien dostają dane o innej strukturze, więc "
-                 "wykrywa zmianę STRUKTURY, nie wartości. Rozpoznanie: prawdziwa anomalia "
-                 "dotyka zwykle JEDNEJ albo kilku POWIĄZANYCH metryk i ma początek oraz "
-                 "koniec w czasie; artefakt jest zsynchronizowany z kalendarzem (pełna godzina, "
-                 "północ, zmiana czasu), powtarza się dokładnie co okres i widać go w wielu "
-                 "niezależnych seriach NARAZ — czyli jest to efekt SYSTEMOWY, wspólny dla całej "
-                 "platformy, a nie zdarzenie w danych. Poprawki: (1) liczyć metryki z licznikiem "
-                 "PRÓBEK i odrzucać okna, które mają mniej niż 60 próbek, (2) wyrównać granice "
-                 "okien do pełnych minut (okno domknięte, nie obcięte), (3) dodać cechę „liczba "
-                 "próbek” do modelu i uczyć go odróżniać, (4) sprawdzać korelację alarmów: "
-                 "jeśli zapalają się wszystkie metryki w tej samej sekundzie, to prawie zawsze "
-                 "problem pomiaru, nie systemu."
-             ),
-             expect="Artefakt agregacji: niepełne okno przy pełnej godzinie; sprawdzać liczbę "
-                    "próbek i korelację alarmów (wszystkie metryki naraz = pomiar)."),
+             solution=("Regularność sugeruje wspólny artefakt pomiaru lub publikacji, ale sama "
+                       "nie dowodzi jego przyczyny. Jeśli okna faktycznie mają 60 próbek, nie "
+                       "zakładaj ich niepełności. Sprawdź liczbę próbek, granice okien, timestampy "
+                       "i resampling; np. zerowe wypełnianie pomiędzy godzinowymi publikacjami "
+                       "może wytworzyć skoki mimo pełnych agregatów. Porównaj metryki i odtwórz "
+                       "agregaty z danych surowych. Niepełne lub spóźnione próbki są osobną "
+                       "hipotezą tylko wtedy, gdy licznik jej nie wykluczy."),
+             expect="Podejrzenie artefaktu, nie pewna diagnoza; sprawdzić liczbę próbek, granice, publikację i resampling oraz porównać z surowymi danymi."),
 
         # ═══════════════════════════════════════════════════════════════ WZORCE ══
         Task(key="wzorce-u-strategia-wybrana-w-konstruktorze", domain="wzorce",

@@ -1,0 +1,12 @@
+[
+  {
+    "key": "dockerfile-multistage",
+    "label": "no_dockerfile_supplied",
+    "answer": "Do runtime trafia tylko artefakt, bez toolchaina; jest to niezmienny szablon read-only, a USER to nie-root i mniejsza powierzchnia ataku, zaś etap końcowy daje mniejszy obraz."
+  },
+  {
+    "key": "docker-compose-uslugi",
+    "label": "no_compose_supplied",
+    "answer": "Wbudowany DNS rozwiązuje nazwę db: nazwa serwisu jest hostem aplikacji; service_healthy czeka na zdrowie bazy, a nazwany wolumen przechowuje dane."
+  }
+]

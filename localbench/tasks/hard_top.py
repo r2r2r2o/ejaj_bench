@@ -78,7 +78,7 @@ def fill() -> None:
              ),
              max_tokens=400,
              evaluator=number_is(3.27, tol=0.02),
-             expect="3,27 h (dokładnie 36/11 h = 3 h 16 min). Sumujemy WYDAJNOŚCI, nie czasy: "
+             expect="3,27 h (dokładnie 36/11 h ≈ 3 h 16 min 22 s). Sumujemy WYDAJNOŚCI, nie czasy: "
                     "1/6 + 1/12 + 1/18 = 6/36 + 3/36 + 2/36 = 11/36 zbiornika na godzinę, "
                     "więc czas = 36/11 h ≈ 3,2727 h. Pułapka: średnia czasów (12 h) jest błędna.",
              solution="Czas: 3.27 h"),
@@ -193,6 +193,7 @@ def fill() -> None:
              ),
              max_tokens=600,
              kind="code",
+             test_code="\nassert lcs('', 'abc') == 0\nassert lcs('abc', 'abc') == 3\nassert lcs('abcde', 'ace') == 3\nassert lcs('abc', 'def') == 0\nassert lcs('aaaa', 'aa') == 2\nassert lcs('AGGTAB', 'GXTXAYB') == 4\n",
              expected_stdout=["4"],
              tags=["code"],
              expect="4. LCS('AGGTAB','GXTXAYB') = 'GTAB' (długość 4). Pułapka: 'podciąg' "
@@ -217,6 +218,7 @@ def fill() -> None:
              ),
              max_tokens=600,
              kind="code",
+             test_code='\nassert jozefat(1, 3) == 1\nassert jozefat(5, 2) == 3\nassert jozefat(7, 3) == 4\nassert jozefat(10, 1) == 10\nassert jozefat(41, 3) == 31\nassert jozefat(100, 7) == 50\n',
              expected_stdout=["31", "50"],
              tags=["code"],
              expect="31 i 50. Rekurencja: J(n,k) = (J(n−1,k) + k) mod n, J(1,k) = 0. "
@@ -260,6 +262,17 @@ def fill() -> None:
              max_tokens=700,
              kind="code",
              expected_stdout=["True", "False", "False"],
+             test_code="""
+def _test():
+    assert callable(globals().get('ok')), 'wymagana funkcja ok(mail)'
+    assert ok('jan.kowalski@example.com') is True
+    assert ok('test-2@sub.example.org') is True
+    assert ok('zly@@example.com') is False
+    assert ok('a@b') is False
+    assert ok('nowy@example.x') is False
+    print('PASS')
+_test()
+""",
              tags=["code"],
              expect="True / False / False. Podwójna małpa i domena bez kropki muszą zostać "
                     "odrzucone. Częsty błąd: wzorzec dopuszczający `@@` lub TLD jednoliterowe.",
@@ -271,7 +284,7 @@ def fill() -> None:
                       "for m in ['jan.kowalski@example.com', 'zly@@example.com', 'a@b']:\n"
                       "    print(ok(m))")),
 
-        Task(key="v-top-sql-topn-grup", domain="postgres", difficulty=4,
+        Task(key="v-top-sql-topn-grup", sql_ordered=True, domain="postgres", difficulty=4,
              title="SQL: top-2 wynagrodzenia w każdym dziale",
              prompt=(
                  "W tabeli `prac(id, dzial, pensja)` wypisz dla KAŻDEGO działu dwa najwyższe "
@@ -369,8 +382,10 @@ int main(void) {
         Task(key="u-top-monty-hall", domain="probabilistyka", difficulty=4,
              title="Probabilistyka: Monty Hall (zmiana czy pozostanie)",
              prompt=(
-                 "Trzy drzwi, za jednymi samochód. Wybierasz drzwi 1. Prowadzący, który wie, "
-                 "gdzie jest samochód, otwiera drzwi 3 (z kozą) i proponuje zmianę na drzwi 2. "
+                 "Trzy drzwi, samochód jest jednakowo prawdopodobny za każdymi. Wybierasz drzwi 1. "
+                 "Prowadzący zna położenie samochodu, zawsze otwiera inne drzwi z kozą i "
+                 "zawsze proponuje zmianę. Jeśli ma dwie możliwości, wybiera między nimi "
+                 "równomiernie losowo. Otworzył drzwi 3 i proponuje zmianę na drzwi 2. "
                  "Jakie jest prawdopodobieństwo wygranej, jeśli ZMIENISZ wybór? Podaj w procentach. "
                  "Format: `P: <liczba>%`"
              ),
@@ -509,9 +524,11 @@ int main(void) {
              kind="code",
              expected_stdout=["1366"],
              tags=["code"],
-             expect="1366. Program musi używać liczb całkowitych dowolnej precyzji "
-                    "(w Pythonie `2**1000` jest dokładne). Wersja z `math.pow` lub `2.0**1000` "
-                    "da float i błędną sumę cyfr.",
+             expect="1366. Najprościej użyć dokładnego całkowitego `2**1000`. "
+                    "Float nie jest ogólnie bezpieczny dla dużych liczb całkowitych; "
+                    "w tym szczególnym przypadku 2**1000 jest reprezentowalne dokładnie "
+                    "w typowym binarnym float i można je przekształcić do int. "
+                    "Tekstowa reprezentacja float może używać notacji naukowej.",
              forbid_in_code=["1366"],
              solution=(
 "print(sum(int(c) for c in str(2 ** 1000)))")),
@@ -525,6 +542,7 @@ int main(void) {
              ),
              max_tokens=600,
              kind="code",
+             test_code='\nassert hanoi(0) == 0\nassert hanoi(2) == 3\nassert hanoi(5) == 31\nassert hanoi(1) == 1\nassert hanoi(10) == 1023\nassert hanoi(64) == 18446744073709551615\n',
              expected_stdout=["1", "1023", "18446744073709551615"],
              tags=["code"],
              expect="1, 1023, 18446744073709551615 = 2^n − 1. Wersja z `2**n - 1` jest poprawna; "
@@ -548,6 +566,9 @@ int main(void) {
              kind="cpp",
              expected_stdout=["1366"],
              tags=["code"],
+             # F0527: ręczna arytmetyka (pętla), nie literał ani biblioteka bigint.
+             require_in_code=["for", "while"],
+             forbid_in_code=["1366", "boost", "cpp_int", "multiprecision"],
              expect="1366. To zadanie na ręczną arytmetykę bigint: tablica cyfr, 1000 razy "
                     "mnożenie przez 2 z przeniesieniem. `long long` przepełni się (~19 cyfr).",
              solution=(
@@ -589,7 +610,7 @@ int main(void) {
 }
 ```'''),
 
-        Task(key="u-top-sql-mediana", domain="postgres", difficulty=5,
+        Task(key="u-top-sql-mediana", sql_forbid_windows=True, domain="postgres", difficulty=5,
              title="SQL: mediana bez funkcji okienkowych (ekstremalne)",
              prompt=(
                  "W tabeli `pomiar(id INT, wartosc INT)` policz medianę kolumny `wartosc` "
@@ -604,16 +625,10 @@ int main(void) {
              ),
              sql_expected=[(30.0,)],
              tags=["sql"],
-             expect="30. Przy nieparzystej liczbie wierszy mediana to wartość środkowa. "
-                    "Klasyczne rozwiązanie: PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY wartosc) "
-                    "albo ROW_NUMBER + licznik wierszy. Pułapka: AVG(wartosc) = 40 (średnia!) — "
-                    "to najczęstszy błąd i dlatego dane zawierają wartość odstającą 100.",
-             solution="SELECT AVG(wartosc) AS mediana FROM (\n"
-                      "  SELECT wartosc,\n"
-                      "         ROW_NUMBER() OVER (ORDER BY wartosc) AS rn,\n"
-                      "         COUNT(*) OVER () AS n\n"
-                      "  FROM pomiar) t\n"
-                      "WHERE rn IN ((n + 1) / 2, (n + 2) / 2)"),
+             expect="30. Mediana to środkowa wartość; dla parzystej liczby wierszy średnia dwóch środkowych.",
+             solution="SELECT AVG(wartosc) FROM (SELECT wartosc FROM pomiar ORDER BY wartosc "
+                      "LIMIT 2 - (SELECT COUNT(*) FROM pomiar) % 2 "
+                      "OFFSET ((SELECT COUNT(*) FROM pomiar) - 1) / 2)"),
 
         # ─────────────────────────────────────────── macierze / szybkie potęgowanie
         Task(key="v-top-macierz-fibonacci", domain="macierze", difficulty=4,

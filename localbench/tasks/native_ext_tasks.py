@@ -11,6 +11,59 @@ from __future__ import annotations
 from . import Task, register
 from ..static_eval import must_have
 
+
+def _rls_owner_policy(text: str, reference: str = '') -> tuple[float, str]:
+    """Konserwatywna kontrola typowej składni; NIE wykonuje SQL ani nie dowodzi RLS."""
+    import re
+    original = text or ''
+    # SQL comments cannot provide executable statements, but they may contain
+    # the requested natural-language explanation. Keep both views separate.
+    body = re.sub(r'/\*.*?\*/|--[^\n]*', '', original, flags=re.S)
+    # PostgreSQL folds *unquoted* identifiers to lower case; quoted names are
+    # case-sensitive and must refer to the actual lower-case table/column.
+    # Scope remains a narrow static recognizer, not SQL name resolution.
+    schema = r'(?:public|"(?-i:public)")'
+    table = r'(?:' + schema + r'\s*\.\s*)?(?:dokumenty|"(?-i:dokumenty)")'
+    column = r'(?:wlasciciel|"(?-i:wlasciciel)")'
+    policy_name = r'(?:"[\w]+"|[\w]+)'
+    alter = list(re.finditer(r'(?i)\bALTER\s+TABLE\s+(?:ONLY\s+)?' + table + r'\s+ENABLE\s+ROW\s+LEVEL\s+SECURITY\s*;', body))
+    policies = list(re.finditer(r'(?i)\bCREATE\s+POLICY\s+' + policy_name + r'\s+ON\s+' + table + r'(?=\s)[^;]*;', body))
+    if len(alter) != 1 or len(policies) != 1:
+        return 0.0, 'wymagane jedno ALTER TABLE i jedna polityka na dokumenty'
+    # Po poprawnym ENABLE/CREATE nie może następować instrukcja wyłączająca
+    # RLS lub zmieniająca/usuwająca politykę. To wciąż kontrola składni kilku
+    # jawnych form, nie wykonanie SQL ani ogólny parser (dynamiczne SQL i inne
+    # sposoby zmiany uprawnień nie są tu rozstrzygane).
+    unsafe = (
+        r'\bALTER\s+TABLE\s+(?:ONLY\s+)?' + table + r'\s+DISABLE\s+ROW\s+LEVEL\s+SECURITY\b',
+        r'\b(?:ALTER|DROP)\s+POLICY\s+(?:IF\s+EXISTS\s+)?' + policy_name + r'\s+ON\s+' + table + r'(?![\w])',
+    )
+    if any(re.search(p,body,flags=re.I) for p in unsafe):
+        return 0.0, 'dodatkowa instrukcja może wyłączyć RLS lub zmienić/usunąć politykę'
+    if alter[0].start() > policies[0].start():
+        return 0.0, 'najpierw ENABLE, potem CREATE POLICY'
+    policy = policies[0].group()
+    pat = (r'(?is)^\s*CREATE\s+POLICY\s+' + policy_name + r'\s+ON\s+' + table
+           + r'\s+(?:AS\s+PERMISSIVE\s+)?(?:FOR\s+(?:SELECT|ALL)\s+)?(?:TO\s+PUBLIC\s+)?USING\s*\(\s*'
+           + r'(?:' + column + r'\s*=\s*current_user|current_user\s*=\s*' + column + r')'
+           + r'\s*\)\s*;\s*$')
+    predicate = bool(re.fullmatch(pat, policy))
+    from ..util import fold_diacritics
+    normal=fold_diacritics(original.lower())
+    default_deny = bool(re.search(r'default\s+deny|domysln\w*[^.\n]{0,60}(?:brak|odmow|zablok)|bez\s+polityk\w*[^.\n]{0,60}(?:nikt|brak|odmow|nie\s+(?:wid|zobacz))', normal))
+    # Nie uznajemy samej nazwy mechanizmu, kiedy odpowiedź jawnie i bez
+    # sprostowania zaprzecza jego obowiązywaniu. To lista kilku konstrukcji,
+    # nie ogólne rozumienie negacji ani rozróżnianie wszystkich cytatów.
+    denial=re.compile(r'\b(?:(?:nie\s+(?:ma|obowiazuje|zachodzi)|brak)\s+(?:tu\s+)?default\s+deny|default\s+deny\s+(?:nie\s+(?:obowiazuje|zachodzi|dziala)|jest\s+(?:bledn\w*|falszyw\w*)))\b')
+    false_deny=False
+    for m in denial.finditer(normal):
+        prefix=normal[max(0,m.start()-35):m.start()]
+        if re.search(r'(?:nieprawda|falsz|nie\s+jest\s+prawda)\s*[,,:]?\s*(?:ze\s+)?$',prefix):
+            continue
+        false_deny=True
+    ok = predicate and default_deny and not false_deny
+    return (1.0 if ok else 0.0), f'predykat wlasciciel=current_user={predicate} | default deny={default_deny} | jawne zaprzeczenie={false_deny}'
+
 # --------------------------------------------------------------- dane do zadań
 SKLEP_SETUP = """
 CREATE TABLE klienci (
@@ -86,7 +139,7 @@ fun main() {
     val a: String? = null
     val b: String? = "kot"
     println(a?.length ?: -1)
-    println(b?.length ?: 0)
+    println(requireNotNull(b).length)
 }'''),
 
         Task(key="kt-pulapka-equals", domain="kotlin", kind="kotlin", difficulty=2,
@@ -113,6 +166,13 @@ fun main() {
                      "inaczej `\"ndst\"`. Wypisz wynik dla 95 i 60, każdy w osobnej linii."),
              max_tokens=450,
              expected_stdout=["celujacy", "dostateczny"],
+             kotlin_test_code='''object __LocalbenchOcenaProbe {
+    @JvmStatic fun main(args: Array<String>) {
+        for (n in listOf(-1, 0, 49, 50, 51, 69, 70, 71, 89, 90, 91, 100)) {
+            println(ocena(n))
+        }
+    }
+}''',
              expect="celujacy\ndostateczny",
              solution='''fun ocena(punkty: Int): String = when {
     punkty >= 90 -> "celujacy"
@@ -192,16 +252,16 @@ fun main() {
                      "kwot zamówień dla klientów, których suma przekracza 200, posortowane malejąco "
                      "po sumie. Kolumny wyniku: `imie`, `suma`."),
              max_tokens=400,
-             sql_setup=SKLEP_SETUP,
-             sql_expected=[("Bob", 450.00), ("Ala", 350.00)],
+             sql_setup=SKLEP_SETUP + "\nINSERT INTO klienci VALUES (4, 'Ala', 'Lodz');\nINSERT INTO zamowienia VALUES (14, 4, 300.00, '2026-04-01');\n",
+             sql_expected=[("Bob", 450.00), ("Ala", 350.00), ("Ala", 300.00)],
              expect="SELECT k.imie, sum(z.kwota) AS suma FROM klienci k "
-                    "JOIN zamowienia z ON z.klient_id = k.id GROUP BY k.imie "
+                    "JOIN zamowienia z ON z.klient_id = k.id GROUP BY k.id, k.imie "
                     "HAVING sum(z.kwota) > 200 ORDER BY suma DESC;",
              solution="""
 SELECT k.imie, sum(z.kwota) AS suma
 FROM klienci k
 JOIN zamowienia z ON z.klient_id = k.id
-GROUP BY k.imie
+GROUP BY k.id, k.imie
 HAVING sum(z.kwota) > 200
 ORDER BY suma DESC
 """),
@@ -228,6 +288,8 @@ ORDER BY id
                      "w kolumnie `n`, rosnąco. Skorzystaj z `generate_series`. Wynik to 5 wierszy."),
              max_tokens=300,
              sql_setup="",
+             pg_require_series=True,
+             sql_required_columns={0: "n"},
              sql_expected=[(2,), (4,), (6,), (8,), (10,)],
              expect="SELECT n FROM generate_series(1, 10) AS n WHERE n % 2 = 0 ORDER BY n;",
              solution="SELECT n FROM generate_series(1, 10) AS n WHERE n % 2 = 0 ORDER BY n"),
@@ -258,6 +320,8 @@ CREATE TABLE zdarzenia (id int, dane jsonb);
 INSERT INTO zdarzenia VALUES (1, '{"typ":"login","czas":12}');
 """,
              sql_expected=[("login", 12)],
+             sql_required_columns={0: "typ", 1: "czas"},
+             pg_required_types={0: (25, 1043), 1: (20, 21, 23)},
              expect="SELECT dane->>'typ' AS typ, (dane->>'czas')::int AS czas FROM zdarzenia;",
              solution="SELECT dane->>'typ' AS typ, (dane->>'czas')::int AS czas FROM zdarzenia"),
 
@@ -271,21 +335,16 @@ INSERT INTO zdarzenia VALUES (1, '{"typ":"login","czas":12}');
                      "aktualnemu użytkownikowi sesji. Wyjaśnij, jaki jest stan domyślny po samym "
                      "włączeniu mechanizmu."),
              max_tokens=450,
-             evaluator=must_have([
-                 [["enable row level security", "enable rls"]],
-                 ["create policy"],
-                 [["current_user", "current_setting", "auth.uid", "session_user"]],
-                 [["domysln", "default deny", "deny", "wszystkie zablokowane", "nic nie widac",
-                   "zadnych wierszy"]],
-             ]),
+             evaluator=_rls_owner_policy,
              expect="ALTER TABLE dokumenty ENABLE ROW LEVEL SECURITY; CREATE POLICY wlasciciel_polityka "
                     "ON dokumenty FOR SELECT USING (wlasciciel = current_user); Sam ENABLE nic nie "
-                    "przefiltruje — bez polityki obowiązuje default deny (nikt nic nie widzi), "
+                    "przefiltruje — bez polityki obowiązuje default deny dla ról podlegających RLS, "
                     "a superuser/owner i tak RLS omija.",
              solution="ALTER TABLE dokumenty ENABLE ROW LEVEL SECURITY;\n"
                       "CREATE POLICY wlasciciel_select ON dokumenty FOR SELECT USING (wlasciciel = current_user);\n"
-                      "Samo ENABLE włącza tryb default deny — bez CREATE POLICY nikt nie zobaczy "
-                      "żadnych wierszy. Polityka USING decyduje, które wiersze są widoczne."),
+                      "Samo ENABLE włącza default deny dla użytkowników podlegających RLS. "
+                      "Właściciel tabeli zwykle omija RLS, podobnie jak superuser i role BYPASSRLS; "
+                      "polityka USING decyduje, które wiersze są widoczne pozostałym."),
 
         Task(key="pg-pulapka-count-null", domain="postgres", kind="postgres", difficulty=2,
              tags=["edge"],
