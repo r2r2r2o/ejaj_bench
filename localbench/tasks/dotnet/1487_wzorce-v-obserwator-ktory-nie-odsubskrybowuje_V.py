@@ -1,0 +1,48 @@
+"""wzorce-v-obserwator-ktory-nie-odsubskrybowuje — Wzorce: obserwator, który nigdy nie znika (V)
+
+Poziom V (very hard). Plik wygenerowany w podziale P3
+(jedno zadanie = jeden plik, NNNN = pozycja w rejestrze HEAD).
+"""
+from __future__ import annotations
+
+from localbench.tasks import Task, register
+from localbench.static_eval import must_have
+
+_T: list[Task] = [
+    Task(key="wzorce-v-obserwator-ktory-nie-odsubskrybowuje", domain="wzorce", difficulty=4,
+             tags=["edge"],
+             title="Wzorce: obserwator, który nigdy nie znika (V)",
+             prompt=(
+                 "Aplikacja używa wzorca obserwator: obiekty widoków zapisują się do zdarzeń modelu. "
+                 "Po kilku godzinach pracy pamięć rośnie, a zamknięte okna nadal reagują na "
+                 "zdarzenia. Wyjaśnij przyczynę i jak temu zapobiec systemowo."
+             ),
+             max_tokens=900,
+             evaluator=must_have([
+                 ["referencj", "odwołan", "utrzymuje", "trzyma", "nie zwalnia", "nie zwalnia"],
+                 ["wyciek", "wycieka", "rośnie", "rosnie", "nigdy nie", "nie ginie"],
+                 ["odsubskryb", "odpisz", "wypisz", "unsubscribe", "detach", "remove", "usunięc", "usuniecie"],
+                 ["cykl", "cykliczn", "siln", "silne", "słab", "slab", "weak"],
+                 ["czas życia", "czas zycia", "cykl życia", "cykl zycia", "zakres", "scope", "właściciel", "wlasciciel"],
+             ]),
+             solution=(
+                 "Model trzyma LISTĘ OBSERWATORÓW — czyli SILNE REFERENCJE do widoków — i "
+                 "NIE ZWALNIA ich, dopóki sam żyje. Widok zamknięty znika z ekranu, ale obiekt "
+                 "nadal wisi w rejestrze, więc (a) pamięć ROŚNIE w czasie (WYCIEK), (b) zamknięte "
+                 "okna dalej dostają zdarzenia i reagują. Systemowe rozwiązania: (1) para "
+                 "ODSUB SKRYBUJ/attach-detach wywoływana deterministycznie, najlepiej w miejscu "
+                 "końca CZASU ŻYCIA obiektu (`dispose`, blok `using`/`with`); "
+                 "(2) referencje SŁABE (`weak_ptr`, `WeakReference`) po stronie podmiotu — "
+                 "obserwator znika sam, gdy nikt inny go nie trzyma; (3) jawny WŁAŚCICIEL "
+                 "subskrypcji i zwalnianie w jego ZAKRESIE. Tracing GC może zebrać "
+                 "nieosiągalny cykl silnych referencji; problemem jest ścieżka od korzenia "
+                 "GC przez żyjący model do widoku. Samo liczenie referencji bez detekcji cykli "
+                 "ma inne ograniczenia."
+             ),
+             expect="Podmiot trzyma silne referencje do obserwatorów → wyciek i martwe reakcje; "
+                    "potrzebny detach/dispose, weak reference, jawny właściciel.")
+]
+
+
+def fill() -> None:
+    register(_T)

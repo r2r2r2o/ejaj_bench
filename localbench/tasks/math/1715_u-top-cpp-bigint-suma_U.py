@@ -1,0 +1,50 @@
+"""u-top-cpp-bigint-suma — C++: suma cyfr 2^1000 bez bibliotek
+
+Poziom U (ultra hard). Plik wygenerowany w podziale P3
+(jedno zadanie = jeden plik, NNNN = pozycja w rejestrze HEAD).
+"""
+from __future__ import annotations
+
+from localbench.tasks import Task, register
+
+_T: list[Task] = [
+    Task(key="u-top-cpp-bigint-suma", domain="cpp", difficulty=5,
+             title="C++: suma cyfr 2^1000 bez bibliotek",
+             prompt=(
+                 "Napisz w C++ program, który policzy sumę cyfr 2^1000. Nie możesz używać "
+                 "typów zmiennoprzecinkowych ani bibliotek bigint — musisz trzymać cyfry "
+                 "w tablicy/make ręczne mnożenie przez 2 tysiąc razy. Wypisz samą sumę. "
+                 "Odpowiedz w bloku ```cpp```."
+             ),
+             max_tokens=800,
+             kind="cpp",
+             expected_stdout=["1366"],
+             tags=["code"],
+             # F0527: ręczna arytmetyka (pętla), nie literał ani biblioteka bigint.
+             require_in_code=["for", "while"],
+             forbid_in_code=["1366", "boost", "cpp_int", "multiprecision"],
+             expect="1366. To zadanie na ręczną arytmetykę bigint: tablica cyfr, 1000 razy "
+                    "mnożenie przez 2 z przeniesieniem. `long long` przepełni się (~19 cyfr).",
+             solution=(
+"#include <iostream>\n#include <vector>\n"
+                      "int main() {\n"
+                      "    std::vector<int> cyfry{1};\n"
+                      "    for (int i = 0; i < 1000; i++) {\n"
+                      "        int carry = 0;\n"
+                      "        for (auto &d : cyfry) { int v = d * 2 + carry; d = v % 10; carry = v / 10; }\n"
+                      "        if (carry) cyfry.push_back(carry);\n"
+                      "    }\n"
+                      "    int s = 0; for (int d : cyfry) s += d;\n"
+                      "    std::cout << s << std::endl;\n"
+                      "}"))
+]
+
+
+def fill() -> None:
+    _JEZYK = {"code": "python", "c": "c", "cpp": "cpp", "sql": "sql"}
+    for _t in _T:
+        if _t.solution and "```" not in _t.solution:
+            _jez = _JEZYK.get(_t.kind)
+            if _jez:
+                _t.solution = f"```{_jez}\n{_t.solution}\n```"
+    register(_T)

@@ -1,0 +1,19 @@
+"""test_0169_discarded_dictionary_builtin_does_not_hide_unused_heapq — wyodrębnione z tests/test_audit_heapq_method.py (podział P5: jeden test = jeden plik).
+
+Kod przepisany verbatim; współdzielone helpery/stałe modułu zostały skopiowane.
+"""
+
+from localbench.quality import _evaluate
+from localbench.tasks import get_task
+import pytest
+
+@pytest.mark.parametrize('builtin',['locals','globals','vars'])
+def test_discarded_dictionary_builtin_does_not_hide_unused_heapq(builtin):
+    code=f'''import heapq as h
+def top_k(xs,k):
+ r=h.nlargest(k,xs)
+ {builtin}()
+ out=sorted(xs,reverse=True)[:k] if k>0 else []
+ return out if r else out'''
+    assert _evaluate(get_task('ds-topk-kod'),code)[0]==0
+

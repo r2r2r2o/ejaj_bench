@@ -1,0 +1,42 @@
+"""aws-u-odpornosc-na-awarie — AWS: RTO i RPO w praktyce (ultra hard)
+
+Poziom U (ultra hard). Plik wygenerowany w podziale P3
+(jedno zadanie = jeden plik, NNNN = pozycja w rejestrze HEAD).
+"""
+from __future__ import annotations
+
+from localbench.tasks import Task, register
+from localbench.static_eval import must_have
+
+_T: list[Task] = [
+    Task(key="aws-u-odpornosc-na-awarie", domain="aws", difficulty=5, tags=["statyczna"],
+             title="AWS: RTO i RPO w praktyce (ultra hard)",
+             prompt=(
+                 "Właściciel mówi: „mamy backup S3, więc jesteśmy bezpieczni”. Zaprojektuj "
+                 "odporność na awarię z określonym RTO/RPO i wskaż, gdzie backup nie wystarcza."
+             ),
+             max_tokens=700,
+             evaluator=must_have([
+                 ["rto", "rpo", "czas odtworzenia", "utrata danych", "punkt odtworzenia"],
+                 ["region", "cross-region", "inny region", "drugi region"],
+                 ["dr", "disaster recovery", "pilot light", "warm standby", "active-active",
+                  "odtworzenie", "przełączenie", "przelaczenie"],
+                 ["infrastruktura jako kod", "iac", "terraform", "cloudformation", "odtwarzaln"],
+                 ["ćwiczen", "cwiczen", "test", "dryl", "game day", "sprawdz"],
+                 ["backup nie wystarcza", "backup to nie", "sam backup", "nie odtworzy", "nie wystarczy"],
+             ]),
+             solution=(
+                 "Trzeba zacząć od RTO (jak długo może trwać odtworzenie) i RPO (ile danych można "
+                 "utracić) — one wyznaczają architekturę. Backup sam nie wystarcza: nie odtworzy "
+                 "konfiguracji, sieci ani sekretów, a przy RTO liczonym w minutach odtwarzanie z "
+                 "kopii trwa godziny. Wzorce DR: pilot light, warm standby, active-active — "
+                 "wymagają drugiego regionu i infrastruktury jako kod (Terraform/CloudFormation), "
+                 "żeby środowisko dało się odtworzyć powtarzalnie. Bez ćwiczeń (game day/dryl) plan "
+                 "jest teorią — RTO trzeba zmierzyć, nie założyć."
+             ),
+             expect="RTO/RPO → wzorzec DR w drugim regionie + IaC; backup nie odtworzy całości, ćwiczyć.")
+]
+
+
+def fill() -> None:
+    register(_T)

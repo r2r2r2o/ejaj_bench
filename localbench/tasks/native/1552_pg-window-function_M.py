@@ -1,0 +1,50 @@
+"""pg-window-function — PostgreSQL: funkcja okna (narastająca suma)
+
+Poziom M (middle). Plik wygenerowany w podziale P3
+(jedno zadanie = jeden plik, NNNN = pozycja w rejestrze HEAD).
+"""
+from __future__ import annotations
+
+from localbench.tasks import Task, register
+
+SKLEP_SETUP = """
+CREATE TABLE klienci (
+    id      int PRIMARY KEY,
+    imie    text NOT NULL,
+    miasto  text
+);
+CREATE TABLE zamowienia (
+    id         int PRIMARY KEY,
+    klient_id  int REFERENCES klienci(id),
+    kwota      numeric(10,2) NOT NULL,
+    data       date NOT NULL
+);
+INSERT INTO klienci VALUES (1,'Ala','Warszawa'), (2,'Bob','Kraków'), (3,'Cyril',NULL);
+INSERT INTO zamowienia VALUES
+    (10, 1, 100.00, '2026-01-05'),
+    (11, 1, 250.00, '2026-02-10'),
+    (12, 2,  50.00, '2026-02-11'),
+    (13, 2, 400.00, '2026-03-01');
+"""
+
+_T: list[Task] = [
+    Task(key="pg-window-function", domain="postgres", kind="postgres", difficulty=3,
+             title="PostgreSQL: funkcja okna (narastająca suma)",
+             prompt=("Dla tabeli `zamowienia(id, kwota, data)` wypisz `id`, `kwota` oraz narastającą "
+                     "sumę kwot (`suma_narastajaca`) w kolejności po `id`. Posortuj wynik po `id`."),
+             max_tokens=700,
+             sql_setup=SKLEP_SETUP,
+             sql_expected=[(10, 100.00, 100.00), (11, 250.00, 350.00),
+                           (12, 50.00, 400.00), (13, 400.00, 800.00)],
+             expect="SELECT id, kwota, sum(kwota) OVER (ORDER BY id) AS suma_narastajaca "
+                    "FROM zamowienia ORDER BY id;",
+             solution="""
+SELECT id, kwota, sum(kwota) OVER (ORDER BY id) AS suma_narastajaca
+FROM zamowienia
+ORDER BY id
+""")
+]
+
+
+def fill() -> None:
+    register(_T)

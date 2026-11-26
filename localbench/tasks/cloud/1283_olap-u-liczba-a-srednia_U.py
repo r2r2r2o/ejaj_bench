@@ -1,0 +1,31 @@
+"""olap-u-liczba-a-srednia — OLAP: średnia ze średnich (U)
+
+Poziom U (ultra hard). Plik wygenerowany w podziale P3
+(jedno zadanie = jeden plik, NNNN = pozycja w rejestrze HEAD).
+"""
+from __future__ import annotations
+
+from localbench.tasks import Task, register
+from localbench.static_eval import must_have
+
+_T: list[Task] = [
+    Task(key='olap-u-liczba-a-srednia', domain='olap',
+             difficulty=5,
+             tags=['statyczna'],
+             title='OLAP: średnia ze średnich (U)',
+             prompt='Raport liczy średnią wartość z gotowych średnich z dzielnic, a wynik różni się od średniej po wszystkich rekordach. Dlaczego i co trzeba zmienić w modelu?',
+             max_tokens=1100,
+             evaluator=must_have([
+                 ['średnia ze średnich', 'srednia ze srednich'],
+                 ['wag', 'mianownik', 'liczebnoś', 'liczebnos'],
+                 ['sum', 'licznik', 'agregat addytywn'],
+                 ['nie jest addytywn', 'nieaddytywn', 'addytywn'],
+                 ['ta sama zasada', 'procent', 'wskaźnik'],
+                 ['przechodzenie', 'spójne', 'spojne', 'w górę', 'w gore'],
+             ]),
+             solution='Średnia NIE JEST miarą ADDYTYWNĄ — nie da się jej poprawnie zsumować ani uśrednić z gotowych wartości, bo każda z nich ma inny MIANOWNIK. Policzona „średnia ze średnich” daje każdej dzielnicy tę samą wagę, niezależnie od LICZBY rekordów, i stąd różnica. Poprawnie: w modelu trzymać LICZNIK (SUMA) i MIANOWNIK (LICZBA), a średnią liczyć jako ich iloraz na każdym poziomie. Wtedy przechodzenie w górę i w dół jest spójne. Ta sama zasada dotyczy wskaźników i procentów. Zasada: jeśli miara nie jest addytywna, model musi przechowywać składniki, z których ją policzyć.')
+]
+
+
+def fill() -> None:
+    register(_T)

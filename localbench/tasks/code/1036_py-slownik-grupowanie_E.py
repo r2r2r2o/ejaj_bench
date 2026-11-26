@@ -1,0 +1,30 @@
+"""py-slownik-grupowanie — Python: grupowanie słownika
+
+Poziom E (easy). Plik wygenerowany w podziale P3
+(jedno zadanie = jeden plik, NNNN = pozycja w rejestrze HEAD).
+"""
+from __future__ import annotations
+
+from localbench.tasks import Task, register
+
+_T: list[Task] = [
+    Task(key="py-slownik-grupowanie", domain="python", kind="code", difficulty=2,
+             title="Python: grupowanie słownika",
+             prompt=("Napisz funkcję `grupuj(pary)`, która ze listy par `(klucz, wartosc)` buduje "
+                     "słownik z listami wartości, np. `[('a',1),('b',2),('a',3)]` → "
+                     "`{'a': [1, 3], 'b': [2]}`. Zwróć kod w ```python."),
+             max_tokens=400,
+             test_code='''r = grupuj([('a', 1), ('b', 2), ('a', 3)])
+assert r == {'a': [1, 3], 'b': [2]}, r
+assert grupuj([]) == {}
+print("PASS")''',
+             solution='''def grupuj(pary):
+    out = {}
+    for k, v in pary:
+        out.setdefault(k, []).append(v)
+    return out''')
+]
+
+
+def fill() -> None:
+    register(_T)

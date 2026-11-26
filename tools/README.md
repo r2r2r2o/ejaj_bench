@@ -1,70 +1,68 @@
-# `tools/` — co jest aktywne, co jest źródłem danych, co jest historią
+# `tools/` — mapa skryptów
 
-Ocena zewnętrzna (P2): „The root contains a diverging nested llm-bench copy
-... Canonicalize the source tree without deleting unreviewed work". W tym
-workspace nie ma zagnieżdżonej kopii (zob. `archive/README.md`), ale `tools/`
-ma ~50 skryptów bez żadnej mapy. Poniżej jedyna lista rozstrzygająca, który
-plik wolno zmieniać, a który jest tylko zapisem historii.
+`tools/` nie jest pakietem dystrybuowanym (`pyproject.toml`: `include = ["localbench*"]`).
+Testy importują z niego wybrane moduły, dlatego `tools/__init__.py` istnieje jawnie.
 
-**Nic nie zostało usunięte.** Klasyfikacja, nie kasowanie.
-
-## A. Bramki — wołane przez CI i `tools/gates.sh`
+## A. Bramki — wołane przez `tools/gates.sh` i CI
 
 | plik | co robi | oczekiwany kod |
 |---|---|---|
-| `gates.sh` | **jedyny** skrypt bramek; uruchamia wszystko SZEREGOWO | 0 |
+| `gates.sh` | **jedyny** skrypt bramek; uruchamia wszystko SZEREGOWO (AST → pytest → `localbench sandbox` → `list --tasks` → manifest; w trybie pełnym dodatkowo `validate_tasks.py` i `audit_answers.py`) | 0 |
 | `validate_tasks.py` | wzorcowa odpowiedź każdego z 1786 zadań daje 1.0 | 0, `problemy: 0` |
-| `audit_answers.py` | kontrprzykłady: zaprzeczenie, odwrócony sens, parafrazy | **1** (niepusty `bad`), `INFRASTRUKTURA: 0` |
+| `audit_answers.py` | kontrprzykłady (zaprzeczenie, odwrócony sens, parafrazy, podmieniona liczba); RC=1 przy niepustym `bad` | **1**, `INFRASTRUKTURA: 0` |
 | `tasks_version.py` | CLI do `localbench.tasks_version` (CONTENT/RUBRIC/SET) | 0 |
+| `e2e/przebieg_pozytywny.py`, `e2e/przebieg_negatywny.py` | pełny przebieg na atrapie serwera (patrz `tools/e2e/README.md`) | 0 |
 
-`audit_answers.py` zwraca 1 zawsze, gdy `bad` nie jest pusty. To nie jest
-błąd — to sygnał „są zadania do ręcznej weryfikacji". `gates.sh` sprawdza
-ten kod jawnie i odróżnia go od prawdziwej awarii.
+`audit_answers.py` zwraca 1 zawsze, gdy `bad` nie jest pusty. To sygnał „są zadania do
+ręcznej weryfikacji", nie błąd — `gates.sh` sprawdza ten kod jawnie.
 
-**Uwaga (#86):** nie wolno uruchamiać tych bramek równolegle z pełnym
-`pytest`. Pierwsza próba dała `1 failed / 383 passed` i `VAL=1`
-(1782/1786) — 4 zadania `postgres` dostały `TIMEOUT po 60s` przez przeciążenie
-CPU, mimo że PGlite było zainstalowane. Po powtórzeniu szeregowym:
-`384 passed`, `1786/1786`, `297/1489/11990`.
+## B. Moduły importowane przez testy — NIE przenosić bez zmiany testów
 
-## B. Biblioteki importowane przez testy — NIE przenosić
-
-`tests/test_localbench.py` robi `from tools.<x> import ...`. `tools/` nie ma
-`__init__.py`, ale jest pakietem namespace (Python 3.3+); dodaliśmy jawny
-`__init__.py`, żeby CI nie zależało od tej cechy.
-
-* `audit_answers.py` — `_drop_concept_conservative`, `build_cases`,
-  `flip_semantics`, `run_audit`
+* `audit_answers.py` — `_drop_concept_conservative`, `build_cases`, `flip_semantics`, `run_audit`
 * `audit_max_tokens.py` — `z_przebiegu`
 * `podnies_max_tokens.py` — `plan`
-* `tasks_version.py` — test pilnuje, żeby `runner.py` nie importował
-  niepakietowanego `tools.tasks_version`
+* `validate_tasks.py` — `reference_answer`
+* `tasks_version.py`
+* `uruchom_wsl.py` — `select_wsl_python`, `check_wsl`, `plan_args`
 
-## C. Generatory danych — aktywne źródło, nie „stare skrypty"
+## C. Zadania — dopisywanie i wersjonowanie
 
-`etap35_data/` (26 plików) buduje `localbench/tasks/etap35_h.py`,
-`etap35_v.py`, `etap35_u.py`. `README.md` i `docs/przewodnik.md` §etap 35
-opisują przepływ `w1.py`/`w3.py` → V, `w2.py`/`w4–w6.py` → U,
-`buduj_*.py` → generator, `tagi_static.py` → tag `statyczna`. Zostają na
-miejscu.
+`tools/tasks_version.py` nie jest duplikatem logiki — to cienka otoczka CLI
+importująca `localbench.tasks_version` (CONTENT/RUBRIC/SET). Nowe zadania dodaje
+się wprost w `localbench/tasks/<kategoria>/<moduł>.py` (mapa: docs/przewodnik.md §9; nowy moduł dopisujesz do jawnej listy importów w `localbench/tasks/__init__.py::_load()`); po zmianie zadań trzeba odpalić
+bramek (patrz `docs/CI.md`) i zregenerować manifest.
 
-## D. Środowisko / mock-serwery
+## D. Środowisko / mock-serwery / uruchamianie
 
-`mock_llama.py`, `mock_lmstudio.py`, `przygotuj_narzedzia.py`,
-`sprawdz_toolchainy.sh`, `pobierz_toolchainy.bat`, `Uruchom-Windows.bat`,
-`pg/` (PGlite + `run_sql.mjs`), `kotlinc/`, `demo_offline.sh`,
-`backup_wynikow.sh`, `sprzataj_wyniki.sh`, `e2e/`.
+* `mock_llama.py`, `mock_lmstudio.py` — atrapy serwerów do testów i `demo_offline.sh`
+* `demo_offline.sh` — demo raportu bez modeli (3 mocki)
+* `przygotuj_narzedzia.py` — instaluje/odtwarza toolchainy (C/C++, Node, JDK, Kotlin, PGlite)
+* `sprawdz_toolchainy.sh`, `pobierz_toolchainy.{sh,bat}`, `setup-full-env.sh`, `szukaj_python.bat` — diagnostyka/pobieranie narzędzi
+* `backup_wynikow.sh`, `sprzataj_wyniki.sh` — higiena katalogu `results/`
+* `pg/` — runner PGlite (`run_sql.mjs`, `plan_polynomial.mjs`, `package-lock.json`); `pg/node_modules` jest w `.gitignore`, po restarcie: `cd tools/pg && npm ci`
+* `Uruchom-Windows.bat`, `uruchom_wsl.py` — uruchamianie na Windows / przez WSL2
 
-`pg/node_modules` i `kotlinc/` są w `.gitignore` (27 MB / 72 MB). Po restarcie
-workspace: `cd tools/pg && npm ci` — to nie jest regresja kodu.
+## E. Audyty bezpieczeństwa punktacji — nie w CI, ale zademonstrowane jako działające
 
-## E. Audyty jednorazowe — zachowane, nie w CI
+Nie są importowane przez testy ani wołane przez `gates.sh` (AST bramki obejmuje
+tylko: `validate_tasks.py`, `audit_answers.py`, `tasks_version.py`,
+`audit_max_tokens.py`, `podnies_max_tokens.py`, `tools/__init__.py`).
+Sprawdzone na bieżącym rejestrze 2026-11-26 — wszystkie działają:
 
-`audit_klucze.py`, `audit_wyciek.py`, `audit_promptow.py`, `audit_liczby.py`,
-`audit_duplikaty.py`, `audyt_kryteriow.py`, `popraw_max_tokens.py`,
-`_pomiar.py`, `etap35_data/test_*.py`, `etap35_data/patch_*.py`.
+| plik | co sprawdza | wynik na bieżącym rejestrze |
+|---|---|---|
+| `audit_promptow.py` | empirycznie: czy `_evaluate(task, prompt)` daje punkty (zadanie zdradza odpowiedź) | mat. 66/66 OK; `--dziedzina`, `--key` do zawężania |
+| `audit_wyciek.py` | statycznie: czy frazy z `requires`/`pairs` są już w prompcie | 562 częściowo zdradzone, **0 w pełni** |
+| `audit_liczby.py` | czy `expected` (`number_is`) stoi w prompcie | 0 problemów (52 zadania liczbowe) |
+| `audit_klucze.py` | swoistość pojedynczych kluczy (zdania neutralne, inne zadania) | 0 kluczy zdolnych zaliczyć sam próg |
+| `audit_duplikaty.py` | powtórki klucza/promptu/rozwiązania (Jaccard) | 0 powt. kluczy/promptów; 40 par ≥ 0.55 (do ręcznej oceny) |
+| `audyt_kryteriow.py` | fałszywe pozytywy/negatywy na REALNYM przebiegu (`--run A.json [--run B.json]`) | działa; wymaga świeżego przebiegu — stary sample (2026-11-10) daje 0 trafień, bo 45/113 ocen zmieniło się po zaostrzeniu wzorców w rejestrze |
 
-To zapis historycznych diagnoz (partie #68–#85). Nie są importowane przez
-testy ani wołane przez `gates.sh`. Zostają, bo ocena wprost zakazuje usuwania
-niezrecenzowanej pracy; gdyby któryś okazał się potrzebny, najpierw recenzja,
-potem przeniesienie do A/B.
+Uwagi: `audyt_kryteriow.py` potrzebuje JSON-a z `models[].quality.tasks[]`
+(np. świeże `results/latest.json` po `localbench run`) — wyniki przebiegów
+sprzed zaostrzenia wzorców NIE są porównywalne z bieżącym rejestrem. Żaden z
+tych audytów nie jest bramką — to narzędzia diagnostyczne do ręcznej
+weryfikacji przy dodawaniu zadań; bramką pozostają `audit_answers.py` +
+`validate_tasks.py`. `audit_promptow.py` przy `kind=code/bash` uruchamia
+ewaluację (w tmpdir, fail-closed bez izolacji) — zawężaj flagami
+`--dziedzina`/`--key`.

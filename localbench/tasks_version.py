@@ -543,7 +543,7 @@ def sygnatura_zadania(zad, oceniacz, *, grader_behaviour=None) -> dict:
             beh.append('shard07:' + shard07_rubrics[zad.key])
         # Wzorce próbek same nie obejmują odwróconych etykiet i kontrprzykładów
         # shardu 08. Wersję należy podnosić przy zmianie zachowania tych rubryk.
-        from .tasks import _shard08_review, _shard08_semantic
+        from .tasks._internal import shard08_review as _shard08_review, shard08_semantic as _shard08_semantic
         if zad.key in _shard08_review.STRUCTURED:
             beh.append('shard08:structured-labelled-v1')
         if zad.key in {'prog-http', 'mat-macierz-jednostkowa', 'pl-gramatyka-przypadki', 'pl-homonimy',
@@ -561,7 +561,7 @@ def sygnatura_zadania(zad, oceniacz, *, grader_behaviour=None) -> dict:
             beh.append('shards07-10:adjudicated-residuals-v1')
         if zad.key in _shard08_semantic.RUBRICS:
             beh.append('shard08:limited-text-contradiction-v1')
-        from .tasks._shard08_contradictions import PATTERNS as shard08_contradictions
+        from .tasks._internal.shard08_contradictions import PATTERNS as shard08_contradictions
         if zad.key in shard08_contradictions:
             beh.append('shard08:explicit-false-statements-v1')
         if zad.key in {'xml-u-rekonstrukcja-dokumentu', 'xml-u-streaming-bardzo-duzy',

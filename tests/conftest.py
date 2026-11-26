@@ -88,8 +88,7 @@ def pytest_configure(config):
 def pytest_collection_modifyitems(items):
     for item in items:
         nazwa = item.name
-        if (nazwa.startswith(TOOLCHAIN_PREFIXES)
-                or "test_narzedzia.py" in item.nodeid):
+        if nazwa.startswith(TOOLCHAIN_PREFIXES):
             item.add_marker(pytest.mark.toolchain)
         if nazwa in SLOW_NAMES:
             item.add_marker(pytest.mark.slow)

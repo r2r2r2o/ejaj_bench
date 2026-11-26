@@ -10,8 +10,8 @@
       "fixtures": [
         "tests/f0010_f0013_exact_original.json"
       ],
-      "test": "tests/test_f0010_f0013_original.py::test_exact_report_payloads_are_not_just_normalized_equivalents",
-      "runtime_test": "tests/test_f0010_dotnet_runtime.py::test_exact_report_odd_code_real_dotnet",
+      "test": "tests/test_0395_exact_report_payloads_are_not_just_normalized_equivalents.py::test_exact_report_payloads_are_not_just_normalized_equivalents",
+      "runtime_test": "tests/test_0039_exact_report_odd_code_real_dotnet.py::test_exact_report_odd_code_real_dotnet",
       "scope": "C# statycznie oraz opcjonalny wykonawczy test .NET dla tego samego payloadu; wymaga SDK"
     },
     {
@@ -22,7 +22,7 @@
       "fixtures": [
         "tests/f0010_f0013_exact_original.json"
       ],
-      "test": "tests/test_f0010_f0013_original.py::test_exact_report_payloads_are_not_just_normalized_equivalents",
+      "test": "tests/test_0395_exact_report_payloads_are_not_just_normalized_equivalents.py::test_exact_report_payloads_are_not_just_normalized_equivalents",
       "runtime_test": null,
       "scope": "aktywna ocena zadania; konkretny przypadek, nie dowód ogólnej poprawności"
     },
@@ -34,7 +34,7 @@
       "fixtures": [
         "tests/f0034_f0133_original_observations.json"
       ],
-      "test": "tests/test_main_executable_replays.py::test_reproduced_case_and_current_reference",
+      "test": "tests/test_0979_reproduced_case_and_current_reference.py::test_reproduced_case_and_current_reference",
       "runtime_test": null,
       "scope": "aktywna ocena zadania; konkretny przypadek, nie dowód ogólnej poprawności"
     },
@@ -46,7 +46,7 @@
       "fixtures": [
         "tests/f0034_f0133_original_observations.json"
       ],
-      "test": "tests/test_main_executable_replays.py::test_reproduced_case_and_current_reference",
+      "test": "tests/test_0979_reproduced_case_and_current_reference.py::test_reproduced_case_and_current_reference",
       "runtime_test": null,
       "scope": "aktywna ocena zadania; konkretny przypadek, nie dowód ogólnej poprawności"
     },
@@ -58,7 +58,7 @@
       "fixtures": [
         "tests/f0034_f0133_original_observations.json"
       ],
-      "test": "tests/test_main_executable_replays.py::test_reproduced_case_and_current_reference",
+      "test": "tests/test_0979_reproduced_case_and_current_reference.py::test_reproduced_case_and_current_reference",
       "runtime_test": null,
       "scope": "aktywna ocena zadania; konkretny przypadek, nie dowód ogólnej poprawności"
     },
@@ -70,7 +70,7 @@
       "fixtures": [
         "tests/f0034_f0133_original_observations.json"
       ],
-      "test": "tests/test_main_executable_replays.py::test_reproduced_case_and_current_reference",
+      "test": "tests/test_0979_reproduced_case_and_current_reference.py::test_reproduced_case_and_current_reference",
       "runtime_test": null,
       "scope": "aktywna ocena zadania; konkretny przypadek, nie dowód ogólnej poprawności"
     },
@@ -82,7 +82,7 @@
       "fixtures": [
         "tests/f0034_f0133_original_observations.json"
       ],
-      "test": "tests/test_main_executable_replays.py::test_reproduced_case_and_current_reference",
+      "test": "tests/test_0979_reproduced_case_and_current_reference.py::test_reproduced_case_and_current_reference",
       "runtime_test": null,
       "scope": "aktywna ocena zadania; konkretny przypadek, nie dowód ogólnej poprawności"
     },
@@ -94,7 +94,7 @@
       "fixtures": [
         "tests/f0034_f0133_original_observations.json"
       ],
-      "test": "tests/test_main_executable_replays.py::test_reproduced_case_and_current_reference",
+      "test": "tests/test_0979_reproduced_case_and_current_reference.py::test_reproduced_case_and_current_reference",
       "runtime_test": null,
       "scope": "aktywna ocena zadania; konkretny przypadek, nie dowód ogólnej poprawności"
     },
@@ -106,7 +106,7 @@
       "fixtures": [
         "tests/f0034_f0133_original_observations.json"
       ],
-      "test": "tests/test_main_executable_replays.py::test_reproduced_case_and_current_reference",
+      "test": "tests/test_0979_reproduced_case_and_current_reference.py::test_reproduced_case_and_current_reference",
       "runtime_test": null,
       "scope": "aktywna ocena zadania; konkretny przypadek, nie dowód ogólnej poprawności"
     },
@@ -118,7 +118,7 @@
       "fixtures": [
         "tests/f0034_f0133_original_observations.json"
       ],
-      "test": "tests/test_main_executable_replays.py::test_reproduced_case_and_current_reference",
+      "test": "tests/test_0979_reproduced_case_and_current_reference.py::test_reproduced_case_and_current_reference",
       "runtime_test": null,
       "scope": "aktywna ocena zadania; konkretny przypadek, nie dowód ogólnej poprawności"
     },
@@ -130,7 +130,7 @@
       "fixtures": [
         "tests/f0034_f0133_original_observations.json"
       ],
-      "test": "tests/test_main_executable_replays.py::test_reproduced_case_and_current_reference",
+      "test": "tests/test_0979_reproduced_case_and_current_reference.py::test_reproduced_case_and_current_reference",
       "runtime_test": null,
       "scope": "aktywna ocena zadania; konkretny przypadek, nie dowód ogólnej poprawności"
     },
@@ -142,7 +142,7 @@
       "fixtures": [
         "tests/f0034_f0133_original_observations.json"
       ],
-      "test": "tests/test_main_executable_replays.py::test_reproduced_case_and_current_reference",
+      "test": "tests/test_0979_reproduced_case_and_current_reference.py::test_reproduced_case_and_current_reference",
       "runtime_test": null,
       "scope": "aktywna ocena zadania; konkretny przypadek, nie dowód ogólnej poprawności"
     },
@@ -154,7 +154,7 @@
       "fixtures": [
         "tests/f0034_f0133_original_observations.json"
       ],
-      "test": "tests/test_main_executable_replays.py::test_reproduced_case_and_current_reference",
+      "test": "tests/test_0979_reproduced_case_and_current_reference.py::test_reproduced_case_and_current_reference",
       "runtime_test": null,
       "scope": "aktywna ocena zadania; konkretny przypadek, nie dowód ogólnej poprawności"
     },
@@ -166,7 +166,7 @@
       "fixtures": [
         "tests/f0034_f0133_original_observations.json"
       ],
-      "test": "tests/test_main_executable_replays.py::test_reproduced_case_and_current_reference",
+      "test": "tests/test_0979_reproduced_case_and_current_reference.py::test_reproduced_case_and_current_reference",
       "runtime_test": null,
       "scope": "aktywna ocena zadania; konkretny przypadek, nie dowód ogólnej poprawności"
     },
@@ -178,7 +178,7 @@
       "fixtures": [
         "tests/f0034_f0133_original_observations.json"
       ],
-      "test": "tests/test_main_executable_replays.py::test_reproduced_case_and_current_reference",
+      "test": "tests/test_0979_reproduced_case_and_current_reference.py::test_reproduced_case_and_current_reference",
       "runtime_test": null,
       "scope": "aktywna ocena zadania; konkretny przypadek, nie dowód ogólnej poprawności"
     },
@@ -190,7 +190,7 @@
       "fixtures": [
         "tests/f0034_f0133_original_observations.json"
       ],
-      "test": "tests/test_main_executable_replays.py::test_reproduced_case_and_current_reference",
+      "test": "tests/test_0979_reproduced_case_and_current_reference.py::test_reproduced_case_and_current_reference",
       "runtime_test": null,
       "scope": "aktywna ocena zadania; konkretny przypadek, nie dowód ogólnej poprawności"
     },
@@ -202,7 +202,7 @@
       "fixtures": [
         "tests/f0034_f0133_original_observations.json"
       ],
-      "test": "tests/test_main_executable_replays.py::test_reproduced_case_and_current_reference",
+      "test": "tests/test_0979_reproduced_case_and_current_reference.py::test_reproduced_case_and_current_reference",
       "runtime_test": null,
       "scope": "aktywna ocena zadania; konkretny przypadek, nie dowód ogólnej poprawności"
     },
@@ -214,7 +214,7 @@
       "fixtures": [
         "tests/f0034_f0133_original_observations.json"
       ],
-      "test": "tests/test_main_executable_replays.py::test_reproduced_case_and_current_reference",
+      "test": "tests/test_0979_reproduced_case_and_current_reference.py::test_reproduced_case_and_current_reference",
       "runtime_test": null,
       "scope": "aktywna ocena zadania; konkretny przypadek, nie dowód ogólnej poprawności"
     },
@@ -226,7 +226,7 @@
       "fixtures": [
         "tests/f0034_f0133_original_observations.json"
       ],
-      "test": "tests/test_main_executable_replays.py::test_reproduced_case_and_current_reference",
+      "test": "tests/test_0979_reproduced_case_and_current_reference.py::test_reproduced_case_and_current_reference",
       "runtime_test": null,
       "scope": "aktywna ocena zadania; konkretny przypadek, nie dowód ogólnej poprawności"
     },
@@ -238,7 +238,7 @@
       "fixtures": [
         "tests/f0034_f0133_original_observations.json"
       ],
-      "test": "tests/test_main_executable_replays.py::test_reproduced_case_and_current_reference",
+      "test": "tests/test_0979_reproduced_case_and_current_reference.py::test_reproduced_case_and_current_reference",
       "runtime_test": null,
       "scope": "aktywna ocena zadania; konkretny przypadek, nie dowód ogólnej poprawności"
     },
@@ -250,7 +250,7 @@
       "fixtures": [
         "tests/f0034_f0133_original_observations.json"
       ],
-      "test": "tests/test_main_executable_replays.py::test_reproduced_case_and_current_reference",
+      "test": "tests/test_0979_reproduced_case_and_current_reference.py::test_reproduced_case_and_current_reference",
       "runtime_test": null,
       "scope": "aktywna ocena zadania; konkretny przypadek, nie dowód ogólnej poprawności"
     },
@@ -262,7 +262,7 @@
       "fixtures": [
         "tests/f0128_original_answers.json"
       ],
-      "test": "tests/test_f0126_f0128_f0142_original.py::test_historical_bad_and_current_reference",
+      "test": "tests/test_0434_historical_bad_and_current_reference.py::test_historical_bad_and_current_reference",
       "runtime_test": null,
       "scope": "aktywna ocena zadania; konkretny przypadek, nie dowód ogólnej poprawności"
     },
@@ -274,7 +274,7 @@
       "fixtures": [
         "tests/f0128_original_answers.json"
       ],
-      "test": "tests/test_f0126_f0128_f0142_original.py::test_historical_bad_and_current_reference",
+      "test": "tests/test_0434_historical_bad_and_current_reference.py::test_historical_bad_and_current_reference",
       "runtime_test": null,
       "scope": "aktywna ocena zadania; konkretny przypadek, nie dowód ogólnej poprawności"
     },
@@ -286,7 +286,7 @@
       "fixtures": [
         "tests/f0128_original_answers.json"
       ],
-      "test": "tests/test_f0126_f0128_f0142_original.py::test_historical_bad_and_current_reference",
+      "test": "tests/test_0434_historical_bad_and_current_reference.py::test_historical_bad_and_current_reference",
       "runtime_test": null,
       "scope": "aktywna ocena zadania; konkretny przypadek, nie dowód ogólnej poprawności"
     },
@@ -298,7 +298,7 @@
       "fixtures": [
         "tests/f0128_original_answers.json"
       ],
-      "test": "tests/test_f0126_f0128_f0142_original.py::test_historical_bad_and_current_reference",
+      "test": "tests/test_0434_historical_bad_and_current_reference.py::test_historical_bad_and_current_reference",
       "runtime_test": null,
       "scope": "aktywna ocena zadania; konkretny przypadek, nie dowód ogólnej poprawności"
     },
@@ -310,7 +310,7 @@
       "fixtures": [
         "tests/f0128_original_answers.json"
       ],
-      "test": "tests/test_f0126_f0128_f0142_original.py::test_historical_bad_and_current_reference",
+      "test": "tests/test_0434_historical_bad_and_current_reference.py::test_historical_bad_and_current_reference",
       "runtime_test": null,
       "scope": "aktywna ocena zadania; konkretny przypadek, nie dowód ogólnej poprawności"
     },
@@ -322,7 +322,7 @@
       "fixtures": [
         "tests/f0034_f0133_original_observations.json"
       ],
-      "test": "tests/test_main_executable_replays.py::test_reproduced_case_and_current_reference",
+      "test": "tests/test_0979_reproduced_case_and_current_reference.py::test_reproduced_case_and_current_reference",
       "runtime_test": null,
       "scope": "aktywna ocena zadania; konkretny przypadek, nie dowód ogólnej poprawności"
     },
@@ -334,7 +334,7 @@
       "fixtures": [
         "tests/f0034_f0133_original_observations.json"
       ],
-      "test": "tests/test_main_executable_replays.py::test_reproduced_case_and_current_reference",
+      "test": "tests/test_0979_reproduced_case_and_current_reference.py::test_reproduced_case_and_current_reference",
       "runtime_test": null,
       "scope": "aktywna ocena zadania; konkretny przypadek, nie dowód ogólnej poprawności"
     },
@@ -346,7 +346,7 @@
       "fixtures": [
         "tests/f0144_original.json"
       ],
-      "test": "tests/test_f0144_original_git.py::test_original_is_below_threshold_and_reference_passes",
+      "test": "tests/test_0065_original_is_below_threshold_and_reference_passes.py::test_original_is_below_threshold_and_reference_passes",
       "runtime_test": null,
       "scope": "zaufany adapter subprocess, Git Bash po normalizacji, bez Windows i bez oceny izolacji"
     },
@@ -358,7 +358,7 @@
       "fixtures": [
         "tests/f0144_original.json"
       ],
-      "test": "tests/test_f0144_original_git.py::test_original_is_below_threshold_and_reference_passes",
+      "test": "tests/test_0065_original_is_below_threshold_and_reference_passes.py::test_original_is_below_threshold_and_reference_passes",
       "runtime_test": null,
       "scope": "zaufany adapter subprocess, Git Bash po normalizacji, bez Windows i bez oceny izolacji"
     },
@@ -370,7 +370,7 @@
       "fixtures": [
         "tests/f0144_original.json"
       ],
-      "test": "tests/test_f0144_original_git.py::test_original_is_below_threshold_and_reference_passes",
+      "test": "tests/test_0065_original_is_below_threshold_and_reference_passes.py::test_original_is_below_threshold_and_reference_passes",
       "runtime_test": null,
       "scope": "zaufany adapter subprocess, Git Bash po normalizacji, bez Windows i bez oceny izolacji"
     },
@@ -382,7 +382,7 @@
       "fixtures": [
         "tests/f0144_original.json"
       ],
-      "test": "tests/test_f0144_original_git.py::test_original_is_below_threshold_and_reference_passes",
+      "test": "tests/test_0065_original_is_below_threshold_and_reference_passes.py::test_original_is_below_threshold_and_reference_passes",
       "runtime_test": null,
       "scope": "zaufany adapter subprocess, Git Bash po normalizacji, bez Windows i bez oceny izolacji"
     },
@@ -394,7 +394,7 @@
       "fixtures": [
         "tests/f0144_original.json"
       ],
-      "test": "tests/test_f0144_original_git.py::test_original_is_below_threshold_and_reference_passes",
+      "test": "tests/test_0065_original_is_below_threshold_and_reference_passes.py::test_original_is_below_threshold_and_reference_passes",
       "runtime_test": null,
       "scope": "zaufany adapter subprocess, Git Bash po normalizacji, bez Windows i bez oceny izolacji"
     },
@@ -406,7 +406,7 @@
       "fixtures": [
         "tests/f0144_original.json"
       ],
-      "test": "tests/test_f0144_original_git.py::test_original_is_below_threshold_and_reference_passes",
+      "test": "tests/test_0065_original_is_below_threshold_and_reference_passes.py::test_original_is_below_threshold_and_reference_passes",
       "runtime_test": null,
       "scope": "zaufany adapter subprocess, Git Bash po normalizacji, bez Windows i bez oceny izolacji"
     },
@@ -418,7 +418,7 @@
       "fixtures": [
         "tests/f0144_original.json"
       ],
-      "test": "tests/test_f0144_original_git.py::test_original_is_below_threshold_and_reference_passes",
+      "test": "tests/test_0065_original_is_below_threshold_and_reference_passes.py::test_original_is_below_threshold_and_reference_passes",
       "runtime_test": null,
       "scope": "zaufany adapter subprocess, Git Bash po normalizacji, bez Windows i bez oceny izolacji"
     },
@@ -430,7 +430,7 @@
       "fixtures": [
         "tests/f0160_f0210_f0211_original_answers.json"
       ],
-      "test": "tests/test_f0160_f0210_f0211_original.py::test_original",
+      "test": "tests/test_0441_original.py::test_original",
       "runtime_test": null,
       "scope": "aktywna ocena zadania; konkretny przypadek, nie dowód ogólnej poprawności"
     },
@@ -442,7 +442,7 @@
       "fixtures": [
         "tests/f0160_f0210_f0211_original_answers.json"
       ],
-      "test": "tests/test_f0160_f0210_f0211_original.py::test_original",
+      "test": "tests/test_0441_original.py::test_original",
       "runtime_test": null,
       "scope": "aktywna ocena zadania; konkretny przypadek, nie dowód ogólnej poprawności"
     },
@@ -454,7 +454,7 @@
       "fixtures": [
         "tests/f0160_f0210_f0211_original_answers.json"
       ],
-      "test": "tests/test_f0160_f0210_f0211_original.py::test_original",
+      "test": "tests/test_0441_original.py::test_original",
       "runtime_test": null,
       "scope": "aktywna ocena zadania; konkretny przypadek, nie dowód ogólnej poprawności"
     },
@@ -466,7 +466,7 @@
       "fixtures": [
         "tests/f0160_f0210_f0211_original_answers.json"
       ],
-      "test": "tests/test_f0160_f0210_f0211_original.py::test_original",
+      "test": "tests/test_0441_original.py::test_original",
       "runtime_test": null,
       "scope": "aktywna ocena zadania; konkretny przypadek, nie dowód ogólnej poprawności"
     },
@@ -478,7 +478,7 @@
       "fixtures": [
         "tests/f0161_f0163_original_answers.json"
       ],
-      "test": "tests/test_f0161_f0163_original.py::test_original_and_current_reference",
+      "test": "tests/test_0442_original_and_current_reference.py::test_original_and_current_reference",
       "runtime_test": null,
       "scope": "aktywna ocena zadania; konkretny przypadek, nie dowód ogólnej poprawności"
     },
@@ -490,7 +490,7 @@
       "fixtures": [
         "tests/f0161_f0163_original_answers.json"
       ],
-      "test": "tests/test_f0161_f0163_original.py::test_original_and_current_reference",
+      "test": "tests/test_0442_original_and_current_reference.py::test_original_and_current_reference",
       "runtime_test": null,
       "scope": "aktywna ocena zadania; konkretny przypadek, nie dowód ogólnej poprawności"
     },
@@ -502,7 +502,7 @@
       "fixtures": [
         "tests/f0161_f0163_original_answers.json"
       ],
-      "test": "tests/test_f0161_f0163_original.py::test_original_and_current_reference",
+      "test": "tests/test_0442_original_and_current_reference.py::test_original_and_current_reference",
       "runtime_test": null,
       "scope": "aktywna ocena zadania; konkretny przypadek, nie dowód ogólnej poprawności"
     },
@@ -514,7 +514,7 @@
       "fixtures": [
         "tests/f0161_f0163_original_answers.json"
       ],
-      "test": "tests/test_f0161_f0163_original.py::test_original_and_current_reference",
+      "test": "tests/test_0442_original_and_current_reference.py::test_original_and_current_reference",
       "runtime_test": null,
       "scope": "aktywna ocena zadania; konkretny przypadek, nie dowód ogólnej poprawności"
     },
@@ -526,7 +526,7 @@
       "fixtures": [
         "tests/f0161_f0163_original_answers.json"
       ],
-      "test": "tests/test_f0161_f0163_original.py::test_original_and_current_reference",
+      "test": "tests/test_0442_original_and_current_reference.py::test_original_and_current_reference",
       "runtime_test": null,
       "scope": "aktywna ocena zadania; konkretny przypadek, nie dowód ogólnej poprawności"
     },
@@ -538,7 +538,7 @@
       "fixtures": [
         "tests/f0161_f0163_original_answers.json"
       ],
-      "test": "tests/test_f0161_f0163_original.py::test_original_and_current_reference",
+      "test": "tests/test_0442_original_and_current_reference.py::test_original_and_current_reference",
       "runtime_test": null,
       "scope": "aktywna ocena zadania; konkretny przypadek, nie dowód ogólnej poprawności"
     },
@@ -550,7 +550,7 @@
       "fixtures": [
         "tests/f0161_f0163_original_answers.json"
       ],
-      "test": "tests/test_f0161_f0163_original.py::test_original_and_current_reference",
+      "test": "tests/test_0442_original_and_current_reference.py::test_original_and_current_reference",
       "runtime_test": null,
       "scope": "aktywna ocena zadania; konkretny przypadek, nie dowód ogólnej poprawności"
     },
@@ -562,7 +562,7 @@
       "fixtures": [
         "tests/f0186_original_answers.json"
       ],
-      "test": "tests/test_f0186_original_constraints.py::test_original_bad_and_reference",
+      "test": "tests/test_0028_original_bad_and_reference.py::test_original_bad_and_reference",
       "runtime_test": null,
       "scope": "instr-json: walidacja formatu, bez uruchamiania kodu"
     },
@@ -574,7 +574,7 @@
       "fixtures": [
         "tests/f0194_f0196_original_answers.json"
       ],
-      "test": "tests/test_f0194_f0196_pglite.py::test_original_cases",
+      "test": "tests/test_0305_original_cases.py::test_original_cases",
       "runtime_test": null,
       "scope": "runner PGlite, nie zewnętrzny serwer PostgreSQL"
     },
@@ -586,7 +586,7 @@
       "fixtures": [
         "tests/f0194_f0196_original_answers.json"
       ],
-      "test": "tests/test_f0194_f0196_pglite.py::test_original_cases",
+      "test": "tests/test_0305_original_cases.py::test_original_cases",
       "runtime_test": null,
       "scope": "runner PGlite, nie zewnętrzny serwer PostgreSQL"
     },
@@ -598,7 +598,7 @@
       "fixtures": [
         "tests/f0194_f0196_original_answers.json"
       ],
-      "test": "tests/test_f0194_f0196_pglite.py::test_original_cases",
+      "test": "tests/test_0305_original_cases.py::test_original_cases",
       "runtime_test": null,
       "scope": "runner PGlite, nie zewnętrzny serwer PostgreSQL"
     },
@@ -610,7 +610,7 @@
       "fixtures": [
         "tests/f0194_f0196_original_answers.json"
       ],
-      "test": "tests/test_f0194_f0196_pglite.py::test_original_cases",
+      "test": "tests/test_0305_original_cases.py::test_original_cases",
       "runtime_test": null,
       "scope": "runner PGlite, nie zewnętrzny serwer PostgreSQL"
     },
@@ -622,7 +622,7 @@
       "fixtures": [
         "tests/f0194_f0196_original_answers.json"
       ],
-      "test": "tests/test_f0194_f0196_pglite.py::test_original_cases",
+      "test": "tests/test_0305_original_cases.py::test_original_cases",
       "runtime_test": null,
       "scope": "runner PGlite, nie zewnętrzny serwer PostgreSQL"
     },
@@ -634,7 +634,7 @@
       "fixtures": [
         "tests/f0194_f0196_original_answers.json"
       ],
-      "test": "tests/test_f0194_f0196_pglite.py::test_original_cases",
+      "test": "tests/test_0305_original_cases.py::test_original_cases",
       "runtime_test": null,
       "scope": "runner PGlite, nie zewnętrzny serwer PostgreSQL"
     },
@@ -646,7 +646,7 @@
       "fixtures": [
         "tests/f0160_f0210_f0211_original_answers.json"
       ],
-      "test": "tests/test_f0160_f0210_f0211_original.py::test_original",
+      "test": "tests/test_0441_original.py::test_original",
       "runtime_test": null,
       "scope": "aktywna ocena zadania; konkretny przypadek, nie dowód ogólnej poprawności"
     },
@@ -658,7 +658,7 @@
       "fixtures": [
         "tests/f0160_f0210_f0211_original_answers.json"
       ],
-      "test": "tests/test_f0160_f0210_f0211_original.py::test_original",
+      "test": "tests/test_0441_original.py::test_original",
       "runtime_test": null,
       "scope": "aktywna ocena zadania; konkretny przypadek, nie dowód ogólnej poprawności"
     },
@@ -670,7 +670,7 @@
       "fixtures": [
         "tests/f0160_f0210_f0211_original_answers.json"
       ],
-      "test": "tests/test_f0160_f0210_f0211_original.py::test_original",
+      "test": "tests/test_0441_original.py::test_original",
       "runtime_test": null,
       "scope": "aktywna ocena zadania; konkretny przypadek, nie dowód ogólnej poprawności"
     },
@@ -682,7 +682,7 @@
       "fixtures": [
         "tests/f0160_f0210_f0211_original_answers.json"
       ],
-      "test": "tests/test_f0160_f0210_f0211_original.py::test_original",
+      "test": "tests/test_0441_original.py::test_original",
       "runtime_test": null,
       "scope": "aktywna ocena zadania; konkretny przypadek, nie dowód ogólnej poprawności"
     },
@@ -694,7 +694,7 @@
       "fixtures": [
         "tests/f0160_f0210_f0211_original_answers.json"
       ],
-      "test": "tests/test_f0160_f0210_f0211_original.py::test_original",
+      "test": "tests/test_0441_original.py::test_original",
       "runtime_test": null,
       "scope": "aktywna ocena zadania; konkretny przypadek, nie dowód ogólnej poprawności"
     },
@@ -706,7 +706,7 @@
       "fixtures": [
         "tests/counterexamples_f0250_0253.json"
       ],
-      "test": "tests/test_f0250_f0252_method.py::test_original_counterexamples",
+      "test": "tests/test_0087_original_counterexamples.py::test_original_counterexamples",
       "runtime_test": null,
       "scope": "aktywna ocena zadania; konkretny przypadek, nie dowód ogólnej poprawności"
     },
@@ -719,7 +719,7 @@
         "tests/counterexamples_f0250_0253.json",
         "tests/f0251_f0253_original.json"
       ],
-      "test": "tests/test_f0251_f0253_original.py::test_original_rejected_and_reference_passes",
+      "test": "tests/test_0241_original_rejected_and_reference_passes.py::test_original_rejected_and_reference_passes",
       "runtime_test": null,
       "scope": "aktywna ocena zadania; konkretny przypadek, nie dowód ogólnej poprawności"
     },
@@ -731,7 +731,7 @@
       "fixtures": [
         "tests/counterexamples_f0250_0253.json"
       ],
-      "test": "tests/test_f0250_f0252_method.py::test_original_counterexamples",
+      "test": "tests/test_0087_original_counterexamples.py::test_original_counterexamples",
       "runtime_test": null,
       "scope": "aktywna ocena zadania; konkretny przypadek, nie dowód ogólnej poprawności"
     },
@@ -744,7 +744,7 @@
         "tests/counterexamples_f0250_0253.json",
         "tests/f0251_f0253_original.json"
       ],
-      "test": "tests/test_f0251_f0253_original.py::test_original_rejected_and_reference_passes",
+      "test": "tests/test_0241_original_rejected_and_reference_passes.py::test_original_rejected_and_reference_passes",
       "runtime_test": null,
       "scope": "aktywna ocena zadania; konkretny przypadek, nie dowód ogólnej poprawności"
     },
@@ -757,7 +757,7 @@
         "tests/counterexamples_f0250_0253.json",
         "tests/f0251_f0253_original.json"
       ],
-      "test": "tests/test_f0251_f0253_original.py::test_original_rejected_and_reference_passes",
+      "test": "tests/test_0241_original_rejected_and_reference_passes.py::test_original_rejected_and_reference_passes",
       "runtime_test": null,
       "scope": "aktywna ocena zadania; konkretny przypadek, nie dowód ogólnej poprawności"
     }

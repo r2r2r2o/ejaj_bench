@@ -1,0 +1,46 @@
+"""soap-u-korelacja-i-diagnostyka — SOAP: zgłoszenie klienta ginie między usługami
+
+Poziom U (ultra hard). Plik wygenerowany w podziale P3
+(jedno zadanie = jeden plik, NNNN = pozycja w rejestrze HEAD).
+"""
+from __future__ import annotations
+
+from localbench.tasks import Task, register
+from localbench.static_eval import must_have
+
+_T: list[Task] = [
+    Task(key="soap-u-korelacja-i-diagnostyka", domain="soap", difficulty=5,
+             tags=["statyczna"],
+             title="SOAP: zgłoszenie klienta ginie między usługami",
+             prompt=(
+                 "Zgłoszenie dotyczy jednego wywołania, ale po drodze bierze udział kilka usług i "
+                 "nikt nie potrafi powiedzieć, w której z nich coś poszło nie tak. Opisz, co "
+                 "trzeba wprowadzić, żeby odpowiedź była możliwa."
+             ),
+             max_tokens=800,
+             evaluator=must_have([
+                 ["korelacj", "identyfikator", "znacznik", "numer żądania", "trace"],
+                 ["log", "dziennik", "ślad", "slad", "zapis", "monitor"],
+                 ["rozproszon", "wielu usług", "wielu uslug", "kilku system", "przepływ", "przeplyw", "łańcuch", "lancuch"],
+                 ["przekaz", "propagacj", "dołącz", "dolacz", "nagłów", "naglow", "każdym wywołani", "kazdym wywolani"],
+                 ["czas", "kolejnośc", "kolejnosc", "opóźnien", "opoznien", "porównan", "porownan"],
+             ]),
+             solution=(
+                 "Wprowadzić IDENTYFIKATOR KORELACJI: przy pierwszym żądaniu nadawany jest "
+                 "ZNACZNIK, który jest PRZEKAZYWANY (PROPAGACJA w NAGŁÓWKU) w KAŻDYM WYWOŁANIU do "
+                 "kolejnych usług. Każda usługa pisze DZIENNIK/ŚLAD zawierający ten "
+                 "IDENTYFIKATOR, znacznik CZASU i wynik, więc po zgłoszeniu można odtworzyć cały "
+                 "PRZEPŁYW/ŁAŃUCH w systemie ROZPROSZONYM i zobaczyć, gdzie nastąpiło "
+                 "OPÓŹNIENIE lub błąd. Porównanie CZASÓW i KOLEJNOŚCI zdarzeń pokazuje, która "
+                 "usługa zawiodła. Warunki powodzenia: identyfikator musi być obowiązkowy "
+                 "(generowany, gdy brak), spójny format, wspólny MONITORING i jednakowy format "
+                 "zapisu, a także świadome decyzje o próbkowaniu przy dużym ruchu. Uwaga: bez "
+                 "propagacji przez wszystkie warstwy (włącznie z asynchronicznymi) łańcuch się "
+                 "rwie, a zegary maszyn trzeba synchronizować."
+             ),
+             expect="Identyfikator korelacji propagowany w nagłówkach każdego wywołania, wspólny dziennik ze znacznikami czasu, porównanie śladów.")
+]
+
+
+def fill() -> None:
+    register(_T)

@@ -1,0 +1,37 @@
+"""xml-h-atrybut-vs-element — XML: atrybut czy element (hard)
+
+Poziom H (hard). Plik wygenerowany w podziale P3
+(jedno zadanie = jeden plik, NNNN = pozycja w rejestrze HEAD).
+"""
+from __future__ import annotations
+
+from localbench.tasks import Task, register
+from localbench.static_eval import must_have
+
+_T: list[Task] = [
+    Task(key="xml-h-atrybut-vs-element", domain="xml", difficulty=3, tags=["edge", "statyczna"],
+             title="XML: atrybut czy element (hard)",
+             prompt=(
+                 "Kiedy dane w XML umieszcza się w atrybucie, a kiedy w elemencie? Podaj reguły "
+                 "i konsekwencję dla walidacji."
+             ),
+             max_tokens=900,
+             evaluator=must_have([
+                 ["metadan", "opisując", "opisuja", "charakteryz", "właściwoś", "wlasciwos"],
+                 ["treść", "tresc", "dane właściwe", "dane wlasciwe", "wartość"],
+                 ["nie może", "nie moze", "nie da się", "nie da sie", "nie zawiera", "nie mogą", "nie moga"],
+                 ["schemat", "xsd", "dtd", "walidacj", "typowan"],
+             ]),
+             solution=(
+                 "Reguła praktyczna: atrybuty niosą METADANE (identyfikator, jednostka, wersja), "
+                 "a elementy — TREŚĆ. Atrybut nie może zawierać struktury (dzieci), więc wszystko, "
+                 "co ma się powtarzać lub mieć pod-elementy, musi być elementem. Konsekwencja dla "
+                 "walidacji: w XSD atrybuty deklaruje się osobno (`xs:attribute`), z innymi regułami "
+                 "niż elementy, więc wybór wpływa na schemat i na to, co da się wyrazić."
+             ),
+             expect="Atrybut = metadane bez struktury, element = treść; inna deklaracja w XSD.")
+]
+
+
+def fill() -> None:
+    register(_T)

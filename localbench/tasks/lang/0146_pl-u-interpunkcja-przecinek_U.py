@@ -1,0 +1,33 @@
+"""pl-u-interpunkcja-przecinek — Polski: przecinek przed „że”, „który”, „lub” (ultra hard)
+
+Poziom U (ultra hard). Plik wygenerowany w podziale P3
+(jedno zadanie = jeden plik, NNNN = pozycja w rejestrze HEAD).
+"""
+from __future__ import annotations
+
+from localbench.tasks import Task, register
+from localbench.static_eval import must_have
+
+_T: list[Task] = [
+    Task(key="pl-u-interpunkcja-przecinek", domain="polski", difficulty=5, tags=["statyczna"],
+             title="Polski: przecinek przed „że”, „który”, „lub” (ultra hard)",
+             prompt=(
+                 "Kiedy stawiamy przecinek przed „że”, a kiedy przed „lub”? Podaj reguły "
+                 "z przykładami i wyjątki."
+             ),
+             max_tokens=700,
+             evaluator=must_have([
+                 ["zawsze", "zawsze stawiamy", "obowiązkow"],
+                 ["zdanie podrzędn", "podrzedne", "podrzędne"],
+                 ["lub", "albo", "czy"],
+                 ["współrzędn", "wspolrzedn", "łączne", "laczne"],
+                 ["nie stawiamy", "bez przecinka", "nie ma przecinka"],
+                 ["wyjątek", "wyjatek", "jednak", "chyba że"],
+             ]),
+             solution='Przed „że” przecinek stawiamy ZAWSZE, gdy wprowadza ZDANIE PODRZĘDNE („Wiem, że przyjdziesz”) — jest to obowiązkowe. Przed „lub”/„albo”/„czy” przecinka zwykle NIE STAWIAMY, gdy łączy człony WSPÓŁRZĘDNE łączne („kawa lub herbata”). WYJĄTEK: przecinek przed „lub” pojawia się, gdy spójnik się powtarza, a przed „że” wtedy, gdy „że” nie wprowadza zdania podrzędnego. Dodatkowa trudność: „jednak” i „chyba że” zachowują się inaczej niż proste spójniki.',
+             expect="Przed „że” zawsze (podrzędne); przed „lub” nie (łączne), chyba że powtórzone.")
+]
+
+
+def fill() -> None:
+    register(_T)

@@ -1,0 +1,30 @@
+"""android-v-kontekst-wyciek — Android: kontekst aktywności trzymany w obiekcie (V)
+
+Poziom V (very hard). Plik wygenerowany w podziale P3
+(jedno zadanie = jeden plik, NNNN = pozycja w rejestrze HEAD).
+"""
+from __future__ import annotations
+
+from localbench.tasks import Task, register
+from localbench.static_eval import must_have
+
+_T: list[Task] = [
+    Task(key='android-v-kontekst-wyciek', domain='android',
+             difficulty=4,
+             tags=['statyczna'],
+             title='Android: kontekst aktywności trzymany w obiekcie (V)',
+             prompt='Aplikacja z czasem zużywa coraz więcej pamięci, a po obrocie ekranu rośnie liczba aktywności w pamięci. Co jest przyczyną i jak to poprawić?',
+             max_tokens=950,
+             evaluator=must_have([
+                 ['kontekst aktywności', 'kontekstu aktywności', 'kontekstu ekranu'],
+                 ['wyciek pamięci', 'wyciek pamieci'],
+                 ['applicationcontext', 'kontekstu aplikacji'],
+                 ['singleton', 'statyczny', 'dłużej niż aktywność', 'dluzej niz aktywnosc'],
+             ]),
+             solution='Obiekt żyjący dłużej niż AKTYWNOŚĆ (singleton, obiekt STATYCZNY, wątek w tle) trzyma jej KONTEKST, więc aktywność nie może zostać zwolniona — to WYCIEK pamięci. Po każdym obrocie ekranu powstaje nowa aktywność, a stara zostaje w pamięci, stąd rosnąca liczba. Poprawka: w miejscach długotrwałych używać kontekstu APLIKACJI (ApplicationContext), a nie aktywności; nie przechowywać widoków ani kontekstu aktywności w polach statycznych; zwalniać rejestracje i wywołania zwrotne w odpowiednim momencie CYKLU życia. Diagnostyka: narzędzie do podglądu pamięci i śledzenie wycieków pokaże, kto trzyma referencję. Zasada: obiekt dłuższy niż ekran nie może znać kontekstu ekranu.',
+             expect='Obiekt żyjący dłużej niż AKTYWNOŚĆ (singleton, obiekt STATYCZNY, wątek w tle) trzyma jej KONTEKST, więc aktywność nie może zostać zwolniona — to WYCIEK pamięci.')
+]
+
+
+def fill() -> None:
+    register(_T)

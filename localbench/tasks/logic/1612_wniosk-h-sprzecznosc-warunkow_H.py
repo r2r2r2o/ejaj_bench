@@ -1,0 +1,50 @@
+"""wniosk-h-sprzecznosc-warunkow — Wnioskowanie: dwa warunki, jedno rozwiązanie (H)
+
+Poziom H (hard). Plik wygenerowany w podziale P3
+(jedno zadanie = jeden plik, NNNN = pozycja w rejestrze HEAD).
+"""
+from __future__ import annotations
+
+from localbench.tasks import Task, register
+from localbench.static_eval import must_have
+
+_T: list[Task] = [
+    Task(key="wniosk-h-sprzecznosc-warunkow", domain="wnioskowanie", difficulty=3,
+             tags=["edge"],
+             title="Wnioskowanie: dwa warunki, jedno rozwiązanie (H)",
+             prompt=(
+                 "Trzech kolegów — Adam, Borys i Cezary — ma różne zawody: lekarz, prawnik, "
+                 "inżynier. Wiadomo, że Adam nie jest prawnikiem, a Cezary nie jest lekarzem "
+                 "ani prawnikiem. Kto jest kim? Uzasadnij krok po kroku."
+             ),
+             max_tokens=700,
+             evaluator=must_have([
+                 # imiona są w treści zadania, więc same nie mogą dawać punktu —
+                 # wymagamy PRZYPORZĄDKOWANIA (imię obok zawodu)
+                 # UWAGA (B.2r): etykieta listy z markdownem („- **Adam** — lekarz”)
+                 # po normalizacji daje „- **adam** - lekarz”, więc wzorzec
+                 # „adam - lekarz" NIE trafia. Dodane warianty z gwiazdkami
+                 # i formy odmienione („jest inżynierem” vs „jest inżynier”).
+                 ["cezary — inzynier", "cezary - inzynier", "cezary jest inzynierem",
+                  "cezary inzynier", "cezary: inzynier", "cezary – inzynier",
+                  "cezary** - inzynier", "cezary musi byc inzynierem", "cezary to inzynier", "cezaremu jest inzynier"],
+                 ["adam - lekarz", "adam jest lekarzem", "adam lekarz", "adam: lekarz",
+                  "adam** - lekarz", "adam musi byc lekarzem", "adam to lekarz", "dla adama pozostaje lekarz"],
+                 ["borys - prawnik", "borys jest prawnikiem", "borys prawnik", "borys: prawnik",
+                  "borys** - prawnik", "borys musi byc prawnikiem", "borys to prawnik", "dla borysa prawnik", "dla borysa pozostaje prawnik"],
+                 ["wyklucz", "wyklucza", "zostaje", "zostaje mu", "jedyne", "jedyn"],
+             ]),
+             solution=(
+                 "Od najbardziej ograniczającego warunku: CEZARY nie jest LEKARZEM ani PRAWNIKIEM, "
+                 "więc zostaje mu INŻYNIER. Skoro Cezary jest inżynierem, ADAM (który nie jest "
+                 "PRAWNIKIEM) może być tylko LEKARZEM — inżynier jest już zajęty. Wtedy dla "
+                 "BORYSA zostaje PRAWNIK. Sprawdzenie: wszystkie trzy zawody użyte raz, żaden "
+                 "warunek niełamany. Odpowiedź: Adam — lekarz, Borys — prawnik, Cezary — inżynier."
+             ),
+             expect="Cezary inżynier (wyklucza lekarza i prawnika), Adam lekarz (nie prawnik), "
+                    "Borys prawnik.")
+]
+
+
+def fill() -> None:
+    register(_T)

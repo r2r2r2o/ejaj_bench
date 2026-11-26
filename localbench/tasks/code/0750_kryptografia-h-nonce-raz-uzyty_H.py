@@ -1,0 +1,28 @@
+"""kryptografia-h-nonce-raz-uzyty — Kryptografia: nonce użyty dwa razy (H)
+
+Poziom H (hard). Plik wygenerowany w podziale P3
+(jedno zadanie = jeden plik, NNNN = pozycja w rejestrze HEAD).
+"""
+from __future__ import annotations
+
+from localbench.tasks import Task, register
+from localbench.static_eval import must_have
+
+_T: list[Task] = [
+    Task(key='kryptografia-h-nonce-raz-uzyty', domain='kryptografia', difficulty=3, tags=["edge"],
+             title='Kryptografia: nonce użyty dwa razy (H)',
+             prompt='W trybie GCM ten sam nonce użyto dla dwóch różnych wiadomości tym samym kluczem. Co się stanie i dlaczego to gorsze niż w trybie CBC?',
+             max_tokens=900,
+             evaluator=must_have([
+                 ['trybie gcm', 'w gcm', 'gcm nonce', 'keystream'],
+                 ['xor', 'różnicę', 'roznice', 'różnica', 'xoruja'],
+                 ['tag', 'uwierzytelnien', 'podrobion', 'fałszyw', 'falszyw'],
+                 ['nie wolno', 'nigdy', 'zakaz', 'bezwzgledn', 'bezwzględn'],
+             ]),
+             solution='W GCM szyfrowanie to strumień: kolejne bloki powstają przez XOR tekstu z KEESTREAMEM zależnym od klucza i NONCE. Powtórzenie nonce daje TEN SAM keystream, więc XOR obu szyfrogramów równa się XOR obu tekstów jawnych — atakujący odzyskuje różnicę i przy znajomości jednej wiadomości od razu drugą. To nie wszystko: w GCM nonce wchodzi do obliczenia TAG-u uwierzytelniającego, więc powtórzenie umożliwia podrobienie tagu (istnieje znany atak odzyskujący klucz uwierzytelniania H). W CBC ten sam IV daje „tylko” ujawnienie, że identyczne prefiksy są identyczne, i nie łamie integralności. Dlatego w GCM zasada jest BEZWZGLĘDNA: nonce nigdy nie może się powtórzyć w obrębie jednego klucza. Nonce nie musi być tajny — musi być JEDNORAZOWY; tajny jest klucz.',
+             expect='Ten sam keystream → XOR szyfrogramów ujawnia różnicę tekstów; tag można podrobić. Nonce w GCM nigdy nie może się powtórzyć przy tym samym kluczu.')
+]
+
+
+def fill() -> None:
+    register(_T)

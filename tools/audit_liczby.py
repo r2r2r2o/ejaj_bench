@@ -7,7 +7,7 @@ treści zadania daje 1.00.
 
 Wyjście: lista zadań, w których `expected` występuje wśród liczb promptu.
 
-    python3 tools/audit_liczby.py [--json results/liczby.json]
+    python3 tools/audit_liczby.py [--json results/liczby.json] [--quiet]
 """
 from __future__ import annotations
 
@@ -47,10 +47,14 @@ def oczekiwane(task):
 
 
 def main(argv: list[str]) -> int:
-    zapis = None
-    if "--json" in argv:
-        zapis = argv[argv.index("--json") + 1]
-    cicho = "--quiet" in argv
+    import argparse
+    ap = argparse.ArgumentParser(description="Audyt „liczba-w-promptcie”")
+    ap.add_argument("--json", help="zapisz pełny raport do pliku")
+    ap.add_argument("--quiet", action="store_true",
+                    help="nie wypisuj listy zadań (tylko zapis do --json)")
+    args = ap.parse_args(argv)
+    zapis = args.json
+    cicho = args.quiet
 
     problemy = []
     for t in TASKS:

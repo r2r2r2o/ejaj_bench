@@ -1,0 +1,43 @@
+"""pbi-v-dax-ignorowanie-filtru — Power BI: udział procentowy liczony w złym mianowniku
+
+Poziom V (very hard). Plik wygenerowany w podziale P3
+(jedno zadanie = jeden plik, NNNN = pozycja w rejestrze HEAD).
+"""
+from __future__ import annotations
+
+from localbench.tasks import Task, register
+from localbench.static_eval import must_have
+
+_T: list[Task] = [
+    Task(key="pbi-v-dax-ignorowanie-filtru", domain="powerbi", difficulty=4,
+             tags=["statyczna"],
+             title="Power BI: udział procentowy liczony w złym mianowniku",
+             prompt=(
+                 "Miara udziału dzieli wartość przez sumę, ale po dodaniu podziału na kategorię "
+                 "wynik wynosi zawsze sto procent. Wyjaśnij, dlaczego granica ulega zawężeniu i "
+                 "jak uzyskać niezmienną podstawę odniesienia."
+             ),
+             max_tokens=650,
+             evaluator=must_have([
+                 ["zawęż", "zawez", "zwęż", "zwez", "nakład", "naklad", "zwęża", "zweza"],
+                 ["usuń", "usun", "wyczysc", "wyczyść", "ignoruj", "all", "removefilters", "reset"],
+                 ["mianownik", "całośc", "calosc", "całej tabeli", "calej tabeli", "globaln", "wszystkie kategori"],
+                 ["licznik", "iloraz", "stosunek", "ta sama licz", "tę samą licz", "te sama licz"],
+             ]),
+             solution=(
+                 "Licznik i mianownik reagują na ten sam KONTEKST: po podziale na kategorię "
+                 "kontekst ZAWĘŻA się do jednej kategorii, więc mianownik jest równy licznikowi "
+                 "i wynik to sto procent. Rozwiązanie: w mianowniku USUNĄĆ z kontekstu tę część, "
+                 "która ma nie obowiązywać — wyczyścić filtry (całkowicie albo tylko z kolumny "
+                 "kategorii) i dopiero policzyć sumę; wtedy mianownik jest stałą CAŁOŚCIĄ, a "
+                 "licznik dalej reaguje na kategorię. Ważne szczegóły: usunięcie filtru z jednej "
+                 "kolumny, a nie z całej tabeli, oraz policzenie mianownika w tej samej epoce "
+                 "danych, inaczej wynik bywa lekko przekrzywiony. To samo dotyczy „udziału w "
+                 "grupie produktów”: czyści się kategorię, ale zostawia filtr grupy."
+             ),
+             expect="Licznik i mianownik reagują na ten sam filtr; wyczyścić kontekst w mianowniku dla stałej całości.")
+]
+
+
+def fill() -> None:
+    register(_T)

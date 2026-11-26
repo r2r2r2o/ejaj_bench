@@ -23,6 +23,10 @@ B. FAŁSZYWY POZYTYW — grupa trafiła, ale nie powinna:
 C. TANIE PUNKTY — pełny punkt za odpowiedź bardzo krótką na trudnym zadaniu
    albo bez ani jednego słowa.
 
+Wejście: JSON przebiegu z `models[].quality.tasks[]`
+(pola: `key`, `score`, `answer`) — np. świeże `results/latest.json` po
+`python -m localbench run ...`.
+
 Kluczowa decyzja: wzorzec JEDNOWYRAZOWY nie jest stemowany. „errorprovider”
 to nazwa własna — jeśli jej nie ma, grupa słusznie nie trafia, a stemowanie
 zrobiłoby z niej „erro” i zgłosiło fałszywy alarm (sprawdzone na
@@ -30,7 +34,7 @@ zrobiłoby z niej „erro” i zgłosiło fałszywy alarm (sprawdzone na
 się poszczególne słowa.
 
 Użycie:
-    python3 tools/audyt_kryteriow.py --run uploads/bench-20261112-123120.json
+    python3 tools/audyt_kryteriow.py --run results/latest.json
     python3 tools/audyt_kryteriow.py --run A.json --run B.json --json out.json
     python3 tools/audyt_kryteriow.py --run A.json --pokaz 40
 """
@@ -117,10 +121,10 @@ def _synonim_z_promptu(alts: list[str], prompt: str) -> str | None:
     return None
 
 
-KONCOWKI = ("ow", "ami", "ach", "em", "ie", "ow", "om", "ego", "ych", "ej", "ych",
+KONCOWKI = tuple(dict.fromkeys(("ow", "ami", "ach", "em", "ie", "om", "ego", "ych", "ej",
             "u", "y", "i", "a", "e", "o", "ą", "ę", "s", "es", "le", "li", "ly",
-            "owej", "owych", "owym", "nego", "nymi", "ego", "ość", "ości", "iem",
-            "cie", "nia", "nie", "ciu")
+            "owej", "owych", "owym", "nego", "nymi", "ość", "ości", "iem",
+            "cie", "nia", "nie", "ciu")))
 PRZEDROSTKI_PRZECZACE = ("nie", "bez", "brak")
 # Końcówki tworzące derywat od tego samego rdzenia (nie zmieniają znaczenia).
 DERYWATY = ("ward", "wards", "ing", "ings", "enie", "enia", "eniu", "eniem",
@@ -185,7 +189,7 @@ def _obce_znaczenie(wzorzec: str, body: str) -> str | None:
 def _bez_granicy_slowa(wzorzec: str, body: str) -> str | None:
     """Czy wzorzec trafił W ŚRODKU dłuższego słowa/liczby — jak `ub` w „lub”.
 
-    To ta sama klasa błędu, którą w B.2n usunięto z danych (`tekst` w
+    To ta sama klasa błędu, którą wcześniej usunięto z danych (`tekst` w
     „kontekst”). Dla wzorca jednosłownego wymagamy, aby przynajmniej JEDNO
     jego wystąpienie stało na granicy słowa; jeśli wszystkie są wewnątrz
     dłuższego ciągu liter/cyfr, trafienie jest przypadkowe.
@@ -212,7 +216,7 @@ PRZELACZNIK = re.compile(r"^-{1,2}[a-z0-9]{1,8}$")
 def _nazwa_z_promptu(alts: list[str], prompt: str) -> str | None:
     """Grupa zaliczana przez NAZWANIE elementu, który stoi w treści pytania.
 
-    Zmierzone (B.2q): `stat-hard-6-przedzial` miał grupę `["(b)", "interpretacja b"]`
+    Zmierzone na `stat-hard-6-przedzial`: miał grupę `["(b)", "interpretacja b"]`
     — punkt dostawał model, który (B) **odrzucał**, bo litera stała w odpowiedzi.
     `narzedzia-h-ssh-agent-forward` miał grupę `["-a", "bez -a"]` — punkt za samo
     wspomnienie flagi, niezależnie od tego, czy zaleca jej wyłączenie.
@@ -343,7 +347,7 @@ def analizuj(run: str, task, rec: dict, prog: float) -> Wpis | None:
                 w.fałszywe_pozytywy.append(
                     f"[B7] grupa '{alts[0]}': '{hit}' trafia w wyraz o innym znaczeniu — „…{obce}…”")
             elif _bez_granicy_slowa(norm_t, body):
-                # B1 — wzorzec trafia W ŚRODKU innego słowa (klasa błędu z B.2n)
+                # B1 — wzorzec trafia W ŚRODKU innego słowa
                 w.fałszywe_pozytywy.append(
                     f"[B1] grupa '{alts[0]}': '{hit}' trafia w środku słowa — „…{_bez_granicy_slowa(norm_t, body)}…”")
             elif norm_t in GENERYCZNE:

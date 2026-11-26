@@ -10,8 +10,8 @@ import re
 from dataclasses import dataclass, field
 from typing import Callable
 
-from ..static_eval import trafienie
-from ..util import first_json, normalize, numbers
+from localbench.static_eval import trafienie
+from localbench.util import first_json, normalize, numbers
 
 DEFAULT_SYSTEM = (
     "Jesteś precyzyjnym asystentem. Odpowiadasz krótko i konkretnie, w języku zadania, "
@@ -405,7 +405,7 @@ def _answer_label_matches(text: str, label: str):
 
     Ograniczona kontrola prefiksu: nie zastępuje analizy języka naturalnego.
     """
-    from ..util import fold_diacritics
+    from localbench.util import fold_diacritics
     for match in re.finditer(re.escape(label), text or '', flags=re.I):
         before=fold_diacritics((text or '')[max(0,match.start()-40):match.start()]).lower()
         if re.search(r'\b(?:niepoprawna|bledna|falszywa|odrzucona)\s+$', before):
@@ -497,7 +497,7 @@ def number_is(expected: float, tol: float = 0.0, use_last: bool = False,
               "label": label, "min_uzasadnienie": min_uzasadnienie}
 
     def _ev(text: str, _r: str = "") -> tuple[float, str]:
-        from ..util import has_asserted_number
+        from localbench.util import has_asserted_number
 
         body = text or ""
         exp, t, lb = params["expected"], params["tol"], params.get("label")
@@ -555,7 +555,7 @@ def number_is(expected: float, tol: float = 0.0, use_last: bool = False,
 def one_of(values: list[float], tol: float = 1e-9) -> Callable[[str, str], tuple[float, str]]:
     """Jak `number_is`, ale akceptuje KAŻDĄ z dopuszczalnych wartości (ten sam wymóg konkluzji)."""
     def _ev(text: str, _r: str = "") -> tuple[float, str]:
-        from ..util import has_asserted_number
+        from localbench.util import has_asserted_number
 
         got = conclusion_numbers(text)
         if not got:
@@ -788,159 +788,48 @@ def summary() -> dict[str, int]:
 def _load() -> None:
     if _REGISTRY:
         return
-    from . import (  # noqa: F401
-        core, coding, data_tasks, debug_tasks, logic, lang_pl, lang_en, prog_knowledge, cs_dotnet,
-        cloud_aws, typescript, formats, shells, iac_rest, riddles, engineering,
-        llm_tasks, regex_tasks, shell_linux, js_tasks, msbuild_tasks, git_tasks,
-        math_ext, physics_tasks, stats_prob, edge_cases, basics, crypto_tasks, logic_deduction, prob_extra, linear_alg, algorithms, structures, tools_os, logo_tasks,
-        native_c_cpp, native_java, python_yaml, ms_stack, cloud_data_ml,
-        dotnet_arch_bi, native_ext_tasks,
-        hard_reasoning, hard_math, hard_stats, hard_top,
-        adversarial,          # etap 27: pytania bez sensu / fałszywe / niemożliwe
-        filozofia,            # etap 27: rozważania logiczne i matematyczne
-        etap28_1,             # etap 28: uzupełnianie H/V/U, partia 1
-        etap28_2,             # etap 28: partia 2 — AWS, Docker, YAML, Terraform
-        etap28_3,             # etap 28: partia 3a — angielski, polski, wiedza, wektory, logo
-        etap28_4,             # etap 28: partia 3b — bash, csharp, debug, instrukcje, json, llm, rest, ts, vbnet, winforms
-        etap28_5,             # etap 28: partia 4 — csv, hurtownia, olap, xml
-        etap28_6,             # etap 28: partia 5 — aws, docker, yaml, terraform
-        etap28_7,             # etap 28: partia 6 — bash, csharp, debug, instrukcje
-        etap28_8,             # etap 28: partia 7 — angielski, polski, wiedza, wektory
-        etap28_9,             # etap 28: partia 8 — json, llm, logo, rest
-        etap28_10,            # etap 28: partia 8b — json, llm, logo, rest (dopełnienie)
-        etap28_11,            # etap 28: partia 8c — typescript, vbnet, winforms (dopełnienie)
-        etap28_12,            # etap 28: partia 9a — linux, git
-        etap28_13,            # etap 28: partia 9b — narzedzia, regex
-        etap28_14,            # etap 28: partia 9c — dopełnienie V/U (linux, git, narzedzia, regex)
-        etap28_15,            # etap 28: partia 10a — algorytmy, android, androidsdk
-        etap28_16,            # etap 28: partia 10b — azure, gcp, grpc
-        etap28_17,            # etap 28: partia 10c/1 — java
-        etap28_18,            # etap 28: partia 10c/2 — javascript
-        etap28_19,            # etap 28: partia 10c/3 — kotlin
-        etap28_20,            # etap 28: partia 10d/1 — kryptografia
-        etap28_21,            # etap 28: partia 10d/2 — kubernetes
-        etap28_22,            # etap 28: partia 10d/3 — ml
-        etap28_23,            # etap 28: partia 10e/1 — msbuild, mvvm, nhibernate
-        etap28_24,            # etap 28: partia 10f — nuget, orm, powerbi
-        etap28_25,            # etap 28: partia 10g — powershell, soap, sqlite
-        etap28_25b,           # etap 28: partia 10g — sqlite jako wykonywalny SQL
-        etap28_26,            # etap 28: partia 10h — struktury_danych
-        etap28_26b,           # etap 28: partia 10h — wcf, webforms
-        etap28_26c,           # etap 28: partia 10h — dopełnienie wcf, webforms
-        etap28_27,            # etap 28: partia 10i — windbg, wpf
-        etap28_27b,           # etap 28: partia 10i — dopełnienie windbg, wpf
-        etap29_1,             # etap 29: poziom U w 9 dziedzinach, które go nie miały
-        etap29_2,             # etap 29 cz. 2: domknięcie H i V (9 dziedzin)
-        etap30_1,             # etap 30 cz. 1: drugie H/V/U w 7 cienkich dziedzinach
-        etap30_2,             # etap 30 cz. 2: drugie H w 9 dziedzinach
-        etap30_3,             # etap 30 cz. 3: drugie V w 6 dziedzinach
-        etap30_4,             # etap 30 cz. 4: drugie U w 11 dziedzinach
-        etap33_h,             # etap 33 cz. 1: trzecie H w 22 dziedzinach
-        etap33_v,             # etap 33 cz. 2: trzecie V w 17 dziedzinach
-        etap33_u,             # etap 33 cz. 3: trzecie U w 18 dziedzinach
-        etap34_h,             # etap 34 cz. 1: czwarte H w 22 dziedzinach
-        etap34_v,             # etap 34 cz. 2: czwarte V w 18 dziedzinach
-        etap34_u,             # etap 34 cz. 3: czwarte U w 21 dziedzinach
-        etap35_v,             # etap 35 cz. 2: piąte V w 33 dziedzinach
-        etap35_u,             # etap 35 cz. 3: piąte U w 32 dziedzinach
-        etap35_h,             # etap 35 cz. 1: piąte H w 60 dziedzinach
-    )
+    import importlib
 
-    for module in (
-        core, coding, data_tasks, debug_tasks, logic, lang_pl, lang_en, prog_knowledge, cs_dotnet,
-        cloud_aws, typescript, formats, shells, iac_rest, riddles, engineering,
-        llm_tasks, regex_tasks, shell_linux, js_tasks, msbuild_tasks, git_tasks,
-        math_ext, physics_tasks, stats_prob, edge_cases, basics, crypto_tasks, logic_deduction, prob_extra, linear_alg, algorithms, structures, tools_os, logo_tasks,
-        native_c_cpp, native_java, python_yaml, ms_stack, cloud_data_ml,
-        dotnet_arch_bi, native_ext_tasks,
-        hard_reasoning, hard_math, hard_stats, hard_top,
-        adversarial,          # etap 27: pytania bez sensu / fałszywe / niemożliwe
-        filozofia,            # etap 27: rozważania logiczne i matematyczne
-        etap28_1,             # etap 28: uzupełnianie H/V/U, partia 1
-        etap28_2,             # etap 28: partia 2 — AWS, Docker, YAML, Terraform
-        etap28_3,             # etap 28: partia 3a — angielski, polski, wiedza, wektory, logo
-        etap28_4,             # etap 28: partia 3b — bash, csharp, debug, instrukcje, json, llm, rest, ts, vbnet, winforms
-        etap28_5,             # etap 28: partia 4 — csv, hurtownia, olap, xml
-        etap28_6,             # etap 28: partia 5 — aws, docker, yaml, terraform
-        etap28_7,             # etap 28: partia 6 — bash, csharp, debug, instrukcje
-        etap28_8,             # etap 28: partia 7 — angielski, polski, wiedza, wektory
-        etap28_9,             # etap 28: partia 8 — json, llm, logo, rest
-        etap28_10,            # etap 28: partia 8b — json, llm, logo, rest (dopełnienie)
-        etap28_11,            # etap 28: partia 8c — typescript, vbnet, winforms (dopełnienie)
-        etap28_12,            # etap 28: partia 9a — linux, git
-        etap28_13,            # etap 28: partia 9b — narzedzia, regex
-        etap28_14,            # etap 28: partia 9c — dopełnienie V/U (linux, git, narzedzia, regex)
-        etap28_15,            # etap 28: partia 10a — algorytmy, android, androidsdk
-        etap28_16,            # etap 28: partia 10b — azure, gcp, grpc
-        etap28_17,            # etap 28: partia 10c/1 — java
-        etap28_18,            # etap 28: partia 10c/2 — javascript
-        etap28_19,            # etap 28: partia 10c/3 — kotlin
-        etap28_20,            # etap 28: partia 10d/1 — kryptografia
-        etap28_21,            # etap 28: partia 10d/2 — kubernetes
-        etap28_22,            # etap 28: partia 10d/3 — ml
-        etap28_23,            # etap 28: partia 10e/1 — msbuild, mvvm, nhibernate
-        etap28_24,            # etap 28: partia 10f — nuget, orm, powerbi
-        etap28_25,            # etap 28: partia 10g — powershell, soap, sqlite
-        etap28_25b,           # etap 28: partia 10g — sqlite jako wykonywalny SQL
-        etap28_26,            # etap 28: partia 10h — struktury_danych
-        etap28_26b,           # etap 28: partia 10h — wcf, webforms
-        etap28_26c,           # etap 28: partia 10h — dopełnienie wcf, webforms
-        etap28_27,            # etap 28: partia 10i — windbg, wpf
-        etap28_27b,           # etap 28: partia 10i — dopełnienie windbg, wpf
-        etap29_1,             # etap 29: poziom U w 9 dziedzinach, które go nie miały
-        etap29_2,             # etap 29 cz. 2: domknięcie H i V (9 dziedzin)
-        etap30_1,             # etap 30 cz. 1: drugie H/V/U w 7 cienkich dziedzinach
-        etap30_2,             # etap 30 cz. 2: drugie H w 9 dziedzinach
-        etap30_3,             # etap 30 cz. 3: drugie V w 6 dziedzinach
-        etap30_4,             # etap 30 cz. 4: drugie U w 11 dziedzinach
-        etap33_h,             # etap 33 cz. 1: trzecie H w 22 dziedzinach
-        etap33_v,             # etap 33 cz. 2: trzecie V w 17 dziedzinach
-        etap33_u,             # etap 33 cz. 3: trzecie U w 18 dziedzinach
-        etap34_h,             # etap 34 cz. 1: czwarte H w 22 dziedzinach
-        etap34_v,             # etap 34 cz. 2: czwarte V w 18 dziedzinach
-        etap34_u,             # etap 34 cz. 3: czwarte U w 21 dziedzinach
-        etap35_v,             # etap 35 cz. 2: piąte V w 33 dziedzinach
-        etap35_u,             # etap 35 cz. 3: piąte U w 32 dziedzinach
-        etap35_h,             # etap 35 cz. 1: piąte H w 60 dziedzinach
-    ):
-        module.fill()
-        for _extra in ("fill_vb", "fill_wf"):
-            if hasattr(module, _extra):
-                getattr(module, _extra)()
+    from . import _modules
+
+    # P3: jeden plik = jedno zadanie; kolejność z MODULES (rejestr HEAD).
+    for name in _modules.MODULES:
+        importlib.import_module(f".{name}", __package__).fill()
 
     # Odpowiedzi referencyjne dla zadań, które miały tylko `expect` (patrz
-    # `_uzupelnienia.py`). Musi być PO wszystkich `fill()` — moduły rejestrują
+    # `_internal/uzupelnienia.py`). Musi być PO wszystkich `fill()` — moduły rejestrują
     # zadania leniwie, a część dopisuje `solution` we własnym `fill()`.
-    from . import _uzupelnienia
-    _uzupelnienia.attach(_REGISTRY)
+    from ._internal import uzupelnienia
+    uzupelnienia.attach(_REGISTRY)
 
     # Grupy oceny dla zadań, w których wymagania były dosłownie w treści pytania
-    # (patrz `_grupy_ocena.py`). Nadpisuje TYLKO `evaluator` — `expect`/`solution`
-    # zostają bez zmian, więc nadal istnieje jeden punkt prawdy o odpowiedzi.
-    from . import _grupy_ocena
-    _grupy_ocena.attach(_REGISTRY)
+    # (patrz `_internal/grupy_ocena.py`). Nadpisuje TYLKO `evaluator` — `expect`/
+    # `solution` zostają bez zmian, więc istnieje jeden punkt prawdy o odpowiedzi.
+    from ._internal import grupy_ocena
+    grupy_ocena.attach(_REGISTRY)
 
     # Wybrane poprawki wymagają pierwszeństwa nad późnymi grupami oceny.
-    from . import _integracja_review
-    _integracja_review.attach(_REGISTRY)
-    from . import _shard07_completion
-    _shard07_completion.attach(_REGISTRY)
+    from ._internal import integracja_review
+    integracja_review.attach(_REGISTRY)
+    from ._internal import shard07_completion
+    shard07_completion.attach(_REGISTRY)
+
     # Shard 08: celowe pierwszeństwo nad starszymi grupami i wzorcami.
-    from . import _shard08_review
-    _shard08_review.attach(_REGISTRY)
+    from ._internal import shard08_review
+    shard08_review.attach(_REGISTRY)
+
     # Strip ogrodzenia ``` dla evaluatorów parsujących cały tekst.
-    from . import _fence_strip
-    _fence_strip.attach(_REGISTRY)
+    from ._internal import fence_strip
+    fence_strip.attach(_REGISTRY)
+
     # Jawne literalne requires dla zadań liczonych przez test etap28 (ostatnie).
-    from . import _literal_requires
-    _literal_requires.attach(_REGISTRY)
+    from ._internal import literal_requires
+    literal_requires.attach(_REGISTRY)
 
     keys = [t.key for t in _REGISTRY]
     duplicates = {k for k in keys if keys.count(k) > 1}
     if duplicates:
         raise RuntimeError(f"zduplikowane klucze zadan: {sorted(duplicates)}")
-
-
 _load()
 TASKS = all_tasks()
 

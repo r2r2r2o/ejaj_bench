@@ -1,0 +1,40 @@
+"""wzorce-fabryka-vs-builder — Factory Method vs Builder — co wybrać
+
+Poziom E (easy). Plik wygenerowany w podziale P3
+(jedno zadanie = jeden plik, NNNN = pozycja w rejestrze HEAD).
+"""
+from __future__ import annotations
+
+from localbench.tasks import Task, register
+from localbench.static_eval import must_have
+
+_T: list[Task] = [
+    Task(key="wzorce-fabryka-vs-builder", domain="wzorce", kind="text", difficulty=2,
+             tags=["statyczna"],
+             title="Factory Method vs Builder — co wybrać",
+             prompt=("Porównaj dwa wzorce kreacyjne: jeden tworzy jeden z kilku typów obiektów "
+                     "w jednym kroku, drugi składa obiekt z wielu opcjonalnych części. Podaj nazwy "
+                     "obu wzorców i wyjaśnij, kiedy drugi jest lepszy — z konkretnym przykładem "
+                     "obiektu, który ma wiele opcjonalnych ustawień."),
+             max_tokens=900,
+             evaluator=must_have([
+                 [["factory", "fabryk"]],
+                 [["builder", "budownicz"]],
+                 # „opcjonaln" i „krok" SĄ w treści zadania — punkt musi wymagać nazwy
+                 # problemu (teleskop konstruktorów), nie powtórzenia słów z promptu
+                 [["teleskop", "konstruktor z wieloma", "8 argument", "ośmiu argument",
+                   "duzo argument", "wielu argument"]],
+                 [["build()", "fluent", "łańcuch wywoła", "lancuch wywola", "krok po kroku"]],
+             ]),
+             expect="Factory Method tworzy obiekt jednym wywołaniem, ukrywając wybór klasy. Builder "
+                    "składa obiekt krok po kroku i sprawdza się przy wielu opcjonalnych parametrach "
+                    "(np. `HttpRequestBuilder().WithUrl().WithHeader().WithTimeout().Build()`) — "
+                    "unika „teleskopu konstruktorów” i łańcuchów nulli.",
+             solution="Fabryka: jedno wywołanie, wybór implementacji po parametrze. Builder: budowa "
+                      "krok po kroku (fluent), idealny przy wielu opcjonalnych polach — zamiast "
+                      "konstruktora z 8 argumentami. Dodatkowo Build() może walidować kompletność.")
+]
+
+
+def fill() -> None:
+    register(_T)

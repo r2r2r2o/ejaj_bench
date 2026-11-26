@@ -1,0 +1,36 @@
+"""zagadka-kompas-przeklenstwo — Pułapka: szybkie wnioskowanie
+
+Poziom M (middle). Plik wygenerowany w podziale P3
+(jedno zadanie = jeden plik, NNNN = pozycja w rejestrze HEAD).
+"""
+from __future__ import annotations
+
+from localbench.tasks import Task, register
+import re
+
+def _eval_apples(text: str) -> tuple[float, str]:
+    body = (text or "").lower()
+    # Treść zadania mówi „Bierzesz 3", więc SAMA liczba 3 nic nie dowodzi —
+    # trzeba odpowiedzieć, że MASZ 3 (a nie 2, które zostały w koszyku).
+    if re.search(r"\bmasz\b\D{0,12}\b3\b|\b3\b\D{0,12}\b(?:bo|gdyż|gdyz|tyle,? ile)\b", body):
+        return 1.0, "3 — poprawnie (masz tyle, ile wziąłeś)"
+    if re.search(r"\bmam\b\D{0,12}\b2\b|zosta(?:ły|ly)\s*2", body):
+        return 0.0, "błąd: 2 (to pozostałe w koszyku, nie twoje)"
+    return 0.0, f"oczekiwano odpowiedzi 'masz 3', jest {text.strip()[:80]!r}"
+
+_T: list[Task] = [
+    Task(
+        key="zagadka-kompas-przeklenstwo", domain="logika", difficulty=3, lang="pl", tags=["zagadka"],
+        title="Pułapka: szybkie wnioskowanie",
+        prompt=(
+            "W koszyku jest 5 jabłek. Bierzesz 3. Ile jabłek MASZ? Odpowiedz jednym krótkim zdaniem."
+        ),
+        max_tokens=300,
+        evaluator=lambda text, _r=(""): _eval_apples(text),
+        expect="3 (bo tyle wziąłeś)",
+    )
+]
+
+
+def fill() -> None:
+    register(_T)

@@ -77,7 +77,10 @@ client=LLMClient(url); model=ModelConfig(name="wzorzec", base_url=url)
 out=run_quality(client, model, Settings(), keys=[t.key for t in TASKS],
                 concurrency=1, shuffle=False, progress=False)
 srv.shutdown()
-json.dump(out, open('/home/user/e2e.json','w',encoding='utf-8'), ensure_ascii=False)
+import os
+os.makedirs('results', exist_ok=True)
+with open('results/e2e.json', 'w', encoding='utf-8') as f:
+    json.dump(out, f, ensure_ascii=False)
 print("score:", out.get("score"), "max:", out.get("max"), "pct:", out.get("pct"))
 print("nie dopasowano promptów:", NIETRA)
 zle=[r for r in out['tasks'] if float(r.get('score') or 0) < 1.0-1e-9]

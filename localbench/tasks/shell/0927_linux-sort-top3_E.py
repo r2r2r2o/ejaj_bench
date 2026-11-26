@@ -1,0 +1,55 @@
+"""linux-sort-top3 — Linux: sort — trzy największe liczby
+
+Poziom E (easy). Plik wygenerowany w podziale P3
+(jedno zadanie = jeden plik, NNNN = pozycja w rejestrze HEAD).
+"""
+from __future__ import annotations
+
+from localbench.tasks import Task, register
+import re
+
+def _run_bash(script: str, data_files: dict[str, str], checks: list[tuple[str, str]],
+              timeout_s: int = 30) -> tuple[float, str]:
+    """Uruchamia skrypt bash w piaskownicy (allowlista poleceń, tmpdir, bez sieci)."""
+    from localbench.sandbox import run_bash_sandboxed
+
+    return run_bash_sandboxed(script, data_files, checks, timeout_s=timeout_s)
+
+def _bash_evaluator(data_files: dict[str, str], checks: list[tuple[str, str]]):
+    def _ev(text: str, _r: str = "") -> tuple[float, str]:
+        script = _extract_script(text)
+        if not script.strip():
+            return 0.0, "brak skryptu bash w odpowiedzi"
+        # Warunki typu „nie używa ls|wc" są PRAWDZIWE o dowolnym tekście, więc samo
+        # „42" zbierało 0,17–0,20 punktu. Odpowiedź musi wyglądać na polecenie:
+        # musi zawierać choć jedno słowo-polecenie powłoki.
+        if not re.search(r"\b(set|if|then|for|while|do|done|fi|echo|exit|cd|printf|"
+                         r"cat|grep|sed|awk|find|xargs|sort|head|tail|mv|cp|rm|mkdir|"
+                         r"ls|wc|local|trap|function)\b", script):
+            return 0.0, f"to nie jest skrypt bash: {script.strip()[:60]!r}"
+        return _run_bash(script, data_files, checks)
+
+    _ev.requires_exec = True  # type: ignore[attr-defined]   # (#90) jedna polityka
+    return _ev
+
+def _extract_script(text: str) -> str:
+    """Wyciaga skrypt z odpowiedzi: dowolne ogrodzenie kodu (bash/sh/shell/zsh, ale tez brak jezyka)."""
+    body = text or ""
+    match = re.search(r"```[a-zA-Z0-9_+-]*\s*\n(.*?)```", body, flags=re.S)
+    return match.group(1) if match else body
+
+NUMBERS_DATA = {"liczby.txt": "5\n42\n13\n89\n7\n"}
+
+_T: list[Task] = [
+    Task(key="linux-sort-top3", domain="linux", difficulty=2, lang="pl",
+         title="Linux: sort — trzy największe liczby",
+         prompt=("W pliku `liczby.txt` są liczby (jedna na linię). Wypisz 3 największe w jednej linii, "
+                 "oddzielone spacjami, malejąco. Zwróć kod w ```bash."),
+         max_tokens=350,
+         evaluator=_bash_evaluator(NUMBERS_DATA, [("out_contains", "89 42 13"), ("exit_zero", "")]),
+         solution="""sort -nr liczby.txt | head -n 3 | tr '\\n' ' ' | sed 's/ $//'""")
+]
+
+
+def fill() -> None:
+    register(_T)

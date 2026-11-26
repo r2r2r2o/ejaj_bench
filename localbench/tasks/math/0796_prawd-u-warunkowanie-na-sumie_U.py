@@ -1,0 +1,81 @@
+"""prawd-u-warunkowanie-na-sumie — Prawdopodobieństwo: dwa rzuty i ta sama suma (U)
+
+Poziom U (ultra hard). Plik wygenerowany w podziale P3
+(jedno zadanie = jeden plik, NNNN = pozycja w rejestrze HEAD).
+"""
+from __future__ import annotations
+
+from localbench.tasks import Task, register
+from localbench.tasks._internal.probability_notation import accept_latex_fraction
+from localbench.util import fold_diacritics
+from localbench.tasks._internal.probability_result import probability_result
+from fractions import Fraction
+import re
+
+def _conditional_dice(text: str, reference: str = '') -> tuple[float, str]:
+    from fractions import Fraction
+    import re
+
+    body = fold_diacritics((text or '').casefold()).replace('**', '').replace('`', '')
+    sum_eight = re.search(
+        r'\bsum\w*\s*(?:(?:wynos\w*|oczek|rowna\w*|dajac\w*|=)\s*){0,3}8\b'
+        r'|\bsum\w*[^.!?;\n]{0,45}\bpar\w*\s+(?:daj\w*|sumuj\w*)\s+(?:do\s+)?8\b', body,
+    )
+    five = re.search(r'\b(?:5|piec(?:iu|oma)?)\s+(?:(?:mozliw|rownoprawdopodobn|uporzadkowan)\w*\s+){0,3}'
+                     r'(?:par\w*|wynik\w*|mozliwosc\w*|przypadk\w*)\b', body)
+    one = re.search(r'\(\s*3\s*[,;]\s*5\s*\)|\b(?:jedna|1)\s+(?:z pieciu|(?:korzystn\w*\s+)?par\w*)\b', body)
+    direct_ratio = re.search(r'(?<!\d)\(?\s*1\s*/\s*36\s*\)?\s*[/÷]\s*\(?\s*5\s*/\s*36\b', body)
+    joint = re.search(r'\b(?:wspoln\w*|przecieci\w*|laczn\w*)[^.!?;\n]{0,40}\b1\s*/\s*36\b', body)
+    event = re.search(r'\bsum\w*[^.!?;\n]{0,25}\b5\s*/\s*36\b', body)
+    divide = re.search(r'\b(?:dziel\w*|iloraz\w*)\b', body)
+    counting = bool(sum_eight and five and one)
+    bayes = bool(direct_ratio or (joint and event and divide))
+
+    # Ramka jest jawną odpowiedzią, a nie dowolnym tokenem w rachunku.
+    outcome = re.sub(r'\\(?:boxed|fbox)\s*\{\s*([^{}\n]+)\s*\}', r'; Wynik: \1', body)
+    result = probability_result(outcome, Fraction(1, 5))
+    contradiction = re.search(
+        r'\b(?:druga kostka|rzut druga kostka)\s+nie ma znaczenia\b|'
+        r'\b(?:rzuty|kostki)\s+(?:pozostaja|nadal sa)\s+niezalezne\s+(?:po|przy)\s+warunkowaniu', body,
+    )
+    score = 0.5 * result + 0.5 * (counting or bayes)
+    detail = f'wynik={result} | zliczanie={counting} | iloraz={bayes}'
+    if contradiction:
+        return min(score, 0.75), detail + ' | błędny wniosek o warunkowaniu'
+    return score, detail
+
+_T: list[Task] = [
+    Task(key="prawd-u-warunkowanie-na-sumie", domain="prawdopodobienstwo",
+             difficulty=5,
+             title="Prawdopodobieństwo: dwa rzuty i ta sama suma (U)",
+             prompt=(
+                 "Rzucasz niezależnie dwiema uczciwymi sześciennymi kostkami. Wiadomo, że suma oczek wynosi 8. "
+                 "Student twierdzi, że prawdopodobieństwo trójki na pierwszej kostce wynosi 1/6, bo rzuty są "
+                 "niezależne. Oceń twierdzenie, podaj prawdopodobieństwo i uzasadnij wynik."
+             ),
+             max_tokens=1050,
+             evaluator=accept_latex_fraction(_conditional_dice),
+             solution=(
+                 "Poprawna odpowiedź to 1/5, a nie 1/6. Rzuty są niezależne, ale WARUNKOWANIE "
+                 "na SUMIE wiąże je ze sobą: informacja „suma = 8” zmienia rozkład pierwszej "
+                 "kostki. Par dających sumę 8 jest PIĘĆ: (2, 6), (3, 5), (4, 4), (5, 3), (6, 2). "
+                 "Par z pierwszą kostką równą 3 jest tylko jedna: (3, 5). Stąd 1 / 5 = 0,2 — "
+                 "uwaga, bo w rachunkach pojawiają się trzy różne liczby: 5/36 to "
+                 "prawdopodobieństwo zdarzenia warunkującego (suma = 8) względem WSZYSTKICH 36 "
+                 "par, 1/36 to P(pierwsza = 3 ORAZ suma = 8), a 1/5 to WARUNKOWE "
+                 "prawdopodobieństwo przy założeniu sumy. Poprawnie: "
+                 "P(pierwsza = 3 | suma = 8) = (1/36) / (5/36) = 1/5 = 0,2, czyli WIĘCEJ niż "
+                 "1/6 ≈ 0,167. Intuicja: wiedząc, że suma jest 8, wiemy, że pierwsza kostka "
+                 "nie może być 1 (bo wtedy druga musiałaby być 7), więc każdy z pięciu "
+                 "pozostałych wyników jest „bardziej prawdopodobny”. Wniosek ogólny: "
+                 "niezależność rzutów nie oznacza, że WARUNKOWANIE na zdarzeniu złożonym nic "
+                 "nie zmienia — wzór P(A|B) = P(A) zachodzi tylko dla zdarzeń niezależnych, a "
+                 "„suma = 8” zależy od obu rzutów naraz."
+             ),
+             expect="1/5 (pięć par dających 8), nie 1/6; warunkowanie na sumie wiąże rzuty mimo "
+                    "niezależności.")
+]
+
+
+def fill() -> None:
+    register(_T)

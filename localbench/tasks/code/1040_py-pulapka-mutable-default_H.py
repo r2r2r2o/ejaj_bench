@@ -1,0 +1,32 @@
+"""py-pulapka-mutable-default — Pułapka Python: mutowalny argument domyślny
+
+Poziom H (hard). Plik wygenerowany w podziale P3
+(jedno zadanie = jeden plik, NNNN = pozycja w rejestrze HEAD).
+"""
+from __future__ import annotations
+
+from localbench.tasks import Task, register
+
+_T: list[Task] = [
+    Task(key="py-pulapka-mutable-default", domain="python", kind="code", difficulty=3,
+             tags=["edge"],
+             title="Pułapka Python: mutowalny argument domyślny",
+             prompt=("Napisz funkcję `dodaj(x, lista=None)`, która dopisuje x do listy i ją zwraca. "
+                     "Kolejne wywołania **nie mogą** dzielić stanu: `dodaj(1)` → `[1]`, "
+                     "`dodaj(2)` → `[2]`. Zwróć kod w ```python."),
+             max_tokens=400,
+             test_code='''assert dodaj(1) == [1], dodaj(1)
+assert dodaj(2) == [2], "wspólny stan między wywołaniami!"
+l = [9]
+assert dodaj(3, l) == [9, 3]
+print("PASS")''',
+             solution='''def dodaj(x, lista=None):
+    if lista is None:
+        lista = []
+    lista.append(x)
+    return lista''')
+]
+
+
+def fill() -> None:
+    register(_T)

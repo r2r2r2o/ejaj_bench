@@ -1,0 +1,48 @@
+"""debug-regex — Błąd w wyrażeniu regularnym
+
+Poziom M (middle). Plik wygenerowany w podziale P3
+(jedno zadanie = jeden plik, NNNN = pozycja w rejestrze HEAD).
+"""
+from __future__ import annotations
+
+from localbench.tasks import Task, register
+import re
+
+_T: list[Task] = [
+    Task(
+        key="debug-regex", domain="debug", difficulty=3, lang="pl",
+        title="Błąd w wyrażeniu regularnym",
+        prompt=(
+            "Funkcja ma walidować kod pocztowy w formacie `NN-NNN` i zwracać bool. Obecnie akceptuje "
+            "niepoprawne wartości (np. litery). Napraw ją, używając wyrażenia regularnego. Zwróć kod w ```python.\n\n"
+            "```python\n"
+            "import re\n\n"
+            "def is_postal(code):\n"
+            "    return re.match(r'\\\\d-NNN', code) is not None\n"
+            "```"
+        ),
+        max_tokens=600, kind="code",
+        test_code="""
+def _test():
+    assert is_postal('12-345') is True or is_postal('12-345')
+    assert not is_postal('1-2345')
+    assert not is_postal('AB-123')
+    assert not is_postal('12345')
+    assert not is_postal('12-3456')
+    print('PASS')
+
+_test()
+""",
+        solution="""
+import re
+
+def is_postal(code):
+    return re.fullmatch(r'\\d{2}-\\d{3}', code or '') is not None
+""",
+        expect="tylko NN-NNN",
+    )
+]
+
+
+def fill() -> None:
+    register(_T)

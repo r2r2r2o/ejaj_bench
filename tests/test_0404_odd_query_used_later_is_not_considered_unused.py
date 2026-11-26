@@ -1,0 +1,15 @@
+"""test_0404_odd_query_used_later_is_not_considered_unused — wyodrębnione z tests/test_audit_replay_0010_0013.py (podział P5: jeden test = jeden plik).
+
+Kod przepisany verbatim; współdzielone helpery/stałe modułu zostały skopiowane.
+"""
+
+from localbench.quality import _evaluate
+from localbench.tasks import get_task
+
+def test_odd_query_used_later_is_not_considered_unused():
+ code='''public static double AverageEven(int[] numbers) {
+ var q = numbers.Where(x => x % 2 != 0);
+ return q.Any() ? q.Average() : 0;
+}'''
+ assert _evaluate(get_task('cs-linq'),code)[0]==0
+

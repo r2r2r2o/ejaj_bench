@@ -1,0 +1,36 @@
+"""ef-migracje — EF Core: migracje i praca zespołowa
+
+Poziom E (easy). Plik wygenerowany w podziale P3
+(jedno zadanie = jeden plik, NNNN = pozycja w rejestrze HEAD).
+"""
+from __future__ import annotations
+
+from localbench.tasks import Task, register
+from localbench.static_eval import must_have
+
+_T: list[Task] = [
+    Task(key="ef-migracje", domain="entityframework", kind="text", difficulty=2,
+             tags=["statyczna"],
+             title="EF Core: migracje i praca zespołowa",
+             prompt=("Opisz polecenia EF Core do utworzenia i zastosowania migracji oraz wyjaśnij, "
+                     "dlaczego migracje z dwóch gałęzi potrafią się „zderzyć” i jak temu zaradzić."),
+             max_tokens=1000,
+             evaluator=must_have([
+                 [["add-migration", "dotnet ef migrations add"]],
+                 [["database update", "dotnet ef database update"]],
+                 [["snapshot", "designer", "model snapshot"]],
+                 [["konflikt", "merge", "zderz", "branch", "galezi", "gałęzi"]],
+             ]),
+             expect="`dotnet ef migrations add Nazwa` tworzy migrację i aktualizuje snapshot modelu; "
+                    "`dotnet ef database update` ją stosuje. Konflikty biorą się z pliku snapshotu i "
+                    "kolejności migracji — przy pracy zespołowej warto generować migracje często i "
+                    "scalać snapshot, a nie ręcznie edytować pliki migracji.",
+             solution="dotnet ef migrations add Nazwa → nowa migracja + aktualizacja snapshotu. "
+                      "dotnet ef database update → zastosowanie. Konflikt: dwa branche zmieniają "
+                      "snapshot i numerację — scalaj często, generuj migracje tuż przed PR i nie "
+                      "edytuj wygenerowanych plików ręcznie.")
+]
+
+
+def fill() -> None:
+    register(_T)

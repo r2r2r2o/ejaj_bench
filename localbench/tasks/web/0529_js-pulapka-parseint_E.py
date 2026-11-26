@@ -1,0 +1,29 @@
+"""js-pulapka-parseint — Edge case: parseInt i sort
+
+Poziom E (easy). Plik wygenerowany w podziale P3
+(jedno zadanie = jeden plik, NNNN = pozycja w rejestrze HEAD).
+"""
+from __future__ import annotations
+
+from localbench.tasks import Task, register
+from localbench.tasks._internal.ext import kw
+
+_T: list[Task] = [
+    Task(key="js-pulapka-parseint", domain="javascript", difficulty=2, lang="pl", tags=["edge"],
+         title="Edge case: parseInt i sort",
+         prompt=("Dlaczego `[10, 9, 1].sort()` daje `[1, 10, 9]`? Podaj poprawne sortowanie liczb i wytłumacz "
+                 "`parseInt('08')` vs `parseInt('08', 10)` w jednym zdaniu.\nKod w ```js."),
+         max_tokens=550,
+         evaluator=kw([("string sort", ["string", "leksykograf", "tekstow", "alfabetycz", "porównuj", "porownuj"]),
+                       ("comparator", ["(a, b) => a - b", "a - b", "a-b", "comparator", "compar"]),
+                       ("parseInt radix", ["radix", "podstaw", "10", "ósemk", "osemk", "dziesi"])]),
+         expect="`sort()` bez komparatora porównuje stringi (leksykograficznie), więc '10' < '9'. Poprawnie: "
+                "`sort((a,b) => a - b)`. `parseInt('08')` bez radixu w nowoczesnym JS daje 8 (ES5+ wymusza 10), "
+                "ale zawsze warto podawać radix: `parseInt('08', 10)`.")
+]
+
+
+def fill() -> None:
+    if not _T[0].solution:
+        _T[0].solution = "`sort()` porównuje teksty, więc '10' jest przed '9'; liczby sortujemy przez `(a,b) => a-b`. W nowoczesnym JS `parseInt('08')` i `parseInt('08', 10)` dają 8. Bez radixu rozpoznawany jest prefiks 0x jako szesnastkowy, w innych przypadkach stosowana jest dziesiątka; jawny radix 10 usuwa niejasność."
+    register(_T)

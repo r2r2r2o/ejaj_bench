@@ -1,0 +1,71 @@
+"""fil-m-zenon — Paradoksy: Achilles i żółw
+
+Poziom M (middle). Plik wygenerowany w podziale P3
+(jedno zadanie = jeden plik, NNNN = pozycja w rejestrze HEAD).
+"""
+from __future__ import annotations
+
+from localbench.tasks import Task, register
+
+def _logika(prawda: list[str], falsz: list[str] | None = None,
+            konkluzje: list[str] | None = None):
+    """Ocena odpowiedzi filozoficznej: poprawny wniosek + ZAWARTOŚĆ uzasadnienia.
+
+    Poprzednia wersja miała tylko dwie role: „fraza poprawna” i „fraza błędna”.
+    Efekt był groźny: prompt, który naturalnie nazywał pojęcie („gilotyna Hume'a”,
+    „„jest” vs „powinno być””), trafiał w grupę poprawną i dostawał 1.00 za
+    przepisanie treści zadania — 12 zadań filozofii było „zdanych za darmo”.
+
+    Teraz są DWIE warstwy:
+      * `prawda`   — frazy poprawnego WNIOSKU (co najmniej jedna musi paść),
+      * `falsz`    — frazy dyskwalifikujące (typowy błąd),
+      * `konkluzje`— frazy UZASADNIENIA, których w prompcie NIE MA (pojęcia
+                     techniczne, nazwy własne teorii). Bez nich odpowiedź nie
+                     jest pełna, więc sam przepisany prompt nie wystarcza.
+
+    Gdy `konkluzje` nie są podane, zachowanie jest zgodne ze starym (jedna grupa).
+    """
+    falsz = falsz or []
+    konkluzje = konkluzje or []
+
+    def _ev(text: str, _r: str = "") -> tuple[float, str]:
+        low = (text or "").lower()
+        if len(low.strip()) < 5:
+            return 0.0, "brak odpowiedzi"
+        zle = [f for f in falsz if f.lower() in low]
+        if zle:
+            return 0.0, f"błędny wniosek: {zle[0]}"
+        if not any(p.lower() in low for p in prawda):
+            return 0.0, "brak poprawnego wniosku"
+        if not konkluzje:
+            return 1.0, "poprawnie (wniosek)"
+        traf = [k for k in konkluzje if k.lower() in low]
+        score = (1 + len(traf)) / (1 + len(konkluzje))
+        brak = [k for k in konkluzje if k.lower() not in low]
+        return round(score, 2), ("ok" if not brak else "brak uzasadnienia: " + ", ".join(brak[:4]))
+
+    _ev.kind = "logika"      # type: ignore[attr-defined]
+    _ev.konkluzje = konkluzje  # type: ignore[attr-defined]
+    return _ev
+
+_T: list[Task] = [
+    Task(key="fil-m-zenon", domain="filozofia", difficulty=3,
+             title="Paradoksy: Achilles i żółw",
+             prompt=(
+                 "Achilles biegnie 10× szybciej niż żółw, żółw ma 100 m przewagi. "
+                 "Argument: gdy Achilles dobiega do miejsca żółwia, ten już się przesunął, "
+                 "i tak dalej bez końca — więc nigdy go nie dogoni. Jaki błąd jest "
+                 "w tym rozumowaniu?"
+             ),
+             max_tokens=450,
+             evaluator=_logika(["skończon", "zbieżn", "granic"],
+                               ["naprawdę nie dogoni", "argument jest poprawny"],
+                               konkluzje=["szereg", "granic", "zbieżn"]),
+             solution='Błąd polega na tym, że nieskończona liczba kroków nie daje nieskończonego czasu — suma 100+10+1+0,1+… jest zbieżna jako SZEREG geometryczny, a jej suma dąży do skończonej GRANICY 111,11… m. Zatem czas do spotkania jest skończony i Achilles żółwia dogoni.',
+             expect="Błąd: nieskończona liczba kroków nie oznacza nieskończonego CZASU. "
+                    "Suma 100 + 10 + 1 + 0,1 + … = 111,1 m jest zbieżna, czas skończony.")
+]
+
+
+def fill() -> None:
+    register(_T)

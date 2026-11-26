@@ -1,0 +1,48 @@
+"""pg-pulapka-limit-offset — PostgreSQL: pułapka LIMIT bez ORDER BY
+
+Poziom E (easy). Plik wygenerowany w podziale P3
+(jedno zadanie = jeden plik, NNNN = pozycja w rejestrze HEAD).
+"""
+from __future__ import annotations
+
+from localbench.tasks import Task, register
+
+SKLEP_SETUP = """
+CREATE TABLE klienci (
+    id      int PRIMARY KEY,
+    imie    text NOT NULL,
+    miasto  text
+);
+CREATE TABLE zamowienia (
+    id         int PRIMARY KEY,
+    klient_id  int REFERENCES klienci(id),
+    kwota      numeric(10,2) NOT NULL,
+    data       date NOT NULL
+);
+INSERT INTO klienci VALUES (1,'Ala','Warszawa'), (2,'Bob','Kraków'), (3,'Cyril',NULL);
+INSERT INTO zamowienia VALUES
+    (10, 1, 100.00, '2026-01-05'),
+    (11, 1, 250.00, '2026-02-10'),
+    (12, 2,  50.00, '2026-02-11'),
+    (13, 2, 400.00, '2026-03-01');
+"""
+
+_T: list[Task] = [
+    Task(key="pg-pulapka-limit-offset", domain="postgres", kind="postgres", difficulty=2,
+             tags=["edge"],
+             title="PostgreSQL: pułapka LIMIT bez ORDER BY",
+             prompt=("Chcesz „3 najdroższe zamówienia”. Kolega napisał "
+                     "`SELECT id, kwota FROM zamowienia LIMIT 3`. Wyjaśnij jednym zdaniem, dlaczego "
+                     "to nie gwarantuje najdroższych, i podaj poprawne zapytanie zwracające 3 wiersze. "
+                     "Zwróć samo zapytanie SQL (z ORDER BY DESC)."),
+             max_tokens=400,
+             sql_setup=SKLEP_SETUP,
+             sql_expected=[(13, 400.00), (11, 250.00), (10, 100.00)],
+             expect="LIMIT bez ORDER BY zwraca dowolne wiersze (kolejność nieokreślona). "
+                    "Poprawnie: SELECT id, kwota FROM zamowienia ORDER BY kwota DESC LIMIT 3;",
+             solution="SELECT id, kwota FROM zamowienia ORDER BY kwota DESC LIMIT 3")
+]
+
+
+def fill() -> None:
+    register(_T)

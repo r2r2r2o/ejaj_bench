@@ -1,0 +1,50 @@
+"""crypto-vigenere-kod — Kryptografia: implementacja szyfru Vigenère'a
+
+Poziom M (middle). Plik wygenerowany w podziale P3
+(jedno zadanie = jeden plik, NNNN = pozycja w rejestrze HEAD).
+"""
+from __future__ import annotations
+
+from localbench.tasks import Task, register
+
+_T: list[Task] = [
+    Task(key="crypto-vigenere-kod", domain="kryptografia", difficulty=3, lang="pl",
+         title="Kryptografia: implementacja szyfru Vigenère'a",
+         prompt=("Napisz `vigenere(text, key)`, która zaszyfruje tekst kluczem (tylko A–Z, ignorując inne "
+                 "znaki przy przesuwaniu klucza), zachowując wielkość liter i niezmienione znaki spoza alfabetu. "
+                 "Zwróć kod w ```python."),
+         max_tokens=800, kind="code",
+         test_code="""
+def _test():
+    assert vigenere('ATTACKATDAWN', 'LEMON') == 'LXFOPVEFRNHR'
+    assert vigenere('attackatdawn', 'lemon') == 'lxfopvefrnhr'
+    assert vigenere('Hello, World!', 'KEY') == 'Rijvs, Uyvjn!'
+    assert vigenere('', 'KEY') == ''
+    # F0463: znaki spoza ASCII bez zmian i bez zużywania pozycji klucza.
+    assert vigenere('\\u0141\\u00d3\\u0179', 'KEY') == '\\u0141\\u00d3\\u0179'
+    assert vigenere('A\\u0141B', 'BC') == 'B\\u0141D'
+    print('PASS')
+
+_test()
+""",
+         solution="""
+def vigenere(text, key):
+    out = []
+    ki = 0
+    key = key.upper()
+    for ch in text:
+        # F0463: jawne zakresy ASCII — isalpha() łapie też np. Ł i zużywałoby klucz.
+        if 'a' <= ch <= 'z' or 'A' <= ch <= 'Z':
+            shift = ord(key[ki % len(key)]) - ord('A')
+            base = ord('A') if ch.isupper() else ord('a')
+            out.append(chr((ord(ch) - base + shift) % 26 + base))
+            ki += 1
+        else:
+            out.append(ch)
+    return ''.join(out)
+""")
+]
+
+
+def fill() -> None:
+    register(_T)

@@ -1,0 +1,28 @@
+"""mat-procent-skladany-lata — Matematyka: procent składany
+
+Poziom E (easy). Plik wygenerowany w podziale P3
+(jedno zadanie = jeden plik, NNNN = pozycja w rejestrze HEAD).
+"""
+from __future__ import annotations
+
+from localbench.tasks import Task, register
+from localbench.tasks._internal.ext import has_num
+
+_T: list[Task] = [
+    Task(key="mat-procent-skladany-lata", domain="matematyka", difficulty=2, lang="pl", title="Matematyka: procent składany",
+         prompt=("Lokata 10 000 zł na 5% rocznie, kapitalizacja roczna, na 3 lata. Ile będzie po 3 latach? "
+                 "Podaj z dokładnością do 1 zł. Format: `Kwota: <liczba> zł`."),
+         max_tokens=250,
+         # WZORZEC MIECIL DWIE ROZNE POSTACIE TEJ SAMEJ LICZBY („11 576" w etykiecie
+         # i „11576,25" w nawiasie). Audyt podmienial wynik na 999 i ocena dalej
+         # byla 1.00, bo etykieta zostawala poprawna — audyt nie mogl odroznic
+         # „wynik podmieniony" od „wynik nadal poprawny". Jedna liczba w wzorcu
+         # usuwa niejednoznacznosc; zapis z separatorem tysiecy nadal jest akceptowany
+         # przez `_w_tolerancji` („11 576" i „11576").
+         evaluator=has_num(11576, 0.251, ["zł", "zl", "kwota"]),
+         expect="Kwota: 11576 zł (10 000 zł rośnie o 5% trzy razy z rzędu).")
+]
+
+
+def fill() -> None:
+    register(_T)

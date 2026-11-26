@@ -1,0 +1,33 @@
+"""sqlite-u-model-danych-aplikacji — SQLite: narastający stan konta po każdej operacji
+
+Poziom U (ultra hard). Plik wygenerowany w podziale P3
+(jedno zadanie = jeden plik, NNNN = pozycja w rejestrze HEAD).
+"""
+from __future__ import annotations
+
+from localbench.tasks import Task, register
+
+_T: list[Task] = [
+    Task(key="sqlite-u-model-danych-aplikacji", sql_ordered=True, sql_required_columns={2: "stan"}, domain="sqlite", kind="sql", difficulty=5,
+             title="SQLite: narastający stan konta po każdej operacji",
+             prompt=(
+                 "Tabela `operacje(id INTEGER PRIMARY KEY, konto TEXT, kwota NUMERIC, ts INTEGER)` "
+                 "to historia wplat i wyplat. Dla kazdej operacji wypisz `konto`, `ts` i stan "
+                 "konta po jej zaksiemowaniu (narastajaca suma `kwota` w obrebie konta, liczac od "
+                 "najstarszej operacji). Dla kazdego konta posortuj rosnaco po `ts`, a konta "
+                 "rosnaco po nazwie. Kolumne ze stanem nazwij `stan`. Zwroc zapytanie SQL."
+             ),
+             max_tokens=800,
+             sql_setup="""
+CREATE TABLE operacje (id INTEGER PRIMARY KEY, konto TEXT, kwota NUMERIC, ts INTEGER);
+INSERT INTO operacje VALUES (1,'A',100,10),(2,'A',-30,20),(3,'B',50,15),(4,'A',20,40),(5,'B',-5,45),(6,'A',-60,50),(7,'B',10,60);
+""",
+             sql_expected=[("A", 10, 100), ("A", 20, 70), ("A", 40, 90), ("A", 50, 30),
+                           ("B", 15, 50), ("B", 45, 45), ("B", 60, 55)],
+             expect="SELECT konto, ts, SUM(kwota) OVER (PARTITION BY konto ORDER BY ts ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS stan FROM operacje ORDER BY konto, ts;",
+             solution="SELECT konto, ts, SUM(kwota) OVER (PARTITION BY konto ORDER BY ts ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS stan FROM operacje ORDER BY konto, ts")
+]
+
+
+def fill() -> None:
+    register(_T)

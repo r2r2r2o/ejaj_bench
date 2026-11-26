@@ -1,0 +1,29 @@
+"""androidsdk-u-watki-a-glowny — Android SDK: sieć w wątku głównym (U)
+
+Poziom U (ultra hard). Plik wygenerowany w podziale P3
+(jedno zadanie = jeden plik, NNNN = pozycja w rejestrze HEAD).
+"""
+from __future__ import annotations
+
+from localbench.tasks import Task, register
+from localbench.static_eval import must_have
+
+_T: list[Task] = [
+    Task(key='androidsdk-u-watki-a-glowny', domain='androidsdk',
+             difficulty=5,
+             tags=['statyczna'],
+             title='Android SDK: sieć w wątku głównym (U)',
+             prompt='Aplikacja działa, ale przy żądaniu sieciowym na chwilę zastyga, a na nowszych wersjach systemu wywołanie kończy się wyjątkiem. Co jest regułą i jak to poprawić?',
+             max_tokens=1100,
+             evaluator=must_have([
+                 ['główn', 'glown', 'main'],
+                 ['zastyg', 'egzekwowana', 'inaczej egzekwowana'],
+                 ['puli wątków', 'puli watkow', 'executor', 'wątku roboczym', 'dispatchers.io', 'withcontext'],
+                 ['wątek główny ma tylko', 'wynik ma być dostarczony', 'dostarczony', 'dispatchers.main', 'wraca na main', 'wraca na wątek główny'],
+             ]),
+             solution='Reguła systemu: operacje sieciowe i inne długie zadania nie mogą być wykonywane w WĄTKU GŁÓWNYM (interfejsu). Na nowszych wersjach wywołanie sieci w wątku głównym kończy się WYJĄTKIEM, a wcześniej objawiało się zastyganiem — to ta sama zasada, tylko inaczej egzekwowana. Poprawka: przenieść pracę do WĄTKU ROBOCZEGO (pula wątków, executor) albo użyć KORUTYN i asynchroniczności, a wynik przekazać do wątku głównego dopiero przy aktualizacji interfejsu. Trzeba też obsłużyć błędy i anulowanie. Zasada: wątek główny ma tylko rysować i obsługiwać dotknięcia, a wynik ma być dostarczony, nie „dociągnięty”.')
+]
+
+
+def fill() -> None:
+    register(_T)

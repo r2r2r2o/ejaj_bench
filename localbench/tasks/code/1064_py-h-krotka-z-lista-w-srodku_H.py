@@ -1,0 +1,53 @@
+"""py-h-krotka-z-lista-w-srodku — Python: krotka jest niezmienna, a jednak się zmieniła (H)
+
+Poziom H (hard). Plik wygenerowany w podziale P3
+(jedno zadanie = jeden plik, NNNN = pozycja w rejestrze HEAD).
+"""
+from __future__ import annotations
+
+from localbench.tasks import Task, register
+from localbench.static_eval import must_have
+
+_T: list[Task] = [
+    Task(key="py-h-krotka-z-lista-w-srodku", domain="python",
+             difficulty=3, tags=["edge"],
+             title="Python: krotka jest niezmienna, a jednak się zmieniła (H)",
+             prompt=(
+                 "`t = (1, [2, 3])` — krotka. Potem `t[1].append(4)` przechodzi bez błędu i "
+                 "`t` wygląda teraz na `(1, [2, 3, 4])`. Student twierdzi, że „krotki są "
+                 "niezmienne, więc to niemożliwe”. Co dokładnie jest niezmienne i jakie to ma "
+                 "konsekwencje dla kluczy słownika?"
+             ),
+             max_tokens=900,
+             evaluator=must_have([
+                 ["referencj", "wskaźnik", "wskaznik", "odniesien"],
+                 ["elementów", "elementu", "składow", "sklad"],
+                 ["lista w środku", "lista w srodku", "lista jest mutowaln", "obiekt mutowaln",
+                  "wewnętrzn"],
+                 ["unhashable", "niehashowaln", "nie jest hashowaln", "nienashowaln"],
+                 ["hash", "hasz", "klucz", "kluczem"],
+             ]),
+             solution=(
+                 "Niezmienność krotki dotyczy ZBIORU REFERENCJI, a nie obiektów, na które te "
+                 "referencje wskazują. Krotka obiecuje, że nie zmieni się lista jej ELEMENTÓW — "
+                 "nie da się podmienić `t[1]` na inny obiekt ani skrócić krotki. Ale `t[1]` to "
+                 "referencja do LISTY, a lista jest mutowalna, więc `append` zmienia obiekt, nie "
+                 "krotkę: adresy elementów i ich liczba zostają te same. Stąd „niezmienna, a "
+                 "się zmieniła” — zmieniło się TO, NA CO wskazuje. Konsekwencja dla słowników "
+                 "jest poważna: klucz musi być HASHOWALNY, a hash liczy się z wartości "
+                 "elementów; krotka zawierająca LISTĘ jest NIEHASHOWALNA (`unhashable type: "
+                 "'list'`), więc nie może być KLUCZEM. Krotka złożona z samych niemutowalnych "
+                 "elementów jest bezpiecznym KLUCZEM, bo jej hash się nie zmieni. Gdyby jednak "
+                 "w środku znalazł się mutowalny obiekt z własnym `__hash__` (np. klasa, która "
+                 "go definiuje), a potem zmieniłaby się jego wartość, hash krotki przestałby "
+                 "odpowiadać wcześniej zapisanemu — i obiekt „zniknąłby” ze słownika. Wniosek: "
+                 "niezmienność jest płytka; do kluczy bierz tylko struktury niemutowalne do "
+                 "sameGO DNA."
+             ),
+             expect="Niezmienny jest zestaw referencji, nie obiekty w środku; krotka z listą jest "
+                    "niehashowalna, więc nie może być kluczem.")
+]
+
+
+def fill() -> None:
+    register(_T)

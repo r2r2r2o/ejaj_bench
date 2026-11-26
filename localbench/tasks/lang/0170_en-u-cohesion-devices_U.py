@@ -1,0 +1,43 @@
+"""en-u-cohesion-devices — English: cohesion between paragraphs (ultra hard)
+
+Poziom U (ultra hard). Plik wygenerowany w podziale P3
+(jedno zadanie = jeden plik, NNNN = pozycja w rejestrze HEAD).
+"""
+from __future__ import annotations
+
+from localbench.tasks import Task, register
+from localbench.static_eval import must_have
+
+_T: list[Task] = [
+    Task(key="en-u-cohesion-devices", domain="angielski", difficulty=5, tags=["statyczna"],
+             title="English: cohesion between paragraphs (ultra hard)",
+             prompt=(
+                 "Masz trzy akapity: problem, analiza, rekomendacja. Jak połączyć je spójnie "
+                 "i jakich błędów unikać?"
+             ),
+             max_tokens=700,
+             evaluator=must_have([
+                 ["connector", "łącznik", "lacznik", "however", "therefore", "moreover", "furthermore"],
+                 ["referencj", "odniesien", "this", "these", "such", "zaimek wskazuj"],
+                 ["temat", "theme", "rema", "rheme", "topic sentence", "zdanie tematu"],
+                 ["powtórzen", "powtorzen", "leksykaln", "synonim", "parafraz"],
+                 ["logicz", "logiczn", "związek", "zwiazek", "zależnoś", "zaleznosc"],
+                 ["nie zaczynaj", "unika", "unikaj", "nie nadużywaj", "przesad"],
+             ]),
+             solution=(
+                 "Spójność buduje się warstwami: CONNECTORS między zdaniami i akapitami "
+                 "(`however`, `therefore`, `moreover`, `furthermore`), które pokazują LOGICZNY "
+                 "ZWIĄZEK, oraz REFERENCJA zaimkowa (`this`, `these`, `such`) odsyłająca do "
+                 "pojęcia z poprzedniego akapitu. Każdy akapit powinien mieć ZDANIE TEMATU "
+                 "(topic sentence), a przejścia opierać na TEMACIE i REMACIE — koniec jednego "
+                 "akapitu zapowiada początek następnego. Pomaga też SPÓJNOŚĆ LEKSYKALNA "
+                 "(powtórzenia kluczowych terminów i SYNONIMY/parafraza). Błąd: nie zaczynaj "
+                 "każdego akapitu tym samym łącznikiem i nie nadużywaj ich — nadmiar przesadza "
+                 "i zaciera treść."
+             ),
+             expect="Connectors + referencja zaimkowa + topic sentence + spójność leksykalna; nie przesadzać.")
+]
+
+
+def fill() -> None:
+    register(_T)

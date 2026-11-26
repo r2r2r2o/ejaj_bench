@@ -1,0 +1,48 @@
+"""kod-json-flatten — Spłaszczanie zagnieżdżonego JSON
+
+Poziom E (easy). Plik wygenerowany w podziale P3
+(jedno zadanie = jeden plik, NNNN = pozycja w rejestrze HEAD).
+"""
+from __future__ import annotations
+
+from localbench.tasks import Task, register
+
+PY_ONLY = "Zwróć tylko kod w jednym bloku ```python, bez wyjaśnień."
+
+_T: list[Task] = [
+    Task(
+        key="kod-json-flatten", domain="kod", difficulty=2, lang="pl",
+        title="Spłaszczanie zagnieżdżonego JSON",
+        prompt=(
+            "Napisz `flatten(obj)` zamieniające zagnieżdżony dict w płaski z kluczami łączonymi kropką "
+            "(`{'a': {'b': 1}}` -> `{'a.b': 1}`). Listy traktuj jako wartość liściową.\n" + PY_ONLY
+        ),
+        max_tokens=800, kind="code",
+        test_code="""
+def _test():
+    assert flatten({'a': {'b': 1}}) == {'a.b': 1}
+    assert flatten({'a': 1, 'b': {'c': {'d': 2}}}) == {'a': 1, 'b.c.d': 2}
+    assert flatten({}) == {}
+    assert flatten({'x': [1, 2]}) == {'x': [1, 2]}
+    print('PASS')
+
+_test()
+""",
+        solution="""
+def flatten(obj, prefix=''):
+    out = {}
+    for k, v in obj.items():
+        key = f'{prefix}.{k}' if prefix else k
+        if isinstance(v, dict):
+            out.update(flatten(v, key))
+        else:
+            out[key] = v
+    return out
+""",
+        expect="a.b = 1",
+    )
+]
+
+
+def fill() -> None:
+    register(_T)

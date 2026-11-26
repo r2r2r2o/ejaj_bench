@@ -1,0 +1,1 @@
+"""Moduły wewnętrzne: evaluatory, shardy oceniania, guardy, workery wykonawcze i szablony. Nie są modułami zadań — importowane wyłącznie przez rejestr i testy. Nazwy pozbawione przedrostka `_`; miejsce katalogu sygnalizuje „wewnętrzne”."""

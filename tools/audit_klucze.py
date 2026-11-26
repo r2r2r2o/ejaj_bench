@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Audyt swoistości słów-kluczy: które wzorce da się zaliczyć przypadkiem.
 
-Problem (B.2m): nie da się poprawić mechanizmu dopasowania, bo rejestr używa
+Problem: nie da się poprawić mechanizmu dopasowania, bo rejestr używa
 RDZENI (`chunk` ma łapać `chunking`) obok słów, które są tylko fragmentem
 innego wyrazu (`tekst` w `kontekst`). Poprawka mechanizmu psuje 3× więcej,
 niż naprawia. Ale to samo da się załatwić w DANYCH: wskazać klucze, które
@@ -56,7 +56,7 @@ def _grupy_zadania(zad) -> list[tuple[str, list[str]]]:
             ws = [g] if isinstance(g, str) else [x for x in g if isinstance(x, str)]
             out.append((f"grupa{i}", [str(w) for w in ws]))
         return out
-    return []          # lambda — poza zasięgiem audytu (360 zadań)
+    return []          # lambda — poza zasięgiem audytu (705 zadań w tym rejestrze)
 
 
 def main() -> int:

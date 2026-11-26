@@ -1,0 +1,43 @@
+"""nh-v-kryteria-zapytania — NHibernate: zapytanie budowane łańcuchem zwraca za mało wyników
+
+Poziom V (very hard). Plik wygenerowany w podziale P3
+(jedno zadanie = jeden plik, NNNN = pozycja w rejestrze HEAD).
+"""
+from __future__ import annotations
+
+from localbench.tasks import Task, register
+from localbench.static_eval import must_have
+
+_T: list[Task] = [
+    Task(key="nh-v-kryteria-zapytania", domain="nhibernate", difficulty=4,
+             tags=["statyczna"],
+             title="NHibernate: zapytanie budowane łańcuchem zwraca za mało wyników",
+             prompt=(
+                 "Zapytanie składane warunkowo z kilku kryteriów zwraca mniej wierszy, niż "
+                 "oczekiwano; gdy warunek pominięto, wynik się zmienia. Wyjaśnij, na co uważać "
+                 "przy budowaniu warunków w takim API."
+             ),
+             max_tokens=650,
+             evaluator=must_have([
+                 ["koniunkcj", "iloczyn", "and", "wszystkie warunki", "wszystkie naraz", "łączen", "laczen"],
+                 ["pominięty", "pominiet", "null", "brak warunku", "nie dodan", "warunkow"],
+                 ["grupowan", "nawias", "priorytet", "kolejnośc", "kolejnosc", "albo", "or"],
+                 ["buduj", "akumuluj", "łańcuch", "lancuch", "złóż", "zloz", "odczytaj", "wykonaj"],
+             ]),
+             solution=(
+                 "Dwa klasyczne źródła błędów. (1) Warunki dodawane kolejno łączą się "
+                 "KONIUNKCJĄ, więc każde DODANIE zawęża wynik; jeśli któryś warunek zostanie "
+                 "POMINIĘTY, wynik się POWIĘKSZA i to jest oczekiwane — ale jeśli logika "
+                 "zakładała ALBO, trzeba jawnie GRUPOWAĆ warunki w NAWIASACH, bo inaczej "
+                 "PRIORYTET operatorów da inny wynik niż zamierzony. (2) Zapytanie jest budowane "
+                 "leniwie: musi zostać ZŁOŻONE i WYKONANE, a lista wyników odczytana w granicach "
+                 "transakcji. Praktyka: budować warunki w jednej funkcji, dodawać jawnie "
+                 "GRUPOWANE bloki dla alternatyw, testować na danych granicznych (zero wyników, "
+                 "jeden, wiele) i sprawdzać, czy warunek pusty nie zmienia sensu zapytania."
+             ),
+             expect="Warunki łączą się koniunkcją, a pominięty zmienia wynik; grupować alternatywy w nawiasach i wykonywać jawnie.")
+]
+
+
+def fill() -> None:
+    register(_T)

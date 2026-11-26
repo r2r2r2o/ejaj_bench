@@ -1,0 +1,28 @@
+"""ds-h-tablica-mieszajaca-kolizje — Struktury danych: kolizje a czas (H)
+
+Poziom H (hard). Plik wygenerowany w podziale P3
+(jedno zadanie = jeden plik, NNNN = pozycja w rejestrze HEAD).
+"""
+from __future__ import annotations
+
+from localbench.tasks import Task, register
+from localbench.static_eval import must_have
+
+_T: list[Task] = [
+    Task(key='ds-h-tablica-mieszajaca-kolizje', domain='struktury_danych', difficulty=3, tags=["edge"],
+             title='Struktury danych: kolizje a czas (H)',
+             prompt='Tablica mieszająca z 10 000 elementów i 10 000 kubełków działa szybko, a po dodaniu 100 000 elementów operacje zwalniają. Jaki parametr o tym decyduje i co go naprawia?',
+             max_tokens=900,
+             evaluator=must_have([
+                 ['wspolczynnik', 'współczynnik', 'load factor', 'wypełnien', 'wypelnien'],
+                 ['kolizj', 'kubełk', 'kubelk'],
+                 ['rehash', 'przebudow', 'powiększ', 'powieksz'],
+                 ['o(1)', 'stały', 'staly', 'amortyzowan'],
+             ]),
+             solution='Decyduje WSPÓŁCZYNNIK WYPEŁNIENIA: liczba elementów podzielona przez liczbę kubełków. Przy założeniu, że wszystkie dodane klucze są nowe, a liczba kubełków bez zmian, po dodaniu 100 000 do 10 000 mamy 110 000 / 10 000 = 11. W hashowaniu z łańcuchami oznacza to średnio 11 elementów na kubełek, nie 11 w każdym. Większe obciążenie sprzyja dłuższym łańcuchom KOLIZJI. REHASH do większej tablicy zmniejsza obciążenie; jakość hash i rozkład kluczy również są istotne, a zmiana rozmiaru nie zawsze rozwiąże zły rozkład. O(1) AMORTYZOWANYM jest typowym oczekiwanym kosztem przy odpowiednich założeniach, nie gwarancją dla każdej tablicy.',
+             expect='Współczynnik wypełnienia (load factor); po przekroczeniu progu operacje schodzą z O(1) przez kolizje. Naprawa: rehash/powiększenie tablicy (albo lepsza funkcja mieszająca).')
+]
+
+
+def fill() -> None:
+    register(_T)

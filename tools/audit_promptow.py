@@ -17,9 +17,15 @@ Dodatkowo trzy miary pomocnicze, które łapią wycieki NIEpunktowane:
   * GRUPY    — fraza oceny w prompcie (dla `requires` i `pairs`).
 
 Użycie:
-    python3 tools/audit_promptow.py
+    python3 tools/audit_promptow.py                # cały rejestr (wolne: odpala _evaluate)
+    python3 tools/audit_promptow.py --dziedzina matematyka
+    python3 tools/audit_promptow.py --key kod-fizzbuzz
     python3 tools/audit_promptow.py --prog 0.34 --top 40
     python3 tools/audit_promptow.py --json results/audyt_promptow.json
+
+Dla `kind=code`/`bash` uruchamia ewaluację w tmpdir (fail-closed bez izolacji).
+Zawężaj flagami `--dziedzina`/`--key`; wyniki bliźniacze do `validate_tasks.py`,
+ale mierzące wyciek promptu, nie poprawność wzorca.
 """
 from __future__ import annotations
 

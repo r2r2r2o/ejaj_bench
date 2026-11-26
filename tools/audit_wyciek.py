@@ -1,12 +1,16 @@
-"""Audyt „fraza-w-promptcie”: które wymagane grupy evaluatora widać już w treści zadania.
+"""Audyt „fraza-w-promptcie": które wymagane grupy evaluatora widać już w treści zadania.
 
-Dla każdego zadania z `requires` wypisuje grupy, których choć jeden wariant występuje
-w prompcie. Taka grupa to darmowy punkt — model przepisujący treść ją trafi.
+Sprawdza OBIE reprezentacje wymagań używane w rejestrze:
+  * `requires` (`must_have`) — lista grup równoważnych słów,
+  * `pairs` (`kw`) — lista `(etykieta, [słowa])`.
+
+Taka grupa to darmowy punkt — model przepisujący treść ją trafi.
 
     python3 tools/audit_wyciek.py [--json results/wyciek.json] [--min 1]
 """
 from __future__ import annotations
 
+import argparse
 import json
 import os
 import sys
@@ -17,32 +21,46 @@ from localbench.tasks import TASKS        # noqa: E402
 from localbench.static_eval import _norm  # noqa: E402
 
 
-def wyciek(task) -> list[str]:
-    """Zwraca listę opcji z `requires`, które już są w prompcie."""
+def _grupy(task) -> list[list[str]]:
+    """Jednolita postać: lista grup, każda grupa = lista akceptowanych wariantów."""
     ev = task.evaluator
-    grupy = getattr(ev, "requires", None) if ev else None
-    if not grupy:
+    if ev is None:
         return []
+    requires = getattr(ev, "requires", None)
+    if requires:
+        return [[str(x) for x in g] for g in requires]
+    pairs = getattr(ev, "pairs", None)
+    if pairs:
+        return [[str(w) for w in words] for _label, words in pairs]
+    return []
+
+
+def wyciek(task) -> tuple[list[list[str]], int]:
+    """Zwraca listę opcji z widocznych w prompcie grup oraz liczbę wszystkich grup."""
     body = _norm(task.prompt)
     out = []
-    for grupa in grupy:
+    for grupa in _grupy(task):
         for opcja in grupa:
-            if _norm(str(opcja)) in body:
-                out.append(str(opcja))
+            if _norm(opcja) in body:
+                out.append(opcja)
                 break
-    return out
+    return out, len(_grupy(task))
 
 
-def main(argv: list[str]) -> int:
-    zapis = argv[argv.index("--json") + 1] if "--json" in argv else None
+def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--json", help="zapisz pełny raport do pliku")
+    ap.add_argument("--min", type=int, default=1,
+                    help="zgłaszaj tylko zadania z co najmniej TYLU zdradzonymi grupami (domyślnie 1)")
+    args = ap.parse_args()
+
     rekordy = []
     for t in TASKS:
         if not (t.solution or "").strip():
             continue          # bez wzorca nie ma czego bronić (i tak 0 pkt)
-        opcje = wyciek(t)
-        if not opcje:
+        opcje, n = wyciek(t)
+        if not opcje or len(opcje) < args.min:
             continue
-        n = len(t.evaluator.requires)
         rekordy.append({"key": t.key, "domain": t.domain, "level": t.level,
                         "wyciek": opcje, "grup": n, "wycieklo": len(opcje),
                         "udzial": round(len(opcje) / n, 3)})
@@ -60,13 +78,13 @@ def main(argv: list[str]) -> int:
         if 0.2 <= r["udzial"] < 0.999:
             print(f"  [{r['wycieklo']}/{r['grup']}] {r['domain']:16s} L{r['level']} "
                   f"{r['key']:32s} {r['wyciek']}")
-    if zapis:
-        os.makedirs(os.path.dirname(zapis) or ".", exist_ok=True)
-        with open(zapis, "w", encoding="utf-8") as f:
+    if args.json:
+        os.makedirs(os.path.dirname(args.json) or ".", exist_ok=True)
+        with open(args.json, "w", encoding="utf-8") as f:
             json.dump({"rekordy": rekordy}, f, ensure_ascii=False, indent=1)
-        print(f"\nRaport: {zapis}")
+        print(f"\nRaport: {args.json}")
     return 0
 
 
 if __name__ == "__main__":
-    raise SystemExit(main(sys.argv[1:]))
+    raise SystemExit(main())

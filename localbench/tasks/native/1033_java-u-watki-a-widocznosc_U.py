@@ -1,0 +1,29 @@
+"""java-u-watki-a-widocznosc — Java: zmiana pola nie jest widoczna w innym wątku (U)
+
+Poziom U (ultra hard). Plik wygenerowany w podziale P3
+(jedno zadanie = jeden plik, NNNN = pozycja w rejestrze HEAD).
+"""
+from __future__ import annotations
+
+from localbench.tasks import Task, register
+from localbench.static_eval import must_have
+
+_T: list[Task] = [
+    Task(key='java-u-watki-a-widocznosc', domain='java',
+             difficulty=5,
+             tags=[],
+             title='Java: zmiana pola nie jest widoczna w innym wątku (U)',
+             prompt='Wątek ustawia zmienną logiczną i oczekuje, że drugi wątek zakończy pracę. Drugi wątek kręci się dalej, choć wartość została ustawiona. Czy to błąd kompilatora i co to naprawia?',
+             max_tokens=1100,
+             evaluator=must_have([
+                 ['widocznoś', 'widocznos', 'volatile', 'pamięci podręcznej', 'pamieci podrecznej'],
+                 ['barier', 'ogrodzenie', 'happens-before', 'wolatile', 'błyskawic'],
+                 ['atomow', 'atomic', 'synchroniz', 'lock'],
+                 ['pamięć', 'pamiec', 'cache', 'rejestr', 'optymalizacj'],
+             ]),
+             solution='To nie jest błąd kompilatora, tylko skutek MODELU PAMIĘCI: wątki mogą trzymać wartość w PAMIĘCI PODRĘCZNEJ albo w REJESTRZE, a kompilator może zmienną w pętli potraktować jako niezmienną i „zoptymalizować” jej odczyt z pętli. Dlatego drugi wątek nie WIDZI zmiany. Naprawa najprostsza: oznaczyć pole jako VOLATILE, co wymusza odczyt z pamięci głównej i ustanawia relację HAPPENS-BEFORE przy zapisie i odczycie. Alternatywy: użyć klasy ATOMIC (np. AtomicBoolean), która daje tę samą widoczność i operacje niepodzielne, albo SYNCHRONIZACJI (monitor, blokada), która ustanawia tę samą relację i dodatkowo zapewnia wzajemne wykluczanie. Uwaga: volatile NIE daje atomowości dla złożonych operacji (i++); do liczników trzeba atomic albo blokady. Warto też nie „kręcić się” w pętli — użyć mechanizmu oczekiwania (kolejka, latch).')
+]
+
+
+def fill() -> None:
+    register(_T)
