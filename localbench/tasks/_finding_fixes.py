@@ -166,15 +166,23 @@ def self_attention(text,reference=''):
 
 
 def datacontext(text,reference=''):
-    """F0203: ocenia typowe opisy i proste przypisanie, nie kompiluje C#."""
-    body=fold_diacritics(text or '').lower()
-    named=bool(re.search(r'\bdatacontext\b',body))
-    source=bool(re.search(r'\b(?:zrodl\w*|obiekt\w*)\b[^.;\n]{0,70}\b(?:binding\w*|wiazani\w*)\b',body))
-    inherited=bool(re.search(r'\bdziedzicz\w*\b',body) and re.search(r'\b(?:rodzic\w*|dziec\w*|drzew\w*)\b',body))
-    assignment=bool(re.search(r'\b(?:this\.)?datacontext\s*=\s*(?:new\s+\w+\s*\([^;]*\)|(?:viewmodel|model|vm))\s*;',body))
-    wrong=bool(re.search(r'\b(?:nie\s+dziedzicz\w*|datacontext\s*=\s*null\s*;)',body))
-    good=all((named,source,inherited,assignment)) and not wrong
-    return (1.0 if good else 0.0),f'zrodlo={source} dziedziczenie={inherited} przypisanie={assignment} sprzecznosc={wrong}'
+    """Sprawdza opis źródła, dziedziczenie i przykład C# lub XAML, bez wykonania."""
+    body = fold_diacritics(text or '').lower()
+    named = bool(re.search(r'\bdatacontext\b', body))
+    binding = r'(?:binding\w*|wiazani\w*|powiazani\w*\s+danych)'
+    source = bool(re.search(rf'\b(?:zrodl\w*|obiekt\w*|dan[ey]\w*)\b[^.;\n]{{0,120}}\b{binding}\b', body)
+                  or re.search(rf'\b{binding}\b[^.;\n]{{0,90}}\b(?:zrodl\w*|obiekt\w*|dan[ey]\w*)\b', body))
+    inherited = bool(re.search(r'\bdziedzicz\w*\b', body)
+                     and re.search(r'\b(?:rodzic\w*|dziec\w*|drzew\w*|potomn\w*)\b', body))
+    csharp = re.search(r'\b(?:this\.)?datacontext\s*=\s*(?:new\s+\w+\s*\([^;]*\)|(?:viewmodel|model|vm))\s*;', body)
+    xaml = re.search(r'<window\.datacontext\s*>\s*<(?!x:null\b)[\w:]+\b[^>]*>.*?</window\.datacontext\s*>', body, re.S)
+    assignment = bool(csharp or xaml)
+    wrong = bool(re.search(r'\bnie\s+(?:(?:jest|sa|bedzie|beda)\s+)?dziedzicz\w*'
+                           r'|\bdatacontext\s*=\s*null\s*;', body))
+    score = sum((source, inherited, assignment)) / 3 if named else 0.0
+    if wrong:
+        score = min(score, 1 / 3)
+    return score, f'zrodlo={source} dziedziczenie={inherited} przypisanie={assignment} sprzecznosc={wrong}'
 
 
 def forms_modal(text,reference=''):

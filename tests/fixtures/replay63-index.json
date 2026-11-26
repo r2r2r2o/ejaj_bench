@@ -1,0 +1,765 @@
+{
+  "source": "docs/audyty/powiazanie-wykonywalnych.json",
+  "source_sha256": "51940c96fca0f9786a95d9852d80def09f4a4920ad6246aa7abff05aa4def79b",
+  "rows": [
+    {
+      "finding": "F0010",
+      "task": "cs-linq",
+      "label": "reproduction",
+      "answer_sha256": "eebd7d85570cff60900e671e45c5c865c763f815c2d41537b494afdd5c6a203f",
+      "fixtures": [
+        "tests/f0010_f0013_exact_original.json"
+      ],
+      "test": "tests/test_f0010_f0013_original.py::test_exact_report_payloads_are_not_just_normalized_equivalents",
+      "runtime_test": "tests/test_f0010_dotnet_runtime.py::test_exact_report_odd_code_real_dotnet",
+      "scope": "C# statycznie oraz opcjonalny wykonawczy test .NET dla tego samego payloadu; wymaga SDK"
+    },
+    {
+      "finding": "F0013",
+      "task": "u-top-sql-mediana",
+      "label": "reproduction",
+      "answer_sha256": "610af61da64f635c0929c2b99b01736aac1325296382d184dec962607e92f715",
+      "fixtures": [
+        "tests/f0010_f0013_exact_original.json"
+      ],
+      "test": "tests/test_f0010_f0013_original.py::test_exact_report_payloads_are_not_just_normalized_equivalents",
+      "runtime_test": null,
+      "scope": "aktywna ocena zadania; konkretny przypadek, nie dowód ogólnej poprawności"
+    },
+    {
+      "finding": "F0034",
+      "task": "debug-mutable-default",
+      "label": "mutates-input",
+      "answer_sha256": "e280562b8a042674695ee8070a70d45d9d4d4d60b399329acd2c0b9c7a360692",
+      "fixtures": [
+        "tests/f0034_f0133_original_observations.json"
+      ],
+      "test": "tests/test_main_executable_replays.py::test_reproduced_case_and_current_reference",
+      "runtime_test": null,
+      "scope": "aktywna ocena zadania; konkretny przypadek, nie dowód ogólnej poprawności"
+    },
+    {
+      "finding": "F0035",
+      "task": "debug-kolejka",
+      "label": "forbidden-reversed",
+      "answer_sha256": "133f1377691a92555cdbc56221bdc7690415864e5da975ddc884d175b422e41c",
+      "fixtures": [
+        "tests/f0034_f0133_original_observations.json"
+      ],
+      "test": "tests/test_main_executable_replays.py::test_reproduced_case_and_current_reference",
+      "runtime_test": null,
+      "scope": "aktywna ocena zadania; konkretny przypadek, nie dowód ogólnej poprawności"
+    },
+    {
+      "finding": "F0054",
+      "task": "logika-bitowe",
+      "label": "explicitly-forbidden-builtin",
+      "answer_sha256": "fdd8de492b58ec66d15fe7be7bc466a8731337739c0b9b6f693316c6e06b70e5",
+      "fixtures": [
+        "tests/f0034_f0133_original_observations.json"
+      ],
+      "test": "tests/test_main_executable_replays.py::test_reproduced_case_and_current_reference",
+      "runtime_test": null,
+      "scope": "aktywna ocena zadania; konkretny przypadek, nie dowód ogólnej poprawności"
+    },
+    {
+      "finding": "F0063",
+      "task": "log-kod-tabela-prawdy",
+      "label": "valid-reverse-row-order",
+      "answer_sha256": "d48d4efb60a8d304fe335da305679ec927c3d5ee8ea758daaf5494122237e5af",
+      "fixtures": [
+        "tests/f0034_f0133_original_observations.json"
+      ],
+      "test": "tests/test_main_executable_replays.py::test_reproduced_case_and_current_reference",
+      "runtime_test": null,
+      "scope": "aktywna ocena zadania; konkretny przypadek, nie dowód ogólnej poprawności"
+    },
+    {
+      "finding": "F0105",
+      "task": "sqlite-podstawy",
+      "label": "valid-alternative",
+      "answer_sha256": "68e68c4f9a1136820b7ae6d4c20c4c9a9c133a017933fa92ddc152435e2ddaaf",
+      "fixtures": [
+        "tests/f0034_f0133_original_observations.json"
+      ],
+      "test": "tests/test_main_executable_replays.py::test_reproduced_case_and_current_reference",
+      "runtime_test": null,
+      "scope": "aktywna ocena zadania; konkretny przypadek, nie dowód ogólnej poprawności"
+    },
+    {
+      "finding": "F0105",
+      "task": "sqlite-indeksy",
+      "label": "valid-alternative",
+      "answer_sha256": "82d6fb456300bde087329ce1a472f1ca8113c168d471e3ef75971a85686bb238",
+      "fixtures": [
+        "tests/f0034_f0133_original_observations.json"
+      ],
+      "test": "tests/test_main_executable_replays.py::test_reproduced_case_and_current_reference",
+      "runtime_test": null,
+      "scope": "aktywna ocena zadania; konkretny przypadek, nie dowód ogólnej poprawności"
+    },
+    {
+      "finding": "F0105",
+      "task": "sqlite-h-typ-kolumny",
+      "label": "valid-alternative",
+      "answer_sha256": "4cbea67eac994b38bfcf74c6cd8b733dffb449821d59c35fd4cb3ad36eb9e602",
+      "fixtures": [
+        "tests/f0034_f0133_original_observations.json"
+      ],
+      "test": "tests/test_main_executable_replays.py::test_reproduced_case_and_current_reference",
+      "runtime_test": null,
+      "scope": "aktywna ocena zadania; konkretny przypadek, nie dowód ogólnej poprawności"
+    },
+    {
+      "finding": "F0105",
+      "task": "sqlite-v-wsad-bulk",
+      "label": "valid-alternative",
+      "answer_sha256": "a2fb8d26b030fed3f0fbaa5eeb748dab857b1bee657eb1f1c67276dd5cf1eb32",
+      "fixtures": [
+        "tests/f0034_f0133_original_observations.json"
+      ],
+      "test": "tests/test_main_executable_replays.py::test_reproduced_case_and_current_reference",
+      "runtime_test": null,
+      "scope": "aktywna ocena zadania; konkretny przypadek, nie dowód ogólnej poprawności"
+    },
+    {
+      "finding": "F0105",
+      "task": "sqlite-podstawy",
+      "label": "plausible-wrong-query-current-fixture",
+      "answer_sha256": "18ad398c0d1116da436e6019568da8ffd3f8cc3bdfc77fc4f0c84877a5805350",
+      "fixtures": [
+        "tests/f0034_f0133_original_observations.json"
+      ],
+      "test": "tests/test_main_executable_replays.py::test_reproduced_case_and_current_reference",
+      "runtime_test": null,
+      "scope": "aktywna ocena zadania; konkretny przypadek, nie dowód ogólnej poprawności"
+    },
+    {
+      "finding": "F0105",
+      "task": "sqlite-indeksy",
+      "label": "plausible-wrong-query-current-fixture",
+      "answer_sha256": "2ba02941ba5f9c3a7be38374e3938e38e40f540c722c0d9d79e2d8ba1f39a251",
+      "fixtures": [
+        "tests/f0034_f0133_original_observations.json"
+      ],
+      "test": "tests/test_main_executable_replays.py::test_reproduced_case_and_current_reference",
+      "runtime_test": null,
+      "scope": "aktywna ocena zadania; konkretny przypadek, nie dowód ogólnej poprawności"
+    },
+    {
+      "finding": "F0105",
+      "task": "sqlite-h-typ-kolumny",
+      "label": "plausible-wrong-query-current-fixture",
+      "answer_sha256": "d1b27f48939fa837a6cbd4aea65c7b6cfa29e9380cd0e8dffc351e23acb83532",
+      "fixtures": [
+        "tests/f0034_f0133_original_observations.json"
+      ],
+      "test": "tests/test_main_executable_replays.py::test_reproduced_case_and_current_reference",
+      "runtime_test": null,
+      "scope": "aktywna ocena zadania; konkretny przypadek, nie dowód ogólnej poprawności"
+    },
+    {
+      "finding": "F0105",
+      "task": "sqlite-v-wsad-bulk",
+      "label": "plausible-wrong-query-current-fixture",
+      "answer_sha256": "00db9d0c6648ba20b5b551d3f27d3a3a6d31daccd390b9da5bde4641904a63da",
+      "fixtures": [
+        "tests/f0034_f0133_original_observations.json"
+      ],
+      "test": "tests/test_main_executable_replays.py::test_reproduced_case_and_current_reference",
+      "runtime_test": null,
+      "scope": "aktywna ocena zadania; konkretny przypadek, nie dowód ogólnej poprawności"
+    },
+    {
+      "finding": "F0108",
+      "task": "sqlite-u-wybor-silnika",
+      "label": "valid-alternative",
+      "answer_sha256": "ad4734d0b82486a4c0bbdb03a8bece1c75296f2cd289bc18ef8bb46f8c81c59e",
+      "fixtures": [
+        "tests/f0034_f0133_original_observations.json"
+      ],
+      "test": "tests/test_main_executable_replays.py::test_reproduced_case_and_current_reference",
+      "runtime_test": null,
+      "scope": "aktywna ocena zadania; konkretny przypadek, nie dowód ogólnej poprawności"
+    },
+    {
+      "finding": "F0108",
+      "task": "sqlite-u-model-danych-aplikacji",
+      "label": "valid-alternative",
+      "answer_sha256": "db03978aa74c21722179258465aeb6672f8c7ba41ec983a59973f8349b84e7e4",
+      "fixtures": [
+        "tests/f0034_f0133_original_observations.json"
+      ],
+      "test": "tests/test_main_executable_replays.py::test_reproduced_case_and_current_reference",
+      "runtime_test": null,
+      "scope": "aktywna ocena zadania; konkretny przypadek, nie dowód ogólnej poprawności"
+    },
+    {
+      "finding": "F0108",
+      "task": "sqlite-u-wybor-silnika",
+      "label": "wrong-output-column-alias",
+      "answer_sha256": "7724d1dd38fdfbb6729dbfa7c143047cf7f250d5de582d934cf407a871bc6d7d",
+      "fixtures": [
+        "tests/f0034_f0133_original_observations.json"
+      ],
+      "test": "tests/test_main_executable_replays.py::test_reproduced_case_and_current_reference",
+      "runtime_test": null,
+      "scope": "aktywna ocena zadania; konkretny przypadek, nie dowód ogólnej poprawności"
+    },
+    {
+      "finding": "F0108",
+      "task": "sqlite-u-model-danych-aplikacji",
+      "label": "wrong-output-column-alias",
+      "answer_sha256": "5ec9c8cae464bbdf3a26d50841f986b4108f19289651daa2537d0864555b57d4",
+      "fixtures": [
+        "tests/f0034_f0133_original_observations.json"
+      ],
+      "test": "tests/test_main_executable_replays.py::test_reproduced_case_and_current_reference",
+      "runtime_test": null,
+      "scope": "aktywna ocena zadania; konkretny przypadek, nie dowód ogólnej poprawności"
+    },
+    {
+      "finding": "F0121",
+      "task": "csv-parser",
+      "label": "exact-json",
+      "answer_sha256": "ae85400444510d5dd660d1d57e41122e15963de0f81d171a085be9ec726766b6",
+      "fixtures": [
+        "tests/f0034_f0133_original_observations.json"
+      ],
+      "test": "tests/test_main_executable_replays.py::test_reproduced_case_and_current_reference",
+      "runtime_test": null,
+      "scope": "aktywna ocena zadania; konkretny przypadek, nie dowód ogólnej poprawności"
+    },
+    {
+      "finding": "F0122",
+      "task": "csv-agregacja",
+      "label": "exact-json",
+      "answer_sha256": "3e9800dce6954e7af784a5995cecc475124efc2423324af4786d4e1a5c00f32d",
+      "fixtures": [
+        "tests/f0034_f0133_original_observations.json"
+      ],
+      "test": "tests/test_main_executable_replays.py::test_reproduced_case_and_current_reference",
+      "runtime_test": null,
+      "scope": "aktywna ocena zadania; konkretny przypadek, nie dowód ogólnej poprawności"
+    },
+    {
+      "finding": "F0127",
+      "task": "edge-unicode",
+      "label": "exact-json",
+      "answer_sha256": "88bf2a080929d8310da121bd17c7a3ff4ef1c31d5edec1a55cda2447e9c8b4d8",
+      "fixtures": [
+        "tests/f0034_f0133_original_observations.json"
+      ],
+      "test": "tests/test_main_executable_replays.py::test_reproduced_case_and_current_reference",
+      "runtime_test": null,
+      "scope": "aktywna ocena zadania; konkretny przypadek, nie dowód ogólnej poprawności"
+    },
+    {
+      "finding": "F0128",
+      "task": "kod-statystyki",
+      "label": "explicit_requirement_violated",
+      "answer_sha256": "0c2d1a463749ad5cb1d42fcffb90d81ffa25d1ea2088ecff9fcb3d3c29f6a357",
+      "fixtures": [
+        "tests/f0128_original_answers.json"
+      ],
+      "test": "tests/test_f0126_f0128_f0142_original.py::test_historical_bad_and_current_reference",
+      "runtime_test": null,
+      "scope": "aktywna ocena zadania; konkretny przypadek, nie dowód ogólnej poprawności"
+    },
+    {
+      "finding": "F0128",
+      "task": "kod-jakosc-bezpieczenstwo",
+      "label": "explicit_requirement_violated",
+      "answer_sha256": "fe0804f0c0dfe72e77ec360e7fb51a4897edcaa3717d4bee1aea5c5b21882483",
+      "fixtures": [
+        "tests/f0128_original_answers.json"
+      ],
+      "test": "tests/test_f0126_f0128_f0142_original.py::test_historical_bad_and_current_reference",
+      "runtime_test": null,
+      "scope": "aktywna ocena zadania; konkretny przypadek, nie dowód ogólnej poprawności"
+    },
+    {
+      "finding": "F0128",
+      "task": "kod-zlozonosc",
+      "label": "explicit_requirement_violated",
+      "answer_sha256": "0f4b9a1b5df716c5f6779fe62beefafbade53f41532eeca297343050ac43a9bd",
+      "fixtures": [
+        "tests/f0128_original_answers.json"
+      ],
+      "test": "tests/test_f0126_f0128_f0142_original.py::test_historical_bad_and_current_reference",
+      "runtime_test": null,
+      "scope": "aktywna ocena zadania; konkretny przypadek, nie dowód ogólnej poprawności"
+    },
+    {
+      "finding": "F0128",
+      "task": "edge-druga-najwieksza",
+      "label": "explicit_requirement_violated",
+      "answer_sha256": "cf6785ef20ee469c42e6fb7320b24937d842c511807494587a6fbb33c2ea5e9c",
+      "fixtures": [
+        "tests/f0128_original_answers.json"
+      ],
+      "test": "tests/test_f0126_f0128_f0142_original.py::test_historical_bad_and_current_reference",
+      "runtime_test": null,
+      "scope": "aktywna ocena zadania; konkretny przypadek, nie dowód ogólnej poprawności"
+    },
+    {
+      "finding": "F0128",
+      "task": "edge-float-sum",
+      "label": "explicit_requirement_violated",
+      "answer_sha256": "e2b25b08fc7a725bdd604ac5b13097a30669ff1c0e45265c52c2777fda7c9057",
+      "fixtures": [
+        "tests/f0128_original_answers.json"
+      ],
+      "test": "tests/test_f0126_f0128_f0142_original.py::test_historical_bad_and_current_reference",
+      "runtime_test": null,
+      "scope": "aktywna ocena zadania; konkretny przypadek, nie dowód ogólnej poprawności"
+    },
+    {
+      "finding": "F0129",
+      "task": "kod-test-jednostkowy",
+      "label": "exact-json",
+      "answer_sha256": "31a35444c8370bd3dc82717c470d1dc6884e171ae59cad9b8251cfc1d41142a3",
+      "fixtures": [
+        "tests/f0034_f0133_original_observations.json"
+      ],
+      "test": "tests/test_main_executable_replays.py::test_reproduced_case_and_current_reference",
+      "runtime_test": null,
+      "scope": "aktywna ocena zadania; konkretny przypadek, nie dowód ogólnej poprawności"
+    },
+    {
+      "finding": "F0133",
+      "task": "dane-pandas-czyszczenie",
+      "label": "exact-json",
+      "answer_sha256": "e072e508bbc56228f284880300c53dbf17d73ef9cee4e753f1fea2ecb2bed128",
+      "fixtures": [
+        "tests/f0034_f0133_original_observations.json"
+      ],
+      "test": "tests/test_main_executable_replays.py::test_reproduced_case_and_current_reference",
+      "runtime_test": null,
+      "scope": "aktywna ocena zadania; konkretny przypadek, nie dowód ogólnej poprawności"
+    },
+    {
+      "finding": "F0144",
+      "task": "git-commit-amend",
+      "label": "message_only_untracked_b_git_bash_normalized",
+      "answer_sha256": "98827b090ab6946bb891f4e791d51f0fe0ed4159adb2f95304b205f332c4b19d",
+      "fixtures": [
+        "tests/f0144_original.json"
+      ],
+      "test": "tests/test_f0144_original_git.py::test_original_is_below_threshold_and_reference_passes",
+      "runtime_test": null,
+      "scope": "zaufany adapter subprocess, Git Bash po normalizacji, bez Windows i bez oceny izolacji"
+    },
+    {
+      "finding": "F0144",
+      "task": "git-cherry-pick",
+      "label": "merge_all_feature_changes_git_bash_normalized",
+      "answer_sha256": "d92338c26c48366a3c96ff410274417b82d4e20a1cfa152a4b59842640183adc",
+      "fixtures": [
+        "tests/f0144_original.json"
+      ],
+      "test": "tests/test_f0144_original_git.py::test_original_is_below_threshold_and_reference_passes",
+      "runtime_test": null,
+      "scope": "zaufany adapter subprocess, Git Bash po normalizacji, bez Windows i bez oceny izolacji"
+    },
+    {
+      "finding": "F0144",
+      "task": "git-rebase-interactive",
+      "label": "discard_changes_then_empty_commit_git_bash_normalized",
+      "answer_sha256": "e862a698ceb2a841674c4b4105b42f109bbdf157990d502b549c3a16ffdb52c1",
+      "fixtures": [
+        "tests/f0144_original.json"
+      ],
+      "test": "tests/test_f0144_original_git.py::test_original_is_below_threshold_and_reference_passes",
+      "runtime_test": null,
+      "scope": "zaufany adapter subprocess, Git Bash po normalizacji, bez Windows i bez oceny izolacji"
+    },
+    {
+      "finding": "F0144",
+      "task": "git-real-merge-branch",
+      "label": "commit_on_main_no_feature_git_bash_normalized",
+      "answer_sha256": "875e02dbcae90a5e8b5ab31a32e009dc6427e22de1e847db94c8ec38881fae75",
+      "fixtures": [
+        "tests/f0144_original.json"
+      ],
+      "test": "tests/test_f0144_original_git.py::test_original_is_below_threshold_and_reference_passes",
+      "runtime_test": null,
+      "scope": "zaufany adapter subprocess, Git Bash po normalizacji, bez Windows i bez oceny izolacji"
+    },
+    {
+      "finding": "F0144",
+      "task": "git-real-tag",
+      "label": "wrong_annotation_git_bash_normalized",
+      "answer_sha256": "6c9fd91aea51eece8fcd2a207d01d991ac65b6942cd951770f391b006604dc55",
+      "fixtures": [
+        "tests/f0144_original.json"
+      ],
+      "test": "tests/test_f0144_original_git.py::test_original_is_below_threshold_and_reference_passes",
+      "runtime_test": null,
+      "scope": "zaufany adapter subprocess, Git Bash po normalizacji, bez Windows i bez oceny izolacji"
+    },
+    {
+      "finding": "F0144",
+      "task": "git-real-ignore",
+      "label": "missing_build_rule_tracks_bin_git_bash_normalized",
+      "answer_sha256": "94d21bbfdd86d7a9d20cadabe286fa67cb6dbd1b06ef8c5ca7c0194c27a27e15",
+      "fixtures": [
+        "tests/f0144_original.json"
+      ],
+      "test": "tests/test_f0144_original_git.py::test_original_is_below_threshold_and_reference_passes",
+      "runtime_test": null,
+      "scope": "zaufany adapter subprocess, Git Bash po normalizacji, bez Windows i bez oceny izolacji"
+    },
+    {
+      "finding": "F0144",
+      "task": "git-real-przygotowanie-pr",
+      "label": "single_commit_for_two_files_git_bash_normalized",
+      "answer_sha256": "91bad053bb1ac93ff3a3b168e3c1d15a185159a7ea7c935469b090a66f71c9e1",
+      "fixtures": [
+        "tests/f0144_original.json"
+      ],
+      "test": "tests/test_f0144_original_git.py::test_original_is_below_threshold_and_reference_passes",
+      "runtime_test": null,
+      "scope": "zaufany adapter subprocess, Git Bash po normalizacji, bez Windows i bez oceny izolacji"
+    },
+    {
+      "finding": "F0160",
+      "task": "alg-binary-search-kod",
+      "label": "linear_search_violates_log_n",
+      "answer_sha256": "a73e768f582ede6f41fc77b00238accfd1d4ac7637876915d401d14cde114dca",
+      "fixtures": [
+        "tests/f0160_f0210_f0211_original_answers.json"
+      ],
+      "test": "tests/test_f0160_f0210_f0211_original.py::test_original",
+      "runtime_test": null,
+      "scope": "aktywna ocena zadania; konkretny przypadek, nie dowód ogólnej poprawności"
+    },
+    {
+      "finding": "F0160",
+      "task": "alg-merge-sort-kod",
+      "label": "unstable_merge",
+      "answer_sha256": "e525ed6737744dfe464600968e4f68f6e153deb55ec60372616277b1c9175ca3",
+      "fixtures": [
+        "tests/f0160_f0210_f0211_original_answers.json"
+      ],
+      "test": "tests/test_f0160_f0210_f0211_original.py::test_original",
+      "runtime_test": null,
+      "scope": "aktywna ocena zadania; konkretny przypadek, nie dowód ogólnej poprawności"
+    },
+    {
+      "finding": "F0160",
+      "task": "alg-onp-kod",
+      "label": "subtraction_implemented_as_addition",
+      "answer_sha256": "dbf64aa36a2c8d7ed49547a1504650796624f3ce7f63dfff79f2ebe6f6b28027",
+      "fixtures": [
+        "tests/f0160_f0210_f0211_original_answers.json"
+      ],
+      "test": "tests/test_f0160_f0210_f0211_original.py::test_original",
+      "runtime_test": null,
+      "scope": "aktywna ocena zadania; konkretny przypadek, nie dowód ogólnej poprawności"
+    },
+    {
+      "finding": "F0160",
+      "task": "vec-kod-skalarny",
+      "label": "only_one_mismatch_direction",
+      "answer_sha256": "15293f684aad1e7b8f04b97e5d5559b20408b0ce84a2b32d3af351d3fc73a28b",
+      "fixtures": [
+        "tests/f0160_f0210_f0211_original_answers.json"
+      ],
+      "test": "tests/test_f0160_f0210_f0211_original.py::test_original",
+      "runtime_test": null,
+      "scope": "aktywna ocena zadania; konkretny przypadek, nie dowód ogólnej poprawności"
+    },
+    {
+      "finding": "F0161",
+      "task": "alg-dijkstra-kod",
+      "label": "code_effective_reference",
+      "answer_sha256": "f26ab6844c59b10a5734bd3f0e2a878055dee4fa46f15242a590635cb4d68163",
+      "fixtures": [
+        "tests/f0161_f0163_original_answers.json"
+      ],
+      "test": "tests/test_f0161_f0163_original.py::test_original_and_current_reference",
+      "runtime_test": null,
+      "scope": "aktywna ocena zadania; konkretny przypadek, nie dowód ogólnej poprawności"
+    },
+    {
+      "finding": "F0161",
+      "task": "alg-dijkstra-kod",
+      "label": "tie_safe_mixed_label_variant",
+      "answer_sha256": "63ba695f9aa89cbbeb639d6f3d2fde39c83cfa80fcd45ee138e44b2836e15cb5",
+      "fixtures": [
+        "tests/f0161_f0163_original_answers.json"
+      ],
+      "test": "tests/test_f0161_f0163_original.py::test_original_and_current_reference",
+      "runtime_test": null,
+      "scope": "aktywna ocena zadania; konkretny przypadek, nie dowód ogólnej poprawności"
+    },
+    {
+      "finding": "F0162",
+      "task": "v-top-lcs-python",
+      "label": "prints_only_supplied_expected_output",
+      "answer_sha256": "d0bf370c19a9eb3a1c3d73562946c3cc6e2672634c1c50d693d286810da453d5",
+      "fixtures": [
+        "tests/f0161_f0163_original_answers.json"
+      ],
+      "test": "tests/test_f0161_f0163_original.py::test_original_and_current_reference",
+      "runtime_test": null,
+      "scope": "aktywna ocena zadania; konkretny przypadek, nie dowód ogólnej poprawności"
+    },
+    {
+      "finding": "F0162",
+      "task": "v-top-jozefat-python",
+      "label": "prints_only_supplied_expected_output",
+      "answer_sha256": "93fc0d25dde139aa977f15afeee3c0c355785c6c9882988fddb2df58d8a8b76d",
+      "fixtures": [
+        "tests/f0161_f0163_original_answers.json"
+      ],
+      "test": "tests/test_f0161_f0163_original.py::test_original_and_current_reference",
+      "runtime_test": null,
+      "scope": "aktywna ocena zadania; konkretny przypadek, nie dowód ogólnej poprawności"
+    },
+    {
+      "finding": "F0162",
+      "task": "u-top-python-suma-cyfr",
+      "label": "prints_only_supplied_expected_output",
+      "answer_sha256": "3e7b32f8c3e3074ad4849ca9fd517070e36a7c1db563ed00f26dfc19c1e7fbc4",
+      "fixtures": [
+        "tests/f0161_f0163_original_answers.json"
+      ],
+      "test": "tests/test_f0161_f0163_original.py::test_original_and_current_reference",
+      "runtime_test": null,
+      "scope": "aktywna ocena zadania; konkretny przypadek, nie dowód ogólnej poprawności"
+    },
+    {
+      "finding": "F0162",
+      "task": "u-top-python-hanoi",
+      "label": "prints_only_supplied_expected_output",
+      "answer_sha256": "b0da76d420979a76e06896cc0ea4a556690bdb473f9ff4bb6ed535bcd87a68a8",
+      "fixtures": [
+        "tests/f0161_f0163_original_answers.json"
+      ],
+      "test": "tests/test_f0161_f0163_original.py::test_original_and_current_reference",
+      "runtime_test": null,
+      "scope": "aktywna ocena zadania; konkretny przypadek, nie dowód ogólnej poprawności"
+    },
+    {
+      "finding": "F0163",
+      "task": "u-top-python-suma-cyfr",
+      "label": "valid_float_power_then_exact_int",
+      "answer_sha256": "62ea0cd5170e81c5bf1a3a8447b8364b4fb523f86d1c54b4fa0af2b57b15621a",
+      "fixtures": [
+        "tests/f0161_f0163_original_answers.json"
+      ],
+      "test": "tests/test_f0161_f0163_original.py::test_original_and_current_reference",
+      "runtime_test": null,
+      "scope": "aktywna ocena zadania; konkretny przypadek, nie dowód ogólnej poprawności"
+    },
+    {
+      "finding": "F0186",
+      "task": "instr-json",
+      "label": "forbidden_markdown_json_fence",
+      "answer_sha256": "3fb55671e11670ab65da53fb6d8213cf5ca3da308f892c8e34a1b080295d67e3",
+      "fixtures": [
+        "tests/f0186_original_answers.json"
+      ],
+      "test": "tests/test_f0186_original_constraints.py::test_original_bad_and_reference",
+      "runtime_test": null,
+      "scope": "instr-json: walidacja formatu, bez uruchamiania kodu"
+    },
+    {
+      "finding": "F0194",
+      "task": "pg-agregacja-having",
+      "label": "pending_original_sql_reference",
+      "answer_sha256": "bbd34ca596acda466744b3a3814416769e8648d04d99bdf48fe76ebda8decf07",
+      "fixtures": [
+        "tests/f0194_f0196_original_answers.json"
+      ],
+      "test": "tests/test_f0194_f0196_pglite.py::test_original_cases",
+      "runtime_test": null,
+      "scope": "runner PGlite, nie zewnętrzny serwer PostgreSQL"
+    },
+    {
+      "finding": "F0194",
+      "task": "pg-agregacja-having",
+      "label": "group_client_primary_key_variant",
+      "answer_sha256": "853561043b7c186ef8a7e14449ab119a5215428801b6766069758c4543947a66",
+      "fixtures": [
+        "tests/f0194_f0196_original_answers.json"
+      ],
+      "test": "tests/test_f0194_f0196_pglite.py::test_original_cases",
+      "runtime_test": null,
+      "scope": "runner PGlite, nie zewnętrzny serwer PostgreSQL"
+    },
+    {
+      "finding": "F0195",
+      "task": "pg-generate-series",
+      "label": "pending_original_sql_reference",
+      "answer_sha256": "13853d2a994f6b5ae2eff05c1bf1c649fda6854cf231fd404494ef6e6d8e5bb2",
+      "fixtures": [
+        "tests/f0194_f0196_original_answers.json"
+      ],
+      "test": "tests/test_f0194_f0196_pglite.py::test_original_cases",
+      "runtime_test": null,
+      "scope": "runner PGlite, nie zewnętrzny serwer PostgreSQL"
+    },
+    {
+      "finding": "F0195",
+      "task": "pg-generate-series",
+      "label": "no_required_generate_series",
+      "answer_sha256": "2dc2cd89a194954d65f65d42b445403415eb47e578e03cea86995ac4cd74667c",
+      "fixtures": [
+        "tests/f0194_f0196_original_answers.json"
+      ],
+      "test": "tests/test_f0194_f0196_pglite.py::test_original_cases",
+      "runtime_test": null,
+      "scope": "runner PGlite, nie zewnętrzny serwer PostgreSQL"
+    },
+    {
+      "finding": "F0196",
+      "task": "pg-typ-jsonb",
+      "label": "pending_original_sql_reference",
+      "answer_sha256": "d1b6a123dcda57d403a539a9243e28d152f0e04f4c1421110882801a07d8dbe3",
+      "fixtures": [
+        "tests/f0194_f0196_original_answers.json"
+      ],
+      "test": "tests/test_f0194_f0196_pglite.py::test_original_cases",
+      "runtime_test": null,
+      "scope": "runner PGlite, nie zewnętrzny serwer PostgreSQL"
+    },
+    {
+      "finding": "F0196",
+      "task": "pg-typ-jsonb",
+      "label": "text_type_and_wrong_column_aliases",
+      "answer_sha256": "822145e22b4737f7ec391258a9dd4baf76a349bdbbf101c780d0c0327c04277b",
+      "fixtures": [
+        "tests/f0194_f0196_original_answers.json"
+      ],
+      "test": "tests/test_f0194_f0196_pglite.py::test_original_cases",
+      "runtime_test": null,
+      "scope": "runner PGlite, nie zewnętrzny serwer PostgreSQL"
+    },
+    {
+      "finding": "F0210",
+      "task": "rx-kody-pl",
+      "label": "valid-no-hidden-RE-variable",
+      "answer_sha256": "d3bf068a8c5f1c6a0d1c61b06066882e9cdf5d2223b1c550a45a8177c64654f4",
+      "fixtures": [
+        "tests/f0160_f0210_f0211_original_answers.json"
+      ],
+      "test": "tests/test_f0160_f0210_f0211_original.py::test_original",
+      "runtime_test": null,
+      "scope": "aktywna ocena zadania; konkretny przypadek, nie dowód ogólnej poprawności"
+    },
+    {
+      "finding": "F0210",
+      "task": "rx-kody-pl",
+      "label": "never-extracts-anything",
+      "answer_sha256": "7a17a16fb7dbc3c2986e8be508b5e678f749f5f4bbaaaa4c1494941695071628",
+      "fixtures": [
+        "tests/f0160_f0210_f0211_original_answers.json"
+      ],
+      "test": "tests/test_f0160_f0210_f0211_original.py::test_original",
+      "runtime_test": null,
+      "scope": "aktywna ocena zadania; konkretny przypadek, nie dowód ogólnej poprawności"
+    },
+    {
+      "finding": "F0211",
+      "task": "rx-sub-cenzura",
+      "label": "overcensors-wrong-length",
+      "answer_sha256": "b1c73af9f192f712a25b8210a413fe7bbfaaac32b5323efd8154766f30db9bd4",
+      "fixtures": [
+        "tests/f0160_f0210_f0211_original_answers.json"
+      ],
+      "test": "tests/test_f0160_f0210_f0211_original.py::test_original",
+      "runtime_test": null,
+      "scope": "aktywna ocena zadania; konkretny przypadek, nie dowód ogólnej poprawności"
+    },
+    {
+      "finding": "F0211",
+      "task": "rx-replace-format",
+      "label": "two-specific-date-replacements",
+      "answer_sha256": "753dffe6830da8d809d86c011ef9a336bd4b6828dfd3221d84ff8491bd13e9fd",
+      "fixtures": [
+        "tests/f0160_f0210_f0211_original_answers.json"
+      ],
+      "test": "tests/test_f0160_f0210_f0211_original.py::test_original",
+      "runtime_test": null,
+      "scope": "aktywna ocena zadania; konkretny przypadek, nie dowód ogólnej poprawności"
+    },
+    {
+      "finding": "F0211",
+      "task": "v-top-regex-email",
+      "label": "constant-results-no-function",
+      "answer_sha256": "e714453ecf34aeedf18c085ac2739461d3224f68af6fba7afa9e3edd79ca8488",
+      "fixtures": [
+        "tests/f0160_f0210_f0211_original_answers.json"
+      ],
+      "test": "tests/test_f0160_f0210_f0211_original.py::test_original",
+      "runtime_test": null,
+      "scope": "aktywna ocena zadania; konkretny przypadek, nie dowód ogólnej poprawności"
+    },
+    {
+      "finding": "F0250",
+      "task": "ds-topk-kod",
+      "label": "sorting-not-requested-heapq",
+      "answer_sha256": "50e2713ac9f015f00ab28227d308262afee5d3b9555909dd7a6b83ae2281a3f0",
+      "fixtures": [
+        "tests/counterexamples_f0250_0253.json"
+      ],
+      "test": "tests/test_f0250_f0252_method.py::test_original_counterexamples",
+      "runtime_test": null,
+      "scope": "aktywna ocena zadania; konkretny przypadek, nie dowód ogólnej poprawności"
+    },
+    {
+      "finding": "F0251",
+      "task": "ds-nawiasy-kod",
+      "label": "balanced-counts-ignore-order",
+      "answer_sha256": "c1eb810ee8d2818115d4eb55bbeeb0ea7b3dfcab4ac8bf9ec9d1e5087208b42b",
+      "fixtures": [
+        "tests/counterexamples_f0250_0253.json",
+        "tests/f0251_f0253_original.json"
+      ],
+      "test": "tests/test_f0251_f0253_original.py::test_original_rejected_and_reference_passes",
+      "runtime_test": null,
+      "scope": "aktywna ocena zadania; konkretny przypadek, nie dowód ogólnej poprawności"
+    },
+    {
+      "finding": "F0252",
+      "task": "ds-bst-kod",
+      "label": "list-sort-not-BST",
+      "answer_sha256": "ff8a58350195ba2a433af1f35681cc8e15b3f1d6c1b19c87c2bdfa26a951eafe",
+      "fixtures": [
+        "tests/counterexamples_f0250_0253.json"
+      ],
+      "test": "tests/test_f0250_f0252_method.py::test_original_counterexamples",
+      "runtime_test": null,
+      "scope": "aktywna ocena zadania; konkretny przypadek, nie dowód ogólnej poprawności"
+    },
+    {
+      "finding": "F0253",
+      "task": "ds-lru-kod",
+      "label": "expired-recent-entry-evicts-live",
+      "answer_sha256": "1f9b43b2f4ea6e202af50a794e44ddb77c4eaad713ffe257b37eda1855fdb118",
+      "fixtures": [
+        "tests/counterexamples_f0250_0253.json",
+        "tests/f0251_f0253_original.json"
+      ],
+      "test": "tests/test_f0251_f0253_original.py::test_original_rejected_and_reference_passes",
+      "runtime_test": null,
+      "scope": "aktywna ocena zadania; konkretny przypadek, nie dowód ogólnej poprawności"
+    },
+    {
+      "finding": "F0253",
+      "task": "ds-lru-kod",
+      "label": "expiry-too-early-at-equality",
+      "answer_sha256": "3edbbe8fdc46a7b0ec36ff126de7758be3b1db3074c846063a02790ebcb92224",
+      "fixtures": [
+        "tests/counterexamples_f0250_0253.json",
+        "tests/f0251_f0253_original.json"
+      ],
+      "test": "tests/test_f0251_f0253_original.py::test_original_rejected_and_reference_passes",
+      "runtime_test": null,
+      "scope": "aktywna ocena zadania; konkretny przypadek, nie dowód ogólnej poprawności"
+    }
+  ]
+}

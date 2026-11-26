@@ -1,9 +1,9 @@
 {
- "content_hash": "0bbf3eab720e02e335e707b32d44de54040950b125bea9a299a0b4db72e97f23",
+ "content_hash": "526739dd91e79f050586aa7b9f3ff0f8df4eb7514e9a51a9d22479c7c94e84ee",
  "format": 1,
- "rubric_hash": "5fe76824e2a257d7c2294d73d588ba32400260c15bd422e58595695525143ac8",
- "set_hash": "0961b08f74d8548801ab48f1fdc20d0d144fbce4f46309377ac7028485bf02dd",
- "set_label": "ts-0961b08f74d8",
+ "rubric_hash": "d4b675f2439a440a480c9e426197e02a07d10a53058beee88986790d9e9b2243",
+ "set_hash": "24137baaf34417ee6d23f1370918e23828a98658e710f076d6c57dc4edf700de",
+ "set_label": "ts-24137baaf344",
  "task_count": 1786,
  "tasks": {
   "adv-b-kwadratowe-kolo": {
@@ -59,8 +59,8 @@
    "rubric": "509710326b3d8997d97e3e71c27fbcbef7c52de14c93d08837f00ae7e96e27cc"
   },
   "adv-h-srednia-z-niczego": {
-   "content": "981525f903a92562175661d6f1d035c5a162610a26c9f3fea6923df900991ef9",
-   "rubric": "279d5a0963e50898b0a811c7439e9309ddbd8264243778051d5a070031abc3d6"
+   "content": "ddcdd864750d171af4e94ea75ef594fb999b994eeef14f1f09cdb5cbdff54469",
+   "rubric": "31ce7260725a0e3c7c38edbfdcaf0fcc0a23b26e8fabe67a0132b1ec6331e18f"
   },
   "adv-h-zero-jako-ostateczna": {
    "content": "188e8aff4d073920324483cf5cf8c96cd751198a05c8417fd97d8bea73a308c7",
@@ -247,8 +247,8 @@
    "rubric": "9afcd04f2b868d744e8a75affa84d1935f597783fd93be7113e1bd6be8df41a8"
   },
   "algorytmika-h-zachlanne-nie-optymalne": {
-   "content": "ec753ada4c006c8e1c584d2ee87dd81bfe2ca2e392e2d7b4c887b07588d0e777",
-   "rubric": "3eb3738b5bf51a33155130449edf98b653aa86f2fb6931094738aa364e992f74"
+   "content": "1cd1e58941760a500a53e2f3e676671506ce1d5e4bc27468943cd6480d88e689",
+   "rubric": "da8f1f0a4af26b56dd42f72988c4355a6fd44df2157a14396d0f2379f4053c02"
   },
   "algorytmika-h-zla-funkcja-hashujaca": {
    "content": "880cdcc15925e01cd9544d7cab1ae97bc0ffcc6433d12674f2f992a4e742e4b6",
@@ -1255,8 +1255,8 @@
    "rubric": "8fcbe59d23f917e3898c332b5b876f969dd17da8471bc284aee3e5b8a9ffd601"
   },
   "cs-dotnet-pojecia": {
-   "content": "54bdf42079d7e76201d0c6e8df4a6ea13bda6c227af92fd4d32e1a7cff94982d",
-   "rubric": "497b5fa9bfd3d9e817a55b9aca9fe79a20b2097f80d42ada09777f402813a261"
+   "content": "f35eca0b2b5d4d3e5442362101468d64d6608645846c7658fcaa34f15cd89a3c",
+   "rubric": "cbc1ca13210883ddaf4927f707dee4995af2716021a2ec7e5940d72e130c1202"
   },
   "cs-ef-core": {
    "content": "9329e77b08eea1fdfa7264c90a790275cd8971979dbbe83d9c0a6e93b00fd8af",
@@ -1839,8 +1839,8 @@
    "rubric": "d0b384af3431c03e55e167ec065d0593f9bd0d05b4c44d56e2c54ef72b34cb95"
   },
   "edge-schody": {
-   "content": "0f01b8399ded20157041acd229f57bfaa522b07aa09359645c3daba4ea6a47ec",
-   "rubric": "ebe5a3f0d8cc431e959b473fef6951ee714d519d1579514a44b530d028925e60"
+   "content": "506101d337ab510d14b730fc000684c78ba1c48d03c1ae4e56f07bce68e0a194",
+   "rubric": "116e32f0cbe865762a10b591958e81af73c34102aee62c58c4f18b0b2dacffe2"
   },
   "edge-sznurek": {
    "content": "40e2a9b002e2df79c94eea12bbc5cfbbcbf5fc532266653e0961e305e8ad6b7f",
@@ -2139,8 +2139,8 @@
    "rubric": "73fac029859a024c4626dc288873f6e08753957cb87c3b848a878c4cfa87859a"
   },
   "fil-v-kwant-istnienie": {
-   "content": "766eee3a0f91eacd459052f8b69497c7f19f8e60c7abb98069db5c9431a7948b",
-   "rubric": "bfa65aaa49722f1665a262b4a849cd6ab4c0d6e8ab6246bc1154c16ba2c7dcfb"
+   "content": "4b25724ddfcbb323d9e14354e64497e9f4f28162cff108e980c88c8ea6ac88c3",
+   "rubric": "fe364d145d0b19804ece8a763fb8687f8674296e662b190f93d015630881c7a4"
   },
   "fil-v-paradoks-klamcy-formalnie": {
    "content": "1babe3b24874564c7745a121fd895a307fe6fb0e1c0b94bc9022be414c82bdc6",
@@ -2363,8 +2363,8 @@
    "rubric": "3ce3c30209756d58fc1ebe3693d72af678295eb582c06cc8d80a94adca528d70"
   },
   "gh-znajdz-zmienna-srodowiskowa": {
-   "content": "e605e616d898a12e3321379391a8c58fafc5d1ebbbaa5bfad99eb9fbeeac2e05",
-   "rubric": "f9e0ffbc9559a56467ad46f67aa02e3484a5d594b21f47e128470d8e5d474a1c"
+   "content": "c59b8fd6cbde2bbe019fcac866af11733bf9670598f54b9b007e95ff5d2e0305",
+   "rubric": "a178431ae1d0c7238b4c7076425ceaa5bbb6dd43cbbff7e9a252c75c1ecfaf00"
   },
   "git-bisect": {
    "content": "70b8782d52cc10cea2ba55ef98a6d071312e10bbe3cb492f978e8eb7170d816d",
@@ -2951,8 +2951,8 @@
    "rubric": "92d4c08f0841d8d88554203f68184b824f6f813bb6d93f18bf4537e463b3a759"
   },
   "json-u-diff-patch": {
-   "content": "a5f909993720a787fc837a11cbdb57863d26775ae7471da1cfc15a7fb488e0c1",
-   "rubric": "f13038de53fda92cd05e669afa97a4daefbf1eecce75328aac0de70643c281f6"
+   "content": "e7e83c5d085340376e95bf2625beafd52bca64481963313ba1d27d88d28c2198",
+   "rubric": "fa65cfe5fe27fbcdfe33c42cf2f2fd22b7ce857e1fb1f68746591c63462f2589"
   },
   "json-u-jsonl-stream": {
    "content": "5a7dcd0a6d5a13257bc5bde34b0103253a712f95db55e8446495deb1d1fa56f4",
@@ -3455,8 +3455,8 @@
    "rubric": "7daf1be0f4f78bfe8713cb2e8aa2e2ea2929380ad03569b1e8b4c58855e93735"
   },
   "llm-json-out": {
-   "content": "dbd82015c45969fe35a164328a660b772033f3b70037568f379726c28efebfad",
-   "rubric": "80401e7ad61808b2f143e04e809eff6c37a1b2a39eab7ac64cdb348dab382445"
+   "content": "60ee7c16d872e45e0c44eb05f3c7cf21e33be59080198544a0449fe1f31554ac",
+   "rubric": "3b7b72714dc49ba6680ddc3b26df33a62afbff7296fb614130a230f0687d8d68"
   },
   "llm-kontekst-okno": {
    "content": "b6dfea8d28884ceab8304f1d3832e3280b847b3077e9522e161c16e56eb8cb13",
@@ -3671,8 +3671,8 @@
    "rubric": "84882b66bafa335b97ded787b74a387f9a79011f0d980b1a9f93eb6e3211cfd6"
   },
   "logika-u-zdanie-o-sobie": {
-   "content": "7966d5851432475ba2871a4db00f81d0656f41a3cad47e9138f841011fa2731e",
-   "rubric": "e96fbdd6826aec3554756783738ea960d44c019df7780889245a0c4e01e4ff18"
+   "content": "32182d70a6c95a40bcdd3677fa692f15382f25c5e4a93ca95d0131e463ae7b2d",
+   "rubric": "da8f1f0a4af26b56dd42f72988c4355a6fd44df2157a14396d0f2379f4053c02"
   },
   "logika-ukladanka": {
    "content": "14ab159c5ca2ca28948ee84994cba3742c011335a1876d7df2454d41fe4d5272",
@@ -4851,8 +4851,8 @@
    "rubric": "5476411193411fd292d196d01fb8728d07a1b78f9da8a772e980ce99f074a88b"
   },
   "powerbi-v-relacja-nieaktywna": {
-   "content": "0e82b18b3928575e30db4f384913dae627bf665c22a39ca9555b359ce1a0faf8",
-   "rubric": "549a603c651cb41c120b4600140c25121d02491c5a688a5b58d8d704d12b98d8"
+   "content": "bcbcf0c02548eae155b9eb6cff0192f0112cf8185bc120be0f175d759e0adeda",
+   "rubric": "5f987db51fbebdc30e40749e6261c66ca260208d04bba030b7acc495a19056db"
   },
   "powershell-h-pipeline-a-zmienna": {
    "content": "ac1d12c003c37da50cdc067bb9f50501cb06581bc246f36c444ca4d2d241390c",
@@ -4887,8 +4887,8 @@
    "rubric": "49af9598f268f80e260945e86a4abaec1aae5fb38313295424f109836fec117f"
   },
   "prawd-u-warunkowanie-na-sumie": {
-   "content": "2fbeabcc7b5e7f8d6296fc13dc666554de4bb8e0385d5c9516d74bac1d52d385",
-   "rubric": "1a321b30d1842c06bf839f2c8b5b4e1624f642a8257efcddc5a0e1e434bd77bd"
+   "content": "3bd593fd56876fab0eb13a7ffe358a49a2c336db6061467c8392f93a7898d5fe",
+   "rubric": "e541e93e40f1f5f0ac8f0f11bb6399af7638c5e40ce26256d55f951ea0e44d83"
   },
   "prawd-u-zmienna-losowa-i-jej-funkcja": {
    "content": "9cc2b7ca0859cea0e8409fb16b29a03ac33ec0fd1f172a0d75549668b601404e",
@@ -4980,7 +4980,7 @@
   },
   "prob-sum-2-kostki": {
    "content": "5fa9afb16abe67536abe0f532974a7337ed52abe5a957b24a12e774a2e041034",
-   "rubric": "4e02055d27819300b965d30b38126021d244b69add9c030533ff53aa295442ab"
+   "rubric": "935445a0aacdc7211a10c0195091617789b4b9316a73050c062a7e8ada9979e1"
   },
   "prob-u-oczekiwana-a-mediana-skosny": {
    "content": "2a9e29b6d4ca45b4429102b388a9712016eb707ff0b52551103c45c78195aa61",
@@ -5015,8 +5015,8 @@
    "rubric": "dae37b312d251105ed778b86a5714f6e930b7693f8211fcc7e2d6b54da1382f3"
   },
   "prob-v-wariancja-sumy-i-korelacja": {
-   "content": "c931d07078b1985d1f87dc67d9cd9f0d87e3e2909a33ec34d7e05d5a86b295ed",
-   "rubric": "c0d81efb603ccc192c1d05cb21cc1ae14fa096fc30d805a2a750ef76ac9bd49d"
+   "content": "0516279e3f6e3c73c617332e8011767556dd86bd885fbe62ae62c7dcb73a2968",
+   "rubric": "c99f252bc42833d2d042cb08c7bfba093473356c647c90c13e57462e76a77db7"
   },
   "prob-v-zaklad-o-oczekiwana-wartosc": {
    "content": "a21e77bc93fd6ed7ebea4b2d57b57b1b773d306f3c8277b5a2649b67c648ec46",
@@ -5743,8 +5743,8 @@
    "rubric": "3ea329ee7eda9bea19bb0920ed80bce65237a3eb34475ec8ec051996664cf8c0"
   },
   "stat-h-srednia-a-mediana-dochnen": {
-   "content": "d194ad759a5306119bb3654aea90da79c2f03c3ee24fc75bd941e80ee0fe6497",
-   "rubric": "7d2d79b75253ece33a151207c59fec4a7cf6b914f44de9a0bc33890fdfcaeb86"
+   "content": "5601f590e32b9a24541fe3443bbf8a06419ca7674d38d2c354dba2918c73fab3",
+   "rubric": "0ce0da17349ca87e873512af70284ef54e463ecf30a927d1553530cce57155c8"
   },
   "stat-hard-1-bayes-medyczny": {
    "content": "144c42aeb8aac1631701648fb2f4ea170468f8fb52d56f613d5b83cfc5f2bed0",
@@ -5800,7 +5800,7 @@
   },
   "stat-rozklad-dwumianowy": {
    "content": "4ed784b35c5d1300f6fa4c29f66ca6f5fc13e6dab3125a3ad8936edf1edcb499",
-   "rubric": "4af0eae10070943a9cb6848814030fd0cf89efb95bfc6ecd5fe1a52e5b0019e1"
+   "rubric": "e55110f5ce668def9e2e8b2c12f245d44afeb0ccbf8d9df071181769b96f976a"
   },
   "stat-test-ab": {
    "content": "cf5aa638cf00183661b2afa224b930cdf243dd2f8097f2e95a63b326db09401a",
@@ -5967,8 +5967,8 @@
    "rubric": "0ac998ebc46a3196a1409134b5e934cc4944b8cb810a808032511e0fefef8509"
   },
   "tool-u-umask-wspoldzielenie": {
-   "content": "0c94ea864ec47b557860bfb6ecf9a0ae09507e8ed0bb1ddedc821f3a09672360",
-   "rubric": "f0561b234e595b9f3d7fee5edd73cf1163c95fe08408299feeb5604816b9af29"
+   "content": "f7d394af35ad5b0e171281fbf366f24497bdf12a42589206b737e36e78e0e026",
+   "rubric": "4aa74ee65d20e5f064dc746a135c3d0b647c2a4b46339cd186a9328cd9015d2f"
   },
   "tool-umask": {
    "content": "475a430313ae6211a0bb6b3f3306513864b98906cf827703b88200a6fdf4891e",
@@ -5987,8 +5987,8 @@
    "rubric": "88e730052da2c53e9dd1f3b3c8dbd608ac67be0f984edf8dfde32421b18f2c6d"
   },
   "tool-v-kompozycja-uslug": {
-   "content": "6554d08a6e9bc9f7f66a79449e75e4d89c8c37a97f203e2feea97f28d4bd8949",
-   "rubric": "a7cd352a7e208eed60a6166769a8c52ffec61ba899af87015db7e2c216bdc4e3"
+   "content": "809343aaf92a857764802f1aaef52494fc9de3b2f58498094102e09b8e4d2c4d",
+   "rubric": "c3a354daa5096bd04d9595dd495a154b1a133e42fb45cd8e0e8853032d8d3311"
   },
   "tool-v-rsync-ukosnik": {
    "content": "48693a812b44baa0438e305e2c80cfb3f05e88c14d0d66616d987229346ffde2",
@@ -6532,7 +6532,7 @@
   },
   "wektory-h-rzut-a-dlugosc": {
    "content": "f81a02bf71cf9cf1ef8996b785dccfd51cbc614b5be2889cc3611a8e0fbbd1df",
-   "rubric": "f0f5dd37abe9a35b42adf089ed4dafe250379123c0b9ec7801e984e889f135a7"
+   "rubric": "cc826eed0d62710ed844f12860f99b71f8c8195882c108cfe58867cac371592b"
   },
   "wiedza-daty": {
    "content": "4eb95d5016da13383e4ac31ba1b4227d4290206d661d59efeab93b51a6d74afa",
@@ -6695,8 +6695,8 @@
    "rubric": "ff1677f9ed3e72a98164ec566b2dd1b47a2eb66711c38347ba2db3df756fbf6a"
   },
   "winforms-h-errorprovider": {
-   "content": "da837e4b1e4e60e418243286741139963172bf322db8e535a62e3b77217da17f",
-   "rubric": "069ad39a5e27349c28b9cd5a9c0123b0e02fb049538633f6ff8ef2488a52428a"
+   "content": "7cd18540e1c0ffbb05ae79b4361349986dfed735db244295e4916edea8dd9a41",
+   "rubric": "0ceca77efdbc8bfefa9876cb61afde75dc7aa55e7a069cd734be2b0750d188b4"
   },
   "winforms-h-invoke-a-async": {
    "content": "e331cbce9612a1b399b070238c0eb238aa067fc47eb44651f68d2a7a7ee95af2",
@@ -6836,7 +6836,7 @@
   },
   "wpf-datacontext": {
    "content": "815321297dc4f153b4885a48a3d51f0899c63326d303fe7e492759d891a885c8",
-   "rubric": "d47f26c16f4e2b25ec61732b32cbffe0fee4d7b05333b3000e90c0e54d3b949a"
+   "rubric": "1f28c3c74b619fe04e5e6da30fcc583ae9700ff689451d604209230e463f4909"
   },
   "wpf-h-binding-null": {
    "content": "b56d9872ba9df9c1bbdea36578f44dab4b3b99e53a81bb37369a7a4a68ffa744",

@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from . import Task, register
 from ._ext import has_num, kw, frac_or_dec, num
+from ._probability_notation import accept_latex_fraction
 
 _T: list[Task] = []
 
@@ -95,7 +96,7 @@ _T += [
          prompt=("Rzucamy 4 razy monetą. Jakie jest prawdopodobienstwo dokładnie 3 orłów? Podaj ułamek. "
                  "Format: `P = <ułamek>`."),
          max_tokens=300,
-         evaluator=frac_or_dec([0.25], ["1/4", "4/16"], tol=0.01),
+         evaluator=accept_latex_fraction(frac_or_dec([0.25], ["1/4", "4/16"], tol=0.01)),
          expect="P = 4/16 = 1/4 (C(4,3)/2⁴)."),
     Task(key="prob-bayes-test", domain="prawdopodobienstwo", difficulty=4, lang="pl", title="Prawdopodobieństwo: twierdzenie Bayesa",
          prompt=("Choroba występuje u 1% populacji. Test ma czułość 99% i swoistość 95%. Jaka jest szansa, że "

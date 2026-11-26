@@ -3,6 +3,31 @@ from __future__ import annotations
 
 from . import Task, register
 from ..static_eval import must_have
+from ..util import fold_diacritics
+
+
+def _shared_group_directory(text: str, reference: str = '') -> tuple[float, str]:
+    import re
+
+    body = fold_diacritics((text or '').casefold()).replace('`', '')
+    group = bool(re.search(r'\b(?:grup\w*|group|chgrp)\b', body))
+    inheritance = bool(re.search(
+        r'(?<!nie )\b(?:setgid|sgid|grpid|bsdgroups)\b|\bchmod\s+(?:g\+s|[2367][0-7]{3})\b', body,
+    ))
+    masks = re.findall(r'\bumask\s*(?:=\s*|(?:z\s+)?[0-7]{3,4}\s+na\s+)?([0-7]{3,4})\b', body)
+    process_access = bool(masks) and all(int(mask, 8) & 0o060 == 0 for mask in masks)
+    if not masks:
+        process_access = bool(re.search(r'\bumask\s+[^;\n.]{0,25}\bg=[rwx]*rw[rwx]*', body)
+                              or re.search(r'\bmask\w*[^;\n.]{0,40}\bnie\s+usuwa\w*[^;\n.]{0,40}\bodczyt\w*\s+i\s+zapis\w*', body))
+    default_acl = bool(re.search(
+        r'\b(?:domysln\w*\s+acl|default acl|setfacl\s+[^;\n.]{0,32}(?:-d\b|\bdefault:|\bd:))', body,
+    ) and re.search(r'\b(?:rw[x-]?|odczyt\w*\s+i\s+zapis\w*)\b', body))
+    acl_masks = re.findall(r'\b(?:m|mask)::([r-][w-][x-])(?=$|[^\w-])', body)
+    if any(not mask.startswith('rw') for mask in acl_masks):
+        default_acl = False
+    group_access = process_access or default_acl
+    score = 0.5 * (group and inheritance) + 0.5 * group_access
+    return score, f'grupa i dziedziczenie={group and inheritance} | odczyt i zapis={group_access}'
 
 
 def fill() -> None:
@@ -155,26 +180,21 @@ def fill() -> None:
         Task(key="tool-u-umask-wspoldzielenie", domain="narzedzia", difficulty=5,
              title="Narzędzia: katalog współdzielony przez grupę",
              prompt=(
-                 "Kilku użytkowników ma pracować we wspólnym katalogu, a pliki tworzone przez jednego "
-                 "są niedostępne dla pozostałych. Opisz, co ustawić, by nowe pliki od razu działały."
+                 "W systemie Linux członkowie jednej grupy pracują we wspólnym katalogu. Zwykłe pliki "
+                 "tworzone w nim przez aplikacje bez dodatkowych ograniczeń mają od razu należeć "
+                 "do grupy zespołu i dawać jej odczyt oraz zapis. Opisz jedną konfigurację, która "
+                 "zapewnia oba warunki przy tworzeniu pliku, bez późniejszej ręcznej zmiany uprawnień."
              ),
              max_tokens=750,
-             evaluator=must_have([
-                 ["umask", "maska"],
-                 ["setgid", "sgid", "bit grupy", "2"],
-                 ["grupa", "group", "właściciel grup"],
-                 ["002", "0002", "g+w", "zapis dla grup"],
-             ]),
+             evaluator=_shared_group_directory,
              solution=(
-                 "Nowe pliki dostają uprawnienia z MASKI procesu — przy typowej `022` grupa nie ma "
-                 "prawa zapisu, więc trzeba `002` (albo `0002`). Sama maska nie wystarczy: katalog "
-                 "musi mieć bit SETGID, żeby nowe pliki dziedziczyły GRUPĘ katalogu zamiast grupy "
-                 "twórcy. Jeśli katalog jest współdzielony i każdy może usuwać cudze pliki, warto "
-                 "dołożyć STICKY. Najbardziej elastyczne rozwiązanie to ACL z wpisem DOMYŚLNYM, "
-                 "który działa jak maska tylko dla tego katalogu — nie zmienia zachowania całego "
-                 "systemu, w odróżnieniu od globalnej maski użytkownika."
+                 "Ustaw grupę zespołu jako grupę katalogu i włącz setgid, np. `chmod 2770 katalog`, "
+                 "żeby nowe pliki dziedziczyły grupę katalogu. Ustaw `umask 007` w procesach "
+                 "tworzących pliki: żądany tryb 0666 da wtedy 0660. Zamiast zmieniać umask można "
+                 "użyć domyślnej ACL katalogu z prawami rw dla grupy i odpowiednią maską ACL. "
+                 "Żaden z tych mechanizmów nie doda praw, których aplikacja jawnie nie zażądała."
              ),
-             expect="umask 002 + setgid na katalogu; sticky lub domyślne ACL."),
+             expect="Grupa zespołu i setgid na katalogu; umask zachowujący rw grupy albo odpowiednia domyślna ACL."),
 
         # ═══════════════════════════════════════════════════════════════ REGEX ══
         Task(key="rx-h-lacznosc-kwantfikatorow", domain="regex", difficulty=3, tags=["edge", "statyczna"],

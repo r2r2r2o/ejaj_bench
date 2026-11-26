@@ -19,7 +19,47 @@ from __future__ import annotations
 import re
 
 from . import Task, register
+from ._answer_fields import answer_fields
 from ..static_eval import must_have
+
+
+def _existence_formula(text: str) -> bool | None:
+    """Normalize the requested one-quantifier fragment to ∃P or ¬∃P.
+
+    Return the negation of ∃P, or None for syntax errors and other meanings.
+    """
+    body = re.sub(r'\\(?:left|right)\b|\\[()\[\],;! ]|\$', '', text.casefold())
+    for alias, symbol in ((r'\\?(?:lnot|neg)\b|\bnot\b|[~!]', '¬'),
+                          (r'\\exists\b|\bexists\b', '∃'), (r'\\forall\b|\bforall\b', '∀')):
+        body = re.sub(alias, symbol, body)
+    # The only atom is P(variable); all other valid tokens are unary prefixes.
+    atom = re.search(r'p\s*\(\s*([a-z][0-9]*)\s*\)\s*([)\s]*)$', body)
+    if not atom:
+        return None
+    prefix = re.fullmatch(
+        r'([¬\s(]*)([∃∀])\s*([a-z][0-9]*)\s*[:.]?([¬\s(]*)', body[:atom.start()],
+    )
+    if not prefix or prefix[3] != atom[1]:
+        return None
+    outer, quantifier, _, inner = prefix.groups()
+    if outer.count('(') + inner.count('(') != atom[2].count(')'):
+        return None
+    # ∀Q is ¬∃¬Q; two negations on either side cancel.
+    universal = quantifier == '∀'
+    if bool(inner.count('¬') % 2) != universal:
+        return None
+    return bool(outer.count('¬') % 2) != universal
+
+
+def _pegasus_statements(text: str, reference: str = '') -> tuple[float, str]:
+    fields = answer_fields(text, ('a', 'b'))
+    if fields is None:
+        return 0.0, 'niepoprawny układ pól'
+    checks = []
+    for label, negated, truth in (('a', False, ('f', '0', 'fałsz')), ('b', True, ('p', '1', 'prawda'))):
+        formula, separator, result = fields.get(label, '').rpartition(';')
+        checks.append(bool(separator and _existence_formula(formula) is negated and result.strip().casefold() in truth))
+    return 0.5 * sum(checks), f'istnienie={checks[0]} | nieistnienie={checks[1]}'
 
 
 def _logika(prawda: list[str], falsz: list[str] | None = None,
@@ -430,15 +470,15 @@ def fill() -> None:
 
         Task(key="fil-v-kwant-istnienie", domain="filozofia", difficulty=4,
              title="Logika: kwantyfikatory a istnienie",
-             prompt=("Niech P(x) oznacza, że x jest Pegazem. Zapisz zdanie „Pegaz nie istnieje” "
-                     "z kwantyfikatorem. Wyjaśnij, czym różni się poprawność składniowa "
-                     "obu formuł od ich prawdziwości przy pustym zakresie P."),
+             prompt=("Niech P(x) oznacza, że x jest Pegazem. Zapisz zdania A („Pegaz istnieje”) "
+                     "i B („Pegaz nie istnieje”) jako poprawne składniowo, zamknięte formuły. "
+                     "Każda ma zawierać predykat P, dokładnie jeden kwantyfikator oraz w razie "
+                     "potrzeby negację i nawiasy. Osobno oceń prawdziwość każdej formuły w "
+                     "niepustej dziedzinie, w której żaden obiekt nie spełnia P. Zapisz dwie linie: "
+                     "`A: <formuła>; <wartość>` i `B: <formuła>; <wartość>`. Wartości podaj jako P/F, 1/0 lub słownie."),
              max_tokens=600,
-             evaluator=must_have([["¬∃", "~∃"], ["predykat"],
-                                  ["pust", "żaden", "zaden"], ["składni", "skladni", "poprawne formuły", "poprawne formuly"],
-                                  ["fałsz", "falsz", "fałszyw", "falszyw"]]),
-             solution="Dla predykatu P(x) = ‘x jest Pegazem’ nieistnienie to ¬∃x P(x). Obie formuły są poprawne SKŁADNIOWO. Przy PUSTYM zakresie P zdanie ∃x P(x) jest FAŁSZYWE, a jego negacja jest prawdziwa.",
-             expect="¬∃x P(x); obie formuły poprawne składniowo, przy pustym zakresie dodatnia jest fałszywa."),
+             evaluator=_pegasus_statements,
+             solution="A: ∃x P(x); F\nB: ¬∃x P(x); P"),
 
         Task(key="fil-v-problem-zla", domain="filozofia", difficulty=4,
              title="Teologia filozoficzna: problem zła",

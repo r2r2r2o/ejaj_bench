@@ -347,30 +347,43 @@ def fill_vb() -> None:
     register(zadania)
 
 
+def _error_provider(text: str, reference: str = '') -> tuple[float, str]:
+    import re
+
+    body = (text or '').casefold()
+    provider = bool(re.search(r'\berror\s*provider\b', body))
+    binding = 'idataerrorinfo' in body and bool(re.search(r'\b(?:datasource|bindtodataanderrors)\b', body))
+    update = binding or bool(re.search(r'\bseterror\b', body))
+    displays = bool(re.search(r'\b(?:ikon\w*|tooltip\w*|podpowied\w*)\b', body))
+    clear = bool(re.search(r'\bseterror\s*\([^,\n]+,\s*(?:""|string\.empty)\s*\)', body)
+                 or re.search(r'\b(?:pust\w*\s+(?:napis|komunikat|tekst|łańcuch)|string\.empty)\b', body)
+                 or re.search(r'\b(?:errorprovider\w*|provider\w*)\.clear\s*\(', body)
+                 and re.search(r'\b(?:ponown\w*|przywr\w*)[^.;\n]{0,55}\bpozostał\w*', body))
+    score = 0.25 * sum((provider, update, displays, clear))
+    return (score if provider and update else min(score, 0.5)), (
+        f'komponent={provider} | ustawienie={update} | wskazanie={displays} | czyszczenie={clear}'
+    )
+
+
 def fill_wf() -> None:
     zadania = [
         Task(key="winforms-h-errorprovider", domain="winforms", difficulty=3, tags=["edge", "statyczna"],
              title="WinForms: wskazywanie błędnych pól",
              prompt=(
-                 "Chcesz pokazać użytkownikowi, które pole formularza jest błędne, bez wyskakujących "
-                 "okien. Opisz mechanizm."
+                 "W formularzu WinForms chcesz wskazywać błędy przy poszczególnych polach, bez "
+                 "otwierania okien dialogowych. Wskaż wbudowany komponent do tego celu i opisz, "
+                 "jak przypisać komunikat do pola, jak zobaczy go użytkownik oraz jak taki komunikat usunąć."
              ),
              max_tokens=550,
-             evaluator=must_have([
-                 ["errorprovider", "error provider"],
-                 ["seterror", "obok kontrolki"],
-                 ["validating", "walidacj", "validate"],
-                 ["ikon", "seticonalignment"],
-             ]),
+             evaluator=_error_provider,
              solution=(
                  "Służy do tego komponent `ErrorProvider` umieszczony na formularzu. Dla każdej "
                  "kontrolki wywołujesz `SetError(kontrolka, komunikat)`, a pusty napis błąd czyści — "
                  "komunikat pojawia się w podpowiedzi przy IKONIE obok kontrolki. Walidację robi się "
-                 "w zdarzeniu `Validating` (albo `ValidateChildren` na formularzu), a ustawienie "
-                 "`IconAlignment` decyduje, z której strony ikona wisi. Dzięki temu użytkownik widzi "
+                 "np. w zdarzeniu `Validating` albo przy obsłudze przycisku Zapisz. Dzięki temu użytkownik widzi "
                  "wszystkie błędy naraz, bez modalnych okien."
              ),
-             expect="ErrorProvider.SetError w Validating; ikona zamiast MessageBox."),
+             expect="ErrorProvider.SetError(kontrolka, komunikat) pokazuje ikonę z podpowiedzią; pusty komunikat usuwa wskazanie."),
 
         Task(key="winforms-h-klawiatura-enter", domain="winforms", difficulty=3, tags=["edge", "statyczna"],
              title="WinForms: Enter w polu tekstowym",

@@ -29,14 +29,8 @@ _T += [
                  "Format: `Kondygnacje: <liczba>`."),
          max_tokens=250,
          evaluator=lambda t, _=(""): _stairs(t),
-         # WZORZEC BYL SPRZECZNY: zaczynal sie od „3 kondygnacje”, w srodku mowil
-         # „wiec wchodzisz 4”, a ewaluator wymaga JEDNEJ liczby przy etykiecie.
-         # Efekt: wlasne `solution` zadania dostawalo 0.7 („bez pelnego uzasadnienia”).
-         expect="Kondygnacje: 4 — parter to poziom 0, a kazde kolejne pietro (1., 2., 3., 4.) "
-                "to jedna kondygnacja, wiec na 4. pietro prowadza 4 biegi. "
-                "(Gdyby liczyc przystanki windy, tez 4.)",
-         solution="Kondygnacje: 4 — parter to poziom 0, wiec pietra 1., 2., 3. i 4. to cztery "
-                  "kondygnacje do pokonania; winda zatrzyma sie na 4 przystankach."),
+         expect="Kondygnacje: 4",
+         solution="Kondygnacje: 4"),
     Task(key="edge-sznurek", domain="logika", difficulty=2, lang="pl", tags=["edge"],
          title="Pułapka: cięcie sznurka",
          prompt=("Masz 100-metrowy sznurek. Tniesz go co 10 metrów. Ile kawałków dostaniesz i ile cięć wykonasz? "
@@ -280,19 +274,13 @@ def _clock(text: str) -> tuple[float, str]:
 def _stairs(text: str) -> tuple[float, str]:
     import re as _re
 
-    body = (text or "").lower()
-    if len(body.strip()) < 3:
-        return 0.0, "pusta odpowiedź"
-    num = _re.search(r"kondygnacj[ae]\s*:?\s*(\d+)|\b(\d+)\s*kondygnac", body)
-    value = int(next((g for g in num.groups() if g), 0)) if num else None
-    # USUNIĘTE: fallback „znajdź gdziekolwiek 4”. Prompt sam zawiera „4. piętro”,
-    # więc każde przepisanie treści dostawało 1.00. Teraz liczba MUSI być podana
-    # jako odpowiedź („Kondygnacje: N” albo „N kondygnacji”).
-    if value is None:
+    body = _re.sub(r"[*`]", "", (text or "").lower())
+    num = r"-?\d+(?:[.,]\d+)?"
+    pairs = _re.finditer(
+        rf"\bkondygnacj[ae]\s*:\s*({num})(?![\w]|[.,]\d|\s*/)|"
+        rf"(?<![\w.,-])({num})\s+kondygnacj(?:e|i)\b", body,
+    )
+    values = [m.group(1) or m.group(2) for m in pairs]
+    if not values:
         return 0.0, "brak liczby kondygnacji w odpowiedzi"
-    reason = any(k in body for k in ("parter", "poziom 0", "nie liczy", "bieg", "przystank"))
-    if value == 4 and reason:
-        return 1.0, "4 kondygnacje + uzasadnienie"
-    if value in (3, 4):
-        return 0.7, f"{value} bez pełnego uzasadnienia"
-    return 0.0, f"oczekiwano 4 kondygnacji, jest {body[:60]!r}"
+    return (1.0 if all(v == "4" for v in values) else 0.0), f"oczekiwano 4; podano {values}"

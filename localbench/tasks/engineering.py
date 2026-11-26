@@ -396,15 +396,22 @@ public record CreateUserDto(
         key="gh-znajdz-zmienna-srodowiskowa", domain="programowanie", difficulty=2, lang="pl", tags=["github"],
         title="GitHub: znajdź, jak ustawiana jest zmienna środowiskowa",
         prompt=(
-            "Repozytorium publiczne `encode/httpx` (GitHub). Chcesz ustalić, **jak ustawić** zmienną "
-            "środowiskową `HTTPX_LOG_LEVEL`, żeby włączyć logowanie debugowe.\n"
-            "Podaj: (1) konkretne polecenia `gh` (GitHub CLI) do przeszukania repozytorium, (2) plik/mechanizm, "
-            "w którym ta zmienna jest czytana, (3) fragment kodu odpowiedzialny za jej odczyt.\n"
-            "Format: komendy w ```bash, odpowiedź w 2-3 zdaniach."
+            "W repozytorium `encode/httpx` sprawdź historyczne wydanie z tagu `0.23.3` (nie gałąź domyślną). "
+            "Podaj: (1) polecenie `gh api contents` w formie `gh api repos/.../contents/...?ref=...`, "
+            "które odczytuje właściwy plik z tego tagu, (2) plik, funkcję i linię odczytującą `HTTPX_LOG_LEVEL`, "
+            "(3) jaką wartość ustawić przed importem, aby włączyć poziom DEBUG.\n"
+            "Format: polecenie w bloku ```bash, odpowiedź w 2-3 zdaniach."
         ),
         max_tokens=700,
         evaluator=lambda text, _r=(""): _gh_env_case(text),
-        expect="gh search code / gh api search/code; os.environ.get('HTTPX_LOG_LEVEL') w httpx/_config.py",
+        solution=(
+            "```bash\n"
+            "gh api 'repos/encode/httpx/contents/httpx/_utils.py?ref=0.23.3' -H 'Accept: application/vnd.github.raw+json'\n"
+            "```\n"
+            'W `httpx/_utils.py` funkcja `get_logger` odczytuje zmienną instrukcją '
+            '`log_level = os.environ.get("HTTPX_LOG_LEVEL", "").upper()`. '
+            'Aby włączyć logowanie debugowe, ustaw `HTTPX_LOG_LEVEL=DEBUG` przed importem HTTPX.'
+        ),
     ),
     Task(
         key="gh-znajdz-mechanizm-retry", domain="programowanie", difficulty=3, lang="pl", tags=["github"],
@@ -532,14 +539,15 @@ def _ef_migration(text: str) -> tuple[float, str]:
 
 
 def _gh_env_case(text: str) -> tuple[float, str]:
-    body = (text or "").lower()
-    checks = {
-        "gh search/gh api": ("gh search" in body) or ("gh api" in body) or ("gh code" in body),
-        "wyszukiwanie w repo": ("--repo" in body) or ("search/code" in body) or ("repo:" in body),
-        "zmienna HTTPX_LOG_LEVEL": "httpx_log_level" in body,
-        "mechanizm odczytu": any(k in body for k in ("os.environ", "getenv", "environ.get")),
-    }
-    return sum(checks.values()) / len(checks), " | ".join(f"{k}={'ok' if v else 'NIE'}" for k, v in checks.items())
+    body = text or ""
+    endpoint = r"repos/encode/httpx/contents/httpx/_utils\.py\?ref=(?:refs/tags/)?0\.23\.3"
+    command = bool(re.search(rf"(?m)^\s*gh\s+api\s+['\"]?/?{endpoint}(?=['\"\s]|$)", body))
+    location = re.search(r"\bhttpx/_utils\.py\b[^\n]{0,100}\bget_logger\b|\bget_logger\b[^\n]{0,100}\bhttpx/_utils\.py\b", body)
+    readout = bool(location and re.search(r"\bos\.environ\.get\(\s*['\"]HTTPX_LOG_LEVEL['\"]", body))
+    setting = bool(re.search(r"\bHTTPX_LOG_LEVEL\b[^\n.!?]{0,60}\bDEBUG\b", body))
+    wrong_file = bool(re.search(r"\bhttpx/_config\.py\b", body)) and not location
+    score = 0.4 * command + 0.4 * readout + 0.2 * setting
+    return min(score, 0.4) if wrong_file else score, f'tag i polecenie={command} | odczyt={readout} | DEBUG={setting}'
 
 
 def _gh_retry_case(text: str) -> tuple[float, str]:

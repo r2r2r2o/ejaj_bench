@@ -523,10 +523,14 @@ public sealed class Counter
         ),
         max_tokens=450,
         evaluator=lambda text, _r=(""): _eval_cs_pojecia(text),
-        expect=("struct to typ wartościowy (trzymany na stosie), class to typ referencyjny (obiekt na stercie). "
-                "IEnumerable służy do wyliczania elementów, a IQueryable buduje drzewo wyrażeń tłumaczone "
-                "przez providera (np. na SQL). ValueTask unika alokacji na szybkiej ścieżce synchronicznej, "
-                "a Task zawsze alokuje obiekt na stercie."),
+        solution=(
+            "Struct to typ wartościowy (przypisanie kopiuje wartość), a class to typ referencyjny "
+            "(przypisanie kopiuje odwołanie do obiektu).\n"
+            "IEnumerable pozwala wyliczać elementy, a IQueryable reprezentuje zapytanie jako drzewo wyrażeń, "
+            "które provider może przetłumaczyć, np. na SQL.\n"
+            "Task jest typem referencyjnym i może być zwrócony z pamięci podręcznej, a ValueTask to typ "
+            "wartościowy, który może uniknąć alokacji np. przy synchronicznym zakończeniu."
+        ),
     ),
     Task(
         key="cs-dispose", domain="csharp", difficulty=2, lang="pl",
@@ -586,7 +590,10 @@ def _eval_cs_pojecia(text: str) -> tuple[float, str]:
     s3 = a3 and b3
     # Odwrócenie sprawdzamy w KLAUZULACH (po [,.;:\n]), nie globalnie —
     # dobra odpowiedź wymienia obie strony kontrastu w jednym zdaniu.
-    rev = False
+    rev = bool(_re.search(
+        r"\b(?:struct[^.\n]{0,35}\bzawsze[^.\n]{0,25}\b(?:na stosie|na stercie)|task\s+zawsze\s+alok\w*)",
+        body,
+    ))
     for kl in _re.split(r"[,.;:\n]", body):
         if "struct" in kl and not any(k in kl for k in ("wartoś", "stos", "value")) \
                 and any(k in kl for k in ("referen", "sterta", "heap")):

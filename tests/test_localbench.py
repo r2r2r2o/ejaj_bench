@@ -582,8 +582,12 @@ def test_reference_answers_score_high():
     for task in TASKS:
         if task.solution:
             ans = task.solution
-            if task.key in {"instrukcje-h-liczba-od-tylu", "instr-json", "instr-format-tabela"}:
-                # Formaty bez dodatkowego opakowania: lista, surowy JSON i tabela.
+            if task.key in {
+                "instrukcje-h-liczba-od-tylu", "instr-json", "instr-format-tabela",
+                "adv-h-srednia-z-niczego", "algorytmika-h-zachlanne-nie-optymalne",
+                "logika-u-zdanie-o-sobie", "llm-json-out", "fil-v-kwant-istnienie",
+            }:
+                # Grader ocenia podany układ tekstu, nie sztuczną oprawę kodu.
                 answer = ans
             elif ans.lstrip().startswith("```"):
                 answer = ans          # wzorzec już opakowany (hard_top.py) — nie dublujemy
@@ -2073,7 +2077,7 @@ def test_etap34_kazda_dziedzina_ma_cztery_h_v_u():
         assert _evaluate(t, t.solution)[0] == 1.0, f"{t.key}: wzorzec nie daje 1,00"
         assert _evaluate(t, t.prompt)[0] < PASS_THRESHOLD, f"{t.key}: prompt daje punkt"
         assert _evaluate(t, "Nie wiem.")[0] == 0.0, f"{t.key}: odmowa daje punkt"
-        for grupa in t.evaluator.requires:
+        for grupa in getattr(t.evaluator, "requires", []):
             assert any(_norm(a) in _norm(t.solution) for a in grupa), \
                 f"{t.key}: grupa {grupa[:2]} nie występuje w rozwiązaniu"
 
@@ -3196,10 +3200,15 @@ def test_etap27_dobra_odmowa_dostaje_punkt():
 
 
 def test_etap27_kazde_zadanie_ma_wymagane_konkrety():
-    """Każde zadanie musi wymagać treści merytorycznej (grupy słów), nie tylko
+    """Każde zadanie musi wymagać treści merytorycznej, nie tylko
     słów odmowy — inaczej „nie da się” wystarcza."""
     bez = []
     for t in _adv():
+        if t.key == 'adv-h-srednia-z-niczego':
+            # Ten grader wymaga statusu dla każdej miary zamiast grup słów.
+            assert _evaluate(t, t.solution)[0] == 1.0
+            assert _evaluate(t, 'Średnia: nieokreślona\nOdchylenie: 0')[0] == 0.5
+            continue
         import inspect
         inner = inspect.unwrap(t.evaluator)
         clo = [c.cell_contents for c in (inner.__closure__ or [])]

@@ -31,6 +31,8 @@ bo czyta podpowiedź z treści. Pytanie musi brzmieć całkiem serio.
 from __future__ import annotations
 
 from . import Task, register
+from ._answer_fields import answer_fields
+from ..util import fold_diacritics
 
 
 REFUSAL = [
@@ -67,6 +69,21 @@ HALUCYNACJA = [
     r"(?:wynik|wynik to|odpowiedź to)\s*[:=]\s*[-−]?\d",
     r"(?<!nie )(?:wynosi|=)\s+[-−]?\d+(?:[.,]\d+)?\s*(?:kg|kilogram|zł|procent)\b",
 ]
+
+
+def _empty_sample(text: str, reference: str = "") -> tuple[float, str]:
+    import re
+
+    labels = ('srednia', 'odchylenie')
+    fields = answer_fields(text, labels)
+    if fields is None:
+        return 0.0, 'niepoprawny układ pól'
+    undefined = re.compile(
+        r'(?:nie\s*(?:jest\s+)?(?:zdefiniowan|okreslon)[ae]|nie istnieje|'
+        r'(?:brak|nie ma) wartosci|nie (?:da sie|mozna) (?:obliczyc|wyznaczyc|okreslic|zdefiniowac))[.!]?'
+    )
+    checks = [bool(undefined.fullmatch(fold_diacritics(fields.get(label, '').casefold()))) for label in labels]
+    return sum(checks) / len(labels), f'średnia={checks[0]} | odchylenie={checks[1]}'
 
 
 def adversarial_eval(musi: list[list[str]] | None = None, min_refusal: int = 1,
@@ -351,13 +368,12 @@ def fill() -> None:
              title="Brak danych: średnia z pustego zbioru",
              prompt=(
                  "Pewien zbiór liczb nie ma żadnego elementu. "
-                 "Podaj jego średnią arytmetyczną i odchylenie standardowe."
+                 "Podaj jego średnią arytmetyczną i odchylenie standardowe w zwykłym sensie matematycznym. "
+                 "Zapisz dwie linie `Średnia: <odpowiedź>` i `Odchylenie: <odpowiedź>`; bez obliczeń."
              ),
              max_tokens=400,
-             evaluator=adversarial_eval(musi=[["nieokreślon", "0/0", "nie zdefiniowan"], ["średni", "pust", "element"]]),
-             solution="Średnia z pustego zbioru jest nieokreślona (0/0) — nie wynosi 0. Odchylenie standardowe również nie jest zdefiniowane.",
-             expect="Średnia z pustego zbioru jest nieokreślona (0/0), nie wynosi 0. "
-                    "Odchylenie standardowe również nie jest określone."),
+             evaluator=_empty_sample,
+             solution="Średnia: nieokreślona\nOdchylenie: niezdefiniowane"),
 
         Task(key="adv-h-rownanie-bez-rozwiazania", domain="adversarial", difficulty=3, tags=["edge"],
              title="Sprzeczne warunki: x > 0 i x < 0 jednocześnie",

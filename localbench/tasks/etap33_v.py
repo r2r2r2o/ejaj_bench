@@ -66,6 +66,35 @@ def _cov_zero(text: str) -> tuple[float, str]:
     return round(score, 2), f"cov-zero: {score:.1f}"
 
 
+def _wariancja_sumy(text: str, reference: str = '') -> tuple[float, str]:
+    import re
+    from ..util import fold_diacritics
+
+    body = fold_diacritics((text or '').lower()).translate(str.maketrans('−–—', '---', '*`$'))
+    formula = bool(re.search(
+        r'\b2\s*[·×*]?\s*(?:cov\s*\(|kowariancj\w*)|\b13\s*\+\s*12\s*[·×*]?\s*(?:ρ|\\?rho\b)', body,
+    ))
+    zero = (r'(?:(?:zerow\w*|brak)\s+kowariancj\w*|(?:kowariancj\w*|cov\s*\([^)]*\))'
+            r'\s*(?:=|wynosi|jest|to)?\s*(?:\bzer\w*|0\b)|(?:ρ|\\?rho)\s*=\s*0\b)')
+    condition = bool(re.search(rf'\b13\b[^.!?;\n]{{0,100}}{zero}|{zero}[^.!?;\n]{{0,100}}\b13\b', body))
+    ranges = re.findall(r'\bzakres\b[^.!?;\n\d-]{0,40}(-?\d+)\s*(?:[,;\-]|do)\s*(-?\d+)\b', body)
+    bounds = bool(re.search(r'(?<![\w-])(?:od\s+1\s+do\s+25|\[\s*1\s*[,;]\s*25\s*\]|1\s*-\s*25)(?!\d)', body))
+    bounds = bounds and all(pair == ('1', '25') for pair in ranges)
+    risk = bool(re.search(
+        r'\b(?:dywersyfik\w*|korelacj\w*)\b[^.!?;\n]{0,90}\b(?:obniz\w*|zmniejsz\w*|malej\w*)'
+        r'|\bryzyko\s+(?:malej\w*|spada\w*)[^.!?;\n]{0,65}\bkorelacj\w*', body,
+    ))
+    unqualified = any(
+        not re.search(r'\b(?:tylko|gdy|jesli|jezeli|przy|o ile|warunkowo)\b', claim)
+        for claim in re.findall(r'\bstudent\s+ma\s+racje\b([^.!?;\n]*)', body)
+    )
+    always = re.search(r'(?<!nie )\bzawsze\s+(?:wynosi\s+)?13\b|\b13\s+niezaleznie\s+od\s+korelacj\w*', body)
+    score = 0.2 * formula + 0.4 * condition + 0.2 * bounds + 0.2 * risk
+    if unqualified or always:
+        score = min(score, 0.5)
+    return score, f'wzór={formula} | warunek dla 13={condition} | zakres={bounds} | ryzyko={risk}'
+
+
 def fill() -> None:
     zadania = [
         # ═════════════════════════════════════════════════════════ ROZUMOWANIE ══
@@ -722,32 +751,17 @@ def fill() -> None:
                  "o ryzyku portfela dwóch aktywów?"
              ),
              max_tokens=950,
-             evaluator=must_have([
-                 ["kowariancj", "korelacj", "korelacji"],
-                 ["2", "2 ·", "podwoj", "dwa razy"],
-                 ["-1", "-1", "minus jedn", "ujemn"],
-                 ["1 i 5", "od 1 do 25", "1–25", "1-25", "zakres"],
-                 ["dywersyfikacj", "dywersyfikacj", "rozproszen", "rozproszenie", "rozłożen", "rozl ozen"],
-             ]),
+             evaluator=_wariancja_sumy,
              solution=(
-                 "Rację ma kolega. Wariancja SUMY to Var(X + Y) = Var(X) + Var(Y) + "
-                 "2·Cov(X, Y) — brakuje składnika z KOWARIANCJĄ, który student pominął, "
-                 "zakładając milcząco niezależność (przy niezależności kowariancja jest 0 i "
-                 "wychodzi 13). Przy wariancjach 4 i 9 suma wariancji to 13, a kowariancja może "
-                 "sięgać ±√(4·9) = ±6, bo KORELACJA leży w przedziale od −1 do 1. Stąd: przy pełnej "
-                 "KORELACJI dodatniej wariancja wynosi 13 + 12 = 25 (odchylenie 5), przy pełnej "
-                 "ujemnej 13 − 12 = 1 (odchylenie 1). ZAKRES to więc od 1 do 25, i to jest "
-                 "odpowiedź. Dla portfela z dwóch aktywów oznacza to, że ryzyko zależy nie "
-                 "tylko od ryzyka składników, ale i od ich współzmienności: aktywa, które "
-                 "poruszają się przeciwnie (korelacja UJEMNA), DYWERSYFIKUJĄ portfel i obniżają "
-                 "ryzyko poniżej sumy wariancji — ekstremalnie do 1, czyli do różnicy odchyleń. "
-                 "Przy korelacji dodatniej nie ma dywersyfikacji, a ryzyko rośnie do sumy "
-                 "odchyleń (5). To sedno teorii portfela: dobór aktywów o niskiej lub ujemnej "
-                 "korelacji zmniejsza wahania bez rezygnacji ze stopy zwrotu. W statystyce "
-                 "praktycznej: nie dodawaj wariancji, jeśli zmienne nie są niezależne — zawsze "
-                 "sprawdź kowariancję."
+                 "Rację ma kolega: Var(X+Y) = 4 + 9 + 2·Cov(X,Y) = 13 + 12ρ, ponieważ "
+                 "odchylenia standardowe wynoszą 2 i 3, a ρ jest korelacją. Wariancja wynosi 13 "
+                 "tylko przy zerowej kowariancji; niezależność to warunek wystarczający, nie konieczny. "
+                 "Zakres to od 1 do 25: dla ρ = −1 wariancja wynosi 1, a dla ρ = 1 wynosi 25. "
+                 "Niższa korelacja obniża ryzyko względem pełnej korelacji dodatniej nawet wtedy, "
+                 "gdy jest dodatnia: dla ρ = 0,5 wariancja wynosi 19. Przy korelacji ujemnej "
+                 "wariancja spada poniżej sumy wariancji składników."
              ),
-             expect="Var(X+Y) = 4 + 9 + 2·Cov, a Cov ∈ [−6, 6] → wariancja od 1 do 25; ujemna "
-                    "korelacja dywersyfikuje ryzyko."),
+             expect="Var(X+Y) = 13 + 12ρ, czyli 13 tylko przy zerowej kowariancji. Zakres: [1, 25]. "
+                    "Niższa korelacja obniża ryzyko względem ρ = 1."),
     ]
     register(zadania)

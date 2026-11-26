@@ -86,9 +86,6 @@ UZUPELNIENIA: dict[str, str] = {
     'crypto-rsa-wykladniki': "n = 3233, phi = 3120, d = 2753 (17·2753 = 46801 = 15·3120 + 1).",
     'crypto-vigenere': "Szyfrogram: LXFOPVEFRNHR.",
     'crypto-xor': "Wynik: 0x61 — przy ponownym użyciu klucza XOR dwóch szyfrogramów znosi klucz i ujawnia relację między tekstami jawnymi.",
-    # F0505: pełny wzorzec kierunków (wartość/stos vs referencja/sterta;
-    # wyliczanie vs drzewo wyrażeń; ValueTask bez alokacji vs Task z alokacją).
-    'cs-dotnet-pojecia': "struct to typ wartościowy (trzymany na stosie), class to typ referencyjny (obiekt na stercie). IEnumerable służy do wyliczania elementów, a IQueryable buduje drzewo wyrażeń tłumaczone przez providera (np. na SQL). ValueTask unika alokacji na szybkiej ścieżce synchronicznej, a Task zawsze alokuje obiekt na stercie.",
     'cs-review': "1) ToList() jest wywołane przed filtrem — pobiera całą tabelę; filtr powinien być w IQueryable.\n2) AppDbContext nie jest zwalniany (brak using/Dispose) — powinien być wstrzykiwany przez DI, nie tworzony ręcznie.\n3) Brak AsNoTracking — zbędny tracking encji obniża wydajność.",
     'dane-interpretacja': "Nie ma podstaw do uznania B za lepsze, bo różnica nie osiąga progu istotności statystycznej (p = 0,15 > 0,05); praktyczny wniosek: potrzeba większa próba, aby wykryć tak mały efekt.",
     'dane-statystyka': "Odchylenie: 2.83\nZespół B przekroczył termin w 2 z 5 przypadków, a A w żadnym.",
@@ -144,7 +141,6 @@ UZUPELNIENIA: dict[str, str] = {
     'gh-pr-analiza': "gh pr list --repo django/django --label async --state merged --search 'closed:2025' ; gh pr view 12345 --json files",
     'gh-znajdz-konfiguracje': "gh api repos/pallets/flask/contents/pyproject.toml | gh api .../pyproject.toml?ref=main --jq ... ; dla innego brancha dodaj ?ref=<branch>",
     'gh-znajdz-mechanizm-retry': "gh search code 'Retry' --repo psf/requests; urllib3 Retry, max_retries w HTTPAdapter",
-    'gh-znajdz-zmienna-srodowiskowa': "gh search code / gh api search/code; os.environ.get('HTTPX_LOG_LEVEL') w httpx/_config.py",
     'git-bisect': "git bisect start; git bisect good <hash>; git bisect bad <hash>; test; powtarzaj good/bad; git bisect reset",
     'git-blame-log': "git blame -L 1,1 a.txt oraz git log -p -L 1,1:a.txt (albo git log -S 'zmieniona treść' --oneline)",
     'git-merge-conflict': "git status/diff --name-only → edycja markerów <<<<<<< ======= >>>>>>> → git add a.txt && git commit (lub git merge --continue) → w razie problemu git merge --abort.",
@@ -209,7 +205,6 @@ UZUPELNIENIA: dict[str, str] = {
     'llm-ewaluacja': "(1) Kontaminacja: zadania testowe były w danych treningowych; (2) overfitting do formatu promptu/few-shotów; (3) cherry-picking i wariancja przy małej próbie. Przeciwdziałanie: świeże/izolowane zadania, powtarzalne seeds i temperature 0, raportowanie wszystkich wyników, a nie najlepszych.",
     'llm-fine-tune-vs-rag': "Fine-tuning gdy trzeba zmienić zachowanie/styl/format wyjścia, a nie gdy zmieniają się fakty. RAG gdy potrzebna jest aktualna, weryfikowalna wiedza z dokumentów. Przy zmianach wiedzy RAG jest tańszy — wystarczy podmienić indeks, bez trenowania.",
     'llm-halucynacje': "Model przewiduje najbardziej prawdopodobny token, a nie sprawdza faktów — przy lukach w wiedzy generuje plausible brzmiące bzdury. Ograniczanie: RAG z cytowaniem źródeł, niska temperatura/greedy, walidacja odpowiedzi + instrukcja abstynencji („nie wiem, gdy brak danych”).",
-    'llm-json-out': "Najmocniejsze: constrained decoding (grammar/JSON schema w llama.cpp, response_format schema). Dalej: ścisły schemat + przykład w promptcie. Na końcu: walidacja parsowaniem i retry.",
     'llm-kontekst-okno': "Braknie miejsca: 7000+2000 > 8192, odpowiedź zostanie ucięta (albo prompt obcięty na początku). Naprawa: skrócenie/streszczenie promptu lub chunking/RAG, ewentualnie większe okno (n_ctx).",
     'llm-kv-cache': "KV cache przechowuje klucze i wartości poprzednich tokenów, aby ich nie liczyć ponownie. Prefill przetwarza wiele pozycji równolegle, decode generuje token po tokenie. -fa włącza Flash Attention, co może ograniczać ruch pamięci; -b i -ub ustawiają maksymalny logiczny batch i fizyczny mikro-batch. Efekt na czas i pamięć zależy od modelu, sprzętu i konfiguracji.",
     'llm-kwantyzacja': "Q4_K_M: ~3.8-4.1 GB dla 7B, szybszy, minimalne straty jakości. Q8_0: ~7.1-7.7 GB, praktycznie bezstratny, wolniejszy i więcej RAM. Q4 gdy brakuje pamięci; Q8 gdy jakość krytyczna.",

@@ -6,6 +6,7 @@ from __future__ import annotations
 
 from . import Task, register
 from ._ext import has_num, kw, labeled_pair_guard, num, prob_set
+from ._probability_notation import accept_latex_fraction
 
 _T: list[Task] = []
 
@@ -20,7 +21,7 @@ _T += [
          prompt=("Rzucamy dwiema kostkami. Ile wynosi prawdopodobieństwo, że suma oczek wyniesie 8? "
                  "Format: `P = <liczba>` (ułamek lub liczba)."),
          max_tokens=350,
-         evaluator=prob_set([5 / 36], ["5/36"]),
+         evaluator=accept_latex_fraction(prob_set([5 / 36], ["5/36"])),
          expect="P = 5/36 ≈ 0,1389 — sprzyjające pary: (2,6), (3,5), (4,4), (5,3), (6,2)."),
     Task(key="prob-karty-as", domain="prawdopodobienstwo", difficulty=2, lang="pl",
          title="Prawdopodobieństwo: co najmniej jeden as",

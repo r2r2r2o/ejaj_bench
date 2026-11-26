@@ -78,6 +78,22 @@ def _probki_dla(zad) -> dict[str, str]:
     out = dict(PROBKI)
     wz = (getattr(zad, "solution", None) or getattr(zad, "expect", None) or "")
     out["wzorzec"] = str(wz)[:4000]
+    latex_fraction = {
+        'prob-sum-2-kostki': r'\frac{5}{36}',
+        'stat-rozklad-dwumianowy': r'\frac{1}{4}',
+    }.get(zad.key)
+    if latex_fraction:
+        out['probability_final_latex'] = rf'Odpowiedź: \(\boxed{{{latex_fraction}}}\)'
+    if zad.key == 'wektory-h-rzut-a-dlugosc':
+        out['projection_latex'] = (
+            r'Długość rzutu na oś \(x\): \(\boxed{3}\); długość samego wektora: \(\boxed{5}\).'
+        )
+    if zad.key == 'wpf-datacontext':
+        out['datacontext_window_xaml'] = (
+            'DataContext przechowuje dane dla powiązania danych z widokami. '
+            'Dane są dziedziczone przez elementy potomne.\n'
+            '<Window.DataContext><local:MainViewModel /></Window.DataContext>'
+        )
 
     # ── WADA #80: RUBRIC nie widział zmiany oceny RELACYJNEJ ──
     # Zmierzone przy #79: zamiana ewaluatora `wiedza-daty` z `any_group` na

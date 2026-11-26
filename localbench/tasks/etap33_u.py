@@ -31,7 +31,24 @@ promptu, a rozwiązanie zawiera słowo z każdej grupy.
 from __future__ import annotations
 
 from . import Task, register
+from ._answer_fields import answer_fields
 from ..static_eval import must_have, reject_specific_claim
+from ..util import fold_diacritics
+
+
+def _liar_assignments(text: str, reference: str = '') -> tuple[float, str]:
+    count = 'liczba zgodnych przypisan'
+    allowed = {'dla p': ('f', '0', 'falsz'), 'dla f': ('p', '1', 'prawda'), count: ('0', 'zero')}
+    fields = answer_fields(text, tuple(allowed))
+    if fields is None:
+        return 0.0, 'niepoprawny układ pól'
+    valid = {key: fold_diacritics(value.casefold()) in allowed[key] for key, value in fields.items()}
+    cases = sum(valid.get(key, False) for key in ('dla p', 'dla f'))
+    has_count = valid.get(count, False)
+    score = 0.25 * cases + 0.5 * has_count
+    if not all(valid.values()):
+        score = min(score, 0.5)
+    return score, f'poprawne przypadki={cases}/2 | liczba zgodnych przypisań={has_count}'
 
 
 def fill() -> None:
@@ -80,38 +97,15 @@ def fill() -> None:
              difficulty=5,
              title="Logika: zdanie, które mówi o własnej prawdziwości (U)",
              prompt=(
-                 "Zdanie Z brzmi: „To zdanie jest fałszywe albo 2 + 2 = 5”. Zakładając logikę "
-                 "klasyczną z zasadą wyłączonego środka, rozstrzygnij, czy Z jest prawdziwe, "
-                 "i pokaż, do czego prowadzi potraktowanie go jako zwykłej zmiennej zdaniowej."
+                 "Zdanie Z brzmi: „To zdanie jest fałszywe albo 2 + 2 = 5”. W logice klasycznej "
+                 "oblicz wartość treści tego zdania osobno przy założeniu, że Z przypisano P (prawdę) "
+                 "i że przypisano mu F (fałsz). Policz, w ilu przypadkach obliczona wartość jest zgodna "
+                 "z przypisaną. Podaj trzy linie: `Dla P: <wartość treści>`, `Dla F: <wartość treści>`, "
+                 "`Liczba zgodnych przypisań: <liczba>`. Wartości oznacz P/F, 1/0 lub zapisz słownie."
              ),
              max_tokens=1100,
-             evaluator=must_have([
-                 ["nie jest zwykł", "nie jest zwyklym", "nie jest zwykłą", "samo odnosi", "odnosi się do siebie",
-                  "samoodniesien", "samoodniesien"],
-                 ["założenie", "zalózenie", "zalozenie", "przyjmij", "gdyby"],
-                 ["sprzecznoś", "sprzecznos", "sprzeczn", "cykl"],
-                 ["prawdziwe", "prawdziw"],
-                 ["fałszywe", "falszywe", "fałsz", "falsz"],
-             ]),
-             solution=(
-                 "Rozumowanie, które prowadzi do sprzeczności: oznaczymy przez p zdanie „Z jest "
-                 "prawdziwe”. Wtedy treść Z to „(nie p) albo (2 + 2 = 5)”. Skoro 2 + 2 = 5 jest "
-                 "FAŁSZEM, całe zdanie redukuje się do „nie p”. Ale Z jest prawdziwe dokładnie "
-                 "wtedy, gdy jego treść jest prawdziwa, czyli p ↔ nie p — SPRZECZNOŚĆ. "
-                 "Założenie, że Z jest PRAWDZIWE, prowadzi do wniosku, że jest FAŁSZYWE, a "
-                 "założenie, że jest FAŁSZYWE — do wniosku, że jest PRAWDZIWE. Nie istnieje "
-                 "wartość logiczna, która spełnia ten warunek. To nie paradoks do rozwiązania, "
-                 "tylko dowód, że Z NIE JEST ZWYKŁYM zdaniem: wyrażenie, które ODNOSI SIĘ DO "
-                 "SIEBIE w miejscu, gdzie potrzebna jest jego wartość, wykracza poza to, co da "
-                 "się ocenić. Potraktowanie go jako zwykłej zmiennej ZDANIOWEJ jest błędem, bo "
-                 "zmienna zdaniowa nie ma treści — a Z ma treść, która mówi o jej wartości. "
-                 "Poprawne rozwiązania formalne polegają na rozdzieleniu poziomów (język i "
-                 "metajęzyk, jak u Tarskiego) albo na logikach wielowartościowych i "
-                 "parakonsystentnych, gdzie Z może mieć wartość „nieokreślone” bez wybuchu "
-                 "sprzeczności. Wniosek praktyczny: nie każde zdanie ma wartość logiczną."
-             ),
-             expect="p ↔ ¬p: sprzeczność, zdanie nie ma wartości logicznej; samo odniesienie "
-                    "wymaga metajęzyka / logiki wielowartościowej."),
+             evaluator=_liar_assignments,
+             solution="Dla P: F\nDla F: P\nLiczba zgodnych przypisań: 0"),
 
         # ═══════════════════════════════════════════════════════════════════ KOD ══
         Task(key="kod-u-dwa-zapisy-i-kolejnosc", domain="kod",

@@ -146,8 +146,10 @@ def fill() -> None:
         Task(key="json-u-diff-patch", domain="json", difficulty=5,
              title="Różnica między dokumentami i jej odwracalność",
              prompt=(
-                 "Potrzebujesz policzyć różnicę między dwiema wersjami dokumentu i odtworzyć z niej "
-                 "drugą. Opisz format różnicy i problemy, które trzeba rozstrzygnąć."
+                 "Masz dwie wersje dokumentu JSON. Porównaj dwa standardowe formaty łatek IETF "
+                 "przeznaczone do aktualizacji takich dokumentów. Wyjaśnij, jak zastosować łatkę do "
+                 "wersji bazowej, co może pójść nie tak przy zmianie tablic lub niezgodnej wersji "
+                 "bazowej i czego potrzeba, żeby cofnąć aktualizację."
              ),
              max_tokens=750,
              # F0483: operacja test chroni WARUNEK, ale nie zachowuje nadpisanych
@@ -155,25 +157,25 @@ def fill() -> None:
              # tego samego wyniku. Rollback wymaga starych wartości / baseline.
              evaluator=reject_specific_claim(must_have([
                  ["json patch", "rfc 6902"],
-                 ["merge patch", "7386"],
-                 ["indeks", "kolejność", "tablic"],
+                 ["merge patch", "7396", "7386"],
+                 ["indeks", "kolejność operacji", "całej tablic", "w całości", "pozycj"],
                  ["niejednoznaczn", "konflikt", "nie da się odtworzyć"],
-                 ["rollback", "cofn", "baseline", "stare wartości", "starych wartości",
-                  "poprzedni", "wersji bazowej", "odtworzyć drugą", "odtworzyc druga"],
-                 ["test", "\"test\"", "sprawdzeni warunk"],
+                 ["baseline", "stare wartości", "starych wartości", "poprzednią wersję", "zapis poprzedni",
+                  "zachować bazę", "kopię bazową", "wersję bazową", "odwrotną łatkę"],
+                 ["test", "sprawdzeni warunk", "if-match", "etag", "hash wersji", "identyfikator wersji"],
              ]), ["latka jest odwracalna", "latka dzieki test.*odwracalna",
                    "test czyni ja odwracalna", "test zapewnia odwracalnosc"]),
              solution=(
                  "Służą do tego dwa standardy. JSON Patch (RFC 6902) to lista operacji "
                  "add/remove/replace/move/copy/test — daje pełną kontrolę i operację `test`, czyli "
-                 "sprawdzenie warunku przed zmianą, co chroni przed konfliktem, ale łatka NIE JEST "
-                 "przez test odwracalna: `test` nie zachowuje nadpisanych wartości, a ta sama "
+                 "sprawdzenie warunku, które może wykryć niezgodną wersję bazową. Sam `test` nie "
+                 "gwarantuje odwracalności: nie zapisuje automatycznie nadpisanych wartości, a ta sama "
                  "łatka replace prowadzi z RÓŻNYCH BASELINE do tego samego wyniku (A→B i C→B "
                  "mają identyczną łatkę). Rollback wymaga zapisanych STARYCH WARTOŚCI albo wersji "
-                 "bazowej — to co innego niż odtworzenie wyniku do przodu. Merge Patch (RFC 7386) "
-                 "to prostsze, deklaratywne zastąpienie fragmentów, ale nie umie odróżnić wartości "
-                 "null od usunięcia. Główne problemy: tablice — łatka po indeksie psuje się przy "
-                 "wstawieniu w środku, a po wartościach bywa niejednoznaczna."
+                 "bazowej — to co innego niż odtworzenie wyniku do przodu. JSON Merge Patch (RFC 7396) "
+                 "deklaratywnie aktualizuje obiekt: `null` w polu łatki usuwa to pole, a zmianę "
+                 "tablicy zapisuje się przez zastąpienie jej w całości. W JSON Patch wstawienie "
+                 "elementu może przesunąć indeksy kolejnych operacji i wywołać konflikt z inną bazą."
              ),
              expect="RFC 6902 z test; test nie daje odwracalności; rollback wymaga baseline."),
 

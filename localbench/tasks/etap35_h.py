@@ -81,7 +81,7 @@ test_etap35_kazda_dziedzina_ma_piec_h_v_u.
 from __future__ import annotations
 
 from . import Task, register
-from ._ext import labeled_pair_guard
+from ._answer_fields import answer_fields
 from ..static_eval import must_have, reject_specific_claim
 
 
@@ -90,10 +90,82 @@ def _rzut_dlugosci(text: str, reference: str = '') -> tuple[float, str]:
     """Rozpoznaje liczby przypisane do obu pytanych długości, nie same cyfry."""
     import re
     from ..util import fold_diacritics
-    t = fold_diacritics((text or '').lower()).replace('pięć', 'piec')
-    projection = re.search(r'dlugosc\s+(?:rzutu|projekcji)[^;\n.]{0,50}?(?:wynosi|to|jest|=|:)\s*3(?!\d|[.,]\d)', t)
-    vector = re.search(r'dlugosc\s+(?:samego\s+)?wektora[^;\n.]{0,50}?(?:wynosi|to|jest|=|:)\s*(?:5(?!\d|[.,]\d)|piec\b)', t)
-    return (1.0 if projection and vector else 0.0), f'dlugosc rzutu={bool(projection)} | wektora={bool(vector)}'
+    t = fold_diacritics((text or '').lower())
+    t = re.sub(r'\\(?:boxed|fbox)\s*\{([^{}]+)\}', r'\1', t)
+    t = re.sub(r'\\[()\[\]]|[*`$]', '', t)
+    value = r'(-?\d+(?:[.,]\d+)?|trzy\b|piec\b)(?!\w|[.,]\d|\s*[/^×+])'
+
+    def correct(label, expected):
+        # Nie przeskakuj cezury, obcej liczby ani pierwszego znaku '='.
+        pattern = (rf'\bdlugosc\s+{label}[^;\n.\d:=]{{0,50}}?'
+                   rf'(?:\b(?:wynosi|to|jest)\b|=|:)\s*(?:wiec\s+)?{value}')
+        numbers = {'trzy': '3', 'piec': '5'}
+        values = [m.group(1) for m in re.finditer(pattern, t)]
+        return bool(values) and all(float(numbers.get(n, n).replace(',', '.')) == expected for n in values)
+
+    projection = correct(r'(?:rzutu|projekcji)\b', 3)
+    vector = correct(r'(?:samego\s+)?wektora\b', 5)
+    return 0.5 * (projection + vector), f'dlugosc rzutu={projection} | wektora={vector}'
+
+
+def _srednia_mediana_wyplat(text: str, reference: str = '') -> tuple[float, str]:
+    import re
+    from ..util import fold_diacritics
+
+    body = fold_diacritics(re.sub(r'[*`]', '', text or '').lower())
+
+    def amounts(label: str) -> set[float]:
+        pattern = (
+            rf'\b{label}(?:[ \t]+(?:arytmetyczna|wynagrodzen\w*|plac\w*|pensj\w*))?'
+            r'[ \t]*(?:wynosi|jest|to|[:=])?[ \t]*'
+            r'(-?(?:\d{1,3}(?:[ \u00a0\u202f]\d{3})+|\d+)(?:[.,]\d+)?)'
+            r'(?!\d|[.,]\d)(?:[ \t]*(tys\b\.?|tysiecy\b))?'
+        )
+        return {
+            float(re.sub(r'\s+', '', m.group(1)).replace(',', '.')) * (1000 if m.group(2) else 1)
+            for m in re.finditer(pattern, body)
+        }
+
+    mean, median = amounts('srednia'), amounts('mediana')
+    if 4000 in mean and 7600 in median:
+        return 0.0, 'jawnie zamieniono średnią z medianą'
+
+    typical = bool(re.search(
+        r'\b(?:mediana|wartosc srodkowa)\b[^.!?;\n]{0,80}'
+        r'(?:lepiej\s+(?:opisuj\w*|oddaj\w*|reprezentuj\w*)|odporn\w*\s+na\s+skrajn\w*)'
+        r'|\btypow\w*[^.!?;\n]{0,60}\blepiej\s+opisuj\w*\s+mediana\b', body,
+    ))
+    mean_ok, median_ok = mean == {7600}, median == {4000}
+    score = 0.375 * (mean_ok + median_ok) + 0.25 * typical
+    return score, f'średnia={mean_ok} | mediana={median_ok} | typowa płaca={typical}'
+
+
+def _kontrprzyklad_monet(text: str, reference: str = '') -> tuple[float, str]:
+    import re
+
+    fields = answer_fields(text, ('kwota', 'zachlannie', 'lepiej'))
+    if fields is None:
+        return 0.0, 'niepoprawny układ pól'
+    amount = fields.get('kwota', '')
+    if not re.fullmatch(r'[0-9]{1,3}', amount) or not 1 <= int(amount) <= 100:
+        return 0.0, 'brak kwoty z zakresu 1–100'
+
+    def coins(field):
+        value = fields.get(field, '')
+        if not re.fullmatch(r'[134](?:\s*[+,]\s*[134]){0,99}', value):
+            return []
+        return [int(coin) for coin in re.findall(r'[134]', value)]
+
+    total = int(amount)
+    remainder = total
+    greedy = []
+    for coin in (4, 3, 1):
+        count, remainder = divmod(remainder, coin)
+        greedy.extend([coin] * count)
+    greedy_ok = sorted(coins('zachlannie')) == sorted(greedy)
+    better = coins('lepiej')
+    better_ok = sum(better) == total and len(better) < len(greedy)
+    return 0.5 * (greedy_ok + better_ok), f'zachłanny={greedy_ok} | mniej monet={better_ok}'
 
 
 def _filtr_kwoty_eval():
@@ -862,16 +934,10 @@ def fill() -> None:
              expect='Wyścig sprawdzenia i utworzenia; poprawny lock na całym dostępie albo bezpieczny Lazy<T>/holder.'),
         Task(key='algorytmika-h-zachlanne-nie-optymalne', domain='algorytmika', difficulty=3, tags=["edge"],
              title='Algorytmika: zachłanność nie jest optymalna (H)',
-             prompt='Dla nominałów 1, 3, 4 algorytm zachłanny daje 4 + 1 + 1 dla kwoty 6, a optimum to 3 + 3. Jaki warunek muszą spełniać nominały?',
+             prompt='Masz nieograniczoną liczbę monet o nominałach 1, 3 i 4. Znajdź dowolną całkowitą kwotę od 1 do 100, dla której wybieranie za każdym razem największej monety nieprzekraczającej reszty daje więcej monet niż inny rozkład. Podaj trzy linie: `Kwota: <liczba>`, `Zachłannie: <nominały>`, `Lepiej: <nominały>`. Wypisz każdą monetę osobno; nominały oddziel plusami albo przecinkami.',
              max_tokens=900,
-             evaluator=must_have([
-                 ['układów kanonicznych', 'ukladow kanonicznych', 'własność wymiany', 'wlasnosc wymiany'],
-                 ['kanoniczn', 'canonical'],
-                 ['kontrprzykla', 'kontrprzykład', 'nie dziala', 'nie działa'],
-                 ['programowanie dynamiczne', 'dynamiczn'],
-             ]),
-             solution='Zachłanność jest optymalna tylko dla UKŁADÓW KANONICZNYCH nominałów — takich, w których każdy nominał dzieli się „porządnie” względem większych (klasyczny przykład: 1, 2, 5, 10, 20, 50, 100). Dla 1, 3, 4 algorytm ZACHŁANNY bierze 4, potem 1 + 1 (razem trzy monety), a OPTIMUM to 3 + 3 (dwie monety) — czyli zachłanność nie jest optymalna. Kontrprzykład jest tu jawny, więc nie wolno zakładać kanoniczności „bo zwykle działa”. Rozwiązanie ogólne: PROGRAMOWANIE DYNAMICZNE (dp[k] = min(dp[k − nominał] + 1)) — koszt O(kwota × liczba nominałów), a wynik zawsze optymalny. Wniosek metodologiczny: zanim użyjesz zachłanności, udowodnij własność wymiany (exchange argument) albo podaj kontrprzykład i przejdź na DP.',
-             expect='Zachłanność jest optymalna tylko dla nominałów KANONICZNYCH; dla 1, 3, 4 daje 4+1+1 zamiast 3+3. Ogólnie: programowanie dynamiczne.'),
+             evaluator=_kontrprzyklad_monet,
+             solution='Kwota: 6\nZachłannie: 4 + 1 + 1\nLepiej: 3 + 3'),
         Task(key='probabilistyka-h-powrot-do-poczatku', domain='probabilistyka', difficulty=3, tags=["edge"],
              title='Probabilistyka: powrót do początku (H)',
              prompt='Błądzenie losowe po liczbach całkowitych startuje z 0. Z jakim prawdopodobieństwem KIEDYŚ wróci do 0 i ile to trwa w oczekiwaniu?',
@@ -974,16 +1040,8 @@ def fill() -> None:
              title='Statystyka: średnia a mediana (H)',
              prompt='W firmie 9 osób zarabia po 4 tys. zł, a prezes 40 tys. zł. Ile wynosi średnia, ile mediana i która lepiej opisuje „typowe” wynagrodzenie?',
              max_tokens=900,
-             evaluator=labeled_pair_guard(
-                 [(r"(?:średnia|srednia)", 7600, 0.01), (r"mediana", 4000, 0.01)],
-                 must_have([
-                 ['7600', '7,6', '7.6', '7 600'],
-                 ['4000', '4 000', '4,0', '4.0', '4 tys'],
-                 ['dwa środkowe', 'dwie środkowe', 'ciągnie ją w górę', 'posortowaniu'],
-                 ['wartość środkowa', 'wartosc srodkowa', 'odporna na wartości skrajne'],
-                 ['odporn', 'nie zależy', 'nie zalezy', 'zaniża', 'zawyża'],
-             ]), reject_incorrect=True),
-             solution='Suma zarobków: 9 × 4000 + 40 000 = 76 000 zł na 10 osób, więc ŚREDNIA to 7600 zł. MEDIANA to wartość środkowa po posortowaniu (przy 10 obserwacjach — średnia z dwóch środkowych, ale obie wynoszą 4000), czyli 4000 zł. „Typowe” wynagrodzenie lepiej opisuje MEDIANA: jest ODPORNA na wartości skrajne, a średnia jest zawyżona przez jedną pensję prezesa (ciągnie ją w górę o 3600 zł). To klasyczny przykład, dlaczego w raportach płacowych podaje się medianę, a nie średnią — średnia nie mówi, ile zarabia przeciętny pracownik, tylko ile wynosi suma podzielona przez liczbę osób. Uwaga: mediana nie ZALEŻY od wartości skrajnych, ale też nie wykorzystuje całej informacji — przy porównaniach podaje się obie miary razem z kwartylami.',
+             evaluator=_srednia_mediana_wyplat,
+             solution='Średnia wynosi 7600 zł: (9 × 4000 + 40 000) / 10. Mediana wynosi 4000 zł: po posortowaniu piąta i szósta pensja są równe 4000 zł. Mediana lepiej opisuje typowe wynagrodzenie, bo tyle zarabia dziewięć z dziesięciu osób, a wysoka pensja prezesa podnosi średnią.',
              expect='Średnia 7600 zł, mediana 4000 zł. „Typowe” wynagrodzenie lepiej opisuje mediana — jest odporna na wartość skrajną (pensję prezesa).'),
         Task(key='alg-h-zlozonosc-amortyzowana', domain='algorytmy', difficulty=3, tags=["edge"],
              title='Algorytmy: złożoność amortyzowana (H)',
