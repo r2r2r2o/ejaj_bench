@@ -66,6 +66,7 @@ COLOR = {
     MARK_SKIP: "\033[90m",     # szary
 }
 RESET = "\033[0m"
+BELOW_THRESHOLD_COLOR = "\033[38;5;166m"  # ciemny pomarańcz
 
 # Kolory poziomów trudności — gradient od „spokojnego" do „alarmowego".
 # Dobór nie jest przypadkowy: B/E to zieleń i turkus („model to potrafi”),
@@ -155,7 +156,7 @@ def _mark(record: dict | None) -> str:
     if record.get("error"):
         return MARK_ERR
     score = record.get("score") or 0.0
-    # Poniżej progu znacznik jest czerwony, ale surowy wynik nadal daje punkty.
+    # Próg klasyfikuje wynik niezależnie od punktacji i wyglądu kolumny `test`.
     if score < PASS_THRESHOLD:
         return MARK_FAIL
     if score >= 0.999:
@@ -276,15 +277,16 @@ def _progress_line(index: int, total: int, task, records: list[dict],
     # Kolumna „wynik śr.”: **średnia narastająca ze wszystkich ukończonych zadań**.
     # Rekordy z error=True nie wchodzą do mianownika — identycznie jak w summarize(),
     # żeby ostatni wiersz zgadzał się z podsumowaniem przebiegu co do 0,1%.
-    if score is not None and 0 < (score or 0) < PASS_THRESHOLD:
-        # Czerwony znacznik oznacza wynik poniżej progu, nie wyzerowanie punktów.
-        test_raw = f"<67% {100 * (score or 0):.0f}%"
-    elif mark == MARK_PART:
-        test_raw = f"± {100 * (score or 0):.0f}%"
+    below_threshold = mark == MARK_FAIL and score is not None and 0 < score < PASS_THRESHOLD
+    if below_threshold or mark == MARK_PART:
+        test_raw = f"{MARK_PART} {100 * (score or 0):.0f}%"
     else:
         test_raw = mark
-    # Kolor nakładamy DOPIERO po dopełnieniu do szerokości — inaczej ANSI psuje wyrównanie.
-    test_txt = f"{COLOR[mark]}{test_raw}{RESET}" if (color and mark in COLOR) else test_raw
+    code = COLOR.get(mark) if color else None
+    if color and below_threshold:
+        code = BELOW_THRESHOLD_COLOR if _supports_256() else "\033[33m"
+    # Renderowanie mierzy widoczne znaki, ignorując kody ANSI.
+    test_txt = f"{code}{test_raw}{RESET}" if code else test_raw
 
     if incl is not None:
         wynik_txt = f"{incl:.2f}%"            # narastająca ocena modelu, 2 miejsca (także 0.00%!)

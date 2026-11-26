@@ -2505,7 +2505,7 @@ def test_summary_includes_weighted_partial_credit(capsys):
 
 
 def test_mark_below_threshold_is_fail():
-    """Ocena poniżej progu pozostaje oznaczona na czerwono."""
+    """Klasyfikacja wyniku poniżej progu nie zależy od jego wyglądu w logu."""
     from localbench.quality import _mark
 
     for score in (0.0, 0.2, 0.33, 0.49, 0.5, 0.6, 0.66):
@@ -2532,8 +2532,26 @@ def test_progress_running_score_includes_partial_credit(capsys):
         recs.append(rec)
         _progress_line(i, 2, _T(level), recs, 1.0 * i, 0.0, last=rec)
     last_line = capsys.readouterr().out.splitlines()[-1]
-    assert "<67% 50" in last_line
+    assert "± 50%" in last_line
     assert "66.67%" in last_line, last_line
+
+
+@pytest.mark.parametrize(("score", "label", "ansi"), [
+    (0.5, "± 50%", "\x1b[38;5;166m"),
+    (0.75, "± 75%", "\x1b[93m"),
+    (0.0, "-", "\x1b[91m"),
+])
+def test_progress_test_cell_uses_distinct_partial_colors(monkeypatch, capsys, score, label, ansi):
+    from types import SimpleNamespace
+
+    from localbench import quality
+
+    monkeypatch.setattr(quality, "_use_color", lambda: True)
+    monkeypatch.setenv("TERM", "xterm-256color")
+    task = SimpleNamespace(key="zadanie", domain="logika", level=1)
+    record = {"score": score}
+    quality._progress_line(1, 1, task, [record], 1.0, 0.0, last=record)
+    assert f"{ansi}{label}\x1b[0m" in capsys.readouterr().out
 
 
 def test_reset_context_detects_server_once(monkeypatch):

@@ -102,7 +102,7 @@ python3 -m localbench sandbox
              #  poz  zadanie                     dziedzina      test     wynik śr    tok/s    tok    czas łącznie      ETA
        1/5  20%   B   mat-procent-skladany       matematyka        +      100.00%     26.4     90      3s       3s       —
        2/5  40%   H   log-sprzecznosc-klamcy     logika         ± 80%      87.32%     25.1    180      7s      10s       —
-       3/5  60%   E   mat-godzina                matematyka     <67% 50    75.77%     24.8     40      2s      12s       —
+       3/5  60%   E   mat-godzina                matematyka      ± 50%     75.77%     24.8     40      2s      12s       —
        4/5  80%   M   kotlin-toolchain-brak      kotlin            ~      75.77%     30.0    450     15s      27s       —
        5/5 100%   V   stat-hard-1-bayes-medyczny statystyka        +       83.55%     23.9    120      6s      33s       —
 ```
@@ -111,7 +111,7 @@ python3 -m localbench sandbox
 |---|---|
 | `#` | numer / wszystkich **oraz procent ukończenia całego przebiegu** (`136/716  19%`) |
 | `poz` | poziom trudności: **B** basic, **E** easy, **M** middle, **H** hard, **V** very hard, **U** ultra hard |
-| `test` | **wynik TEGO zadania**: `+` pełny, `± N%` częściowy od progu, `<67% N` poniżej progu (na czerwono, ale z punktami), `-` zero, `!` błąd infrastruktury, `~` pominięte |
+| `test` | **wynik TEGO zadania**: `+` pełny, `± N%` częściowy (żółty od progu, ciemnopomarańczowy poniżej), `-` zero, `!` błąd infrastruktury, `~` pominięte |
 | `wynik śr` | **ważona ocena modelu ze wszystkich ocenionych zadań** (średnia narastająca), zawsze **dwa miejsca** po przecinku |
 | `tok/s` | **generacja TEGO zadania** (nie średnia z całego przebiegu) |
 | `tok wy` | tokeny **wyjściowe** = długość odpowiedzi modelu. `187` = dokładne z serwera, `~7` = oszacowane (serwer nie podał `usage`), `—` = brak danych |
@@ -126,15 +126,15 @@ Punkty zadania to jego surowa ocena pomnożona przez pierwiastek z wagi poziomu
 (B=1, E=1,5, M=2, H=3, V=3,5, U=4). Wynik końcowy to suma tych punktów
 podzielona przez sumę czynników wagowych wszystkich ocenionych zadań.
 
-Próg **2/3** (`PASS_THRESHOLD`) służy do oznaczania wyników i liczenia
-statystyk `+ / ± / -`. Nie odejmuje punktów: np. 3 z 5 grup `must_have`
-to 60% maksymalnych punktów zadania, mimo czerwonego znacznika.
+Próg **2/3** (`PASS_THRESHOLD`) rozróżnia kolory częściowych wyników w logu
+i służy do liczenia statystyk `+ / ± / -`. Nie odejmuje punktów: np. 3 z 5 grup
+`must_have` to 60% maksymalnych punktów zadania.
 
 | Ocena zadania | Znacznik | Punkty przed ważeniem |
 |---|---|---|
 | 100% | `+` (zielony) | 1,0 |
 | od 2/3 do niepełnej oceny | `± NN%` (żółty) | surowa ocena |
-| powyżej 0, poniżej 2/3 | `<67% NN` (czerwony) | surowa ocena |
+| powyżej 0, poniżej 2/3 | `± NN%` (ciemnopomarańczowy; zwykły żółty w terminalach bez 256 kolorów) | surowa ocena |
 | 0% | `-` (czerwony) | 0,0 |
 | błąd / pominięte | `!` / `~` | nie liczy się do mianownika |
 
