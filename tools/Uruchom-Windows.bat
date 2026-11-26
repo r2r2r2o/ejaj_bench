@@ -3,7 +3,7 @@ setlocal EnableExtensions
 chcp 65001 >nul 2>&1
 
 REM ============================================================================
-REM  Uruchom-Windows.bat — pobiera narzedzia: C, C++, Node.js, PostgreSQL (PGlite)
+REM  Uruchom-Windows.bat — przygotowuje narzedzia i sprawdza izolacje benchmarku
 REM
 REM  Ten plik jest CIEKA OTOCZKA. Cala logika pobierania jest w Pythonie:
 REM      tools\przygotuj_narzedzia.py
@@ -13,13 +13,13 @@ REM  260 MB, zepsuty potok do PowerShell, adres Node.js z pusta wersja -> 404
 REM  oraz "^&^&" rozwijane przez cmd). Opis: docs/przewodnik.md, sekcja 12.6.
 REM
 REM  Uzycie:
-REM      Uruchom-Windows.bat                     pobierz wszystko (C, C++, Node, PGlite)
+REM      Uruchom-Windows.bat                     przygotuj wszystkie dostepne narzedzia
 REM      Uruchom-Windows.bat --tylko mingw       tylko C i C++
 REM      Uruchom-Windows.bat --tylko node        tylko Node.js
 REM      Uruchom-Windows.bat --tylko pglite      tylko PostgreSQL
 REM      Uruchom-Windows.bat --sprawdz           tylko pokaz stan, nic nie pobieraj
 REM
-REM  Wymaga: Windows 10/11 x64 oraz Python 3.10+ (ten sam, ktorym uruchamiasz
+REM  Wymaga: Windows 10/11 x64 oraz Python 3.11+ (ten sam, ktorym uruchamiasz
 REM  benchmark). Nie wymaga uprawnien administratora.
 REM ============================================================================
 
@@ -37,7 +37,7 @@ for %%C in (py python3 python) do (
 if not defined PY (
     echo.
     echo BLAD: nie znalazlem dzialajacego Pythona.
-    echo   1^) Zainstaluj Python 3.10+ z https://www.python.org/downloads/windows/
+    echo   1^) Zainstaluj Python 3.11+ z https://www.python.org/downloads/windows/
     echo   2^) Zaznacz "Add python.exe to PATH" podczas instalacji
     echo   3^) Zamknij i otworz terminal ponownie
     echo.
@@ -56,7 +56,7 @@ goto argumenty
 :po_argumentach
 
 echo ============================================================
-echo  Przygotowanie narzedzi — C, C++, Node.js, PostgreSQL
+echo  Przygotowanie narzedzi i sprawdzenie izolacji
 echo ============================================================
 echo  Python: %PY%
 echo  Katalog: %ROOT%\tools
@@ -73,9 +73,8 @@ popd >nul
 
 echo.
 if "%KOD%"=="0" (
-    echo [ok] Narzedzia gotowe. Sprawdz: py -m localbench doctor
+    echo Sprawdz stan powyzej. Diagnostyka benchmarku: py -m localbench sandbox
 ) else (
-    echo [uwaga] Czegos nie udalo sie pobrac — zadania tego uzywajace beda
-    echo         POMIJANE, nie zerowane. Szczegoly wyzej.
+    echo [uwaga] Brakuje narzedzi lub zweryfikowanej izolacji. Szczegoly wyzej.
 )
 exit /b %KOD%

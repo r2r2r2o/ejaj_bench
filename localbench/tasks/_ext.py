@@ -270,7 +270,6 @@ def js_eval(prompt_check: str, test_js: str, *, export_names: tuple[str, ...] = 
     import os
     import re
     import secrets
-    import shutil
     import subprocess
     import tempfile
 
@@ -278,7 +277,9 @@ def js_eval(prompt_check: str, test_js: str, *, export_names: tuple[str, ...] = 
         src = extract_code(text or "", ("js", "javascript", "mjs", "node")) or ""
         if not src.strip():
             return 0.0, "brak kodu JS w odpowiedzi"
-        if not shutil.which("node"):
+        from ..native import _which
+        node = _which("node")
+        if not node:
             # Był tu fallback „ocena strukturalna”: 1.0, jeśli w kodzie jest wzorzec.
             # To dawało PEŁNY PUNKT bez uruchomienia (np. js-flatten z błędem
             # `deep`/`depth` dostał 1.0, a testy node wywalają go na 0.0).
@@ -346,7 +347,8 @@ def js_eval(prompt_check: str, test_js: str, *, export_names: tuple[str, ...] = 
             if _odmowa:
                 raise ToolchainMissing(_odmowa["output"])
             try:
-                proc = worker_run(["node", "test.mjs"], cwd=tmp, timeout=25,
+                proc = worker_run([node, "test.mjs"], cwd=tmp, timeout=25,
+                                  readonly=(os.path.dirname(os.path.realpath(node)),),
                                   env=_clean_env(), **_limits_kwargs(1024))
             except subprocess.TimeoutExpired:
                 return 0.0, "TIMEOUT node"

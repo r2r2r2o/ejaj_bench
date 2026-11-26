@@ -28,6 +28,7 @@ htmlcov/
 # etap 12: lokalne toolchainy pobierane raz (nie do repo - 117 MB).
 # CI odtwarza PGlite przez `npm ci` w tools/pg (zob. .github/workflows/ci.yml).
 tools/kotlinc/
+tools/jdk/
 tools/pg/node_modules/
 tools/mingw64/
 tools/node/

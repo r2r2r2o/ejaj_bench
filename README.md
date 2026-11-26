@@ -631,61 +631,73 @@ kotlinc Answer.kt -include-runtime -d answer.jar  →  java -jar answer.jar  →
 node tools/pg/run_sql.mjs  →  prawdziwy PostgreSQL 18 (WASM), wynik zapytania porównany z oczekiwanym
 ```
 
-### Pobieranie toolkitu (C, C++, Node, PostgreSQL) na komputerze docelowym
+### Przygotowanie narzędzi i izolacji benchmarku
 
-Wszystko trafia do `tools\` — **bez uprawnień administratora i bez zmiany PATH
-w systemie**. Kod sam znajduje narzędzia w `tools/` (`native.LOKALNE_NARZEDZIA`),
-więc wystarczy to jedno okno konsoli.
+**Windows:** `py tools\przygotuj_narzedzia.py` (albo `tools\Uruchom-Windows.bat --tylko-narzedzia`).
+`--sprawdz` tylko diagnozuje; `--tylko` wybiera `mingw`, `node`, `pglite`, `java`,
+`kotlin` albo `python` wraz z bezpośrednimi zależnościami. Skrypt pomija już
+dostępne narzędzia i kontynuuje, jeśli jedno z pobrań zawiedzie.
 
-**Windows — jedno polecenie (pobiera C, C++, Node i PGlite):**
+Skrypt pobiera MinGW-w64 na Windows x64, Node.js LTS, JDK 21 (Temurin), Kotlin
+i PGlite (z `tools/pg/package-lock.json`). Binaria trafiają do `tools/`, bez
+zmiany systemowego `PATH`. Pakiety z `requirements.txt` instaluje w użytym
+Pythonie 3.11+; zalecamy uruchomienie skryptu z aktywnym venv.
 
-```bat
-Uruchom-Windows.bat --tylko-narzedzia
-```
-
-albo bezpośrednio, jeśli wolisz widzieć każdy krok:
-
-```bat
-tools\Uruchom-Windows.bat --tylko-narzedzia
-```
-
-Skrypt jest **wielokrotnego użytku**: to, co już jest, pomija. Kończy się tabelą
-stanu (`[ok] gcc`, `[ok] g++`, `[ok] node`, `[ok] PGlite: tools\pg\node_modules`).
-
-**Tylko wybrane narzędzie:**
-
-```bat
-python tools\przygotuj_narzedzia.py --tylko mingw     REM C i C++ (MinGW-w64, ~276 MB)
-python tools\przygotuj_narzedzia.py --tylko node      REM Node.js LTS (~41 MB)
-python tools\przygotuj_narzedzia.py --tylko pglite    REM PostgreSQL w WASM (~40 MB)
-python tools\przygotuj_narzedzia.py --sprawdz         REM sam raport, nic nie pobiera
-```
-
-**Linux** (na komputerze docelowym z Linuksem) — kompilatory są w dystrybucji,
-a Node i PGlite pobiera ten sam skrypt w wersji uniwersalnej:
+**Pełna ocena wykonawcza wymaga Linuksa ze zweryfikowaną izolacją.** Natywny
+Windows i macOS nie mają backendu izolacji; same toolchainy tego nie zmienią.
+Można użyć Linuksa w VM lub WSL2, o ile sonda przechodzi. W WSL2 trzymaj kopię
+repo w linuksowym systemie plików (np. `~/llm-bench`), nie pod `/mnt/c` lub
+`/mnt/w`. Przykładowe przygotowanie w Debianie/Ubuntu:
 
 ```bash
-sudo apt install gcc g++        # Debian/Ubuntu; na Fedora: dnf install gcc gcc-c++
-python3 tools/przygotuj_narzedzia.py    # doinstaluje Node.js i PGlite do tools/
+sudo apt install build-essential bash git jq ripgrep mount util-linux libseccomp2 python3-venv
+python3 -m venv .venv
+source .venv/bin/activate
+python3 tools/przygotuj_narzedzia.py
+python3 -m localbench sandbox
 ```
 
-**Co się pobiera i skąd:**
+`setpriv` musi obsługiwać Landlock i seccomp, a jądro m.in. przestrzenie nazw
+użytkownika oraz montowań. Decyduje wynik `sandbox`: do pełnej oceny potrzebny
+jest tryb `isolated`; `refused` oznacza, że zadania wykonawcze pozostaną poza
+mianownikiem. Skrypt nie instaluje WSL, nie zmienia polityki systemu ani nie
+wyłącza izolacji. Opcjonalna kompilacja C# (`--cs-compile`) wymaga osobno .NET SDK.
 
-| Narzędzie | Do czego | Rozmiar | Źródło |
-|---|---|---|---|
-| MinGW-w64 (GCC 16.2) | kompilacja i uruchamianie zadań C i C++ | ~276 MB | winlibs, archiwum ZIP (bez instalatora) |
-| Node.js LTS | zadania JavaScript **oraz** PGlite | ~41 MB | `nodejs.org/dist` — wersja z API, z zapasem `v22.11.0` |
-| PGlite | PostgreSQL 18 jako WASM — prawdziwy SQL bez serwera | ~40 MB | `npm install` w `tools/pg` |
-
-**Sprawdzenie, czy zadziała:**
+#### Uruchomienie benchmarku z Windows przez WSL2
 
 ```bat
-py -m localbench doctor
+py tools\uruchom_wsl.py --distro Ubuntu -- run --models-file models.lmstudio.yaml --layers quality --task kod-fizzbuzz
 ```
 
-W linii „Kompilatory” musi być `C (gcc), CPP (gcc), POSTGRES`. Jeśli czegoś brakuje,
-zadania tego używające są **pomijane, nie zerowane** (`ToolchainMissing` → `POMINIĘTO`),
-a raport pokazuje je w osobnej kolumnie — nie jako porażki modelu.
+Launcher startuje wybraną dystrybucję i kopiuje bieżące pliki śledzone przez Git
+(wraz z lokalnymi zmianami) do osobnej kopii w `~/.local/state/localbench-wsl/`.
+Nie kopiuje historii Git, starych wyników, modeli GGUF, Windowsowych toolchainów
+ani typowych plików z kluczami. Użyj `--include ścieżka/do/pliku` przed `--`,
+by dołączyć dodatkowy nieśledzony plik projektu. Launcher sam dołącza lokalny
+helper PGlite, jeżeli istnieje. Konfiguracja modeli musi wskazywać adres
+serwera dostępny z WSL; launcher nie zmienia adresów ani nie przenosi modeli.
+
+Podaj `run` lub `autobench` po `--` wraz z ich opcjami. Ścieżki wejściowe
+podawaj jak w Linuksie (względne względem kopii repo). `--output` to wyjątek:
+wybiera katalog względny wobec repo Windows, w którym powstanie osobny
+podkatalog przebiegu. Domyślnie: `results/wsl/<RUN_ID>`.
+
+Użyj `--python /home/…/.venv/bin/python` dla przygotowanego środowiska WSL.
+`--prepare` dodatkowo uruchamia `przygotuj_narzedzia.py` w nowej kopii;
+nie instaluje pakietów systemowych ani nie zmienia ustawień bezpieczeństwa.
+Benchmark ruszy wyłącznie, jeśli `sandbox --json` zwróci tryb `isolated`.
+Sam WSL2 to za mało: sprawdź, czy `setpriv --help` pokazuje `--landlock-access`
+i `--seccomp-filter`. Dla obecnego kodu użyj Pythona 3.12 lub nowszego.
+
+Wyniki i checkpointy są kopiowane na Windows w trakcie przebiegu i po jego
+zakończeniu. `Ctrl+C` prosi benchmark o zapis i czeka na ostatnią kopię.
+Po zamknięciu terminala, zatrzymaniu WSL lub awarii nie da się zagwarantować
+ostatniej kopii. Dostępne pliki z zachowanej kopii linuksowej można odzyskać
+w tej samej dystrybucji; podaj identyfikator wypisany na starcie:
+
+```bat
+py tools\uruchom_wsl.py --distro Ubuntu --recover RUN_ID
+```
 
 ### Trzy poziomy oznaczeń w raporcie
 

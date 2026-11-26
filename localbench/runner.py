@@ -373,9 +373,12 @@ def run_all(
                     say(f"     !! {entry['speed'].get('error')}")
 
             if "quality" in layers and not model.skip_quality:
-                # Preflight PRZED przebiegiem: brak kompilatora/node oznacza zadania
-                # pomijane. Lepiej powiedzieć to teraz (liczba + powód) niż tłumaczyć
-                # po fakcie, czemu wynik ma mianownik mniejszy o kilkanaście zadań.
+                # Izolacja jest niezależna od dostępności kompilatorów i bibliotek.
+                from .sandbox import exec_policy
+
+                policy = exec_policy()
+                if policy["mode"] == "refused":
+                    say(f"  ! {policy['reason']} Zadania wykonawcze nie wejdą do mianownika.")
                 try:
                     from .quality import preflight_skips
 
@@ -414,10 +417,10 @@ def run_all(
                     say(f"     uwaga: {q['model_errors']} zadań bez odpowiedzi (błąd serwera/timeout) — "
                         f"nie wliczone do mianownika, oceniono {q['answered_tasks']}")
                 if q.get("infra_skips"):
-                    powody = q.get("infra_reasons") or {}
-                    opis = ", ".join(f"{k}: {v}" for k, v in sorted(powody.items())) if powody else ""
-                    say(f"     uwaga: {q['infra_skips']} zadań POMINIĘTYCH — brak narzędzi do sprawdzenia "
-                        f"odpowiedzi{(' (' + opis + ')') if opis else ''} — to wina środowiska, nie modelu; "
+                    domeny = q.get("infra_reasons") or {}
+                    opis = ", ".join(f"{k}: {v}" for k, v in sorted(domeny.items()))
+                    say(f"     uwaga: {q['infra_skips']} zadań POMINIĘTYCH — środowisko nie mogło "
+                        f"sprawdzić odpowiedzi{(' (' + opis + ')') if opis else ''} — to nie wina modelu; "
                         f"nie wliczone do mianownika")
                 code = (f"{q['coding_pct']:.2f}% ({q['coding_tasks']} zad.)"
                         if q.get("coding_tasks") else "brak zadań w tym przebiegu")

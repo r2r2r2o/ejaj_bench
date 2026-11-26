@@ -36,8 +36,8 @@ TOOLS_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file_
 LOKALNE_NARZEDZIA = {
     "gcc": (("mingw64", "bin", "gcc.exe"),),
     "g++": (("mingw64", "bin", "g++.exe"),),
-    "node": (("node", "node.exe"),),
-    "npm": (("node", "npm.cmd"),),
+    "node": (("node", "node.exe"),) if os.name == "nt" else (("node", "bin", "node"),),
+    "npm": (("node", "npm.cmd"),) if os.name == "nt" else (("node", "bin", "npm"),),
 }
 
 
@@ -49,9 +49,18 @@ def _which(*names: str) -> str | None:
             return path
         for czesci in LOKALNE_NARZEDZIA.get(n, ()):
             kandydat = os.path.join(TOOLS_DIR, *czesci)
-            if os.path.isfile(kandydat):
+            if os.path.isfile(kandydat) and (n not in ("node", "npm") or os.access(kandydat, os.X_OK)):
                 return kandydat
     return None
+
+
+def java_tools() -> tuple[str | None, str | None]:
+    """Zwraca (java, javac); pobrany JDK traktujemy jako nierozłączną parę."""
+    exe = ".exe" if os.name == "nt" else ""
+    java, javac = (os.path.join(TOOLS_DIR, "jdk", "bin", n + exe) for n in ("java", "javac"))
+    if all(os.path.isfile(p) and os.access(p, os.X_OK) for p in (java, javac)):
+        return java, javac
+    return _which("java"), _which("javac")
 
 
 # ── kompilatory C/C++ ────────────────────────────────────────────────────────
@@ -130,8 +139,7 @@ def toolchain_status() -> dict[str, dict]:
                             "vcvars": msvc["vcvars"]}
             continue
         status[lang] = {"ok": False, "path": None, "flavour": None}
-    javac = _which("javac")
-    java = _which("java")
+    java, javac = java_tools()
     status["java"] = {"ok": bool(javac and java), "path": javac}
     return status
 
@@ -269,7 +277,10 @@ def _run_native_impl(lang: str, code: str, stdin_data: str | None = None,
         if comp["returncode"] != 0:
             return {"passed": False, "stage": "kompilacja",
                     "output": f"KOMPILACJA NIEUDANA:\n{comp['output']}"}
-        run = _run([_which("java"), "-XX:+UseSerialGC", "-Xmx256m", "-cp", tmp, cls],
+        java, _ = java_tools()
+        if not java:
+            raise ToolchainMissing("brak java")
+        run = _run([java, "-XX:+UseSerialGC", "-Xmx256m", "-cp", tmp, cls],
                    cwd=tmp, timeout_s=timeout_s, memory_mb=None, stdin_data=stdin_data)
         if run.get("blocked"):
             raise ToolchainMissing(run["output"])
@@ -335,10 +346,13 @@ def _run(cmd: list[str], cwd: str, timeout_s: int, memory_mb: int | None,
     if extra_path and os.path.isdir(extra_path):
         env["PATH"] = extra_path + os.pathsep + env.get("PATH", "")
     readonly = []
-    for candidate in (extra_path, cmd[0] if cmd else None):
+    for candidate in (extra_path, cmd[0] if cmd else None) if os.name == "posix" else ():
         if candidate and os.path.isabs(candidate) and os.path.exists(candidate):
             path = os.path.realpath(candidate)
+            java = os.path.basename(path) in ("java", "javac")
             path = path if os.path.isdir(path) else os.path.dirname(path)
+            if java and os.path.basename(path) == "bin" and path != "/usr/bin":
+                path = os.path.dirname(path)  # JVM potrzebuje też lib/, conf/ i modules
             if os.path.commonpath((path, os.path.realpath(cwd))) != os.path.realpath(cwd):
                 readonly.append(path)
     limits = _limits_kwargs(memory_mb) if memory_mb else {}

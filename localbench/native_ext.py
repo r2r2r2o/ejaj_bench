@@ -19,6 +19,7 @@ import shutil
 import subprocess
 import tempfile
 
+from .native import java_tools
 from .util import truncate
 
 MAX_OUTPUT = 2000
@@ -54,20 +55,14 @@ def pg_runner_path() -> str | None:
 def kotlinc_path() -> str | None:
     """kotlinc z PATH albo z tools/kotlinc (pobrany lokalnie).
 
-    Uwaga: rozpakowany ZIP z GitHuba bywa bez bitu +x (a snapshoty potrafią go zgubić),
-    więc sprawdzamy też uprawnienia i naprawiamy je doraźnie — inaczej dostajemy
-    mylące „KOMPILACJA NIEUDANA: Permission denied” zamiast uczciwego braku narzędzia.
+    Instalator nadaje bit wykonania na POSIX. Samo wykrywanie nic nie modyfikuje.
     """
     found = _which("kotlinc")
     if found:
         return found
-    local = os.path.join(ROOT, "tools", "kotlinc", "bin", "kotlinc")
-    if os.path.isfile(local):
-        if not os.access(local, os.X_OK):
-            try:
-                os.chmod(local, 0o755)
-            except OSError:
-                return None
+    launcher = "kotlinc.bat" if os.name == "nt" else "kotlinc"
+    local = os.path.join(ROOT, "tools", "kotlinc", "bin", launcher)
+    if os.path.isfile(local) and (os.name == "nt" or os.access(local, os.X_OK)):
         return local
     return None
 
@@ -75,7 +70,7 @@ def kotlinc_path() -> str | None:
 def toolchain_status() -> dict[str, dict]:
     node = _which("node")
     ktc = kotlinc_path()
-    java = _which("java")
+    java, _ = java_tools()
     runner = pg_runner_path()
     return {
         "postgres": {"ok": bool(node and runner), "path": (node if (node and runner) else None),
@@ -86,7 +81,8 @@ def toolchain_status() -> dict[str, dict]:
 
 
 def _run(cmd: list[str], cwd: str, timeout_s: int, stdin_data: str | None = None,
-         memory_mb: int | None = None, readonly: tuple[str, ...] = ()) -> dict:
+         memory_mb: int | None = None, readonly: tuple[str, ...] = (),
+         extra_env: dict[str, str] | None = None) -> dict:
     # (#90) PGlite/Kotlin: ta sama brama izolacji co Python/bash/RPC.
     from .sandbox import _limits_kwargs, require_host_isolation as _wymagaj
     _odmowa = _wymagaj()
@@ -96,12 +92,13 @@ def _run(cmd: list[str], cwd: str, timeout_s: int, stdin_data: str | None = None
 
     from .sandbox import _clean_env, _stamp_policy, worker_run
     from .isolated_worker import WorkerUnavailable
-    env = _clean_env({"PATH": os.environ.get("PATH", ""), "PYTHONIOENCODING": "utf-8"})
+    env = _clean_env({"PATH": os.environ.get("PATH", ""), "PYTHONIOENCODING": "utf-8",
+                      **(extra_env or {})})
     ro = list(readonly)
-    if cmd and os.path.isabs(cmd[0]) and os.path.exists(cmd[0]):
+    if os.name == "posix" and cmd and os.path.isabs(cmd[0]) and os.path.exists(cmd[0]):
         executable = os.path.realpath(cmd[0])
         directory = os.path.dirname(executable)
-        if os.path.basename(directory) == "bin" and not directory.startswith("/usr/"):
+        if os.path.basename(directory) == "bin" and directory != "/usr/bin":
             directory = os.path.dirname(directory)
         if os.path.commonpath((directory, os.path.realpath(cwd))) != os.path.realpath(cwd):
             ro.append(directory)
@@ -213,7 +210,7 @@ def _run_postgres_impl(query: str, setup: str, expected: list[tuple], timeout_s:
 def _run_kotlin_impl(code: str, timeout_s: int = 40, main_class: str | None = None) -> dict:
     """Kompiluje kod Kotlina przez kotlinc i uruchamia na JVM."""
     ktc = kotlinc_path()
-    java = _which("java")
+    java, _ = java_tools()
     if not (ktc and java):
         raise ToolchainMissing("brak kotlinc (tools/kotlinc) lub java w PATH")
 
@@ -222,8 +219,12 @@ def _run_kotlin_impl(code: str, timeout_s: int = 40, main_class: str | None = No
         jar = os.path.join(tmp, "answer.jar")
         with open(src, "w", encoding="utf-8") as fh:
             fh.write(code)
+        java_bin = os.path.dirname(os.path.realpath(java))
+        java_home = os.path.dirname(java_bin) if os.path.basename(java_bin) == "bin" else None
         comp = _run([ktc, src, "-include-runtime", "-d", jar, "-nowarn"],
-                    cwd=tmp, timeout_s=max(timeout_s, 180), memory_mb=None)
+                    cwd=tmp, timeout_s=max(timeout_s, 180), memory_mb=None,
+                    readonly=(java_home,) if java_home and java_home != "/usr" else (),
+                    extra_env={"JAVA_HOME": java_home} if java_home else None)
         if comp.get("blocked"):
             raise ToolchainMissing(comp["output"])
         if comp["returncode"] != 0 or not os.path.isfile(jar):

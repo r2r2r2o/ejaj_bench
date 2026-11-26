@@ -915,10 +915,11 @@ Postgresa „statycznym” tylko dlatego, że jedno zadanie o RLS wymaga analizy
 
 ### 12.6. Instalacja toolchainów (raz) — C, C++, Node, PostgreSQL
 
-**Jedno polecenie** pobiera wszystko, co potrzebne do wykonywania kodu: MinGW-w64
-(GCC dla C i C++), Node.js oraz PGlite (PostgreSQL 18 w WASM). Bez uprawnień
-administratora, bez zmiany PATH w systemie — ląduje w `tools\` i kod tam je znajduje
-(`native.LOKALNE_NARZEDZIA`: `tools/mingw64/bin/gcc.exe`, `tools/node/node.exe`).
+**Jedno polecenie** przygotowuje przenośne zależności: MinGW-w64 na Windows x64,
+Node.js, PGlite, JDK, Kotlin i pakiety Pythona. Nie zmienia systemowego `PATH`.
+To nie zastępuje izolacji: na natywnym Windows ocena wykonawcza jest zablokowana.
+Uruchom ją na Linuksie (lub w WSL2/VM), na którym `localbench sandbox` zwraca
+tryb `isolated`. Instrukcja dla Linuksa jest w README, w sekcji przygotowania narzędzi.
 
 ```bat
 Uruchom-Windows.bat --tylko-narzedzia
@@ -973,7 +974,7 @@ pobierającego w cmd, którego nie da się przetestować. Wersja Python
 
 Dlatego `.bat` jest teraz cienką otoczką: znajduje Pythona i woła
 `tools/przygotuj_narzedzia.py`, przekazując `--tylko` / `--sprawdz`. Cała logika
-(adresy, wersje, rozpakowanie, `npm install`) jest w Pythonie.
+(adresy, wersje, rozpakowanie, `npm ci`) jest w Pythonie.
 
 Poprawki w samym Pythonie, żeby pierwsze uruchomienie było odporne:
 
@@ -981,8 +982,7 @@ Poprawki w samym Pythonie, żeby pierwsze uruchomienie było odporne:
   sklejeniem adresu — pusty numer nie może już dać 404,
 * **rozpakowanie MinGW** szuka katalogu z `bin/gcc.exe`, a nie sztywnej nazwy
   `mingw64` (archiwum może mieć inny układ),
-* to samo dla Node — katalog `node-vX.Y.Z-win-x64` może się nazywać inaczej niż
-  wersja z API,
+* Node jest szukany w katalogu odpowiadającym wersji i architekturze archiwum,
 * `PYTHONUTF8=1` — polskie znaki w ścieżce (`W:\bench\projekty_łódź`) nie psują
   ani odczytu, ani komunikatów.
 

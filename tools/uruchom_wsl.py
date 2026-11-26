@@ -1,0 +1,376 @@
+"""Uruchom localbench w WSL. Kod modelu nadal wykonuje wyłącznie worker localbench."""
+from __future__ import annotations
+
+import argparse
+from datetime import datetime, timezone
+import json
+import os
+from pathlib import Path, PurePosixPath
+import re
+import shutil
+import signal
+import subprocess
+import sys
+import tempfile
+import time
+import uuid
+
+
+SCRIPT = Path(__file__).resolve()
+ROOT = SCRIPT.parent.parent
+RUN_ID = re.compile(r"\d{8}T\d{6}Z-[0-9a-f]{12}")
+PGLITE_HELPER = "tools/pg/plan_polynomial.mjs"
+
+
+def relative_path(text: str) -> PurePosixPath:
+    path = PurePosixPath(text.replace("\\", "/"))
+    if not path.parts or path.is_absolute() or ".." in path.parts or any(":" in p for p in path.parts):
+        raise ValueError(f"ścieżka musi być względna wobec repo: {text!r}")
+    return path
+
+
+def repo_path(root: Path, rel: PurePosixPath) -> Path:
+    path = root.joinpath(*rel.parts)
+    if path.resolve() != path:
+        raise ValueError(f"nie używam dowiązania/junction: {path}")
+    return path
+
+
+def excluded(rel: PurePosixPath) -> bool:
+    parts = {p.lower() for p in rel.parts}
+    return bool(parts & {".git", ".backup", ".venv", "venv", "node_modules", "__pycache__",
+                         ".pytest_cache", "results", "results-demo", "api_key.txt", "credentials.json",
+                         ".ssh", ".aws", ".netrc"}
+                or any(p == ".env" or p.startswith(".env.") for p in parts)
+                or rel.suffix.lower() in {".pem", ".key", ".pfx", ".gguf", ".exe", ".dll"}
+                or rel.parts[:2] in {("tools", "node"), ("tools", "mingw64"),
+                                     ("tools", "jdk"), ("tools", "kotlinc")})
+
+
+def source_files(root: Path, includes: list[str]) -> list[str]:
+    tracked = subprocess.check_output(["git", "ls-files", "--cached", "-z"], cwd=root)
+    files = {p for p in tracked.decode("utf-8").split("\0") if p}
+    explicitly_added = {relative_path(p) for p in includes}
+    if (root / PGLITE_HELPER).is_file():
+        files.add(PGLITE_HELPER)  # wymagany import runnera, nawet gdy jeszcze nie jest śledzony
+    for rel in explicitly_added:
+        if excluded(rel) or not repo_path(root, rel).is_file():
+            raise ValueError(f"--include: brak zwykłego pliku projektu albo plik wykluczony: {rel}")
+        files.add(rel.as_posix())
+    return sorted(p for p in files if not excluded(relative_path(p)))
+
+
+def plan_args(args: list[str], run_id: str) -> tuple[str, list[str]]:
+    """Output jest jedynym argumentem zmienianym przez launcher."""
+    if not args or args[0] not in {"run", "autobench"}:
+        raise ValueError("po -- podaj run albo autobench oraz argumenty localbench")
+    output = None
+    forwarded = []
+    bench_args = False
+    it = iter(args[1:])
+
+    def output_flag(flag):
+        return flag.startswith("--o") and "--output".startswith(flag)
+
+    for arg in it:
+        flag, eq, value = arg.partition("=")
+        # argparse przyjmuje skróty długich opcji. Nie pozwól nimi ominąć kontroli outputu.
+        if output_flag(flag):
+            if bench_args or flag != "--output" or output is not None:
+                raise ValueError("--output można podać raz i tylko przed --bench-args")
+            output = relative_path(value if eq else next(it, ""))
+        else:
+            if flag.startswith("--b") and "--bench-args".startswith(flag):
+                bench_args = True
+                if eq and output_flag(value.partition("=")[0]):
+                    raise ValueError("--output nie może znajdować się w --bench-args")
+            forwarded.append(arg)
+    dest = ((output or PurePosixPath("results/wsl")) / run_id).as_posix()
+    return dest, [args[0], f"--output={dest}", *forwarded]
+
+
+def copy_snapshot(source: Path, repo: Path, files: list[str], cancelled) -> None:
+    for filename in files:
+        if cancelled():
+            break
+        rel = relative_path(filename)
+        if excluded(rel):
+            continue
+        src = repo_path(source, rel)
+        if not src.is_file():  # m.in. śledzony plik usunięty w bieżącym drzewie
+            continue
+        dst = repo.joinpath(*rel.parts)
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        if src.suffix == ".sh":
+            dst.write_bytes(src.read_bytes().replace(b"\r\n", b"\n"))
+            dst.chmod(0o755)
+        else:
+            shutil.copyfile(src, dst)
+
+
+def mirror(local: Path, remote: Path) -> None:
+    """Tylko zwykłe pliki wynikowe; atomowa publikacja pojedynczego pliku na /mnt."""
+    for src in local.rglob("*"):
+        if src.name.endswith(".tmp") or src.name.startswith(".") or src.is_symlink() or not src.is_file():
+            continue
+        if src.resolve() != src:
+            continue
+        dst = repo_path(remote, PurePosixPath(src.relative_to(local).as_posix()))
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        try:
+            state = src.stat()
+            if dst.is_file():
+                old = dst.stat()
+                if (old.st_size, old.st_mtime_ns // 1000) == (state.st_size, state.st_mtime_ns // 1000):
+                    continue
+            with tempfile.NamedTemporaryFile(dir=dst.parent, prefix=".lb-copy-", delete=False) as fh:
+                tmp = Path(fh.name)
+            try:
+                shutil.copy2(src, tmp)
+                now = src.stat()
+                if (state.st_ino, state.st_size, state.st_mtime_ns) == (now.st_ino, now.st_size, now.st_mtime_ns):
+                    os.replace(tmp, dst)
+            finally:
+                tmp.unlink(missing_ok=True)
+        except FileNotFoundError:
+            # Benchmark może wykonać os.replace() albo usunąć plik roboczy w czasie kopiowania.
+            if src.exists():
+                raise
+
+
+def supervised(argv: list[str], cwd: Path, env: dict[str, str], cancelled, sync, *, stdout=None) -> int:
+    if sys.platform != "linux":
+        raise RuntimeError("supervisor runs on Linux")
+    if cancelled():
+        return 130
+    proc = subprocess.Popen(argv, cwd=cwd, env=env, stdin=subprocess.DEVNULL, stdout=stdout,
+                            start_new_session=True)
+    interrupted = None
+    sent = set()
+    next_sync = 0.0
+    try:
+        while proc.poll() is None:
+            now = time.monotonic()
+            if interrupted is None and cancelled():
+                interrupted = now
+            if interrupted is not None:
+                elapsed = now - interrupted
+                sig = signal.SIGKILL if elapsed >= 25 else signal.SIGTERM if elapsed >= 20 else signal.SIGINT
+                if sig not in sent:
+                    sent.add(sig)
+                    try:
+                        os.killpg(proc.pid, sig)
+                    except ProcessLookupError:
+                        pass
+            if now >= next_sync:
+                sync()
+                next_sync = now + 2
+            time.sleep(.15)
+    finally:
+        if proc.poll() is None:
+            try:
+                os.killpg(proc.pid, signal.SIGKILL)
+            except ProcessLookupError:
+                pass
+            proc.wait()
+    rc = proc.wait()
+    return 130 if interrupted is not None else rc if rc >= 0 else 128 - rc
+
+
+def linux_worker(payload: dict) -> int:
+    if sys.platform != "linux":
+        raise RuntimeError("worker runs on Linux")
+    import fcntl
+
+    source = Path(payload["source"]).resolve(strict=True)
+    recover = payload.get("recover")
+    run_id = recover or payload["run_id"]
+    if not RUN_ID.fullmatch(run_id):
+        raise ValueError("nieprawidłowy identyfikator przebiegu")
+    state = Path(os.environ.get("XDG_STATE_HOME") or Path.home() / ".local/state").resolve()
+    base = state / "localbench-wsl"
+    if not base.is_absolute() or base.is_relative_to("/mnt") or base.is_relative_to(source):
+        raise ValueError("stan WSL musi być w linuksowym systemie plików poza repo Windows")
+    work = repo_path(state, PurePosixPath("localbench-wsl") / run_id)
+    repo = work / "repo"
+    if not recover:
+        base.mkdir(mode=0o700, parents=True, exist_ok=True)
+        work.mkdir(mode=0o700)
+    with (work / "lock").open("a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        meta = work / "output-path"
+        rel = relative_path(meta.read_text(encoding="utf-8") if recover else payload["output"])
+        if rel.name != run_id:
+            raise ValueError("ścieżka wyników nie kończy się identyfikatorem przebiegu")
+        dest = repo_path(source, rel)
+        out = repo.joinpath(*rel.parts)
+        if recover:
+            dest.mkdir(parents=True, exist_ok=True)
+            mirror(out, dest)
+            print(f"Odzyskano: {dest}")
+            return 0
+
+        meta.write_text(rel.as_posix(), encoding="utf-8")
+        print(f"Kopia WSL: {repo}\nWyniki: {dest}", flush=True)
+        signalled = False
+
+        def handle_signal(_sig, _frame):
+            nonlocal signalled
+            signalled = True
+
+        for sig in (signal.SIGINT, signal.SIGTERM, signal.SIGHUP):
+            signal.signal(sig, handle_signal)
+
+        def cancelled():
+            return signalled or (dest / ".cancel").exists()
+
+        def sync():
+            try:
+                mirror(out, dest)
+            except (OSError, ValueError) as exc:
+                # Windows może tymczasowo blokować plik. Ponów; kopia w WSL pozostaje.
+                print(f"Synchronizacja wyników: {exc}", file=sys.stderr, flush=True)
+
+        tmp = work / "tmp"
+        tmp.mkdir(mode=0o700)
+        env = {**os.environ, "PYTHONUNBUFFERED": "1", "PYTHONUTF8": "1", "TMPDIR": str(tmp)}
+        for name in ("LOCALBENCH_UNSAFE_EXEC", "PYTHONPATH", "PYTHONHOME"):
+            env.pop(name, None)
+        runtime = payload["python"]
+        rc = 2
+        try:
+            copy_snapshot(source, repo, payload["files"], cancelled)
+            out.mkdir(parents=True, exist_ok=True)
+            if cancelled():
+                rc = 130
+            else:
+                if payload["prepare"]:
+                    rc = supervised([runtime, "tools/przygotuj_narzedzia.py"], repo, env, cancelled, sync)
+                    if rc:
+                        return rc
+                # Nawet 0 z CLI nie oznacza gotowości: `refused` też może zwrócić 0.
+                probe = out / "wsl-sandbox.json"
+                staging = out / "wsl-sandbox.json.tmp"
+                with staging.open("wb") as fh:
+                    rc = supervised([runtime, "-m", "localbench", "sandbox", "--json"],
+                                    repo, env, cancelled, sync, stdout=fh)
+                staging.replace(probe)
+                if rc == 130:
+                    return rc
+                try:
+                    status = json.loads(probe.read_bytes())["status"]
+                    mode = status["exec_mode"]
+                    reason = status.get("honest_note", "")
+                except (KeyError, TypeError, ValueError):
+                    mode, reason = "nieznany", "brak poprawnego raportu sondy"
+                if rc or mode != "isolated":
+                    print(f"[blokada] WSL: {mode} — {reason}. Sprawdź interpreter (--python; "
+                          "dla tego checkoutu użyj Python 3.12+), zależności projektu i obsługę "
+                          "--landlock-access oraz --seccomp-filter w setpriv.", file=sys.stderr)
+                    rc = 2
+                else:
+                    rc = supervised([runtime, "-m", "localbench", *payload["args"]], repo, env, cancelled, sync)
+            if cancelled():
+                rc = 130
+        finally:
+            out.mkdir(parents=True, exist_ok=True)
+            (out / "wsl-status.json").write_text(json.dumps({"run_id": run_id, "exit_code": rc}) + "\n",
+                                                 encoding="utf-8")
+            try:
+                mirror(out, dest)
+            except (OSError, ValueError) as exc:
+                print(f"Nie skopiowano wszystkich wyników: {exc}\nPonów z --recover {run_id}", file=sys.stderr)
+                # Nie podmieniaj rzeczywistego błędu przebiegu, ale nie zwracaj fałszywego sukcesu.
+                if rc == 0:
+                    raise
+        return rc
+
+
+def windows_main(argv: list[str]) -> int:
+    parser = argparse.ArgumentParser(description=__doc__,
+                                     epilog="Przykład: py tools/uruchom_wsl.py -- run --layers quality")
+    parser.add_argument("--distro", help="dystrybucja WSL2 (domyślnie domyślna w WSL)")
+    parser.add_argument("--python", default="python3", help="interpreter w WSL, np. /home/me/.venv/bin/python")
+    parser.add_argument("--include", action="append", default=[], help="dodatkowy plik roboczy z repo")
+    parser.add_argument("--prepare", action="store_true", help="uruchom przygotuj_narzedzia.py przed sondą")
+    parser.add_argument("--recover", metavar="RUN_ID", help="skopiuj pozostałe wyniki bez startu nowego benchmarku")
+    pos = argv.index("--") if "--" in argv else len(argv)
+    opt = parser.parse_args(argv[:pos])
+    args = argv[pos + 1:]
+    if opt.recover:
+        if not RUN_ID.fullmatch(opt.recover) or args or opt.prepare or opt.include:
+            parser.error("--recover wymaga ID przebiegu i nie przyjmuje argumentów benchmarku")
+    elif not args:
+        parser.error("podaj polecenie po -- (run albo autobench)")
+    if sys.platform != "win32":
+        parser.error("uruchom launcher z Windows (py tools/uruchom_wsl.py)")
+    wsl = ["wsl.exe", *(["--distribution", opt.distro] if opt.distro else []), "--exec"]
+    source = subprocess.check_output([*wsl, "wslpath", "-a", "-u", str(ROOT)],
+                                     timeout=30).decode("utf-8").strip()
+    if not source.startswith("/mnt/"):
+        raise ValueError(f"oczekiwano repo Windows pod /mnt, otrzymano: {source!r}")
+    payload: dict[str, object] = {"source": source}
+    cancel = None
+    if opt.recover:
+        payload["recover"] = opt.recover
+    else:
+        run_id = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ-") + uuid.uuid4().hex[:12]
+        output, forwarded = plan_args(args, run_id)
+        files = source_files(ROOT, opt.include)
+        dest = repo_path(ROOT, relative_path(output))
+        dest.mkdir(parents=True)
+        cancel = dest / ".cancel"
+        payload.update(run_id=run_id, output=output, files=files, args=forwarded,
+                       python=opt.python, prepare=opt.prepare)
+        print(f"Przebieg: {run_id}\nWyniki Windows: {dest}", flush=True)
+    # Transport stdin zamiast interpretacji argumentów benchmarku przez cmd/bash/WSL.
+    code = SCRIPT.read_bytes() + b"\nraise SystemExit(entry_worker(json.loads(" + ascii(json.dumps(payload)).encode() + b")))\n"
+    interrupted = False
+
+    def handle_interrupt(_sig, _frame):
+        nonlocal interrupted
+        interrupted = True
+
+    previous = signal.signal(signal.SIGINT, handle_interrupt)
+    try:
+        with subprocess.Popen([*wsl, "/usr/bin/python3", "-u", "-"], stdin=subprocess.PIPE,
+                              creationflags=subprocess.CREATE_NEW_PROCESS_GROUP) as proc:
+            assert proc.stdin is not None
+            with proc.stdin as fh:
+                try:
+                    fh.write(code)
+                    fh.flush()
+                except BrokenPipeError:
+                    pass  # WSL wypisał błąd startu; zachowaj jego kod.
+            notified = False
+            while proc.poll() is None:
+                if interrupted and cancel is not None and not notified:
+                    cancel.touch()
+                    notified = True
+                    print("Przerwano: czekam na zapis i kopiowanie wyników…", flush=True)
+                time.sleep(.15)
+            if notified and cancel is not None:
+                cancel.unlink(missing_ok=True)
+            return 130 if interrupted else proc.wait()
+    finally:
+        signal.signal(signal.SIGINT, previous)
+
+
+def entry_worker(payload: dict) -> int:
+    try:
+        return linux_worker(payload)
+    except (OSError, ValueError) as exc:
+        print(f"WSL: {exc}", file=sys.stderr)
+        return 2
+
+
+if __name__ == "__main__" and sys.argv[0] != "-":
+    if sys.platform == "linux" and sys.argv[1:] == ["--linux-worker"]:
+        raise SystemExit(entry_worker(json.load(sys.stdin)))
+    try:
+        raise SystemExit(windows_main(sys.argv[1:]))
+    except (OSError, ValueError, subprocess.SubprocessError) as exc:
+        print(f"WSL: {exc}", file=sys.stderr)
+        raise SystemExit(2) from None
+    except KeyboardInterrupt:
+        raise SystemExit(130) from None

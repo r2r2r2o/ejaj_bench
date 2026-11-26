@@ -8,6 +8,9 @@ from __future__ import annotations
 import importlib.util
 import pathlib
 import re
+import subprocess
+import sys
+import zipfile
 
 import pytest
 
@@ -115,3 +118,108 @@ def test_postgres_runner_requires_local_javascript_helper(monkeypatch, tmp_path)
 
     (pg / "plan_polynomial.mjs").touch()
     assert native_ext.pg_runner_path() == str(runner)
+
+
+def test_sprawdz_odroznia_brak_izolacji_od_braku_narzedzi(tmp_path, monkeypatch):
+    monkeypatch.setenv("LOCALBENCH_FORCE_NO_ISOLATION", "1")
+    result = subprocess.run(
+        [sys.executable, "-X", "utf8", str(SKRYPT), "--sprawdz"],
+        cwd=tmp_path, capture_output=True, encoding="utf-8", timeout=30,
+    )
+    assert result.returncode == 0
+    assert "[blokada] izolacja:" in result.stdout
+    assert "LOCALBENCH_FORCE_NO_ISOLATION" in result.stdout
+    assert "--sprawdz" not in result.stderr
+
+
+def test_ustawia_kotlinc_w_katalogu_wykrywanym_przez_benchmark(mod, monkeypatch, tmp_path):
+    from localbench import native, native_ext
+
+    monkeypatch.setattr(mod, "TOOLS", str(tmp_path / "tools"))
+    monkeypatch.setattr(native, "TOOLS_DIR", mod.TOOLS)
+    monkeypatch.setattr(native_ext, "ROOT", str(tmp_path))
+    monkeypatch.setattr(native.shutil, "which", lambda *_a, **_k: None)
+
+    def pobierz_fixture(_url, cel):
+        with zipfile.ZipFile(cel, "w") as archiwum:
+            archiwum.writestr("kotlinc/bin/kotlinc", "#!/bin/sh\n")
+            archiwum.writestr("kotlinc/bin/kotlinc.bat", "@echo off\n")
+        return True
+
+    monkeypatch.setattr(mod, "_pobierz", pobierz_fixture)
+    assert callable(getattr(mod, "zainstaluj_kotlin", None)), "brak instalatora Kotlina"
+    assert mod.zainstaluj_kotlin()
+    launcher = "kotlinc.bat" if sys.platform == "win32" else "kotlinc"
+    assert native_ext.kotlinc_path() == str(tmp_path / "tools" / "kotlinc" / "bin" / launcher)
+    monkeypatch.setattr(mod, "_pobierz", lambda *_: pytest.fail("ponowne pobranie Kotlina"))
+    assert mod.zainstaluj_kotlin()
+
+
+def test_przygotowanie_kontynuuje_po_awarii_pobierania(mod, monkeypatch, capsys):
+    def uszkodzone_archiwum(_tryb):
+        raise zipfile.BadZipFile("uszkodzone archiwum")
+
+    wykonane = []
+    for nazwa, funkcja in {
+        "zainstaluj_mingw": uszkodzone_archiwum,
+        "zainstaluj_node": lambda *_a, **_k: wykonane.append("node") or True,
+        "zainstaluj_pglite": lambda *_: wykonane.append("pglite") or True,
+        "zainstaluj_jave": lambda: wykonane.append("java") or True,
+        "zainstaluj_kotlin": lambda: wykonane.append("kotlin") or True,
+        "zainstaluj_python": lambda: wykonane.append("python") or True,
+    }.items():
+        monkeypatch.setattr(mod, nazwa, funkcja, raising=False)
+    monkeypatch.setattr(mod, "stan", lambda: {})
+    monkeypatch.setattr(mod, "raport_izolacji", lambda: True)
+    monkeypatch.setattr(sys, "argv", [str(SKRYPT)])
+    assert mod.main() == 1
+    assert set(wykonane) == {"node", "pglite", "java", "kotlin", "python"}
+    assert wykonane.index("java") < wykonane.index("kotlin")
+    assert wykonane.index("node") < wykonane.index("pglite")
+    assert "uszkodzone archiwum" in capsys.readouterr().out
+
+
+def test_tylko_nie_wymaga_innych_narzedzi_ani_izolacji(mod, monkeypatch):
+    monkeypatch.setattr(sys, "argv", [str(SKRYPT), "--tylko", "node"])
+    monkeypatch.setattr(mod, "stan", lambda: {"node": "node", "gcc": None})
+    monkeypatch.setattr(mod, "zainstaluj_node", lambda *_a, **_k: True)
+    monkeypatch.setattr(mod, "zainstaluj_mingw", lambda *_: pytest.fail("nie wybrano MinGW"))
+    monkeypatch.setattr(mod, "raport_izolacji", lambda: False)
+    assert mod.main() == 0
+
+
+def test_pglite_nie_pobiera_paczki_gdy_brakuje_pliku_projektu(mod, monkeypatch, tmp_path, capsys):
+    from localbench import native, native_ext
+
+    pg = tmp_path / "tools" / "pg"
+    pg.mkdir(parents=True)
+    for nazwa in ("run_sql.mjs", "package.json", "package-lock.json"):
+        (pg / nazwa).touch()
+    monkeypatch.setattr(mod, "TOOLS", str(pg.parent))
+    monkeypatch.setattr(native_ext, "ROOT", str(tmp_path))
+    monkeypatch.setattr(native, "_which", lambda _n: "node")
+    monkeypatch.setattr(mod.subprocess, "run", lambda *_a, **_kw: pytest.fail("niepotrzebne npm"))
+    assert not mod.zainstaluj_pglite(False)
+    assert "plan_polynomial.mjs" in capsys.readouterr().out
+
+
+def test_jdk_z_archiwum_jest_widoczny_dla_gradera(mod, monkeypatch, tmp_path):
+    from localbench import native
+
+    monkeypatch.setattr(mod, "TOOLS", str(tmp_path / "tools"))
+    monkeypatch.setattr(native, "TOOLS_DIR", mod.TOOLS)
+    monkeypatch.setattr(native.shutil, "which", lambda *_a, **_kw: None)
+    monkeypatch.setattr(mod, "_platforma", lambda: ("win", "x64"))
+
+    def pobierz_fixture(url, cel):
+        assert "/windows/x64/jdk/" in url
+        with zipfile.ZipFile(cel, "w") as archiwum:
+            for n in ("java", "javac"):
+                archiwum.writestr(f"jdk-21-test/bin/{n}.exe", b"fixture")
+        return True
+
+    monkeypatch.setattr(mod, "_pobierz", pobierz_fixture)
+    assert mod.zainstaluj_jave()
+    assert (tmp_path / "tools" / "jdk" / "bin" / "javac.exe").is_file()
+    if sys.platform == "win32":
+        assert native.toolchain_status()["java"]["ok"]
