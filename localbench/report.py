@@ -356,7 +356,7 @@ def write_markdown(results: dict, out_path: str) -> str:
         rows.append(
             [
                 str(i),
-                f"**{m.get('name') or "?"}**",
+                f"**{m.get('name') or '?'}**",
                 _fmt(q.get("pct")) + "%" if q.get("pct") is not None else "-",
                 # „0.00%” przy ZERO ocenionych repozytoriów to nie wynik modelu
                 # (wada #52) — wtedy uczciwie „-”.
@@ -408,7 +408,7 @@ def write_markdown(results: dict, out_path: str) -> str:
             reszta = przerwane - len(q.get("aborted_keys") or [])
             if reszta > 0:
                 klucze += f" i {reszta} więcej"
-            add(f"> **Przerwano przed wysłaniem:** `{m.get('name') or "?"}` — **{przerwane}** zadań "
+            add(f"> **Przerwano przed wysłaniem:** `{m.get('name') or '?'}` — **{przerwane}** zadań "
                 f"nie dotarło do modelu (przebieg zatrzymany po serii błędów serwera). "
                 f"Nie mają oceny, bo nie było czego oceniać — **nie są to zera**. "
                 f"Pierwsze: {klucze}. Procent liczony jest z zadań ocenionych, "
@@ -845,7 +845,7 @@ def write_markdown(results: dict, out_path: str) -> str:
             q = _obiekt(m.get("quality"))
             if q.get("context_isolation_ok") is False:
                 note = q.get("context_reset_note") or "serwer nie udostępnia czyszczenia KV cache"
-                add(f"> **Izolacja kontekstu:** `{m.get('name') or "?"}` — **nieczysta** "
+                add(f"> **Izolacja kontekstu:** `{m.get('name') or '?'}` — **nieczysta** "
                     f"({q.get('context_cleared_tasks', 0)}/{q.get('answered_tasks', 0)} zadań "
                     f"z potwierdzonym czyszczeniem). Powód: {note}. Każde zadanie idzie jako nowa "
                     f"rozmowa bez historii, ale KV cache może pozostać — wyniki są porównywalne "
@@ -931,7 +931,7 @@ def write_markdown(results: dict, out_path: str) -> str:
                 if not r["passed"]:
                     tail = [ln for ln in r["grade"]["output"].splitlines() if "assert" in ln or "Error" in ln or "FAILED" in ln]
                     snippet = "\n".join(tail[:4]) or r["grade"]["output"][:400]
-                    add(f"**{m.get('name') or "?"} / {r['repo']}**")
+                    add(f"**{m.get('name') or '?'} / {r['repo']}**")
                     add("```")
                     add(snippet[:900])
                     add("```")

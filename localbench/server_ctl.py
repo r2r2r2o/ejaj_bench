@@ -495,15 +495,14 @@ def write_budget(path: str, budget: dict[str, Any]) -> None:
 def run_one_bench(models_file: str, outdir: str, layers: list[str], extra_args: list[str]) -> dict[str, Any] | None:
     """Wywoluje localbench w podprocesie (izolacja pamieci i awarii) i zwraca wynik JSON."""
     before = set(os.listdir(outdir)) if os.path.isdir(outdir) else set()
-    cmd = [sys.executable, "-m", "localbench", "run",
+    cmd = [sys.executable, "-u", "-m", "localbench", "run",
            "--models-file", models_file, "--output", outdir, "--layers", *layers, *extra_args]
     project_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     env = {**os.environ, "PYTHONPATH": project_root, "PYTHONIOENCODING": "utf-8"}
-    proc = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace",
-                          cwd=project_root, env=env)
-    print(proc.stdout, end="")
+    # Dziedzicz wyjście: postęp i diagnostyka mają być widoczne także podczas autobench.
+    sys.stdout.flush()
+    proc = subprocess.run(cmd, cwd=project_root, env=env)
     if proc.returncode != 0:
-        print(proc.stderr[-3000:], file=sys.stderr)
         return None
     new = sorted(set(os.listdir(outdir)) - before) if os.path.isdir(outdir) else []
     bench_files = [f for f in new if f.startswith("bench-") and f.endswith(".json")]

@@ -7,6 +7,7 @@ import json
 import os
 from pathlib import Path, PurePosixPath
 import re
+import selectors
 import shutil
 import signal
 import subprocess
@@ -20,6 +21,44 @@ SCRIPT = Path(__file__).resolve()
 ROOT = SCRIPT.parent.parent
 RUN_ID = re.compile(r"\d{8}T\d{6}Z-[0-9a-f]{12}")
 PGLITE_HELPER = "tools/pg/plan_polynomial.mjs"
+DEFAULT_VENV = ".venvs/localbench"
+# Tak jak _tool() workera: szukamy systemowego setpriv, nie pliku z kopiowanego repo.
+WORKER_PATH = "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+PATH_MARK = "__LOCALBENCH_PATH__"
+
+def usable_dir(entry: str, source: Path | None = None) -> bool:
+    if not entry.startswith("/") or entry == "/mnt" or entry.startswith("/mnt/"):
+        return False  # binarki Windows nie nadają się do linuksowej piaskownicy
+    path = Path(entry)
+    if source is not None and (path == source or path.is_relative_to(source)):
+        return False
+    return path.is_dir()
+    
+def shell_path() -> list[str]:
+    """PATH, jaki widzi użytkownik w terminalu WSL (nvm, SDKMAN, profile.d...)."""
+    import pwd
+    shell = pwd.getpwuid(os.getuid()).pw_shell or "/bin/bash"
+    if os.path.basename(shell) not in {"bash", "zsh"}:
+        shell = "/bin/bash"
+    try:
+        # -l: profile, -i: .bashrc/.zshrc (nvm/SDKMAN zwykle są tylko tam)
+        p = subprocess.run([shell, "-lic", f'printf "{PATH_MARK}%s{PATH_MARK}" "$PATH"'],
+                           stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+                           stderr=subprocess.DEVNULL, timeout=30, start_new_session=True)
+    except (OSError, subprocess.TimeoutExpired):
+        return []
+    m = re.search(re.escape(PATH_MARK) + "(.*?)" + re.escape(PATH_MARK),
+                  p.stdout.decode("utf-8", errors="replace"), re.S)
+    return m.group(1).split(":") if m else []
+    
+def build_path(current: str, extra: list[str], use_shell: bool, source: Path) -> str:
+    result: list[str] = []
+    for entry in [*extra, *(shell_path() if use_shell else []), *current.split(":"),
+                  *WORKER_PATH.split(":")]:
+        entry = entry.rstrip("/") or "/"
+        if entry not in result and usable_dir(entry, source):
+            result.append(entry)
+    return ":".join(result)
 
 
 def relative_path(text: str) -> PurePosixPath:
@@ -138,34 +177,76 @@ def mirror(local: Path, remote: Path) -> None:
                 raise
 
 
-def supervised(argv: list[str], cwd: Path, env: dict[str, str], cancelled, sync, *, stdout=None) -> int:
+class ConsoleLog:
+    """Zachowaj bajty UTF-8 i sekwencje ANSI bez przetwarzania linii."""
+
+    def __init__(self, path: Path):
+        self.path = path
+        self.forward = True
+
+    def write(self, data: bytes) -> None:
+        with self.path.open("ab") as log:
+            log.write(data)
+        if self.forward:
+            try:
+                sys.stdout.buffer.write(data)
+                sys.stdout.buffer.flush()
+            except BrokenPipeError:
+                self.forward = False  # zamknięcie czytnika nie powinno zrywać zapisu
+                fd = os.open(os.devnull, os.O_WRONLY)
+                try:
+                    os.dup2(fd, sys.stdout.fileno())
+                finally:
+                    os.close(fd)
+
+    def line(self, text: str) -> None:
+        self.write((text + "\n").encode("utf-8"))
+
+
+def supervised(argv: list[str], cwd: Path, env: dict[str, str], cancelled, sync,
+               console: ConsoleLog, *, stdout=None) -> int:
     if sys.platform != "linux":
         raise RuntimeError("supervisor runs on Linux")
     if cancelled():
         return 130
-    proc = subprocess.Popen(argv, cwd=cwd, env=env, stdin=subprocess.DEVNULL, stdout=stdout,
+    proc = subprocess.Popen(argv, cwd=cwd, env=env, stdin=subprocess.DEVNULL,
+                            stdout=subprocess.PIPE if stdout is None else stdout,
+                            stderr=subprocess.STDOUT if stdout is None else subprocess.PIPE,
                             start_new_session=True)
+    pipe = proc.stdout if stdout is None else proc.stderr
+    assert pipe is not None
     interrupted = None
     sent = set()
     next_sync = 0.0
     try:
-        while proc.poll() is None:
-            now = time.monotonic()
-            if interrupted is None and cancelled():
-                interrupted = now
-            if interrupted is not None:
-                elapsed = now - interrupted
-                sig = signal.SIGKILL if elapsed >= 25 else signal.SIGTERM if elapsed >= 20 else signal.SIGINT
-                if sig not in sent:
-                    sent.add(sig)
-                    try:
-                        os.killpg(proc.pid, sig)
-                    except ProcessLookupError:
-                        pass
-            if now >= next_sync:
-                sync()
-                next_sync = now + 2
-            time.sleep(.15)
+        with pipe, selectors.DefaultSelector() as sel:
+            sel.register(pipe, selectors.EVENT_READ)
+            while True:
+                running = proc.poll() is None
+                now = time.monotonic()
+                if running and interrupted is None and cancelled():
+                    interrupted = now
+                if running and interrupted is not None:
+                    elapsed = now - interrupted
+                    sig = (signal.SIGKILL if elapsed >= 25 else
+                           signal.SIGTERM if elapsed >= 20 else signal.SIGINT)
+                    if sig not in sent:
+                        sent.add(sig)
+                        try:
+                            os.killpg(proc.pid, sig)
+                        except ProcessLookupError:
+                            pass
+                if now >= next_sync:
+                    sync()
+                    next_sync = now + 2
+                if sel.select(timeout=.15 if running else 0):
+                    data = os.read(pipe.fileno(), 65536)
+                    if data:
+                        console.write(data)
+                    else:
+                        sel.unregister(pipe)
+                elif not running:
+                    break  # potomek spoza run może nadal trzymać otwarty uchwyt
     finally:
         if proc.poll() is None:
             try:
@@ -211,7 +292,6 @@ def linux_worker(payload: dict) -> int:
             return 0
 
         meta.write_text(rel.as_posix(), encoding="utf-8")
-        print(f"Kopia WSL: {repo}\nWyniki: {dest}", flush=True)
         signalled = False
 
         def handle_signal(_sig, _frame):
@@ -234,26 +314,52 @@ def linux_worker(payload: dict) -> int:
         tmp = work / "tmp"
         tmp.mkdir(mode=0o700)
         env = {**os.environ, "PYTHONUNBUFFERED": "1", "PYTHONUTF8": "1", "TMPDIR": str(tmp)}
+        env["PATH"] = build_path(env.get("PATH", ""), payload.get("tool_path", []), payload.get("shell_path", True), source)
+        
         for name in ("LOCALBENCH_UNSAFE_EXEC", "PYTHONPATH", "PYTHONHOME"):
             env.pop(name, None)
+        if payload.get("color") == "always":
+            env.pop("NO_COLOR", None)
+            env["FORCE_COLOR"] = "1"
+        else:
+            env.pop("FORCE_COLOR", None)
+            env["NO_COLOR"] = "1"
         runtime = payload["python"]
         rc = 2
         try:
-            copy_snapshot(source, repo, payload["files"], cancelled)
             out.mkdir(parents=True, exist_ok=True)
+            console = ConsoleLog(out / "wsl-console.log")
+            
+            console.line(f"PATH: {env['PATH']}")
+            for tool in ("node", "kotlinc", "java"):
+                console.line(f"  {tool}: {shutil.which(tool, path=env['PATH']) or 'BRAK'}")
+                
+            copy_snapshot(source, repo, payload["files"], cancelled)
             if cancelled():
                 rc = 130
             else:
                 if payload["prepare"]:
-                    rc = supervised([runtime, "tools/przygotuj_narzedzia.py"], repo, env, cancelled, sync)
-                    if rc:
+                    if (venv_path := payload.get("create_venv")) and not os.access(runtime, os.X_OK):
+                        venv = repo_path(Path.home().resolve(), PurePosixPath(DEFAULT_VENV))
+                        if str(venv) != venv_path or venv.is_relative_to("/mnt"):
+                            raise ValueError("domyślny venv musi być w linuksowym katalogu domowym")
+                        console.line(f"Tworzę środowisko Python w WSL: {venv}")
+                        rc = supervised(["python3", "-m", "venv", str(venv)], repo, env,
+                                        cancelled, sync, console)
+                        if rc:
+                            return rc
+                    rc = supervised([runtime, "tools/przygotuj_narzedzia.py"], repo, env, cancelled, sync, console)
+                    if rc == 1:
+                        console.line("[uwaga] Nie wszystkie narzędzia są gotowe. Sprawdzam izolację; "
+                                     "zadania wymagające brakujących narzędzi mogą być pominięte.")
+                    elif rc:
                         return rc
                 # Nawet 0 z CLI nie oznacza gotowości: `refused` też może zwrócić 0.
                 probe = out / "wsl-sandbox.json"
                 staging = out / "wsl-sandbox.json.tmp"
                 with staging.open("wb") as fh:
                     rc = supervised([runtime, "-m", "localbench", "sandbox", "--json"],
-                                    repo, env, cancelled, sync, stdout=fh)
+                                    repo, env, cancelled, sync, console, stdout=fh)
                 staging.replace(probe)
                 if rc == 130:
                     return rc
@@ -264,12 +370,12 @@ def linux_worker(payload: dict) -> int:
                 except (KeyError, TypeError, ValueError):
                     mode, reason = "nieznany", "brak poprawnego raportu sondy"
                 if rc or mode != "isolated":
-                    print(f"[blokada] WSL: {mode} — {reason}. Sprawdź interpreter (--python; "
-                          "dla tego checkoutu użyj Python 3.12+), zależności projektu i obsługę "
-                          "--landlock-access oraz --seccomp-filter w setpriv.", file=sys.stderr)
+                    console.line(f"[blokada] WSL: {mode} — {reason}. Szczegóły w wsl-sandbox.json.")
                     rc = 2
                 else:
-                    rc = supervised([runtime, "-m", "localbench", *payload["args"]], repo, env, cancelled, sync)
+                    console.line(f"Piaskownica WSL: {mode}")
+                    rc = supervised([runtime, "-m", "localbench", *payload["args"]],
+                                    repo, env, cancelled, sync, console)
             if cancelled():
                 rc = 130
         finally:
@@ -286,14 +392,78 @@ def linux_worker(payload: dict) -> int:
         return rc
 
 
+def select_wsl_python(wsl: list[str], runtime: str | None, prepare: bool) -> tuple[str, str | None]:
+    if runtime is not None and not runtime.startswith("~/"):
+        return runtime, None
+    home = PurePosixPath(subprocess.check_output([*wsl, "/usr/bin/printenv", "HOME"], timeout=30)
+                         .decode("utf-8").strip())
+    if not home.is_absolute():
+        raise ValueError("nie udało się ustalić katalogu domowego w WSL")
+    if runtime is not None:
+        return str(home / runtime[2:]), None
+    venv = home / DEFAULT_VENV
+    python = str(venv / "bin/python")
+    if subprocess.run([*wsl, "/usr/bin/test", "-x", python], timeout=30).returncode == 0:
+        return python, None
+    return (python, str(venv)) if prepare else ("python3", None)
+
+
+def check_wsl(wsl: list[str], runtime: str) -> list[str]:
+    def output(*args: str) -> str:
+        p = subprocess.run([*wsl, *args], stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                           timeout=30)
+        return p.stdout.decode("utf-8", errors="replace").strip()
+
+    errors = []
+    version = output(runtime, "--version")
+    m = re.fullmatch(r"Python (\d+)\.(\d+)\.\d+\S*", version)
+    if not m:
+        errors.append(f"nie można uruchomić {runtime}: {version or 'brak interpretera'}. "
+                      "Sprawdź --python (możesz użyć ~/...) albo pomiń tę opcję i dodaj --prepare.")
+    elif tuple(map(int, m.groups())) < (3, 11):
+        errors.append(f"{runtime}: {version}; wymagany Python 3.11+")
+    help_text = output("/usr/bin/env", f"PATH={WORKER_PATH}", "setpriv", "--help")
+    missing = [flag for flag in ("--landlock-access", "--seccomp-filter") if flag not in help_text]
+    if missing:
+        errors.append(f"setpriv nie obsługuje: {', '.join(missing)}")
+    return errors
+
+
+def windows_color(option: str) -> str:
+    if option == "never" or (option == "auto" and (os.environ.get("NO_COLOR") or not sys.stdout.isatty())):
+        return "never"
+    if sys.platform != "win32" or not sys.stdout.isatty():
+        return "always" if option == "always" else "never"
+    import ctypes
+    from ctypes import wintypes
+
+    kernel = ctypes.WinDLL("kernel32", use_last_error=True)
+    kernel.GetStdHandle.argtypes = (wintypes.DWORD,)
+    kernel.GetStdHandle.restype = wintypes.HANDLE
+    kernel.GetConsoleMode.argtypes = (wintypes.HANDLE, ctypes.POINTER(wintypes.DWORD))
+    kernel.SetConsoleMode.argtypes = (wintypes.HANDLE, wintypes.DWORD)
+    handle = kernel.GetStdHandle(-11)  # STD_OUTPUT_HANDLE
+    mode = wintypes.DWORD()
+    if kernel.GetConsoleMode(handle, ctypes.byref(mode)) and kernel.SetConsoleMode(handle, mode.value | 4):
+        return "always"  # ENABLE_VIRTUAL_TERMINAL_PROCESSING
+    return "always" if option == "always" else "never"
+
+
 def windows_main(argv: list[str]) -> int:
     parser = argparse.ArgumentParser(description=__doc__,
                                      epilog="Przykład: py tools/uruchom_wsl.py -- run --layers quality")
     parser.add_argument("--distro", help="dystrybucja WSL2 (domyślnie domyślna w WSL)")
-    parser.add_argument("--python", default="python3", help="interpreter w WSL, np. /home/me/.venv/bin/python")
+    parser.add_argument("--python", help="interpreter w WSL, np. ~/.venvs/localbench/bin/python")
     parser.add_argument("--include", action="append", default=[], help="dodatkowy plik roboczy z repo")
-    parser.add_argument("--prepare", action="store_true", help="uruchom przygotuj_narzedzia.py przed sondą")
+    parser.add_argument("--prepare", action="store_true", help="utwórz domyślny venv, jeśli brak, i przygotuj narzędzia")
+    parser.add_argument("--color", choices=("auto", "always", "never"), default="auto",
+                        help="kolorowanie logu konsoli (domyślnie auto)")
     parser.add_argument("--recover", metavar="RUN_ID", help="skopiuj pozostałe wyniki bez startu nowego benchmarku")
+    parser.add_argument("--tool-path", action="append", default=[], metavar="DIR",
+                        help="dodatkowy katalog w WSL dla PATH, np. ~/.sdkman/candidates/kotlin/current/bin")
+    parser.add_argument("--no-shell-path", action="store_true",
+                        help="nie importuj PATH z powłoki logowania WSL")
+                        
     pos = argv.index("--") if "--" in argv else len(argv)
     opt = parser.parse_args(argv[:pos])
     args = argv[pos + 1:]
@@ -314,6 +484,12 @@ def windows_main(argv: list[str]) -> int:
     if opt.recover:
         payload["recover"] = opt.recover
     else:
+        runtime, venv = select_wsl_python(wsl, opt.python, opt.prepare)
+        errors = check_wsl(wsl, "python3" if venv else runtime)
+        if errors:
+            for error in errors:
+                print(f"[blokada] WSL: {error}", file=sys.stderr)
+            return 2
         run_id = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ-") + uuid.uuid4().hex[:12]
         output, forwarded = plan_args(args, run_id)
         files = source_files(ROOT, opt.include)
@@ -321,7 +497,8 @@ def windows_main(argv: list[str]) -> int:
         dest.mkdir(parents=True)
         cancel = dest / ".cancel"
         payload.update(run_id=run_id, output=output, files=files, args=forwarded,
-                       python=opt.python, prepare=opt.prepare)
+                       python=runtime, prepare=opt.prepare, create_venv=venv,
+                       color=windows_color(opt.color))
         print(f"Przebieg: {run_id}\nWyniki Windows: {dest}", flush=True)
     # Transport stdin zamiast interpretacji argumentów benchmarku przez cmd/bash/WSL.
     code = SCRIPT.read_bytes() + b"\nraise SystemExit(entry_worker(json.loads(" + ascii(json.dumps(payload)).encode() + b")))\n"

@@ -665,8 +665,19 @@ wyłącza izolacji. Opcjonalna kompilacja C# (`--cs-compile`) wymaga osobno .NET
 
 #### Uruchomienie benchmarku z Windows przez WSL2
 
+Jeśli `Ubuntu` w WSL ma Pythona 3.10 lub `setpriv` bez obsługi Landlock/seccomp,
+zainstaluj osobną dystrybucję, np. `wsl --install -d Ubuntu-26.04`. Nie trzeba
+usuwać ani aktualizować starej. Po pierwszym uruchomieniu nowej dystrybucji:
+
+```bash
+sudo apt update
+sudo apt install build-essential git jq ripgrep mount util-linux libseccomp2 python3-venv
+```
+
+Z PowerShella:
+
 ```bat
-py tools\uruchom_wsl.py --distro Ubuntu -- run --models-file models.lmstudio.yaml --layers quality --task kod-fizzbuzz
+py tools\uruchom_wsl.py --distro Ubuntu-26.04 --prepare -- run --models-file models.lmstudio.yaml --layers quality --task kod-fizzbuzz
 ```
 
 Launcher startuje wybraną dystrybucję i kopiuje bieżące pliki śledzone przez Git
@@ -676,19 +687,30 @@ ani typowych plików z kluczami. Użyj `--include ścieżka/do/pliku` przed `--`
 by dołączyć dodatkowy nieśledzony plik projektu. Launcher sam dołącza lokalny
 helper PGlite, jeżeli istnieje. Konfiguracja modeli musi wskazywać adres
 serwera dostępny z WSL; launcher nie zmienia adresów ani nie przenosi modeli.
+Jeśli LM Studio działa na Windowsie, a WSL używa NAT, `127.0.0.1` wskazuje
+sam Linux. Sprawdź adres bramy poleceniem `wsl -d Ubuntu-26.04 -- ip route show default`
+i użyj go zamiast `127.0.0.1` w `base_url` w konfiguracji przeznaczonej dla WSL.
 
 Podaj `run` lub `autobench` po `--` wraz z ich opcjami. Ścieżki wejściowe
 podawaj jak w Linuksie (względne względem kopii repo). `--output` to wyjątek:
 wybiera katalog względny wobec repo Windows, w którym powstanie osobny
 podkatalog przebiegu. Domyślnie: `results/wsl/<RUN_ID>`.
 
-Użyj `--python /home/…/.venv/bin/python` dla przygotowanego środowiska WSL.
-`--prepare` dodatkowo uruchamia `przygotuj_narzedzia.py` w nowej kopii;
-nie instaluje pakietów systemowych ani nie zmienia ustawień bezpieczeństwa.
+`--prepare` bez `--python` tworzy lub używa `~/.venvs/localbench` w wybranej
+dystrybucji i uruchamia `przygotuj_narzedzia.py` w nowej kopii repo. Dla innego
+istniejącego środowiska można podać `--python '~/moja-venv/bin/python'`; `~`
+oznacza wtedy katalog domowy użytkownika WSL. Launcher nie instaluje pakietów
+systemowych ani nie zmienia ustawień bezpieczeństwa.
+Jeśli pobranie opcjonalnego toolchaina zawiedzie, launcher wyświetli ostrzeżenie
+i nadal sprawdzi izolację. Zadania korzystające z brakującego narzędzia mogą być pominięte.
 Benchmark ruszy wyłącznie, jeśli `sandbox --json` zwróci tryb `isolated`.
 Sam WSL2 to za mało: sprawdź, czy `setpriv --help` pokazuje `--landlock-access`
-i `--seccomp-filter`. Dla obecnego kodu użyj Pythona 3.12 lub nowszego.
+i `--seccomp-filter`. Projekt wymaga Pythona 3.11 lub nowszego. Launcher
+sprawdza oba warunki przed kopiowaniem; nie instaluje dystrybucji i nie obchodzi sondy.
 
+Wyjście benchmarku widać na żywo w terminalu; kopia trafia do `wsl-console.log`
+w katalogu przebiegu. Kolory ANSI włączają się automatycznie w obsługującym je
+terminalu. Użyj `--color always` lub `--color never` przed separatorem `--`.
 Wyniki i checkpointy są kopiowane na Windows w trakcie przebiegu i po jego
 zakończeniu. `Ctrl+C` prosi benchmark o zapis i czeka na ostatnią kopię.
 Po zamknięciu terminala, zatrzymaniu WSL lub awarii nie da się zagwarantować

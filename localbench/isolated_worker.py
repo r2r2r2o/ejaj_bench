@@ -20,6 +20,7 @@ import errno
 import json
 import os
 import platform
+import re
 import secrets
 import select
 import shlex
@@ -189,6 +190,11 @@ def _readonly_paths(extra: Sequence[str]) -> list[str]:
     # Binarne Pythony w niestandardowym prefixie (np. hostedtoolcache) muszą
     # być widoczne, ale nigdy nie dopuszczamy całego /home, /tmp ani /.
     paths.append(os.path.dirname(os.path.realpath(sys.executable)))
+    # W venv sys.executable często jest linkiem do /usr/bin/python3. Sam cel
+    # linku nie wystarczy: Python musi także zobaczyć pyvenv.cfg i launcher.
+    if sys.prefix != sys.base_prefix:
+        paths.extend((os.path.dirname(os.path.abspath(sys.executable)),
+                      os.path.join(sys.prefix, "pyvenv.cfg")))
     out: list[str] = []
     forbidden = {"/", "/home", "/root", "/tmp", "/var", "/opt", "/mnt"}
     for raw in paths:
@@ -213,6 +219,38 @@ def _bind_readonly(lines: list[str], source: str) -> None:
         lines.append(f": > {dest}")
     lines.append(f"mount --bind {q(source)} {dest}")
     lines.append(f"mount -o remount,bind,ro {dest}")
+
+
+def _bind_without_submounts(lines: list[str], source: str, excluded: set[str]) -> None:
+    """Rozłóż bind na mniejsze, nadal tylko-do-odczytu, bez podmontowań hosta."""
+    if source in excluded:
+        return
+    if not any(_inside(path, source) for path in excluded):
+        _bind_readonly(lines, source)
+        return
+    lines.append(f'mkdir -p "$R"{shlex.quote(source)}')
+    for child in sorted(Path(source).iterdir()):
+        name = str(child)
+        if name in excluded:
+            continue
+        if child.is_symlink():
+            lines.append(f'ln -s -- {shlex.quote(os.readlink(child))} "$R"{shlex.quote(name)}')
+        elif child.is_dir() or child.is_file():
+            _bind_without_submounts(lines, name, excluded)
+
+
+def _wsl_usr_submounts() -> set[str]:
+    # WSL ma m.in. odziedziczone, zablokowane podmontowania GPU i modułów pod
+    # /usr. Nierrekurencyjny bind rodzica w userns jest odrzucany przez jądro.
+    # Nie używamy rbind: worker nie potrzebuje i nie dostaje tych podmontowań.
+    if "microsoft" not in platform.release().lower():
+        return set()
+    mounts = {"/usr/lib/wsl"}
+    for line in Path("/proc/self/mountinfo").read_text(encoding="utf-8").splitlines():
+        path = re.sub(r"\\([0-7]{3})", lambda m: chr(int(m[1], 8)), line.split()[4])
+        if path.startswith("/usr/"):
+            mounts.add(path)
+    return mounts
 
 
 _HELPER = ("import os,sys; fd=int(sys.argv[1]); os.chdir(sys.argv[2]); "
@@ -254,7 +292,10 @@ def _command(cmd: Sequence[str], cwd: str, ready_fd: int,
         'chmod 1777 "$R"/tmp "$R"/dev/shm',
     ]
     for path in ro_paths:
-        _bind_readonly(lines, path)
+        if path == "/usr":
+            _bind_without_submounts(lines, path, _wsl_usr_submounts())
+        else:
+            _bind_readonly(lines, path)
     # Typowa dystrybucja ma /bin -> usr/bin itd. Nie kopiujemy żadnych innych
     # katalogów hosta; na dystrybucjach bez usr-merge dołączyliśmy je powyżej.
     for name in ("bin", "sbin", "lib", "lib64"):

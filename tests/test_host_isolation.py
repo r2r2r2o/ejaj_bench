@@ -78,6 +78,22 @@ def test_90_worker_probe_checks_unmount_truncate_pid_and_real_sentinels():
         assert data[field], (field, data)
 
 
+def test_worker_splits_runtime_around_excluded_submounts(tmp_path):
+    from localbench.isolated_worker import _bind_without_submounts
+
+    runtime = tmp_path / "usr"
+    included = [runtime / "bin", runtime / "lib" / "linux-libs"]
+    excluded = runtime / "lib" / "wsl"
+    for directory in [*included, excluded]:
+        directory.mkdir(parents=True)
+    lines = []
+    _bind_without_submounts(lines, str(runtime), {str(excluded)})
+    binds = [line for line in lines if line.startswith("mount --bind ")]
+    assert binds == [f'mount --bind {shlex.quote(str(path))} "$R"{shlex.quote(str(path))}'
+                     for path in included]
+    assert sum(line.startswith("mount -o remount,bind,ro ") for line in lines) == len(included)
+
+
 def test_90_python_and_rpc_cannot_unmount_and_modify_host_sentinel(tmp_path):
     _require_worker()
     p = _sentinel(tmp_path)
