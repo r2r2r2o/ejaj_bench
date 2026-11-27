@@ -12,7 +12,7 @@
 #      --max-tokens-cap 512
 
 models:
-  - name: bielik-4.5b-v3.0-instruct       # nazwa w raporcie (dowolna)
+  - name: bielik-minitron-7b-v3.0-instruct       # nazwa w raporcie (dowolna)
     base_url: http://169.254.83.107:1234
-    model_id: bielik-4.5b-v3.0-instruct   # id z /v1/models — MUSI się zgadzać
-    source: "Bielik 4.5B v3.0 Instruct, LM Studio"
+    model_id: bielik-minitron-7b-v3.0-instruct   # id z /v1/models — MUSI się zgadzać
+    source: "bielik-minitron-7b-v3.0-instruct, LM Studio"

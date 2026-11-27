@@ -11,6 +11,24 @@ import warnings
 from typing import Any, Iterable
 
 
+# ------------------------------------------------------------ pliki `latest*`
+def latest_enabled() -> bool:
+    """Czy wolno tworzyć pliki `latest*` w katalogu wyników.
+
+    `tools/uruchom_wsl.py` ustawia `LOCALBENCH_NO_LATEST=1` dla swojego
+    procesu: kopie „do szybkiego podglądu" są nadpisywane przy KAŻDYM
+    przebiegu, a na WSL mirror na `/mnt` (Windows) blokuje plik w momencie
+    nadpisania — zamiast pożytku były komunikaty „Synchronizacja wyników"
+    i wyniki o stałych nazwach, które kłóciły się z archiwum przebiegów.
+    Wyniki z sygnaturą czasową (`bench-*`, `raport-*`, `szczegoly-*`,
+    checkpointy) powstają normalnie.
+
+    Zmienną można też ustawić ręcznie na dowolnej platformie.
+    """
+    return (os.environ.get("LOCALBENCH_NO_LATEST", "").strip().lower()
+            not in {"1", "true", "yes", "on"})
+
+
 # ---------------------------------------------------------------- statystyki
 def median(values: Iterable[float]) -> float | None:
     vals = [v for v in values if v is not None and not math.isnan(v)]

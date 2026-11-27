@@ -313,7 +313,10 @@ def linux_worker(payload: dict) -> int:
 
         tmp = work / "tmp"
         tmp.mkdir(mode=0o700)
-        env = {**os.environ, "PYTHONUNBUFFERED": "1", "PYTHONUTF8": "1", "TMPDIR": str(tmp)}
+        env = {**os.environ, "PYTHONUNBUFFERED": "1", "PYTHONUTF8": "1", "TMPDIR": str(tmp),
+               # P4: przebiegi z WSL nie tworzą plików `latest*`. Są nadpisywane
+               # przy każdym uruchomieniu i kłócą się z mirrorowaniem na /mnt.
+               "LOCALBENCH_NO_LATEST": "1"}
         env["PATH"] = build_path(env.get("PATH", ""), payload.get("tool_path", []), payload.get("shell_path", True), source)
         
         for name in ("LOCALBENCH_UNSAFE_EXEC", "PYTHONPATH", "PYTHONHOME"):

@@ -259,7 +259,7 @@ pozostałych), nie ze średniej z przeszłości.
 | `raport-*.md` | podsumowanie: tabela modeli, dziedziny, poziomy B/E/M/H/V/U |
 | `szczegoly-*.md` | pełny raport per test: odpowiedź modelu obok wzorcowej + werdykt |
 | `szczegoly-*.csv` | to samo w CSV (średnik, UTF-8 BOM; dla Excela) |
-| `latest-*` | kopie najnowszego przebiegu |
+| `latest-*` | kopie najnowszego przebiegu — **tylko poza WSL**; przebiegi z `tools/uruchom_wsl.py` ich nie tworzą |
 
 `python -m localbench answers wyniki.json [--only-wrong] [--errors-only] [--max-answer N]`
 — ponownie z dowolnego `bench-*.json`.
@@ -290,7 +290,9 @@ python -m localbench autobench --models-dir "D:\models" --layers speed quality s
 ```
 
 Wyniki: `results/latest.md` + `results/latest.json` + `results/przebiegi/`;
-zapisywane po każdym modelu (Ctrl+C nie traci wyników).
+zapisywane po każdym modelu (Ctrl+C nie traci wyników). W przebiegach z WSL
+zamiast `latest*` powstają wyłącznie pliki z sygnaturą czasową
+(`bench-autobench-*`, `raport-autobench-*`, `szczegoly-*`).
 
 ## LM Studio jako backend
 
@@ -316,6 +318,11 @@ porównywalna**, jeśli wszystkie modele mierzone są tą samą ścieżką. Dla 
 - **WSL2**: skopiuj repo na linuksowy filesystem (nie `/mnt/c`), użyj
   `tools/uruchom_wsl.py --distro Ubuntu --prepare -- run --layers quality`;
   decyduje wynik `python -m localbench sandbox` (`isolated`).
+- **Przebiegi z WSL nie tworzą plików `latest*`** — launcher ustawia
+  `LOCALBENCH_NO_LATEST=1`. Zostają tylko pliki z sygnaturą czasową
+  (`bench-*`, `raport-*`, `szczegoly-*`, checkpointy), więc mirror na Windows
+  nie nadpisuje w kółko tych samych nazw. Lokalnie (bez WSL) `latest*` działają
+  jak dawniej; tę samą zmienną można ustawić ręcznie na dowolnej platformie.
 - Zadania C/C++: GCC/g++ (Linux) albo MinGW-w64 (Windows) — fallback clang,
   potem MSVC (vswhere); brak kompilatora = pominięcie INFRASTRUKTURA, nie 0 punktów.
 
@@ -363,7 +370,7 @@ harness **stempluje jawny `sandbox_status` w każdym wyniku i raporcie**:
 }
 ```
 
-Gdzie trafia: `bench-*.json` / `latest.json`, `checkpoint-*.json`, podsumowanie
+Gdzie trafia: `bench-*.json` (oraz opcjonalnie `latest.json` poza WSL), `checkpoint-*.json`, podsumowanie
 warstwy `quality`, `raport-*.md`, `szczegoly-*.md` (nagłówek), `scalony.md`
 oraz kolumna `sandbox_status` w `szczegoly-*.csv`. Renderowanie raportu jest
 **czyste** — czyta tylko `meta`, nigdy nie odpala sondy izolacji, więc plik

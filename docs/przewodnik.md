@@ -60,6 +60,12 @@ llama-server -m models/x.gguf --host 127.0.0.1 --port 8080 \
 
 ## 3. Jak czytać wyniki
 
+Pliki `latest*` to wygodne kopie „ostatniego przebiegu" — powstają w zwykłym
+uruchomieniu, ale **nie w przebiegach z `tools/uruchom_wsl.py`** (launcher
+ustawia `LOCALBENCH_NO_LATEST=1`). Tam obowiązują wyłącznie nazwy z sygnaturą
+czasową; dzięki temu synchronizacja wyników na Windows nie nadpisuje pliku,
+który jest akurat kopiowany. Zmienną można ustawić też ręcznie.
+
 ### Wydajność (speed)
 
 - `decode tok/s`, `prefill tok/s`, `TTFT` — z natywnych `timings` llama.cpp,

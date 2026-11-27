@@ -15,8 +15,24 @@ from .answers_report import write_csv, write_details
 from .report import console_summary, save_json, write_markdown
 from .speed import run_speed
 from .mini_swe import run_swe
-from .util import now_stamp
+from .util import latest_enabled, now_stamp
 from .sandbox_stamp import ensure_sandbox_status
+
+
+def _zapisz_kopie_latest(outdir: str, results: dict) -> None:
+    """Kopie `latest*` do szybkiego podglądu.
+
+    W przebiegach uruchamianych przez `tools/uruchom_wsl.py` (`LOCALBENCH_NO_LATEST`)
+    celowo NIC nie powstaje: te nazwy są nadpisywane przy każdym przebiegu, a
+    mirror WSL → Windows blokuje plik w momencie nadpisania. Wyniki z sygnaturą
+    czasową są zapisywane wcześniej i pozostają jedynym źródłem prawdy.
+    """
+    if not latest_enabled():
+        return
+    save_json(results, os.path.join(outdir, "latest.json"))
+    write_markdown(results, os.path.join(outdir, "latest.md"))
+    write_details(results, os.path.join(outdir, "latest-szczegoly.md"))
+    write_csv(results, os.path.join(outdir, "latest-szczegoly.csv"))
 
 
 def host_info() -> dict:
@@ -495,11 +511,7 @@ def run_all(
     csv_path = os.path.join(outdir, f"szczegoly-{stamp}.csv")
     write_details(results, details_path)
     write_csv(results, csv_path)
-    # kopie "latest" do szybkiego podgladu
-    save_json(results, os.path.join(outdir, "latest.json"))
-    write_markdown(results, os.path.join(outdir, "latest.md"))
-    write_details(results, os.path.join(outdir, "latest-szczegoly.md"))
-    write_csv(results, os.path.join(outdir, "latest-szczegoly.csv"))
+    _zapisz_kopie_latest(outdir, results)
 
     say("\n" + "=" * 78)
     say("PODSUMOWANIE")

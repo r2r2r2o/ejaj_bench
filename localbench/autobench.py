@@ -32,7 +32,7 @@ from .server_ctl import (
     wait_healthy,
     write_budget,
 )
-from .util import now_stamp
+from .util import latest_enabled, now_stamp
 
 
 def _flatten_args(values: list[str]) -> list[str]:
@@ -314,23 +314,43 @@ def autobench(
         stamp = now_stamp()
         save_json(single, os.path.join(results_dir, f"{_slug(entry['name'])}-{stamp}.json"))
 
-    final_json = os.path.join(outdir, "latest.json")
-    final_md = os.path.join(outdir, "latest.md")
-    save_json(results, final_json)
-    save_json(results, os.path.join(outdir, f"bench-autobench-{now_stamp()}.json"))
-    write_markdown(results, final_md)
-    write_markdown(results, os.path.join(outdir, f"raport-autobench-{now_stamp()}.md"))
-    write_details(results, os.path.join(outdir, "latest-szczegoly.md"))
-    write_csv(results, os.path.join(outdir, "latest-szczegoly.csv"))
-    write_details(results, os.path.join(outdir, f"szczegoly-{now_stamp()}.md"))
+    final_json, final_md, final_details, final_csv = _zapisz_wyniki(outdir, results)
     total_s = (results["meta"].get("elapsed_s") or budget.get("total_s") or 0)
     if total_s:
         print(f"\nŁączny czas przebiegu: {total_s / 60:.1f} min")
     print(f"JSON: {final_json}")
     print(f"Raport: {final_md}")
-    print(f"Szczegóły (odpowiedzi per test): {os.path.join(outdir, 'latest-szczegoly.md')}")
-    print(f"CSV (Excel): {os.path.join(outdir, 'latest-szczegoly.csv')}")
+    print(f"Szczegóły (odpowiedzi per test): {final_details}")
+    print(f"CSV (Excel): {final_csv}")
     return results
+
+
+def _zapisz_wyniki(outdir: str, results: dict) -> tuple[str, str, str, str]:
+    """Zapisuje komplet wyników z JEDNĄ sygnaturą czasową (+ opcjonalne `latest*`).
+
+    Zwraca ścieżki do wypisania w konsoli. W przebiegach WSL kopie `latest*`
+    nie powstają, więc zwracamy pliki z sygnaturą — wcześniej `CSV (Excel)`
+    wskazywało wyłącznie na `latest-szczegoly.csv`, którego nie było.
+    """
+    stamp = now_stamp()
+    json_path = os.path.join(outdir, f"bench-autobench-{stamp}.json")
+    md_path = os.path.join(outdir, f"raport-autobench-{stamp}.md")
+    details_path = os.path.join(outdir, f"szczegoly-{stamp}.md")
+    csv_path = os.path.join(outdir, f"szczegoly-{stamp}.csv")
+    save_json(results, json_path)
+    write_markdown(results, md_path)
+    write_details(results, details_path)
+    write_csv(results, csv_path)
+    if not latest_enabled():
+        return json_path, md_path, details_path, csv_path
+    save_json(results, os.path.join(outdir, "latest.json"))
+    write_markdown(results, os.path.join(outdir, "latest.md"))
+    write_details(results, os.path.join(outdir, "latest-szczegoly.md"))
+    write_csv(results, os.path.join(outdir, "latest-szczegoly.csv"))
+    return (os.path.join(outdir, "latest.json"),
+            os.path.join(outdir, "latest.md"),
+            os.path.join(outdir, "latest-szczegoly.md"),
+            os.path.join(outdir, "latest-szczegoly.csv"))
 
 
 # ------------------------------------------------------------------ pomocnicze
@@ -342,7 +362,7 @@ def _meta(started: str, layers: list[str], settings: Settings,
           models: list[dict] | None = None) -> dict:
     from .runspec import SCHEMA_VERSION, spec_ids_from_document
     from .sandbox_stamp import ensure_sandbox_status
-    # (#10) `sandbox_status` także w autobenchu i w `latest.json` progresu —
+    # (#10) `sandbox_status` także w autobenchu i w pliku progresu —
     # te pliki też są raportami i też muszą mieć wspólny mianownik.
     return ensure_sandbox_status({
         "app": "localbench-autobench",
@@ -361,7 +381,11 @@ def _meta(started: str, layers: list[str], settings: Settings,
 
 
 def _save_progress(outdir: str, started: str, layers: list[str], settings: Settings, models: list[dict]) -> None:
-    save_json({"meta": _meta(started, layers, settings, models), "models": models}, os.path.join(outdir, "latest.json"))
+    """Migawka progresu — w przebiegach WSL nie tworzymy `latest.json`."""
+    if not latest_enabled():
+        return
+    save_json({"meta": _meta(started, layers, settings, models), "models": models},
+              os.path.join(outdir, "latest.json"))
 
 
 def _probe(client: LLMClient, name: str) -> tuple[bool, str | None]:
