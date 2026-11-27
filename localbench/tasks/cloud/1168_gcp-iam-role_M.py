@@ -50,7 +50,7 @@ def _gcp_bucket_iam(text: str, _reference: str = '') -> tuple[float, str]:
     return 0.0, 'wymagane bucketowe wiązanie gcloud z użytkownikiem i rolą Object Viewer w tym samym poleceniu'
 
 _T: list[Task] = [
-    Task(key="gcp-iam-role", domain="gcp", difficulty=3, tags=STATIC,
+    Task(key="gcp-iam-role", domain="gcp", level=3, tags=STATIC,
              title="GCP: IAM i zasada least privilege",
              prompt=("Jak w GCP nadać użytkownikowi dostęp tylko do odczytu obiektów w jednym "
                      "buckecie? Podaj rolę i polecenie `gcloud`."),

@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="ef-migracje", domain="entityframework", kind="text", difficulty=2,
+    Task(key="ef-migracje", domain="entityframework", kind="text", level=2,
              tags=["statyczna"],
              title="EF Core: migracje i praca zespołowa",
              prompt=("Opisz polecenia EF Core do utworzenia i zastosowania migracji oraz wyjaśnij, "

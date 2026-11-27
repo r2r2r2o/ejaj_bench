@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="orm-pulapka-identity-map", domain="orm", kind="text", difficulty=3,
+    Task(key="orm-pulapka-identity-map", domain="orm", kind="text", level=4,
              tags=["statyczna", "edge"],
              title="ORM: pułapka Identity Map i cache",
              prompt=("Dwa zapytania w tej samej sesji ORM zwracają dokładnie ten sam obiekt "

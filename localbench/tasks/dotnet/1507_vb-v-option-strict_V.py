@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key='vb-v-option-strict', domain='vbnet',
-             difficulty=4,
+             level=5,
              tags=['statyczna'],
              title='VB.NET: konwersja bez zgody kompilatora (V)',
              prompt='Przypisanie tekstu do liczby kompiluje się bez błędu i daje zero zamiast wyjątku. Jaka opcja na to pozwala i co się zmieni po jej włączeniu?',

@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="stat-h-pvalue-to-nie-szanse", domain="statystyka", difficulty=3,
+    Task(key="stat-h-pvalue-to-nie-szanse", domain="statystyka", level=4,
              tags=["edge"],
              title="Statystyka: p = 0,03 nie znaczy „3% szans” (H)",
              prompt=(

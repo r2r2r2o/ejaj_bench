@@ -47,7 +47,7 @@ def _pegasus_statements(text: str, reference: str = '') -> tuple[float, str]:
     return 0.5 * sum(checks), f'istnienie={checks[0]} | nieistnienie={checks[1]}'
 
 _T: list[Task] = [
-    Task(key="fil-v-kwant-istnienie", domain="filozofia", difficulty=4,
+    Task(key="fil-v-kwant-istnienie", domain="filozofia", level=5,
              title="Logika: kwantyfikatory a istnienie",
              prompt=("Niech P(x) oznacza, że x jest Pegazem. Zapisz zdania A („Pegaz istnieje”) "
                      "i B („Pegaz nie istnieje”) jako poprawne składniowo, zamknięte formuły. "

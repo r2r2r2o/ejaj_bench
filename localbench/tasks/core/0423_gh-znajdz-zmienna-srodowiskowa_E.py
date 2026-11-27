@@ -22,7 +22,7 @@ def _gh_env_case(text: str) -> tuple[float, str]:
 
 _T: list[Task] = [
     Task(
-        key="gh-znajdz-zmienna-srodowiskowa", domain="programowanie", difficulty=2, lang="pl", tags=["github"],
+        key="gh-znajdz-zmienna-srodowiskowa", domain="programowanie", level=2, lang="pl", tags=["github"],
         title="GitHub: znajdź, jak ustawiana jest zmienna środowiskowa",
         prompt=(
             "W repozytorium `encode/httpx` sprawdź historyczne wydanie z tagu `0.23.3` (nie gałąź domyślną). "

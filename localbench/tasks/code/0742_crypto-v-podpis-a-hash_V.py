@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="crypto-v-podpis-a-hash", domain="kryptografia", difficulty=4,
+    Task(key="crypto-v-podpis-a-hash", domain="kryptografia", level=5,
              tags=["statyczna"],
              title="Kryptografia: własny schemat podpisu z samym skrótem",
              prompt=(

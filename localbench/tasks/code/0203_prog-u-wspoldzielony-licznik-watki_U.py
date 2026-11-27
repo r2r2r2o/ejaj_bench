@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key="prog-u-wspoldzielony-licznik-watki", domain="programowanie",
-             difficulty=5,
+             level=6,
              title="Programowanie: 1000 wątków i brakujące 300 zliczeń (U)",
              prompt=(
                  "Cztery wątki zwiększają ten sam licznik 100 000 razy każdy. Po zakończeniu "

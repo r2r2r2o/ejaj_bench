@@ -33,7 +33,7 @@ def _eval_no_forbidden(text: str, banned: list[str]) -> tuple[float, str]:
 
 _T: list[Task] = [
     Task(
-        key="instr-wyklucz", domain="instrukcje", difficulty=3,
+        key="instr-wyklucz", domain="instrukcje", level=3,
         title="Odpowiedź bez słów zakazanych",
         prompt=(
             "Wyjaśnij w 2-3 zdaniach, czym jest API. Nie używaj słów: `interfejs`, `programowania`, `funkcja`."

@@ -8,7 +8,7 @@ from __future__ import annotations
 from localbench.tasks import Task, register
 
 _T: list[Task] = [
-    Task(key="sqlite-v-wersja-bazy", sql_ordered=True, domain="sqlite", kind="sql", difficulty=4,
+    Task(key="sqlite-v-wersja-bazy", sql_ordered=True, domain="sqlite", kind="sql", level=5,
              title="SQLite: wykryć duplikaty w zaimportowanych danych",
              prompt=(
                  "Po imporcie w tabeli `import_wiersze(id, email, ts)` sa powtorzone adresy. "

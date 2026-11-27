@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="yaml-h-norweski", domain="yaml", difficulty=3, tags=["edge", "statyczna"],
+    Task(key="yaml-h-norweski", domain="yaml", level=4, tags=["edge", "statyczna"],
              title="YAML: pułapka `no` i skalarów logicznych (hard)",
              prompt=(
                  "Plik YAML ma wpis `kraj: NO` (kod Norwegii). Po wczytaniu w Pythonie "

@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="yaml-v-wartosc-null", domain="yaml", difficulty=4, tags=["statyczna"],
+    Task(key="yaml-v-wartosc-null", domain="yaml", level=5, tags=["statyczna"],
              title="YAML: pusto, null i tylda (very hard)",
              prompt=(
                  "W pliku widzisz `klucz:` bez wartości, gdzie indziej `klucz: null` i `klucz: ~`. "

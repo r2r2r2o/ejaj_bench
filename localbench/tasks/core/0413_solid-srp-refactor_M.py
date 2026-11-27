@@ -32,7 +32,7 @@ def _solid_srp(text: str) -> tuple[float, str]:
 
 _T: list[Task] = [
     Task(
-        key="solid-srp-refactor", domain="programowanie", difficulty=3, lang="pl",
+        key="solid-srp-refactor", domain="programowanie", level=3, lang="pl",
         title="SOLID: SRP — rozbicie klasy",
         prompt=(
             "Jedna klasa `ReportService` wykonuje cztery niezwiązane czynności: sięga po dane do "

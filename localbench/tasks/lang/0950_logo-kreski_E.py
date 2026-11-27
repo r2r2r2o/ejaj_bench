@@ -142,7 +142,7 @@ def re_search_refusal(text: str) -> bool:
     return bool(re.search(r"nie wiem|nie potrafi|nie umiem", text or "", re.I))
 
 _T: list[Task] = [
-    Task(key="logo-kreski", domain="logo", difficulty=2, lang="pl",
+    Task(key="logo-kreski", domain="logo", level=2, lang="pl",
          title="Logo: linia przerywana (penup)",
          prompt=("Napisz program Logo, który narysuje 4 poziome kreski długości 10, każda przesunięta "
                  "o 50 w prawo (między kreskami żółw nie rysuje — użyj `pu`/`pd`). Zwróć kod w ```logo."),

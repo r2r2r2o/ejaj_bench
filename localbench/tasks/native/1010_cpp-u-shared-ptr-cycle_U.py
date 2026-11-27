@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key='cpp-u-shared-ptr-cycle', domain='cpp',
-             difficulty=5,
+             level=6,
              tags=[],
              title='C++: cykl w `shared_ptr` nie zwalnia pamięci (U)',
              prompt='Dwa obiekty trzymają się nawzajem przez `shared_ptr`. Po zniszczeniu „głównego” obiektu pamięć nie wraca, choć destruktory nie są wołane. Wyjaśnij mechanizm i wskaż poprawkę.',

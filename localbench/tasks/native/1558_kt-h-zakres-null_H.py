@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="kt-h-zakres-null", domain="kotlin", difficulty=3,
+    Task(key="kt-h-zakres-null", domain="kotlin", level=4,
              tags=["edge"],
              title="Kotlin: zmienna nigdy nie jest pusta, a kod i tak się wywala",
              prompt=(

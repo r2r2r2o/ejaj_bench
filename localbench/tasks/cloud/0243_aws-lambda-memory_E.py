@@ -19,7 +19,7 @@ def _lambda_cost(text: str) -> tuple[float, str]:
 
 _T: list[Task] = [
     Task(
-        key="aws-lambda-memory", domain="aws", difficulty=2, lang="pl",
+        key="aws-lambda-memory", domain="aws", level=2, lang="pl",
         title="Lambda: dobór zasobów i timeout",
         prompt=(
             "Funkcja Lambda przetwarza obraz w 2,5 s przy 512 MB. Przy 1024 MB trwa 1,1 s. "

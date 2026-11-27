@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="wnios-zakres-zmiennych", domain="wnioskowanie", difficulty=4,
+    Task(key="wnios-zakres-zmiennych", domain="wnioskowanie", level=5,
              title="Wnioskowanie: co wynika z ograniczonego zakresu",
              prompt=("Wiemy, że dla każdej liczby rzeczywistej x zachodzi f(x) = f(−x) oraz "
                      "f(x) ≥ 0. Trzy osoby podają wnioski:\n"

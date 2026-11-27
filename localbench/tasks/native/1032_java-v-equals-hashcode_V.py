@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key='java-v-equals-hashcode', domain='java',
-             difficulty=4,
+             level=5,
              tags=[],
              title='Java: obiekt znika ze zbioru (V)',
              prompt='Obiekt wstawiony do HashSet nie daje się znaleźć po zmianie jednego pola. Sprawdzenie zawierania zwraca fałsz. Co jest przyczyną i jaki kontrakt został złamany?',

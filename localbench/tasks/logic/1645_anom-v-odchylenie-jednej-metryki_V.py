@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key="anom-v-odchylenie-jednej-metryki", domain="anomalie",
-             difficulty=4,
+             level=5,
              title="Anomalie: jedna metryka szaleje, reszta milczy (V)",
              prompt=(
                  "Detektor multimetryczny zgłasza anomalię na jednej metryce (odsetek błędów "

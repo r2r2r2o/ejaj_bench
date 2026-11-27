@@ -25,7 +25,7 @@ def _csv_quote_eval(baza):
     return _ev
 
 _T: list[Task] = [
-    Task(key="csv-h-quote-escape", domain="csv", difficulty=3, tags=["edge", "statyczna"],
+    Task(key="csv-h-quote-escape", domain="csv", level=4, tags=["edge", "statyczna"],
              title="CSV: podwójny cudzysłów w polu (hard)",
              prompt=(
                  "Chcesz zapisać w CSV jedno pole o wartości: "

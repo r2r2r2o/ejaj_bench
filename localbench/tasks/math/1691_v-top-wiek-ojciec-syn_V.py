@@ -8,7 +8,7 @@ from __future__ import annotations
 from localbench.tasks import number_is, Task, register
 
 _T: list[Task] = [
-    Task(key="v-top-wiek-ojciec-syn", domain="matematyka", difficulty=4,
+    Task(key="v-top-wiek-ojciec-syn", domain="matematyka", level=5,
              title="Matematyka: wiek ojca i syna (układ równań)",
              prompt=(
                  "Ojciec jest obecnie trzy razy starszy od syna. Za 12 lat będzie od niego "

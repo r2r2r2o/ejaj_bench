@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="mvvm-u-cykl-zycia-modelu", domain="mvvm", difficulty=5,
+    Task(key="mvvm-u-cykl-zycia-modelu", domain="mvvm", level=6,
              tags=["statyczna"],
              title="MVVM: model widoku trzyma dane po zamknięciu ekranu",
              prompt=(

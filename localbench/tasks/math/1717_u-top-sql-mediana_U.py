@@ -8,7 +8,7 @@ from __future__ import annotations
 from localbench.tasks import Task, register
 
 _T: list[Task] = [
-    Task(key="u-top-sql-mediana", sql_forbid_windows=True, domain="postgres", difficulty=5,
+    Task(key="u-top-sql-mediana", sql_forbid_windows=True, domain="postgres", level=6,
              title="SQL: mediana bez funkcji okienkowych (ekstremalne)",
              prompt=(
                  "W tabeli `pomiar(id INT, wartosc INT)` policz medianę kolumny `wartosc` "

@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="olap-h-rollup-vs-cube", domain="olap", difficulty=3, tags=["edge", "statyczna"],
+    Task(key="olap-h-rollup-vs-cube", domain="olap", level=4, tags=["edge", "statyczna"],
              title="OLAP: ROLLUP vs CUBE (hard)",
              prompt=(
                  "Czym różni się `GROUP BY ROLLUP(a, b)` od `GROUP BY CUBE(a, b)`? Podaj liczbę "

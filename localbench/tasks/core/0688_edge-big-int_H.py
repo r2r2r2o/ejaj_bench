@@ -10,7 +10,7 @@ from localbench.tasks._internal.ext import has_num
 import math
 
 _T: list[Task] = [
-    Task(key="edge-big-int", domain="kod", difficulty=3, lang="pl", tags=["edge"],
+    Task(key="edge-big-int", domain="kod", level=4, lang="pl", tags=["edge"],
          title="Edge case: silnia i duże liczby",
          prompt=("Ile cyfr ma 1000! (silnia)? Odpowiedz liczbą (użyj `math.lgamma` albo `len(str(...))`). "
                  "Format: `Cyfr: <liczba>`."),

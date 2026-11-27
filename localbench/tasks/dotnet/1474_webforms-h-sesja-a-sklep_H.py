@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="webforms-h-sesja-a-sklep", domain="webforms", difficulty=3,
+    Task(key="webforms-h-sesja-a-sklep", domain="webforms", level=4,
              tags=["edge", "statyczna"],
              title="WebForms: koszyk w pamięci serwera ginie po restarcie",
              prompt=(

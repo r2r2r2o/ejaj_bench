@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key='terraform-u-modul-a-stan', domain='terraform',
-             difficulty=5,
+             level=6,
              tags=[],
              title='Terraform: przeniesienie zasobu do modułu (U)',
              prompt='Zasób jest przenoszony z konfiguracji głównej do modułu. Plan pokazuje usunięcie i utworzenie od nowa, choć nazwa zasobu się nie zmieniła. Jak przenieść go bez zniszczenia?',

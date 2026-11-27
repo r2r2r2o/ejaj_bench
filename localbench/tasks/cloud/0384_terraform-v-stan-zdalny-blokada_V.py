@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="terraform-v-stan-zdalny-blokada", domain="terraform", difficulty=4, tags=["statyczna"],
+    Task(key="terraform-v-stan-zdalny-blokada", domain="terraform", level=5, tags=["statyczna"],
              title="Terraform: dwie osoby, jeden stan (very hard)",
              prompt=(
                  "Dwóch inżynierów uruchamia `apply` w tej samej chwili i jeden nadpisuje zmiany "

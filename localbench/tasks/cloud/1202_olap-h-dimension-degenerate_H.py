@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="olap-h-dimension-degenerate", domain="olap", difficulty=3, tags=["edge", "statyczna"],
+    Task(key="olap-h-dimension-degenerate", domain="olap", level=4, tags=["edge", "statyczna"],
              title="OLAP: wymiar zdegenerowany (hard)",
              prompt=(
                  "W tabeli faktów jest kolumna `numer_zamowienia`, której nie ma w żadnym wymiarze. "

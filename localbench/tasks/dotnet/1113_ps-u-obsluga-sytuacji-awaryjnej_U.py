@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="ps-u-obsluga-sytuacji-awaryjnej", domain="powershell", difficulty=5,
+    Task(key="ps-u-obsluga-sytuacji-awaryjnej", domain="powershell", level=6,
              tags=["statyczna"],
              title="PowerShell: co ma zrobić skrypt, gdy serwer nie odpowiada",
              prompt=(

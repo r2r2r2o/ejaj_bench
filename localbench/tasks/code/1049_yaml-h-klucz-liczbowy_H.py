@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="yaml-h-klucz-liczbowy", domain="yaml", difficulty=3, tags=["edge", "statyczna"],
+    Task(key="yaml-h-klucz-liczbowy", domain="yaml", level=4, tags=["edge", "statyczna"],
              title="YAML: klucze, które nie są stringami (hard)",
              prompt=(
                  "W YAML jest `on: [deploy]` i `1.0: wartosc`. Potem w kodzie `config['on']` rzuca "

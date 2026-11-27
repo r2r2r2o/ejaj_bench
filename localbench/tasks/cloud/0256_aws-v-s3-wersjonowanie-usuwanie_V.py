@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="aws-v-s3-wersjonowanie-usuwanie", domain="aws", difficulty=4, tags=["statyczna"],
+    Task(key="aws-v-s3-wersjonowanie-usuwanie", domain="aws", level=5, tags=["statyczna"],
              title="AWS: usunięte obiekty wciąż kosztują (very hard)",
              prompt=(
                  "Po „wyczyszczeniu” kubełka S3 rachunek się nie zmniejszył. Wyjaśnij, co się "

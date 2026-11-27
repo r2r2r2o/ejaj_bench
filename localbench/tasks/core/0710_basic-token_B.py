@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.tasks._internal.ext import kw
 
 _T: list[Task] = [
-    Task(key="basic-token", domain="llm", difficulty=1, lang="pl", title="LLM: token — banalne",
+    Task(key="basic-token", domain="llm", level=1, lang="pl", title="LLM: token — banalne",
          prompt="Czym jest token w LLM? Jedno zdanie z przykładem.",
          max_tokens=200, evaluator=kw([("fragment", ["fragment", "część", "czesc", "podjednostk", "słowo", "slowo"]),
                                         ("przykład", ["przykład", "przyklad", "np.", "the", "jeden token"])]),

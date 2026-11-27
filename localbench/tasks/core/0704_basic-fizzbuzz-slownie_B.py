@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.tasks._internal.ext import kw
 
 _T: list[Task] = [
-    Task(key="basic-fizzbuzz-slownie", domain="programowanie", difficulty=1, lang="pl", title="Programowanie: FizzBuzz słownie",
+    Task(key="basic-fizzbuzz-slownie", domain="programowanie", level=1, lang="pl", title="Programowanie: FizzBuzz słownie",
          prompt=("Czym jest FizzBuzz i jaka liczba zastępowana jest słowem `Fizz`? Dwa zdania."),
          max_tokens=250, evaluator=kw([("podzielność 3", ["przez 3", "trzy", "wielokrotność 3", "wielokrotnosci 3"]),
                                        ("podzielność 5", ["przez 5", "pięć", "piec", "pię", "wielokrotność 5"]),

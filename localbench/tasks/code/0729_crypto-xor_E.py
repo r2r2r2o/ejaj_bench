@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.tasks._internal.ext import kw
 
 _T: list[Task] = [
-    Task(key="crypto-xor", domain="kryptografia", difficulty=2, lang="pl",
+    Task(key="crypto-xor", domain="kryptografia", level=2, lang="pl",
          title="Kryptografia: XOR (klucz jednorazowy)",
          prompt=("Zaszyfruj bajt 0x41 przez XOR z kluczem 0x20. Podaj wynik szesnastkowo i wyjaśnij jednym "
                  "zdaniem, dlaczego klucz jednorazowy musi być jednorazowy. "

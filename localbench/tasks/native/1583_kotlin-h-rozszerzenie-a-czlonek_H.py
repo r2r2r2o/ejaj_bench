@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key='kotlin-h-rozszerzenie-a-czlonek', domain='kotlin', difficulty=3, tags=["edge"],
+    Task(key='kotlin-h-rozszerzenie-a-czlonek', domain='kotlin', level=4, tags=["edge"],
              title='Kotlin: funkcja rozszerzająca a metoda klasy (H)',
              prompt='Funkcja rozszerzająca fun String.rozszerz() nie jest wywoływana, bo klasa ma własną metodę o tej nazwie. Jaki mechanizm decyduje o wyborze i jak to działa przy rzutowaniu?',
              max_tokens=900,

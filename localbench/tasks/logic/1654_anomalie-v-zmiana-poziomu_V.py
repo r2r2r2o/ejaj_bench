@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key='anomalie-v-zmiana-poziomu', domain='anomalie',
-             difficulty=4,
+             level=5,
              tags=[],
              title='Anomalie: zmiana poziomu zamiast skoku (V)',
              prompt='Detektor porównujący przyrost między kolejnymi punktami z progiem nie zauważył awarii: każdy krok był mały, a po godzinie wartość była dwa razy większa. Jak wykryć takie zjawisko i jak różni się próg absolutny?',

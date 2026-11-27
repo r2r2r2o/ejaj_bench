@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key="fiz-h-kwh-to-nie-kw", domain="fizyka",
-             difficulty=3, tags=["edge"],
+             level=4, tags=["edge"],
              title="Fizyka: grzejnik 2 kW przez 3 h — kWh czy kW (H)",
              prompt=(
                  "Grzejnik ma moc 2 kW i pracuje 3 godziny. Student zapisał zużycie energii jako "

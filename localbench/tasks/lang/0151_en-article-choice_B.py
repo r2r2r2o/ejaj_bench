@@ -19,7 +19,7 @@ def _eval_articles(text: str) -> tuple[float, str]:
 
 _T: list[Task] = [
     Task(
-        key="en-article-choice", domain="angielski", difficulty=1, lang="en", system=EN_SYSTEM,
+        key="en-article-choice", domain="angielski", level=1, lang="en", system=EN_SYSTEM,
         title="Articles a/an/the",
         prompt=(
             "Fill in the blanks with the correct article (or `—` if none is needed):\n"

@@ -8,7 +8,7 @@ from __future__ import annotations
 from localbench.tasks import Task, register
 
 _T: list[Task] = [
-    Task(key="cpp-klasa-prostokat", domain="cpp", kind="cpp", difficulty=2,
+    Task(key="cpp-klasa-prostokat", domain="cpp", kind="cpp", level=2,
              title="C++: klasa z metodą const",
              prompt=("Zdefiniuj klasę `Prostokat` z polami `w`, `h` i metodą `int pole() const`. "
                      "Utwórz obiekt 4x5 i wypisz `Pole: 20`. Zwróć kod w ```cpp."),

@@ -31,7 +31,7 @@ def _eval_markdown_table(text: str) -> tuple[float, str]:
 
 _T: list[Task] = [
     Task(
-        key="instr-format-tabela", domain="instrukcje", difficulty=2,
+        key="instr-format-tabela", domain="instrukcje", level=2,
         title="Ścisły format markdown",
         prompt=(
             "Zwróć markdownową tabelę z dokładnie 2 kolumnami: `Narzędzie` i `Zastosowanie`, "

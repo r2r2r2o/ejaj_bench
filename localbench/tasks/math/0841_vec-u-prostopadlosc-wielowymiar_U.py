@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="vec-u-prostopadlosc-wielowymiar", domain="wektory", difficulty=5, tags=["statyczna"],
+    Task(key="vec-u-prostopadlosc-wielowymiar", domain="wektory", level=6, tags=["statyczna"],
              title="Wektory: dopełnienie ortogonalne w R⁴ (ultra hard)",
              prompt=(
                  "W R⁴ masz podprzestrzeń rozpiętą na dwóch wektorach. Jak znaleźć wymiar jej "

@@ -11,7 +11,7 @@ from localbench.static_eval import must_have
 STATIC = ["statyczna"]
 
 _T: list[Task] = [
-    Task(key="hurtownia-partycjonowanie", domain="hurtownia", difficulty=3, tags=STATIC,
+    Task(key="hurtownia-partycjonowanie", domain="hurtownia", level=3, tags=STATIC,
              title="Hurtownia: partycjonowanie tabeli faktów",
              prompt=("Po co partycjonować dużą tabelę faktów i po jakiej kolumnie to robić? "
                      "Jakie są typowe pułapki?"),

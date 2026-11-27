@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.tasks._internal.ext import kw
 
 _T: list[Task] = [
-    Task(key="linux-edge-quoting", domain="linux", difficulty=3, lang="pl", tags=["edge"],
+    Task(key="linux-edge-quoting", domain="linux", level=4, lang="pl", tags=["edge"],
          title="Edge case: cytowanie i word splitting",
          prompt=("Dlaczego `for f in $lista` psuje nazwy ze spacjami, a `for f in \"$lista\"` też nie działa "
                  "poprawnie? Jak poprawnie iterować po nazwach plików w bashu? Podaj poprawny fragment kodu "

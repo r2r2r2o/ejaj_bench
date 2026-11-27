@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="rx-v-nazwane-grupy-zamiana", domain="regex", difficulty=4,
+    Task(key="rx-v-nazwane-grupy-zamiana", domain="regex", level=5,
              title="Regex: podmiana z nazwanymi grupami",
              prompt=(
                  "Trzeba zamienić kolejność dwóch fragmentów w każdym dopasowaniu, zachowując resztę "

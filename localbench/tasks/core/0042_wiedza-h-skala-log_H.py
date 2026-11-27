@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="wiedza-h-skala-log", domain="wiedza", difficulty=3, tags=["edge", "statyczna"],
+    Task(key="wiedza-h-skala-log", domain="wiedza", level=4, tags=["edge", "statyczna"],
              title="Wiedza: skala logarytmiczna (hard)",
              prompt=(
                  "Czym różni się głośność 60 dB od 30 dB? Wyjaśnij, co oznacza skala w decybelach "

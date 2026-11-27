@@ -9,6 +9,7 @@ import os
 import pytest
 import sys
 from localbench.tasks import get_tasks
+pytestmark = [pytest.mark.slow]
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 

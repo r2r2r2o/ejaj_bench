@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="webforms-pulapka-isenpostback", domain="webforms", kind="text", difficulty=3,
+    Task(key="webforms-pulapka-isenpostback", domain="webforms", kind="text", level=4,
              tags=["statyczna", "edge"],
              title="WebForms: pułapka IsPostBack w Page_Load",
              prompt=("Programista wypełnia listę rozwijaną na stronie w każdym odświeżeniu "

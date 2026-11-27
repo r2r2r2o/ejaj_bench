@@ -10,7 +10,7 @@ from localbench.tasks._internal.ext import kw
 from localbench.tasks._internal.shard07_review import zero_fallback
 
 _T: list[Task] = [
-    Task(key="edge-falsy-zero", domain="javascript", difficulty=3, lang="pl", tags=["edge"],
+    Task(key="edge-falsy-zero", domain="javascript", level=4, lang="pl", tags=["edge"],
          title="Edge case: falsy zero w JS",
          prompt=("Funkcja `getCount(cfg)` ma zwrócić `cfg.count`, a jeśli brak — 0. Dlaczego `return cfg.count || 10` "
                  "jest błędne, gdy count może być 0? Podaj poprawną wersję z `??`.\nKod w ```js."),

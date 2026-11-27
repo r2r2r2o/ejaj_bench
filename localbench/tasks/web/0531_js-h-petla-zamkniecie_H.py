@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="js-h-petla-zamkniecie", domain="javascript", difficulty=3,
+    Task(key="js-h-petla-zamkniecie", domain="javascript", level=4,
              tags=["edge", "statyczna"],
              title="JavaScript: wszystkie funkcje z pętli widzą tę samą liczbę",
              prompt=(

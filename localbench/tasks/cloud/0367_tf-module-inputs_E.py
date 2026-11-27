@@ -112,7 +112,7 @@ def _tf_env_scisla_lista(text: str, _r: str = "") -> tuple[float, str]:
 
 _T: list[Task] = [
     Task(
-        key="tf-module-inputs", domain="terraform", difficulty=2, lang="pl",
+        key="tf-module-inputs", domain="terraform", level=2, lang="pl",
         title="Terraform: moduł i walidacja zmiennej",
         prompt=(
             "Napisz definicję `variable \"environment\"` typu `string` z opisem i jednym blokiem `validation`. "

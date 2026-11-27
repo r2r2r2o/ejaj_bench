@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="terraform-v-sekret-w-stanie", domain="terraform", difficulty=4, tags=["statyczna"],
+    Task(key="terraform-v-sekret-w-stanie", domain="terraform", level=5, tags=["statyczna"],
              title="Terraform: hasło widoczne w stanie (very hard)",
              prompt=(
                  "Hasło do bazy wygenerowane w Terraform leży jawnym tekstem w pliku stanu. "

@@ -19,7 +19,7 @@ def _indep(text: str) -> tuple[float, str]:
     return (1.0 if ok_det and ok_yes else 0.0), f"det=1 {ok_det} | niezależne {ok_yes}"
 
 _T: list[Task] = [
-    Task(key="vec-wymiar-przestrzeni", domain="wektory", difficulty=2, lang="pl",
+    Task(key="vec-wymiar-przestrzeni", domain="wektory", level=2, lang="pl",
          title="Wektory: liniowa niezależność",
          prompt=("Czy wektory [1, 2, 3], [0, 1, 4] i [5, 6, 0] są liniowo niezależne? Podaj wyznacznik "
                  "macierzy z tych wektorów i odpowiedź tak/nie. Format: `det = X, niezależne: tak/nie`."),

@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key="kod-v-daty-ktorych-nie-ma", domain="kod",
-             difficulty=4,
+             level=5,
              title="Kod: harmonogram gubi zadania raz w roku (V)",
              prompt=(
                  "Zadanie cykliczne ma się wykonywać codziennie o 02:30 czasu lokalnego. "

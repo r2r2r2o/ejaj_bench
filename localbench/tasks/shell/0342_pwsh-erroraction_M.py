@@ -37,7 +37,7 @@ def _ps_evaluator(required: list[str], forbidden: list[str] | None = None):
 
 _T: list[Task] = [
     Task(
-        key="pwsh-erroraction", domain="bash", difficulty=3, lang="pl", tags=["powershell"],
+        key="pwsh-erroraction", domain="bash", level=3, lang="pl", tags=["powershell"],
         title="PowerShell: obsługa błędów i tryb ścisły",
         prompt=(
             "Napisz krótki skrypt PowerShell, który (1) ustawia `$ErrorActionPreference = 'Stop'`, "

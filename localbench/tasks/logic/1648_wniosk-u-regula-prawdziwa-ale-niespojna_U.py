@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key="wniosk-u-regula-prawdziwa-ale-niespojna", domain="wnioskowanie",
-             difficulty=5,
+             level=6,
              title="Wnioskowanie: reguła prawdziwa, która przeczy danym (U)",
              prompt=(
                  "Zbiór faktów: „Każdy pracownik ma przełożonego”. „Jeśli ktoś ma przełożonego, "

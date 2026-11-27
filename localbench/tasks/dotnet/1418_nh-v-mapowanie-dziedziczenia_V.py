@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="nh-v-mapowanie-dziedziczenia", domain="nhibernate", difficulty=4,
+    Task(key="nh-v-mapowanie-dziedziczenia", domain="nhibernate", level=5,
              tags=["statyczna"],
              title="NHibernate: hierarchia klas w jednej tabeli robi się niespójna",
              prompt=(

@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="nh-podstawy", domain="nhibernate", kind="text", difficulty=1,
+    Task(key="nh-podstawy", domain="nhibernate", kind="text", level=1,
              tags=["statyczna"],
              title="NHibernate: sesja, transakcja, ISessionFactory (banalne)",
              prompt=("Wyjaśnij rolę dwóch kluczowych obiektów NHibernate: fabryki tworzącej "

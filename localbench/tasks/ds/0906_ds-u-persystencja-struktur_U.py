@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="ds-u-persystencja-struktur", domain="struktury_danych", difficulty=5,
+    Task(key="ds-u-persystencja-struktur", domain="struktury_danych", level=6,
              title="Struktury: zapis stanu struktury i odtwarzanie po restarcie",
              prompt=(
                  "Aplikacja trzyma w pamięci dużą strukturę i musi ją odtworzyć po restarcie bez "

@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="en-u-cohesion-devices", domain="angielski", difficulty=5, tags=["statyczna"],
+    Task(key="en-u-cohesion-devices", domain="angielski", level=6, tags=["statyczna"],
              title="English: cohesion between paragraphs (ultra hard)",
              prompt=(
                  "Masz trzy akapity: problem, analiza, rekomendacja. Jak połączyć je spójnie "

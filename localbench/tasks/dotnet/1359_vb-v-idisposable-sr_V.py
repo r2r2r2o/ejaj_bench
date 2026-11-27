@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="vb-v-idisposable-sr", domain="vbnet", tags=["statyczna"], difficulty=4,
+    Task(key="vb-v-idisposable-sr", domain="vbnet", tags=["statyczna"], level=5,
              title="VB.NET: IDisposable, Using i wyjątek w Dispose",
              prompt=(
                  "Klasa trzyma otwarty strumień i zwalnia go ręcznie, bez pomocy kompilatora. "

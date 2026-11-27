@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key='bledy-h-retry-bez-backoff', domain='bledy', difficulty=3, tags=["edge"],
+    Task(key='bledy-h-retry-bez-backoff', domain='bledy', level=4, tags=["edge"],
              title='Błędy: ponawianie bez odstępu (H)',
              prompt='Usługa odpowiada błędem 503 i ma tysiąc klientów ponawiających natychmiast. Co się stanie i jak zbudować poprawne ponawianie?',
              max_tokens=900,

@@ -8,7 +8,7 @@ from __future__ import annotations
 from localbench.tasks import Task, register
 
 _T: list[Task] = [
-    Task(key="kt-dane-dane-klasa", domain="kotlin", kind="kotlin", difficulty=2,
+    Task(key="kt-dane-dane-klasa", domain="kotlin", kind="kotlin", level=2,
              title="Kotlin: data class i filtrowanie",
              prompt=("Napisz program w Kotlinie: `data class Produkt(val nazwa: String, val cena: Double)`, "
                      "lista trzech produktów (chleb 4.5, maslo 7.25, mleko 3.0). Wypisz nazwy tych, "

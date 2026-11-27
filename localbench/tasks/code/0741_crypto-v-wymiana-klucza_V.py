@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="crypto-v-wymiana-klucza", domain="kryptografia", difficulty=4,
+    Task(key="crypto-v-wymiana-klucza", domain="kryptografia", level=5,
              tags=["statyczna"],
              title="Kryptografia: ustalanie klucza sesji w otwartym kanale",
              prompt=(

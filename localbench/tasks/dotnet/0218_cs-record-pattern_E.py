@@ -30,7 +30,7 @@ CS_ONLY = "Zwróć tylko kod C# w bloku ```csharp, bez wyjaśnień."
 
 _T: list[Task] = [
     Task(
-        key="cs-record-pattern", domain="csharp", difficulty=2, lang="pl",
+        key="cs-record-pattern", domain="csharp", level=2, lang="pl",
         title="Records i pattern matching",
         prompt=(
             "Napisz `record` o nazwie `Point(int X, int Y)` oraz metodę `string Describe(Point p)`, "

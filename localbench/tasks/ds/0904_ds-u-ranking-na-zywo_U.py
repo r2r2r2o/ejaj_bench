@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="ds-u-ranking-na-zywo", domain="struktury_danych", difficulty=5,
+    Task(key="ds-u-ranking-na-zywo", domain="struktury_danych", level=6,
              title="Struktury: ranking aktualizowany tysiące razy na sekundę",
              prompt=(
                  "System gier ma pokazywać sto najlepszych wyników; wyniki napływają nieustannie, "

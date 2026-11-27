@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="k8s-v-konfiguracja-w-obrazie", domain="kubernetes", difficulty=4,
+    Task(key="k8s-v-konfiguracja-w-obrazie", domain="kubernetes", level=5,
              tags=["statyczna"],
              title="Kubernetes: ten sam obraz działa inaczej na dwóch środowiskach",
              prompt=(

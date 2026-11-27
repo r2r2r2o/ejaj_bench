@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="pl-v-strona-bierna", domain="polski", difficulty=4, tags=["statyczna"],
+    Task(key="pl-v-strona-bierna", domain="polski", level=5, tags=["statyczna"],
              title="Polski: strona bierna i jej ograniczenia (very hard)",
              prompt=(
                  'Dlaczego czasownik „zostać” jest wygodny w stronie biernej, a „być” bywa mylący? Podaj przykłady i regułę wyboru.'

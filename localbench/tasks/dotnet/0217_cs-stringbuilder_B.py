@@ -29,7 +29,7 @@ CS_ONLY = "Zwróć tylko kod C# w bloku ```csharp, bez wyjaśnień."
 
 _T: list[Task] = [
     Task(
-        key="cs-stringbuilder", domain="csharp", difficulty=1, lang="pl",
+        key="cs-stringbuilder", domain="csharp", level=1, lang="pl",
         title="Wydajne składanie stringów",
         prompt=(
             "Napisz metodę `string JoinNumbers(int[] numbers)`, która zwraca liczby rozdzielone przecinkiem. "

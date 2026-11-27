@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key='llm-v-temperatura-a-powodzenie', domain='llm',
-             difficulty=4,
+             level=5,
              tags=[],
              title='LLM: temperatura a powtarzalność wyjścia (V)',
              prompt='Ta sama temperatura 0 nie daje identycznych odpowiedzi, a przy 0,9 model częściej wychodzi poza wymagany format. Co naprawdę robi temperatura i co ją ogranicza?',

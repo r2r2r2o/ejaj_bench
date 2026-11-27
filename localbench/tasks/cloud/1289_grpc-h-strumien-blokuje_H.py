@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key='grpc-h-strumien-blokuje', domain='grpc', difficulty=3, tags=["edge", "statyczna"],
+    Task(key='grpc-h-strumien-blokuje', domain='grpc', level=4, tags=["edge", "statyczna"],
              title='gRPC: strumień blokuje drugi strumień (H)',
              prompt='Dwa wywołania RPC na tym samym połączeniu HTTP/2: jedno strumieniuje dane, drugie ma krótki deadline. Krótkie wywołanie nie kończy się w terminie. Dlaczego?',
              max_tokens=900,

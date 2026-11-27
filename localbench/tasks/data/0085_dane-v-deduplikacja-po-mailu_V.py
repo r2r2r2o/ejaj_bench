@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key="dane-v-deduplikacja-po-mailu", domain="dane",
-             difficulty=4,
+             level=5,
              title="Dane: 12 000 duplikatów, których nie widać (V)",
              prompt=(
                  "Baza ma 50 000 klientów. Zespół chce usunąć duplikaty po adresie e-mail i "

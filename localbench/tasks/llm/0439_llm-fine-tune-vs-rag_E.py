@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.tasks._internal.ext import kw
 
 _T: list[Task] = [
-    Task(key="llm-fine-tune-vs-rag", domain="llm", difficulty=2, lang="pl", title="LLM: fine-tuning vs RAG",
+    Task(key="llm-fine-tune-vs-rag", domain="llm", level=2, lang="pl", title="LLM: fine-tuning vs RAG",
          prompt=("Kiedy wybrać fine-tuning, a kiedy RAG? Podaj po dwa kryteria i wskaż, co jest tańsze "
                  "przy zmianach wiedzy."),
          max_tokens=1000,

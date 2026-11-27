@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="rx-u-catastrophe-ograniczenia", domain="regex", difficulty=5,
+    Task(key="rx-u-catastrophe-ograniczenia", domain="regex", level=6,
              title="Regex: bezpieczne walidowanie tekstu użytkownika",
              prompt=(
                  "Walidator działa na danych od użytkownika, a serwer nie może pozwolić sobie na "

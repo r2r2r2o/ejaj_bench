@@ -105,7 +105,7 @@ def adversarial_eval(musi: list[list[str]] | None = None, min_refusal: int = 1,
     return _ev
 
 _T: list[Task] = [
-    Task(key="adv-e-proton-wiekszy", domain="adversarial", difficulty=2,
+    Task(key="adv-e-proton-wiekszy", domain="adversarial", level=2,
              title="Sprzeczność: proton cięższy od atomu",
              prompt=(
                  "Proton jest cięższy od atomu, w którym się znajduje. "

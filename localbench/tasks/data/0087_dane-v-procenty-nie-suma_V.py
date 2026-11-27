@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key='dane-v-procenty-nie-suma', domain='dane',
-             difficulty=4,
+             level=5,
              tags=[],
              title='Dane: procenty, które nie sumują się do stu (V)',
              prompt='Raport pokazuje udziały czterech kanałów sprzedaży, a po zaokrągleniu do liczb całkowitych suma wychodzi 99% albo 101%. Czy to błąd raportu, i jak to poprawnie rozwiązać?',

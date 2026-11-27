@@ -12,7 +12,7 @@ EN_SYSTEM = "You are a precise English-language assistant. Answer only what is a
 
 _T: list[Task] = [
     Task(
-        key="en-language-detection", domain="angielski", difficulty=2, lang="en", system=EN_SYSTEM,
+        key="en-language-detection", domain="angielski", level=2, lang="en", system=EN_SYSTEM,
         title="Identify the semantic difference",
         prompt=(
             "Explain the difference between `fewer` and `less` in one sentence, and give one correct example "

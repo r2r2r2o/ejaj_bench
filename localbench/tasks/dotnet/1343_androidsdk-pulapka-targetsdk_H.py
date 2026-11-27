@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="androidsdk-pulapka-targetsdk", domain="androidsdk", kind="text", difficulty=3,
+    Task(key="androidsdk-pulapka-targetsdk", domain="androidsdk", kind="text", level=4,
              tags=["statyczna", "edge"],
              title="Android SDK: pułapka podniesienia targetSdk",
              prompt=("Aplikacja działała stabilnie, ale po podniesieniu poziomu docelowego API "

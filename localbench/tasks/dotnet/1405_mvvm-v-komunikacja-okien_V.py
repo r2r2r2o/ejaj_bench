@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="mvvm-v-komunikacja-okien", domain="mvvm", difficulty=4,
+    Task(key="mvvm-v-komunikacja-okien", domain="mvvm", level=5,
              tags=["statyczna"],
              title="MVVM: model widoku otwiera okno i nie da się go przetestować",
              prompt=(

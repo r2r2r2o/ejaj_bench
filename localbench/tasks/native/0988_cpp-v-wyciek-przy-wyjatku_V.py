@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="cpp-v-wyciek-przy-wyjatku", domain="cpp", difficulty=4,
+    Task(key="cpp-v-wyciek-przy-wyjatku", domain="cpp", level=5,
              tags=["edge"],
              title="C++: wyciek przy wyjątku w konstruktorze (V)",
              prompt=(

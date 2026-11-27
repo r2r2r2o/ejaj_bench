@@ -11,7 +11,7 @@ from localbench.static_eval import must_have
 STATIC = ["statyczna"]
 
 _T: list[Task] = [
-    Task(key="azure-rbac-vs-sas", domain="azure", difficulty=3, tags=STATIC,
+    Task(key="azure-rbac-vs-sas", domain="azure", level=3, tags=STATIC,
              title="Azure: RBAC vs SAS",
              prompt=("Czym różni się kontrola dostępu RBAC od SAS w Azure Storage? Kiedy użyć "
                      "której i jakie są zagrożenia?"),

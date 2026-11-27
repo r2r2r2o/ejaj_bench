@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="winforms-u-doublebuffer", domain="winforms", tags=["statyczna"], difficulty=5,
+    Task(key="winforms-u-doublebuffer", domain="winforms", tags=["statyczna"], level=6,
              title="WinForms: migotanie własnej kontrolki",
              prompt=(
                  "Rysowana własnoręcznie kontrolka migocze przy odświeżaniu. Opisz przyczynę i trzy "

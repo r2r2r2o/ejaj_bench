@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key="wzorce-h-adapter-ukrywa-semantyke", domain="wzorce",
-             difficulty=3, tags=["edge"],
+             level=4, tags=["edge"],
              title="Wzorce: adapter, który ukrył różnicę indeksowania (H)",
              prompt=(
                  "Zespół opakował bibliotekę zewnętrzną we własny adapter, żeby „mieć jedno API”. "

@@ -33,7 +33,7 @@ def _eval_formal_en(text: str) -> tuple[float, str]:
 
 _T: list[Task] = [
     Task(
-        key="en-register", domain="angielski", difficulty=3, lang="en", system=EN_SYSTEM,
+        key="en-register", domain="angielski", level=3, lang="en", system=EN_SYSTEM,
         title="Formal register rewrite",
         prompt=(
             "Rewrite this message as a formal email body (max 35 words, must start with 'Dear'):\n"

@@ -8,13 +8,19 @@ Testy importują z niego wybrane moduły, dlatego `tools/__init__.py` istnieje j
 | plik | co robi | oczekiwany kod |
 |---|---|---|
 | `gates.sh` | **jedyny** skrypt bramek; uruchamia wszystko SZEREGOWO (AST → pytest → `localbench sandbox` → `list --tasks` → manifest; w trybie pełnym dodatkowo `validate_tasks.py` i `audit_answers.py`) | 0 |
-| `validate_tasks.py` | wzorcowa odpowiedź każdego z 1786 zadań daje 1.0 | 0, `problemy: 0` |
-| `audit_answers.py` | kontrprzykłady (zaprzeczenie, odwrócony sens, parafrazy, podmieniona liczba); RC=1 przy niepustym `bad` | **1**, `INFRASTRUKTURA: 0` |
+| `validate_tasks.py` | wzorcowa odpowiedź każdego z 1786 zadań daje 1.0; brak narzędzia → `INFRA_POMINIECIA: N` (pominięcie, nie regresja) | 0, `problemy: 0` |
+| `audit_answers.py` | kontrprzykłady + `AUDIT_METRICS` (zaprzeczenie, keyword-dump, infra); **twarda bramka semantyki** | **0** + `zaprzeczenie_pct < 5` + `keyword_dump_mean < 0.34` |
 | `tasks_version.py` | CLI do `localbench.tasks_version` (CONTENT/RUBRIC/SET) | 0 |
 | `e2e/przebieg_pozytywny.py`, `e2e/przebieg_negatywny.py` | pełny przebieg na atrapie serwera (patrz `tools/e2e/README.md`) | 0 |
 
-`audit_answers.py` zwraca 1 zawsze, gdy `bad` nie jest pusty. To sygnał „są zadania do
-ręcznej weryfikacji", nie błąd — `gates.sh` sprawdza ten kod jawnie.
+`audit_answers.py` zwraca 1 zawsze, gdy `bad` nie jest pusty — i od P0
+(2026-11-26) `gates.sh` traktuje to jako **AWARIĘ**, a nie „oczekiwany raport do
+sprawdzenia". Krok 6 parsuje jedną linię `AUDIT_METRICS:` i wymaga trzech
+warunków naraz: `rc=0`, `zaprzeczenie_pct < 5`, `keyword_dump_mean < 0.34`.
+Na obecnym rejestrze (ewaluatory frazowe) bramka jest celowo czerwona;
+`INFRASTRUKTURA` jest zliczana osobno w `infra=N` i **nie** jest powodem awarii.
+Brak narzędzia w `validate_tasks.py` jest analogicznie raportowany jako
+`INFRA_POMINIECIA: N` zamiast nieobsłużonego wyjątku.
 
 ## B. Moduły importowane przez testy — NIE przenosić bez zmiany testów
 

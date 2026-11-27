@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="docker-h-kopiowanie-a-uprawnienia", domain="docker", difficulty=3, tags=["edge", "statyczna"],
+    Task(key="docker-h-kopiowanie-a-uprawnienia", domain="docker", level=4, tags=["edge", "statyczna"],
              title="Docker: kolejność USER i COPY (hard)",
              prompt=(
                  "W Dockerfile masz `USER appuser` przed `COPY --chown=appuser:appuser . .`, ale "

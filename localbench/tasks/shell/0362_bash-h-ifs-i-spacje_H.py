@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key='bash-h-ifs-i-spacje', domain='bash', difficulty=3, tags=["edge"],
+    Task(key='bash-h-ifs-i-spacje', domain='bash', level=4, tags=["edge"],
              title='Bash: IFS a spacje w nazwach plików (H)',
              prompt='Pętla for f in $(ls *.txt) gubi pliki z odstępami w nazwie. Dlaczego i jak to naprawić?',
              max_tokens=900,

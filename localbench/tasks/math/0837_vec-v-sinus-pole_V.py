@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="vec-v-sinus-pole", domain="wektory", difficulty=4, tags=["statyczna"],
+    Task(key="vec-v-sinus-pole", domain="wektory", level=5, tags=["statyczna"],
              title="Wektory: pole z sinusa (very hard)",
              prompt=(
                  "Dlaczego pole równoległoboku to |a×b|, a nie a·b? Wyjaśnij oba wzory geometrycznie."

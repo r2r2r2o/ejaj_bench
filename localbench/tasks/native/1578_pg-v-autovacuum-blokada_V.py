@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key='pg-v-autovacuum-blokada', domain='postgres',
-             difficulty=4,
+             level=5,
              tags=[],
              title='PostgreSQL: autovacuum nie nadąża po masowym usuwaniu (V)',
              prompt='Po usunięciu większości wierszy tabela zajmuje tyle samo miejsca, zapytania zwalniają, a pliki rosną. Co robi autovacuum i jak to naprawić?',

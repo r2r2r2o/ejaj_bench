@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="debug-h-blad-w-warunku", domain="debug", difficulty=3, tags=["edge", "statyczna"],
+    Task(key="debug-h-blad-w-warunku", domain="debug", level=4, tags=["edge", "statyczna"],
              title="Debug: warunek zawsze prawdziwy (hard)",
              prompt=(
                  "Funkcja zwraca wynik dla wszystkich elementów, choć miała filtrować. W kodzie "

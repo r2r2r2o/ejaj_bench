@@ -9,7 +9,7 @@ from localbench.tasks import matches, Task, register
 
 _T: list[Task] = [
     Task(
-        key="logika-sylogizm", domain="logika", difficulty=1,
+        key="logika-sylogizm", domain="logika", level=1,
         title="Sylogizm poprawny",
         prompt=(
             "Przesłanki: (1) Każde zwierzę z tej zagrody to ssak. (2) Żaden ssak nie jest gadem.\n"

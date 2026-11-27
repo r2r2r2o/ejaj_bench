@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="prog-u-hash-i-degeneracja", domain="programowanie", difficulty=5,
+    Task(key="prog-u-hash-i-degeneracja", domain="programowanie", level=6,
              tags=["edge"],
              title="Programowanie: słownik zwalnia zależnie od danych (U)",
              prompt=(

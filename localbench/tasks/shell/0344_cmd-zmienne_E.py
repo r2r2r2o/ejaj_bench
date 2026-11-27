@@ -37,7 +37,7 @@ def _ps_evaluator(required: list[str], forbidden: list[str] | None = None):
 
 _T: list[Task] = [
     Task(
-        key="cmd-zmienne", domain="bash", difficulty=2, lang="pl", tags=["cmd"],
+        key="cmd-zmienne", domain="bash", level=2, lang="pl", tags=["cmd"],
         title="cmd.exe: zmienne i kody wyjścia",
         prompt=(
             "Napisz skrypt batch, który (1) zapisuje wynik polecenia `dir /b` w zmiennej przez `for /f`, "

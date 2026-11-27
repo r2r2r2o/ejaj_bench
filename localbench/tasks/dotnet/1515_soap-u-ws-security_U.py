@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key='soap-u-ws-security', domain='soap',
-             difficulty=5,
+             level=6,
              tags=['statyczna'],
              title='SOAP: uwierzytelnianie w nagłówku a bezpieczeństwo (U)',
              prompt='Usługa SOAP wymaga uwierzytelnienia, a zespół dopisuje nazwę użytkownika i hasło do treści żądania. Co jest nie tak i jakie są poprawne warianty?',

@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="aws-u-koszty-nat-gateway", domain="aws", difficulty=5, tags=["statyczna"],
+    Task(key="aws-u-koszty-nat-gateway", domain="aws", level=6, tags=["statyczna"],
              title="AWS: rachunek za NAT Gateway (ultra hard)",
              prompt=(
                  "Trzy strefy, translator adresów w każdej, a ruch z VPC do S3 kosztuje więcej niż cała "

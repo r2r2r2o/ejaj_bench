@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="android-v-uprawnienia-odmowa", domain="android", difficulty=4,
+    Task(key="android-v-uprawnienia-odmowa", domain="android", level=5,
              tags=["statyczna"],
              title="Android: użytkownik odmówił uprawnienia na stałe",
              prompt=(

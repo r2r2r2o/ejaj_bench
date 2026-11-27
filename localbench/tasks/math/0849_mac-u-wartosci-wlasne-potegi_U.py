@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key="mac-u-wartosci-wlasne-potegi", domain="macierze",
-             difficulty=5,
+             level=6,
              title="Macierze: wartości własne macierzy podniesionej do potęgi (U)",
              prompt=(
                  "Macierz A ma wartości własne 2 i 3. Student twierdzi, że wartości własne A⁵ "

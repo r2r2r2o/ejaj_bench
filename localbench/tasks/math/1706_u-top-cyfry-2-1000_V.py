@@ -8,7 +8,7 @@ from __future__ import annotations
 from localbench.tasks import number_is, Task, register
 
 _T: list[Task] = [
-    Task(key="u-top-cyfry-2-1000", domain="matematyka", difficulty=4,
+    Task(key="u-top-cyfry-2-1000", domain="matematyka", level=5,
              title="Matematyka: suma cyfr liczby 2^1000",
              prompt=(
                  "Podaj sumę cyfr liczby 2^1000 (zapisanej dziesiętnie). "

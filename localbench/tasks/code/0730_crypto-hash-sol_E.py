@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.tasks._internal.ext import kw
 
 _T: list[Task] = [
-    Task(key="crypto-hash-sol", domain="kryptografia", difficulty=2, lang="pl",
+    Task(key="crypto-hash-sol", domain="kryptografia", level=2, lang="pl",
          title="Kryptografia: sól w hashowaniu haseł",
          prompt=("Dlaczego do haseł używa się soli (salt) i wolnych funkcji (bcrypt/argon2) zamiast samego "
                  "SHA-256? Podaj dwa powody."),

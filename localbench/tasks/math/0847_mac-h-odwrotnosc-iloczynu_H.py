@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key="mac-h-odwrotnosc-iloczynu", domain="macierze",
-             difficulty=3, tags=["edge"],
+             level=4, tags=["edge"],
              title="Macierze: odwrotność iloczynu w odwrotnej kolejności (H)",
              prompt=(
                  "Student szuka odwrotności macierzy C = A·B i liczy A⁻¹·B⁻¹. Iloczyn nie daje "

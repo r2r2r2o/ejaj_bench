@@ -20,7 +20,7 @@ def _gh_retry_case(text: str) -> tuple[float, str]:
 
 _T: list[Task] = [
     Task(
-        key="gh-znajdz-mechanizm-retry", domain="programowanie", difficulty=3, lang="pl", tags=["github"],
+        key="gh-znajdz-mechanizm-retry", domain="programowanie", level=3, lang="pl", tags=["github"],
         title="GitHub: znajdź mechanizm ponowień (retry)",
         prompt=(
             "W publicznym repozytorium `psf/requests` znajdź, gdzie i jak realizowany jest mechanizm ponowień "

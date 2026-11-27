@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="cs-v-async-void", domain="csharp", difficulty=4, tags=["statyczna"],
+    Task(key="cs-v-async-void", domain="csharp", level=5, tags=["statyczna"],
              title="C#: async void i wyjątki (very hard)",
              prompt=(
                  "Metoda `async void ProcessAsync()` rzuca wyjątek — aplikacja się "

@@ -11,7 +11,7 @@ from localbench.static_eval import must_have
 STATIC = ["statyczna"]
 
 _T: list[Task] = [
-    Task(key="ml-precision-recall", domain="ml", difficulty=3, tags=STATIC,
+    Task(key="ml-precision-recall", domain="ml", level=3, tags=STATIC,
              title="ML: precyzja vs czułość",
              prompt=("Czym różni się precyzja od czułości (recall)? Podaj przykład zadania, gdzie "
                      "ważniejsza jest czułość, i takie, gdzie precyzja."),

@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="mac-u-mnozenie-macierzy-kolejnosc", domain="macierze", difficulty=5,
+    Task(key="mac-u-mnozenie-macierzy-kolejnosc", domain="macierze", level=6,
              tags=["edge"],
              title="Macierze: kolejność mnożenia zmienia koszt tysiąckrotnie (U)",
              prompt=(

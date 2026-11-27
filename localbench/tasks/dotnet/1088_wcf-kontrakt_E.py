@@ -11,7 +11,7 @@ from localbench.static_eval import must_have
 STATIC = ["statyczna"]
 
 _T: list[Task] = [
-    Task(key="wcf-kontrakt", domain="wcf", difficulty=2, tags=STATIC,
+    Task(key="wcf-kontrakt", domain="wcf", level=2, tags=STATIC,
              title="WCF: kontrakt serwisu",
              prompt=("Jak zdefiniować kontrakt WCF? Pokaż interfejs z `[ServiceContract]` i "
                      "`[OperationContract]` oraz wyjaśnij rolę obu atrybutów."),

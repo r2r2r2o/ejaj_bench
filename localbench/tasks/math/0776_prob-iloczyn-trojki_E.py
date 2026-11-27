@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.tasks._internal.ext import prob_set
 
 _T: list[Task] = [
-    Task(key="prob-iloczyn-trojki", domain="prawdopodobienstwo", difficulty=2, lang="pl",
+    Task(key="prob-iloczyn-trojki", domain="prawdopodobienstwo", level=2, lang="pl",
          title="Prawdopodobieństwo: trzy niezależne zdarzenia",
          prompt=("Trzy niezależne rzuty monetą. Ile wynosi prawdopodobieństwo trzech orłów pod rząd? "
                  "Format: `P = <ułamek>`."),

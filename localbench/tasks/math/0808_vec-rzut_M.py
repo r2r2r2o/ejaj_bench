@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.tasks._internal.ext import seq
 
 _T: list[Task] = [
-    Task(key="vec-rzut", domain="wektory", difficulty=3, lang="pl",
+    Task(key="vec-rzut", domain="wektory", level=3, lang="pl",
          title="Wektory: rzut prostopadły",
          prompt=("Oblicz rzut wektora b = [3, 1, 1] na kierunek a = [1, 2, 2]. "
                  "Format: `proj_a(b) = [x, y, z]`."),

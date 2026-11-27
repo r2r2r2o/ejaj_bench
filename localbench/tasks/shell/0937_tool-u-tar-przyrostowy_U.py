@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="tool-u-tar-przyrostowy", domain="narzedzia", difficulty=5,
+    Task(key="tool-u-tar-przyrostowy", domain="narzedzia", level=6,
              title="Narzędzia: archiwizacja przyrostowa",
              prompt=(
                  "Korzystasz z GNU tar i --listed-incremental. Potrzebujesz kopii katalogu robionej cyklicznie, tak by druga kopia zawierała tylko "

@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key="fiz-u-dzwignia-i-praca", domain="fizyka",
-             difficulty=5,
+             level=6,
              title="Fizyka: dźwignia zmniejsza siłę, ale nie pracę (U)",
              prompt=(
                  "Dźwignia ma ramię siły 1 m i ramię oporu 0,1 m. Student twierdzi, że „dźwignia "

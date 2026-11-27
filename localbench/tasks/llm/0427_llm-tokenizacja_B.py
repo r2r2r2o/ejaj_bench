@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.tasks._internal.ext import kw
 
 _T: list[Task] = [
-    Task(key="llm-tokenizacja", domain="llm", difficulty=1, lang="pl", title="LLM: tokenizacja",
+    Task(key="llm-tokenizacja", domain="llm", level=1, lang="pl", title="LLM: tokenizacja",
          prompt=("Wyjaśnij w 3 zdaniach, czym jest token w modelach językowych i dlaczego koszt/czas odpowiedzi "
                  "liczy się w tokenach, a nie w znakach. Podaj przybliżoną relację token/znak dla angielskiego."),
          max_tokens=400,

@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key='crypto-u-hash-a-mac', domain='kryptografia',
-             difficulty=5,
+             level=6,
              tags=[],
              title='Kryptografia: skrót z kluczem zamiast HMAC (U)',
              prompt='Schemat uwierzytelniania liczy skrót z konkatenacji klucza i komunikatu. Wygląda bezpiecznie, a jest podatny na atak przedłużenia. Wyjaśnij atak i podaj poprawny zamiennik.',

@@ -9,7 +9,7 @@ from localbench.tasks import number_is, Task, register
 
 _T: list[Task] = [
     Task(
-        key="zagadka-falszywa-moneta", domain="logika", difficulty=3, lang="pl", tags=["zagadka"],
+        key="zagadka-falszywa-moneta", domain="logika", level=3, lang="pl", tags=["zagadka"],
         title="Zagadka: minimalna liczba ważeń",
         prompt=(
             "Masz 9 monet, jedna jest lżejsza. Waga szalkowa pozwala porównać dwie grupy. "

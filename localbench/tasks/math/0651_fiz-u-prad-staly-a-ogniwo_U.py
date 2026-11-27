@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key='fiz-u-prad-staly-a-ogniwo', domain='fizyka',
-             difficulty=5,
+             level=6,
              tags=[],
              title='Fizyka: dlaczego moc na oporze wewnętrznym rośnie (U)',
              prompt='Bateria ma siłę elektromotoryczną E i opór wewnętrzny r. Moc wydzielana na oporze wewnętrznym rośnie, gdy zewnętrzny opór maleje — nawet gdy napięcie na zaciskach spada. Wyjaśnij i podaj, kiedy na zewnątrz wydziela się moc największa.',

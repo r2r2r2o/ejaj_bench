@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="soap-h-naglowek-wszechobecny", domain="soap", difficulty=3,
+    Task(key="soap-h-naglowek-wszechobecny", domain="soap", level=4,
              tags=["edge", "statyczna"],
              title="SOAP: powtarzanie tego samego parametru w każdym wywołaniu",
              prompt=(

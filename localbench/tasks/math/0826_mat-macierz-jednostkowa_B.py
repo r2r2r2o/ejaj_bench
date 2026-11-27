@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.tasks._internal.ext import kw
 
 _T: list[Task] = [
-    Task(key="mat-macierz-jednostkowa", domain="macierze", difficulty=1, lang="pl",
+    Task(key="mat-macierz-jednostkowa", domain="macierze", level=1, lang="pl",
          title="Macierze: macierz jednostkowa (banalne)",
          prompt=("Czym jest macierz jednostkowa I₃ i ile wynosi A·I₃ dla dowolnej macierzy A o wymiarze 3×3? "
                  "Format: `A·I₃ = <odpowiedź>`."),

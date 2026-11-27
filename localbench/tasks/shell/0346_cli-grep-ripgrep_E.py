@@ -20,7 +20,7 @@ def _rg(text: str) -> tuple[float, str]:
 
 _T: list[Task] = [
     Task(
-        key="cli-grep-ripgrep", domain="bash", difficulty=2, lang="pl",
+        key="cli-grep-ripgrep", domain="bash", level=2, lang="pl",
         title="CLI: wyszukiwanie w kodzie",
         prompt=(
             "Napisz polecenie `rg` (ripgrep), które znajdzie w katalogu `src/` wszystkie wystąpienia "

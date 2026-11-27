@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key='yaml-u-wiele-dokumentow', domain='yaml',
-             difficulty=5,
+             level=6,
              tags=[],
              title='YAML: kilka dokumentów w jednym pliku (U)',
              prompt='Plik zawiera kilka dokumentów rozdzielonych linią trzech myślników, a narzędzie wczytuje tylko pierwszy. Jak to obsłużyć poprawnie i o czym pamiętać przy konfiguracji?',

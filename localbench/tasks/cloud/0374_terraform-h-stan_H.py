@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="terraform-h-stan", domain="terraform", difficulty=3, tags=["edge", "statyczna"],
+    Task(key="terraform-h-stan", domain="terraform", level=4, tags=["edge", "statyczna"],
              title="Terraform: rola pliku stanu (hard)",
              prompt=(
                  "Dwa zespoły pracują na tym samym kodzie Terraform, każdy trzyma stan "

@@ -11,7 +11,7 @@ import math
 
 _T: list[Task] = [
     Task(key="prog-h-porownanie-float", domain="programowanie",
-             difficulty=3, tags=["edge"],
+             level=4, tags=["edge"],
              title="Programowanie: 0,1 + 0,2 nie równa się 0,3 (H)",
              prompt=(
                  "W Pythonie `0.1 + 0.2 == 0.3` daje `False`. W C `0.1f + 0.2f == 0.3f` też "

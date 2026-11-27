@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="dane-pulapka-simpson", domain="dane", difficulty=4,
+    Task(key="dane-pulapka-simpson", domain="dane", level=5,
              title="Analiza danych: paradoks Simpsona na liczbach (bardzo trudne)",
              prompt=("Leczenie X vs Y, dwóch grup pacjentów:\n"
                      "• Łagodni: X 90/100 wyzdrowień, Y 80/100.\n"

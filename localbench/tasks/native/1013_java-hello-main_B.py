@@ -8,7 +8,7 @@ from __future__ import annotations
 from localbench.tasks import Task, register
 
 _T: list[Task] = [
-    Task(key="java-hello-main", domain="java", kind="java", difficulty=1,
+    Task(key="java-hello-main", domain="java", kind="java", level=1,
              title="Java: metoda main (banalne)",
              prompt=("Napisz klasę `Main` z metodą `public static void main(String[] args)`, która "
                      "wypisze `Java dziala`. Zwróć kod w ```java."),

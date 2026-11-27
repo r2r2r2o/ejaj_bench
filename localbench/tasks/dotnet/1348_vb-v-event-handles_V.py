@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="vb-v-event-handles", domain="vbnet", difficulty=4, tags=["statyczna"],
+    Task(key="vb-v-event-handles", domain="vbnet", level=5, tags=["statyczna"],
              title="VB.NET: zdarzenia i wyciek pamięci (very hard)",
              prompt=(
                  "Klasa A subskrybuje zdarzenie klasy B przez `AddHandler`. Obiekty A są "

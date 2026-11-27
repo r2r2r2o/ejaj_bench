@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="hurtownia-h-data-wymiar", domain="hurtownia", difficulty=3, tags=["edge", "statyczna"],
+    Task(key="hurtownia-h-data-wymiar", domain="hurtownia", level=4, tags=["edge", "statyczna"],
              title="Hurtownia: wymiar czasu zamiast daty w fakcie (hard)",
              prompt=(
                  "Po co w hurtowni osobny wymiar daty, skoro datę można trzymać w tabeli faktów? "

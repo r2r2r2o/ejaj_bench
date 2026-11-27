@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="wzorce-u-wzorzec-nie-w-tamtym-miejscu", domain="wzorce", difficulty=5,
+    Task(key="wzorce-u-wzorzec-nie-w-tamtym-miejscu", domain="wzorce", level=6,
              tags=["edge"],
              title="Wzorce: repozytorium na wierzchu ORM (U)",
              prompt=(

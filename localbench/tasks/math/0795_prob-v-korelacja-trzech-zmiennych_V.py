@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key="prob-v-korelacja-trzech-zmiennych", domain="probabilistyka",
-             difficulty=4,
+             level=5,
              title="Probabilistyka: trzy zmienne i wariancja sumy (V)",
              prompt=(
                  "Trzy zmienne mają wariancje 1, 4 i 9. Student liczy wariancję ich sumy jako "

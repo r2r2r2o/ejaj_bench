@@ -13,7 +13,7 @@ EN_SYSTEM = "You are a precise English-language assistant. Answer only what is a
 
 _T: list[Task] = [
     Task(
-        key="en-grammar-tense", domain="angielski", difficulty=1, lang="en", system=EN_SYSTEM,
+        key="en-grammar-tense", domain="angielski", level=1, lang="en", system=EN_SYSTEM,
         title="Verb tense correction",
         prompt=(
             "Correct the sentence and state the rule in one line.\n"

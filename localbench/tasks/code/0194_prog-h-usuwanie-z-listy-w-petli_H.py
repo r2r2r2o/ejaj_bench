@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key="prog-h-usuwanie-z-listy-w-petli", domain="programowanie",
-             difficulty=3, tags=["edge"],
+             level=4, tags=["edge"],
              title="Programowanie: pętla po liście i usuwanie w trakcie (H)",
              prompt=(
                  "Funkcja ma usunąć z listy wszystkie liczby parzyste:\n\n"

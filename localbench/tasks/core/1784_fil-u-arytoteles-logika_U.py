@@ -49,7 +49,7 @@ def _logika(prawda: list[str], falsz: list[str] | None = None,
     return _ev
 
 _T: list[Task] = [
-    Task(key="fil-u-arytoteles-logika", domain="filozofia", difficulty=5,
+    Task(key="fil-u-arytoteles-logika", domain="filozofia", level=6,
              title="Logika: granice sylogistyki",
              prompt=(
                  "Dlaczego logika Arystotelesa (sylogistyka) nie wystarcza do "

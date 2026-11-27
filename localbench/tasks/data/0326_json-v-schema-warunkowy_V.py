@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="json-v-schema-warunkowy", domain="json", difficulty=4,
+    Task(key="json-v-schema-warunkowy", domain="json", level=5,
              title="JSON Schema: wymagalność warunkowa",
              prompt=(
                  "Opisz schemat obiektu, w którym jedno pole jest obowiązkowe tylko przy konkretnej "

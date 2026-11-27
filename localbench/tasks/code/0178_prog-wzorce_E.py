@@ -9,7 +9,7 @@ from localbench.tasks import matches, Task, register
 
 _T: list[Task] = [
     Task(
-        key="prog-wzorce", domain="programowanie", difficulty=2, lang="pl",
+        key="prog-wzorce", domain="programowanie", level=2, lang="pl",
         title="Wzorce projektowe",
         prompt=(
             "Dopasuj wzorzec do sytuacji (litera wzorca):\n"

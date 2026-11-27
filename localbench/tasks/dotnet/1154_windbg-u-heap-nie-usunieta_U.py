@@ -10,7 +10,7 @@ from localbench.static_eval import must_have, reject_specific_claim
 
 _T: list[Task] = [
     Task(key='windbg-u-heap-nie-usunieta', domain='windbg',
-             difficulty=5,
+             level=6,
              tags=['statyczna'],
              title='WinDbg: pamięć rośnie mimo zwalniania (U)',
              prompt='Aplikacja zużywa coraz więcej pamięci, a w kodzie widać zwolnienia. Jak ustalić, co naprawdę zajmuje pamięć, nie zgadując?',

@@ -25,7 +25,7 @@ def _level_shift_eval(text: str, _reference: str = "") -> tuple[float, str]:
     return reasoning(text, _reference)
 
 _T: list[Task] = [
-    Task(key="anomalie-skok-poziomu", domain="anomalie", difficulty=4,
+    Task(key="anomalie-skok-poziomu", domain="anomalie", level=5,
              title="Wykrywanie anomalii: zmiana poziomu w szeregu",
              prompt=("Szereg dziennych zamówień: 120, 118, 125, 122, 119, 121, 124, 118, 400, 405, "
                      "398, 402, 396. Wskaż, od którego dnia zaczyna się anomalia, jaki to typ "

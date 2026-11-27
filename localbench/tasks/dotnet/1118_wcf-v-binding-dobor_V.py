@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="wcf-v-binding-dobor", domain="wcf", difficulty=4,
+    Task(key="wcf-v-binding-dobor", domain="wcf", level=5,
              tags=["statyczna"],
              title="WCF: usługa dostępna tylko z sieci wewnętrznej, a klient jest poza nią",
              prompt=(

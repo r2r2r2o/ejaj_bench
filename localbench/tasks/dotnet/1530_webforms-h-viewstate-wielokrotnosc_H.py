@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key='webforms-h-viewstate-wielokrotnosc', domain='webforms', difficulty=3, tags=["edge", "statyczna"],
+    Task(key='webforms-h-viewstate-wielokrotnosc', domain='webforms', level=4, tags=["edge", "statyczna"],
              title='WebForms: ViewState a cykl życia (H)',
              prompt='Wartość ustawiona w Page_Load przy każdym odświeżeniu nadpisuje to, co użytkownik wpisał w polu. Jaki etap cyklu życia jest przyczyną?',
              max_tokens=900,

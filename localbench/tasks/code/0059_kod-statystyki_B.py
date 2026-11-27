@@ -11,7 +11,7 @@ PY_ONLY = "Zwróć tylko kod w jednym bloku ```python, bez wyjaśnień."
 
 _T: list[Task] = [
     Task(
-        key="kod-statystyki", domain="kod", difficulty=1, lang="pl",
+        key="kod-statystyki", domain="kod", level=1, lang="pl",
         python_forbid_names=["statistics"],
         title="Statystyki z przypadkami brzegowymi",
         prompt=(

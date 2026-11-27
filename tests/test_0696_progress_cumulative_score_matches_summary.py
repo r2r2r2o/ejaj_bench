@@ -23,13 +23,10 @@ def test_progress_cumulative_score_matches_summary(capsys):
         key = "x"
         domain = "logika"
         level = 3
-        difficulty = 2
-
     scores = [1.0, 0.5, 0.0, 1.0, 0.25, 0.0, 1.0]
     recs = []
     for i, score in enumerate(scores, start=1):
-        rec = {"key": f"z{i}", "domain": "logika", "level": 3, "difficulty": 2,
-               "score": score, "decode_tps": 10.0, "tokens_out": 10, "wall_s": 2.0}
+        rec = {"key": f"z{i}", "domain": "logika", "level": 3, "score": score, "decode_tps": 10.0, "tokens_out": 10, "wall_s": 2.0}
         recs.append(rec)
         _progress_line(i, len(scores), _T(), recs, 2.0 * i, 0.0, last=rec)
     out = capsys.readouterr().out
@@ -41,7 +38,7 @@ def test_progress_cumulative_score_matches_summary(capsys):
         f"log pokazuje coś innego niż podsumowanie ({oczekiwana}): {ostatnia}")
 
     # błąd infrastruktury nie może zmienić średniej
-    skip = {"key": "z8", "domain": "logika", "level": 3, "difficulty": 2, "score": 0.0,
+    skip = {"key": "z8", "domain": "logika", "level": 3, "score": 0.0,
             "error": True, "detail": "POMINIĘTO", "decode_tps": 1.0, "tokens_out": 1,
             "wall_s": 1.0}
     recs.append(skip)

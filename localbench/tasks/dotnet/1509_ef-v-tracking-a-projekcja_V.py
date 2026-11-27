@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key='ef-v-tracking-a-projekcja', domain='entityframework',
-             difficulty=4,
+             level=5,
              tags=['statyczna'],
              title='EF: encja śledzona a projekcja (V)',
              prompt='Zapytanie pobiera encje, modyfikuje je lokalnie dla raportu, a przy zapisie zmiany trafiają do bazy. Jak pobrać dane bez skutków ubocznych i kiedy to nie wystarcza?',

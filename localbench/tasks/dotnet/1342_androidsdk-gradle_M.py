@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="androidsdk-gradle", domain="androidsdk", kind="text", difficulty=3,
+    Task(key="androidsdk-gradle", domain="androidsdk", kind="text", level=3,
              tags=["statyczna"],
              title="Android SDK: Gradle — warianty i flavor'y",
              prompt=("W Gradle dla Androida: jak zdefiniować dwa warianty produktu (prod/dev) "

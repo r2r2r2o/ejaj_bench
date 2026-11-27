@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.tasks._internal.ext import kw
 
 _T: list[Task] = [
-    Task(key="basic-ls-find", domain="linux", difficulty=1, lang="pl", title="Linux: podstawowe polecenia",
+    Task(key="basic-ls-find", domain="linux", level=1, lang="pl", title="Linux: podstawowe polecenia",
          prompt=("Podaj polecenie: (1) wyświetl zawartość katalogu z rozmiarami, (2) zmień katalog na wyżej, "
                  "(3) wyświetl zawartość pliku `log.txt` w całości. Trzy linie w ```bash."),
          max_tokens=200, evaluator=kw([("ls -la", ["ls -la", "ls -l", "ll"]), ("cd ..", ["cd .."]),

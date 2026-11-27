@@ -8,7 +8,7 @@ from __future__ import annotations
 from localbench.tasks import Task, register
 
 _T: list[Task] = [
-    Task(key="u-top-cpp-bigint-suma", domain="cpp", difficulty=5,
+    Task(key="u-top-cpp-bigint-suma", domain="cpp", level=6,
              title="C++: suma cyfr 2^1000 bez bibliotek",
              prompt=(
                  "Napisz w C++ program, który policzy sumę cyfr 2^1000. Nie możesz używać "

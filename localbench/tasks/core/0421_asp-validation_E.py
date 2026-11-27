@@ -27,7 +27,7 @@ def _asp_validation(text: str, reference: str = '') -> tuple[float, str]:
 
 _T: list[Task] = [
     Task(
-        key="asp-validation", domain="csharp", difficulty=2, lang="pl",
+        key="asp-validation", domain="csharp", level=2, lang="pl",
         title="ASP.NET Core: walidacja modelu",
         prompt=(
             "Napisz rekord `CreateUserDto` z walidacją DataAnnotations: `Email` wymagany i poprawny format, "

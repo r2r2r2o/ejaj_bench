@@ -41,7 +41,7 @@ def _srednia_mediana_wyplat(text: str, reference: str = '') -> tuple[float, str]
     return score, f'średnia={mean_ok} | mediana={median_ok} | typowa płaca={typical}'
 
 _T: list[Task] = [
-    Task(key='stat-h-srednia-a-mediana-dochnen', domain='statystyka', difficulty=3, tags=["edge"],
+    Task(key='stat-h-srednia-a-mediana-dochnen', domain='statystyka', level=4, tags=["edge"],
              title='Statystyka: średnia a mediana (H)',
              prompt='W firmie 9 osób zarabia po 4 tys. zł, a prezes 40 tys. zł. Ile wynosi średnia, ile mediana i która lepiej opisuje „typowe” wynagrodzenie?',
              max_tokens=900,

@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="js-u-dziedziczenie-skryptu", domain="javascript", difficulty=5,
+    Task(key="js-u-dziedziczenie-skryptu", domain="javascript", level=6,
              title="JavaScript: skrypt ładowany z zewnątrz przejmuje stronę",
              prompt=(
                  "Strona ładuje skrypt analityczny z zewnętrznej domeny. Opisz, jak ograniczyć "

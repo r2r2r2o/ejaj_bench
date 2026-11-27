@@ -9,7 +9,7 @@ from localbench.tasks import any_group, Task, register
 
 _T: list[Task] = [
     Task(
-        key="tf-state", domain="terraform", difficulty=3, lang="pl",
+        key="tf-state", domain="terraform", level=3, lang="pl",
         title="Terraform: stan zdalny i blokada",
         prompt=(
             "Wyjaśnij w maksymalnie 5 zdaniach: (1) dlaczego stan Terraform powinien być w backendzie zdalnym, "

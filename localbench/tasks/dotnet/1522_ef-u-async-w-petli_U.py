@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key='ef-u-async-w-petli', domain='entityframework',
-             difficulty=5,
+             level=6,
              tags=['statyczna'],
              title='EF: `await` w pętli zamiast jednego zapytania (U)',
              prompt='Pętla pobiera po kolei pojedyncze encje i wykonuje sto zapytań asynchronicznie. Strona działa, ale wolno. Co zmienić, żeby nie zmieniać logiki?',

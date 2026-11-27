@@ -8,7 +8,7 @@ from __future__ import annotations
 from localbench.tasks import Task, register
 
 _T: list[Task] = [
-    Task(key="sqlite-indeksy", sql_ordered=True, domain="sqlite", kind="sql", difficulty=2,
+    Task(key="sqlite-indeksy", sql_ordered=True, domain="sqlite", kind="sql", level=2,
              title="SQLite: filtr, sortowanie i LIMIT",
              prompt=("Tabela `logi(id INTEGER PRIMARY KEY, poziom TEXT, czas INTEGER)` zawiera wpisy "
                      "poziomów `INFO`, `WARN`, `ERROR`. Wypisz `id` trzech wpisów o **największym** "

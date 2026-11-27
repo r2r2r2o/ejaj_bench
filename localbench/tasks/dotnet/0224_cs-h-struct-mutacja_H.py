@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="cs-h-struct-mutacja", domain="csharp", difficulty=3, tags=["edge", "statyczna"],
+    Task(key="cs-h-struct-mutacja", domain="csharp", level=4, tags=["edge", "statyczna"],
              title="C#: mutacja struktury w kolekcji (hard)",
              prompt=(
                  "`Point` to mutowalna struktura z polami X/Y. `var list = new "

@@ -10,7 +10,7 @@ import copy
 
 _T: list[Task] = [
     Task(
-        key="debug-kolejka", domain="debug", difficulty=3, lang="pl",
+        key="debug-kolejka", domain="debug", level=3, lang="pl",
         python_forbid_names=["reversed"], python_forbid_reverse_slice=True,
         title="Wyścig/zła kolejność w kodzie",
         prompt=(

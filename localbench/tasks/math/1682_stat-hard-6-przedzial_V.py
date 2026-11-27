@@ -93,7 +93,7 @@ def _wybor_litery(baza, litera: str = "b") -> "callable":
     return _ev
 
 _T: list[Task] = [
-    Task(key="stat-hard-6-przedzial", domain="statystyka", difficulty=4,
+    Task(key="stat-hard-6-przedzial", domain="statystyka", level=5,
              title="Statystyka: co naprawdę znaczy przedział ufności 95%",
              prompt=("Z próby policzono przedział ufności 95%: [12, 18]. Trzy osoby podają "
                      "interpretacje:\n"

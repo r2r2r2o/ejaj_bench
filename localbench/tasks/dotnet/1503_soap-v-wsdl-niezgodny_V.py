@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key='soap-v-wsdl-niezgodny', domain='soap',
-             difficulty=4,
+             level=5,
              tags=['statyczna'],
              title='SOAP: klient wygenerowany z innej wersji WSDL (V)',
              prompt='Usługa działa, a klient wysyła żądanie, które serwer odrzuca jako niepoprawne. WSDL jest dostępny. Co najczęściej się nie zgadza i jak sprawdzić?',

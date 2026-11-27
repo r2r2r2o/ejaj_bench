@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key="c-u-wskaznik-na-wskaznik", domain="c",
-             difficulty=5,
+             level=6,
              title="C: funkcja nie zmienia wskaźnika wołającego (U)",
              prompt=(
                  "Funkcja `void alokuj(char **p) { p = malloc(10); }` wywołana jako "

@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="wiedza-u-fizyka-szacowanie", domain="wiedza", difficulty=5, tags=["statyczna"],
+    Task(key="wiedza-u-fizyka-szacowanie", domain="wiedza", level=6, tags=["statyczna"],
              title="Wiedza: szacowanie rzędu wielkości (ultra hard)",
              prompt=(
                  'Basen ma wymiary podane w metrach: długość, szerokość i głębokość. Oszacuj, ile litrów wody się w nim mieści i ile to ton. Pokaż tok rozumowania.'

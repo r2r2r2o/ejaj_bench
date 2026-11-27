@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key='prog-v-kolejnosc-blokad', domain='programowanie',
-             difficulty=4,
+             level=5,
              tags=[],
              title='Programowanie: dwie blokady brane w różnej kolejności (V)',
              prompt='Dwie funkcje biorą dwie te same blokady, ale w odwrotnej kolejności. System działa tygodniami, potem zawiesza się na zawsze. Dlaczego błąd jest tak rzadki i jak go wyeliminować?',

@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="ef-u-n-plus-jeden-projekcja", domain="entityframework", difficulty=5,
+    Task(key="ef-u-n-plus-jeden-projekcja", domain="entityframework", level=6,
              tags=["statyczna"],
              title="EF Core: N+1 ukryte w rzutowaniu (U)",
              prompt=(

@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="vb-h-option-strict", domain="vbnet", difficulty=3, tags=["edge", "statyczna"],
+    Task(key="vb-h-option-strict", domain="vbnet", level=4, tags=["edge", "statyczna"],
              title="VB.NET: Option Strict i zawężanie typów",
              prompt=(
                  "Plik VB.NET ma na górze `Option Strict Off`. Kod przypisuje wynik funkcji "

@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="rest-v-problem-details", domain="rest", difficulty=4,
+    Task(key="rest-v-problem-details", domain="rest", level=5,
              title="REST: jednolity format błędów",
              prompt=(
                  "Klient potrzebuje jednolitego formatu błędów z informacją, które pole jest złe. "

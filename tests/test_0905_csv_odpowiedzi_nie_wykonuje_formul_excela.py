@@ -34,8 +34,7 @@ def test_csv_odpowiedzi_nie_wykonuje_formul_excela():
     odpowiedzi = ['=HYPERLINK("http://evil","klik")', "+1+1", "@SUM(A1)", "-2", "+3.5",
                   "zwykla odpowiedz 3.5", "-2 pkt"]
     dane = {"meta": {}, "models": [{"name": "m", "quality": {"tasks": [
-        {"key": f"k{i}", "domain": "d", "title": "t", "difficulty": 3,
-         "score": 1.0, "detail": "ok", "answer": a}
+        {"key": f"k{i}", "domain": "d", "title": "t", "score": 1.0, "detail": "ok", "answer": a}
         for i, a in enumerate(odpowiedzi)]}, "errors": []}]}
     out = os.path.join(tempfile.mkdtemp(), "x.csv")
     write_csv(dane, out)

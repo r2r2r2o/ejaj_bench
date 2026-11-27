@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.tasks._internal.ext import js_eval
 
 _T: list[Task] = [
-    Task(key="js-array-metody", domain="javascript", difficulty=2, lang="pl", title="JS: map/filter/reduce — grupowanie",
+    Task(key="js-array-metody", domain="javascript", level=2, lang="pl", title="JS: map/filter/reduce — grupowanie",
          prompt=("Napisz funkcję `groupBy(arr, key)` zwracającą obiekt: {wartość_klucza: [elementy]}. "
                  "Użyj `reduce`. Eksportuj przez `export function groupBy`.\nZwróć kod w ```js."),
          max_tokens=500,

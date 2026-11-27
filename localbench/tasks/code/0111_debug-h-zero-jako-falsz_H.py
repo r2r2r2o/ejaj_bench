@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key='debug-h-zero-jako-falsz', domain='debug', difficulty=3, tags=["edge"],
+    Task(key='debug-h-zero-jako-falsz', domain='debug', level=4, tags=["edge"],
              title='Debug: zero i pusty napis w warunku (H)',
              prompt='Funkcja zwraca 0 przy poprawnym wyniku, ale kod wchodzi w gałąź błędu. Co jest przyczyną i jak to naprawić? Fragment: if not policz(): return blad().',
              max_tokens=900,

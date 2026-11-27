@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key='ml-v-wyciek-target-encoding', domain='ml',
-             difficulty=4,
+             level=5,
              tags=['statyczna'],
              title='ML: kodowanie kategorii z wyciekiem celu (V)',
              prompt='Model po zakodowaniu zmiennej kategorycznej średnią wartością celu ma świetne wyniki w walidacji i słabe na produkcji. Co przecieka i jak to zrobić poprawnie?',

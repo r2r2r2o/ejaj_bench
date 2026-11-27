@@ -16,7 +16,7 @@ SETUP_BASIC = [
 ]
 
 _T: list[Task] = [
-    Task(key="git-rebase-interactive", domain="git", difficulty=3, lang="pl", title="Git: squash dwóch commitów",
+    Task(key="git-rebase-interactive", domain="git", level=3, lang="pl", title="Git: squash dwóch commitów",
          prompt=("Masz 3 commity: `init`, `feat: a`, `feat: b`. Chcesz połączyć dwa ostatnie w jeden o treści "
                  "`feat: a+b`. Podaj polecenie rebase (bez interaktywnego edytora — użyj `GIT_SEQUENCE_EDITOR`) "
                  "lub inne podejście z `reset`.\nZwróć polecenia w ```bash."),

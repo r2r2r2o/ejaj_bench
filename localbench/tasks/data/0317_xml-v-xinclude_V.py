@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="xml-v-xinclude", domain="xml", difficulty=4, tags=["statyczna"],
+    Task(key="xml-v-xinclude", domain="xml", level=5, tags=["statyczna"],
              title="XML: XInclude i granice dokumentu (very hard)",
              prompt=(
                  "Dokument używa `<xi:include href=\"...\"/>`. Parser tego nie widzi, a walidacja "

@@ -19,7 +19,7 @@ def _dice_probability(text: str) -> tuple[float, str]:
     return (int(bool(fraction_ok)) + int(percent_ok)) / 2, f"ułamek={'ok' if fraction_ok else 'NIE'} | procent={'ok' if percent_ok else 'NIE'}"
 
 _T: list[Task] = [
-    Task(key="mat-prawd-rzut", domain="matematyka", difficulty=2, lang="pl", title="Matematyka: rzuty kostką",
+    Task(key="mat-prawd-rzut", domain="matematyka", level=2, lang="pl", title="Matematyka: rzuty kostką",
          prompt=("Rzucamy dwiema kostkami. Jakie jest prawdopodobieństwo, że suma oczek wyniesie 7? "
                  "Podaj ułamek i procent. Format: `P = <ułamek> = <procent>%`."),
          max_tokens=350,

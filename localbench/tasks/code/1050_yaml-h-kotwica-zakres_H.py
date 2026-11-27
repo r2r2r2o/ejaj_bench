@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="yaml-h-kotwica-zakres", domain="yaml", difficulty=3, tags=["edge", "statyczna"],
+    Task(key="yaml-h-kotwica-zakres", domain="yaml", level=4, tags=["edge", "statyczna"],
              title="YAML: zasięg kotwicy (hard)",
              prompt=(
                  "Zdefiniowałeś kotwicę w jednym pliku i chcesz jej użyć w drugim, wczytywanym "

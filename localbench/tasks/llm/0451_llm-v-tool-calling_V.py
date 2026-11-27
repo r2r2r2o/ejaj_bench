@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="llm-v-tool-calling", domain="llm", difficulty=4,
+    Task(key="llm-v-tool-calling", domain="llm", level=5,
              title="Function calling: kiedy model zawodzi",
              prompt=(
                  "Asystent ma wybierać między dwoma narzędziami: wyszukiwaniem w bazie wiedzy i "

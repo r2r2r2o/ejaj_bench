@@ -11,7 +11,7 @@ from localbench.static_eval import must_have
 STATIC = ["statyczna"]
 
 _T: list[Task] = [
-    Task(key="wpf-datacontext", domain="wpf", difficulty=2, tags=STATIC,
+    Task(key="wpf-datacontext", domain="wpf", level=2, tags=STATIC,
              title="WPF: DataContext i dziedziczenie",
              prompt=("Czym jest `DataContext` w WPF i dlaczego jest dziedziczony przez drzewo "
                      "wizualne? Jak ustawić go na oknie?"),

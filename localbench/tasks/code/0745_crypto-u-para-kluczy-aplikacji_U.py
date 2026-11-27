@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="crypto-u-para-kluczy-aplikacji", domain="kryptografia", difficulty=5,
+    Task(key="crypto-u-para-kluczy-aplikacji", domain="kryptografia", level=6,
              title="Kryptografia: jeden klucz do wszystkiego w całej aplikacji",
              prompt=(
                  "Wszystkie dane w systemie są szyfrowane tym samym kluczem, także kopie "

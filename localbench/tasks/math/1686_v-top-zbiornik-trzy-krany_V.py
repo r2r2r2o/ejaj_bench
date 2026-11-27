@@ -8,7 +8,7 @@ from __future__ import annotations
 from localbench.tasks import number_is, Task, register
 
 _T: list[Task] = [
-    Task(key="v-top-zbiornik-trzy-krany", domain="matematyka", difficulty=4,
+    Task(key="v-top-zbiornik-trzy-krany", domain="matematyka", level=5,
              title="Matematyka: trzy krany napełniające zbiornik",
              prompt=(
                  "Pierwszy kran napełnia zbiornik w 6 godzin, drugi w 12 godzin, trzeci w 18 godzin. "

@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="gcp-u-multi-tenant", domain="gcp", difficulty=5,
+    Task(key="gcp-u-multi-tenant", domain="gcp", level=6,
              tags=["statyczna"],
              title="GCP: wielu klientów w jednej infrastrukturze",
              prompt=(

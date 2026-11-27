@@ -39,7 +39,7 @@ def _wariancja_sumy(text: str, reference: str = '') -> tuple[float, str]:
 
 _T: list[Task] = [
     Task(key="prob-v-wariancja-sumy-i-korelacja", domain="probabilistyka",
-             difficulty=4,
+             level=5,
              title="Probabilistyka: wariancja sumy to nie suma wariancji (V)",
              prompt=(
                  "Dwie zmienne mają wariancję 4 i 9. Student twierdzi, że wariancja ich sumy "

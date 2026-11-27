@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key="mac-v-wektory-wlasne-macierzy-osobliwej", domain="macierze",
-             difficulty=4,
+             level=5,
              title="Macierze: zerowa wartość własna i wektor (V)",
              prompt=(
                  "Macierz A = [[2, 4], [1, 2]] ma wyznacznik 0. Student twierdzi, że „skoro "

@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.tasks._internal.ext import kw
 
 _T: list[Task] = [
-    Task(key="llm-temperatura", domain="llm", difficulty=1, lang="pl", title="LLM: temperatura i top-p",
+    Task(key="llm-temperatura", domain="llm", level=1, lang="pl", title="LLM: temperatura i top-p",
          prompt=("Czym różni się `temperature` od `top_p` w próbkowaniu tokenów? Kiedy ustawić temperature=0? "
                  "Maksymalnie 3 zdania."),
          max_tokens=700,

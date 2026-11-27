@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="k8s-deployment-yaml", domain="kubernetes", kind="text", difficulty=2,
+    Task(key="k8s-deployment-yaml", domain="kubernetes", kind="text", level=2,
              tags=["statyczna"],
              title="Kubernetes: manifest Deployment z probes",
              prompt=("Napisz manifest Deployment: 3 repliki, obraz `app:1.2`, limity CPU i RAM "

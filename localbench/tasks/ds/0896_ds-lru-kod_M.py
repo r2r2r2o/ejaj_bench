@@ -8,7 +8,7 @@ from __future__ import annotations
 from localbench.tasks import Task, register
 
 _T: list[Task] = [
-    Task(key="ds-lru-kod", domain="struktury_danych", difficulty=3, lang="pl",
+    Task(key="ds-lru-kod", domain="struktury_danych", level=3, lang="pl",
          title="Struktury: cache LRU z wygasaniem (kod)",
          prompt=("Zaimplementuj klasę `TTLCache(capacity, ttl)` — cache LRU, w którym KAŻDY wpis "
                  "ma dodatkowo czas życia. `put(key, value, czas)` zapisuje wpis w chwili `czas`. "

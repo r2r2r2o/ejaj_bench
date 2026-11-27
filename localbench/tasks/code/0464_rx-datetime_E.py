@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.tasks._internal.regex_review import evaluator as review_regex
 
 _T: list[Task] = [
-    Task(key="rx-datetime", domain="regex", difficulty=2, lang="pl", title="Regex: data ISO + godzina",
+    Task(key="rx-datetime", domain="regex", level=2, lang="pl", title="Regex: data ISO + godzina",
          prompt=("Napisz regex dopasowujący `RRRR-MM-DD HH:MM` (dokładnie ten format, 24h). "
                  "Zwróć sam wzorzec w ```regex."),
          max_tokens=450,

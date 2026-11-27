@@ -25,7 +25,7 @@ def _liar_assignments(text: str, reference: str = '') -> tuple[float, str]:
 
 _T: list[Task] = [
     Task(key="logika-u-zdanie-o-sobie", domain="logika",
-             difficulty=5,
+             level=6,
              title="Logika: zdanie, które mówi o własnej prawdziwości (U)",
              prompt=(
                  "Zdanie Z brzmi: „To zdanie jest fałszywe albo 2 + 2 = 5”. W logice klasycznej "

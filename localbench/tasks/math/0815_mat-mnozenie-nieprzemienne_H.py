@@ -28,7 +28,7 @@ def _both_products(text: str) -> tuple[float, str]:
     return 0.0, f"błędne macierze: {matrices[:2]}"
 
 _T: list[Task] = [
-    Task(key="mat-mnozenie-nieprzemienne", domain="macierze", difficulty=3, lang="pl", tags=["edge"],
+    Task(key="mat-mnozenie-nieprzemienne", domain="macierze", level=4, lang="pl", tags=["edge"],
          title="Macierze: mnożenie nie jest przemienne",
          prompt=("A = [[1, 2], [3, 4]], B = [[0, 1], [1, 0]]. Podaj A·B oraz B·A. "
                  "Format: `A·B = [[..],[..]], B·A = [[..],[..]]`."),

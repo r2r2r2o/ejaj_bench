@@ -8,7 +8,7 @@ from __future__ import annotations
 from localbench.tasks import number_is, Task, register
 
 _T: list[Task] = [
-    Task(key="u-top-monty-hall", domain="probabilistyka", difficulty=4,
+    Task(key="u-top-monty-hall", domain="probabilistyka", level=5,
              title="Probabilistyka: Monty Hall (zmiana czy pozostanie)",
              prompt=(
                  "Trzy drzwi, samochód jest jednakowo prawdopodobny za każdymi. Wybierasz drzwi 1. "

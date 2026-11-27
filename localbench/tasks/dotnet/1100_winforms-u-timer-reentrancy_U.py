@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="winforms-u-timer-reentrancy", domain="winforms", tags=["statyczna"], difficulty=5,
+    Task(key="winforms-u-timer-reentrancy", domain="winforms", tags=["statyczna"], level=6,
              title="WinForms: timer szybszy niż obsługa",
              prompt=(
                  "Zdarzenie System.Windows.Forms.Timer odpala się co dwieście milisekund, a synchroniczna obsługa trwa czasem pół "

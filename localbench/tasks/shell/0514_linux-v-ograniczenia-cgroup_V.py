@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="linux-v-ograniczenia-cgroup", domain="linux", difficulty=4,
+    Task(key="linux-v-ograniczenia-cgroup", domain="linux", level=5,
              title="Linux: proces zjadający całą pamięć",
              prompt=(
                  "Jeden proces potrafi doprowadzić maszynę do stanu, w którym system przestaje "

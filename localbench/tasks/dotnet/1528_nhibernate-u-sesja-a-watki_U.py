@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key='nhibernate-u-sesja-a-watki', domain='nhibernate',
-             difficulty=5,
+             level=6,
              tags=['statyczna'],
              title='NHibernate: sesja współdzielona między wątkami (U)',
              prompt='Aplikacja używa jednej sesji na cały proces i pod obciążeniem zwraca dane z niewłaściwych żądania. Jak działa sesja i jak ją poprawnie zorganizować?',

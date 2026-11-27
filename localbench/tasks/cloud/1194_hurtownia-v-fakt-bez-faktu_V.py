@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="hurtownia-v-fakt-bez-faktu", domain="hurtownia", difficulty=4, tags=["statyczna"],
+    Task(key="hurtownia-v-fakt-bez-faktu", domain="hurtownia", level=5, tags=["statyczna"],
              title="Hurtownia: zdarzenie bez miary (very hard)",
              prompt=(
                  "Chcesz raportować samo wystąpienie zdarzenia (np. wizyta na stronie), bez żadnej "

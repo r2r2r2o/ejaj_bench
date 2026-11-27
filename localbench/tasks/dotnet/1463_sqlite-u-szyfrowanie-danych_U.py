@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="sqlite-u-szyfrowanie-danych", domain="sqlite", difficulty=5,
+    Task(key="sqlite-u-szyfrowanie-danych", domain="sqlite", level=6,
              title="SQLite: wrażliwe dane w pliku na dysku użytkownika",
              prompt=(
                  "Aplikacja desktopowa trzyma wrażliwe informacje w pliku na dysku użytkownika. "

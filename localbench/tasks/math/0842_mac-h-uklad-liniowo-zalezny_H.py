@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="mac-h-uklad-liniowo-zalezny", domain="macierze", difficulty=3,
+    Task(key="mac-h-uklad-liniowo-zalezny", domain="macierze", level=4,
              tags=["edge"],
              title="Macierze: wyznacznik zero i co z tego wynika (H)",
              prompt=(

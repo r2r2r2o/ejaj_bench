@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="csv-v-zaokraglanie-pieniedzy", domain="csv", difficulty=4, tags=["statyczna"],
+    Task(key="csv-v-zaokraglanie-pieniedzy", domain="csv", level=5, tags=["statyczna"],
              title="CSV: sumy pieniędzy po imporcie (very hard)",
              prompt=(
                  "Po imporcie CSV suma kolumny `kwota` w arkuszu różni się od sumy w bazie o kilka "

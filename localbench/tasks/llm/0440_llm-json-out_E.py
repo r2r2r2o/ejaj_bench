@@ -53,7 +53,7 @@ def _json_output_techniques(text: str, reference: str = '') -> tuple[float, str]
     return (1.0 if full else min(distinct / 3, 0.6)), detail
 
 _T: list[Task] = [
-    Task(key="llm-json-out", domain="llm", difficulty=2, lang="pl", title="LLM: wymuszanie JSON-a",
+    Task(key="llm-json-out", domain="llm", level=2, lang="pl", title="LLM: wymuszanie JSON-a",
          prompt=("Aplikacja z modelem językowym nie może przekazać użytkownikowi niepoprawnego składniowo JSON-a. "
                  "Podaj trzy różne techniki, po jednej na linię, i krótko opisz działanie każdej. "
                  "Zacznij od techniki, która może zagwarantować, że błędny JSON nie trafi do użytkownika."),

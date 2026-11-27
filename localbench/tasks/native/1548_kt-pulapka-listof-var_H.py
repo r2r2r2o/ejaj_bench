@@ -8,7 +8,7 @@ from __future__ import annotations
 from localbench.tasks import Task, register
 
 _T: list[Task] = [
-    Task(key="kt-pulapka-listof-var", domain="kotlin", kind="kotlin", difficulty=3,
+    Task(key="kt-pulapka-listof-var", domain="kotlin", kind="kotlin", level=4,
              tags=["edge", "struktury"],
              title="Kotlin: pułapka mutowalności listy",
              prompt=("Napisz program: `val a = mutableListOf(1, 2, 3)`, `val b = a`, "

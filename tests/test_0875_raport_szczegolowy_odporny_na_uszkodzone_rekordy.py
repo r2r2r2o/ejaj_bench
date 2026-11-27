@@ -23,8 +23,8 @@ def test_raport_szczegolowy_odporny_na_uszkodzone_rekordy(tmp_path):
     from localbench.answers_report import build_rows, write_csv, write_details
 
     warianty = {
-        "score tekst": [{"key": "mat-rownanie", "score": "0.5", "domain": "matematyka", "difficulty": 3}],
-        "score None": [{"key": "mat-rownanie", "score": None, "domain": "matematyka", "difficulty": 3}],
+        "score tekst": [{"key": "mat-rownanie", "score": "0.5", "domain": "matematyka"}],
+        "score None": [{"key": "mat-rownanie", "score": None, "domain": "matematyka"}],
         "tasks tekst": "nie-lista",
         "tasks dict": {"a": 1},
         "rekord string": ["x"],
@@ -42,7 +42,7 @@ def test_raport_szczegolowy_odporny_na_uszkodzone_rekordy(tmp_path):
 
     # poprawny rekord ze score jako tekst daje werdykt „częściowa 0.50”, nie wyjątek
     res = {"meta": {}, "models": [{"name": "m1", "quality": {"tasks": [
-        {"key": "mat-rownanie", "score": "0.5", "domain": "matematyka", "difficulty": 3}]}}]}
+        {"key": "mat-rownanie", "score": "0.5", "domain": "matematyka"}]}}]}
     rows = build_rows(res)
     assert len(rows) == 1 and "0.50" in rows[0]["verdict"], rows
 

@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="vb-u-lambda-domkniecie", domain="vbnet", tags=["statyczna"], difficulty=5,
+    Task(key="vb-u-lambda-domkniecie", domain="vbnet", tags=["statyczna"], level=6,
              title="VB.NET: domknięcie pętli i modyfikacja zmiennej",
              prompt=(
                  "W pętli `For i As Integer = 1 To 3` tworzysz trzy lambdy `Sub() Console.WriteLine(i)` "

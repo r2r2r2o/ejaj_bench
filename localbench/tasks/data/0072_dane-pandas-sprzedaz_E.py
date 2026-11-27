@@ -18,7 +18,7 @@ SALES_CSV = """data,region,produkt,sztuki,cena_jedn
 
 _T: list[Task] = [
     Task(
-        key="dane-pandas-sprzedaz", domain="dane", difficulty=2, lang="pl",
+        key="dane-pandas-sprzedaz", domain="dane", level=2, lang="pl",
         title="pandas: przychód i pivot",
         prompt=(
             "Plik `sales.csv` ma kolumny: data, region, produkt, sztuki, cena_jedn.\n"

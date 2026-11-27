@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="instr-h-liczba-a-slowo", domain="instrukcje", difficulty=3, tags=["edge", "statyczna"],
+    Task(key="instr-h-liczba-a-slowo", domain="instrukcje", level=4, tags=["edge", "statyczna"],
              title="Instrukcje: „dokładnie 5 słów” i granice liczenia (hard)",
              prompt=(
                  "Polecenie: „napisz dokładnie 5 słów, w tym odpowiedź”. Jak liczyć słowa i co "

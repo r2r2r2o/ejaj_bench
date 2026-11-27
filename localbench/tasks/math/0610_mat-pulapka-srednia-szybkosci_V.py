@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.tasks._internal.ext import has_num
 
 _T: list[Task] = [
-    Task(key="mat-pulapka-srednia-szybkosci", domain="matematyka", difficulty=4, lang="pl", tags=["edge"],
+    Task(key="mat-pulapka-srednia-szybkosci", domain="matematyka", level=5, lang="pl", tags=["edge"],
          title="Edge case: średnia prędkość",
          prompt=("Samochód przejechał 60 km z prędkością 60 km/h i wrócił z prędkością 30 km/h. "
                  "Jaka była średnia prędkość całej podróży? Format: `Średnia: <liczba> km/h`."),

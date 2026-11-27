@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key="c-h-brak-zakonczenia-nul", domain="c",
-             difficulty=3, tags=["edge"],
+             level=4, tags=["edge"],
              title="C: napis bez zakończenia NUL wypisuje śmieci (H)",
              prompt=(
                  "Program: `char buf[5]; memcpy(buf, \"hello\", 5); printf(\"%s\", buf);` "

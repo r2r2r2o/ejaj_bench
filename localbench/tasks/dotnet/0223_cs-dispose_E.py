@@ -38,7 +38,7 @@ CS_ONLY = "Zwróć tylko kod C# w bloku ```csharp, bez wyjaśnień."
 
 _T: list[Task] = [
     Task(
-        key="cs-dispose", domain="csharp", difficulty=2, lang="pl",
+        key="cs-dispose", domain="csharp", level=2, lang="pl",
         title="Wzorzec IDisposable",
         prompt=(
             "Napisz klasę `FileReader` implementującą `IDisposable` ze wzorcem Dispose(bool), która otwiera "

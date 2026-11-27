@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.tasks._internal.ext import kw
 
 _T: list[Task] = [
-    Task(key="tool-curl-json", domain="narzedzia", difficulty=2, lang="pl",
+    Task(key="tool-curl-json", domain="narzedzia", level=2, lang="pl",
          title="Narzędzia: curl — POST z JSON",
          prompt=("Napisz polecenie `curl`, które wyśle POST z JSON-em `{\"name\": \"Ala\"}` na "
                  "`https://api.example.com/users`. Format: `curl ...`."),

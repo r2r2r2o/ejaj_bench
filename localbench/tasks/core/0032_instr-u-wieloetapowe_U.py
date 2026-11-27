@@ -22,7 +22,7 @@ def _wieloetapowe(text: str, _reference: str = '') -> tuple[float, str]:
     return (1.0 if good else 0.0), f'wynik={result}, dlugosci={lengths}, sortowanie={sorted_values}, liczba_slow={count}'
 
 _T: list[Task] = [
-    Task(key="instr-u-wieloetapowe", domain="instrukcje", difficulty=5, tags=["statyczna"],
+    Task(key="instr-u-wieloetapowe", domain="instrukcje", level=6, tags=["statyczna"],
              title="Instrukcje: łańcuch przekształceń (ultra hard)",
              prompt=(
                  "Wykonaj dokładnie tę sekwencję na zdaniu „Ala ma kota”:\n"

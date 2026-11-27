@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="azure-v-funkcja-zimna", domain="azure", difficulty=4,
+    Task(key="azure-v-funkcja-zimna", domain="azure", level=5,
              tags=["statyczna"],
              title="Azure: pierwsze wywołanie funkcji trwa kilka sekund",
              prompt=(

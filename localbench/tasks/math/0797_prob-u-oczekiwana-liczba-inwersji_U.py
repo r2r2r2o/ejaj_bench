@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key="prob-u-oczekiwana-liczba-inwersji", domain="probabilistyka",
-             difficulty=5,
+             level=6,
              title="Probabilistyka: ile par w złej kolejności (U)",
              prompt=(
                  "Losowa permutacja n elementów. Student twierdzi, że „skoro średnio połowa par "

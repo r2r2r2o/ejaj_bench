@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="k8s-h-usluga-nie-osiagalna", domain="kubernetes", difficulty=3,
+    Task(key="k8s-h-usluga-nie-osiagalna", domain="kubernetes", level=4,
              tags=["edge", "statyczna"],
              title="Kubernetes: usługa istnieje, ale nie kieruje ruchu",
              prompt=(

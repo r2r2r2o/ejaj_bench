@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="ts-h-type-guard", domain="typescript", difficulty=3, tags=["edge", "statyczna"],
+    Task(key="ts-h-type-guard", domain="typescript", level=4, tags=["edge", "statyczna"],
              title="TypeScript: zawężanie a type guard (hard)",
              prompt=(
                  "Funkcja przyjmuje `string | number` i w gałęzi `if (typeof x === 'string')` "

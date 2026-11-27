@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="aws-v-lambda-zimny-start", domain="aws", difficulty=4, tags=["statyczna"],
+    Task(key="aws-v-lambda-zimny-start", domain="aws", level=5, tags=["statyczna"],
              title="AWS: Lambda wolna tylko czasem (very hard)",
              prompt=(
                  "Funkcja Lambda działa szybko w testach, ale użytkownicy skarżą się na 3-sekundowe "

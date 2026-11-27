@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="instr-u-lancuch-przeksztalcen", domain="instrukcje", difficulty=5, tags=["statyczna"],
+    Task(key="instr-u-lancuch-przeksztalcen", domain="instrukcje", level=6, tags=["statyczna"],
              title="Instrukcje: łańcuch przekształceń tekstu (ultra hard)",
              prompt=(
                  "Weź słowo PROGRAMOWANIE. Usuń wszystkie litery A i O. Odwróć wynik. Podaj "

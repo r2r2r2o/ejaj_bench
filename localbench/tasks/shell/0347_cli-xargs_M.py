@@ -37,7 +37,7 @@ def _ps_evaluator(required: list[str], forbidden: list[str] | None = None):
 
 _T: list[Task] = [
     Task(
-        key="cli-xargs", domain="bash", difficulty=3, lang="pl",
+        key="cli-xargs", domain="bash", level=3, lang="pl",
         title="CLI: potoki i xargs",
         prompt=(
             "Napisz potok powłoki, który znajdzie w `./build` pliki `.tmp`, posortuje je po rozmiarze malejąco, "

@@ -11,7 +11,7 @@ from localbench.tasks._internal.probability_result import probability_with_reaso
 
 _T: list[Task] = [
     Task(key="prawd-v-bez-zwracania-i-wzor", domain="prawdopodobienstwo",
-             difficulty=4,
+             level=5,
              title="Prawdopodobieństwo: dwa asy z talii bez zwracania (V)",
              prompt=(
                  "Z talii 52 kart losujesz dwie karty bez zwracania. Student liczy "

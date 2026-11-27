@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="anomalie-duplikaty-czasu", domain="anomalie", difficulty=3,
+    Task(key="anomalie-duplikaty-czasu", domain="anomalie", level=3,
              title="Wykrywanie anomalii: powtórzone timestampy",
              prompt=("Logi: 10:00:01, 10:00:02, 10:00:03, 10:00:03, 10:00:04, 10:00:04, "
                      "10:00:04, 10:00:05. Policz powtarzające się znaczniki czasu i wyjaśnij, "

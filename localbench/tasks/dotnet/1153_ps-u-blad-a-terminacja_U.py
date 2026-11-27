@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key='ps-u-blad-a-terminacja', domain='powershell',
-             difficulty=5,
+             level=6,
              tags=['statyczna'],
              title='PowerShell: polecenie nie zatrzymuje skryptu (U)',
              prompt='Skrypt ma kończyć się na błędzie, ale mimo błędu leci dalej. Co decyduje o tym, czy błąd jest kończący, i jak wymusić zatrzymanie?',

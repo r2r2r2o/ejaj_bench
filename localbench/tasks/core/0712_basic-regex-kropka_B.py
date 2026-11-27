@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.tasks._internal.ext import kw
 
 _T: list[Task] = [
-    Task(key="basic-regex-kropka", domain="regex", difficulty=1, lang="pl", title="Regex: co robi kropka",
+    Task(key="basic-regex-kropka", domain="regex", level=1, lang="pl", title="Regex: co robi kropka",
          prompt="Co dopasowuje `.` w regexie i jak dopasować literalną kropkę? Jedno zdanie dla każdego.",
          max_tokens=200, evaluator=kw([("dowolny znak", ["dowoln", "any", "jeden znak", "znak (z wyjątkiem", "poza nowa"]),
                                         ("escape", ["\\.", "escape", "backslash", "\\."])]),

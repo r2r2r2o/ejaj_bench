@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="aws-h-budzet-vs-blokada", domain="aws", difficulty=3, tags=["edge", "statyczna"],
+    Task(key="aws-h-budzet-vs-blokada", domain="aws", level=4, tags=["edge", "statyczna"],
              title="AWS: budżet (budget) a blokada konta (hard)",
              prompt=(
                  "Wdrożyłeś alert budżetowy na 100 USD i przy 120 USD nic się nie stało — nikt "

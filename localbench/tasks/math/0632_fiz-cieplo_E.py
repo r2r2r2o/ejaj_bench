@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.tasks._internal.ext import has_num
 
 _T: list[Task] = [
-    Task(key="fiz-cieplo", domain="fizyka", difficulty=2, lang="pl", title="Fizyka: ciepło właściwe",
+    Task(key="fiz-cieplo", domain="fizyka", level=2, lang="pl", title="Fizyka: ciepło właściwe",
          prompt=("Ile energii trzeba, by ogrzać 2 kg wody o 30 K? Ciepło właściwe wody 4200 J/(kg·K). "
                  "Podaj w kJ. Format: `Q = <liczba> kJ`."),
          max_tokens=700,

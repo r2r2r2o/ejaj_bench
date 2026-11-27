@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.tasks._internal.ext import kw
 
 _T: list[Task] = [
-    Task(key="edge-przelanie", domain="logika", difficulty=3, lang="pl", tags=["edge"],
+    Task(key="edge-przelanie", domain="logika", level=4, lang="pl", tags=["edge"],
          title="Zagadka: przelewanie wody",
          prompt=("Masz naczynia 3 l i 5 l oraz nieograniczone źródło wody. Jak odmierzyć dokładnie 4 l? "
                  "Podaj sekwencję kroków (minimalną liczbę przelewań)."),

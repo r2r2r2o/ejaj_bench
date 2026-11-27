@@ -39,7 +39,7 @@ def _rot13(text: str) -> tuple[float, str]:
     return round(score, 2), f"szyfrogram={'ok' if cipher_ok else 'NIE'} | wyjasnienie={'ok' if expl_ok else 'NIE'}"
 
 _T: list[Task] = [
-    Task(key="crypto-rot13", domain="kryptografia", difficulty=1, lang="pl",
+    Task(key="crypto-rot13", domain="kryptografia", level=1, lang="pl",
          title="Kryptografia: ROT13 (banalne)",
          prompt="Zaszyfruj ROT13 słowo `Hello` i wyjaśnij jednym zdaniem, dlaczego ROT13 to nie szyfrowanie. "
                 "Format: `ROT13: <wynik>` + jedno zdanie.",

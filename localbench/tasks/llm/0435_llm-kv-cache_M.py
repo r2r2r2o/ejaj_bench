@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.tasks._internal.ext import kw
 
 _T: list[Task] = [
-    Task(key="llm-kv-cache", domain="llm", difficulty=3, lang="pl", title="LLM: KV cache i prefill",
+    Task(key="llm-kv-cache", domain="llm", level=3, lang="pl", title="LLM: KV cache i prefill",
          prompt=("Wyjaśnij rolę KV cache w generacji i dlaczego prefill jest liczony inaczej niż decode. "
                  "Jak `-fa` (flash attention) i `-b/-ub` wpływają na te fazy w llama.cpp?"),
          max_tokens=900,

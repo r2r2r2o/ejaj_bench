@@ -10,7 +10,7 @@ from localbench.static_eval import must_have, reject_specific_claim
 
 _T: list[Task] = [
     Task(key='crypto-v-iv-wielokrotny', domain='kryptografia',
-             difficulty=4,
+             level=5,
              tags=[],
              title='Kryptografia: ten sam wektor inicjujący (V)',
              prompt='Szyfrowanie w trybie CBC z losowym kluczem, ale stałym wektorem inicjującym. Szyfrogram wygląda dobrze, a mimo to ujawnia wzorce. Co i dlaczego?',

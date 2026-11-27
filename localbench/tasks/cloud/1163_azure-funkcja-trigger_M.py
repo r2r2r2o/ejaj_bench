@@ -12,7 +12,7 @@ import json
 STATIC = ["statyczna"]
 
 _T: list[Task] = [
-    Task(key="azure-funkcja-trigger", domain="azure", difficulty=3, tags=STATIC,
+    Task(key="azure-funkcja-trigger", domain="azure", level=3, tags=STATIC,
              title="Azure Functions: trigger HTTP",
              prompt=("Napisz funkcję Azure Functions (Python) z triggerem HTTP, która zwraca "
                      "`{'status': 'ok'}`. Pokaż dekorator `@app.route` albo `function.json` "

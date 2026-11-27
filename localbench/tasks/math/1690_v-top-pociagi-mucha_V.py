@@ -8,7 +8,7 @@ from __future__ import annotations
 from localbench.tasks import number_is, Task, register
 
 _T: list[Task] = [
-    Task(key="v-top-pociagi-mucha", domain="matematyka", difficulty=4,
+    Task(key="v-top-pociagi-mucha", domain="matematyka", level=5,
              title="Matematyka: mucha między dwoma pociągami",
              prompt=(
                  "Dwa pociągi jadą naprzeciw siebie po tym samym torze, dzieli je 300 km. "

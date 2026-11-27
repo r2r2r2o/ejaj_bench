@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="androidsdk-u-monorepo-budowa", domain="androidsdk", difficulty=5,
+    Task(key="androidsdk-u-monorepo-budowa", domain="androidsdk", level=6,
              tags=["statyczna"],
              title="Android SDK: monorepo buduje wszystko przy każdej zmianie",
              prompt=(

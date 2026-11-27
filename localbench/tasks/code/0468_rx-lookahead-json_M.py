@@ -10,7 +10,7 @@ from localbench.tasks._internal.ext import kw
 import json
 
 _T: list[Task] = [
-    Task(key="rx-lookahead-json", domain="regex", difficulty=3, lang="pl", title="Pułapka: regex a JSON",
+    Task(key="rx-lookahead-json", domain="regex", level=3, lang="pl", title="Pułapka: regex a JSON",
          prompt=("Dlaczego parsowanie JSON-a wyrażeniem regularnym jest złym pomysłem? Podaj dwa konkretne "
                  "przypadki, w których regex zawodzi, i jedno poprawne podejście."),
          max_tokens=1000,

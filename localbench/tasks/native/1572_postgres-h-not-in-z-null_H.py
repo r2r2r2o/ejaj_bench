@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key="postgres-h-not-in-z-null", domain="postgres",
-             difficulty=3, tags=["edge"],
+             level=4, tags=["edge"],
              title="PostgreSQL: NOT IN z NULL zwraca zero wierszy (H)",
              prompt=(
                  "Zapytanie `SELECT * FROM klienci WHERE id NOT IN (SELECT klient_id FROM zamowienia) "

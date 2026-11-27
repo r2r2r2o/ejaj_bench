@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key='androidsdk-v-uprawnienie-odmowa', domain='androidsdk',
-             difficulty=4,
+             level=5,
              tags=['statyczna'],
              title='Android SDK: uprawnienie zadeklarowane, a dostęp odmówiony (V)',
              prompt='Manifest zawiera deklarację uprawnienia, a wywołanie kończy się błędem bezpieczeństwa. Na nowszym systemie działa jeszcze inaczej. Co trzeba sprawdzić?',

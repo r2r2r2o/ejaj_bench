@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key='ps-v-obiekt-a-tekst', domain='powershell',
-             difficulty=4,
+             level=5,
              tags=['statyczna'],
              title='PowerShell: obiekt a tekst w potoku (V)',
              prompt='Polecenie zwraca jedną wartość przy jednym elemencie i tablicę przy wielu, a porównanie zachowuje się różnie. Co decyduje o wyniku i jak wymusić stały typ?',

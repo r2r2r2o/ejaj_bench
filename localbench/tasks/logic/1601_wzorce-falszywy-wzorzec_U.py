@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="wzorce-falszywy-wzorzec", domain="wzorce", difficulty=5,
+    Task(key="wzorce-falszywy-wzorzec", domain="wzorce", level=6,
              title="Wykrywanie wzorców: kiedy wzorzec jest przypadkiem (ekstremalne)",
              prompt=("W 20 kolejnych rzutach monetą wypadło: O O R R O R R R O O R O R R O R R O R R "
                      "(O=orzeł, R=reszka). Kolega mówi: „Widać wyraźny wzorzec, co drugi to reszka, "

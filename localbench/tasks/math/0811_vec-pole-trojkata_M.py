@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.tasks._internal.ext import has_num
 
 _T: list[Task] = [
-    Task(key="vec-pole-trojkata", domain="wektory", difficulty=3, lang="pl",
+    Task(key="vec-pole-trojkata", domain="wektory", level=3, lang="pl",
          title="Wektory: pole trójkąta z wektorów",
          prompt=("Pole trójkąta o wierzchołkach A = (0,0,0), B = (4,1,0), C = (2,3,0) to połowa długości "
                  "iloczynu wektorowego AB × AC. Podaj pole. Format: `Pole: <liczba>`."),

@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="kt-u-anulowanie-pracy", domain="kotlin", difficulty=5,
+    Task(key="kt-u-anulowanie-pracy", domain="kotlin", level=6,
              title="Kotlin: anulowane zadanie dalej pracuje i pisze do bazy",
              prompt=(
                  "Zadanie anulowane przez użytkownika nie kończy się: dalej wysyła żądania i "

@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key="postgres-v-transakcja-bez-zakonczenia", domain="postgres",
-             difficulty=4,
+             level=5,
              title="PostgreSQL: sesja trzyma blokadę od godziny (V)",
              prompt=(
                  "Aplikacja otwiera transakcję, wykonuje kilka zapytań i — w jednej ze ścieżek "

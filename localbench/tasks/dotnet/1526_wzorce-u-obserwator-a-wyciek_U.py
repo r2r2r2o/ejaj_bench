@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key='wzorce-u-obserwator-a-wyciek', domain='wzorce',
-             difficulty=5,
+             level=6,
              tags=[],
              title='Wzorce: obserwatorzy nie są usuwani (U)',
              prompt='Aplikacja działa coraz wolniej po każdej aktualizacji widoku, a obiekty nie znikają z pamięci. Wzorzec obserwatora jest używany poprawnie. Co jest niedopatrzeniem?',

@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="k8s-u-obciazenie-i-skala", domain="kubernetes", difficulty=5,
+    Task(key="k8s-u-obciazenie-i-skala", domain="kubernetes", level=6,
              tags=["statyczna"],
              title="Kubernetes: automatyczne skalowanie nie nadąża za ruchem",
              prompt=(

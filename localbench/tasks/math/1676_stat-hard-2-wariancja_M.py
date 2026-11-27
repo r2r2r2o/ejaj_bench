@@ -8,7 +8,7 @@ from __future__ import annotations
 from localbench.tasks import number_is, Task, register
 
 _T: list[Task] = [
-    Task(key="stat-hard-2-wariancja", domain="statystyka", difficulty=3,
+    Task(key="stat-hard-2-wariancja", domain="statystyka", level=3,
              title="Statystyka: wariancja z próby vs z populacji",
              prompt=("Zbiór: 2, 4, 4, 4, 5, 5, 7, 9. Podaj wariancję jako **estymator z próby** "
                      "(dzielenie przez n−1). Wynik podaj z dokładnością do dwóch miejsc."),

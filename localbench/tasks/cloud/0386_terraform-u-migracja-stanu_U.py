@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="terraform-u-migracja-stanu", domain="terraform", difficulty=5, tags=["statyczna"],
+    Task(key="terraform-u-migracja-stanu", domain="terraform", level=6, tags=["statyczna"],
              title="Terraform: przeniesienie zasobu do modułu (ultra hard)",
              prompt=(
                  "Przenosisz zasoby do modułu. Terraform chce je zniszczyć i utworzyć od nowa. "

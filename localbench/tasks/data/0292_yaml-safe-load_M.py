@@ -24,7 +24,7 @@ def _yaml_safety(text: str) -> tuple[float, str]:
 
 _T: list[Task] = [
     Task(
-        key="yaml-safe-load", domain="json", difficulty=3, lang="pl",
+        key="yaml-safe-load", domain="json", level=3, lang="pl",
         title="YAML: bezpieczne parsowanie i pułapki",
         prompt=(
             # F0486: w PyYAML 6 brak Loader to TypeError — grupy punktują

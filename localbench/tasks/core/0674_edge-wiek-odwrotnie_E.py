@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.tasks._internal.ext import has_num
 
 _T: list[Task] = [
-    Task(key="edge-wiek-odwrotnie", domain="logika", difficulty=2, lang="pl", tags=["edge"],
+    Task(key="edge-wiek-odwrotnie", domain="logika", level=2, lang="pl", tags=["edge"],
          title="Pułapka: ile lat ma siostra",
          prompt=("Gdy miałem 6 lat, moja siostra miała połowę mojego wieku. Teraz mam 40 lat. Ile ma siostra? "
                  "Format: `Siostra: <liczba> lat`."),

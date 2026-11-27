@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="xml-u-mieszany-model", domain="xml", difficulty=5, tags=["statyczna"],
+    Task(key="xml-u-mieszany-model", domain="xml", level=6, tags=["statyczna"],
              title="XML: model mieszany i jego modelowanie (ultra hard)",
              prompt=(
                  "Potrzebujesz oznaczyć fragmenty tekstu (np. `<b>`, `<i>`) w akapitach. Jak "

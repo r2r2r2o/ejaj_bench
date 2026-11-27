@@ -31,7 +31,7 @@ def test_blad_ewaluatora_to_pominiecie_nie_zero_modelu():
     def psujacy(text, ref=""):
         raise ValueError("preexec_fn is not supported on Windows platforms")
 
-    zad = Task(key="test-ewaluator", domain="git", difficulty=2, level=2, lang="pl",
+    zad = Task(key="test-ewaluator", domain="git", level=2, lang="pl",
                title="t", prompt="p", max_tokens=100, evaluator=psujacy)
 
     try:

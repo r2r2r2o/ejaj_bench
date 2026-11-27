@@ -49,7 +49,7 @@ def _logika(prawda: list[str], falsz: list[str] | None = None,
     return _ev
 
 _T: list[Task] = [
-    Task(key="fil-m-gettier", domain="filozofia", difficulty=3,
+    Task(key="fil-m-gettier", domain="filozofia", level=3,
              title="Epistemologia: problem Gettiera",
              prompt=(
                  "Masz uzasadnione przekonanie, które okazuje się prawdziwe — ale tylko "

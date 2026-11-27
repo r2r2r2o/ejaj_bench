@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="c-u-funkcja-w-obsludze-sygnalu", domain="c", difficulty=5,
+    Task(key="c-u-funkcja-w-obsludze-sygnalu", domain="c", level=6,
              tags=["edge"],
              title="C: printf w obsłudze sygnału zawiesza program (U)",
              prompt=(

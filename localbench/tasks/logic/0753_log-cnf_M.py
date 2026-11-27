@@ -29,7 +29,7 @@ def _cnf(text: str) -> tuple[float, str]:
     return (1.0, "poprawna koniunkcja klauzul") if ok else (0.0, "błędne klauzule CNF")
 
 _T: list[Task] = [
-    Task(key="log-cnf", domain="logika", difficulty=3, lang="pl",
+    Task(key="log-cnf", domain="logika", level=3, lang="pl",
          title="Logika: postać CNF",
          prompt=("Zapisz w CNF formułę (A → B) ∧ (B → C). Format: `CNF: <formuła>`."),
          max_tokens=300,

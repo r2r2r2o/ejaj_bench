@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.tasks._internal.ext import rx
 
 _T: list[Task] = [
-    Task(key="rx-pesel", domain="regex", difficulty=2, lang="pl", title="Regex: walidacja PESEL",
+    Task(key="rx-pesel", domain="regex", level=2, lang="pl", title="Regex: walidacja PESEL",
          prompt=("Napisz wyrażenie regularne dopasowujące **poprawnie sformatowany** PESEL (11 cyfr) "
                  "jako cały string. Zwróć sam wzorzec w ```regex."),
          max_tokens=350,

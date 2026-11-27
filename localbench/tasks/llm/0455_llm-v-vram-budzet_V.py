@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="llm-v-vram-budzet", domain="llm", difficulty=4,
+    Task(key="llm-v-vram-budzet", domain="llm", level=5,
              title="LLM: budżet pamięci karty",
              prompt=(
                  "Model ma 7 mld parametrów zapisanych w 4 bitach, okno 32 tys. tokenów i równoległe "

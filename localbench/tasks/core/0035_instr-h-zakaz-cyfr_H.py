@@ -29,7 +29,7 @@ def _zakaz_cyfr(text: str, reference: str = '') -> tuple[float, str]:
     return ok
 
 _T: list[Task] = [
-    Task(key="instr-h-zakaz-cyfr", domain="instrukcje", difficulty=3, tags=["edge", "statyczna"],
+    Task(key="instr-h-zakaz-cyfr", domain="instrukcje", level=4, tags=["edge", "statyczna"],
              title="Instrukcje: odpowiedź bez cyfr (hard)",
              prompt=(
                  "Masz opisać wynik dziewięciu pomnożonych przez siedem, nie używając żadnej "

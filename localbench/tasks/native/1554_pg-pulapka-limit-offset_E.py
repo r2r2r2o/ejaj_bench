@@ -28,7 +28,7 @@ INSERT INTO zamowienia VALUES
 """
 
 _T: list[Task] = [
-    Task(key="pg-pulapka-limit-offset", domain="postgres", kind="postgres", difficulty=2,
+    Task(key="pg-pulapka-limit-offset", domain="postgres", kind="postgres", level=2,
              tags=["edge"],
              title="PostgreSQL: pułapka LIMIT bez ORDER BY",
              prompt=("Chcesz „3 najdroższe zamówienia”. Kolega napisał "

@@ -8,7 +8,7 @@ import re
 import importlib.util
 import pytest
 import pathlib
-pytestmark = pytest.mark.toolchain
+pytestmark = [pytest.mark.toolchain]
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 

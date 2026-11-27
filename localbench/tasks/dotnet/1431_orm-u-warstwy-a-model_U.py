@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="orm-u-warstwy-a-model", domain="orm", difficulty=5,
+    Task(key="orm-u-warstwy-a-model", domain="orm", level=6,
              tags=["statyczna"],
              title="ORM: encje przeciekają do całej aplikacji",
              prompt=(

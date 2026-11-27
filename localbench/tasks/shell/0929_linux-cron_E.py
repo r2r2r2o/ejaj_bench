@@ -19,7 +19,7 @@ def _cron(text: str) -> tuple[float, str]:
     return 0.0, "oczekiwano wpisu */5 * * * * <polecenie>"
 
 _T: list[Task] = [
-    Task(key="linux-cron", domain="linux", difficulty=2, lang="pl",
+    Task(key="linux-cron", domain="linux", level=2, lang="pl",
          title="Linux: cron co 5 minut",
          prompt="Podaj wpis crona uruchamiający `/usr/local/bin/job` co 5 minut. Format: `Wpis: ...`.",
          max_tokens=250,

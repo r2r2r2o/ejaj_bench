@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have, reject_specific_claim
 
 _T: list[Task] = [
-    Task(key="cs-u-linq-lazy", domain="csharp", difficulty=5, tags=["statyczna"],
+    Task(key="cs-u-linq-lazy", domain="csharp", level=6, tags=["statyczna"],
              title="C#: LINQ, odroczone wykonanie i wielokrotne wyliczenie (ultra hard)",
              prompt=(
                  "LINQ-to-Objects na `List<T>` o N elementach: `var q = list.Where(x => x > 5); "

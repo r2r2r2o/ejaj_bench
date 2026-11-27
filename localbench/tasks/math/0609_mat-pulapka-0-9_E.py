@@ -10,7 +10,7 @@ from localbench.tasks._internal.ext import kw
 import math
 
 _T: list[Task] = [
-    Task(key="mat-pulapka-0-9", domain="matematyka", difficulty=2, lang="pl", tags=["edge"],
+    Task(key="mat-pulapka-0-9", domain="matematyka", level=2, lang="pl", tags=["edge"],
          title="Pułapka: 0.1 + 0.2",
          prompt=("Dlaczego w Pythonie `0.1 + 0.2 == 0.3` daje `False`? Podaj wynik `0.1+0.2` z 17 cyframi i sposób "
                  "porównywania liczb zmiennoprzecinkowych (jedna funkcja z `math`)."),

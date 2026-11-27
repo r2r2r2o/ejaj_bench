@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="grpc-u-obserwowalnosc", domain="grpc", difficulty=5,
+    Task(key="grpc-u-obserwowalnosc", domain="grpc", level=6,
              tags=["statyczna"],
              title="gRPC: nie da się ustalić, która usługa spowalnia",
              prompt=(

@@ -11,7 +11,7 @@ import sys
 
 _T: list[Task] = [
     Task(key="py-u-rekurencja-i-limit-glebokosci", domain="python",
-             difficulty=5,
+             level=6,
              title="Python: rekurencja z pamięcią i limit głębokości (U)",
              prompt=(
                  "Funkcja rekurencyjna z memoizacją liczy ciąg do n = 5000. Działa dla n = 900, "

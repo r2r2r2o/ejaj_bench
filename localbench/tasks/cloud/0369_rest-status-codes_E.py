@@ -50,7 +50,7 @@ def _status_codes(text: str) -> tuple[float, str]:
 
 _T: list[Task] = [
     Task(
-        key="rest-status-codes", domain="rest", difficulty=2, lang="pl",
+        key="rest-status-codes", domain="rest", level=2, lang="pl",
         title="REST: dobór kodów odpowiedzi",
         prompt=(
             "Dla operacji `POST /invoices` wskaż kod sukcesu i kod dla: brak pola wymaganego, niepoprawny JSON, "

@@ -20,7 +20,7 @@ def _cli_cw(text: str) -> tuple[float, str]:
 
 _T: list[Task] = [
     Task(
-        key="aws-cli-cloudwatch", domain="aws", difficulty=3, lang="pl",
+        key="aws-cli-cloudwatch", domain="aws", level=3, lang="pl",
         title="AWS CLI: CloudWatch Logs Insights",
         prompt=(
             "Napisz polecenie AWS CLI uruchamiające zapytanie CloudWatch Logs Insights na grupie "

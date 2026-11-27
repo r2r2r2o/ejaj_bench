@@ -9,7 +9,7 @@ from localbench.tasks import number_is, Task, register
 
 _T: list[Task] = [
     Task(
-        key="zagadka-slimaki", domain="logika", difficulty=3, lang="pl", tags=["zagadka"],
+        key="zagadka-slimaki", domain="logika", level=3, lang="pl", tags=["zagadka"],
         title="Zagadka: ślimak na studni",
         prompt=(
             "Ślimak wspina się po ścianie studni głębokiej na 10 m. W ciągu dnia wchodzi 3 m, w nocy zsuwa się "

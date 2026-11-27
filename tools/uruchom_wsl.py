@@ -331,9 +331,10 @@ def linux_worker(payload: dict) -> int:
             console = ConsoleLog(out / "wsl-console.log")
             
             console.line(f"PATH: {env['PATH']}")
-            for tool in ("node", "kotlinc", "java"):
-                console.line(f"  {tool}: {shutil.which(tool, path=env['PATH']) or 'BRAK'}")
-                
+            # Świadomie BEZ wypisywania ścieżek node/kotlinc/java: `PATH:` powyżej
+            # niesie tę samą informację, a trzy dodatkowe linie przy każdym
+            # `--prepare` tylko zaśmiecają konsolę (zgłoszenie z Windows/WSL).
+
             copy_snapshot(source, repo, payload["files"], cancelled)
             if cancelled():
                 rc = 130

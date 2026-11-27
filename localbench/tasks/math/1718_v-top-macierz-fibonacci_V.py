@@ -8,7 +8,7 @@ from __future__ import annotations
 from localbench.tasks import number_is, Task, register
 
 _T: list[Task] = [
-    Task(key="v-top-macierz-fibonacci", domain="macierze", difficulty=4,
+    Task(key="v-top-macierz-fibonacci", domain="macierze", level=5,
              title="Macierze: 100. potęga macierzy Fibonacciego",
              prompt=(
                  "Dana jest macierz A = [[1, 1], [1, 0]].\n"

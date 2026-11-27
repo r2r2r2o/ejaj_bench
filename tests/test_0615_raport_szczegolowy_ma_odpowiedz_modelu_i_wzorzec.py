@@ -18,10 +18,8 @@ def test_raport_szczegolowy_ma_odpowiedz_modelu_i_wzorzec(tmp_path):
         "models": [{
             "name": "model-a",
             "quality": {"tasks": [
-                {"key": "zagadka-bocian", "domain": "logika", "title": "Bocian", "difficulty": 2,
-                 "score": 0.0, "answer": "Odpowiedź: 6", "detail": "źle"},
-                {"key": "sprzedaz-sql", "domain": "dane", "title": "SQL", "difficulty": 2,
-                 "score": 1.0, "answer": "SELECT 1", "detail": "ok"},
+                {"key": "zagadka-bocian", "domain": "logika", "title": "Bocian", "score": 0.0, "answer": "Odpowiedź: 6", "detail": "źle"},
+                {"key": "sprzedaz-sql", "domain": "dane", "title": "SQL", "score": 1.0, "answer": "SELECT 1", "detail": "ok"},
             ]},
         }],
     }

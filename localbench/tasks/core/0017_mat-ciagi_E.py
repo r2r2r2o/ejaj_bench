@@ -9,7 +9,7 @@ from localbench.tasks import number_is, Task, register
 
 _T: list[Task] = [
     Task(
-        key="mat-ciagi", domain="matematyka", difficulty=2,
+        key="mat-ciagi", domain="matematyka", level=2,
         title="Suma ciągu arytmetycznego",
         prompt="Ile wynosi suma liczb od 1 do 100 włącznie? Podaj tylko liczbę.",
         max_tokens=250,

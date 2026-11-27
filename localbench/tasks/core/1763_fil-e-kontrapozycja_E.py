@@ -17,7 +17,7 @@ def _kontrapozycja(text: str) -> tuple[float, str]:
     return (1.0, "poprawna kontrapozycja") if ok else (0.0, "wymagane: niepodzielna przez 2 implikuje niepodzielna przez 4")
 
 _T: list[Task] = [
-    Task(key="fil-e-kontrapozycja", domain="filozofia", difficulty=2,
+    Task(key="fil-e-kontrapozycja", domain="filozofia", level=2,
              title="Logika: kontrapozycja",
              prompt=(
                  "Zdanie: „Jeśli liczba jest podzielna przez 4, to jest podzielna przez 2”. "

@@ -18,7 +18,7 @@ def _nieskonczonosc_pierwszych(text: str, _reference: str = '') -> tuple[float, 
     return score, 'dowód: założenie, iloczyn, dzielnik spoza listy, sprzeczność'
 
 _T: list[Task] = [
-    Task(key="fil-v-dowód-nieskończoności", domain="filozofia", difficulty=4,
+    Task(key="fil-v-dowód-nieskończoności", domain="filozofia", level=5,
              title="Logika: dowód przez sprzeczność",
              prompt=(
                  "Udowodnij, że nie istnieje największa liczba pierwsza. "

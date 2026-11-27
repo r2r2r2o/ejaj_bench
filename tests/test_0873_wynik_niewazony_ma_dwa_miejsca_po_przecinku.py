@@ -21,9 +21,9 @@ def test_wynik_niewazony_ma_dwa_miejsca_po_przecinku():
     from localbench.quality import summarize
 
     recs = [
-        {"key": "a", "domain": "d", "difficulty": 1, "level": "B", "score": 1.0},
-        {"key": "b", "domain": "d", "difficulty": 1, "level": "B", "score": 1.0},
-        {"key": "c", "domain": "d", "difficulty": 1, "level": "B", "score": 0.0},
+        {"key": "a", "domain": "d", "level": "B", "score": 1.0},
+        {"key": "b", "domain": "d", "level": "B", "score": 1.0},
+        {"key": "c", "domain": "d", "level": "B", "score": 0.0},
     ]
     r = summarize(recs)
     assert r["pct"] == 66.67
@@ -31,10 +31,10 @@ def test_wynik_niewazony_ma_dwa_miejsca_po_przecinku():
 
     # wynik, który przy 1 miejscu wyglądałby na pełny: 2/3 = 66.67, nie 66.7
     recs2 = [
-        {"key": "a", "domain": "d", "difficulty": 2, "level": "E", "score": 1.0},
-        {"key": "b", "domain": "d", "difficulty": 2, "level": "E", "score": 1.0},
-        {"key": "c", "domain": "d", "difficulty": 2, "level": "E", "score": 1.0},
-        {"key": "d", "domain": "d", "difficulty": 2, "level": "E", "score": 0.0},
+        {"key": "a", "domain": "d", "level": "E", "score": 1.0},
+        {"key": "b", "domain": "d", "level": "E", "score": 1.0},
+        {"key": "c", "domain": "d", "level": "E", "score": 1.0},
+        {"key": "d", "domain": "d", "level": "E", "score": 0.0},
     ]
     assert summarize(recs2)["pct_unweighted"] == 75.0
 

@@ -31,7 +31,7 @@ def _eval_bocian(text: str) -> tuple[float, str]:
 
 _T: list[Task] = [
     Task(
-        key="zagadka-bocian", domain="logika", difficulty=2, lang="pl", tags=["zagadka"],
+        key="zagadka-bocian", domain="logika", level=2, lang="pl", tags=["zagadka"],
         title="Zagadka: bocian i szpak",
         prompt=(
             "A było to tak:\n"

@@ -10,7 +10,7 @@ from localbench.static_eval import must_have, reject_specific_claim
 
 _T: list[Task] = [
     Task(key='git-u-rebase-push-force', domain='git',
-             difficulty=5,
+             level=6,
              tags=[],
              title='Git: rebase na gałęzi współdzielonej (U)',
              prompt='Po rebase’ie własnej gałęzi wypchnięcie wymaga wymuszenia, a po nim współpracownik traci swoje commity. Co dokładnie się stało i czym różnią się warianty wymuszenia?',

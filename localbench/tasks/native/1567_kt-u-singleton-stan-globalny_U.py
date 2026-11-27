@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="kt-u-singleton-stan-globalny", domain="kotlin", difficulty=5,
+    Task(key="kt-u-singleton-stan-globalny", domain="kotlin", level=6,
              title="Kotlin: obiekt globalny miesza dane między testami i wątkami",
              prompt=(
                  "Aplikacja ma jeden globalny obiekt trzymający konfigurację i kolejkę zadań. "

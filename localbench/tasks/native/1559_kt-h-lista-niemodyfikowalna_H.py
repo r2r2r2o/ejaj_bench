@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="kt-h-lista-niemodyfikowalna", domain="kotlin", difficulty=3,
+    Task(key="kt-h-lista-niemodyfikowalna", domain="kotlin", level=4,
              tags=["edge"],
              title="Kotlin: lista tylko do odczytu zmienia zawartość",
              prompt=(

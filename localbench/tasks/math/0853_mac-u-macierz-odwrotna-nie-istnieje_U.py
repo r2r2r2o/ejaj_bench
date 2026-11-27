@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key='mac-u-macierz-odwrotna-nie-istnieje', domain='macierze',
-             difficulty=5,
+             level=6,
              tags=[],
              title='Macierze: odwracanie macierzy osobliwej (U)',
              prompt='Układ równań ma nieskończenie wiele rozwiązań, a program obliczający macierz odwrotną zwraca ogromne liczby i „rozwiązanie”, które nie spełnia równań. Co się dzieje i jak wykryć problem?',

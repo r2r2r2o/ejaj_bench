@@ -20,7 +20,7 @@ def _chmod750(text: str) -> tuple[float, str]:
     return 0.0, "oczekiwano rwxr-x---"
 
 _T: list[Task] = [
-    Task(key="linux-chmod-750", domain="linux", difficulty=2, lang="pl",
+    Task(key="linux-chmod-750", domain="linux", level=2, lang="pl",
          title="Linux: chmod 750",
          prompt=("Jakie uprawnienia w zapisie literowym daje `chmod 750 plik`? Format: `Uprawnienia: <rwxr-x--->`."),
          max_tokens=250,

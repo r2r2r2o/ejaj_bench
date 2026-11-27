@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key='vec-u-rozklad-na-baze', domain='wektory',
-             difficulty=5,
+             level=6,
              tags=[],
              title='Wektory: rozkład na bazę nieortogonalną (U)',
              prompt='Wektor jest rozkładany na dwa wektory bazowe, które nie są prostopadłe. Wzory z rzutem dają zły wynik. Dlaczego i jak policzyć współczynniki poprawnie?',

@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.tasks._internal.ext import kw
 
 _T: list[Task] = [
-    Task(key="stat-p-wartosc", domain="statystyka", difficulty=3, lang="pl", title="Statystyka: p-value",
+    Task(key="stat-p-wartosc", domain="statystyka", level=3, lang="pl", title="Statystyka: p-value",
          prompt=("Co dokładnie oznacza p = 0,03? Podaj poprawną interpretację i dwa najczęstsze błędne odczytania."),
          max_tokens=450,
          # F0441: grupy wymagały współwystępowania słów kluczowych — teza

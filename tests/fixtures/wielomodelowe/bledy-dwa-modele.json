@@ -10,7 +10,6 @@
       "score": 0.0,
       "level": "B",
       "domain": "wiedza",
-      "difficulty": 1,
       "error": true,
       "_infra": "llm",
       "detail": "BLAD: timeout"
@@ -20,7 +19,6 @@
       "score": 0.0,
       "level": "B",
       "domain": "wiedza",
-      "difficulty": 1,
       "error": true,
       "_infra": "llm",
       "detail": "BLAD: timeout"
@@ -29,8 +27,7 @@
       "key": "t3",
       "score": 1.0,
       "level": "E",
-      "domain": "matematyka",
-      "difficulty": 1
+      "domain": "matematyka"
      }
     ]
    }
@@ -44,7 +41,6 @@
       "score": 0.0,
       "level": "B",
       "domain": "wiedza",
-      "difficulty": 1,
       "error": true,
       "_infra": "llm",
       "detail": "BLAD: timeout"
@@ -53,15 +49,13 @@
       "key": "t2",
       "score": 1.0,
       "level": "E",
-      "domain": "matematyka",
-      "difficulty": 1
+      "domain": "matematyka"
      },
      {
       "key": "t3",
       "score": 1.0,
       "level": "E",
-      "domain": "matematyka",
-      "difficulty": 1
+      "domain": "matematyka"
      }
     ]
    }

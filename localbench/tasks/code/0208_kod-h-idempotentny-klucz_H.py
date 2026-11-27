@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key='kod-h-idempotentny-klucz', domain='kod', difficulty=3, tags=["edge"],
+    Task(key='kod-h-idempotentny-klucz', domain='kod', level=4, tags=["edge"],
              title='Kod: idempotentny klucz żądania (H)',
              prompt='Dwa identyczne żądania HTTP wysłano równocześnie i powstały dwa zamówienia. Jaki mechanizm ma to zatrzymać po stronie serwera i dlaczego sam warunek „sprawdź, czy istnieje” nie wystarcza?',
              max_tokens=900,

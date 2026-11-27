@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="rozum-pulapka-przestepstwo", domain="rozumowanie", difficulty=5,
+    Task(key="rozum-pulapka-przestepstwo", domain="rozumowanie", level=6,
              title="Rozumowanie: wskaźniki, które się wykluczają (ekstremalne)",
              prompt=("Twierdzenie: „W mieście X 80% przestępstw popełniają osoby bez pracy, więc "
                      "bezrobocie powoduje przestępczość”. Podaj dwa alternatywne wyjaśnienia "

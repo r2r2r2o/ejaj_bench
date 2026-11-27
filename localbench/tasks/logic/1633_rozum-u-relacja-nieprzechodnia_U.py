@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key="rozum-u-relacja-nieprzechodnia", domain="rozumowanie",
-             difficulty=5,
+             level=6,
              title="Rozumowanie: „wyższy” i relacja, która przechodzi (U)",
              prompt=(
                  "Trzech zawodników porównuje wzrost. Pierwszy mówi: „Drugi jest wyższy ode "

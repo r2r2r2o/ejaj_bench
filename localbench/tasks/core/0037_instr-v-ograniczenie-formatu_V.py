@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="instr-v-ograniczenie-formatu", domain="instrukcje", difficulty=4, tags=["statyczna"],
+    Task(key="instr-v-ograniczenie-formatu", domain="instrukcje", level=5, tags=["statyczna"],
              title="Instrukcje: lista bez czasowników (very hard)",
              prompt=(
                  "Podaj trzy powody, dla których warto pisać testy, ale bez użycia czasowników. "

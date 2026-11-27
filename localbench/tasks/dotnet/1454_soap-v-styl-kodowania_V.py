@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="soap-v-styl-kodowania", domain="soap", difficulty=4,
+    Task(key="soap-v-styl-kodowania", domain="soap", level=5,
              tags=["statyczna"],
              title="SOAP: narzędzie innego producenta nie rozumie komunikatu",
              prompt=(

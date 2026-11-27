@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key='nhibernate-h-sesja-a-lazy', domain='nhibernate', difficulty=3, tags=["edge", "statyczna"],
+    Task(key='nhibernate-h-sesja-a-lazy', domain='nhibernate', level=4, tags=["edge", "statyczna"],
              title='NHibernate: sesja a leniwe ładowanie (H)',
              prompt='Po zamknięciu sesji odczyt właściwości nawigacyjnej rzuca LazyInitializationException. Jakie są przyczyny i jak to rozwiązać bez wyłączania leniwości globalnie?',
              max_tokens=900,

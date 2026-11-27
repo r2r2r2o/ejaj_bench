@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.tasks._internal.ext import has_num
 
 _T: list[Task] = [
-    Task(key="fiz-swobodny-spadek", domain="fizyka", difficulty=2, lang="pl", title="Fizyka: swobodny spadek",
+    Task(key="fiz-swobodny-spadek", domain="fizyka", level=2, lang="pl", title="Fizyka: swobodny spadek",
          prompt=("Ciało spada swobodnie z 45 m (g = 10 m/s², pomijamy opór). Po jakim czasie uderzy w ziemię? "
                  "Format: `t = <liczba> s`."),
          max_tokens=300,

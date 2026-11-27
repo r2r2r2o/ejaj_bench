@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="webforms-v-walidacja-klient-serwer", domain="webforms", difficulty=4,
+    Task(key="webforms-v-walidacja-klient-serwer", domain="webforms", level=5,
              tags=["statyczna"],
              title="WebForms: walidacja w przeglądarce przepuszcza złe dane",
              prompt=(

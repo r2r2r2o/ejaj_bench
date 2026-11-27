@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key='algorytmika-v-zachlanne-nie-optymalne', domain='algorytmika',
-             difficulty=4,
+             level=5,
              tags=[],
              title='Algorytmika: zachłanność daje wynik gorszy od optymalnego (V)',
              prompt='Algorytm zachłanny wybiera lokalnie najlepszy krok i daje rozwiązanie o 20% gorsze od optymalnego. Kiedy zachłanność jest poprawna, a kiedy trzeba programowania dynamicznego?',

@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key='bledy-v-retry-bez-idempotencji', domain='bledy',
-             difficulty=4,
+             level=5,
              tags=[],
              title='Błędy: ponawianie operacji niezidempotentnej (V)',
              prompt='Po timeoucie system ponawia operację i powstają dwa zamówienia. Operacja nie jest idempotentna. Jak bezpiecznie ponawiać?',

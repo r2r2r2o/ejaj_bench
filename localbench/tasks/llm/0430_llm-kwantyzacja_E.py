@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.tasks._internal.ext import kw
 
 _T: list[Task] = [
-    Task(key="llm-kwantyzacja", domain="llm", difficulty=2, lang="pl", title="LLM: kwantyzacja GGUF",
+    Task(key="llm-kwantyzacja", domain="llm", level=2, lang="pl", title="LLM: kwantyzacja GGUF",
          prompt=("Porównaj Q4_K_M i Q8_0 w GGUF: co zyskujesz, co tracisz, kiedy wybrać który. "
                  "Podaj przybliżony rozmiar 7B w obu formatach."),
          max_tokens=600,

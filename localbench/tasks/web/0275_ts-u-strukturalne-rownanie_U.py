@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="ts-u-strukturalne-rownanie", domain="typescript", difficulty=5,
+    Task(key="ts-u-strukturalne-rownanie", domain="typescript", level=6,
              title="TypeScript: typowanie strukturalne i klasy",
              prompt=(
                  "Dwie klasy mają identyczne pola widoczne na zewnątrz, ale część składowych ukryto "

@@ -42,7 +42,7 @@ def _dockerfile_artifact(base):
     return _ev
 
 _T: list[Task] = [
-    Task(key="dockerfile-multistage", domain="docker", kind="text", difficulty=2,
+    Task(key="dockerfile-multistage", domain="docker", kind="text", level=2,
              tags=["statyczna"],
              title="Dockerfile: build wieloetapowy i mały obraz",
              prompt=("Napisz szkielet Dockerfile wieloetapowego dla aplikacji Node/Python: etap "

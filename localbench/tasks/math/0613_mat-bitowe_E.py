@@ -18,7 +18,7 @@ def _binary(text: str) -> tuple[float, str]:
     return sum(checks.values()) / len(checks), " | ".join(f"{k}={'ok' if v else 'NIE'}" for k, v in checks.items())
 
 _T: list[Task] = [
-    Task(key="mat-bitowe", domain="matematyka", difficulty=2, lang="pl", title="Matematyka: systemy liczbowe",
+    Task(key="mat-bitowe", domain="matematyka", level=2, lang="pl", title="Matematyka: systemy liczbowe",
          prompt=("Podaj: 101101₂ w dziesiętnym, 45₁₀ w binarnym, 0xFF w dziesiętnym. Format: "
                  "`1) X, 2) Y, 3) Z`."),
          max_tokens=450,

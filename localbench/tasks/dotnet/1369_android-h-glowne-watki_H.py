@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="android-h-glowne-watki", domain="android", difficulty=3,
+    Task(key="android-h-glowne-watki", domain="android", level=4,
              tags=["edge", "statyczna"],
              title="Android: praca w tle po wyjściu z aplikacji",
              prompt=(

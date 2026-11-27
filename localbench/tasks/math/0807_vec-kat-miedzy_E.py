@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.tasks._internal.ext import has_num
 
 _T: list[Task] = [
-    Task(key="vec-kat-miedzy", domain="wektory", difficulty=2, lang="pl",
+    Task(key="vec-kat-miedzy", domain="wektory", level=2, lang="pl",
          title="Wektory: kąt między wektorami",
          prompt=("Jaki kąt tworzą wektory a = [1, 0, 0] i b = [1, 1, 0]? Podaj w stopniach. "
                  "Format: `Kąt: <liczba>°`."),

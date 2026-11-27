@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="fiz-u-praca-w-ukladzie-nieinercyjnym", domain="fizyka", difficulty=5,
+    Task(key="fiz-u-praca-w-ukladzie-nieinercyjnym", domain="fizyka", level=6,
              tags=["edge"],
              title="Fizyka: praca w układzie, który nie jest inercjalny (U)",
              prompt=(

@@ -5,6 +5,8 @@ Kod przepisany verbatim; współdzielone helpery/stałe modułu zostały skopiow
 
 from localbench.quality import _evaluate
 from localbench.tasks import get_task
+import pytest
+pytestmark = [pytest.mark.toolchain]
 
 def test_0196_postgres_aliases_and_integer_type():
     task = get_task('pg-typ-jsonb')

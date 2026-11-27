@@ -8,7 +8,7 @@ from __future__ import annotations
 from localbench.tasks import Task, register
 
 _T: list[Task] = [
-    Task(key="c-malloc-tablica", domain="c", kind="c", difficulty=3,
+    Task(key="c-malloc-tablica", domain="c", kind="c", level=3,
              title="C: dynamiczna tablica (malloc/free)",
              prompt=("Napisz program w C, który zaalokuje tablicę 5 intów przez `malloc`, wypełni ją "
                      "kwadratami indeksów (0,1,4,9,16), wypisze `0 1 4 9 16` w jednej linii i zwolni "

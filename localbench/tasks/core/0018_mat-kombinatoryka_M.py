@@ -9,7 +9,7 @@ from localbench.tasks import number_is, Task, register
 
 _T: list[Task] = [
     Task(
-        key="mat-kombinatoryka", domain="matematyka", difficulty=3,
+        key="mat-kombinatoryka", domain="matematyka", level=3,
         title="Kombinatoryka",
         prompt=(
             "Na ile sposobów można wybrać 3 osoby z 10? (kolejność nie ma znaczenia)\n"

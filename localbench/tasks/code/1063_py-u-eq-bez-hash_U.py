@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key="py-u-eq-bez-hash", domain="python",
-             difficulty=5,
+             level=6,
              title="Python: obiekt równy, a nie znajduje się w słowniku (U)",
              prompt=(
                  # F0418: scenariusz „wstawiono k1 bez __hash__" był niewykonalny

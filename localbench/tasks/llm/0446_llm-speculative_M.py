@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.tasks._internal.ext import kw
 
 _T: list[Task] = [
-    Task(key="llm-speculative", domain="llm", difficulty=3, lang="pl", title="LLM: speculative decoding",
+    Task(key="llm-speculative", domain="llm", level=3, lang="pl", title="LLM: speculative decoding",
          prompt=("Na czym polega speculative decoding? Kiedy przynosi zysk, a kiedy szkodzi? "
                  "Odpowiedź w maksymalnie 4 zdaniach."),
          max_tokens=400,

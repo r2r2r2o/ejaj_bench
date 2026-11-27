@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.tasks._internal.ext import kw
 
 _T: list[Task] = [
-    Task(key="linux-grep-rygory", domain="linux", difficulty=2, lang="pl", title="Linux: grep — regexy i kontekst",
+    Task(key="linux-grep-rygory", domain="linux", level=2, lang="pl", title="Linux: grep — regexy i kontekst",
          prompt=("Napisz polecenie `grep`, które w `app.log` pokaże wszystkie linie z `ERROR` (nie `error` "
                  "wielkimi literami? uwaga: dokładnie słowo ERROR) wraz z 2 liniami kontekstu przed i po, "
                  "bez numerów linii. Podaj polecenie w ```bash."),

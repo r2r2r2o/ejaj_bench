@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key='ml-h-rozklad-trening-test', domain='ml', difficulty=3, tags=["edge", "statyczna"],
+    Task(key='ml-h-rozklad-trening-test', domain='ml', level=4, tags=["edge", "statyczna"],
              title='ML: przeciek przez normalizację (H)',
              prompt='Standaryzacja wykonana na CAŁYM zbiorze przed podziałem na trening i test daje na teście wyniki lepsze niż w produkcji. Jaki to błąd?',
              max_tokens=900,

@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key='rozum-h-ryczalt-czy-godziny', domain='rozumowanie', difficulty=3, tags=["edge"],
+    Task(key='rozum-h-ryczalt-czy-godziny', domain='rozumowanie', level=4, tags=["edge"],
              title='Rozumowanie: ryczałt a koszt godzin (H)',
              prompt='Dwie firmy remontowe. Pierwsza bierze 200 zł za roboczogodzinę i 0 zł opłaty stałej. Druga bierze 120 zł za roboczogodzinę plus 400 zł opłaty stałej. Przy jakiej liczbie godzin koszt jest równy i która firma jest tańsza przy krótkiej pracy?',
              max_tokens=900,

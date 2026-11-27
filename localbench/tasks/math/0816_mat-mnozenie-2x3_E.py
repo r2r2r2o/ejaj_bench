@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.tasks._internal.ext import seq
 
 _T: list[Task] = [
-    Task(key="mat-mnozenie-2x3", domain="macierze", difficulty=2, lang="pl",
+    Task(key="mat-mnozenie-2x3", domain="macierze", level=2, lang="pl",
          title="Macierze: wymiary 2×3 · 3×2",
          prompt=("Pomnóż A = [[1, 2, 3], [4, 5, 6]] przez B = [[7, 8], [9, 10], [11, 12]]. "
                  "Format: `A·B = [[x, y], [z, w]]`."),

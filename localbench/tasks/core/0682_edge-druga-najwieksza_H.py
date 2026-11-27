@@ -8,7 +8,7 @@ from __future__ import annotations
 from localbench.tasks import Task, register
 
 _T: list[Task] = [
-    Task(key="edge-druga-najwieksza", domain="kod", difficulty=3, lang="pl", tags=["edge"],
+    Task(key="edge-druga-najwieksza", domain="kod", level=4, lang="pl", tags=["edge"],
          python_forbid_names=["sorted", "sort"],
          title="Edge case: druga największa liczba",
          prompt=("Napisz funkcję `second_max(xs)`, która zwraca drugą największą **różną** wartość albo `None`, "

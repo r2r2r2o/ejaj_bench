@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have, reject_specific_claim
 
 _T: list[Task] = [
-    Task(key="json-u-jsonpath", domain="json", difficulty=5, tags=["statyczna"],
+    Task(key="json-u-jsonpath", domain="json", level=6, tags=["statyczna"],
              title="JSON: JSONPath i pułapki rekurencji (ultra hard)",
              prompt=(
                  "Dokument: `{\"a\": {\"b\": [{\"c\": 1}, {\"c\": 2}]}, \"d\": [{\"c\": 3}]}`\n"

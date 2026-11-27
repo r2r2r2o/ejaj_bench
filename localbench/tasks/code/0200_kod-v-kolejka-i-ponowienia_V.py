@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key="kod-v-kolejka-i-ponowienia", domain="kod",
-             difficulty=4,
+             level=5,
              title="Kod: to samo zadanie wykonane trzy razy (V)",
              prompt=(
                  "Zadania pobierane z kolejki mają politykę ponawiania: przy błędzie wracają do "

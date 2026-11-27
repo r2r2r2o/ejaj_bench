@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have, reject_specific_claim
 
 _T: list[Task] = [
-    Task(key="rest-u-narzut-transportu", domain="rest", difficulty=5,
+    Task(key="rest-u-narzut-transportu", domain="rest", level=6,
              title="REST: narzut przy wielu małych żądaniach",
              prompt=(
                  "Klient i serwer wymieniają bardzo dużo małych żądań. Jakie mechanizmy warstwy "

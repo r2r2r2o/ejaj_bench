@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="csv-u-dialekt-niestandardowy", domain="csv", difficulty=5, tags=["statyczna"],
+    Task(key="csv-u-dialekt-niestandardowy", domain="csv", level=6, tags=["statyczna"],
              title="CSV: niestandardowy dialekt (tylda, pipe) (ultra hard)",
              prompt=(
                  "Dostajesz plik, w którym separatorem jest `|`, cytowanie tyldą `~`, a w polach są "

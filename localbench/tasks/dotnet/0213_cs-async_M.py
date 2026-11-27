@@ -31,7 +31,7 @@ CS_ONLY = "Zwróć tylko kod C# w bloku ```csharp, bez wyjaśnień."
 
 _T: list[Task] = [
     Task(
-        key="cs-async", domain="csharp", difficulty=3, lang="pl",
+        key="cs-async", domain="csharp", level=3, lang="pl",
         title="async/await i ConfigureAwait",
         prompt=(
             "Napisz asynchroniczną metodę `Task<string> GetDataAsync(HttpClient client, string url, "

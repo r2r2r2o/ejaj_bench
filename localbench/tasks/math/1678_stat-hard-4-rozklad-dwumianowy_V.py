@@ -8,7 +8,7 @@ from __future__ import annotations
 from localbench.tasks import number_is, Task, register
 
 _T: list[Task] = [
-    Task(key="stat-hard-4-rozklad-dwumianowy", domain="statystyka", difficulty=4,
+    Task(key="stat-hard-4-rozklad-dwumianowy", domain="statystyka", level=5,
              title="Statystyka: prawdopodobieństwo co najmniej jednego sukcesu",
              prompt=("Rzucasz kostką 10 razy. Jakie jest prawdopodobieństwo, że co najmniej raz "
                      "wypadnie szóstka? Podaj wynik w procentach z dokładnością do 0,1 p.p."),

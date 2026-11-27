@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="hurtownia-v-late-arriving", domain="hurtownia", difficulty=4, tags=["statyczna"],
+    Task(key="hurtownia-v-late-arriving", domain="hurtownia", level=5, tags=["statyczna"],
              title="Hurtownia: dane spóźnione (very hard)",
              prompt=(
                  "Fakt dotarł trzy dni po zamknięciu okresu. Co się dzieje z kostką i jak "

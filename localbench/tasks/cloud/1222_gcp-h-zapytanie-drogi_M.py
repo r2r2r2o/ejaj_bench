@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="gcp-h-zapytanie-drogi", domain="gcp", difficulty=3,
+    Task(key="gcp-h-zapytanie-drogi", domain="gcp", level=3,
              tags=["statyczna"],
              title="GCP: zapytanie o jeden rekord kosztuje jak skan całości",
              prompt=("Firestore Standard w GCP zawiera miliardy dokumentów. Zapytanie zwraca "

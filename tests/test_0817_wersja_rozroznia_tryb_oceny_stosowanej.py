@@ -25,7 +25,7 @@ def test_wersja_rozroznia_tryb_oceny_stosowanej():
 
     def zbuduj(tags, kind="text"):
         oceniacz = kw([("a", ["alpha"]), ("b", ["beta"])])
-        return Task(key="synt", domain="soap", difficulty=3, level=4, lang="pl",
+        return Task(key="synt", domain="soap", level=4, lang="pl",
                     title="t", prompt="p", max_tokens=100, kind=kind,
                     solution="alpha beta", tags=tags, evaluator=oceniacz)
 

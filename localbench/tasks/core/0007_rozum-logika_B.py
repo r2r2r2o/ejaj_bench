@@ -9,7 +9,7 @@ from localbench.tasks import any_group, Task, register
 
 _T: list[Task] = [
     Task(
-        key="rozum-logika", domain="rozumowanie", difficulty=1,
+        key="rozum-logika", domain="rozumowanie", level=1,
         title="Zagadka logiczna (kolejność)",
         prompt=(
             "Ania jest starsza od Bartka. Celina jest starsza od Ani. Dominik jest młodszy od Bartka.\n"

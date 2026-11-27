@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key='android-u-obrot-a-stan', domain='android',
-             difficulty=5,
+             level=6,
              tags=['statyczna'],
              title='Android: obrót ekranu gubi dane formularza (U)',
              prompt='Po obrocie ekranu formularz jest pusty albo stan wraca do początkowego. Jak zachować stan i czym to się różni od zapisu trwałego?',

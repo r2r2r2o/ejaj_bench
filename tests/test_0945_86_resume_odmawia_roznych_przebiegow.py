@@ -12,7 +12,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 
 def _86_plik(tmp_path, nazwa, sid, model="m", plan=None, legacy=False):
-    q = {"tasks": [{"key": "k1", "domain": "git", "difficulty": 1, "level": 1,
+    q = {"tasks": [{"key": "k1", "domain": "git", "level": 1,
                     "score": 1.0, "detail": "ok"}]}
     if not legacy:
         q.update({"schema_version": 2, "run_spec_id": sid,

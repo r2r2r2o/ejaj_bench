@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="winforms-h-cross-thread", domain="winforms", difficulty=3, tags=["edge", "statyczna"],
+    Task(key="winforms-h-cross-thread", domain="winforms", level=4, tags=["edge", "statyczna"],
              title="WinForms: aktualizacja UI z innego wątku (hard)",
              prompt=(
                  "Wątek roboczy ustawia `label1.Text = \"gotowe\"` i dostaje "

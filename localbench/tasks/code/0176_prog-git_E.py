@@ -9,7 +9,7 @@ from localbench.tasks import any_group, Task, register
 
 _T: list[Task] = [
     Task(
-        key="prog-git", domain="programowanie", difficulty=2, lang="pl",
+        key="prog-git", domain="programowanie", level=2, lang="pl",
         title="Git: praktyczne scenariusze",
         prompt=(
             "Odpowiedz krótko, komendami:\n"

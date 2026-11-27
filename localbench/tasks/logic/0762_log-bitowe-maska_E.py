@@ -19,7 +19,7 @@ def _bitops(text: str) -> tuple[float, str]:
     return hits / 4, " | ".join(notes)
 
 _T: list[Task] = [
-    Task(key="log-bitowe-maska", domain="logika", difficulty=2, lang="pl",
+    Task(key="log-bitowe-maska", domain="logika", level=2, lang="pl",
          title="Logika bitowa: maski i przesunięcia",
          prompt=("Dla x = 0b1011 (11) podaj wyniki: x & 0b0110, x | 0b0110, x ^ 0b0110, x << 1. "
                  "Format: `and: A, or: B, xor: C, shl: D` (liczby dziesiętne)."),

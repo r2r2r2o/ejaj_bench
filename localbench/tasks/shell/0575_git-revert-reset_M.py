@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.tasks._internal.ext import kw
 
 _T: list[Task] = [
-    Task(key="git-revert-reset", domain="git", difficulty=3, lang="pl", title="Git: cofanie zmian",
+    Task(key="git-revert-reset", domain="git", level=3, lang="pl", title="Git: cofanie zmian",
          prompt=("Czym różni się `git revert <hash>` od `git reset --hard <hash>`? Który jest bezpieczny na "
                  "wspólnym branchu i dlaczego? Maksymalnie 3 zdania."),
          max_tokens=400,

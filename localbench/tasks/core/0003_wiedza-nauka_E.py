@@ -9,7 +9,7 @@ from localbench.tasks import any_group, Task, register
 
 _T: list[Task] = [
     Task(
-        key="wiedza-nauka", domain="wiedza", difficulty=2,
+        key="wiedza-nauka", domain="wiedza", level=2,
         title="Fakty naukowe (chemia + fizyka + biologia)",
         prompt=(
             "Odpowiedz na trzy pytania, każde w osobnej linii, bez wyjaśnień:\n"

@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="en-h-present-perfect-past", domain="angielski", difficulty=3, tags=["edge", "statyczna"],
+    Task(key="en-h-present-perfect-past", domain="angielski", level=4, tags=["edge", "statyczna"],
              title="English: present perfect vs past simple (hard)",
              prompt=(
                  'Zdanie „I have seen him yesterday” jest niepoprawne. Wyjaśnij dlaczego i podaj dwie poprawne wersje z różnym znaczeniem.'

@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="alg-u-union-find", domain="algorytmy", difficulty=5,
+    Task(key="alg-u-union-find", domain="algorytmy", level=6,
              tags=["statyczna"],
              title="Algorytmy: spójność zbiorów przy milionach operacji",
              prompt=(

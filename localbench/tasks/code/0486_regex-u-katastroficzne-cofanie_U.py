@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key='regex-u-katastroficzne-cofanie', domain='regex',
-             difficulty=5,
+             level=6,
              tags=[],
              title='Regex: katastroficzne cofanie się (U)',
              prompt='Wyrażenie zagnieżdżone z kwantyfikatorami działa na krótkich tekstach, a na dłuższych zawiesza aplikację. Wyjaśnij mechanizm i podaj dwie poprawki.',

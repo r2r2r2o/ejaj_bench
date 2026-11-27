@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key='prog-h-lock-po-await', domain='programowanie', difficulty=3, tags=["edge"],
+    Task(key='prog-h-lock-po-await', domain='programowanie', level=4, tags=["edge"],
              title='Programowanie: blokada a asynchroniczne I/O (H)',
              prompt='W kodzie asynchronicznym aktualizacja licznika ginie przy współbieżności, choć użyto blokady. Co jest przyczyną i jaka jest reguła?',
              max_tokens=900,

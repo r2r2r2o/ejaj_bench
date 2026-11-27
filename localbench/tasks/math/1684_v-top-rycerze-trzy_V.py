@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="v-top-rycerze-trzy", domain="logika", difficulty=4,
+    Task(key="v-top-rycerze-trzy", domain="logika", level=5,
              title="Logika: trzej wyspiarze (rycerz/łotr) — kto kłamie?",
              prompt=(
                  "Na wyspie rycerze zawsze mówią prawdę, a łotrzy zawsze kłamią. "

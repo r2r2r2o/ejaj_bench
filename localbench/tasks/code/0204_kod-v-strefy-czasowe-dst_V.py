@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key='kod-v-strefy-czasowe-dst', domain='kod',
-             difficulty=4,
+             level=5,
              tags=[],
              title='Kod: czas letni gubi godzinę (V)',
              prompt='Aplikacja liczy termin ważności jako „data utworzenia + 30 dni” w czasie lokalnym. Dwa razy w roku terminy przesuwają się o godzinę, a raz zdarza się termin o dzień wcześniej. Co jest przyczyną i jak liczyć poprawnie?',

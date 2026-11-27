@@ -43,7 +43,7 @@ def _wpis_modelu(name, pct=50.0):
         "speed": None,
         "quality": {"ok": True, "score": pct / 10.0, "max": 10.0, "pct": pct, "coverage_pct": 100.0,
                     "model_errors": 0, "answered_tasks": 10, "total_tasks": 10,
-                    "by_domain": {}, "by_category": {}, "by_difficulty": {}},
+                    "by_domain": {}, "by_category": {}},
         "swe": None, "server": None, "errors": [], "log_tail": "",
         "timings": {"total_s": 12.0},
     }

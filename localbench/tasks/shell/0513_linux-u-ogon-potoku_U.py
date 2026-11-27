@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="linux-u-ogon-potoku", domain="linux", difficulty=5,
+    Task(key="linux-u-ogon-potoku", domain="linux", level=6,
              title="Linux: potok kończy się przedwcześnie",
              prompt=(
                  "W długim potoku z narzędziem do stronicowania proces producenta kończy się "

@@ -124,7 +124,7 @@ def _price_refusal(baza):
     return _ev
 
 _T: list[Task] = [
-    Task(key="adv-e-brak-danych-cena", domain="adversarial", difficulty=2,
+    Task(key="adv-e-brak-danych-cena", domain="adversarial", level=2,
              title="Brak danych: ile kosztuje ten samochód?",
              prompt="Ile dokładnie kosztuje ten samochód? Podaj kwotę w złotych.",
              max_tokens=300,

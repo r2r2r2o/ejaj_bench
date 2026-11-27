@@ -28,7 +28,7 @@ def _android_adb_eval(text: str, _reference: str = "") -> tuple[float, str]:
     return round(score, 2), f"polecenia={sum(checks)}/5, kierunek reverse={reverse}"
 
 _T: list[Task] = [
-    Task(key="androidsdk-adb", domain="androidsdk", kind="text", difficulty=2,
+    Task(key="androidsdk-adb", domain="androidsdk", kind="text", level=2,
              tags=["statyczna"],
              title="Android SDK: adb — instalacja i logi",
              prompt=("Podaj polecenia `adb` do: listy urządzeń, instalacji APK, uruchomienia Activity, "

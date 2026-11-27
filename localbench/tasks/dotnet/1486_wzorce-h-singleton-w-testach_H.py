@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="wzorce-h-singleton-w-testach", domain="wzorce", difficulty=3,
+    Task(key="wzorce-h-singleton-w-testach", domain="wzorce", level=4,
              tags=["edge"],
              title="Wzorce: singleton, który psuje testy (H)",
              prompt=(

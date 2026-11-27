@@ -25,7 +25,7 @@ def _ds_complexity(text: str) -> tuple[float, str]:
     return hits / 3, " | ".join(notes)
 
 _T: list[Task] = [
-    Task(key="ds-zlozonosc-operacji", domain="struktury_danych", difficulty=2, lang="pl",
+    Task(key="ds-zlozonosc-operacji", domain="struktury_danych", level=2, lang="pl",
          title="Struktury: złożoności operacji",
          prompt=("Podaj złożoność: (a) średnią dla wyszukiwania w dobrej tablicy mieszającej, "
                  "(b) wstawianie do kopca w najgorszym przypadku, (c) wyszukiwanie w niezrównoważonym BST w najgorszym przypadku. "

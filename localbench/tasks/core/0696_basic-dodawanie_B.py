@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.tasks._internal.ext import has_num
 
 _T: list[Task] = [
-    Task(key="basic-dodawanie", domain="matematyka", difficulty=1, lang="pl", title="Matematyka: dodawanie",
+    Task(key="basic-dodawanie", domain="matematyka", level=1, lang="pl", title="Matematyka: dodawanie",
          prompt="Ile to 17 + 26? Format: `Wynik: <liczba>`.",
          max_tokens=150, evaluator=has_num(43, 1e-9, ["wynik", "43"]), expect="Wynik: 43.")
 ]

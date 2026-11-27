@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.tasks._internal.ext import has_num
 
 _T: list[Task] = [
-    Task(key="alg-schody-kroki", domain="algorytmy", difficulty=2, lang="pl",
+    Task(key="alg-schody-kroki", domain="algorytmy", level=2, lang="pl",
          title="Algorytmy: dynamiczne programowanie (schody)",
          prompt=("Ile jest sposobów wejścia po 10 schodkach, jeśli można wchodzić po 1 lub 2 stopnie? "
                  "Format: `Sposoby: <liczba>`."),

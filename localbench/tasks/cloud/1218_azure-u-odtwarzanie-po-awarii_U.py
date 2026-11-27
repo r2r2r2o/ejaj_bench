@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="azure-u-odtwarzanie-po-awarii", domain="azure", difficulty=5,
+    Task(key="azure-u-odtwarzanie-po-awarii", domain="azure", level=6,
              tags=["statyczna"],
              title="Azure: odtwarzanie po katastrofie na papierze i w praktyce",
              prompt=(

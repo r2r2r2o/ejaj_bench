@@ -8,7 +8,7 @@ from __future__ import annotations
 from localbench.tasks import Task, register
 
 _T: list[Task] = [
-    Task(key="vec-kod-skalarny", domain="wektory", difficulty=1, lang="pl",
+    Task(key="vec-kod-skalarny", domain="wektory", level=1, lang="pl",
          title="Wektory: iloczyn skalarny (kod, banalne)",
          prompt=("Napisz `dot(a, b)`, która zwraca iloczyn skalarny dwóch wektorów (list liczb) i rzuca "
                  "`ValueError`, gdy długości się różnią. Zwróć kod w ```python."),

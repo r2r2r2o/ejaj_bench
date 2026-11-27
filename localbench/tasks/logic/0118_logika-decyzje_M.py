@@ -9,7 +9,7 @@ from localbench.tasks import matches, Task, register
 
 _T: list[Task] = [
     Task(
-        key="logika-decyzje", domain="logika", difficulty=3,
+        key="logika-decyzje", domain="logika", level=3,
         title="Decyzja według reguł biznesowych",
         prompt=(
             "Reguły (mają pierwszeństwo od góry):\n"

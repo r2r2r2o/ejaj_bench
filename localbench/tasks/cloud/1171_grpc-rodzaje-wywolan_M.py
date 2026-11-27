@@ -11,7 +11,7 @@ from localbench.static_eval import must_have
 STATIC = ["statyczna"]
 
 _T: list[Task] = [
-    Task(key="grpc-rodzaje-wywolan", domain="grpc", difficulty=3, tags=STATIC,
+    Task(key="grpc-rodzaje-wywolan", domain="grpc", level=3, tags=STATIC,
              title="gRPC: 4 rodzaje wywołań",
              prompt=("Wymień cztery rodzaje metod gRPC i podaj po jednym przykładzie zastosowania "
                      "każdego."),

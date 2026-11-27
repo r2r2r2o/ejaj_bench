@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="nh-u-bufor-i-transakcje", domain="nhibernate", difficulty=5,
+    Task(key="nh-u-bufor-i-transakcje", domain="nhibernate", level=6,
              tags=["statyczna"],
              title="NHibernate: dane zapisane w połowie zadania, choć transakcja padła",
              prompt=(

@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="windbg-v-petla-gora", domain="windbg", difficulty=4,
+    Task(key="windbg-v-petla-gora", domain="windbg", level=5,
              tags=["statyczna"],
              title="WinDbg: procesor zajęty w jednym wątku bez końca",
              prompt=(

@@ -31,7 +31,7 @@ def _ambiguous(text: str) -> tuple[float, str]:
     return 0.0, f"oczekiwano 9, jest {body[:70]!r}"
 
 _T: list[Task] = [
-    Task(key="mat-pulapka-kolejnosc", domain="matematyka", difficulty=2, lang="pl", tags=["edge"],
+    Task(key="mat-pulapka-kolejnosc", domain="matematyka", level=2, lang="pl", tags=["edge"],
          title="Edge case: kolejność działań",
          prompt=("Oblicz dokładnie: 6 ÷ 2(1 + 2). Podaj wynik i wyjaśnij, dlaczego wynik bywa inny przy innym "
                  "zapisie. Format: `Wynik: <liczba>` + jedno zdanie."),

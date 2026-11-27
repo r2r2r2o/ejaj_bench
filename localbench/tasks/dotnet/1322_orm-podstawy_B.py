@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="orm-podstawy", domain="orm", kind="text", difficulty=1,
+    Task(key="orm-podstawy", domain="orm", kind="text", level=1,
              tags=["statyczna"],
              title="ORM: co robi i kiedy go nie używać (banalne)",
              prompt=("Czym jest ORM? Podaj dwie korzyści i dwa przypadki, w których lepiej napisać "

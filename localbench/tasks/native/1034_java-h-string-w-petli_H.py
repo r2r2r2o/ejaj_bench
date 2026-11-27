@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key='java-h-string-w-petli', domain='java', difficulty=3, tags=["edge"],
+    Task(key='java-h-string-w-petli', domain='java', level=4, tags=["edge"],
              title='Java: konkatenacja napisów w pętli (H)',
              prompt='Pętla s += "x" w 100 000 iteracji działa bardzo wolno. Co się dzieje pod spodem i co zmienić?',
              max_tokens=900,

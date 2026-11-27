@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="postgres-h-indeks-nieuzywany", domain="postgres", difficulty=3,
+    Task(key="postgres-h-indeks-nieuzywany", domain="postgres", level=4,
              tags=["edge"],
              title="PostgreSQL: indeks jest, a zapytanie i tak skanuje tabelę (H)",
              prompt=(

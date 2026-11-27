@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.tasks._internal.ext import kw
 
 _T: list[Task] = [
-    Task(key="prob-zero-jedynka", domain="prawdopodobienstwo", difficulty=2, lang="pl", tags=["edge"],
+    Task(key="prob-zero-jedynka", domain="prawdopodobienstwo", level=2, lang="pl", tags=["edge"],
          title="Edge case: prawdopodobienstwo 0 i 1",
          prompt=("Czy zdarzenie o prawdopodobieństwie 0 jest niemożliwe? Podaj kontrprzykład z rozkładu ciągłego "
                  "i wyjaśnij różnicę między „niemożliwe” a „prawdopodobienstwo 0”."),

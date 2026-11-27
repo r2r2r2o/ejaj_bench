@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key='mac-v-transpozycja-a-obrot', domain='macierze',
-             difficulty=4,
+             level=5,
              tags=[],
              title='Macierze: transpozycja obrotu to obrót odwrotny (V)',
              prompt='Macierz obrotu o kąt θ po transpozycji obraca o −θ. Jakie własności z tego wynikają i jak tanio odwrócić taką macierz?',

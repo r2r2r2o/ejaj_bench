@@ -34,7 +34,7 @@ def _bayes(text: str) -> tuple[float, str]:
     return 0.0, f"oczekiwano ≈16,7%, jest {body[:70]!r}"
 
 _T: list[Task] = [
-    Task(key="prob-bayes-test", domain="prawdopodobienstwo", difficulty=4, lang="pl", title="Prawdopodobieństwo: twierdzenie Bayesa",
+    Task(key="prob-bayes-test", domain="prawdopodobienstwo", level=5, lang="pl", title="Prawdopodobieństwo: twierdzenie Bayesa",
          prompt=("Choroba występuje u 1% populacji. Test ma czułość 99% i swoistość 95%. Jaka jest szansa, że "
                  "osoba z wynikiem dodatnim jest chora? Podaj wynik w procentach (zaokrąglij do 0,1). "
                  "Format: `P(chora|+) = <liczba>%`."),

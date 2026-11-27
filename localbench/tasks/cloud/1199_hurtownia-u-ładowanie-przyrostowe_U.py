@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="hurtownia-u-ładowanie-przyrostowe", domain="hurtownia", difficulty=5, tags=["statyczna"],
+    Task(key="hurtownia-u-ładowanie-przyrostowe", domain="hurtownia", level=6, tags=["statyczna"],
              title="Hurtownia: ładowanie przyrostowe z CDC (ultra hard)",
              prompt=(
                  "Źródło ma 500 mln wierszy i nie możesz ładować pełnego refreshu. Zaprojektuj "

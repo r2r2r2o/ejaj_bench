@@ -8,7 +8,7 @@ from __future__ import annotations
 from localbench.tasks import Task, register
 
 _T: list[Task] = [
-    Task(key="kt-null-safety", domain="kotlin", kind="kotlin", difficulty=2,
+    Task(key="kt-null-safety", domain="kotlin", kind="kotlin", level=2,
              title="Kotlin: null safety i Elvis",
              prompt=("Napisz program, który dla `val a: String? = null` oraz `val b: String? = \"kot\"` "
                      "wypisze dwie linie: długość `a` z użyciem bezpiecznego wywołania i wartością "

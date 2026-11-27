@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key='aws-u-iam-rola-a-zaufanie', domain='aws',
-             difficulty=5,
+             level=6,
              tags=[],
              title='AWS: rola istnieje, a dostęp jest odmawiany (U)',
              prompt='Rola IAM ma politykę zezwalającą na odczyt z konkretnego zasobu, ale wywołanie kończy się odmową. Polityka wygląda poprawnie. Od czego zacząć diagnozę i jakie warstwy sprawdzić?',

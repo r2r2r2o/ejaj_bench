@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="rest-u-paginacja-kursor", domain="rest", difficulty=5, tags=["statyczna"],
+    Task(key="rest-u-paginacja-kursor", domain="rest", level=6, tags=["statyczna"],
              title="REST: paginacja kursorowa a offset (ultra hard)",
              prompt=(
                  "Endpoint zwraca 20 elementów na stronę. Podczas przeglądania "

@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="wpf-v-pole-vs-wlasciwosc", domain="wpf", difficulty=4,
+    Task(key="wpf-v-pole-vs-wlasciwosc", domain="wpf", level=5,
              tags=["statyczna"],
              title="WPF: zmiana pola w modelu nie odświeża widoku",
              prompt=(

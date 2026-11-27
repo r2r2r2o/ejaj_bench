@@ -19,7 +19,7 @@ def _master(text: str) -> tuple[float, str]:
     return 0.0, "oczekiwano O(n log n)"
 
 _T: list[Task] = [
-    Task(key="alg-master-theorem", domain="algorytmy", difficulty=3, lang="pl",
+    Task(key="alg-master-theorem", domain="algorytmy", level=3, lang="pl",
          title="Algorytmy: rekurencja T(n) = 2T(n/2) + n",
          prompt=("Rozwiąż rekurencję T(n) = 2·T(n/2) + n (T(1) = 1). Podaj klasę złożoności. "
                  "Format: `T(n) = O(...)`."),

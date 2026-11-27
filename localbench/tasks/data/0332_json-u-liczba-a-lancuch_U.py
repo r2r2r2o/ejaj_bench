@@ -10,7 +10,7 @@ from localbench.static_eval import must_have, reject_specific_claim
 
 _T: list[Task] = [
     Task(key='json-u-liczba-a-lancuch', domain='json',
-             difficulty=5,
+             level=6,
              tags=[],
              title='JSON: walidacja odróżnia liczbę od łańcucha (U)',
              prompt='Schemat dopuszcza pole identyfikatora jako liczbę albo łańcuch. Klient wysyła identyfikator w cudzysłowach, a serwer odrzuca go jako niepoprawny. Gdzie jest błąd i jak zaprojektować kontrakt?',

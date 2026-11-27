@@ -9,7 +9,7 @@ from localbench.tasks import number_is, Task, register
 
 _T: list[Task] = [
     Task(
-        key="mat-procent-skladany", domain="matematyka", difficulty=2,
+        key="mat-procent-skladany", domain="matematyka", level=2,
         title="Procent składany",
         prompt=(
             "Lokata 10 000 zł na 5% rocznie, kapitalizacja roczna, na 3 lata. Ile będzie na koncie?\n"

@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="azure-h-koszt-bezczynny", domain="azure", difficulty=3,
+    Task(key="azure-h-koszt-bezczynny", domain="azure", level=3,
              tags=["statyczna"],
              title="Azure: rachunek rośnie, choć aplikacja nie ma ruchu",
              prompt=(

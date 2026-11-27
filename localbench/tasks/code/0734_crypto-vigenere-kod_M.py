@@ -8,7 +8,7 @@ from __future__ import annotations
 from localbench.tasks import Task, register
 
 _T: list[Task] = [
-    Task(key="crypto-vigenere-kod", domain="kryptografia", difficulty=3, lang="pl",
+    Task(key="crypto-vigenere-kod", domain="kryptografia", level=3, lang="pl",
          title="Kryptografia: implementacja szyfru Vigenère'a",
          prompt=("Napisz `vigenere(text, key)`, która zaszyfruje tekst kluczem (tylko A–Z, ignorując inne "
                  "znaki przy przesuwaniu klucza), zachowując wielkość liter i niezmienione znaki spoza alfabetu. "

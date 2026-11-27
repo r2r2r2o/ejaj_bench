@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="cs-u-kontrakt-nullable", domain="csharp", difficulty=5, tags=["statyczna"],
+    Task(key="cs-u-kontrakt-nullable", domain="csharp", level=6, tags=["statyczna"],
              title="C#: nullable reference types w granicach systemu (ultra hard)",
              prompt=(
                  "Włączono nullable reference types, ale ostrzeżenia znikają dopiero po "

@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key='alg-u-pamiec-a-czas', domain='algorytmy',
-             difficulty=5,
+             level=6,
              tags=[],
              title='Algorytmy: kompromis pamięć–czas (U)',
              prompt='Jedno rozwiązanie liczy wynik w czasie kwadratowym bez dodatkowej pamięci, drugie w czasie liniowym, ale zużywa dużo pamięci. Jak wybrać i kiedy kompromis się odwraca?',

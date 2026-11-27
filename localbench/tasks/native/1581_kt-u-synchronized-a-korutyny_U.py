@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key='kt-u-synchronized-a-korutyny', domain='kotlin',
-             difficulty=5,
+             level=6,
              tags=[],
              title='Kotlin: `synchronized` w korutynie blokuje wątek (U)',
              prompt='Funkcja suspendująca wykonuje operację wejścia/wyjścia pod blokadą i aplikacja przestaje odpowiadać. Dlaczego w korutynach to szczególnie groźne?',

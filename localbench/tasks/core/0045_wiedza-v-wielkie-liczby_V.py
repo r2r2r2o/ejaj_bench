@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="wiedza-v-wielkie-liczby", domain="wiedza", difficulty=4, tags=["statyczna"],
+    Task(key="wiedza-v-wielkie-liczby", domain="wiedza", level=5, tags=["statyczna"],
              title="Wiedza: skale wielkich liczb (very hard)",
              prompt=(
                  "Ile zer ma bilion w skali długiej (polskiej) i krótkiej (amerykańskiej)?\n"

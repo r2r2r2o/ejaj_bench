@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="ds-v-drzewo-przedzialowe", domain="struktury_danych", difficulty=4,
+    Task(key="ds-v-drzewo-przedzialowe", domain="struktury_danych", level=5,
              tags=["statyczna"],
              title="Struktury: suma zakresu liczona od nowa przy każdej zmianie",
              prompt=(

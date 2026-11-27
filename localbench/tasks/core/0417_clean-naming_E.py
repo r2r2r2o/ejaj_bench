@@ -19,7 +19,7 @@ def _clean_naming(text: str) -> tuple[float, str]:
 
 _T: list[Task] = [
     Task(
-        key="clean-naming", domain="programowanie", difficulty=2, lang="pl",
+        key="clean-naming", domain="programowanie", level=2, lang="pl",
         title="Czysty kod: nazewnictwo i komentarze",
         prompt=(
             "Oceń fragment kodu pod kątem czystości (nazwy, komentarze, długość funkcji) i podaj 3 konkretne "

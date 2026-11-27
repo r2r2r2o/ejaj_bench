@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 from localbench.tasks._internal.soap_review import fault_body
 
 _T: list[Task] = [
-    Task(key="soap-h-koperta-blad", domain="soap", difficulty=3,
+    Task(key="soap-h-koperta-blad", domain="soap", level=4,
              tags=["edge", "statyczna"],
              title="SOAP: serwer zwraca błąd zamiast danych, a klient nie widzi treści",
              prompt=(

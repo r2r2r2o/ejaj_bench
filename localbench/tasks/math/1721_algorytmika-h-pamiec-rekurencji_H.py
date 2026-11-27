@@ -10,7 +10,7 @@ from localbench.static_eval import must_have, reject_specific_claim
 
 _T: list[Task] = [
     Task(key="algorytmika-h-pamiec-rekurencji", domain="algorytmika",
-             difficulty=3, tags=["edge"],
+             level=4, tags=["edge"],
              title="Algorytmika: rekurencja O(log n) zjada pamięć (H)",
              prompt=(
                  "Funkcja rekurencyjna dzieli zakres na pół i wywołuje się dwa razy. Czas pracy "

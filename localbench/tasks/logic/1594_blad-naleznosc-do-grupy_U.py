@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="blad-naleznosc-do-grupy", domain="bledy", difficulty=5,
+    Task(key="blad-naleznosc-do-grupy", domain="bledy", level=6,
              title="Wprowadzanie w błąd: dobór próby i porównanie średnich (ekstremalne)",
              prompt=("W dwóch miastach zmierzono średni czas dojazdu. Miasto A: średnia 25 min "
                      "(10 000 osób), miasto B: średnia 35 min (200 osób z bogatej dzielnicy). "

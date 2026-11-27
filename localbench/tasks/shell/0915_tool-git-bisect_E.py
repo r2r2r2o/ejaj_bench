@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.tasks._internal.ext import kw
 
 _T: list[Task] = [
-    Task(key="tool-git-bisect", domain="narzedzia", difficulty=2, lang="pl",
+    Task(key="tool-git-bisect", domain="narzedzia", level=2, lang="pl",
          title="Narzędzia: git bisect",
          prompt=("Jak znaleźć commit, który wprowadził błąd, mając dobry commit `v1.0` i zły `HEAD`? "
                  "Podaj sekwencję poleceń bisect. Format: blok ```bash."),

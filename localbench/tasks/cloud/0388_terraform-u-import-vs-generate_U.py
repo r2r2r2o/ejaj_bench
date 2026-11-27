@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="terraform-u-import-vs-generate", domain="terraform", difficulty=5, tags=["statyczna"],
+    Task(key="terraform-u-import-vs-generate", domain="terraform", level=6, tags=["statyczna"],
              title="Terraform: istniejąca infrastruktura do kodu (ultra hard)",
              prompt=(
                  "Masz 200 ręcznie utworzonych zasobów. Trzeba je objąć Terraformem. Opisz "

@@ -23,7 +23,7 @@ def _ef_no_tracking(text: str, reference: str = "") -> tuple[float, str]:
     return score, detail
 
 _T: list[Task] = [
-    Task(key="ef-podstawy", domain="entityframework", kind="text", difficulty=1,
+    Task(key="ef-podstawy", domain="entityframework", kind="text", level=1,
              tags=["statyczna"],
              title="Entity Framework Core: DbContext i DbSet (banalne)",
              prompt=("Wyjaśnij rolę obiektu sesji w EF Core oraz różnicę między domyślnym trybem "

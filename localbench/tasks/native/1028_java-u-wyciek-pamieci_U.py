@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="java-u-wyciek-pamieci", domain="java", difficulty=5,
+    Task(key="java-u-wyciek-pamieci", domain="java", level=6,
              title="Java: pamięć rośnie mimo poprawnego zwalniania obiektów",
              prompt=(
                  "Usługa po kilku dniach pracy kończy się brakiem pamięci, choć nie ma "

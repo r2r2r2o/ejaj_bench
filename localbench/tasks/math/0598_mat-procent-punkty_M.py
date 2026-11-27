@@ -35,7 +35,7 @@ def _pp(text: str) -> tuple[float, str]:
     return score, " | ".join(f"{k}={'ok' if v else 'NIE'}" for k, v in checks.items())
 
 _T: list[Task] = [
-    Task(key="mat-procent-punkty", domain="matematyka", difficulty=3, lang="pl", title="Pułapka: punkty procentowe",
+    Task(key="mat-procent-punkty", domain="matematyka", level=3, lang="pl", title="Pułapka: punkty procentowe",
          prompt=("Oprocentowanie wzrosło z 4% do 5%. O ile wzrosło: w punktach procentowych i o ile procent? "
                  "Format: `p.p.: X, procent: Y%`."),
          max_tokens=300,

@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key="wzorce-u-dekorator-zmienia-semantyke", domain="wzorce",
-             difficulty=5,
+             level=6,
              title="Wzorce: dekorator, który zmienił umowę (U)",
              prompt=(
                  "Do serwisu dodano dekorator cache’ujący wyniki. Testy jednostkowe przechodzą, "

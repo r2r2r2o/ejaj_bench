@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key='orm-h-lazy-w-petli', domain='orm', difficulty=3, tags=["edge", "statyczna"],
+    Task(key='orm-h-lazy-w-petli', domain='orm', level=4, tags=["edge", "statyczna"],
              title='ORM: leniwe ładowanie w pętli (H)',
              prompt='Raport iterujący po 500 zamówieniach i odczytujący zamowienie.Klient.Nazwa działa minuty. Co się dzieje i jak to naprawić w dwóch różnych stylach?',
              max_tokens=900,

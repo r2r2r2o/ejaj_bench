@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 
 _T: list[Task] = [
     Task(
-        key="xml-parse", domain="xml", difficulty=2, lang="pl",
+        key="xml-parse", domain="xml", level=2, lang="pl",
         title="Parsowanie XML (Python)",
         prompt=(
             "Napisz `scifi_titles(xml_text)` zwracające listę tytułów książek z atrybutem genre='scifi' "

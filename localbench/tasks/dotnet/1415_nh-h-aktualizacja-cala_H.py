@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="nh-h-aktualizacja-cala", domain="nhibernate", difficulty=3,
+    Task(key="nh-h-aktualizacja-cala", domain="nhibernate", level=4,
              tags=["edge", "statyczna"],
              title="NHibernate: zapis nadpisuje cudze zmiany bez ostrzeżenia",
              prompt=(

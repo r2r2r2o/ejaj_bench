@@ -11,7 +11,7 @@ PY_ONLY = "Zwróć tylko kod w jednym bloku ```python, bez wyjaśnień."
 
 _T: list[Task] = [
     Task(
-        key="kod-parser-csv", domain="kod", difficulty=2, lang="pl",
+        key="kod-parser-csv", domain="kod", level=2, lang="pl",
         title="Parser CSV z cudzysłowami",
         prompt=(
             "Napisz `parse_csv(line)` dzielące linię CSV na pola. Obsłuż pola w cudzysłowach zawierające "

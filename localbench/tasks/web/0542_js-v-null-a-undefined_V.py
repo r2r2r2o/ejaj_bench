@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key='js-v-null-a-undefined', domain='javascript',
-             difficulty=4,
+             level=5,
              tags=[],
              title='JavaScript: null, undefined i porównanie luźne (V)',
              prompt='Warunek sprawdza `x == null` i obejmuje dwa różne przypadki, a `x == 0` przepuszcza pusty tekst. Wyjaśnij reguły, które za tym stoją.',

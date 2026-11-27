@@ -22,7 +22,7 @@ def _warunek_kot(text: str, _reference: str = '') -> tuple[float, str]:
     return (1.0 if good else 0.0), f'liczba={count}, nieparzysta={odd}, odpowiedz={answer}, pulapka={pitfall}'
 
 _T: list[Task] = [
-    Task(key="instr-u-wielopoziomowy-warunek", domain="instrukcje", difficulty=5, tags=["statyczna"],
+    Task(key="instr-u-wielopoziomowy-warunek", domain="instrukcje", level=6, tags=["statyczna"],
              title="Instrukcje: warunki zależne od wyniku (ultra hard)",
              prompt=(
                  "Polecenie: „podaj liczbę liter w słowie KOT; jeśli jest parzysta, napisz TAK, "

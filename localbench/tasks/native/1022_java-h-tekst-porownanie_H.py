@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="java-h-tekst-porownanie", domain="java", difficulty=3,
+    Task(key="java-h-tekst-porownanie", domain="java", level=4,
              tags=["edge"],
              title="Java: porównanie tekstów działa na testach, a pada w produkcji",
              prompt=(

@@ -52,7 +52,7 @@ def _extract_script(text: str) -> str:
 
 _T: list[Task] = [
     Task(
-        key="bash-przetwarzanie", domain="bash", difficulty=3, lang="pl",
+        key="bash-przetwarzanie", domain="bash", level=3, lang="pl",
         title="Bash: agregacja po polach",
         prompt=(
             "Plik `logs/app.log` ma linie `DATA POZIOM komunikat host=X`. Napisz `solution.sh`, który wypisze "

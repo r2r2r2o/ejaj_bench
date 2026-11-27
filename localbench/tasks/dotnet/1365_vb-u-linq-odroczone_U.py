@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="vb-u-linq-odroczone", domain="vbnet", tags=["statyczna"], difficulty=5,
+    Task(key="vb-u-linq-odroczone", domain="vbnet", tags=["statyczna"], level=6,
              title="VB.NET: odroczone wykonanie LINQ",
              prompt=(
                  "Zapytanie zwraca za każdym razem inne wyniki, choć programista nie zmienił danych "

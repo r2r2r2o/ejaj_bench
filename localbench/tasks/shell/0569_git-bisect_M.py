@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.tasks._internal.ext import kw
 
 _T: list[Task] = [
-    Task(key="git-bisect", domain="git", difficulty=3, lang="pl", title="Git: znajdowanie commita z błędem",
+    Task(key="git-bisect", domain="git", level=3, lang="pl", title="Git: znajdowanie commita z błędem",
          prompt=("Wiesz, że commit `init` działa, a `trzeci` nie. Opisz algorytm `git bisect` w 4 krokach: "
                  "start, oznaczenie dobrego, złego, sprawdzenie i zakończenie. Podaj konkretne komendy.\n"
                  "Polecenia w ```bash."),

@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 
 _T: list[Task] = [
     Task(
-        key="debug-mediana", domain="debug", difficulty=2, lang="pl",
+        key="debug-mediana", domain="debug", level=2, lang="pl",
         title="Naprawa błędu w gotowym kodzie",
         prompt=(
             "Poniższa funkcja źle liczy medianę dla parzystej liczby elementów i rzuca wyjątek dla pustej listy. "

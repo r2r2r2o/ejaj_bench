@@ -11,7 +11,7 @@ from localbench.static_eval import must_have
 STATIC = ["statyczna"]
 
 _T: list[Task] = [
-    Task(key="ps-filtrowanie-obiektow", domain="powershell", difficulty=2, tags=STATIC,
+    Task(key="ps-filtrowanie-obiektow", domain="powershell", level=2, tags=STATIC,
              title="PowerShell: Where-Object",
              prompt=("Napisz polecenie PowerShell, które znajdzie procesy zużywające więcej niż 100 MB "
                      "pamięci i wypisze ich nazwę oraz wartość WorkingSet. Wyjaśnij, dlaczego "

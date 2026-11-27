@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="olap-u-współczynnik-u-dynamiczny", domain="olap", difficulty=5, tags=["statyczna"],
+    Task(key="olap-u-współczynnik-u-dynamiczny", domain="olap", level=6, tags=["statyczna"],
              title="OLAP: udział liczony w kontekście filtra (ultra hard)",
              prompt=(
                  "Użytkownik filtruje jeden region, ale chce widzieć udział tej sprzedaży w CAŁEJ "

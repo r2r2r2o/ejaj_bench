@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key='rozum-u-trzy-etykiety', domain='rozumowanie',
-             difficulty=5,
+             level=6,
              tags=[],
              title='Rozumowanie: trzy pudełka i wszystkie etykiety błędne (U)',
              prompt='Są trzy pudełka: jedno z samymi jabłkami, jedno z samymi pomarańczami, jedno z jednymi i drugimi. Wszystkie trzy etykiety są błędne. Wolno wyjąć jeden owoc z jednego pudełka. Z którego pudełka wyjąć i jak po tym jednym owocu ustalić zawartość wszystkich trzech?',

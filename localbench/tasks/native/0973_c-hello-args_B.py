@@ -8,7 +8,7 @@ from __future__ import annotations
 from localbench.tasks import Task, register
 
 _T: list[Task] = [
-    Task(key="c-hello-args", domain="c", kind="c", difficulty=1,
+    Task(key="c-hello-args", domain="c", kind="c", level=1,
              title="C: argumenty i wypisanie (banalne)",
              prompt=("Napisz program w C, który wypisze dokładnie dwie linie:\n"
                      "`Hello, C!` oraz `Liczba argumentów: 1`.\n"

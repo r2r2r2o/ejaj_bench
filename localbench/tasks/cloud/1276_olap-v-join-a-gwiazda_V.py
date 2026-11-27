@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key='olap-v-join-a-gwiazda', domain='olap',
-             difficulty=4,
+             level=5,
              tags=['statyczna'],
              title='OLAP: złączenie dwóch tabel faktów (V)',
              prompt='Raport łączy dwie tabele faktów po wspólnym wymiarze i liczby się zawyżają. Sumy są większe niż w raportach pojedynczych. Co się dzieje i jak to policzyć poprawnie?',

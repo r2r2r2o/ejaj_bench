@@ -8,7 +8,7 @@ from __future__ import annotations
 from localbench.tasks import number_is, Task, register
 
 _T: list[Task] = [
-    Task(key="u-top-cantora-trojkaty", domain="matematyka", difficulty=5,
+    Task(key="u-top-cantora-trojkaty", domain="matematyka", level=6,
              title="Matematyka: trójkąty pitagorejskie o obwodzie < 1000",
              prompt=(
                  "Ile jest trójkątów prostokątnych o bokach całkowitych i obwodzie MNIEJSZYM "

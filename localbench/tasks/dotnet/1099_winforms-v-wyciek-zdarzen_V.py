@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="winforms-v-wyciek-zdarzen", domain="winforms", tags=["statyczna"], difficulty=4,
+    Task(key="winforms-v-wyciek-zdarzen", domain="winforms", tags=["statyczna"], level=5,
              title="WinForms: wyciek przez subskrypcje zdarzeń",
              prompt=(
                  "Formularz otwierany wielokrotnie zużywa coraz więcej pamięci. Podejrzewasz "

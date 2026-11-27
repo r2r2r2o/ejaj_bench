@@ -28,7 +28,7 @@ INSERT INTO zamowienia VALUES
 """
 
 _T: list[Task] = [
-    Task(key="pg-agregacja-having", domain="postgres", kind="postgres", difficulty=2,
+    Task(key="pg-agregacja-having", domain="postgres", kind="postgres", level=2,
              title="PostgreSQL: GROUP BY + HAVING",
              prompt=("W tabelach `klienci` i `zamowienia(klient_id, kwota)` wypisz `imie` oraz sumę "
                      "kwot zamówień dla klientów, których suma przekracza 200, posortowane malejąco "

@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="csv-v-przecinek-w-polu", domain="csv", difficulty=4, tags=["statyczna"],
+    Task(key="csv-v-przecinek-w-polu", domain="csv", level=5, tags=["statyczna"],
              title="CSV: przecinek w polu i rozjazd kolumn (very hard)",
              prompt=(
                  "Plik ma nagłówek `id,nazwa,opis` (3 kolumny). Wiersz danych wygląda tak:\n"

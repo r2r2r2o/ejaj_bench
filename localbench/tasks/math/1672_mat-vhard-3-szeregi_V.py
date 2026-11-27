@@ -8,7 +8,7 @@ from __future__ import annotations
 from localbench.tasks import number_is, Task, register
 
 _T: list[Task] = [
-    Task(key="mat-vhard-3-szeregi", domain="matematyka", difficulty=4,
+    Task(key="mat-vhard-3-szeregi", domain="matematyka", level=5,
              title="Matematyka: suma szeregu geometrycznego",
              prompt=("Oblicz sumę nieskończonego szeregu: 3/4 + 3/16 + 3/64 + 3/256 + ... Podaj "
                      "wynik jako ułamek dziesiętny."),

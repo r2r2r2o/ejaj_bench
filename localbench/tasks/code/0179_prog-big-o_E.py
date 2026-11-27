@@ -18,7 +18,7 @@ def _eval_big_o(text: str) -> tuple[float, str]:
 
 _T: list[Task] = [
     Task(
-        key="prog-big-o", domain="programowanie", difficulty=2, lang="pl",
+        key="prog-big-o", domain="programowanie", level=2, lang="pl",
         title="Złożoność obliczeniowa",
         prompt=(
             "Podaj złożoność czasową (notacja O) dla: (1) wyszukiwanie binarne w posortowanej tablicy, "

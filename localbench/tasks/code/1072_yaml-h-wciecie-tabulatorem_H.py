@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key='yaml-h-wciecie-tabulatorem', domain='yaml', difficulty=3, tags=["edge"],
+    Task(key='yaml-h-wciecie-tabulatorem', domain='yaml', level=4, tags=["edge"],
              title='YAML: tabulator a wcięcie (H)',
              prompt='Plik YAML z wcięciem tabulatorem nie parsuje się, choć w edytorze wygląda poprawnie. Dlaczego i jaka jest reguła?',
              max_tokens=900,

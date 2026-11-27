@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have, reject_specific_claim
 
 _T: list[Task] = [
-    Task(key="logo-u-drzewo-binarne", domain="logo", difficulty=5,
+    Task(key="logo-u-drzewo-binarne", domain="logo", level=6,
              title="Logo: drzewo binarne z powrotem do rozgałęzienia",
              prompt=(
                  "Napisz procedurę rysującą drzewo binarne o zadanej głębokości: pień, dwa "

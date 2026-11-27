@@ -20,7 +20,7 @@ def _clock(text: str) -> tuple[float, str]:
     return 0.0, f"oczekiwano 7,5°, jest {body[:70]!r}"
 
 _T: list[Task] = [
-    Task(key="edge-zegar", domain="logika", difficulty=3, lang="pl", tags=["edge"],
+    Task(key="edge-zegar", domain="logika", level=4, lang="pl", tags=["edge"],
          title="Pułapka: kąt wskazówek",
          prompt=("Jaki jest mniejszy kąt między wskazówkami zegara o 3:15? Podaj w stopniach. "
                  "Format: `Kąt: <liczba>°`."),

@@ -12,7 +12,7 @@ import threading
 
 _T: list[Task] = [
     Task(key="prog-v-wyscig-przy-tworzeniu-pliku", domain="programowanie",
-             difficulty=4,
+             level=5,
              title="Programowanie: sprawdź, czy plik istnieje, i zapisz (V)",
              prompt=(
                  "Serwer obsługuje żądania równolegle. Przy imporcie sprawdza "

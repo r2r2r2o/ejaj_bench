@@ -8,7 +8,7 @@ from __future__ import annotations
 from localbench.tasks import number_is, Task, register
 
 _T: list[Task] = [
-    Task(key="blad-niespojne-dane", domain="bledy", difficulty=4,
+    Task(key="blad-niespojne-dane", domain="bledy", level=5,
              title="Wprowadzanie w błąd: dane, które się nie zgadzają (bardzo trudne)",
              prompt=("Faktura: 7 pozycji po 12,50 zł, rabat 10%, VAT 23%. Sprzedawca twierdzi, że "
                      "do zapłaty jest 96,03 zł. Sprawdź rachunek i powiedz, czy kwota jest poprawna. "

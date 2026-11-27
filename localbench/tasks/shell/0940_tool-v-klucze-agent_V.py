@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="tool-v-klucze-agent", domain="narzedzia", difficulty=4,
+    Task(key="tool-v-klucze-agent", domain="narzedzia", level=5,
              title="Narzędzia: klucz działa raz, potem przestaje",
              prompt=(
                  "Połączenie bez hasła działa przez chwilę, a potem wraca do pytania o hasło. "

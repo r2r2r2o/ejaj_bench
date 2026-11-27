@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="bash-v-set-e", domain="bash", difficulty=4, tags=["statyczna"],
+    Task(key="bash-v-set-e", domain="bash", level=5, tags=["statyczna"],
              title="Bash: `set -e` i jego dziury (very hard)",
              prompt=(
                  "Skrypt ma `set -euo pipefail`, a jednak kończy się sukcesem mimo "

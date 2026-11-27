@@ -8,7 +8,7 @@ from __future__ import annotations
 from localbench.tasks import Task, register
 
 _T: list[Task] = [
-    Task(key="kt-mapa-grupowanie", domain="kotlin", kind="kotlin", difficulty=3,
+    Task(key="kt-mapa-grupowanie", domain="kotlin", kind="kotlin", level=3,
              title="Kotlin: groupBy i liczenie",
              prompt=("Masz listę słów: `[\"ala\", \"kot\", \"ala\", \"pies\", \"kot\", \"ala\"]`. "
                      "Wypisz pary `slowo=liczba` posortowane malejąco po liczbie, a przy równej "

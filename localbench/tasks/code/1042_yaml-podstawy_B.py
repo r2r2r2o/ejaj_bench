@@ -41,7 +41,7 @@ def _yaml_lista_eval(baza) -> "callable":
     return _ev
 
 _T: list[Task] = [
-    Task(key="yaml-podstawy", domain="yaml", kind="text", difficulty=1,
+    Task(key="yaml-podstawy", domain="yaml", kind="text", level=1,
              tags=["statyczna"],
              title="YAML: typy i wcięcia (banalne)",
              # B.2t: PROMPT PRZEFORMULOWANY — wymaga KONKRETNEGO FORMATU.

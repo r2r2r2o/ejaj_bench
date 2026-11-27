@@ -62,7 +62,7 @@ def test_resume_odrzuca_uszkodzone_latki_i_pusty_wynik(tmp_path):
 
     # poprawna łatka dalej działa
     r = _resume(tmp_path, "p5", {"meta": {}, "models": [{"name": "x", "quality": {
-        "tasks": [{"key": "a", "score": 1.0, "level": "B", "domain": "wiedza", "difficulty": 1}]}}]})
+        "tasks": [{"key": "a", "score": 1.0, "level": "B", "domain": "wiedza"}]}}]})
     assert r.returncode == 0, r.stderr[-400:]
     assert "Scalono 1 zadań" in r.stdout, r.stdout[-300:]
 

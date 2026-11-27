@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key='py-u-gil-a-watki', domain='python',
-             difficulty=5,
+             level=6,
              tags=[],
              title='Python: wątki nie przyspieszają obliczeń (U)',
              prompt='Program liczący w pętli (CPython ze standardowym GIL-em) uruchomiony w wielu wątkach działa tyle samo co w jednym. Co jest przyczyną i jakie są dwie drogi wyjścia?',

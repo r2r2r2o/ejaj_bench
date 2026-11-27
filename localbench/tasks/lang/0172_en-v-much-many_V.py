@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key='en-v-much-many', domain='angielski',
-             difficulty=4,
+             level=5,
              tags=[],
              title='English: much, many, a few, a little (V)',
              prompt='Fill the gaps: I have ___ time and ___ friends, so I only made ___ calls but spent ___ money. Explain the rule you used.',

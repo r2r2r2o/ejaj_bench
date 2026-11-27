@@ -42,7 +42,7 @@ def _trap_angle(text: str) -> tuple[float, str]:
                              f"suma oryginału 180={'ok' if orig_ok else 'NIE'}")
 
 _T: list[Task] = [
-    Task(key="logo-pulapka-kat", domain="logo", difficulty=2, lang="pl", tags=["edge"],
+    Task(key="logo-pulapka-kat", domain="logo", level=2, lang="pl", tags=["edge"],
          title="Pułapka: zły kąt w pętli",
          prompt=("Czy program `repeat 4 [ fd 100 rt 45 ]` narysuje zamknięty kwadrat? Odpowiedz tak/nie "
                  "i wyjaśnij jednym zdaniem, jaki kąt jest potrzebny i ile obrotu łącznie wykona żółw."),

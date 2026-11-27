@@ -8,7 +8,7 @@ from __future__ import annotations
 from localbench.tasks import number_is, Task, register
 
 _T: list[Task] = [
-    Task(key="v-top-bayes-trzy-maszyny", domain="statystyka", difficulty=4,
+    Task(key="v-top-bayes-trzy-maszyny", domain="statystyka", level=5,
              title="Statystyka: Bayes z trzema maszynami",
              prompt=(
                  "Fabryka ma trzy maszyny produkujące odpowiednio 50%, 30% i 20% elementów. "

@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="linux-v-liczba-otwartych-plikow", domain="linux", difficulty=4,
+    Task(key="linux-v-liczba-otwartych-plikow", domain="linux", level=5,
              title="Linux: już otwarte pliki znikają z widoku",
              prompt=(
                  "Aplikacja działa, ale zapisane pliki nie pojawiają się na dysku, a narzędzia "

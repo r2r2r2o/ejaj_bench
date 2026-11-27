@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key='bledy-u-timeout-a-states', domain='bledy',
-             difficulty=5,
+             level=6,
              tags=[],
              title='Błędy: limit czasu zabija poprawną operację (U)',
              prompt='Operacja przekracza limit czasu u klienta, ale kończy się po stronie serwera poprawnie. Klient raportuje błąd, a stan zdążył się zmienić. Jak to obsłużyć?',

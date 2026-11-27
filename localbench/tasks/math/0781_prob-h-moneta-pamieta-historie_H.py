@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="prob-h-moneta-pamieta-historie", domain="probabilistyka", difficulty=3,
+    Task(key="prob-h-moneta-pamieta-historie", domain="probabilistyka", level=4,
              tags=["edge"],
              title="Probabilistyka: pięć orłów — czy teraz reszka? (H)",
              prompt=(

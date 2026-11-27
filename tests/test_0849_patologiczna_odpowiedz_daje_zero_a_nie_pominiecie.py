@@ -45,7 +45,7 @@ def test_patologiczna_odpowiedz_daje_zero_a_nie_pominiecie():
         raise MemoryError("out of memory")
 
     for wybuch in (_wybuch_rec, _wybuch_mem):
-        zad = Task(key="test-patologia", domain="test", difficulty=1, lang="pl", title="t",
+        zad = Task(key="test-patologia", domain="test", level=1, lang="pl", title="t",
                    prompt="p", max_tokens=10, evaluator=wybuch)
         ocena, detal = _evaluate(zad, "cokolwiek", cs_compile=False)
         assert ocena == 0.0, f"{wybuch.__name__}: {ocena}"
@@ -55,7 +55,7 @@ def test_patologiczna_odpowiedz_daje_zero_a_nie_pominiecie():
     def _wybuch_harness(txt, _r=""):
         raise RuntimeError("preexec_fn is not supported on Windows platforms")
 
-    zad = Task(key="test-harness", domain="test", difficulty=1, lang="pl", title="t",
+    zad = Task(key="test-harness", domain="test", level=1, lang="pl", title="t",
                prompt="p", max_tokens=10, evaluator=_wybuch_harness)
     try:
         _evaluate(zad, "cokolwiek", cs_compile=False)

@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="orm-h-zapytanie-w-petli", domain="orm", difficulty=3,
+    Task(key="orm-h-zapytanie-w-petli", domain="orm", level=4,
              tags=["edge", "statyczna"],
              title="ORM: lista z powiązaniami generuje setki zapytań",
              prompt=(

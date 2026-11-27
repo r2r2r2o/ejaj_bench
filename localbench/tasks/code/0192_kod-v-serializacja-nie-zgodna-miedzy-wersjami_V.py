@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="kod-v-serializacja-nie-zgodna-miedzy-wersjami", domain="kod", difficulty=4,
+    Task(key="kod-v-serializacja-nie-zgodna-miedzy-wersjami", domain="kod", level=5,
              tags=["edge"],
              title="Kod: nowa wersja czyta dane starej i gubi pola (V)",
              prompt=(

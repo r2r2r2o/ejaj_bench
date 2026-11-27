@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.tasks._internal.ext import has_num
 
 _T: list[Task] = [
-    Task(key="stat-odchylenie", domain="statystyka", difficulty=3, lang="pl", title="Statystyka: odchylenie standardowe",
+    Task(key="stat-odchylenie", domain="statystyka", level=3, lang="pl", title="Statystyka: odchylenie standardowe",
          prompt=("Zbiór: 2, 4, 4, 4, 5, 5, 7, 9. Podaj odchylenie standardowe populacyjne (σ, nie z próby). "
                  "Format: `σ = <liczba>` z 2 miejscami."),
          max_tokens=500,

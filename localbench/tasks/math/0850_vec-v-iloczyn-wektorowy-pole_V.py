@@ -11,7 +11,7 @@ from localbench.tasks._internal.vector_review import vector_review
 
 _T: list[Task] = [
     Task(key='vec-v-iloczyn-wektorowy-pole', domain='wektory',
-             difficulty=4,
+             level=5,
              tags=[],
              title='Wektory: iloczyn wektorowy a pole (V)',
              prompt='Trójkąt rozpięty na dwóch wektorach ma wierzchołki w punkcie zaczepienia i na końcach wektorów. Jak policzyć jego pole i dlaczego połowa, a nie całość?',

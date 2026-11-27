@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="debug-v-stan-wspoldzielony", domain="debug", difficulty=4, tags=["statyczna"],
+    Task(key="debug-v-stan-wspoldzielony", domain="debug", level=5, tags=["statyczna"],
              title="Debug: dwie funkcje psują sobie dane (very hard)",
              prompt=(
                  "Wywołanie funkcji pomocniczej zmienia listę wywołującego, choć „nie powinno”. "

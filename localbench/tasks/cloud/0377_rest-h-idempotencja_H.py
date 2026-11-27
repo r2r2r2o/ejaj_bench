@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="rest-h-idempotencja", domain="rest", difficulty=3, tags=["edge", "statyczna"],
+    Task(key="rest-h-idempotencja", domain="rest", level=4, tags=["edge", "statyczna"],
              title="REST: idempotencja a bezpieczeństwo (hard)",
              prompt=(
                  "Rozważ pięć metod HTTP: pobieranie, tworzenie, zamiana całego zasobu, "

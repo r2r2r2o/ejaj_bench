@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="tool-u-obrazy-architektura", domain="narzedzia", difficulty=5,
+    Task(key="tool-u-obrazy-architektura", domain="narzedzia", level=6,
              title="Narzędzia: obraz działa lokalnie, a nie na serwerze",
              prompt=(
                  "Ten sam obraz uruchomiony na laptopie działa, a na maszynie produkcyjnej kończy "

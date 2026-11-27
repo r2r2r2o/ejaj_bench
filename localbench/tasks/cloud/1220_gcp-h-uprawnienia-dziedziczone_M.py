@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="gcp-h-uprawnienia-dziedziczone", domain="gcp", difficulty=3,
+    Task(key="gcp-h-uprawnienia-dziedziczone", domain="gcp", level=3,
              tags=["statyczna"],
              title="GCP: użytkownik ma dostęp do projektu, choć nie nadano mu roli",
              prompt=(

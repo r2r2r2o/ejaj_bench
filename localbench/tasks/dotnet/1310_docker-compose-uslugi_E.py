@@ -98,7 +98,7 @@ def _compose_artifact(base):
     return _ev
 
 _T: list[Task] = [
-    Task(key="docker-compose-uslugi", domain="docker", kind="text", difficulty=2,
+    Task(key="docker-compose-uslugi", domain="docker", kind="text", level=2,
              tags=["statyczna"],
              title="docker compose: dwie usługi i sieć",
              prompt=("Napisz fragment `compose.yaml` z aplikacją i PostgreSQL: aplikacja ma czekać na "

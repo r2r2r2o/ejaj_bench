@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.tasks._internal.ext import has_num
 
 _T: list[Task] = [
-    Task(key="fiz-oporniki", domain="fizyka", difficulty=2, lang="pl", title="Fizyka: łączenie oporników",
+    Task(key="fiz-oporniki", domain="fizyka", level=2, lang="pl", title="Fizyka: łączenie oporników",
          prompt=("Dwa oporniki 6 Ω i 3 Ω połączone równolegle. Jaka jest oporność zastępcza? "
                  "Format: `R = <liczba> Ω`."),
          max_tokens=300,

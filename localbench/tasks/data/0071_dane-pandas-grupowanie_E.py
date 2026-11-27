@@ -22,7 +22,7 @@ CSV = """id,miasto,kategoria,sprzedaz,rabat
 
 _T: list[Task] = [
     Task(
-        key="dane-pandas-grupowanie", domain="dane", difficulty=2, lang="pl",
+        key="dane-pandas-grupowanie", domain="dane", level=2, lang="pl",
         title="pandas: sprzedaż per miasto",
         prompt=(
             "Masz plik `sales.csv` z kolumnami: id, miasto, kategoria, sprzedaz, rabat.\n"

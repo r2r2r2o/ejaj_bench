@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="mvvm-h-powiadomienie-brak", domain="mvvm", difficulty=3,
+    Task(key="mvvm-h-powiadomienie-brak", domain="mvvm", level=4,
              tags=["edge", "statyczna"],
              title="MVVM: pole zmienia wartość, a widok się nie odświeża",
              prompt=(

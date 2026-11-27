@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="nh-v-kryteria-zapytania", domain="nhibernate", difficulty=4,
+    Task(key="nh-v-kryteria-zapytania", domain="nhibernate", level=5,
              tags=["statyczna"],
              title="NHibernate: zapytanie budowane łańcuchem zwraca za mało wyników",
              prompt=(

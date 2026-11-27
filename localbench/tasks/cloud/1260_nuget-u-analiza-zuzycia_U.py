@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="nuget-u-analiza-zuzycia", domain="nuget", difficulty=5,
+    Task(key="nuget-u-analiza-zuzycia", domain="nuget", level=6,
              tags=["statyczna"],
              title="NuGet: nie wiadomo, które biblioteki są naprawdę używane",
              prompt=(

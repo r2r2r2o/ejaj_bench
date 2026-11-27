@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key='hurtownia-v-scd2-a-raport', domain='hurtownia',
-             difficulty=4,
+             level=5,
              tags=['statyczna'],
              title='Hurtownia: historia zmian a raport bieżący (V)',
              prompt='Raport po wdrożeniu historii zmian pokazuje każdy klient wielokrotnie, a sumy sprzedaży rosną. Jak przechowywana jest historia i jak zapytać o stan bieżący?',

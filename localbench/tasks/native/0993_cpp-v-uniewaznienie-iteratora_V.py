@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="cpp-v-uniewaznienie-iteratora", domain="cpp", difficulty=4,
+    Task(key="cpp-v-uniewaznienie-iteratora", domain="cpp", level=5,
              tags=["edge"],
              title="C++: iterator unieważniony w środku pętli (V)",
              prompt=(

@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="stat-vhard-3-pulapka-sredniej", domain="statystyka", difficulty=5,
+    Task(key="stat-vhard-3-pulapka-sredniej", domain="statystyka", level=6,
              title="Statystyka: ten sam zbiór, dwie sprzeczne średnie (ekstremalne)",
              prompt=("Firma podaje: „nasz klient wydaje średnio 120 zł”. Analityk liczy na tych "
                      "samych danych sprzedażowych z kwartału średnią 45 zł; populacja to klienci "

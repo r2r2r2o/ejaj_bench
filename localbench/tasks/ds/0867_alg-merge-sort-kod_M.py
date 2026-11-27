@@ -8,7 +8,7 @@ from __future__ import annotations
 from localbench.tasks import Task, register
 
 _T: list[Task] = [
-    Task(key="alg-merge-sort-kod", domain="algorytmy", difficulty=3, lang="pl",
+    Task(key="alg-merge-sort-kod", domain="algorytmy", level=3, lang="pl",
          title="Algorytmy: sortowanie przez scalanie (kod, stabilne)",
          prompt=("Zaimplementuj `merge_sort(xs)` (stabilne, zwraca nową listę, nie modyfikuje wejścia). "
                  "Zwróć kod w ```python."),

@@ -8,7 +8,7 @@ from __future__ import annotations
 from localbench.tasks import number_is, Task, register
 
 _T: list[Task] = [
-    Task(key="u-top-drogi-siatka", domain="matematyka", difficulty=4,
+    Task(key="u-top-drogi-siatka", domain="matematyka", level=5,
              title="Matematyka: drogi w siatce 20×20",
              prompt=(
                  "Ile najkrótszych dróg (tylko w prawo i w górę) prowadzi z lewego dolnego rogu "

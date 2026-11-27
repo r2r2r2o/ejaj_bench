@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key="stat-u-wielokrotne-testowanie", domain="statystyka",
-             difficulty=5,
+             level=6,
              title="Statystyka: 20 testów i dwa „istotne” wyniki (U)",
              prompt=(
                  "Zespół sprawdził 20 hipotez na tych samych danych przy poziomie istotności "

@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="docker-build-cache", domain="docker", kind="text", difficulty=2,
+    Task(key="docker-build-cache", domain="docker", kind="text", level=2,
              tags=["statyczna"],
              title="Docker: cache warstw w praktyce (jak nie przebudowywać wszystkiego)",
              prompt=("Dockerfile robi `COPY . .` przed `RUN pip install -r requirements.txt`. Każda "

@@ -11,7 +11,7 @@ from localbench.static_eval import must_have
 STATIC = ["statyczna"]
 
 _T: list[Task] = [
-    Task(key="olap-kostka-agregacja", domain="olap", difficulty=3, tags=STATIC,
+    Task(key="olap-kostka-agregacja", domain="olap", level=3, tags=STATIC,
              title="OLAP: agregacje i roll-up",
              prompt=("Co to jest operacja roll-up i drill-down w OLAP? Podaj przykład zapytania SQL "
                      "z `GROUP BY ROLLUP`."),

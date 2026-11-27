@@ -11,7 +11,7 @@ PY_ONLY = "Zwróć tylko kod w jednym bloku ```python, bez wyjaśnień."
 
 _T: list[Task] = [
     Task(
-        key="kod-zakresy", domain="kod", difficulty=3, lang="pl",
+        key="kod-zakresy", domain="kod", level=3, lang="pl",
         title="Scalanie przedziałów",
         prompt=(
             "Napisz `merge_ranges(ranges)` scalające nachodzące i stykające się przedziały domknięte "

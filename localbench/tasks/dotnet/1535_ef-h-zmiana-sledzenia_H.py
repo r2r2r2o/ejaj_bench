@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key='ef-h-zmiana-sledzenia', domain='entityframework', difficulty=3, tags=["edge", "statyczna"],
+    Task(key='ef-h-zmiana-sledzenia', domain='entityframework', level=4, tags=["edge", "statyczna"],
              title='EF Core: encja poza kontekstem a Update (H)',
              prompt='Encja wczytana w innym kontekście i przekazana do Update nadpisuje wszystkie kolumny, także te niezmienione. Jak temu zapobiec?',
              max_tokens=900,

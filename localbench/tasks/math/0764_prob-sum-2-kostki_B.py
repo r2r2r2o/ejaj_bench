@@ -10,7 +10,7 @@ from localbench.tasks._internal.ext import prob_set
 from localbench.tasks._internal.probability_notation import accept_latex_fraction
 
 _T: list[Task] = [
-    Task(key="prob-sum-2-kostki", domain="prawdopodobienstwo", difficulty=1, lang="pl",
+    Task(key="prob-sum-2-kostki", domain="prawdopodobienstwo", level=1, lang="pl",
          title="Prawdopodobieństwo: suma dwóch kostek",
          prompt=("Rzucamy dwiema kostkami. Ile wynosi prawdopodobieństwo, że suma oczek wyniesie 8? "
                  "Format: `P = <liczba>` (ułamek lub liczba)."),

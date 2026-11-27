@@ -10,7 +10,7 @@ from localbench.static_eval import must_have, reject_specific_claim
 
 _T: list[Task] = [
     Task(key='wniosk-u-kolejnosc-regul', domain='wnioskowanie',
-             difficulty=5,
+             level=6,
              tags=[],
              title='Wnioskowanie: kolejność reguł zmienia wynik (U)',
              prompt='System ma dwie reguły prowadzące do przeciwnych wniosków i w zależności od uruchomienia wynik jest inny. Jak działa silnik wnioskowania i jak uzyskać przewidywalność?',

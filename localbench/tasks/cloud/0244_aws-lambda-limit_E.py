@@ -9,7 +9,7 @@ from localbench.tasks import any_group, Task, register
 
 _T: list[Task] = [
     Task(
-        key="aws-lambda-limit", domain="aws", difficulty=2, lang="pl",
+        key="aws-lambda-limit", domain="aws", level=2, lang="pl",
         title="Lambda: limit czasu (timeout)",
         prompt=(
             "Funkcja API Gateway -> Lambda ma domyślny timeout 3 s, przetwarza zapytanie w 12 s. "

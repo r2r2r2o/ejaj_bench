@@ -12,7 +12,7 @@ EN_SYSTEM = "You are a precise English-language assistant. Answer only what is a
 
 _T: list[Task] = [
     Task(
-        key="en-phrasal", domain="angielski", difficulty=2, lang="en", system=EN_SYSTEM,
+        key="en-phrasal", domain="angielski", level=2, lang="en", system=EN_SYSTEM,
         title="Phrasal verbs",
         prompt=(
             "Replace the underlined informal phrases with formal single-word equivalents:\n"

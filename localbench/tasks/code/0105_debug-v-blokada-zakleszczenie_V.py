@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="debug-v-blokada-zakleszczenie", domain="debug", difficulty=4, tags=["statyczna"],
+    Task(key="debug-v-blokada-zakleszczenie", domain="debug", level=5, tags=["statyczna"],
              title="Debug: aplikacja zawiesza się losowo (very hard)",
              prompt=(
                  "Serwer przestaje odpowiadać na kilka sekund i wraca do normy. W logach brak "

@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 import re
 
 _T: list[Task] = [
-    Task(key="fil-b-negacja", domain="filozofia", difficulty=1,
+    Task(key="fil-b-negacja", domain="filozofia", level=1,
              title="Logika: podwójna negacja",
              prompt=(
                  "Zdanie: „Nieprawdą jest, że nie pada”. Podaj, czy wynika z tego, "

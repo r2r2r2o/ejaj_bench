@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 import json
 
 _T: list[Task] = [
-    Task(key="json-u-jsonl-stream", domain="json", difficulty=5,
+    Task(key="json-u-jsonl-stream", domain="json", level=6,
              title="JSON Lines: walidacja i częściowe parsowanie",
              prompt=(
                  "Plik ma 10 mln linii w formacie JSON Lines. Linia 5 000 000 jest ucięta w połowie "

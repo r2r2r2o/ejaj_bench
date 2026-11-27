@@ -20,7 +20,7 @@ def _jq(text: str) -> tuple[float, str]:
 
 _T: list[Task] = [
     Task(
-        key="cli-jq", domain="bash", difficulty=2, lang="pl",
+        key="cli-jq", domain="bash", level=2, lang="pl",
         title="CLI: jq do ekstrakcji danych",
         prompt=(
             "Masz plik `data.json` z listą obiektów `{\"name\": \"x\", \"size\": 12}`. Napisz polecenie z `jq`, "

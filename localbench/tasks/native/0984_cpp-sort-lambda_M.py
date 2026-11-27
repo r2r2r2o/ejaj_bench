@@ -8,7 +8,7 @@ from __future__ import annotations
 from localbench.tasks import Task, register
 
 _T: list[Task] = [
-    Task(key="cpp-sort-lambda", domain="cpp", kind="cpp", difficulty=3,
+    Task(key="cpp-sort-lambda", domain="cpp", kind="cpp", level=3,
              title="C++: sortowanie z lambdą",
              prompt=("Napisz program w C++, który posortuje `std::vector<int>{5,2,8,1,9}` **malejąco** "
                      "używając `std::sort` z lambdą i wypisze `9 8 5 2 1`. Zwróć kod w ```cpp."),

@@ -20,7 +20,7 @@ def _circle(text: str) -> tuple[float, str]:
     return 0.0, f"oczekiwano 28,26, jest {body[:70]!r}"
 
 _T: list[Task] = [
-    Task(key="basic-pole-kola", domain="matematyka", difficulty=1, lang="pl", title="Matematyka: pole koła",
+    Task(key="basic-pole-kola", domain="matematyka", level=1, lang="pl", title="Matematyka: pole koła",
          prompt="Koło o promieniu 3. Podaj pole (π ≈ 3,14). Format: `Pole: <liczba>`.",
          max_tokens=150, evaluator=lambda t, _=(""): _circle(t), expect="Pole: 28,26 (πr²).")
 ]

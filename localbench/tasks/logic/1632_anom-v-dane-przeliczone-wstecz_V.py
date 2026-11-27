@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key="anom-v-dane-przeliczone-wstecz", domain="anomalie",
-             difficulty=4,
+             level=5,
              title="Anomalie: dane przeliczane wstecz fałszują wykrywanie (V)",
              prompt=(
                  "Detektor anomalii działa na szeregu godzinowym pobieranym z hurtowni. Po "

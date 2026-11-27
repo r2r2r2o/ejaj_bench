@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="ts-h-readonly-tablica", domain="typescript", difficulty=3, tags=["edge", "statyczna"],
+    Task(key="ts-h-readonly-tablica", domain="typescript", level=4, tags=["edge", "statyczna"],
              title="TypeScript: readonly i płytkość ochrony",
              prompt=(
                  "Funkcja ma nie modyfikować przekazanej tablicy. Zapisz sygnaturę i wyjaśnij, "

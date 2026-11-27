@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="sqlite-u-synchronizacja-offline", domain="sqlite", difficulty=5,
+    Task(key="sqlite-u-synchronizacja-offline", domain="sqlite", level=6,
              title="SQLite: te same dane zmieniane offline na dwóch urządzeniach",
              prompt=(
                  "Aplikacja działa także bez sieci: użytkownik zmienia dane na telefonie i na "

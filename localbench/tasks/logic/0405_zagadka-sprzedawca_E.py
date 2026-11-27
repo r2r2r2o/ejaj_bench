@@ -9,7 +9,7 @@ from localbench.tasks import number_is, Task, register
 
 _T: list[Task] = [
     Task(
-        key="zagadka-sprzedawca", domain="logika", difficulty=2, lang="pl", tags=["zagadka"],
+        key="zagadka-sprzedawca", domain="logika", level=2, lang="pl", tags=["zagadka"],
         title="Zagadka: czapka i kurtka",
         prompt=(
             "Czapka i kurtka kosztują razem 110 zł. Kurtka jest o 100 zł droższa od czapki. "

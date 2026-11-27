@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key="azure-h-replikacja-a-odczyt-po-przelaczeniu", domain="azure",
-             difficulty=3, tags=["edge", "statyczna"],
+             level=4, tags=["edge", "statyczna"],
              title="Azure: odzyskiwanie danych po awarii regionu (H)",
              prompt=("Aplikacja używa dysku zarządzanego Azure i konta Storage GRS. "
                      "Po awarii regionu przełączono ruch do innego regionu, lecz brakuje części plików. "

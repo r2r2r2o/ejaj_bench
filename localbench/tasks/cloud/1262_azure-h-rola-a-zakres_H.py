@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="azure-h-rola-a-zakres", domain="azure", difficulty=3,
+    Task(key="azure-h-rola-a-zakres", domain="azure", level=4,
              tags=["statyczna", "edge"],
              title="Azure: rola i zakres uprawnień (H)",
              prompt=("Użytkownik ma rolę Contributor na grupie zasobów zawierającej VM. "

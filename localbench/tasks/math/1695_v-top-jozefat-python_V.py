@@ -8,7 +8,7 @@ from __future__ import annotations
 from localbench.tasks import Task, register
 
 _T: list[Task] = [
-    Task(key="v-top-jozefat-python", domain="algorytmika", difficulty=4,
+    Task(key="v-top-jozefat-python", domain="algorytmika", level=5,
              title="Algorytmika: problem Józefata (n=41, k=3)",
              prompt=(
                  "Napisz funkcję `jozefat(n, k)`, która zwraca numer ocalałego (liczony od 1) "

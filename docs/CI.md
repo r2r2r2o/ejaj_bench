@@ -31,11 +31,23 @@ generuje fałszywe alarmy, jest gorsza niż brak bramki. Testy regresji
 | `python -m localbench.cli sandbox` | ✔ | ✔ | rc=0; akceptowane frazy: `wszystkie testy izolacji przeszły` albo `ocena wykonawcza ZABLOKOWANA (fail-closed)` |
 | `localbench list --tasks` | ✔ | ✔ | rc=0, >100 linii |
 | `compute_manifest()` vs `manifest/tasks-manifest.json` | ✔ | ✔ | `ZGODNY True` (wymaga: `set_label`, `content_hash`, `rubric_hash`, `task_count`) |
-| `tools/validate_tasks.py` | ✔ | ✘ | rc=0, `problemy: 0` |
-| `tools/audit_answers.py` | ✔ | ✘ | **rc=1** (niepusty `bad`), `INFRASTRUKTURA: 0` |
+| `tools/validate_tasks.py` | ✔ | ✘ | rc=0, `problemy: 0`; `INFRA_POMINIECIA: N` = brak narzędzia (pominięcie, **nie** regresja) |
+| `tools/audit_answers.py` | ✔ | ✘ | **rc=0** + `zaprzeczenie_pct < 5` + `keyword_dump_mean < 0.34`; `infra=N` nie jest awarią |
 
-`audit_answers.py` zwraca 1 zawsze, gdy są zadania do ręcznej weryfikacji —
-`gates.sh` rozróżnia to od prawdziwej awarii. Krok 2 (`sandbox`) jest świadomy
+**P0 (2026-11-26): krok 6 jest twardą bramką, nie „raportem do sprawdzenia".**
+Dawniej `audit_answers.py` zwracał 1 przy niepustym `bad` i `gates.sh` traktował
+to jako wynik OCZEKIWANY — czyli znane ~94% zadań akceptujących zaprzeczenie
+dawało zielony build. Teraz bramka parsuje `AUDIT_METRICS:` i wymaga trzech
+warunków naraz (`rc=0`, próg zaprzeczenia, próg keyword-dump). Na obecnym
+rejestrze ewaluatorów frazowych **pełna bramka jest celowo czerwona** — to
+sygnał, że wyników `quality` nie wolno używać do rankingu (README „Znane
+ograniczenia"). Job `quick` i `packaging` są zielone; `full` zacznie
+przechodzić dopiero po wymianie oceny tekstowej.
+
+Brak narzędzia (`rg`, `kotlinc`, PGlite, izolacja) jest klasyfikowany przez
+`localbench/infra.py::is_infra_error` i liczony jako `INFRA_POMINIECIA` /
+`AUDIT_METRICS: infra=N` — nie kończy już skryptu tracebackiem i nie jest
+mylony ze złym wzorcem ani z awarią ewaluatora. Krok 2 (`sandbox`) jest świadomy
 fail-closed: na maszynie bez zweryfikowanej izolacji poprawna brama raportuje
 ODMOWĘ i też jest zielona; natomiast pełny `pytest` wtedy **nie przejdzie**
 (zadania wykonawcze odmawiają). To zamierzone.
@@ -44,18 +56,29 @@ Kody wyjścia: `0` — wszystko OK, `1` — co najmniej jedna bramka zawiodła.
 
 ## Markery testów
 
-`tests/conftest.py` dokłada metadane na podstawie jawnych list:
+**P0 (2026-11-26): markery są JAWNE w pliku testu, nie dokładane w `conftest.py`.**
+Dawniej `pytest_collection_modifyitems()` zgadywało je po prefiksach nazw, więc
+`test_exact_payload[...]` czy `test_0194_*` (PGlite/rg) trafiały do bramki
+„platform-independent" i wywracały job `quick` na świeżym runnerze. Teraz każdy
+plik deklaruje wymagania sam:
+
+```python
+import pytest
+pytestmark = pytest.mark.toolchain                       # jeden marker
+pytestmark = [pytest.mark.toolchain, pytest.mark.slow]   # kilka
+```
 
 ```bash
 pytest -m "not toolchain" -q     # platform-independent (używane w `--quick` i w jobie `quick`)
-pytest -m toolchain -q           # tylko C/C++/Java/Kotlin/Node/PGlite
+pytest -m toolchain -q           # 106 testów: C/C++/Java/Kotlin/Node/PGlite/rg + pełny rejestr
 pytest tests -q                  # WSZYSTKO (domyślna pełna bramka)
 ```
 
-Markery **nie zmieniają** domyślnego przebiegu ani liczby testów. Lista `TOOLCHAIN_PREFIXES`
-(środowiska z opcjonalnymi toolchainami) i `SLOW_NAMES` są jawne i komentowane
-w `tests/conftest.py`; testy wyodrębnione z dawnego `test_narzedzia.py` niosą
-`pytestmark = pytest.mark.toolchain` we własnych plikach (P5 — jeden test na plik).
+`conftest.py` pozostaje tylko przy rejestracji markerów, opcji
+`--require-audit-artifacts` i fixture'u `audit_artifact`. Regresję pilnuje
+`tests/test_p0_markery_sa_jawne.py`. Pełna lista narzędzi systemowych jest
+w README → „Wymagania systemowe"; job `full` instaluje `ripgrep`/`jq` przez
+`apt` oraz PGlite przez `npm ci`.
 
 Regresje wykonawcze korzystają z danych w `tests/` (w tym 63 identyfikatorów
 z hashami w `tests/fixtures/replay63-index.json`). Nie potrzebują lokalnych
@@ -72,6 +95,16 @@ błędem, a uszkodzony raport jest błędem w obu trybach.
 | `quick` | `pip install -e .` (jawnie `setuptools>=68`), asercja `pyproject.toml`, `pytest --collect-only`, `localbench --help`, krok `exec_policy()` (przerywa przy `unsafe`/`LOCALBENCH_UNSAFE_EXEC`), `bash tools/gates.sh --quick` | — |
 | `packaging` | `pip install -e .`, import `localbench.tasks` z `/tmp` (poza repo) — wymagane `TASKS == 1786`, `SCHEMA_VERSION == 2`, brak `localbench/tasks.py` | — |
 | `full` | `npm ci` w `tools/pg` (PGlite), krok `exec_policy()`, `bash tools/gates.sh` z `GATES_KEEP_LOGS=1`, przy awarii upload `gates.log` (7 dni) | `quick`, `packaging` |
+
+**P0 (2026-11-26) — co naprawiono w samym CI.** Wszystkie 3 pierwsze runy
+kończyły się `failure` na kroku „Walidacja pyproject.toml", bo asercja
+`"tool.pytest.ini_options" in str(d["tool"])` była zawsze fałszywa (`tomllib`
+zwraca `d["tool"]["pytest"]["ini_options"]`). Przez to `gates.sh --quick` nigdy
+nie uruchomił się w CI, a `full` (`needs: [quick, packaging]`) zawsze był
+`skipped`. Dodatkowo job `packaging` wymagał `archive/legacy/tasks.py`, który
+został usunięty w `05fd509` — teraz aseruje jego **brak**, razem z testem
+`test_0948`. Poprawka asercji + jawne markery sprawiają, że `quick` faktycznie
+odpala testy bez żadnych narzędzi systemowych.
 
 `concurrency: cancel-in-progress` na gałęzi. Runner: `ubuntu-latest`, Python 3.13,
 Node 20 (tylko `full`). `tools/pg/node_modules` oraz pobierane lokalnie toolchainy (`tools/kotlinc/`,
@@ -98,3 +131,20 @@ LOCALBENCH_FORCE_NO_ISOLATION=1 LOCALBENCH_UNSAFE_EXEC=1 localbench sandbox  # j
 `gates.sh` nigdy nie akceptuje `LOCALBENCH_UNSAFE_EXEC` (nawet przy zielonej
 sondzie). Pełna bramka **wymaga zweryfikowanej izolacji hosta** — na runnerze
 bez niej `pytest` nie przejdzie; to zamierzone zachowanie fail-closed.
+
+## Wersje akcji i wspólny mianownik (P2 #9 / #10)
+
+Workflow używa dokładnie `actions/checkout@v5` i `actions/setup-python@v6`
+(3 joby), bez przestarzałego ostrzeżenia `Node.js 20 is deprecated`.
+`actions/setup-node@v4` i `actions/upload-artifact@v4` zostają bez zmian —
+#9 dotyczy wyłącznie dwóch wskazanych akcji. Strukturę i wersje sprawdza
+`tests/test_p2_sandbox_status_w_kazdym_raporcie.py`.
+
+Każdy wynik i raport niesie `meta.sandbox_status` ze stabilnym `status_id`
+(jądro / architektura / zweryfikowana izolacja / tryb wykonania). Dzięki temu
+przebiegi z różnych maszyn mają jawny „mianownik": `merge` odmawia zestawienia
+jakości z różnym `status_id` (`--allow-mixed` to świadoma zgoda), `resume`
+ostrzega przy łatce z innej piaskownicy, a pliki starszego formatu dostają
+`unknown` zamiast fałszywego statusu. **Nie zmienia to kroków `gates.sh`** —
+regresję wyłapuje jego krok `pytest` (nowy plik testów działa też w `--quick`,
+bo nie wymaga toolchainu). Szczegóły: `README.md` → „Status piaskownicy".

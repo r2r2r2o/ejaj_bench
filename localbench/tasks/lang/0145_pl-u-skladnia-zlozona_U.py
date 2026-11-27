@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="pl-u-skladnia-zlozona", domain="polski", difficulty=5, tags=["statyczna"],
+    Task(key="pl-u-skladnia-zlozona", domain="polski", level=6, tags=["statyczna"],
              title="Polski: rodzaje zdań złożonych (ultra hard)",
              prompt=(
                  "Rozbierz zdanie: „Powiedział, że przyjdzie, gdy skończy pracę, ale nie wiedział, "

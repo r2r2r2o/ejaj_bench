@@ -16,7 +16,7 @@ def _eval_knights(text: str) -> tuple[float, str]:
 
 _T: list[Task] = [
     Task(
-        key="logika-rycerze", domain="logika", difficulty=2,
+        key="logika-rycerze", domain="logika", level=2,
         title="Rycerze i łotrzy",
         prompt=(
             "Na wyspie każdy mieszkaniec albo zawsze mówi prawdę (rycerz), albo zawsze kłamie (łotr).\n"

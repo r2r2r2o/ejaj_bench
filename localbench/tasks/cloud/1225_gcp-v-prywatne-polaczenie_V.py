@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="gcp-v-prywatne-polaczenie", domain="gcp", difficulty=4,
+    Task(key="gcp-v-prywatne-polaczenie", domain="gcp", level=5,
              tags=["statyczna"],
              title="GCP: ruch do usługi wychodzi publicznie, choć sieć ma prywatne podsieci",
              prompt=(

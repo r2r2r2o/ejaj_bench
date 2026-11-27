@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="olap-v-filtr-przed-agregacja", domain="olap", difficulty=4, tags=["statyczna"],
+    Task(key="olap-v-filtr-przed-agregacja", domain="olap", level=5, tags=["statyczna"],
              title="OLAP: WHERE vs HAVING i kolejność (very hard)",
              prompt=(
                  "Zapytanie: `SELECT kraj, SUM(kwota) FROM sprzedaz WHERE rok = 2024 "

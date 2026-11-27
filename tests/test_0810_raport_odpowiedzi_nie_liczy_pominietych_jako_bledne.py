@@ -34,8 +34,8 @@ def test_raport_odpowiedzi_nie_liczy_pominietych_jako_bledne():
     import tempfile as _tmp
 
     wyniki = {"models": [{"name": "m", "quality": {"tasks": [
-        dict(pominiete, key="js-flatten", domain="js", title="t", difficulty="E"),
-        dict(oblane, key="wiedza-stolice", domain="wiedza", title="t", difficulty="B"),
+        dict(pominiete, key="js-flatten", domain="js", title="t", level="E"),
+        dict(oblane, key="wiedza-stolice", domain="wiedza", title="t", level="B"),
     ]}, "swe": {}}]}
     rows = build_rows(wyniki)
     po_kluczu = {r["test"]: r for r in rows}

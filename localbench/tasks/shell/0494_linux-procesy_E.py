@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.tasks._internal.ext import kw
 
 _T: list[Task] = [
-    Task(key="linux-procesy", domain="linux", difficulty=2, lang="pl", title="Linux: procesy i sygnały",
+    Task(key="linux-procesy", domain="linux", level=2, lang="pl", title="Linux: procesy i sygnały",
          prompt=("Czym różni się `kill -15` od `kill -9`? Kiedy użyć którego i dlaczego `-9` bywa szkodliwe? "
                  "Maksymalnie 3 zdania."),
          max_tokens=350,

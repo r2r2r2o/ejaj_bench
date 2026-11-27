@@ -20,7 +20,7 @@ def _eval_apples(text: str) -> tuple[float, str]:
 
 _T: list[Task] = [
     Task(
-        key="zagadka-kompas-przeklenstwo", domain="logika", difficulty=3, lang="pl", tags=["zagadka"],
+        key="zagadka-kompas-przeklenstwo", domain="logika", level=3, lang="pl", tags=["zagadka"],
         title="Pułapka: szybkie wnioskowanie",
         prompt=(
             "W koszyku jest 5 jabłek. Bierzesz 3. Ile jabłek MASZ? Odpowiedz jednym krótkim zdaniem."

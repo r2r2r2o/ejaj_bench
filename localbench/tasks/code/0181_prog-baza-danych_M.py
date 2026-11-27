@@ -9,7 +9,7 @@ from localbench.tasks import any_group, Task, register
 
 _T: list[Task] = [
     Task(
-        key="prog-baza-danych", domain="programowanie", difficulty=3, lang="pl",
+        key="prog-baza-danych", domain="programowanie", level=3, lang="pl",
         title="Bazy danych: N+1 i transakcje",
         prompt=(
             "Wyjaśnij: (1) problem N+1 zapytań i jak go rozwiązać, (2) czym są poziomy izolacji transakcji "

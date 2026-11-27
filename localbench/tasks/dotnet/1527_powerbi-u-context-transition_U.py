@@ -10,7 +10,7 @@ from localbench.static_eval import must_have, reject_specific_claim
 
 _T: list[Task] = [
     Task(key='powerbi-u-context-transition', domain='powerbi',
-             difficulty=5,
+             level=6,
              tags=['statyczna'],
              title='Power BI: przejście kontekstu wiersza (U)',
              prompt='Miara używa kolumny tej samej tabeli w funkcji agregującej i zwraca sumę całej tabeli, a nie wartość dla wiersza. Co dzieje się z kontekstem i jak to poprawić?',

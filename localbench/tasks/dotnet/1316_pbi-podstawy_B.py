@@ -31,7 +31,7 @@ def _pbi_podstawy(text: str, _reference: str = "") -> tuple[float, str]:
     return out
 
 _T: list[Task] = [
-    Task(key="pbi-podstawy", domain="powerbi", kind="text", difficulty=1,
+    Task(key="pbi-podstawy", domain="powerbi", kind="text", level=1,
              tags=["statyczna"],
              title="Power BI: tryby import vs DirectQuery (banalne)",
              prompt=("Power BI oferuje dwa tryby pobierania danych: jeden kopiuje dane do modelu, "

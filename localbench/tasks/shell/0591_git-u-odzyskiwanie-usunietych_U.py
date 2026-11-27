@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="git-u-odzyskiwanie-usunietych", domain="git", difficulty=5,
+    Task(key="git-u-odzyskiwanie-usunietych", domain="git", level=6,
              title="Git: praca zniknęła po operacji przepisującej historię",
              prompt=(
                  "Po przeniesieniu na nową podstawę i czyszczeniu część gałęzi zniknęła. Opisz, "

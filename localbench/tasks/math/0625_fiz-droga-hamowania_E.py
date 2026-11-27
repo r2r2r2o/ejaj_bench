@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.tasks._internal.ext import has_num
 
 _T: list[Task] = [
-    Task(key="fiz-droga-hamowania", domain="fizyka", difficulty=2, lang="pl", title="Fizyka: droga hamowania",
+    Task(key="fiz-droga-hamowania", domain="fizyka", level=2, lang="pl", title="Fizyka: droga hamowania",
          prompt=("Samochód jadący 20 m/s hamuje z przyspieszeniem −5 m/s². Jaką drogę przejedzie do zatrzymania? "
                  "Format: `Droga: <liczba> m`."),
          max_tokens=400,

@@ -8,7 +8,7 @@ from __future__ import annotations
 from localbench.tasks import Task, register
 
 _T: list[Task] = [
-    Task(key="py-dekorator-czas", domain="python", kind="code", difficulty=3,
+    Task(key="py-dekorator-czas", domain="python", kind="code", level=3,
              title="Python: dekorator",
              prompt=("Napisz dekorator `licz_wywolania`, który zlicza wywołania funkcji i udostępnia "
                      "licznik jako atrybut `f.wywolania`. Zwróć kod w ```python."),

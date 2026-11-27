@@ -8,7 +8,7 @@ from __future__ import annotations
 from localbench.tasks import Task, register
 
 _T: list[Task] = [
-    Task(key="ds-bst-kod", domain="struktury_danych", difficulty=3, lang="pl",
+    Task(key="ds-bst-kod", domain="struktury_danych", level=3, lang="pl",
          title="Struktury: BST — wstawianie i in-order (kod)",
          prompt=("Zaimplementuj BST: `insert(root, value)` oraz `inorder(root)` zwracającą posortowaną listę. "
                  "Węzeł to dict `{'v': value, 'l': None, 'r': None}` albo własna klasa. "

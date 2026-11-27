@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="winforms-h-klawiatura-enter", domain="winforms", difficulty=3, tags=["edge", "statyczna"],
+    Task(key="winforms-h-klawiatura-enter", domain="winforms", level=4, tags=["edge", "statyczna"],
              title="WinForms: Enter w polu tekstowym",
              prompt=(
                  "Formularz ma reagować na Enter w polu tekstowym, ale nie wysyłać formularza, gdy "

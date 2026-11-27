@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.tasks._internal.ext import kw
 
 _T: list[Task] = [
-    Task(key="git-reflog-ratunek", domain="git", difficulty=3, lang="pl", tags=["edge"],
+    Task(key="git-reflog-ratunek", domain="git", level=4, lang="pl", tags=["edge"],
          title="Edge case: odzyskanie po reset --hard",
          prompt=("Zrobiłeś `git reset --hard HEAD~3` i zniknęły 3 commity. Jak je odzyskać? Podaj polecenia "
                  "(reflog + branch/reset) w ```bash i wyjaśnij, dlaczego dane nadal istnieją."),

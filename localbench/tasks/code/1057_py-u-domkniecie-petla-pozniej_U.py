@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 import functools
 
 _T: list[Task] = [
-    Task(key="py-u-domkniecie-petla-pozniej", domain="python", difficulty=5,
+    Task(key="py-u-domkniecie-petla-pozniej", domain="python", level=6,
              tags=["edge"],
              title="Python: domknięcie pamięta zmienną, nie wartość (U)",
              prompt=(

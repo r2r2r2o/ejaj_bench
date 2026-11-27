@@ -27,7 +27,7 @@ def test_raport_odporny_na_wydajnosc_zapisana_jako_tekst(tmp_path):
                 "speed": {"ok": True, "summary": speed} if speed else None,
                 "quality": {"ok": True, "pct": pct, "score": 1.0, "max": 2.0,
                             "coverage_pct": 100.0, "coding_pct": coding, "coding_tasks": 10,
-                            "by_domain": {}, "by_category": {}, "by_difficulty": {}}}
+                            "by_domain": {}, "by_category": {}}}
 
     # 1) wydajność jako tekst — nie może rzucić
     res = {"meta": {"started": "x", "finished": "y", "layers": ["speed", "quality"],

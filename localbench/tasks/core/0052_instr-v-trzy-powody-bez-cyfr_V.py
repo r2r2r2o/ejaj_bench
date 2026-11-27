@@ -23,7 +23,7 @@ def _bez_cyfr_i_wypunktowania(base):
 
 _T: list[Task] = [
     Task(key='instr-v-trzy-powody-bez-cyfr', domain='instrukcje',
-             difficulty=4,
+             level=5,
              tags=[],
              title='Instrukcje: powody bez ani jednej cyfry (V)',
              prompt='Podaj trzy powody, dla których warto pisać testy automatyczne. Każdą liczbę zapisz słowami, nie cyframi, i nie używaj wypunktowania ani myślników na początku wiersza.',

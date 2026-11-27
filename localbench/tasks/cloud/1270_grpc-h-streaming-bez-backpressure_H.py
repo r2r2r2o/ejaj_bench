@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key="grpc-h-streaming-bez-backpressure", domain="grpc",
-             difficulty=3, tags=["edge", "statyczna"],
+             level=4, tags=["edge", "statyczna"],
              title="gRPC: strumień, który zapchał serwer (H)",
              prompt=(
                  "Metoda serwerowa strumieniuje 2 mln rekordów po kilkaset bajtów. Klient "

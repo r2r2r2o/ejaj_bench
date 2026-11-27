@@ -116,7 +116,7 @@ def _en_modal_eval() -> "callable":
     return _ev
 
 _T: list[Task] = [
-    Task(key="en-v-modal-perfect", domain="angielski", difficulty=4, tags=["statyczna"],
+    Task(key="en-v-modal-perfect", domain="angielski", level=5, tags=["statyczna"],
              title="English: modal + perfect (very hard)",
              prompt=(
                  "Czym różni się „He must have left” od „He must leave” i „He had to leave”?\n"

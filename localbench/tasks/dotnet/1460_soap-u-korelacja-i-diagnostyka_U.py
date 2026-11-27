@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="soap-u-korelacja-i-diagnostyka", domain="soap", difficulty=5,
+    Task(key="soap-u-korelacja-i-diagnostyka", domain="soap", level=6,
              tags=["statyczna"],
              title="SOAP: zgłoszenie klienta ginie między usługami",
              prompt=(

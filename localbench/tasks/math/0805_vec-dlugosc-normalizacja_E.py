@@ -26,7 +26,7 @@ def _norm_vec(text: str) -> tuple[float, str]:
     return round(0.5 * ok_len + 0.5 * s_vec, 2), f"|v|={'ok' if ok_len else 'NIE'} | v̂={s_vec:.2f}"
 
 _T: list[Task] = [
-    Task(key="vec-dlugosc-normalizacja", domain="wektory", difficulty=2, lang="pl",
+    Task(key="vec-dlugosc-normalizacja", domain="wektory", level=2, lang="pl",
          title="Wektory: długość i wektor jednostkowy",
          prompt=("Dla wektora v = [3, 4] podaj jego długość i znormalizowany wektor jednostkowy. "
                  "Format: `|v| = <liczba>, v̂ = [x, y]`."),

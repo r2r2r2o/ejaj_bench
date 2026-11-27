@@ -341,7 +341,10 @@ def _slug(name: str) -> str:
 def _meta(started: str, layers: list[str], settings: Settings,
           models: list[dict] | None = None) -> dict:
     from .runspec import SCHEMA_VERSION, spec_ids_from_document
-    return {
+    from .sandbox_stamp import ensure_sandbox_status
+    # (#10) `sandbox_status` także w autobenchu i w `latest.json` progresu —
+    # te pliki też są raportami i też muszą mieć wspólny mianownik.
+    return ensure_sandbox_status({
         "app": "localbench-autobench",
         "schema_version": SCHEMA_VERSION,
         "run_spec_ids": sorted(spec_ids_from_document({"models": models or []})),
@@ -354,7 +357,7 @@ def _meta(started: str, layers: list[str], settings: Settings,
         "settings_schema": 1,
         "host": host_info(),
         "mode": "autobench (jeden serwer na raz)",
-    }
+    })
 
 
 def _save_progress(outdir: str, started: str, layers: list[str], settings: Settings, models: list[dict]) -> None:

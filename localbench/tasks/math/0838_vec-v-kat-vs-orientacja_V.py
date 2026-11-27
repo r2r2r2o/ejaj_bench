@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="vec-v-kat-vs-orientacja", domain="wektory", difficulty=4, tags=["statyczna"],
+    Task(key="vec-v-kat-vs-orientacja", domain="wektory", level=5, tags=["statyczna"],
              title="Wektory: kąt a orientacja (very hard)",
              prompt=(
                  "Dwa wektory w R² i R³ — czym różni się informacja o kącie? Kiedy kąt nie "

@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key="anom-u-dane-ktorych-nikt-nie-zmierzyl", domain="anomalie",
-             difficulty=5,
+             level=6,
              title="Anomalie: awaria w danych, której nikt nie mierzył (U)",
              prompt=(
                  "Zespół monitoruje 40 metryk i żadna nie wyszła poza normę, a klienci masowo "

@@ -18,7 +18,7 @@ def _eval_rest(text: str) -> tuple[float, str]:
 
 _T: list[Task] = [
     Task(
-        key="prog-api-design", domain="programowanie", difficulty=3, lang="pl",
+        key="prog-api-design", domain="programowanie", level=3, lang="pl",
         title="Projekt API REST",
         prompt=(
             "Zaprojektuj 3 endpointy REST do zarządzania zadaniami (tasks): lista z filtrowaniem po statusie, "

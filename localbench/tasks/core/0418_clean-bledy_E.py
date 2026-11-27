@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 
 _T: list[Task] = [
     Task(
-        key="clean-bledy", domain="programowanie", difficulty=2, lang="pl",
+        key="clean-bledy", domain="programowanie", level=2, lang="pl",
         title="Czysty kod: obsługa błędów",
         prompt=(
             "Przepisz tak, aby błędy były obsłużone zgodnie z praktykami: własny wyjątek zamiast `Exception`, "

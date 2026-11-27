@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 
 _T: list[Task] = [
     Task(
-        key="dane-sql-join", sql_ordered=True, domain="dane", difficulty=2, lang="pl",
+        key="dane-sql-join", sql_ordered=True, domain="dane", level=2, lang="pl",
         title="SQL: JOIN i agregacja",
         prompt=(
             "Baza SQLite ma tabele:\n"

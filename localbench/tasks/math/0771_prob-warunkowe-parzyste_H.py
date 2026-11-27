@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.tasks._internal.ext import prob_set
 
 _T: list[Task] = [
-    Task(key="prob-warunkowe-parzyste", domain="prawdopodobienstwo", difficulty=3, lang="pl", tags=["edge"],
+    Task(key="prob-warunkowe-parzyste", domain="prawdopodobienstwo", level=4, lang="pl", tags=["edge"],
          title="Pułapka: prawdopodobieństwo warunkowe",
          prompt=("Rzucamy dwiema kostkami. Wiesz, że suma oczek jest PARZYSTA. Ile wynosi prawdopodobieństwo, "
                  "że suma wynosi 8? Format: `P = <ułamek>`."),

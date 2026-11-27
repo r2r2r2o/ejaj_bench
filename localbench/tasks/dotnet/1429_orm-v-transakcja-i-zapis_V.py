@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="orm-v-transakcja-i-zapis", domain="orm", difficulty=4,
+    Task(key="orm-v-transakcja-i-zapis", domain="orm", level=5,
              tags=["statyczna"],
              title="ORM: zmiany częściowo zapisane po błędzie",
              prompt=(

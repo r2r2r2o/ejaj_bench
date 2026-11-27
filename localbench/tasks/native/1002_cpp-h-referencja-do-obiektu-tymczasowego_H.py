@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key="cpp-h-referencja-do-obiektu-tymczasowego", domain="cpp",
-             difficulty=3, tags=["edge"],
+             level=4, tags=["edge"],
              title="C++: referencja do obiektu, który już nie istnieje (H)",
              prompt=(
                  "Funkcja `const std::string& nazwa()` zwraca referencję utworzoną z wyrażenia "

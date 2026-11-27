@@ -11,7 +11,7 @@ from localbench.static_eval import must_have
 STATIC = ["statyczna"]
 
 _T: list[Task] = [
-    Task(key="wpf-binding", domain="wpf", difficulty=2, tags=STATIC,
+    Task(key="wpf-binding", domain="wpf", level=2, tags=STATIC,
              title="WPF: dwukierunkowy binding",
              prompt=("Jak w WPF powiązać `TextBox.Text` z właściwością `Nazwa` we ViewModelu "
                      "dwukierunkowo? Pokaż XAML i wymień wymagany interfejs ViewModelu."),

@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key='msbuild-h-copy-to-output', domain='msbuild', difficulty=3, tags=["edge"],
+    Task(key='msbuild-h-copy-to-output', domain='msbuild', level=4, tags=["edge"],
              title='MSBuild: CopyToOutputDirectory (H)',
              prompt='Plik dodany do projektu z CopyToOutputDirectory=PreserveNewest nie trafia do katalogu wyjściowego aplikacji publikowanej jako single-file. Dlaczego?',
              max_tokens=900,

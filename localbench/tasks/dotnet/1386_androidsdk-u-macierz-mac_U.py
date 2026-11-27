@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="androidsdk-u-macierz-mac", domain="androidsdk", difficulty=5,
+    Task(key="androidsdk-u-macierz-mac", domain="androidsdk", level=6,
              tags=["statyczna"],
              title="Android SDK: macierz wariantów w CI",
              prompt=(

@@ -142,7 +142,7 @@ def re_search_refusal(text: str) -> bool:
     return bool(re.search(r"nie wiem|nie potrafi|nie umiem", text or "", re.I))
 
 _T: list[Task] = [
-    Task(key="logo-kwadrat", domain="logo", difficulty=1, lang="pl",
+    Task(key="logo-kwadrat", domain="logo", level=1, lang="pl",
          title="Logo: kwadrat (banalne)",
          prompt=("Napisz program Logo, który narysuje kwadrat o boku 100 (żółw startuje z pozycji "
                  "domyślnej). Zwróć kod w ```logo."),

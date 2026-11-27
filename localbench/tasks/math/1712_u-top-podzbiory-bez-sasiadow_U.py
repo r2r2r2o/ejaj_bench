@@ -8,7 +8,7 @@ from __future__ import annotations
 from localbench.tasks import number_is, Task, register
 
 _T: list[Task] = [
-    Task(key="u-top-podzbiory-bez-sasiadow", domain="algorytmika", difficulty=5,
+    Task(key="u-top-podzbiory-bez-sasiadow", domain="algorytmika", level=6,
              title="Algorytmika: podzbiory bez dwóch kolejnych liczb",
              prompt=(
                  "Ile podzbiorów zbioru {1, 2, ..., 12} NIE zawiera dwóch liczb kolejnych? "

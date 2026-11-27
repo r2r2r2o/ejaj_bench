@@ -9,7 +9,7 @@ from localbench.tasks import any_group, Task, register
 
 _T: list[Task] = [
     Task(
-        key="tf-plan-review", domain="terraform", difficulty=3, lang="pl",
+        key="tf-plan-review", domain="terraform", level=3, lang="pl",
         title="Terraform: analiza planu (ryzyko)",
         prompt=(
             "W `terraform plan` widzisz: `~ aws_db_instance.main` — `engine_version: \"15.4\" -> \"16.1\"` oraz "

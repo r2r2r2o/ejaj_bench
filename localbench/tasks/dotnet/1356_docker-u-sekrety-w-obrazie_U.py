@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="docker-u-sekrety-w-obrazie", domain="docker", difficulty=5, tags=["statyczna"],
+    Task(key="docker-u-sekrety-w-obrazie", domain="docker", level=6, tags=["statyczna"],
              title="Docker: sekrety w obrazie (ultra hard)",
              prompt=(
                  "W obrazie wyciekł klucz API. Ktoś „naprawił” to, dopisując `RUN rm` na pliku z "

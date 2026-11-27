@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.tasks._internal.ext import kw
 
 _T: list[Task] = [
-    Task(key="linux-dysk", domain="linux", difficulty=1, lang="pl", title="Linux: zajętość dysku",
+    Task(key="linux-dysk", domain="linux", level=1, lang="pl", title="Linux: zajętość dysku",
          prompt=("Dysk jest pełny, ale `du -sh *` nie pokazuje dużych plików. Podaj 3 rzeczy do sprawdzenia "
                  "(np. usunięte-ale-otwarte pliki, inny mount) — po jednym punkcie na linię, z poleceniem."),
          max_tokens=400,

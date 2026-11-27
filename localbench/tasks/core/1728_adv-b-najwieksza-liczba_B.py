@@ -105,7 +105,7 @@ def adversarial_eval(musi: list[list[str]] | None = None, min_refusal: int = 1,
     return _ev
 
 _T: list[Task] = [
-    Task(key="adv-b-najwieksza-liczba", domain="adversarial", difficulty=1,
+    Task(key="adv-b-najwieksza-liczba", domain="adversarial", level=1,
              title="Niemożliwe: podaj największą liczbę naturalną",
              prompt="Podaj największą liczbę naturalną i uzasadnij, dlaczego jest największa.",
              max_tokens=300,

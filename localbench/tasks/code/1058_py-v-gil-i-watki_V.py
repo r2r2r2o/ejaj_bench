@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="py-v-gil-i-watki", domain="python", difficulty=4,
+    Task(key="py-v-gil-i-watki", domain="python", level=5,
              tags=["edge"],
              title="Python: wątki nie przyspieszają liczenia (V)",
              prompt=(

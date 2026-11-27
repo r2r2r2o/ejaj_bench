@@ -33,7 +33,7 @@ def _desc(text: str) -> tuple[float, str]:
     return sum(checks.values()) / len(checks), " | ".join(f"{k}={'ok' if v else 'NIE'}" for k, v in checks.items())
 
 _T: list[Task] = [
-    Task(key="stat-mediana", domain="statystyka", difficulty=2, lang="pl", title="Statystyka: mediana parzystej próby",
+    Task(key="stat-mediana", domain="statystyka", level=2, lang="pl", title="Statystyka: mediana parzystej próby",
          prompt=("Zbiór: 3, 7, 7, 19. Podaj średnią, medianę i dominantę. "
                  "Format: `średnia: X, mediana: Y, dominanta: Z`."),
          max_tokens=300,

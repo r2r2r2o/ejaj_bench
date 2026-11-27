@@ -9,7 +9,7 @@ from localbench.tasks import any_group, Task, register
 
 _T: list[Task] = [
     Task(
-        key="prog-http", domain="programowanie", difficulty=2, lang="pl",
+        key="prog-http", domain="programowanie", level=2, lang="pl",
         title="HTTP: kody i semantyka",
         prompt=(
             "Do czego służą kody HTTP: 301, 401, 403, 429? Podaj po jednym zdaniu + przykładzie użycia.\n"

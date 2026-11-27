@@ -41,7 +41,7 @@ def _extract_script(text: str) -> str:
 NUMBERS_DATA = {"liczby.txt": "5\n42\n13\n89\n7\n"}
 
 _T: list[Task] = [
-    Task(key="linux-sort-top3", domain="linux", difficulty=2, lang="pl",
+    Task(key="linux-sort-top3", domain="linux", level=2, lang="pl",
          title="Linux: sort — trzy największe liczby",
          prompt=("W pliku `liczby.txt` są liczby (jedna na linię). Wypisz 3 największe w jednej linii, "
                  "oddzielone spacjami, malejąco. Zwróć kod w ```bash."),

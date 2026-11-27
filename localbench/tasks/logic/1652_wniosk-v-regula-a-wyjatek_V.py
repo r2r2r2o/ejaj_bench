@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key='wniosk-v-regula-a-wyjatek', domain='wnioskowanie',
-             difficulty=4,
+             level=5,
              tags=[],
              title='Wnioskowanie: reguła i wyjątek w jednym zbiorze (V)',
              prompt='Zbiór faktów zawiera regułę „jeśli A to B” oraz fakt „A i nie B”. System nie zgłasza błędu, a odpowiedzi są dziwne. Co to znaczy logicznie i jak to wykryć?',

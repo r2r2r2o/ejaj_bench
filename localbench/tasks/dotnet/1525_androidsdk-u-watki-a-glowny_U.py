@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key='androidsdk-u-watki-a-glowny', domain='androidsdk',
-             difficulty=5,
+             level=6,
              tags=['statyczna'],
              title='Android SDK: sieć w wątku głównym (U)',
              prompt='Aplikacja działa, ale przy żądaniu sieciowym na chwilę zastyga, a na nowszych wersjach systemu wywołanie kończy się wyjątkiem. Co jest regułą i jak to poprawić?',

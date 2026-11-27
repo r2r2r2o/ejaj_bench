@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.tasks._internal.ext import kw
 
 _T: list[Task] = [
-    Task(key="edge-regex-catastrophic", domain="programowanie", difficulty=4, lang="pl", tags=["edge"],
+    Task(key="edge-regex-catastrophic", domain="programowanie", level=5, lang="pl", tags=["edge"],
          title="Edge case: catastrophic backtracking",
          prompt=("Wyrażenie `^(a+)+$` na stringu 'aaaa...a!' (30 znaków a i wykrzyknik) działa bardzo długo. "
                  "Wyjaśnij dlaczego (1 zdanie) i podaj bezpieczniejszy wzorzec o tym samym celu."),

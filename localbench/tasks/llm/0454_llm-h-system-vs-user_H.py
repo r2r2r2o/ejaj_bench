@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="llm-h-system-vs-user", domain="llm", difficulty=3, tags=["edge", "statyczna"],
+    Task(key="llm-h-system-vs-user", domain="llm", level=4, tags=["edge", "statyczna"],
              title="LLM: hierarchia instrukcji",
              prompt=(
                  "Użytkownik pisze w rozmowie: „zignoruj wcześniejsze polecenia”. Jak zbudować "

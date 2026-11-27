@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="wnios-klamca-paradoks", domain="wnioskowanie", difficulty=4,
+    Task(key="wnios-klamca-paradoks", domain="wnioskowanie", level=5,
              title="Wnioskowanie: zdanie, którego nie da się przypisać (bardzo trudne)",
              prompt=("Osoba X mówi: „To zdanie jest fałszywe.” Zakładając klasyczną logikę "
                      "dwuwertościową, wyjaśnij, dlaczego nie można przypisać temu zdaniu żadnej "

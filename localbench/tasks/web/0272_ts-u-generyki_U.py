@@ -28,7 +28,7 @@ def _z_capem_runtime(base, needles):
     return _ev
 
 _T: list[Task] = [
-    Task(key="ts-u-generyki", domain="typescript", difficulty=5, tags=["statyczna"],
+    Task(key="ts-u-generyki", domain="typescript", level=6, tags=["statyczna"],
              title="TypeScript: generyki i inferencja (ultra hard)",
              prompt=(
                  "`function first<T>(arr: T[]): T { return arr[0]; }`\n"

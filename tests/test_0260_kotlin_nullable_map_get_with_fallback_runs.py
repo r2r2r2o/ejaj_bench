@@ -6,7 +6,7 @@ Kod przepisany verbatim; współdzielone helpery/stałe modułu zostały skopiow
 from localbench import native_ext
 import pytest
 
-pytestmark=pytest.mark.skipif(not native_ext.kotlinc_path(),reason='brak kotlinc')
+pytestmark = [pytest.mark.skipif(not native_ext.kotlinc_path(),reason='brak kotlinc'), pytest.mark.toolchain]
 
 
 def test_kotlin_nullable_map_get_with_fallback_runs():

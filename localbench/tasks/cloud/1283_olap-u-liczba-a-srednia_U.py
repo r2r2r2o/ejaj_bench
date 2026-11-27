@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key='olap-u-liczba-a-srednia', domain='olap',
-             difficulty=5,
+             level=6,
              tags=['statyczna'],
              title='OLAP: średnia ze średnich (U)',
              prompt='Raport liczy średnią wartość z gotowych średnich z dzielnic, a wynik różni się od średniej po wszystkich rekordach. Dlaczego i co trzeba zmienić w modelu?',

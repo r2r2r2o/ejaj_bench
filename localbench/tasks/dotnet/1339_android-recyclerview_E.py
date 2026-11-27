@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="android-recyclerview", domain="android", kind="text", difficulty=2,
+    Task(key="android-recyclerview", domain="android", kind="text", level=2,
              tags=["statyczna"],
              title="Android: RecyclerView — adapter i ViewHolder",
              prompt=("Opisz mechanizm listy z recyklingiem widoków w Androidzie: rolę trzech "

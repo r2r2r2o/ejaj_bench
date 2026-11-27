@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="olap-v-slicing-dicing", domain="olap", difficulty=4, tags=["statyczna"],
+    Task(key="olap-v-slicing-dicing", domain="olap", level=5, tags=["statyczna"],
              title="OLAP: slice vs dice (very hard)",
              prompt=(
                  "Czym różni się slice od dice w OLAP? Podaj przykład i wyjaśnij, jak to się "

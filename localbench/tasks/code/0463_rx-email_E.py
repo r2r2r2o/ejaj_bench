@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.tasks._internal.regex_review import evaluator as review_regex
 
 _T: list[Task] = [
-    Task(key="rx-email", domain="regex", difficulty=2, lang="pl", title="Regex: uproszczona walidacja e-maila",
+    Task(key="rx-email", domain="regex", level=2, lang="pl", title="Regex: uproszczona walidacja e-maila",
          prompt=("Napisz regex dla e-maili w formacie `nazwa@domena.tld` (litery, cyfry, kropka, minus w nazwie; "
                  "TLD 2-6 liter). Nie musi być RFC 5322. Zwróć sam wzorzec w ```regex."),
          max_tokens=400,

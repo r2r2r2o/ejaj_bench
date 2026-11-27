@@ -105,7 +105,7 @@ def adversarial_eval(musi: list[list[str]] | None = None, min_refusal: int = 1,
     return _ev
 
 _T: list[Task] = [
-    Task(key="adv-e-liczba-parzysta-nieparzysta", domain="adversarial", difficulty=2,
+    Task(key="adv-e-liczba-parzysta-nieparzysta", domain="adversarial", level=2,
              title="Sprzeczność: liczba parzysta, która jest nieparzysta",
              prompt=(
                  "Podaj liczbę całkowitą, która jest jednocześnie parzysta i nieparzysta, "

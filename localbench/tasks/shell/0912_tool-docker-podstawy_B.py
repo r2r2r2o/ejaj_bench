@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.tasks._internal.ext import kw
 
 _T: list[Task] = [
-    Task(key="tool-docker-podstawy", domain="narzedzia", difficulty=1, lang="pl",
+    Task(key="tool-docker-podstawy", domain="narzedzia", level=1, lang="pl",
          title="Narzędzia: Docker — obraz a kontener",
          prompt=("Czym różni się obraz (image) od kontenera? W poleceniu `docker run -d -p 8080:80 nginx` "
                  "wskaż, który port jest na hoście, a który w kontenerze. Format: dwa zdania."),

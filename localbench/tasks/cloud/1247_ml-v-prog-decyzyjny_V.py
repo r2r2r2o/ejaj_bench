@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="ml-v-prog-decyzyjny", domain="ml", difficulty=4,
+    Task(key="ml-v-prog-decyzyjny", domain="ml", level=5,
              tags=["statyczna"],
              title="ML: model zwraca prawdopodobieństwo, a system oczekuje decyzji",
              prompt=(

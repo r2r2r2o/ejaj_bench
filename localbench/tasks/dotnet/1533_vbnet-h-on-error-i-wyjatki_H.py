@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key='vbnet-h-on-error-i-wyjatki', domain='vbnet', difficulty=3, tags=["edge", "statyczna"],
+    Task(key='vbnet-h-on-error-i-wyjatki', domain='vbnet', level=4, tags=["edge", "statyczna"],
              title='VB.NET: On Error a Try (H)',
              prompt='Kod w VB.NET łapie błąd przez On Error Resume Next, a Try/Catch w tym samym miejscu nie działa. Dlaczego i jaka jest reguła?',
              max_tokens=900,

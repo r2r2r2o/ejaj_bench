@@ -11,7 +11,7 @@ PY_ONLY = "Zwróć tylko kod w jednym bloku ```python, bez wyjaśnień."
 
 _T: list[Task] = [
     Task(
-        key="kod-bisekcja", domain="kod", difficulty=2, lang="pl",
+        key="kod-bisekcja", domain="kod", level=2, lang="pl",
         title="Wyszukiwanie binarne z invariantami",
         prompt=(
             "Napisz `bsearch(arr, x)` zwracające indeks elementu lub -1. Tablica posortowana rosnąco.\n" + PY_ONLY

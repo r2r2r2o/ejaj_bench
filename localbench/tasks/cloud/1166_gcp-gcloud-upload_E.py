@@ -78,7 +78,7 @@ def _gcp_storage_upload(text: str, _reference: str = '') -> tuple[float, str]:
     return (0.5 if cmd or permission else 0.0), 'wymagane polecenie uploadu gcloud i uprawnienie tworzenia obiektu'
 
 _T: list[Task] = [
-    Task(key="gcp-gcloud-upload", domain="gcp", difficulty=2, tags=STATIC,
+    Task(key="gcp-gcloud-upload", domain="gcp", level=2, tags=STATIC,
              title="GCP: wysłanie pliku do Cloud Storage",
              prompt=("Jakim poleceniem `gcloud` wysłać plik do bucketa Cloud Storage? Podaj "
                      "polecenie i wyjaśnij wymagane uprawnienie."),

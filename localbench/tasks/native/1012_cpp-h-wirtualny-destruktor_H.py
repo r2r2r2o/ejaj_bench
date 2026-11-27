@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key='cpp-h-wirtualny-destruktor', domain='cpp', difficulty=3, tags=["edge"],
+    Task(key='cpp-h-wirtualny-destruktor', domain='cpp', level=4, tags=["edge"],
              title='C++: brak wirtualnego destruktora (H)',
              prompt='Klasa bazowa ma metodę wirtualną, ale destruktor nie-wirtualny. Obiekt klasy pochodnej usuwany przez wskaźnik bazy — co się dzieje?',
              max_tokens=900,

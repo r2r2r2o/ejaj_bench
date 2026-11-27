@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="rx-h-kotwica-wielolinijkowa", domain="regex", difficulty=3, tags=["edge", "statyczna"],
+    Task(key="rx-h-kotwica-wielolinijkowa", domain="regex", level=4, tags=["edge", "statyczna"],
              title="Regex: kotwice w tekście wielolinijkowym",
              prompt=(
                  "Wzorzec z kotwicą początku działa na jednej linii, a na całym pliku dopasowuje "

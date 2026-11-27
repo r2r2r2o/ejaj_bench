@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key='tool-v-rsync-ukosnik', domain='narzedzia',
-             difficulty=4,
+             level=5,
              tags=[],
              title='Narzędzia: rsync kopiuje katalog zamiast zawartości (V)',
              prompt='Polecenie kopiowania miało odtworzyć zawartość katalogu, a utworzyło katalog w katalogu. Co było przyczyną i jak sprawdzić polecenie przed właściwą synchronizacją?',

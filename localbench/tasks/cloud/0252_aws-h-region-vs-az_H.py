@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="aws-h-region-vs-az", domain="aws", difficulty=3, tags=["edge", "statyczna"],
+    Task(key="aws-h-region-vs-az", domain="aws", level=4, tags=["edge", "statyczna"],
              title="AWS: region a strefa dostępności (hard)",
              prompt=(
                  "Architekt proponuje „replikację między strefami dostępności, żeby przetrwać "

@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="git-h-blokada-indeksu", domain="git", difficulty=3, tags=["edge", "statyczna"],
+    Task(key="git-h-blokada-indeksu", domain="git", level=4, tags=["edge", "statyczna"],
              title="Git: plik blokady i przerwana operacja",
              prompt=(
                  "Polecenie odmawia pracy komunikatem o istniejącym pliku blokady. Pokaż, jak "

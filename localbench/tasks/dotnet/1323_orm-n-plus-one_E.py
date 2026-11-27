@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="orm-n-plus-one", domain="orm", kind="text", difficulty=2,
+    Task(key="orm-n-plus-one", domain="orm", kind="text", level=2,
              tags=["statyczna"],
              title="ORM: problem N+1 — rozpoznanie i naprawa",
              prompt=("Zapytanie pobiera 100 zamówień, a potem dla każdego osobno jego klienta. "

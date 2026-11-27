@@ -8,7 +8,7 @@ from __future__ import annotations
 from localbench.tasks import number_is, Task, register
 
 _T: list[Task] = [
-    Task(key="blad-kotwica-wyplaty", domain="bledy", difficulty=3,
+    Task(key="blad-kotwica-wyplaty", domain="bledy", level=3,
              title="Wprowadzanie w błąd: kotwica w treści zadania",
              prompt=("Trzech pracowników zarabia łącznie 10 350 zł. Drugi zarabia 3000 zł. "
                      "Pierwszy zarabia o 15% więcej niż drugi. Ile zarabia trzeci? "

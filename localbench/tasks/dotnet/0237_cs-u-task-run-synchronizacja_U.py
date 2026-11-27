@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key='cs-u-task-run-synchronizacja', domain='csharp',
-             difficulty=5,
+             level=6,
              tags=[],
              title='C#: `Task.Run` wokół kodu synchronicznego (U)',
              prompt='Metoda synchroniczna jest opakowana w `Task.Run` i wywoływana z kodu asynchronicznego. Aplikacja pod obciążeniem przestaje odpowiadać. Co jest źle i jak to naprawić?',

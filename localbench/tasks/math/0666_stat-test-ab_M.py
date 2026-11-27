@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.tasks._internal.ext import kw
 
 _T: list[Task] = [
-    Task(key="stat-test-ab", domain="statystyka", difficulty=3, lang="pl", title="Statystyka: wyniki testu A/B",
+    Task(key="stat-test-ab", domain="statystyka", level=3, lang="pl", title="Statystyka: wyniki testu A/B",
          prompt=("Wariant A: 1000 użytkowników, konwersja 10%. Wariant B: 1000, konwersja 10,5%. Czy to "
                  "wystarczający dowód, że B jest lepszy? Wyjaśnij w 3 zdaniach (istotność, przedział ufności)."),
          max_tokens=400,

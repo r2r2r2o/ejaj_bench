@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="pl-h-aspekt", domain="polski", difficulty=3, tags=["edge", "statyczna"],
+    Task(key="pl-h-aspekt", domain="polski", level=4, tags=["edge", "statyczna"],
              title="Polski: aspekt a czas teraźniejszy (hard)",
              prompt=(
                  "Trzy formy: (1) „Piszę list.” (2) „Napiszę list.” (3) „Napisam list.”\n"

@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="terraform-h-licznik-indeks", domain="terraform", difficulty=3, tags=["edge", "statyczna"],
+    Task(key="terraform-h-licznik-indeks", domain="terraform", level=4, tags=["edge", "statyczna"],
              title="Terraform: usunięcie elementu z listy (hard)",
              prompt=(
                  "Masz `count` nad listą trzech wartości. Po usunięciu środkowej plan chce "

@@ -15,7 +15,7 @@ KOTLIN_MAIN = '''fun main() {
 '''
 
 _T: list[Task] = [
-    Task(key="kt-podstawy", domain="kotlin", kind="kotlin", difficulty=1,
+    Task(key="kt-podstawy", domain="kotlin", kind="kotlin", level=1,
              title="Kotlin: lista, sortowanie, sumowanie (banalne)",
              prompt=("Napisz w Kotlinie program, który dla listy `[3, 8, 1, 6, 2]` wypisze "
                      "dwie linie: elementy posortowane rosnąco, oddzielone przecinkami, "

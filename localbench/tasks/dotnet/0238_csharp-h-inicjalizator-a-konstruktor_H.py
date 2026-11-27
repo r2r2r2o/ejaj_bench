@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key='csharp-h-inicjalizator-a-konstruktor', domain='csharp', difficulty=3, tags=["edge"],
+    Task(key='csharp-h-inicjalizator-a-konstruktor', domain='csharp', level=4, tags=["edge"],
              title='C#: inicjalizator właściwości a konstruktor (H)',
              prompt='Klasa ma właściwość public int X { get; } = 5; a konstruktor bezparametrowy przypisuje X = 10. Co zwróci new K().X i w jakiej kolejności wykonywane są te przypisania?',
              max_tokens=900,

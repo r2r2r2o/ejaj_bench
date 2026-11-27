@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key='pl-h-strona-bierna-podmiot', domain='polski', difficulty=3, tags=["edge"],
+    Task(key='pl-h-strona-bierna-podmiot', domain='polski', level=4, tags=["edge"],
              title='Polski: podmiot w stronie biernej (H)',
              prompt='W zdaniu „Został wybrany na przewodniczącego” wskaż podmiot i wyjaśnij, kto wykonuje czynność. Dlaczego zdanie nie mówi tego wprost?',
              max_tokens=900,

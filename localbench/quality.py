@@ -558,7 +558,7 @@ def _run_one_task(client: LLMClient, model, settings, task, *,
     policy = exec_policy()
     wspolne = {
         "key": task.key, "domain": task.domain, "title": task.title,
-        "difficulty": task.difficulty, "level": getattr(task, "level", 0),
+        "level": task.level,
         "context_cleared": cleared,
         "context_reset_unsupported": reset_unsupported or None,
         "execution_mode": policy["mode"], "unsafe_exec": policy["unsafe"],
@@ -597,6 +597,10 @@ def _run_one_task(client: LLMClient, model, settings, task, *,
         "tokens_estimated": bool((resp.usage or {}).get("estimated")),
         "tokens_in": resp.prompt_tokens,
         "decode_tps": resp.decode_tps,
+        # P4: quality nie uruchamia warstwy `speed`, ale klient ZNA prefill
+        # (natywne `timings` albo szacunek tokens_in/TTFT). Dotąd ginął, więc
+        # raport PODSUMOWANIE miał w tej kolumnie „-” mimo realnego pomiaru.
+        "prefill_tps": getattr(resp, "prefill_tps", None),
         "ttft_s": resp.ttft_s,
         "wall_s": round(resp.wall_s, 3),
         "finish_reason": resp.finish_reason,
@@ -684,7 +688,7 @@ def _rekord_awarii(task, exc: BaseException) -> dict:
     powód = f"{type(exc).__name__}: {exc}"
     return {
         "key": task.key, "domain": task.domain, "title": task.title,
-        "difficulty": task.difficulty, "level": getattr(task, "level", 0),
+        "level": task.level,
         "score": 0.0,
         "detail": (f"POMINIĘTO: INFRASTRUKTURA (ocena niemożliwa): {powód}"
                    if infrastruktura else f"BLAD: {powód}"),
@@ -731,6 +735,11 @@ def run_quality(
     tasks, eta, spec = plan.tasks, plan.eta, plan.spec
     states, runspec_path, total = plan.states, plan.runspec_path, plan.total
     from .runspec import SCHEMA_VERSION, STANY, state_for_record
+    # (#10) Jeden, zamrożony obraz piaskownicy dla CAŁEJ warstwy jakości:
+    # trafia do podsumowania (`quality.sandbox_status`), do każdego checkpointu
+    # i przez `meta` do raportów. Sonda jest cache'owana — liczymy raz.
+    from .sandbox_stamp import sandbox_stamp
+    _sandbox = sandbox_stamp()
 
     # Stan WYKONANIA (nie planu) zostaje w orchestratorze — te liczniki są
     # mutowane po każdym zadaniu i nie mogą wejść do zamrożonego RunSpecu.
@@ -775,7 +784,7 @@ def run_quality(
         if checkpoint_path:
             _zapisz_checkpoint(checkpoint_path, records, total, _nazwa_modelu, model_errors,
                                infra_skips, partial_abort, spec=spec, states=states,
-                               runspec_path=runspec_path)
+                               runspec_path=runspec_path, sandbox_status=_sandbox)
         if progress:
             _progress_line(index, total, task, records, t_start, csum_sq, last=rec,
                            eta_model=eta)
@@ -889,7 +898,8 @@ def run_quality(
             _zapisz_checkpoint(checkpoint_path, records, total, _nazwa_modelu,
                                model_errors, infra_skips,
                                partial_abort or "przerwane (KeyboardInterrupt)",
-                               spec=spec, states=states, runspec_path=runspec_path)
+                               spec=spec, states=states, runspec_path=runspec_path,
+                               sandbox_status=_sandbox)
         raise
     # `_pozycja` to szczegół implementacyjny sortowania — nie może wyciec do
     # JSON-a ani do Markdowna, bo testy porównują rekordy słownik w słownik,
@@ -916,6 +926,9 @@ def run_quality(
         "unsafe_exec": spec.settings.get("execution_mode") == "unsafe",
         "planned_keys": list(spec.planned_keys),
         "states": states,
+        # (#10) Pełny, zweryfikowany status piaskownicy tej warstwy — żeby
+        # `resume` i raport szczegółowy znały warunki, w jakich powstały liczby.
+        "sandbox_status": _sandbox,
     })
     if concurrency > 1:
         summary["concurrency"] = concurrency

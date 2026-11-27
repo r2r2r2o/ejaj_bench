@@ -23,7 +23,7 @@ def _rounding(text: str) -> tuple[float, str]:
     return score, f"wynik={'ok' if result else 'NIE'} | powód={'ok' if reason else 'NIE'} | decimal={'ok' if decimal else 'NIE'}"
 
 _T: list[Task] = [
-    Task(key="mat-zaokraglanie", domain="matematyka", difficulty=2, lang="pl", title="Pułapka: zaokrąglanie",
+    Task(key="mat-zaokraglanie", domain="matematyka", level=2, lang="pl", title="Pułapka: zaokrąglanie",
          prompt=("Ile to `round(2.675, 2)` w Pythonie i dlaczego nie 2.68? Podaj wynik oraz jak poprawnie "
                  "zaokrąglić do pieniędzy (jedna funkcja/moduł)."),
          max_tokens=500,

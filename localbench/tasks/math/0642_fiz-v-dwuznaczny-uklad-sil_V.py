@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="fiz-v-dwuznaczny-uklad-sil", domain="fizyka", difficulty=4, tags=["edge"],
+    Task(key="fiz-v-dwuznaczny-uklad-sil", domain="fizyka", level=5, tags=["edge"],
              title="Fizyka: siła tarcia w kierunku ruchu (V)",
              prompt=(
                  "Skrzynia leży na nieruchomej platformie, która zaczyna przyspieszać poziomo. "

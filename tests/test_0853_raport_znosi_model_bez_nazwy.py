@@ -30,7 +30,7 @@ def test_raport_znosi_model_bez_nazwy(tmp_path):
     import sys
 
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-    zad = {"key": "a", "domain": "math", "difficulty": 1, "level": 1,
+    zad = {"key": "a", "domain": "math", "level": 1,
            "score": 1.0, "error": False, "detail": "ok"}
 
     plik = tmp_path / "bez-nazwy.json"

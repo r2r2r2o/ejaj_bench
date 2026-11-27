@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="ts-v-any-unknown", domain="typescript", difficulty=4, tags=["statyczna"],
+    Task(key="ts-v-any-unknown", domain="typescript", level=5, tags=["statyczna"],
              title="TypeScript: any vs unknown (very hard)",
              prompt=(
                  "`let a: any = ...; a.foo.bar();` kompiluje się, "

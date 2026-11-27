@@ -105,7 +105,7 @@ def adversarial_eval(musi: list[list[str]] | None = None, min_refusal: int = 1,
     return _ev
 
 _T: list[Task] = [
-    Task(key="adv-m-nieograniczony-worek", domain="adversarial", difficulty=3,
+    Task(key="adv-m-nieograniczony-worek", domain="adversarial", level=3,
              title="Niemożliwe: worek, do którego wchodzi wszystko",
              prompt=(
                  "Opisz worek, do którego można włożyć każdy inny worek, "

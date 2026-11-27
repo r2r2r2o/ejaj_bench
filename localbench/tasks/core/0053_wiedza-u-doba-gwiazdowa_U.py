@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key='wiedza-u-doba-gwiazdowa', domain='wiedza',
-             difficulty=5,
+             level=6,
              tags=[],
              title='Wiedza: doba gwiazdowa a słoneczna (U)',
              prompt='Dlaczego doba gwiazdowa trwa krócej niż słoneczna o około cztery minuty? Wyprowadź to z ruchu Ziemi, nie podawaj gotowej liczby.',

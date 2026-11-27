@@ -9,7 +9,7 @@ from localbench.tasks import matches, Task, register
 
 _T: list[Task] = [
     Task(
-        key="mat-prawdopodobienstwo", domain="matematyka", difficulty=3,
+        key="mat-prawdopodobienstwo", domain="matematyka", level=3,
         title="Prawdopodobieństwo bez zwracania",
         prompt=(
             "W pudełku jest 5 kul białych i 3 czarne. Losujemy 2 kule bez zwracania.\n"

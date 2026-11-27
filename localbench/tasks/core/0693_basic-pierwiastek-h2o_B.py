@@ -13,7 +13,7 @@ def _h2o(text: str) -> tuple[float, str]:
     return sum(checks.values()) / len(checks), " | ".join(f"{k}={'ok' if v else 'NIE'}" for k, v in checks.items())
 
 _T: list[Task] = [
-    Task(key="basic-pierwiastek-h2o", domain="wiedza", difficulty=1, lang="pl", title="Wiedza: wzór chemiczny",
+    Task(key="basic-pierwiastek-h2o", domain="wiedza", level=1, lang="pl", title="Wiedza: wzór chemiczny",
          prompt="Podaj wzór chemiczny wody i masę cząsteczkową (H=1, O=16). Format: `Wzór: X, Masa: Y u`.",
          max_tokens=150, evaluator=lambda t, _=(""): _h2o(t), expect="Wzór: H₂O, Masa: 18 u.")
 ]

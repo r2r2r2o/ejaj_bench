@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key='wzorce-h-singleton-a-watki', domain='wzorce', difficulty=3, tags=["edge"],
+    Task(key='wzorce-h-singleton-a-watki', domain='wzorce', level=4, tags=["edge"],
              title='Wzorce: singleton a bezpieczeństwo wątków (H)',
              prompt='Singleton z leniwą inicjalizacją w wielu wątkach tworzy DWIE instancje. Jaki wzorzec i jaka konstrukcja języków to rozwiązują?',
              max_tokens=900,

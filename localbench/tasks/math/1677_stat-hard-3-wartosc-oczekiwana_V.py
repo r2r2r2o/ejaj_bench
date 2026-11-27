@@ -8,7 +8,7 @@ from __future__ import annotations
 from localbench.tasks import number_is, Task, register
 
 _T: list[Task] = [
-    Task(key="stat-hard-3-wartosc-oczekiwana", domain="statystyka", difficulty=4,
+    Task(key="stat-hard-3-wartosc-oczekiwana", domain="statystyka", level=5,
              title="Statystyka: wartość oczekiwana gry (bardzo trudne)",
              prompt=("Gra: płacisz 10 zł, rzucasz kostką. Wypłata to 50 zł przy szóstce, 0 zł "
                      "w pozostałych przypadkach. Jaka jest oczekiwana wygrana netto na jedną grę "

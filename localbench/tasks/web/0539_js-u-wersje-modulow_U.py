@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="js-u-wersje-modulow", domain="javascript", difficulty=5,
+    Task(key="js-u-wersje-modulow", domain="javascript", level=6,
              title="JavaScript: dwie wersje tej samej biblioteki w jednym pakiecie",
              prompt=(
                  "Po aktualizacji jednej zależności aplikacja działa, ale wielkość pakietu "

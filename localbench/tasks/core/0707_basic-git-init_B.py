@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.tasks._internal.ext import git_required_actions, kw
 
 _T: list[Task] = [
-    Task(key="basic-git-init", domain="git", difficulty=1, lang="pl", title="Git: inicjalizacja (banalne)",
+    Task(key="basic-git-init", domain="git", level=1, lang="pl", title="Git: inicjalizacja (banalne)",
          prompt=("Podaj trzy polecenia: inicjalizacja repozytorium, dodanie wszystkich plików, pierwszy commit "
                  "z komunikatem `init`. W ```bash."),
          max_tokens=200, evaluator=git_required_actions(kw([("init", ["git init"]), ("add", ["git add"]), ("commit", ["git commit"])]), "init"),

@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key="mac-v-rzad-a-istnienie-rozwiązania", domain="macierze",
-             difficulty=4,
+             level=5,
              title="Macierze: rząd mówi, czy rozwiązanie istnieje (V)",
              prompt=(
                  "Układ ma 3 równania i 3 niewiadome. Wyznacznik macierzy współczynników "

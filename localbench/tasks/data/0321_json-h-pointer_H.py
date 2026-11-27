@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="json-h-pointer", domain="json", difficulty=3, tags=["edge", "statyczna"],
+    Task(key="json-h-pointer", domain="json", level=4, tags=["edge", "statyczna"],
              title="JSON Pointer i escapowanie",
              prompt=(
                  "Wskaż, co zwróci odwołanie do dokumentu `{\"a/b\": 1, \"m~n\": 2, \"c\": {\"d\": 3}}` "

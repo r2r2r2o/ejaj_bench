@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="nh-h-tozsamosci-obiektu", domain="nhibernate", difficulty=3,
+    Task(key="nh-h-tozsamosci-obiektu", domain="nhibernate", level=4,
              tags=["edge", "statyczna"],
              title="NHibernate: dwie zmienne wskazują ten sam wiersz, a obiekty są różne",
              prompt=(

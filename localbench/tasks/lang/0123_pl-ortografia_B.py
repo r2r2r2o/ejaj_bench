@@ -9,7 +9,7 @@ from localbench.tasks import contains_all, Task, register
 
 _T: list[Task] = [
     Task(
-        key="pl-ortografia", domain="polski", difficulty=1,
+        key="pl-ortografia", domain="polski", level=1,
         title="Ortografia: uzupełnij luki (ó/u, rz/ż, ch/h)",
         prompt=(
             "Uzupełnij brakujące litery w wyrazach, podając CAŁE wyrazy w jednej linii, oddzielone przecinkami:\n"

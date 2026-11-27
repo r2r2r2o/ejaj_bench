@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="ts-v-infer-warunkowy", domain="typescript", difficulty=4,
+    Task(key="ts-v-infer-warunkowy", domain="typescript", level=5,
              title="TypeScript: infer i dystrybucja",
              prompt=(
                  "Napisz typ, który wyciąga typ elementu z tablicy oraz typ zwracany z funkcji, "

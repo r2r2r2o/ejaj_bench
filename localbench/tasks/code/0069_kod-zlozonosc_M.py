@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 
 _T: list[Task] = [
     Task(
-        key="kod-zlozonosc", domain="kod", difficulty=3, lang="pl",
+        key="kod-zlozonosc", domain="kod", level=3, lang="pl",
         title="Wydajny algorytm (złożoność)",
         prompt=(
             "Napisz `pair_sum(nums, target)` zwracające True, jeśli w liście istnieje para różnych indeksów "

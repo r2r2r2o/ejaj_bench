@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key='webforms-u-sesja-a-postać', domain='webforms',
-             difficulty=5,
+             level=6,
              tags=['statyczna'],
              title='WebForms: dane z formularza giną przy powrocie (U)',
              prompt='Użytkownik wraca przyciskiem wstecz i wysyła formularz ponownie, a dane są nieaktualne albo pojawia się ostrzeżenie o ponownym przesłaniu. Jak to obsłużyć poprawnie?',

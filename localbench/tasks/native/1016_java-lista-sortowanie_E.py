@@ -8,7 +8,7 @@ from __future__ import annotations
 from localbench.tasks import Task, register
 
 _T: list[Task] = [
-    Task(key="java-lista-sortowanie", domain="java", kind="java", difficulty=2,
+    Task(key="java-lista-sortowanie", domain="java", kind="java", level=2,
              title="Java: ArrayList i sortowanie",
              prompt=("Napisz klasę `Main`, która wstawi do `ArrayList<Integer>` liczby 5,2,8,1, "
                      "posortuje je rosnąco (`Collections.sort` lub `List.sort`) i wypisze "

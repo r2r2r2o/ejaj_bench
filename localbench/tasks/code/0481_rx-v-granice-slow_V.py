@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="rx-v-granice-slow", domain="regex", difficulty=4,
+    Task(key="rx-v-granice-slow", domain="regex", level=5,
              title="Regex: dopasowanie całego słowa",
              prompt=(
                  "Wzorzec łapie fragment dłuższego słowa, choć miał łapać tylko samodzielne wyrazy. "

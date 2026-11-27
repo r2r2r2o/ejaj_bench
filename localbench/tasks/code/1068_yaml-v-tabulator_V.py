@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key='yaml-v-tabulator', domain='yaml',
-             difficulty=4,
+             level=5,
              tags=[],
              title='YAML: tabulator psuje dokument (V)',
              prompt='Plik YAML w edytorze wygląda poprawnie, a parser zgłasza błąd wcięcia. Winne są znaki, których nie widać. Co to takiego i jak to naprawić hurtowo?',

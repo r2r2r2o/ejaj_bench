@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.tasks._internal.ext import git_required_actions, kw
 
 _T: list[Task] = [
-    Task(key="git-tag", domain="git", difficulty=1, lang="pl", title="Git: tagowanie wydania",
+    Task(key="git-tag", domain="git", level=1, lang="pl", title="Git: tagowanie wydania",
          prompt=("Utwórz tag adnotowany `v1.0.0` z opisem `Release 1.0.0` i wypchnij go do origin. Podaj oba "
                  "polecenia w ```bash i wyjaśnij różnicę między tagiem lekkim a adnotowanym (1 zdanie)."),
          max_tokens=400,

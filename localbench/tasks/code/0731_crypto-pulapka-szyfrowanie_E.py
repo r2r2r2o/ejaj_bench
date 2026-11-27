@@ -41,7 +41,7 @@ def _crypto_tools(text: str) -> tuple[float, str]:
     return hits / len(groups), " | ".join(notes)
 
 _T: list[Task] = [
-    Task(key="crypto-pulapka-szyfrowanie", domain="kryptografia", difficulty=2, lang="pl", tags=["edge"],
+    Task(key="crypto-pulapka-szyfrowanie", domain="kryptografia", level=2, lang="pl", tags=["edge"],
          title="Pułapka: szyfrowanie ≠ hashowanie",
          prompt=("Którym z narzędzi: BCrypt, Base64, AES-GCM, SHA-256 — (1) zaszyfrujesz dane, "
                  "(2) bezpiecznie przechowasz hasło, (3) tylko zakodujesz dane? Wymień po jednym, "

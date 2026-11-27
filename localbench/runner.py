@@ -16,6 +16,7 @@ from .report import console_summary, save_json, write_markdown
 from .speed import run_speed
 from .mini_swe import run_swe
 from .util import now_stamp
+from .sandbox_stamp import ensure_sandbox_status
 
 
 def host_info() -> dict:
@@ -273,6 +274,11 @@ def run_all(
         },
         "models": [],
     }
+    # (#10) Jawny `sandbox_status` w KAŻDYM pliku wynikowym już od chwili
+    # powstania `meta` — checkpoint `latest.json` po przerwaniu też go niesie.
+    # Bez tego dwa `bench-*.json` z różnych maszyn (inne jądro, inna izolacja)
+    # wyglądały identycznie i nie dało się ustalić wspólnego mianownika.
+    ensure_sandbox_status(results["meta"])
 
     def say(msg: str, force: bool = False) -> None:
         if not quiet or force:

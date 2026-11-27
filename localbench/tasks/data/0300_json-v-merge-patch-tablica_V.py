@@ -31,7 +31,7 @@ def _wymaga_tezy(base, needles, label):
     return _ev
 
 _T: list[Task] = [
-    Task(key="json-v-merge-patch-tablica", domain="json", difficulty=4, tags=["statyczna"],
+    Task(key="json-v-merge-patch-tablica", domain="json", level=5, tags=["statyczna"],
              title="JSON: merge patch a tablice (very hard)",
              prompt=(
                  "Merge Patch (RFC 7386): `{\"lista\": [1, 2], \"x\": 1}` + "

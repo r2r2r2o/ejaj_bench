@@ -5,7 +5,7 @@ Kod przepisany verbatim; współdzielone helpery/stałe modułu zostały skopiow
 from __future__ import annotations
 
 import pytest
-pytestmark = pytest.mark.toolchain
+pytestmark = [pytest.mark.toolchain]
 
 def test_postgres_runner_requires_local_javascript_helper(monkeypatch, tmp_path):
     from localbench import native_ext

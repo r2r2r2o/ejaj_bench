@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.tasks._internal.ext import has_num
 
 _T: list[Task] = [
-    Task(key="fiz-moc", domain="fizyka", difficulty=2, lang="pl", title="Fizyka: moc i praca",
+    Task(key="fiz-moc", domain="fizyka", level=2, lang="pl", title="Fizyka: moc i praca",
          prompt=("Silnik podnosi 50 kg na wysokość 6 m w 4 s (g = 10 m/s²). Jaka jest średnia moc? "
                  "Format: `P = <liczba> W`."),
          max_tokens=700,

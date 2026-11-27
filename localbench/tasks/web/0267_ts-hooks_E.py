@@ -11,7 +11,7 @@ TS_ONLY = "Zwróć tylko kod TypeScript w bloku ```ts, bez wyjaśnień."
 
 _T: list[Task] = [
     Task(
-        key="ts-hooks", domain="typescript", difficulty=2, lang="pl",
+        key="ts-hooks", domain="typescript", level=2, lang="pl",
         title="React hook z typami",
         prompt=(
             "Napisz hook `useDebounced<T>(value: T, delayMs: number): T`, który zwraca wartość opóźnioną "

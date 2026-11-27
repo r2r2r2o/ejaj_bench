@@ -61,7 +61,7 @@ def _eval_cs_pojecia(text: str) -> tuple[float, str]:
 
 _T: list[Task] = [
     Task(
-        key="cs-dotnet-pojecia", domain="csharp", difficulty=2, lang="pl",
+        key="cs-dotnet-pojecia", domain="csharp", level=2, lang="pl",
         title=".NET: pojecia",
         prompt=(
             "Wyjaśnij jednym zdaniem różnice: (1) `struct` vs `class`, (2) `IEnumerable<T>` vs `IQueryable<T>`, "

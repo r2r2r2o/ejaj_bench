@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have, reject_specific_claim
 
 _T: list[Task] = [
-    Task(key='postgres-h-autovacuum-blokada', domain='postgres', difficulty=3, tags=["edge"],
+    Task(key='postgres-h-autovacuum-blokada', domain='postgres', level=4, tags=["edge"],
              title='PostgreSQL: autovacuum a blokady (H)',
              prompt='Migracja ALTER TABLE na dużej tabeli czeka godzinami na blokadę. Co ją trzyma i jak uniknąć czekania?',
              max_tokens=900,

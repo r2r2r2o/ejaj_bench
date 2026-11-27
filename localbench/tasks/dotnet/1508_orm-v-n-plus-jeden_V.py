@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key='orm-v-n-plus-jeden', domain='orm',
-             difficulty=4,
+             level=5,
              tags=['statyczna'],
              title='ORM: N+1 zapytań przy leniwym ładowaniu (V)',
              prompt='Lista zamiast jednego zapytania wywołuje setki zapytań do bazy i strona ładuje się kilka sekund. Kod wygląda niewinnie. Co się dzieje i jak to naprawić bez wyłączania ORM-a?',

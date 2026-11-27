@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="soap-pulapka-document-literal", domain="soap", kind="text", difficulty=3,
+    Task(key="soap-pulapka-document-literal", domain="soap", kind="text", level=4,
              tags=["statyczna", "edge"],
              title="SOAP: pułapka document/literal vs rpc/encoded",
              prompt=("W SOAP istnieją dwa style opisu operacji: jeden opisuje cały dokument "

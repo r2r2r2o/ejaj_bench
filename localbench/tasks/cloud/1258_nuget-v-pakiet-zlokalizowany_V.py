@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="nuget-v-pakiet-zlokalizowany", domain="nuget", difficulty=4,
+    Task(key="nuget-v-pakiet-zlokalizowany", domain="nuget", level=5,
              tags=["statyczna"],
              title="NuGet: biblioteka z zasobami językowymi gubi tłumaczenia",
              prompt=(

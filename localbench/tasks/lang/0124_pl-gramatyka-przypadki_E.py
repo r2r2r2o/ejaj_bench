@@ -9,7 +9,7 @@ from localbench.tasks import contains_all, Task, register
 
 _T: list[Task] = [
     Task(
-        key="pl-gramatyka-przypadki", domain="polski", difficulty=2,
+        key="pl-gramatyka-przypadki", domain="polski", level=2,
         title="Przypadki: odmiana rzeczownika",
         prompt=(
             "Odmień rzeczownik `kot` przez przypadki (mianownik, dopełniacz, celownik, biernik, narzędnik, "

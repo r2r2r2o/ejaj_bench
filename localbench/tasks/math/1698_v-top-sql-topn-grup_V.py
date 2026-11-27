@@ -8,7 +8,7 @@ from __future__ import annotations
 from localbench.tasks import Task, register
 
 _T: list[Task] = [
-    Task(key="v-top-sql-topn-grup", sql_ordered=True, domain="postgres", difficulty=4,
+    Task(key="v-top-sql-topn-grup", sql_ordered=True, domain="postgres", level=5,
              title="SQL: top-2 wynagrodzenia w każdym dziale",
              prompt=(
                  "W tabeli `prac(id, dzial, pensja)` wypisz dla KAŻDEGO działu dwa najwyższe "

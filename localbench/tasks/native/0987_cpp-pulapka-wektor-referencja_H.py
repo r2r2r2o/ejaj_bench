@@ -8,7 +8,7 @@ from __future__ import annotations
 from localbench.tasks import Task, register
 
 _T: list[Task] = [
-    Task(key="cpp-pulapka-wektor-referencja", domain="cpp", kind="cpp", difficulty=3, tags=["edge"],
+    Task(key="cpp-pulapka-wektor-referencja", domain="cpp", kind="cpp", level=4, tags=["edge"],
              title="Pułapka C++: przekazywanie przez wartość vs referencję",
              prompt=("Napisz program w C++ z dwiema funkcjami: `void przezWartosc(std::vector<int> v)` "
                      "i `void przezReferencje(std::vector<int> &v)`, obie dodają 99. Wywołaj obie na "

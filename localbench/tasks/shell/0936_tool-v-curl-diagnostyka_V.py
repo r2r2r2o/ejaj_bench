@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="tool-v-curl-diagnostyka", domain="narzedzia", difficulty=4,
+    Task(key="tool-v-curl-diagnostyka", domain="narzedzia", level=5,
              title="Narzędzia: żądanie HTTP kończy się tajemniczo",
              prompt=(
                  "Żądanie zwraca pustą odpowiedź albo dziwny kod, a narzędzie nie mówi nic więcej. "

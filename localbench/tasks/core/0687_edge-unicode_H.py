@@ -8,7 +8,7 @@ from __future__ import annotations
 from localbench.tasks import Task, register
 
 _T: list[Task] = [
-    Task(key="edge-unicode", domain="kod", difficulty=3, lang="pl", tags=["edge"],
+    Task(key="edge-unicode", domain="kod", level=4, lang="pl", tags=["edge"],
          title="Edge case: długość stringa i Unicode",
          prompt=("Napisz funkcję `char_count(s)`, która liczy rozszerzone klastry grafemów Unicode "
                  "(emoji „👨‍👩‍👧” to 1, polskie „ł” to 1). Wolno użyć zainstalowanego pakietu "

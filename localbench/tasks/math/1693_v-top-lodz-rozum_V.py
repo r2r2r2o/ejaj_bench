@@ -8,7 +8,7 @@ from __future__ import annotations
 from localbench.tasks import number_is, Task, register
 
 _T: list[Task] = [
-    Task(key="v-top-lodz-rozum", domain="matematyka", difficulty=4,
+    Task(key="v-top-lodz-rozum", domain="matematyka", level=5,
              title="Matematyka: łódź z prądem i pod prąd",
              prompt=(
                  "Łódź płynie z prądem rzeki z prędkością 18 km/h względem brzegu, a pod prąd "

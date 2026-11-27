@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key="ef-u-projekcja-z-podzapytaniem", domain="entityframework",
-             difficulty=5, tags=["statyczna"],
+             level=6, tags=["statyczna"],
              title="EF Core: 1 zapytanie w kodzie, 5000 w logu (U)",
              prompt=(
                  "Kod pobiera listę zamówień z `Select` do DTO, w którym jedno pole liczy "

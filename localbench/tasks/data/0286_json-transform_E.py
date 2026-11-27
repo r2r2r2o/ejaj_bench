@@ -19,7 +19,7 @@ ORDERS_JSON = {
 
 _T: list[Task] = [
     Task(
-        key="json-transform", domain="json", difficulty=2, lang="pl",
+        key="json-transform", domain="json", level=2, lang="pl",
         title="Transformacja JSON (Python)",
         prompt=(
             "Napisz `total_by_sku(data)` zwracające dict `{sku: suma(qty*price)}` dla wszystkich zamówień.\n"

@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.tasks._internal.ext import kw
 
 _T: list[Task] = [
-    Task(key="llm-embeddingi", domain="llm", difficulty=2, lang="pl", title="LLM: embeddingi i podobieństwo",
+    Task(key="llm-embeddingi", domain="llm", level=2, lang="pl", title="LLM: embeddingi i podobieństwo",
          prompt=("Do czego służą embeddingi i dlaczego cosine similarity, a nie odległość euklidesowa? "
                  "Podaj wzór na cosine (w tekście)."),
          max_tokens=550,

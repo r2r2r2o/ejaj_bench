@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key='ds-h-tablica-mieszajaca-kolizje', domain='struktury_danych', difficulty=3, tags=["edge"],
+    Task(key='ds-h-tablica-mieszajaca-kolizje', domain='struktury_danych', level=4, tags=["edge"],
              title='Struktury danych: kolizje a czas (H)',
              prompt='Tablica mieszająca z 10 000 elementów i 10 000 kubełków działa szybko, a po dodaniu 100 000 elementów operacje zwalniają. Jaki parametr o tym decyduje i co go naprawia?',
              max_tokens=900,

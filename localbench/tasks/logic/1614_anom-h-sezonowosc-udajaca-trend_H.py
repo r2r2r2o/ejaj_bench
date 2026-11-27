@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="anom-h-sezonowosc-udajaca-trend", domain="anomalie", difficulty=3,
+    Task(key="anom-h-sezonowosc-udajaca-trend", domain="anomalie", level=4,
              tags=["edge"],
              title="Anomalie: sezonowość udająca trend (H)",
              prompt=(

@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.tasks._internal.ext import kw
 
 _T: list[Task] = [
-    Task(key="linux-edge-pusty-glob", domain="linux", difficulty=3, lang="pl", tags=["edge"],
+    Task(key="linux-edge-pusty-glob", domain="linux", level=4, lang="pl", tags=["edge"],
          title="Edge case: pusty glob w bashu",
          prompt=("Masz skrypt `for f in *.csv; do process \"$f\"; done`. Co się stanie, gdy w katalogu nie ma "
                  "żadnego CSV? Jak to naprawić w bashu (2 sposoby, w tym `-e` i `nullglob`)?"),

@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="vec-v-ortogonalizacja", domain="wektory", difficulty=4, tags=["statyczna"],
+    Task(key="vec-v-ortogonalizacja", domain="wektory", level=5, tags=["statyczna"],
              title="Wektory: ortogonalizacja Grama-Schmidta (very hard)",
              prompt=(
                  'Masz dwa liniowo niezależne wektory, ale chcesz bazę ortogonalną. Opisz metodę i wyjaśnij, dlaczego odejmujemy rzut.'

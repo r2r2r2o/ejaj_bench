@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.tasks._internal.ext import git_required_actions, kw
 
 _T: list[Task] = [
-    Task(key="git-merge-conflict", domain="git", difficulty=3, lang="pl", title="Git: rozwiązywanie konfliktu",
+    Task(key="git-merge-conflict", domain="git", level=3, lang="pl", title="Git: rozwiązywanie konfliktu",
          prompt=("Opisz w 4 krokach procedurę rozwiązania konfliktu merge w pliku `a.txt`: jak znaleźć pliki "
                  "w konflikcie, jak oznaczyć rozwiązanie, jak dokończyć merge i jak przerwać, by wrócić do "
                  "stanu sprzed. Polecenia w ```bash."),

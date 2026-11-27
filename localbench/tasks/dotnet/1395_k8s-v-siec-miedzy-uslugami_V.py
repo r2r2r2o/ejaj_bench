@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="k8s-v-siec-miedzy-uslugami", domain="kubernetes", difficulty=4,
+    Task(key="k8s-v-siec-miedzy-uslugami", domain="kubernetes", level=5,
              tags=["statyczna"],
              title="Kubernetes: po włączeniu zasad sieci usługi przestały się widzieć",
              prompt=(

@@ -11,7 +11,7 @@ from localbench.static_eval import must_have
 STATIC = ["statyczna"]
 
 _T: list[Task] = [
-    Task(key="wcf-pulapka-timeout", domain="wcf", difficulty=3, tags=STATIC + ["edge"],
+    Task(key="wcf-pulapka-timeout", domain="wcf", level=4, tags=STATIC + ["edge"],
              title="Pułapka WCF: domyślne timeouty",
              prompt=("Klient WCF rzuca `TimeoutException` po ~1 minucie mimo sprawnego serwera. "
                      "Co jest przyczyną i jak zwiększyć limit?"),

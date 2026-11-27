@@ -28,7 +28,7 @@ INSERT INTO zamowienia VALUES
 """
 
 _T: list[Task] = [
-    Task(key="pg-window-function", domain="postgres", kind="postgres", difficulty=3,
+    Task(key="pg-window-function", domain="postgres", kind="postgres", level=3,
              title="PostgreSQL: funkcja okna (narastająca suma)",
              prompt=("Dla tabeli `zamowienia(id, kwota, data)` wypisz `id`, `kwota` oraz narastającą "
                      "sumę kwot (`suma_narastajaca`) w kolejności po `id`. Posortuj wynik po `id`."),

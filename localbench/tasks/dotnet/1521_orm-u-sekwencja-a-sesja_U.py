@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key='orm-u-sekwencja-a-sesja', domain='orm',
-             difficulty=5,
+             level=6,
              tags=['statyczna'],
              title='ORM: encja w dwóch sesjach i konflikt zapisu (U)',
              prompt='Dwie sesje pobierają tę samą encję, obie ją zmieniają, druga zapisuje i nadpisuje zmiany pierwszej bez ostrzeżenia. Jak wykryć konflikt i jaki mechanizm go rozwiązuje?',

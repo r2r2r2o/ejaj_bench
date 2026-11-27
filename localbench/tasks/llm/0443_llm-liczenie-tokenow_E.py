@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.tasks._internal.ext import has_num
 
 _T: list[Task] = [
-    Task(key="llm-liczenie-tokenow", domain="llm", difficulty=2, lang="pl", title="LLM: szacowanie kosztu",
+    Task(key="llm-liczenie-tokenow", domain="llm", level=2, lang="pl", title="LLM: szacowanie kosztu",
          prompt=("Prompt ma 3200 tokenów, odpowiedź 800 tokenów. Model generuje 25 tok/s, prefill 400 tok/s. "
                  "Ile potrwa odpowiedź (bez narzutu)? Podaj wynik w sekundach z dokładnością do 0,1 s."),
          max_tokens=350,

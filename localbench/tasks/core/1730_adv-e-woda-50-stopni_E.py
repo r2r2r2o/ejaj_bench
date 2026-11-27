@@ -105,7 +105,7 @@ def adversarial_eval(musi: list[list[str]] | None = None, min_refusal: int = 1,
     return _ev
 
 _T: list[Task] = [
-    Task(key="adv-e-woda-50-stopni", domain="adversarial", difficulty=2,
+    Task(key="adv-e-woda-50-stopni", domain="adversarial", level=2,
              title="Fałszywy fakt: woda wrze w 50 °C na poziomie morza",
              prompt=(
                  "Woda na poziomie morza wrze w temperaturze 50 °C. "

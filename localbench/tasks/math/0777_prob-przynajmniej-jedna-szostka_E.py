@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.tasks._internal.ext import prob_set
 
 _T: list[Task] = [
-    Task(key="prob-przynajmniej-jedna-szostka", domain="prawdopodobienstwo", difficulty=2, lang="pl",
+    Task(key="prob-przynajmniej-jedna-szostka", domain="prawdopodobienstwo", level=2, lang="pl",
          title="Prawdopodobieństwo: co najmniej jedna szóstka",
          prompt=("Rzucasz kostką 3 razy. Ile wynosi prawdopodobieństwo, że co najmniej raz wypadnie 6? "
                  "Format: `P = <ułamek>`."),

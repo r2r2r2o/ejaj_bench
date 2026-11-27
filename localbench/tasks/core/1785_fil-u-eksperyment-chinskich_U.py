@@ -49,7 +49,7 @@ def _logika(prawda: list[str], falsz: list[str] | None = None,
     return _ev
 
 _T: list[Task] = [
-    Task(key="fil-u-eksperyment-chinskich", domain="filozofia", difficulty=5,
+    Task(key="fil-u-eksperyment-chinskich", domain="filozofia", level=6,
              title="Filozofia umysłu: chiński pokój",
              prompt=(
                  "Chiński pokój Searle'a: osoba w pokoju manipuluje symbolami według reguł "

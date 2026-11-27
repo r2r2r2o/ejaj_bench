@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="aws-u-multiaccount-strategia", domain="aws", difficulty=5, tags=["statyczna"],
+    Task(key="aws-u-multiaccount-strategia", domain="aws", level=6, tags=["statyczna"],
              title="AWS: podział na wiele kont (ultra hard)",
              prompt=(
                  "Firma ma jedno konto AWS i rośnie. Zaprojektuj podział na wiele kont: strukturę, "

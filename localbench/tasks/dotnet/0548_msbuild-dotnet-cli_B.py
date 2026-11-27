@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.tasks._internal.ext import kw
 
 _T: list[Task] = [
-    Task(key="msbuild-dotnet-cli", domain="msbuild", difficulty=1, lang="pl", title="MSBuild: dotnet CLI",
+    Task(key="msbuild-dotnet-cli", domain="msbuild", level=1, lang="pl", title="MSBuild: dotnet CLI",
          prompt=("Podaj polecenia `dotnet`: (1) nowa aplikacja konsolowa w katalogu `app`, (2) dodanie pakietu "
                  "`Newtonsoft.Json` w wersji 13.0.3, (3) build w Release, (4) uruchomienie testów. "
                  "Cztery linie w ```bash."),

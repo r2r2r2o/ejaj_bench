@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.tasks._internal.ext import kw
 
 _T: list[Task] = [
-    Task(key="basic-fiz-jednostka-sily", domain="fizyka", difficulty=1, lang="pl", title="Fizyka: jednostki (banalne)",
+    Task(key="basic-fiz-jednostka-sily", domain="fizyka", level=1, lang="pl", title="Fizyka: jednostki (banalne)",
          prompt="Podaj jednostkę SI siły, energii i mocy (trzy nazwy). Format: `Siła: X, Energia: Y, Moc: Z`.",
          max_tokens=200, evaluator=kw([("niuton", ["niuton", "newton"]), ("dżul", ["dżul", "dzul", "joule"]),
                                         ("wat", ["wat", "watt"])]),

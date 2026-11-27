@@ -8,7 +8,7 @@ from __future__ import annotations
 from localbench.tasks import Task, register
 
 _T: list[Task] = [
-    Task(key="c-wskazniki-zamiana", domain="c", kind="c", difficulty=2,
+    Task(key="c-wskazniki-zamiana", domain="c", kind="c", level=2,
              title="C: zamiana przez wskaźniki",
              prompt=("Napisz program w C z funkcją `void zamiana(int *a, int *b)`, która zamienia "
                      "wartości. Wypisz wynik dla a=3, b=7 w formacie `a=7 b=3`. Zwróć kod w ```c."),

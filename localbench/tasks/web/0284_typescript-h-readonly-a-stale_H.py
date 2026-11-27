@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key='typescript-h-readonly-a-stale', domain='typescript', difficulty=3, tags=["edge"],
+    Task(key='typescript-h-readonly-a-stale', domain='typescript', level=4, tags=["edge"],
              title='TypeScript: readonly nie chroni danych (H)',
              prompt='Pole readonly items: string[] w interfejsie nie powstrzymało zmiany zawartości tablicy. Dlaczego i co daje realną ochronę?',
              max_tokens=900,

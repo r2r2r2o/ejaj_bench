@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.tasks._internal.ext import seq
 
 _T: list[Task] = [
-    Task(key="vec-iloczyn-wektorowy", domain="wektory", difficulty=2, lang="pl",
+    Task(key="vec-iloczyn-wektorowy", domain="wektory", level=2, lang="pl",
          title="Wektory: iloczyn wektorowy",
          prompt="Oblicz a × b dla a = [1, 2, 3] i b = [4, 5, 6]. Format: `a × b = [x, y, z]`.",
          max_tokens=300,

@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="log-rycerze-trzy", domain="logika", difficulty=5,
+    Task(key="log-rycerze-trzy", domain="logika", level=6,
              title="Logika: trzej tubylcy, dokładnie jeden Rycerz (ekstremalne)",
              prompt=("A mówi: „B jest Łotrem.”\n"
                      "B mówi: „A i C są tego samego rodzaju.”\n"

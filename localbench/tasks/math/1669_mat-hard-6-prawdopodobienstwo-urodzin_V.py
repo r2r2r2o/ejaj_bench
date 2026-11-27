@@ -8,7 +8,7 @@ from __future__ import annotations
 from localbench.tasks import number_is, Task, register
 
 _T: list[Task] = [
-    Task(key="mat-hard-6-prawdopodobienstwo-urodzin", domain="matematyka", difficulty=4,
+    Task(key="mat-hard-6-prawdopodobienstwo-urodzin", domain="matematyka", level=5,
              title="Matematyka: ile osób, by szansa na wspólną datę > 50%",
              prompt=("W grupie osób szukamy pary z tą samą datą urodzin (zakładamy 365 dni i "
                      "równomierny rozkład). Ile osób wystarczy, by prawdopodobieństwo takiej "

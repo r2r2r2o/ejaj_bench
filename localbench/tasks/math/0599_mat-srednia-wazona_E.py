@@ -17,7 +17,7 @@ def _weighted(text: str) -> tuple[float, str]:
     return (1.0, "4,30") if value == 4.3 else (0.0, "oczekiwano 4,30")
 
 _T: list[Task] = [
-    Task(key="mat-srednia-wazona", domain="matematyka", difficulty=2, lang="pl", title="Matematyka: średnia ważona",
+    Task(key="mat-srednia-wazona", domain="matematyka", level=2, lang="pl", title="Matematyka: średnia ważona",
          prompt=("Oceny 3, 4, 5 z wagami 2, 3, 5. Ile wynosi średnia ważona? Podaj z dokładnością do dwóch miejsc "
                  "po przecinku. Format: `Średnia: X`."),
          max_tokens=250,

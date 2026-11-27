@@ -8,7 +8,7 @@ from __future__ import annotations
 from localbench.tasks import Task, register
 
 _T: list[Task] = [
-    Task(key="cpp-vector-suma", domain="cpp", kind="cpp", difficulty=2,
+    Task(key="cpp-vector-suma", domain="cpp", kind="cpp", level=2,
              title="C++: vector i suma",
              prompt=("Napisz program w C++, który wypełni `std::vector<int>` liczbami 1..5, policzy "
                      "sumę (range-based for) i wypisze `Suma: 15`. Zwróć kod w ```cpp."),

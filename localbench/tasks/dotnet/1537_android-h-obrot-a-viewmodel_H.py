@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key='android-h-obrot-a-viewmodel', domain='android', difficulty=3, tags=["edge", "statyczna"],
+    Task(key='android-h-obrot-a-viewmodel', domain='android', level=4, tags=["edge", "statyczna"],
              title='Android: obrót ekranu a utrata stanu (H)',
              prompt='Po obrocie ekranu wprowadzony tekst znika, choć EditText ma zapisany stan. Co decyduje o odtworzeniu i kiedy ViewModel jest lepszy?',
              max_tokens=900,

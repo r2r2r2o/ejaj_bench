@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key='kod-u-klucz-a-czas', domain='kod',
-             difficulty=5,
+             level=6,
              tags=[],
              title='Kod: klucz cache liczony z czasu (U)',
              prompt='System cache’uje wynik pod kluczem, który zawiera znacznik czasu zaokrąglony do minuty. Raz na jakiś czas dwa żądania dostają różne wyniki dla tych samych danych. Dlaczego?',

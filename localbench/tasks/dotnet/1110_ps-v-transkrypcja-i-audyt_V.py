@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="ps-v-transkrypcja-i-audyt", domain="powershell", difficulty=4,
+    Task(key="ps-v-transkrypcja-i-audyt", domain="powershell", level=5,
              tags=["statyczna"],
              title="PowerShell: odtworzenie przebiegu skryptu po fakcie",
              prompt=(

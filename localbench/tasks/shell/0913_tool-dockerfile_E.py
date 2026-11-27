@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.tasks._internal.ext import kw
 
 _T: list[Task] = [
-    Task(key="tool-dockerfile", domain="narzedzia", difficulty=2, lang="pl",
+    Task(key="tool-dockerfile", domain="narzedzia", level=2, lang="pl",
          title="Narzędzia: Dockerfile dla aplikacji Python",
          prompt=("Napisz Dockerfile dla aplikacji Python z `requirements.txt`, uruchamianej jako "
                  "nieuprzywilejowany użytkownik. Wymagane: bazowy obraz slim (nie `latest`), instalacja "

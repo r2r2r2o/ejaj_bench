@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="postgres-v-zakleszczenie-dwoch-transakcji", domain="postgres", difficulty=4,
+    Task(key="postgres-v-zakleszczenie-dwoch-transakcji", domain="postgres", level=5,
              tags=["edge"],
              title="PostgreSQL: dwie transakcje blokują się nawzajem (V)",
              prompt=(

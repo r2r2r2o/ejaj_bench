@@ -8,6 +8,8 @@ from localbench.quality import _evaluate
 from localbench.tasks import get_tasks
 import os
 import sys
+import pytest
+pytestmark = [pytest.mark.toolchain]
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 

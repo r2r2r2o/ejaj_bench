@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key="fiz-u-energia-czy-ped-w-zderzeniu", domain="fizyka",
-             difficulty=5,
+             level=6,
              title="Fizyka: zderzenie, w którym energia znika (U)",
              prompt=(
                  "Dwa identyczne wózki jadą naprzeciw siebie, każdy z prędkością 3 m/s, i "

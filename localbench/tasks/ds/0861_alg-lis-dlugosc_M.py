@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.tasks._internal.ext import has_num
 
 _T: list[Task] = [
-    Task(key="alg-lis-dlugosc", domain="algorytmy", difficulty=3, lang="pl",
+    Task(key="alg-lis-dlugosc", domain="algorytmy", level=3, lang="pl",
          title="Algorytmy: najdłuższy rosnący podciąg",
          prompt=("Dla ciągu [10, 9, 2, 5, 3, 7, 101, 18] podaj długość najdłuższego ściśle rosnącego "
                  "podciągu. Format: `Długość: <liczba>`."),

@@ -17,7 +17,7 @@ def test_summarize_missing_group_is_none_not_zero():
     """
     from localbench.quality import summarize
 
-    s = summarize([{"key": "a", "domain": "git", "difficulty": 1, "score": 1.0}])
+    s = summarize([{"key": "a", "domain": "git", "score": 1.0}])
     assert s["coding_tasks"] == 1 and s["coding_pct"] == 100.0
     assert s["language_tasks"] == 0
     assert s["language_pct"] is None   # brak zadań ≠ 0%

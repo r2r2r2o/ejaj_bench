@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="logo-h-prostokat-procedura", domain="logo", difficulty=3, tags=["edge", "statyczna"],
+    Task(key="logo-h-prostokat-procedura", domain="logo", level=4, tags=["edge", "statyczna"],
              title="Logo: procedura z dwoma parametrami",
              prompt=(
                  "Zdefiniuj procedurę `prostokat :a :b`, która rysuje prostokąt o bokach :a i :b "

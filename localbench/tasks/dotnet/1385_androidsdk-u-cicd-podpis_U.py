@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="androidsdk-u-cicd-podpis", domain="androidsdk", difficulty=5,
+    Task(key="androidsdk-u-cicd-podpis", domain="androidsdk", level=6,
              tags=["statyczna"],
              title="Android SDK: podpisywanie w potoku CI",
              prompt=(

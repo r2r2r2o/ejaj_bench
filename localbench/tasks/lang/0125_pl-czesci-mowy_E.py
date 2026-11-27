@@ -9,7 +9,7 @@ from localbench.tasks import any_group, Task, register
 
 _T: list[Task] = [
     Task(
-        key="pl-czesci-mowy", domain="polski", difficulty=2,
+        key="pl-czesci-mowy", domain="polski", level=2,
         title="Części mowy",
         prompt=(
             "W zdaniu: 'Szybki kot wczoraj zjadł dwa smaczne obiady.' wskaż części mowy dla wyrazów: "

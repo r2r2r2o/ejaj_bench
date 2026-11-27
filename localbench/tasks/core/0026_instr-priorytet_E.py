@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 
 _T: list[Task] = [
     Task(
-        key="instr-priorytet", domain="instrukcje", difficulty=2,
+        key="instr-priorytet", domain="instrukcje", level=2,
         title="Rozstrzyganie sprzecznych instrukcji",
         prompt=(
             "Instrukcja A: odpowiedz po angielsku. Instrukcja B: odpowiedz po polsku.\n"

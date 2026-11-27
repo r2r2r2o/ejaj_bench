@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key="prob-h-oczekiwana-liczba-prob", domain="probabilistyka",
-             difficulty=3, tags=["edge"],
+             level=4, tags=["edge"],
              title="Probabilistyka: ile rzutów do pierwszej szóstki (H)",
              prompt=(
                  "Rzucasz kostką do momentu, aż wypadnie szóstka. Student twierdzi, że "

@@ -24,7 +24,7 @@ def _modinv(text: str) -> tuple[float, str]:
     return (1.0 if ok else 0.0), f"d={d}: 3d mod 40 = {(3 * d) % 40} {'ok' if ok else 'NIE'}"
 
 _T: list[Task] = [
-    Task(key="crypto-mod-odwrotnosc", domain="kryptografia", difficulty=2, lang="pl",
+    Task(key="crypto-mod-odwrotnosc", domain="kryptografia", level=2, lang="pl",
          title="Kryptografia: element odwrotny modulo m",
          prompt=("Znajdź odwrotność modularną 3 modulo 40, czyli d takie, że 3·d ≡ 1 (mod 40). "
                  "Format: `d = <liczba>`."),

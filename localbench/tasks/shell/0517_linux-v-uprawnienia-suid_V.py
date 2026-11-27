@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key='linux-v-uprawnienia-suid', domain='linux',
-             difficulty=4,
+             level=5,
              tags=[],
              title='Linux: plik wykonywalny działa u innego użytkownika (V)',
              prompt='Skrypt uruchamiany przez zwykłego użytkownika nie może zapisać do katalogu, a po zmianie uprawnień zaczyna działać — ale jego efekt jest groźniejszy, niż oczekiwano. Co się stało?',

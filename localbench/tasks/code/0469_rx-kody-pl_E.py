@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 import re
 
 _T: list[Task] = [
-    Task(key="rx-kody-pl", domain="regex", difficulty=2, lang="pl", title="Regex: wyciąganie kodu pocztowego",
+    Task(key="rx-kody-pl", domain="regex", level=2, lang="pl", title="Regex: wyciąganie kodu pocztowego",
          prompt=("Z tekstu wyciągnij polskie kody pocztowe w formacie `XX-XXX`. Napisz wzorzec i użyj go tak, "
                  "żeby wyciągał listę wszystkich kodów z tekstu (np. `re.findall`). Zdefiniuj funkcję `kody(text)` zwracającą tę listę. Zwróć kod python w ```python.\n\n"
                  "Tekst: `Firma A, 15-001 Białystok; Firma B, 00-950 Warszawa; kod błędny 15001.`"),

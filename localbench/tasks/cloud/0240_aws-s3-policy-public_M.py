@@ -29,7 +29,7 @@ def _s3_policy() -> callable:
 
 _T: list[Task] = [
     Task(
-        key="aws-s3-policy-public", domain="aws", difficulty=3, lang="pl",
+        key="aws-s3-policy-public", domain="aws", level=3, lang="pl",
         title="S3: bezpieczny dostęp publiczny",
         prompt=(
             "Napisz bucket policy JSON, która zezwala anonimowym użytkownikom (Principal '*') tylko na "

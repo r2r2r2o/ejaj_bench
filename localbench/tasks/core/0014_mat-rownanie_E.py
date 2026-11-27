@@ -41,7 +41,7 @@ def _quadratic(text: str) -> tuple[float, str]:
 
 _T: list[Task] = [
     Task(
-        key="mat-rownanie", domain="matematyka", difficulty=2,
+        key="mat-rownanie", domain="matematyka", level=2,
         title="Równanie kwadratowe",
         prompt=(
             "Rozwiąż równanie x^2 - 5x + 6 = 0. Podaj oba pierwiastki.\n"

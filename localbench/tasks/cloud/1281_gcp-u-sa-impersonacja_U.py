@@ -21,7 +21,7 @@ def _gcp_impersonation(text: str, _reference: str = '') -> tuple[float, str]:
 
 _T: list[Task] = [
     Task(key='gcp-u-sa-impersonacja', domain='gcp',
-             difficulty=5,
+             level=6,
              tags=['statyczna'],
              title='GCP: klucz konta usługi zamiast impersonacji (U)',
              prompt='Aplikacja używa pliku klucza konta usługi. Jak zastąpić go impersonacją i jakie role są potrzebne w łańcuchu?',

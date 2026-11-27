@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="csv-h-newline-w-polu", domain="csv", difficulty=3, tags=["edge", "statyczna"],
+    Task(key="csv-h-newline-w-polu", domain="csv", level=4, tags=["edge", "statyczna"],
              title="CSV: nowa linia wewnątrz pola (hard)",
              prompt=(
                  "Pole zawiera znak nowej linii (np. adres w dwóch wierszach). Plik ma poprawny "

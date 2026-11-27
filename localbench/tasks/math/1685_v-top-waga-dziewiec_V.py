@@ -8,7 +8,7 @@ from __future__ import annotations
 from localbench.tasks import number_is, Task, register
 
 _T: list[Task] = [
-    Task(key="v-top-waga-dziewiec", domain="logika", difficulty=4,
+    Task(key="v-top-waga-dziewiec", domain="logika", level=5,
              title="Logika: 9 kul, jedna cięższa, dwa ważenia",
              prompt=(
                  "Masz 9 identycznych kul; jedna jest cięższa. Waga szalkowa, dwa ważenia. "

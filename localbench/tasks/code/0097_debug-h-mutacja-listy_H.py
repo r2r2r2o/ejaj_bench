@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="debug-h-mutacja-listy", domain="debug", difficulty=3, tags=["edge", "statyczna"],
+    Task(key="debug-h-mutacja-listy", domain="debug", level=4, tags=["edge", "statyczna"],
              title="Debug: mutacja listy podczas iteracji (hard)",
              prompt=(
                  "Kod: `for x in lista: if x < 0: lista.remove(x)` pomija część "

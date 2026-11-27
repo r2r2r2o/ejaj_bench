@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.tasks._internal.ext import prob_set
 
 _T: list[Task] = [
-    Task(key="prob-bez-zwracania", domain="prawdopodobienstwo", difficulty=2, lang="pl",
+    Task(key="prob-bez-zwracania", domain="prawdopodobienstwo", level=2, lang="pl",
          title="Prawdopodobieństwo: losowanie bez zwracania",
          prompt=("W koszu jest 5 kul czerwonych i 3 niebieskie. Losujesz 2 kule bez zwracania. Ile wynosi "
                  "prawdopodobieństwo, że obie są czerwone? Format: `P = <ułamek>`."),

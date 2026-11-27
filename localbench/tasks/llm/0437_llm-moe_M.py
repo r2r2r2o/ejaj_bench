@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.tasks._internal.ext import kw
 
 _T: list[Task] = [
-    Task(key="llm-moe", domain="llm", difficulty=3, lang="pl", title="LLM: Mixture of Experts",
+    Task(key="llm-moe", domain="llm", level=3, lang="pl", title="LLM: Mixture of Experts",
          prompt=("Czym jest MoE? Wyjaśnij, dlaczego liczba parametrów aktywnych jest mniejsza niż całkowita "
                  "i jaki to ma wpływ na wymagania RAM/VRAM w llama.cpp (flaga `-ncmoe`)."),
          max_tokens=500,

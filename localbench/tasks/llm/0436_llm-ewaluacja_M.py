@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.tasks._internal.ext import kw
 
 _T: list[Task] = [
-    Task(key="llm-ewaluacja", domain="llm", difficulty=3, lang="pl", title="LLM: benchmarki i ich pułapki",
+    Task(key="llm-ewaluacja", domain="llm", level=3, lang="pl", title="LLM: benchmarki i ich pułapki",
          prompt=("Dlaczego wyniki benchmarków LLM bywają zawyżone? Wymień 3 zjawiska (po jednym zdaniu każde) "
                  "i podaj, jak temu przeciwdziałać w domowym benchmarku."),
          max_tokens=500,

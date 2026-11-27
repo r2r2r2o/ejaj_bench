@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="log-paradoks-stos", domain="logika", difficulty=3, lang="pl", tags=["edge"],
+    Task(key="log-paradoks-stos", domain="logika", level=4, lang="pl", tags=["edge"],
          title="Logika: paradoks stosu",
          prompt=("Wyjaśnij paradoks stosu (sorites) w 3 zdaniach: gdzie leży błąd rozumowania i jak nazywa "
                  "się to zjawisko?"),

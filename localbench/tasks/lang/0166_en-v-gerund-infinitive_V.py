@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 from localbench.tasks._internal.meaning_guards import wrap as meaning_guard
 
 _T: list[Task] = [
-    Task(key="en-v-gerund-infinitive", domain="angielski", difficulty=4, tags=["statyczna"],
+    Task(key="en-v-gerund-infinitive", domain="angielski", level=5, tags=["statyczna"],
              title="English: gerund vs infinitive (very hard)",
              prompt=(
                  "Wyjaśnij różnicę znaczeniową: „I stopped smoking” a „I stopped to smoke”. "

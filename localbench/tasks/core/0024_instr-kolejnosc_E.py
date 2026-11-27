@@ -9,7 +9,7 @@ from localbench.tasks import number_is, Task, register
 
 _T: list[Task] = [
     Task(
-        key="instr-kolejnosc", domain="instrukcje", difficulty=2,
+        key="instr-kolejnosc", domain="instrukcje", level=2,
         title="Wieloetapowa instrukcja",
         prompt=(
             "Wykonaj dokładnie w tej kolejności i wypisz TYLKO końcowy wynik:\n"

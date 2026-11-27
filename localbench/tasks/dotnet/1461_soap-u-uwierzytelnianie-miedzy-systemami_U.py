@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="soap-u-uwierzytelnianie-miedzy-systemami", domain="soap", difficulty=5,
+    Task(key="soap-u-uwierzytelnianie-miedzy-systemami", domain="soap", level=6,
              tags=["statyczna"],
              title="SOAP: wymiana komunikatów przez granicę organizacji",
              prompt=(

@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.tasks._internal.ext import prob_set
 
 _T: list[Task] = [
-    Task(key="prob-karty-as", domain="prawdopodobienstwo", difficulty=2, lang="pl",
+    Task(key="prob-karty-as", domain="prawdopodobienstwo", level=2, lang="pl",
          title="Prawdopodobieństwo: co najmniej jeden as",
          prompt=("Losujesz 2 karty z talii 52 bez zwracania. Ile wynosi prawdopodobieństwo, że masz co "
                  "najmniej jednego asa? Format: `P = <ułamek>`."),

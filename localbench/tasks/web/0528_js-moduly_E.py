@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.tasks._internal.ext import kw
 
 _T: list[Task] = [
-    Task(key="js-moduly", domain="javascript", difficulty=2, lang="pl", title="JS: import/export",
+    Task(key="js-moduly", domain="javascript", level=2, lang="pl", title="JS: import/export",
          prompt=("Czym różni się `export default` od `export const`? Podaj po jednym przykładzie importu "
                  "i wyjaśnij, dlaczego default utrudnia refaktor (nazwa dowolna)."),
          max_tokens=1000,

@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key='ds-v-stos-a-rekurencja', domain='struktury_danych',
-             difficulty=4,
+             level=5,
              tags=[],
              title='Struktury: rekurencja a głębokość stosu (V)',
              prompt='Funkcja rekurencyjna działa na tysiącu elementów, a na stu tysiącach kończy się przepełnieniem stosu, choć pamięć jest wolna. Co się dzieje i jak to naprawić bez zmiany logiki?',

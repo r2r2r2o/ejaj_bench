@@ -86,7 +86,7 @@ def _openapi(text: str) -> tuple[float, str]:
 
 _T: list[Task] = [
     Task(
-        key="rest-openapi", domain="rest", difficulty=3, lang="pl",
+        key="rest-openapi", domain="rest", level=3, lang="pl",
         title="REST: specyfikacja OpenAPI 3.1",
         prompt=(
             "Napisz minimalną specyfikację OpenAPI 3.1 (YAML) dla API zadań: `GET /tasks` (lista z filtrem "

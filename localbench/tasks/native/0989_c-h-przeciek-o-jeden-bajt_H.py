@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="c-h-przeciek-o-jeden-bajt", domain="c", difficulty=3,
+    Task(key="c-h-przeciek-o-jeden-bajt", domain="c", level=4,
              tags=["edge"],
              title="C: rozmiar policzony o jeden bajt za mało (H)",
              prompt=(

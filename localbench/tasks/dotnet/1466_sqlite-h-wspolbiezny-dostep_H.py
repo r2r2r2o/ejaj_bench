@@ -8,7 +8,7 @@ from __future__ import annotations
 from localbench.tasks import Task, register
 
 _T: list[Task] = [
-    Task(key="sqlite-h-wspolbiezny-dostep", sql_ordered=True, domain="sqlite", kind="sql", difficulty=3,
+    Task(key="sqlite-h-wspolbiezny-dostep", sql_ordered=True, domain="sqlite", kind="sql", level=4,
              tags=["edge"],
              title="SQLite: najnowszy wpis na użytkownika",
              prompt=(

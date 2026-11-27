@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="mvvm-u-testowanie-modelu", domain="mvvm", difficulty=5,
+    Task(key="mvvm-u-testowanie-modelu", domain="mvvm", level=6,
              tags=["statyczna"],
              title="MVVM: model widoku da się przetestować tylko przez interfejs",
              prompt=(

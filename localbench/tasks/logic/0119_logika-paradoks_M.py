@@ -9,7 +9,7 @@ from localbench.tasks import any_group, Task, register
 
 _T: list[Task] = [
     Task(
-        key="logika-paradoks", domain="logika", difficulty=3,
+        key="logika-paradoks", domain="logika", level=3,
         title="Rozpoznanie paradoksu",
         prompt=(
             "Kreteńczyk mówi: 'Wszyscy Kreteńczycy zawsze kłamią'. Wyjaśnij w 1–2 zdaniach, "

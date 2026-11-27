@@ -14,9 +14,9 @@ def test_summarize_exposes_levels_and_token_totals():
     from localbench.quality import summarize
 
     recs = [
-        {"key": "a", "domain": "logika", "difficulty": 3, "level": 3, "score": 1.0,
+        {"key": "a", "domain": "logika", "level": 3, "score": 1.0,
          "decode_tps": 12.0, "wall_s": 1.0, "tokens_in": 100, "tokens_out": 50},
-        {"key": "b", "domain": "logika", "difficulty": 5, "level": 6, "score": 0.0,
+        {"key": "b", "domain": "logika", "level": 6, "score": 0.0,
          "decode_tps": 8.0, "wall_s": 2.0, "tokens_in": 40, "tokens_out": 10},
     ]
     s = summarize(recs)

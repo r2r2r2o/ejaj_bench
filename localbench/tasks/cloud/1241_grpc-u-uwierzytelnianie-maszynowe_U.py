@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="grpc-u-uwierzytelnianie-maszynowe", domain="grpc", difficulty=5,
+    Task(key="grpc-u-uwierzytelnianie-maszynowe", domain="grpc", level=6,
              tags=["statyczna"],
              title="gRPC: usługa udaje użytkownika, choć nie powinna",
              prompt=(

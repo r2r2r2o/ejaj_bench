@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="llm-v-ograniczony-dekoder", domain="llm", difficulty=4,
+    Task(key="llm-v-ograniczony-dekoder", domain="llm", level=5,
              title="LLM: wymuszanie formatu wyjścia",
              prompt=(
                  "Chcesz, by model zwracał wyłącznie dane zgodne z podanym kontraktem, bez tekstu "

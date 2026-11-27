@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key='msbuild-v-beforetargets', domain='msbuild',
-             difficulty=4,
+             level=5,
              tags=[],
              title='MSBuild: cel uruchamiany w złej kolejności (V)',
              prompt='Cel ma się wykonać przed kompilacją, ale plik, który generuje, pojawia się po niej i kompilator go nie widzi. Z czego wynika kolejność i jak ją ustalić?',

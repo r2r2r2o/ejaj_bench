@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="pl-h-liczba-mnoga", domain="polski", difficulty=3, tags=["edge", "statyczna"],
+    Task(key="pl-h-liczba-mnoga", domain="polski", level=4, tags=["edge", "statyczna"],
              title="Polski: liczba mnoga rzeczowników męskich (hard)",
              prompt=(
                  'Dlaczego przy rzeczownikach oznaczających osoby mówimy inaczej niż przy nazwach przedmiotów? Wyjaśnij regułę dla mianownika liczby mnogiej rodzaju męskiego.'

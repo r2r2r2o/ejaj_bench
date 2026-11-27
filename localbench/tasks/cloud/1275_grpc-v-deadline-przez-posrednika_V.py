@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key='grpc-v-deadline-przez-posrednika', domain='grpc',
-             difficulty=4,
+             level=5,
              tags=['statyczna'],
              title='gRPC: termin nie jest przekazywany dalej (V)',
              prompt='Klient ustawia termin żądania, ale usługa pośrednia czeka dłużej, niż klient czeka. Klient dostaje błąd, a serwer kończy pracę bez odbiorcy. Co jest nie tak?',

@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="xml-u-xxe", domain="xml", difficulty=5, tags=["statyczna"],
+    Task(key="xml-u-xxe", domain="xml", level=6, tags=["statyczna"],
              title="XML: diagnoza podatności parsera (ultra hard)",
              prompt=(
                  "Zespół zgłasza: „aplikacja przyjmuje XML od użytkownika i po wgraniu "

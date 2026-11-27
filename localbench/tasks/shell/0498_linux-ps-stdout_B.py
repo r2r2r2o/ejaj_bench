@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.tasks._internal.ext import kw
 
 _T: list[Task] = [
-    Task(key="linux-ps-stdout", domain="linux", difficulty=1, lang="pl", title="Linux: stdout / stderr / exit",
+    Task(key="linux-ps-stdout", domain="linux", level=1, lang="pl", title="Linux: stdout / stderr / exit",
          prompt=("Co robią `>`, `>>`, `2>`, `2>&1` i `$?`? Podaj po jednym zdaniu na każde, w jednej linii każdy "
                  "punkt, format `X: opis`."),
          max_tokens=350,

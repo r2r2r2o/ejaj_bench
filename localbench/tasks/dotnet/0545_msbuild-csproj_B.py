@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.tasks._internal.ext import kw
 
 _T: list[Task] = [
-    Task(key="msbuild-csproj", domain="msbuild", difficulty=1, lang="pl", title="MSBuild: minimalny csproj",
+    Task(key="msbuild-csproj", domain="msbuild", level=1, lang="pl", title="MSBuild: minimalny csproj",
          prompt=("Napisz minimalny plik `.csproj` dla biblioteki .NET 9 z włączonym nullable i implicit usings. "
                  "Zwróć plik w ```xml."),
          max_tokens=400,

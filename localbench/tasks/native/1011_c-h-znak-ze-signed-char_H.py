@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key='c-h-znak-ze-signed-char', domain='c', difficulty=3, tags=["edge"],
+    Task(key='c-h-znak-ze-signed-char', domain='c', level=4, tags=["edge"],
              title='C: znak a zakres char (H)',
              prompt='Program wczytuje bajty do char i porównuje z 200. Na jednej platformie działa, na innej nie. Dlaczego?',
              max_tokens=900,

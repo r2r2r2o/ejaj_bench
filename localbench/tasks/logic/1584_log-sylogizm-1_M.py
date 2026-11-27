@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="log-sylogizm-1", domain="logika", difficulty=3,
+    Task(key="log-sylogizm-1", domain="logika", level=3,
              title="Logika: sylogizm z zasięgiem (poziom trudny)",
              prompt=("Wszystkie koty są ssakami. Niektóre ssaki latają. "
                      "Czy wynika z tego, że niektóre koty latają? Odpowiedz TAK/NIE "

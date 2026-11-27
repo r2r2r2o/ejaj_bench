@@ -10,7 +10,7 @@ from localbench.tasks._internal.ext import has_num
 
 _T: list[Task] = [
     Task(key="mat-h-pakowanie-zaokraglenie-w-gore", domain="matematyka",
-             difficulty=3, tags=["edge"],
+             level=4, tags=["edge"],
              title="Matematyka: 100 osób i auta na 8 miejsc — ile aut (H)",
              prompt=(
                  "Na wyjazd jedzie 100 osób. Każde auto mieści kierowcę i 7 pasażerów, "

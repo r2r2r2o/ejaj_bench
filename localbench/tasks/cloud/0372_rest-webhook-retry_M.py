@@ -9,7 +9,7 @@ from localbench.tasks import any_group, Task, register
 
 _T: list[Task] = [
     Task(
-        key="rest-webhook-retry", domain="rest", difficulty=3, lang="pl",
+        key="rest-webhook-retry", domain="rest", level=3, lang="pl",
         title="REST: webhooki i retry",
         prompt=(
             "Dostawca webhooków ma zagwarantować dostarczenie zdarzenia mimo awarii odbiorcy. Opisz: "

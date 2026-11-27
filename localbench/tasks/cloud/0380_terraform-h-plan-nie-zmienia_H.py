@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="terraform-h-plan-nie-zmienia", domain="terraform", difficulty=3, tags=["edge", "statyczna"],
+    Task(key="terraform-h-plan-nie-zmienia", domain="terraform", level=4, tags=["edge", "statyczna"],
              title="Terraform: plan pusty, a zasobów nie ma (hard)",
              prompt=(
                  "`terraform plan` mówi „No changes”, ale w konsoli nie ma zasobów. Co się stało "

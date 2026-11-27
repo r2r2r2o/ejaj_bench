@@ -46,7 +46,7 @@ def _ts_fetch(text: str, _r: str = "") -> tuple[float, str]:
 
 _T: list[Task] = [
     Task(
-        key="ts-async-error", domain="typescript", difficulty=2, lang="pl",
+        key="ts-async-error", domain="typescript", level=2, lang="pl",
         title="async/await i obsługa błędów",
         prompt=(
             "Napisz funkcję `fetchJson<T>(url: string): Promise<T>`, która pobiera URL przez `fetch`, "

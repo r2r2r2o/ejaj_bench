@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="csv-h-separator-locale", domain="csv", difficulty=3, tags=["edge", "statyczna"],
+    Task(key="csv-h-separator-locale", domain="csv", level=4, tags=["edge", "statyczna"],
              title="CSV: separator a locale Excela (hard)",
              prompt=(
                  "Ten sam eksport z systemu wygląda inaczej na dwóch stanowiskach: u jednego "

@@ -32,7 +32,7 @@ def test_resume_nie_miesza_modeli_i_dokancza_wszystkie(tmp_path):
 
     def _zadanie(score, blad=False):
         rekord = {"key": "t1", "score": score, "detail": "x",
-                  "level": "B", "domain": "wiedza", "difficulty": 1}
+                  "level": "B", "domain": "wiedza"}
         if blad:
             rekord["error"] = True
         return rekord

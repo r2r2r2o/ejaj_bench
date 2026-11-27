@@ -8,7 +8,7 @@ from __future__ import annotations
 from localbench.tasks import Task, register
 
 _T: list[Task] = [
-    Task(key="u-top-python-suma-cyfr", domain="algorytmika", difficulty=5,
+    Task(key="u-top-python-suma-cyfr", domain="algorytmika", level=6,
              title="Algorytmika: suma cyfr 2^1000 (wykonanie)",
              prompt=(
                  "Napisz w Pythonie program, który policzy sumę cyfr liczby 2^1000 i wypisze ją. "

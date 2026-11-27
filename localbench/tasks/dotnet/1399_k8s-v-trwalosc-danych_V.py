@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="k8s-v-trwalosc-danych", domain="kubernetes", difficulty=4,
+    Task(key="k8s-v-trwalosc-danych", domain="kubernetes", level=5,
              tags=["statyczna"],
              title="Kubernetes: dane zniknęły po przesunięciu zasobu na inny węzeł",
              prompt=(

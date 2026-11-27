@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="docker-podstawy", domain="docker", kind="text", difficulty=1,
+    Task(key="docker-podstawy", domain="docker", kind="text", level=1,
              tags=["statyczna"],
              title="Docker: obraz vs kontener, warstwy (banalne)",
              prompt=("Czym różni się obraz od kontenera? Co to są warstwy i dlaczego kolejność "

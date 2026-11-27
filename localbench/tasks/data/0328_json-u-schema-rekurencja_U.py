@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="json-u-schema-rekurencja", domain="json", difficulty=5,
+    Task(key="json-u-schema-rekurencja", domain="json", level=6,
              title="JSON Schema: rekurencja i cykle",
              prompt=(
                  "Schemat opisuje drzewo katalogów o nieograniczonej głębokości. Opisz, jak wyrazić "

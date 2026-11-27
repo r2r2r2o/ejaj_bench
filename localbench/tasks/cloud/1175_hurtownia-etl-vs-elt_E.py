@@ -30,7 +30,7 @@ def _etl_elt_eval(text: str, _reference: str = "") -> tuple[float, str]:
     return (int(etl) + int(elt) + int(cloud)) / 3, f"ETL={etl} | ELT={elt} | chmura={cloud}"
 
 _T: list[Task] = [
-    Task(key="hurtownia-etl-vs-elt", domain="hurtownia", difficulty=2, tags=STATIC,
+    Task(key="hurtownia-etl-vs-elt", domain="hurtownia", level=2, tags=STATIC,
              title="Hurtownia: ETL vs ELT",
              prompt=("Czym różni się ETL od ELT? Dlaczego w chmurze częściej stosuje się ELT?"),
              max_tokens=900,

@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.tasks._internal.ext import labeled_pair_guard, prob_set
 
 _T: list[Task] = [
-    Task(key="prob-niezalezne-zdarzenia", domain="prawdopodobienstwo", difficulty=2, lang="pl",
+    Task(key="prob-niezalezne-zdarzenia", domain="prawdopodobienstwo", level=2, lang="pl",
          title="Prawdopodobieństwo: niezależność i P(A∪B)",
          prompt=("P(A) = 0,5, P(B) = 0,4, zdarzenia niezależne. Podaj P(A∩B) oraz P(A∪B). "
                  "Format: `P(A∩B) = X, P(A∪B) = Y`."),

@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="pl-h-tryb-warunkowy", domain="polski", difficulty=3, tags=["edge", "statyczna"],
+    Task(key="pl-h-tryb-warunkowy", domain="polski", level=4, tags=["edge", "statyczna"],
              title="Polski: tryb warunkowy a rodzaj (hard)",
              prompt=(
                  "Dlaczego „bym zrobiła” i „bym zrobił” to nie to samo, a „zrobiłbym” da się "

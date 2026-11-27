@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key='olap-h-wymiar-powolnie-zmienny', domain='olap', difficulty=3, tags=["edge", "statyczna"],
+    Task(key='olap-h-wymiar-powolnie-zmienny', domain='olap', level=4, tags=["edge", "statyczna"],
              title='OLAP: wymiar powoli zmienny typ 2 (H)',
              prompt='Raport pokazuje, że klient z 2023 roku miał przypisany region, którego wtedy jeszcze nie było. Jaki mechanizm wymiaru za to odpowiada?',
              max_tokens=900,

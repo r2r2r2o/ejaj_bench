@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="wiedza-u-porownanie-skal", domain="wiedza", difficulty=5, tags=["statyczna"],
+    Task(key="wiedza-u-porownanie-skal", domain="wiedza", level=6, tags=["statyczna"],
              title="Wiedza: porównanie skal astronomicznych (ultra hard)",
              prompt=(
                  "Ile razy Księżyc jest bliżej Ziemi niż Słońce? Jak to policzyć z typowych danych "

@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="ts-h-wyczerpujaca-unia", domain="typescript", difficulty=3, tags=["edge", "statyczna"],
+    Task(key="ts-h-wyczerpujaca-unia", domain="typescript", level=4, tags=["edge", "statyczna"],
              title="TypeScript: wyczerpujący switch",
              prompt=(
                  "Masz unię trzech wariantów rozróżnianych polem `kind`. Funkcja ma obsłużyć "

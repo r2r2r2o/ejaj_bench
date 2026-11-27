@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="webforms-v-kontrolki-dynamiczne", domain="webforms", difficulty=4,
+    Task(key="webforms-v-kontrolki-dynamiczne", domain="webforms", level=5,
              tags=["statyczna"],
              title="WebForms: kontrolki dodane w kodzie znikają po kliknięciu",
              prompt=(

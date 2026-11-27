@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="mvvm-u-stan-wielu-ekranow", domain="mvvm", difficulty=5,
+    Task(key="mvvm-u-stan-wielu-ekranow", domain="mvvm", level=6,
              tags=["statyczna"],
              title="MVVM: ten sam stan na trzech ekranach rozjeżdża się",
              prompt=(

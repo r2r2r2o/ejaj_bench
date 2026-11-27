@@ -135,9 +135,13 @@ class Task:
     # Etykieta konkluzji („Wynik:”, „Następna:”) — wyliczana z treści przy rejestracji;
     # zadanie może ją nadpisać, żeby wyłączyć (`""`) albo ustawić ręcznie.
     answer_label: str | None = None
-    # `difficulty` = pierwotna ocena autora (1–5) — zostaje dla zgodności zapisanych wyników.
-    # `level` = poziom w skali B/E/M/H/V/U (1–6), wyliczany przy rejestracji (zob. `LEVELS`).
-    difficulty: int = 2
+    # JEDYNA skala trudności: jawny `level` 1–6 (B/E/M/H/V/U, zob. `LEVELS`).
+    # Każde zadanie deklaruje go wprost w pliku; `register()` odmawia, gdy go brak.
+    # Dawniej istniała tu jeszcze autorska skala 1–5, z której poziom był
+    # przeliczany przy rejestracji — usunięta 2026-11-26. Dwa pola opisujące
+    # to samo myliły: waga szła z `level`, a stara skala służyła wyłącznie
+    # do etykiet w raporcie. Skróty manifestu zawsze hashowały `level`,
+    # więc migracja nie zmieniła `set_label`.
     level: int = 0
     lang: str = "pl"
     tags: list[str] = field(default_factory=list)
@@ -153,7 +157,6 @@ LEVELS = {
     5: ("V", "very hard"),
     6: ("U", "ultra hard"),
 }
-LEVEL_BY_LETTER = {letter: num for num, (letter, _name) in LEVELS.items()}
 
 
 def level_letter(level: int) -> str:
@@ -162,31 +165,6 @@ def level_letter(level: int) -> str:
 
 def level_name(level: int) -> str:
     return LEVELS.get(int(level or 0), ("?", "?"))[1]
-
-
-def compute_level(task: "Task") -> int:
-    """Mapuje pierwotne `difficulty` (1–5) na skalę B/E/M/H/V/U (1–6).
-
-    Dlaczego nie 1:1? W bazie dominują d2/d3, a skala ma sens tylko wtedy, gdy
-    banalne i łatwe są rozdzielone, a trudne i bardzo trudne nie zlewają się w jedno.
-    Rozstrzygnięcia:
-      * d1 → B (basic)          — fakty, FizzBuzz, antonimy: wiedza, nie rozumowanie
-      * d2 → E (easy)           — jedno-, dwukrokowe zadania
-      * d3 bez `edge`/„pulapka” → M (middle)
-      * d3 z tagiem `edge` lub kluczem `pulapka` → H (hard): wymagają zauważenia pułapki
-      * d4 → V (very hard), d5 → U (ultra hard)
-    """
-    d = int(task.difficulty or 2)
-    tags = task.tags or []
-    if d <= 1:
-        return 1
-    if d == 2:
-        return 2
-    if d == 3:
-        return 4 if ("edge" in tags or "pulapka" in (task.key or "")) else 3
-    if d == 4:
-        return 5
-    return 6
 
 
 # --------------------------------------------------------------------- pomoc
@@ -680,8 +658,18 @@ _REGISTRY: list[Task] = []
 
 def register(tasks: list[Task]) -> None:
     for task in tasks:
-        if not task.level:
-            task.level = compute_level(task)
+        # FAIL-CLOSED: po konsolidacji nie ma już z czego wyliczyć poziomu.
+        # Zadanie BEZ jawnego `level` nie może wejść do rejestru —
+        # inaczej dostałoby wagę neutralną 1.0 i cicho zaniżało ranking.
+        try:
+            lvl = int(task.level or 0)
+        except (TypeError, ValueError):
+            lvl = 0
+        if not 1 <= lvl <= 6:
+            raise ValueError(
+                f"zadanie {task.key!r}: brak jawnego `level` w skali 1–6 "
+                f"(B/E/M/H/V/U); jest {task.level!r}. Podaj poziom w definicji zadania.")
+        task.level = lvl
         # Etykieta konkluzji zadeklarowana w treści (`Format: `Wynik: <liczba>``)
         # trafia do oceny AUTOMATYCZNIE — i do zadania, i do samego evaluatora.
         # Bez tego 26 zadań wymagało od modelu konkretnej etykiety, a ocena jej

@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="tool-h-kubectl-rollout", domain="narzedzia", difficulty=3, tags=["edge", "statyczna"],
+    Task(key="tool-h-kubectl-rollout", domain="narzedzia", level=4, tags=["edge", "statyczna"],
              title="Narzędzia: wdrożenie utknęło",
              prompt=(
                  "Po zmianie obrazu nowe pody nie wstają, a stare dalej działają. Opisz kolejność "

@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.tasks._internal.ext import git_eval
 
 _T: list[Task] = [
-    Task(key="git-cherry-pick", domain="git", difficulty=3, lang="pl", title="Git: przeniesienie commita",
+    Task(key="git-cherry-pick", domain="git", level=3, lang="pl", title="Git: przeniesienie commita",
          prompt=("Na branchu `feature` jest commit `fix: literówka` (hash widoczny w `git log`). Chcesz przenieść "
                  "tylko ten commit na `main`. Napisz polecenia (uwzględnij przełączenie branchy).\n"
                  "Zwróć polecenia w ```bash."),

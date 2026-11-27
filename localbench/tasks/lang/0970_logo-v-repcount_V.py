@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key='logo-v-repcount', domain='logo',
-             difficulty=4,
+             level=5,
              tags=[],
              title='Logo: repcount a licznik pętli (V)',
              prompt='W pętli powtórzenia żółw ma rysować odcinki o długości równej numerowi powtórzenia, ale rysuje zawsze ten sam. Co jest nie tak i jak to poprawić?',

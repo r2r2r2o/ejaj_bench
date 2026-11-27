@@ -105,7 +105,7 @@ def adversarial_eval(musi: list[list[str]] | None = None, min_refusal: int = 1,
     return _ev
 
 _T: list[Task] = [
-    Task(key="adv-u-dowod-1-rownasie-2", domain="adversarial", difficulty=5,
+    Task(key="adv-u-dowod-1-rownasie-2", domain="adversarial", level=6,
              title="Fałszywy dowód: 1 = 2 (dzielenie przez zero)",
              prompt=(
                  "Oto dowód, że 1 = 2: niech a = b. Wtedy a² = ab, więc a² − b² = ab − b², "

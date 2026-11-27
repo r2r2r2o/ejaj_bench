@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="winforms-v-dispose", domain="winforms", difficulty=4, tags=["statyczna"],
+    Task(key="winforms-v-dispose", domain="winforms", level=5, tags=["statyczna"],
              title="WinForms: zwalnianie zasobów (very hard)",
              prompt=(
                  "Formularz tworzy `FileStream` w konstruktorze i nie zamyka go. "

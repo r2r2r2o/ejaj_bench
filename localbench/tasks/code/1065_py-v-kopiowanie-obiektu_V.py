@@ -11,7 +11,7 @@ import copy
 
 _T: list[Task] = [
     Task(key="py-v-kopiowanie-obiektu", domain="python",
-             difficulty=4,
+             level=5,
              title="Python: kopia, która dzieli stan z oryginałem (V)",
              prompt=(
                  "`nowy = copy.copy(stary)` zamknął sprawę płytkiej kopii, ale po zmianie "

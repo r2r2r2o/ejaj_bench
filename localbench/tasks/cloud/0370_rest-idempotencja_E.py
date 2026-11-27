@@ -37,7 +37,7 @@ def _idempotent(text: str) -> tuple[float, str]:
 
 _T: list[Task] = [
     Task(
-        key="rest-idempotencja", domain="rest", difficulty=2, lang="pl",
+        key="rest-idempotencja", domain="rest", level=2, lang="pl",
         title="REST: idempotencja metod",
         prompt=(
             "Które metody HTTP są idempotentne, a która nie? Wymień: GET, POST, PUT, PATCH, DELETE. "

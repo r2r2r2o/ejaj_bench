@@ -39,7 +39,7 @@ def test_merge_i_resume_nie_wywalaja_tracebacku(tmp_path):
     ok.write_text(json.dumps({
         "meta": {"stamp": "t"}, "models": [
             {"name": "m1", "quality": {"tasks": [
-                {"key": "a", "domain": "math", "difficulty": 1, "level": 1,
+                {"key": "a", "domain": "math", "level": 1,
                  "score": 1.0, "error": False, "detail": "ok"}]}}]}), encoding="utf-8")
 
     warianty = {

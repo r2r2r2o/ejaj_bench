@@ -11,7 +11,7 @@ import time
 
 _T: list[Task] = [
     Task(key="bledy-v-zegar-monotoniczny-i-logi", domain="bledy",
-             difficulty=4,
+             level=5,
              title="Błędy: log z ujemnym czasem i zagubiona przyczyna (V)",
              prompt=(
                  "W logu zdarzeń jeden wpis ma czas wcześniejszy niż poprzedni, a inny różnicę "

@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key="grpc-h-limit-rozmiaru-komunikatu", domain="grpc",
-             difficulty=3, tags=["edge", "statyczna"],
+             level=4, tags=["edge", "statyczna"],
              title="gRPC: 5 MB odpowiedzi i RESOURCE_EXHAUSTED (H)",
              prompt=(
                  "Metoda gRPC zwraca listę pozycji. Dla małego zestawu danych działa, przy "

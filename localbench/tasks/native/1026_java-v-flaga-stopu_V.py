@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="java-v-flaga-stopu", domain="java", difficulty=4,
+    Task(key="java-v-flaga-stopu", domain="java", level=5,
              title="Java: wątek nie widzi, że ma przestać",
              prompt=(
                  "Wątek roboczy sprawdza w pętli pole logiczne i kończy pracę dopiero po "

@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="yaml-v-kotwice-merge", domain="yaml", difficulty=4, tags=["statyczna"],
+    Task(key="yaml-v-kotwice-merge", domain="yaml", level=5, tags=["statyczna"],
              title="YAML: kotwice, aliasy i merge key (very hard)",
              prompt=(
                  "Dokument:\n"

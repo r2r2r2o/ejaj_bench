@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.tasks._internal.ext import has_num
 
 _T: list[Task] = [
-    Task(key="fiz-pulapka-jednostki", domain="fizyka", difficulty=3, lang="pl", tags=["edge"],
+    Task(key="fiz-pulapka-jednostki", domain="fizyka", level=4, lang="pl", tags=["edge"],
          title="Edge case: jednostki (km/h → m/s)",
          prompt=("Ciało ma prędkość 72 km/h. Podaj ją w m/s i wyjaśnij jedną linią, przez co się dzieli. "
                  "Format: `v = <liczba> m/s`."),

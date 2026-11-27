@@ -8,7 +8,7 @@ from __future__ import annotations
 from localbench.tasks import Task, register
 
 _T: list[Task] = [
-    Task(key="java-petla-suma", domain="java", kind="java", difficulty=1,
+    Task(key="java-petla-suma", domain="java", kind="java", level=1,
              title="Java: pętla i suma",
              prompt=("Napisz klasę `Main`, która policzy sumę liczb od 1 do 100 i wypisze "
                      "`Suma: 5050`. Zwróć kod w ```java."),

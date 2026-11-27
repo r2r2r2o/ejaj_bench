@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key="c-u-wskaznik-na-zmienna-lokalna", domain="c",
-             difficulty=5,
+             level=6,
              title="C: wskaźnik na zmienną lokalną, który „działa” (U)",
              prompt=(
                  "Funkcja `int *f(void) { int x = 42; return &x; }` zwraca adres zmiennej "

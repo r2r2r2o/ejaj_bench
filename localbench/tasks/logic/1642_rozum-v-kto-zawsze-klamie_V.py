@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key="rozum-v-kto-zawsze-klamie", domain="rozumowanie",
-             difficulty=4,
+             level=5,
              title="Rozumowanie: dwa plemiona i jedno pytanie (V)",
              prompt=(
                  "Mieszkańcy wyspy dzielą się na tych, którzy zawsze mówią prawdę, i tych, "

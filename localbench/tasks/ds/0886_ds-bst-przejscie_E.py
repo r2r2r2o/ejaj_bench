@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.tasks._internal.shard06_numeric import sequence
 
 _T: list[Task] = [
-    Task(key="ds-bst-przejscie", domain="struktury_danych", difficulty=2, lang="pl",
+    Task(key="ds-bst-przejscie", domain="struktury_danych", level=2, lang="pl",
          title="Struktury: BST — przejście pre-order",
          prompt=("Budujesz BST wstawiając kolejno 50, 30, 70, 20, 40, 60, 80. Podaj przejście PRE-ORDER. "
                  "Format: `Pre-order: a, b, c, ...`."),

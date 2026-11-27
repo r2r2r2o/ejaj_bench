@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key='anomalie-u-sezon-a-alarm', domain='anomalie',
-             difficulty=5,
+             level=6,
              tags=[],
              title='Anomalie: alarm przy normalnym szczycie (U)',
              prompt='Detektor zgłasza anomalię codziennie o tej samej porze, choć nic się nie dzieje. System ma sezonowość dobową i tygodniową. Jak poprawić detekcję?',

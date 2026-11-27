@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="bledy-u-wycofanie-ktore-pogarsza", domain="bledy", difficulty=5,
+    Task(key="bledy-u-wycofanie-ktore-pogarsza", domain="bledy", level=6,
              tags=["edge"],
              title="Błędy: wycofanie wdrożenia pogarsza awarię (U)",
              prompt=(

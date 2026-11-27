@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.tasks._internal.ext import kw
 
 _T: list[Task] = [
-    Task(key="git-pulapka-force-push", domain="git", difficulty=3, lang="pl", tags=["edge"],
+    Task(key="git-pulapka-force-push", domain="git", level=4, lang="pl", tags=["edge"],
          title="Pułapka: force push na main",
          prompt=("Kolega zrobił `git push --force` na `main` i zniknęły commity innych. Jak je odzyskać i jak "
                  "zapobiec temu w przyszłości? Podaj po jednym konkretnym rozwiązaniu na oba punkty."),

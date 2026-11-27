@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="wpf-h-kolekcja-bez-odswiezania", domain="wpf", difficulty=3,
+    Task(key="wpf-h-kolekcja-bez-odswiezania", domain="wpf", level=4,
              tags=["edge", "statyczna"],
              title="WPF: lista nie pokazuje nowych elementów",
              prompt=(

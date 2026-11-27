@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="nh-u-mapowanie-a-model", domain="nhibernate", difficulty=5,
+    Task(key="nh-u-mapowanie-a-model", domain="nhibernate", level=6,
              tags=["statyczna"],
              title="NHibernate: model obiektowy i schemat bazy ciągną w różne strony",
              prompt=(

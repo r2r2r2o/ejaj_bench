@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="docker-u-aktualizacje-cve", domain="docker", difficulty=5, tags=["statyczna"],
+    Task(key="docker-u-aktualizacje-cve", domain="docker", level=6, tags=["statyczna"],
              title="Docker: łatanie CVE w obrazie bazowym (ultra hard)",
              prompt=(
                  "Skaner zgłasza 40 podatności w obrazie, wszystkie w bibliotekach systemowych. "

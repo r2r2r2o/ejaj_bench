@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key="gcp-h-rola-podstawowa", domain="gcp",
-             difficulty=3, tags=["edge", "statyczna"],
+             level=4, tags=["edge", "statyczna"],
              title="GCP: „tylko edytor”, a konto może wszystko (H)",
              prompt=(
                  "Administrator nadał kontu usługowemu rolę Edytor (Editor), żeby „nie dać mu za "

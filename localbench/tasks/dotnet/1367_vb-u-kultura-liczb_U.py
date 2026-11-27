@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="vb-u-kultura-liczb", domain="vbnet", tags=["statyczna"], difficulty=5,
+    Task(key="vb-u-kultura-liczb", domain="vbnet", tags=["statyczna"], level=6,
              title="VB.NET: parsowanie liczb a ustawienia regionalne",
              prompt=(
                  "Parsowanie liczb działa na twoim komputerze, a u testera z innym ustawieniem "

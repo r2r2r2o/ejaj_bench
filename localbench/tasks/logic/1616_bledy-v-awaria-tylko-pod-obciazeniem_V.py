@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="bledy-v-awaria-tylko-pod-obciazeniem", domain="bledy", difficulty=4,
+    Task(key="bledy-v-awaria-tylko-pod-obciazeniem", domain="bledy", level=5,
              tags=["edge"],
              title="Błędy: działa lokalnie, pada na produkcji (V)",
              prompt=(

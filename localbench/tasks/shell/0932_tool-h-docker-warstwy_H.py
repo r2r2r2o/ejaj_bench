@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="tool-h-docker-warstwy", domain="narzedzia", difficulty=3, tags=["edge", "statyczna"],
+    Task(key="tool-h-docker-warstwy", domain="narzedzia", level=4, tags=["edge", "statyczna"],
              title="Narzędzia: kolejność warstw obrazu",
              prompt=(
                  "Obraz buduje się wolno przy każdym commicie, choć zmienia się tylko kod "

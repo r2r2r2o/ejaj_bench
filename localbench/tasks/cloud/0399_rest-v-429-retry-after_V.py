@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key='rest-v-429-retry-after', domain='rest',
-             difficulty=4,
+             level=5,
              tags=[],
              title='REST: klient ignoruje nagłówek ponowień (V)',
              prompt='Usługa zwraca kod 429 z informacją, po jakim czasie można ponowić, ale klient ponawia natychmiast i ruch rośnie. Jak zaprojektować poprawne ponawianie?',

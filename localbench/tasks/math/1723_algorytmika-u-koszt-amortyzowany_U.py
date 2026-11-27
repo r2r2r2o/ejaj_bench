@@ -11,7 +11,7 @@ from localbench.tasks._internal.partial_review import partial_review
 
 _T: list[Task] = [
     Task(key="algorytmika-u-koszt-amortyzowany", domain="algorytmika",
-             difficulty=5,
+             level=6,
              title="Algorytmika: O(1) średnio, O(n) w jednym wywołaniu (U)",
              prompt=(
                  "Dodawanie do tablicy dynamicznej jest „O(1)”, ale jedno z tysięcy dodań trwa "

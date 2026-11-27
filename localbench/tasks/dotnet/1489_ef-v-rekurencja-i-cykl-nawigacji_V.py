@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="ef-v-rekurencja-i-cykl-nawigacji", domain="entityframework", difficulty=4,
+    Task(key="ef-v-rekurencja-i-cykl-nawigacji", domain="entityframework", level=5,
              tags=["statyczna"],
              title="EF Core: serializacja encji z relacją zwrotną (V)",
              prompt=(

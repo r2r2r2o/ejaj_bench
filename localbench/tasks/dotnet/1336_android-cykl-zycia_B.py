@@ -19,7 +19,7 @@ def _activity_lifecycle_eval(text: str, _reference: str = "") -> tuple[float, st
     return (1.0, "ok") if restored else (0.5, "brak odtworzenia stanu")
 
 _T: list[Task] = [
-    Task(key="android-cykl-zycia", domain="android", kind="text", difficulty=1,
+    Task(key="android-cykl-zycia", domain="android", kind="text", level=1,
              tags=["statyczna"],
              title="Android: cykl życia Activity (banalne)",
              prompt=("Wymień w kolejności wywołania cyklu życia Activity przy starcie aplikacji "

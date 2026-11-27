@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.tasks._internal.regex_review import evaluator as review_regex
 
 _T: list[Task] = [
-    Task(key="rx-ipv4", domain="regex", difficulty=3, lang="pl", title="Regex: adres IPv4",
+    Task(key="rx-ipv4", domain="regex", level=3, lang="pl", title="Regex: adres IPv4",
          prompt=("Napisz regex dopasowujący poprawny adres IPv4 (każdy oktet 0-255). "
                  "Nie musi odrzucać wiodących zer w oktetach, ale musi odrzucać 256+. "
                  "Zwróć sam wzorzec w ```regex."),

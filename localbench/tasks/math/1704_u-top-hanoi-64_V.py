@@ -8,7 +8,7 @@ from __future__ import annotations
 from localbench.tasks import number_is, Task, register
 
 _T: list[Task] = [
-    Task(key="u-top-hanoi-64", domain="algorytmika", difficulty=4,
+    Task(key="u-top-hanoi-64", domain="algorytmika", level=5,
              title="Algorytmika: wieża Hanoi z 64 krążkami",
              prompt=(
                  "Ile ruchów potrzeba, aby przenieść wieżę Hanoi z 64 krążkami? Podaj DOKŁADNĄ "

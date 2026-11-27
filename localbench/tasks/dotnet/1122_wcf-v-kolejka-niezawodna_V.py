@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="wcf-v-kolejka-niezawodna", domain="wcf", difficulty=4,
+    Task(key="wcf-v-kolejka-niezawodna", domain="wcf", level=5,
              tags=["statyczna"],
              title="WCF: komunikat zginął przy chwilowym braku sieci",
              prompt=(

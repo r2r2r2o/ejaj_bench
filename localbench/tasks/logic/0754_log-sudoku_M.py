@@ -17,7 +17,7 @@ def _sudoku(text: str) -> tuple[float, str]:
     return 0.0, f"oczekiwano 24, znaleziono {found[:5]}"
 
 _T: list[Task] = [
-    Task(key="log-sudoku", domain="logika", difficulty=3, lang="pl",
+    Task(key="log-sudoku", domain="logika", level=3, lang="pl",
          title="Logika: uzupełnij Sudoku",
          prompt=("Wiersz Sudoku ma już wpisane 1, 2, 3, 4, 5 i 6 (w dowolnych kolumnach). Ile wynosi suma "
                  "trzech brakujących cyfr w tym wierszu? Format: `Suma: <liczba>`."),

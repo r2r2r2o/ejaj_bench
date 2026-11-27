@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="docker-h-zdrowie-kontenera", domain="docker", difficulty=3, tags=["edge", "statyczna"],
+    Task(key="docker-h-zdrowie-kontenera", domain="docker", level=4, tags=["edge", "statyczna"],
              title="Docker: HEALTHCHECK a start aplikacji (hard)",
              prompt=(
                  "Kontener jest oznaczony jako `unhealthy`, choć aplikacja odpowiada. Co zwykle jest "

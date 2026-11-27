@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key="prawd-h-warunkowanie-i-prawdopodobienstwo-odwrotne", domain="prawdopodobienstwo",
-             difficulty=3, tags=["edge"],
+             level=4, tags=["edge"],
              title="Prawdopodobieństwo: test trafny w 99%, a wynik mylący (H)",
              prompt=(
                  "Chorobę ma 1 osoba na 1000. Test wykrywa ją w 99% przypadków, ale daje też 5% "

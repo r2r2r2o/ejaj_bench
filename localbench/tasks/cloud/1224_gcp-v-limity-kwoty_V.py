@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="gcp-v-limity-kwoty", domain="gcp", difficulty=4,
+    Task(key="gcp-v-limity-kwoty", domain="gcp", level=5,
              tags=["statyczna"],
              title="GCP: skalowanie zatrzymało się na dwudziestej instancji",
              prompt=(

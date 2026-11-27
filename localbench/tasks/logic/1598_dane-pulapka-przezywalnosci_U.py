@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="dane-pulapka-przezywalnosci", domain="dane", difficulty=5,
+    Task(key="dane-pulapka-przezywalnosci", domain="dane", level=6,
              title="Analiza danych: błąd przeżywalności (ekstremalne)",
              prompt=("Po II wojnie analizowano samoloty, które wróciły z misji: najwięcej "
                      "przestrzelin było na skrzydłach i kadłubie, najmniej na jednostkach "

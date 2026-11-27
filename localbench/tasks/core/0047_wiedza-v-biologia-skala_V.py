@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="wiedza-v-biologia-skala", domain="wiedza", difficulty=4, tags=["statyczna"],
+    Task(key="wiedza-v-biologia-skala", domain="wiedza", level=5, tags=["statyczna"],
              title="Wiedza: skala wielkości w biologii (very hard)",
              prompt=(
                  'Uporządkuj od najmniejszego: komórka bakteryjna, wirus, komórka ludzka, cząsteczka DNA, mitochondrium. Podaj przybliżony rząd wielkości każdego z nich.'

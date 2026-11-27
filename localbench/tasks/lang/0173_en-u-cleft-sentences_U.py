@@ -10,7 +10,7 @@ from localbench.tasks._internal.cleft_review import cleft
 
 _T: list[Task] = [
     Task(key='en-u-cleft-sentences', domain='angielski',
-             difficulty=5,
+             level=6,
              tags=[],
              title='English: cleft sentences and emphasis (U)',
              prompt='Rewrite: „The manager approved the budget.” — putting emphasis on the manager, then on the budget. Explain what changes and why.',

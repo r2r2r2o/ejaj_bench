@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key="cpp-h-obciecie-obiektu", domain="cpp",
-             difficulty=3, tags=["edge"],
+             level=4, tags=["edge"],
              title="C++: obiekt obcięty przy przekazaniu przez wartość (H)",
              prompt=(
                  "Klasa `Figura` ma wirtualną metodę `pole()` i wirtualny destruktor. Funkcja "

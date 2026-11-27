@@ -8,7 +8,7 @@ from __future__ import annotations
 from localbench.tasks import number_is, Task, register
 
 _T: list[Task] = [
-    Task(key="u-top-jozefat-100", domain="algorytmika", difficulty=4,
+    Task(key="u-top-jozefat-100", domain="algorytmika", level=5,
              title="Algorytmika: Józefat z 100 osobami i krokiem 7",
              prompt=(
                  "100 osób w kręgu. Eliminujemy co 7. osobę, licząc dalej od następnej. "

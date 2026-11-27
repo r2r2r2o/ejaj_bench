@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="docker-u-rozmiar-i-bezpieczenstwo", domain="docker", difficulty=5, tags=["statyczna"],
+    Task(key="docker-u-rozmiar-i-bezpieczenstwo", domain="docker", level=6, tags=["statyczna"],
              title="Docker: obraz produkcyjny 30 MB i nie-root (ultra hard)",
              prompt=(
                  "Zbuduj strategię obrazu produkcyjnego: minimalny rozmiar, brak roota, powtarzalne "

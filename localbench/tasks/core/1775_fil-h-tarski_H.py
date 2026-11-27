@@ -49,7 +49,7 @@ def _logika(prawda: list[str], falsz: list[str] | None = None,
     return _ev
 
 _T: list[Task] = [
-    Task(key="fil-h-tarski", domain="filozofia", difficulty=3, tags=["edge"],
+    Task(key="fil-h-tarski", domain="filozofia", level=4, tags=["edge"],
              title="Logika: twierdzenie Tarskiego",
              prompt=(
                  "Dlaczego w żadnym języku wystarczająco bogatym (zawierającym "

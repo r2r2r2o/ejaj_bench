@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key='winforms-v-invoke-a-begininvoke', domain='winforms',
-             difficulty=4,
+             level=5,
              tags=['statyczna'],
              title='WinForms: `Invoke` a `BeginInvoke` (V)',
              prompt='Aktualizacja kontrolki z wątku roboczego raz działa synchronicznie i blokuje wątek, raz wykonuje się po zakończeniu metody. Od czego zależy wybór i kiedy prowadzi to do zakleszczenia?',

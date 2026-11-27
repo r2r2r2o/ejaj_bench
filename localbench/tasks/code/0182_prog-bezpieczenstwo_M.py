@@ -9,7 +9,7 @@ from localbench.tasks import any_group, Task, register
 
 _T: list[Task] = [
     Task(
-        key="prog-bezpieczenstwo", domain="programowanie", difficulty=3, lang="pl",
+        key="prog-bezpieczenstwo", domain="programowanie", level=3, lang="pl",
         title="Bezpieczeństwo aplikacji",
         prompt=(
             "Podaj, jak zapobiegać: (1) SQL injection, (2) XSS w aplikacji webowej, (3) przechowywaniu haseł. "

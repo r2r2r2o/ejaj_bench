@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key='java-u-watki-a-widocznosc', domain='java',
-             difficulty=5,
+             level=6,
              tags=[],
              title='Java: zmiana pola nie jest widoczna w innym wątku (U)',
              prompt='Wątek ustawia zmienną logiczną i oczekuje, że drugi wątek zakończy pracę. Drugi wątek kręci się dalej, choć wartość została ustawiona. Czy to błąd kompilatora i co to naprawia?',

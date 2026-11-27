@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.tasks._internal.ext import kw
 
 _T: list[Task] = [
-    Task(key="edge-timezone", domain="programowanie", difficulty=3, lang="pl", tags=["edge"],
+    Task(key="edge-timezone", domain="programowanie", level=4, lang="pl", tags=["edge"],
          title="Edge case: czas letni i strefy",
          prompt=("Dlaczego `datetime(2026, 3, 29, 2, 30)` w strefie Europe/Warsaw jest problematyczny? "
                  "Podaj mechanizm (DST gap/fold) i jedną poprawną praktykę (jak zapisywać czas)."),

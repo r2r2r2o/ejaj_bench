@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.tasks._internal.ext import has_num
 
 _T: list[Task] = [
-    Task(key="fiz-energia-kinetyczna", domain="fizyka", difficulty=1, lang="pl", title="Fizyka: energia kinetyczna",
+    Task(key="fiz-energia-kinetyczna", domain="fizyka", level=1, lang="pl", title="Fizyka: energia kinetyczna",
          prompt=("Ciało o masie 2 kg porusza się z prędkością 10 m/s. Ile wynosi energia kinetyczna? "
                  "Format: `Ek = <liczba> J`."),
          max_tokens=300,

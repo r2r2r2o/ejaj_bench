@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="csv-u-liczby-i-excel", domain="csv", difficulty=5, tags=["statyczna"],
+    Task(key="csv-u-liczby-i-excel", domain="csv", level=6, tags=["statyczna"],
              title="CSV: utrata precyzji i format liczb (ultra hard)",
              prompt=(
                  "Eksportujesz CSV z systemu. Kolumna `kwota` ma wartości jak `1.234,56` "

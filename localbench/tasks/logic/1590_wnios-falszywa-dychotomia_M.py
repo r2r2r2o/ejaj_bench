@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="wnios-falszywa-dychotomia", domain="wnioskowanie", difficulty=3,
+    Task(key="wnios-falszywa-dychotomia", domain="wnioskowanie", level=3,
              title="Wnioskowanie: znajdź błąd w rozumowaniu",
              prompt=("Ktoś argumentuje: „Albo kupujemy nowy serwer, albo projekt padnie. "
                      "Nie kupiliśmy nowego serwera. Więc projekt padnie.” "

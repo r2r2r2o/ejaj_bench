@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.tasks._internal.ext import kw
 
 _T: list[Task] = [
-    Task(key="tool-kubectl", domain="narzedzia", difficulty=2, lang="pl",
+    Task(key="tool-kubectl", domain="narzedzia", level=2, lang="pl",
          title="Narzędzia: kubectl — podstawowe operacje",
          prompt=("Podaj polecenia kubectl: (1) lista podów w namespace `prod`, (2) logi poda `api-1` "
                  "z namespace `prod`, (3) wejście do shella w podzie `api-1`. "

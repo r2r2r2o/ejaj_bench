@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.tasks._internal.ext import has_num
 
 _T: list[Task] = [
-    Task(key="prob-rozklad-poissona", domain="prawdopodobienstwo", difficulty=3, lang="pl",
+    Task(key="prob-rozklad-poissona", domain="prawdopodobienstwo", level=3, lang="pl",
          title="Prawdopodobieństwo: rozkład Poissona",
          prompt=("Liczba zgłoszeń na minutę ma rozkład Poissona z λ = 3. Ile wynosi P(X = 2)? Podaj z "
                  "dokładnością do 3 miejsc (e ≈ 2,71828). Format: `P = <liczba>`."),

@@ -28,7 +28,7 @@ def test_porownanie_przebiegow_odmawia_dla_roznych_modeli(tmp_path):
 
     def _m(nazwa, pct):
         return {"name": nazwa, "quality": {"pct": pct, "tasks": [
-            {"key": "a", "score": 1.0, "level": "E", "domain": "matematyka", "difficulty": 1}]}}
+            {"key": "a", "score": 1.0, "level": "E", "domain": "matematyka"}]}}
 
     a = {"meta": {}, "models": [_m("bielik", 50.0), _m("qwen", 70.0)]}
     b = {"meta": {}, "models": [_m("qwen", 70.0), _m("bielik", 50.0)]}

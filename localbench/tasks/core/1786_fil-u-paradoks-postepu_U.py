@@ -49,7 +49,7 @@ def _logika(prawda: list[str], falsz: list[str] | None = None,
     return _ev
 
 _T: list[Task] = [
-    Task(key="fil-u-paradoks-postepu", domain="filozofia", difficulty=5,
+    Task(key="fil-u-paradoks-postepu", domain="filozofia", level=6,
              title="Logika: paradoks Soritesa",
              prompt=(
                  "1 ziarno nie tworzy kupy. Jeśli n ziaren nie tworzy kupy, to n+1 też nie. "

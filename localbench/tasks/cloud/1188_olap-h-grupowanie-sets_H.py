@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="olap-h-grupowanie-sets", domain="olap", difficulty=3, tags=["edge", "statyczna"],
+    Task(key="olap-h-grupowanie-sets", domain="olap", level=4, tags=["edge", "statyczna"],
              title="OLAP: GROUPING SETS (hard)",
              prompt=(
                  "Potrzebujesz jednego zapytania, które zwróci sprzedaż: (1) wg kraju "

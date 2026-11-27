@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="ds-u-indeks-a-zapytania", domain="struktury_danych", difficulty=5,
+    Task(key="ds-u-indeks-a-zapytania", domain="struktury_danych", level=6,
              title="Struktury: indeks bazy nie pomaga przy jednym z zapytań",
              prompt=(
                  "Część zapytań przyspieszyła po dodaniu indeksu, a jedno zrobiło się nawet "

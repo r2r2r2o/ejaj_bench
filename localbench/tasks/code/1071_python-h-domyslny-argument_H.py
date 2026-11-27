@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key='python-h-domyslny-argument', domain='python', difficulty=3, tags=["edge"],
+    Task(key='python-h-domyslny-argument', domain='python', level=4, tags=["edge"],
              title='Python: wspólny argument domyślny (H)',
              prompt='Funkcja def f(x, acc=[]) zwraca różne wyniki przy kolejnych wywołaniach. Dlaczego i jaka jest poprawna konstrukcja?',
              max_tokens=900,

@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key='k8s-u-requests-a-limits', domain='kubernetes',
-             difficulty=5,
+             level=6,
              tags=['statyczna'],
              title='Kubernetes: pod nie startuje mimo wolnych zasobów (U)',
              prompt='W klastrze jest wolna pamięć, a pod pozostaje w stanie oczekiwania i nie jest uruchamiany. Co decyduje o przydziale i jak to poprawić?',

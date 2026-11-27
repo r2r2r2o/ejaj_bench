@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.tasks._internal.ext import has_num
 
 _T: list[Task] = [
-    Task(key="edge-monety", domain="logika", difficulty=3, lang="pl", tags=["edge"],
+    Task(key="edge-monety", domain="logika", level=4, lang="pl", tags=["edge"],
          title="Zagadka: 12 monet z podwójną wagą",
          prompt=("Masz 12 monet, jedna jest fałszywa (może być lżejsza ALBO cięższa). Ile ważeń na wadze "
                  "szalkowej wystarczy, by ją znaleźć i określić, czy jest lżejsza? Format: `Ważenia: <liczba>`."),

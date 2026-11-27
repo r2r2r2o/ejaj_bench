@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key='nuget-h-transitive-a-pin', domain='nuget', difficulty=3, tags=["edge", "statyczna"],
+    Task(key='nuget-h-transitive-a-pin', domain='nuget', level=4, tags=["edge", "statyczna"],
              title='NuGet: zależność przechodnia a przypięcie (H)',
              prompt='Projekt odwołuje się do pakietu A (1.0), który wymaga B (2.0), ale w projekcie jest bezpośrednie odwołanie do B (1.0). Która wersja B zostanie użyta i jak to wymusić?',
              max_tokens=900,

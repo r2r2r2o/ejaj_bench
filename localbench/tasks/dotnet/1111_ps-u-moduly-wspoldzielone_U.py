@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="ps-u-moduly-wspoldzielone", domain="powershell", difficulty=5,
+    Task(key="ps-u-moduly-wspoldzielone", domain="powershell", level=6,
              tags=["statyczna"],
              title="PowerShell: trzy zespoły kopiują te same funkcje pomocnicze",
              prompt=(

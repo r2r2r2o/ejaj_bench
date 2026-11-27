@@ -9,7 +9,7 @@ from localbench.tasks import matches, Task, register
 
 _T: list[Task] = [
     Task(
-        key="pl-idiom-2", domain="polski", difficulty=2,
+        key="pl-idiom-2", domain="polski", level=2,
         title="Dopasowanie powiedzeń do znaczeń",
         prompt=(
             "Dopasuj powiedzenia do znaczeń (każde z literą):\n"

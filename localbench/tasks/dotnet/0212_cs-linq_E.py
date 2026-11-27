@@ -105,7 +105,7 @@ CS_ONLY = "Zwróć tylko kod C# w bloku ```csharp, bez wyjaśnień."
 
 _T: list[Task] = [
     Task(
-        key="cs-linq", domain="csharp", difficulty=2, lang="pl",
+        key="cs-linq", domain="csharp", level=2, lang="pl",
         title="LINQ: średnie i filtrowanie",
         prompt=(
             "Napisz metodę `double AverageEven(int[] numbers)`, która zwraca średnią liczb parzystych, "

@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="kt-v-korutyna-blokuje", domain="kotlin", difficulty=4,
+    Task(key="kt-v-korutyna-blokuje", domain="kotlin", level=5,
              title="Kotlin: współprogram wstrzymuje cały wątek",
              prompt=(
                  "Po dodaniu oczekiwania wewnątrz lekkiego zadania asynchronicznego ekran "

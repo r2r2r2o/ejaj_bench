@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key="prob-u-warunkowanie-na-zdarzeniu-ktore-nie-zaszkodzilo", domain="probabilistyka",
-             difficulty=5, tags=["edge"],
+             level=6, tags=["edge"],
              title="Probabilistyka: warunkowanie na zdarzeniu, które już zaszło (U)",
              prompt=(
                  "Sto osób losuje po jednej karcie z talii. Pierwszych dziesięciu kolejno "

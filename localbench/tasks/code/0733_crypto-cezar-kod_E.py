@@ -8,7 +8,7 @@ from __future__ import annotations
 from localbench.tasks import Task, register
 
 _T: list[Task] = [
-    Task(key="crypto-cezar-kod", domain="kryptografia", difficulty=2, lang="pl",
+    Task(key="crypto-cezar-kod", domain="kryptografia", level=2, lang="pl",
          title="Kryptografia: implementacja szyfru Cezara",
          prompt=("Napisz funkcję `caesar(text, k)`, która przesuwa litery a–z i A–Z o k pozycji (mod 26), "
                  "zachowuje wielkość liter, a pozostałe znaki (w tym litery spoza ASCII, np. Ł) "

@@ -11,7 +11,7 @@ from localbench.static_eval import must_have
 STATIC = ["statyczna"]
 
 _T: list[Task] = [
-    Task(key="winforms-modalny", domain="winforms", difficulty=2, tags=STATIC,
+    Task(key="winforms-modalny", domain="winforms", level=2, tags=STATIC,
              title="WinForms: ShowDialog vs Show",
              prompt="Czym różni się `ShowDialog()` od `Show()` w WinForms?",
              max_tokens=450,

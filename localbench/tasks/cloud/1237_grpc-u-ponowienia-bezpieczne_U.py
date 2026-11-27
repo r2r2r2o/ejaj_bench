@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="grpc-u-ponowienia-bezpieczne", domain="grpc", difficulty=5,
+    Task(key="grpc-u-ponowienia-bezpieczne", domain="grpc", level=6,
              tags=["statyczna"],
              title="gRPC: ponawianie, które psuje dane",
              prompt=(

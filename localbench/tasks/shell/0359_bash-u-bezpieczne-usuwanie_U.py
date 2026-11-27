@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="bash-u-bezpieczne-usuwanie", domain="bash", difficulty=5, tags=["statyczna"],
+    Task(key="bash-u-bezpieczne-usuwanie", domain="bash", level=6, tags=["statyczna"],
              title="Bash: usuwanie plików bez samobójstwa (ultra hard)",
              prompt=(
                  "Skrypt ma czyścić katalog z plików starszych niż 30 dni. Zaprojektuj go tak, "

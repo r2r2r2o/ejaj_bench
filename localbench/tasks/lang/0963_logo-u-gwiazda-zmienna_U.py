@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have, reject_specific_claim
 
 _T: list[Task] = [
-    Task(key="logo-u-gwiazda-zmienna", domain="logo", difficulty=5,
+    Task(key="logo-u-gwiazda-zmienna", domain="logo", level=6,
              title="Logo: gwiazda z licznikiem i zmienną długości",
              prompt=(
                  "Napisz program, który rysuje 5 kolejnych boków gwiazdy pięcioramiennej "

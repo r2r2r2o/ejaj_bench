@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key='nuget-u-lock-file', domain='nuget',
-             difficulty=5,
+             level=6,
              tags=['statyczna'],
              title='NuGet: przywracanie bierze inne wersje na serwerze (U)',
              prompt='Lokalnie budowanie daje inne wersje pakietów niż na serwerze budowania, choć plik projektu się nie zmienił. Co sprawia, że przywracanie nie jest odtwarzalne?',

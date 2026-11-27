@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="git-v-rebase-czy-merge", domain="git", difficulty=4,
+    Task(key="git-v-rebase-czy-merge", domain="git", level=5,
              title="Git: scalanie czy przenoszenie na nową podstawę",
              prompt=(
                  "Dwie gałęzie rozjechały się, a zespół nie może się zdecydować, którą metodę "

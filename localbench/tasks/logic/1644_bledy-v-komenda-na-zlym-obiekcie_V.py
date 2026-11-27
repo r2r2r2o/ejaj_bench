@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key="bledy-v-komenda-na-zlym-obiekcie", domain="bledy",
-             difficulty=4,
+             level=5,
              title="Błędy: komenda „naprawcza” naprawiła coś innego (V)",
              prompt=(
                  "Po awarii zespół uruchomił skrypt naprawczy. Alerty ustały, a problem pozostał "

@@ -8,7 +8,7 @@ from __future__ import annotations
 from localbench.tasks import Task, register
 
 _T: list[Task] = [
-    Task(key="kt-pulapka-equals", domain="kotlin", kind="kotlin", difficulty=2,
+    Task(key="kt-pulapka-equals", domain="kotlin", kind="kotlin", level=2,
              tags=["edge"],
              title="Kotlin: pułapka == vs === na napisach",
              prompt=("Napisz program, który utworzy dwa napisy o tej samej treści (`val a = \"abc\"`, "

@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key="wzorce-v-fabryka-i-wspoldzielony-singleton", domain="wzorce",
-             difficulty=4,
+             level=5,
              title="Wzorce: fabryka zwraca ten sam obiekt pod dwoma nazwami (V)",
              prompt=(
                  "Aplikacja ma fabrykę tworzącą „nowe” połączenia do bazy według nazwy. Testy "

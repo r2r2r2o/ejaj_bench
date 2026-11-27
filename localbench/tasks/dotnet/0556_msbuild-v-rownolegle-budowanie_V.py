@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="msbuild-v-rownolegle-budowanie", domain="msbuild", difficulty=4,
+    Task(key="msbuild-v-rownolegle-budowanie", domain="msbuild", level=5,
              tags=["statyczna"],
              title="MSBuild: równoległe budowanie daje losowe błędy plików",
              prompt=(

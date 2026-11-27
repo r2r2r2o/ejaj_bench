@@ -21,7 +21,7 @@ def _big_o(text: str) -> tuple[float, str]:
     return (1.0 if all(ok.values()) else 0.0), f"a={ok['a']} | b={ok['b']} | c={ok['c']}"
 
 _T: list[Task] = [
-    Task(key="alg-notacja-o", domain="algorytmy", difficulty=2, lang="pl",
+    Task(key="alg-notacja-o", domain="algorytmy", level=2, lang="pl",
          title="Algorytmy: notacja O — sortowania",
          prompt=("Podaj złożoność średnią: (a) sortowanie bąbelkowe, (b) sortowanie przez scalanie, "
                  "(c) wyszukiwanie w tablicy nieposortowanej. Format: `a: O(...), b: O(...), c: O(...)`."),

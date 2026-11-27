@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="vb-h-byval-byref", domain="vbnet", difficulty=3, tags=["edge", "statyczna"],
+    Task(key="vb-h-byval-byref", domain="vbnet", level=4, tags=["edge", "statyczna"],
              title="VB.NET: ByVal a ByRef dla typów referencyjnych (hard)",
              prompt=(
                  "`Sub Zmien(ByVal s As String) : s = \"nowy\" : End Sub` — po wywołaniu "

@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="soap-podstawy", domain="soap", kind="text", difficulty=1,
+    Task(key="soap-podstawy", domain="soap", kind="text", level=1,
              tags=["statyczna"],
              title="SOAP: koperta i różnice wobec REST (banalne)",
              prompt=("Z czego składa się komunikat SOAP i czym różni się od REST? "

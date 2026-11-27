@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key="dane-h-srednia-ze-srednich-bez-wag", domain="dane",
-             difficulty=3, tags=["edge"],
+             level=4, tags=["edge"],
              title="Dane: średnia z dwóch działów liczona bez wag (H)",
              prompt=(
                  "Dział A ma 10 osób i średnią pensję 4000 zł. Dział B ma 30 osób i średnią "

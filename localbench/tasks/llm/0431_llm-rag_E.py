@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.tasks._internal.ext import kw_negacja
 
 _T: list[Task] = [
-    Task(key="llm-rag", domain="llm", difficulty=2, lang="pl", title="LLM: RAG — pipeline",
+    Task(key="llm-rag", domain="llm", level=2, lang="pl", title="LLM: RAG — pipeline",
          prompt=("Opisz pipeline RAG w 4 krokach (od dokumentów do odpowiedzi) i wskaż dwa najczęstsze powody, "
                  "dla których RAG zwraca złe odpowiedzi."),
          max_tokens=500,

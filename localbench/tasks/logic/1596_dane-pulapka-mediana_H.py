@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="dane-pulapka-mediana", domain="dane", difficulty=3,
+    Task(key="dane-pulapka-mediana", domain="dane", level=4,
              title="Analiza danych: która miara nie kłamie",
              prompt=("W firmie 9 osób zarabia 4500 zł, a prezes 105 000 zł. Nowy pracownik mówi: "
                      "„Średnia pensja to 13 000 zł, jesteśmy bogaci”. Policz obie miary położenia "

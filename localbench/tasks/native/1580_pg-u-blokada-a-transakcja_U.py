@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key='pg-u-blokada-a-transakcja', domain='postgres',
-             difficulty=5,
+             level=6,
              tags=[],
              title='PostgreSQL: zapytanie czeka i blokuje innych (U)',
              prompt='Jedno zapytanie wisi, a kolejne operacje na tej samej tabeli czekają. Jak ustalić, kto blokuje i co zrobić, żeby nie zabić złej sesji?',

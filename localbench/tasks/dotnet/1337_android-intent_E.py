@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="android-intent", domain="android", kind="text", difficulty=2,
+    Task(key="android-intent", domain="android", kind="text", level=2,
              tags=["statyczna"],
              title="Android: Intent jawny vs niejawny",
              prompt=("W Androidzie jedno żądanie uruchomienia komponentu wskazuje konkretną klasę, "

@@ -15,7 +15,7 @@ def _quine_rowniewaznosc(text: str, _reference: str = '') -> tuple[float, str]:
     return (1.0, 'równoważność i nazwa') if same and name else (0.0, 'wymagana równoważność empiryczna i nazwa podejścia')
 
 _T: list[Task] = [
-    Task(key="fil-h-quine", domain="filozofia", difficulty=3, tags=["edge"],
+    Task(key="fil-h-quine", domain="filozofia", level=4, tags=["edge"],
              title="Metafizyka: nieodróżnialność (Quine)",
              prompt=(
                  "Dwie hipotezy: (A) „świat istnieje, a w nim jabłka”, (B) „świat istnieje, "

@@ -10,7 +10,7 @@ import io
 
 _T: list[Task] = [
     Task(
-        key="csv-parser", domain="csv", difficulty=3, lang="pl", tags=["edge"],
+        key="csv-parser", domain="csv", level=4, lang="pl", tags=["edge"],
         title="CSV: wielolinijkowe pola w cudzysłowach",
         prompt=(
             "Napisz `parsuj_csv(tekst)`, które zamienia CAŁY tekst CSV na listę wierszy (lista list "

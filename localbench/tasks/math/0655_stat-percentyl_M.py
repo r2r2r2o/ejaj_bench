@@ -33,7 +33,7 @@ def _iqr(text: str) -> tuple[float, str]:
     return sum(checks.values()) / len(checks), " | ".join(f"{k}={'ok' if v else 'NIE'}" for k, v in checks.items())
 
 _T: list[Task] = [
-    Task(key="stat-percentyl", domain="statystyka", difficulty=3, lang="pl", title="Statystyka: kwartyle i IQR",
+    Task(key="stat-percentyl", domain="statystyka", level=3, lang="pl", title="Statystyka: kwartyle i IQR",
          prompt=("Zbiór: 1, 2, 3, 4, 5, 6, 7, 8. Podaj Q1, Q3 i IQR (metoda: mediana dolnej i górnej połowy). "
                  "Format: `Q1: X, Q3: Y, IQR: Z`."),
          max_tokens=500,

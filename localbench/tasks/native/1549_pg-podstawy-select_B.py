@@ -28,7 +28,7 @@ INSERT INTO zamowienia VALUES
 """
 
 _T: list[Task] = [
-    Task(key="pg-podstawy-select", domain="postgres", kind="postgres", difficulty=1,
+    Task(key="pg-podstawy-select", domain="postgres", kind="postgres", level=1,
              title="PostgreSQL: SELECT z filtrem i sortowaniem",
              prompt=("W tabeli `klienci(id, imie, miasto)` wypisz `imie` klientów, którzy mają "
                      "miasto różne od NULL, posortowanych rosnąco po `imie`. Zwróć samo zapytanie SQL."),

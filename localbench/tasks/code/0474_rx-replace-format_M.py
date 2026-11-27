@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 import re
 
 _T: list[Task] = [
-    Task(key="rx-replace-format", domain="regex", difficulty=3, lang="pl", title="Regex: zamiana formatu daty",
+    Task(key="rx-replace-format", domain="regex", level=3, lang="pl", title="Regex: zamiana formatu daty",
          prompt=("Zamień w Pythonie wszystkie daty `DD.MM.RRRR` na `RRRR-MM-DD` za pomocą `re.sub` z grupami. "
                  "Zwróć funkcję `fix_dates(text)` w ```python."),
          max_tokens=450, kind="code",

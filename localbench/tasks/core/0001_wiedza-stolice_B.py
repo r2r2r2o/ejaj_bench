@@ -9,7 +9,7 @@ from localbench.tasks import keyed_pairs, Task, register
 
 _T: list[Task] = [
     Task(
-        key="wiedza-stolice", domain="wiedza", difficulty=1,
+        key="wiedza-stolice", domain="wiedza", level=1,
         title="Stolice państw (4 fakty)",
         prompt=(
             "Podaj stolice następujących państw: Australia, Kanada, Brazylia, Indie.\n"

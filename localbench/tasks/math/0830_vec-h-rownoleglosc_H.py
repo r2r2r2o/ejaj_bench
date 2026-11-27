@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 from localbench.tasks._internal.vector_review import vector_review
 
 _T: list[Task] = [
-    Task(key="vec-h-rownoleglosc", domain="wektory", difficulty=3, tags=["edge", "statyczna"],
+    Task(key="vec-h-rownoleglosc", domain="wektory", level=4, tags=["edge", "statyczna"],
              title="Wektory: warunek równoległości (hard)",
              prompt=(
                  "Dane są wektory u = (2, −3, 1) i v = (−4, 6, k).\n"

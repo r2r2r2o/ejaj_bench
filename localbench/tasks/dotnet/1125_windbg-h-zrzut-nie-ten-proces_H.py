@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="windbg-h-zrzut-nie-ten-proces", domain="windbg", difficulty=3,
+    Task(key="windbg-h-zrzut-nie-ten-proces", domain="windbg", level=4,
              tags=["edge", "statyczna"],
              title="WinDbg: zrzut otwiera się, ale stos nie ma sensu",
              prompt=(

@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.tasks._internal.ext import has_num
 
 _T: list[Task] = [
-    Task(key="mat-pitagoras", domain="matematyka", difficulty=1, lang="pl", title="Matematyka: twierdzenie Pitagorasa",
+    Task(key="mat-pitagoras", domain="matematyka", level=1, lang="pl", title="Matematyka: twierdzenie Pitagorasa",
          prompt=("Prostokąt ma przekątną 10 i jeden bok 6. Ile wynosi drugi bok? Format: `Bok: <liczba>`."),
          max_tokens=250,
          evaluator=has_num(8, 1e-6, ["bok", "pita"]),

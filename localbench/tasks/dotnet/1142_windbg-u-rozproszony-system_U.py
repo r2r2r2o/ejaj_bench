@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="windbg-u-rozproszony-system", domain="windbg", difficulty=5,
+    Task(key="windbg-u-rozproszony-system", domain="windbg", level=6,
              tags=["statyczna"],
              title="WinDbg: awarie w systemie wielu usług",
              prompt=(

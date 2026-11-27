@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="u-top-det-macierz", domain="macierze", difficulty=5,
+    Task(key="u-top-det-macierz", domain="macierze", level=6,
              title="Macierze: wyznacznik i odwrotność 3×3",
              prompt=(
                  "Dana jest macierz A = [[2, 1, 1], [1, 3, 2], [1, 0, 0]]. "

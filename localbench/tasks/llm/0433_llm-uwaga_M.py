@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.tasks._internal.ext import kw
 
 _T: list[Task] = [
-    Task(key="llm-uwaga", domain="llm", difficulty=3, lang="pl", title="LLM: attention i złożoność",
+    Task(key="llm-uwaga", domain="llm", level=3, lang="pl", title="LLM: attention i złożoność",
          prompt=("Dlaczego mechanizm self-attention ma złożoność O(n²) względem długości sekwencji i co robi "
                  "FlashAttention? Jedno zdanie na każdy punkt."),
          max_tokens=450,

@@ -15,7 +15,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 def test_etap28_partia9_linux_git_narzedzia_regex():
     """Partia 9: 4/4/4 na H/V/U w czterech dziedzinach narzędziowych.
 
-    Uwaga na liczenie poziomów: tag `edge` przesuwa difficulty=3 na H, więc
+    Uwaga na liczenie poziomów: zadania z tagiem `edge` mają jawny poziom H, więc
     zadanie „trudne” bywa tam H, a nie M. Test liczy po `level`, nie po kluczu.
     """
     from localbench.tasks import get_tasks, level_letter

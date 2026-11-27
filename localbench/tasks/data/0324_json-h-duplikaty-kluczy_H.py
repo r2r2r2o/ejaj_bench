@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 import json
 
 _T: list[Task] = [
-    Task(key="json-h-duplikaty-kluczy", domain="json", difficulty=3, tags=["edge", "statyczna"],
+    Task(key="json-h-duplikaty-kluczy", domain="json", level=4, tags=["edge", "statyczna"],
              title="JSON: zduplikowany klucz w obiekcie",
              prompt=(
                  "Dokument zawiera w jednym obiekcie dwa razy to samo pole, z różnymi wartościami. "

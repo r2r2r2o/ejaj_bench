@@ -22,7 +22,7 @@ def _ohm(text: str) -> tuple[float, str]:
     return 0.0, f"brak I=3 A i P=36 W: {body[:60]!r}"
 
 _T: list[Task] = [
-    Task(key="fiz-obwod-ohm", domain="fizyka", difficulty=1, lang="pl", title="Fizyka: prawo Ohma",
+    Task(key="fiz-obwod-ohm", domain="fizyka", level=1, lang="pl", title="Fizyka: prawo Ohma",
          prompt=("Napięcie 12 V na oporniku 4 Ω. Podaj prąd i moc wydzielaną na oporniku. "
                  "Format: `I = <liczba> A, P = <liczba> W`."),
          max_tokens=700,

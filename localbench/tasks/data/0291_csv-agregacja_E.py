@@ -10,7 +10,7 @@ import re
 
 _T: list[Task] = [
     Task(
-        key="csv-agregacja", domain="csv", difficulty=2, lang="pl",
+        key="csv-agregacja", domain="csv", level=2, lang="pl",
         title="CSV: agregacja i formatowanie",
         prompt=(
             "Masz plik `revenue.csv` (kolumny: region;miesiac;kwota). Napisz `summary(path)`, które zwraca "

@@ -29,7 +29,7 @@ CS_ONLY = "Zwróć tylko kod C# w bloku ```csharp, bez wyjaśnień."
 
 _T: list[Task] = [
     Task(
-        key="cs-equals", domain="csharp", difficulty=3, lang="pl",
+        key="cs-equals", domain="csharp", level=3, lang="pl",
         title="Pułapka: Equals vs ==",
         prompt=(
             "Napisz klasę `Person` z polami `Name` (string) i `Age` (int), implementującą `IEquatable<Person>`, "

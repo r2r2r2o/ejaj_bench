@@ -49,7 +49,7 @@ def _logika(prawda: list[str], falsz: list[str] | None = None,
     return _ev
 
 _T: list[Task] = [
-    Task(key="fil-h-eksperyment-myslowy", domain="filozofia", difficulty=3, tags=["edge"],
+    Task(key="fil-h-eksperyment-myslowy", domain="filozofia", level=4, tags=["edge"],
              title="Etyka formalna: struktura dylematu",
              prompt=(
                  "Dylemat: „Wagonik jedzie na 5 osób. Możesz przestawić zwrotnicę, "

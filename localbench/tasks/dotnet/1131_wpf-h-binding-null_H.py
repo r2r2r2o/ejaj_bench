@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="wpf-h-binding-null", domain="wpf", difficulty=3,
+    Task(key="wpf-h-binding-null", domain="wpf", level=4,
              tags=["edge", "statyczna"],
              title="WPF: powiązanie nie działa i nie ma błędu",
              prompt=(

@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key='cs-v-ienumerable-odroczone', domain='csharp',
-             difficulty=4,
+             level=5,
              tags=[],
              title='C#: zapytanie wykonuje się przy wyliczaniu, nie przy tworzeniu (V)',
              prompt='Zmienna z wynikiem zapytania jest tworzona raz, a wyliczana wielokrotnie w pętli. Liczba zapytań do bazy rośnie nieoczekiwanie, a raz wynik jest inny niż poprzednio. Co się dzieje?',

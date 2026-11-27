@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key="mac-u-idempotentna-i-rzut", domain="macierze",
-             difficulty=5,
+             level=6,
              title="Macierze: A² = A, a macierz nie jest zerowa ani jednostkowa (U)",
              prompt=(
                  "Macierz A spełnia A² = A i nie jest ani zerowa, ani jednostkowa. Student "

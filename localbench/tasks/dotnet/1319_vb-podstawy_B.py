@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="vb-podstawy", domain="vbnet", kind="text", difficulty=1,
+    Task(key="vb-podstawy", domain="vbnet", kind="text", level=1,
              tags=["statyczna"],
              title="Visual Basic .NET: składnia podstaw (banalne)",
              prompt=("Napisz w VB.NET funkcję, która przyjmuje listę liczb całkowitych i zwraca ich "

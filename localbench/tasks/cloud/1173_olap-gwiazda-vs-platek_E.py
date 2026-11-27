@@ -11,7 +11,7 @@ from localbench.static_eval import must_have
 STATIC = ["statyczna"]
 
 _T: list[Task] = [
-    Task(key="olap-gwiazda-vs-platek", domain="olap", difficulty=2, tags=STATIC,
+    Task(key="olap-gwiazda-vs-platek", domain="olap", level=2, tags=STATIC,
              title="OLAP: schemat gwiazdy vs płatka śniegu",
              prompt=("Czym różni się schemat gwiazdy od płatka śniegu w modelowaniu hurtowni "
                      "danych? Który wybrać i dlaczego?"),

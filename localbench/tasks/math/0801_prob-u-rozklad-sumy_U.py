@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key='prob-u-rozklad-sumy', domain='probabilistyka',
-             difficulty=5,
+             level=6,
              tags=[],
              title='Probabilistyka: rozkład sumy zamiast iloczynu (U)',
              prompt='Zmienna jest sumą stu niezależnych składowych o rozkładzie jednostajnym. Ktoś mnoży prawdopodobieństwa składowych, żeby dostać prawdopodobieństwo sumy. Co jest źle i jakie jest poprawne podejście?',

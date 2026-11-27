@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key='prob-v-wariancja-iloczynu', domain='probabilistyka',
-             difficulty=4,
+             level=5,
              tags=[],
              title='Probabilistyka: wariancja iloczynu a niezależność (V)',
              prompt='Dwie zmienne niezależne mają wariancje 4 i 9. Ktoś policzył wariancję iloczynu jako 36. Czy to poprawne i jaki jest wzór?',

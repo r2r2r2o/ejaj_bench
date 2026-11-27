@@ -10,6 +10,7 @@ import json
 import os
 import pytest
 import subprocess
+pytestmark = [pytest.mark.toolchain]
 
 TRUSTED_GIT_HASHES={
  'git-commit-amend':'98827b090ab6946bb891f4e791d51f0fe0ed4159adb2f95304b205f332c4b19d',

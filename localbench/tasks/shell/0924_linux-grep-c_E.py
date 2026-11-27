@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.tasks._internal.ext import kw
 
 _T: list[Task] = [
-    Task(key="linux-grep-c", domain="linux", difficulty=2, lang="pl",
+    Task(key="linux-grep-c", domain="linux", level=2, lang="pl",
          title="Linux: liczba pasujących linii",
          prompt=("Jak policzyć w `app.log` linie zaczynające się od `ERROR`? Podaj polecenie i wyjaśnij "
                  "znaczenie `^`. Format: blok ```bash."),

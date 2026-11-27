@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="vb-procedury-zdarzenia", domain="vbnet", kind="text", difficulty=2,
+    Task(key="vb-procedury-zdarzenia", domain="vbnet", kind="text", level=2,
              tags=["statyczna"],
              title="VB.NET: Handles, WithEvents i zdarzenia",
              prompt=("Jak w VB.NET podpiąć zdarzenie przycisku bez ręcznej subskrypcji w kodzie? "

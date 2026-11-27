@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="hurtownia-v-agregaty-vs-szczegol", domain="hurtownia", difficulty=4, tags=["statyczna"],
+    Task(key="hurtownia-v-agregaty-vs-szczegol", domain="hurtownia", level=5, tags=["statyczna"],
              title="Hurtownia: agregat i szczegół się nie zgadzają (very hard)",
              prompt=(
                  "Raport z tabeli agregatów pokazuje inną sumę niż raport z tabeli faktów. "

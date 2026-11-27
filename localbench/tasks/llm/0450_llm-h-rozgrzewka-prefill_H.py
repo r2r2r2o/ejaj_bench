@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="llm-h-rozgrzewka-prefill", domain="llm", difficulty=3, tags=["edge", "statyczna"],
+    Task(key="llm-h-rozgrzewka-prefill", domain="llm", level=4, tags=["edge", "statyczna"],
              title="Prefill, dekodowanie i wąskie gardło pamięci",
              prompt=(
                  "Zapytanie ma 4000 tokenów wejścia i 500 tokenów wyjścia. Wyjaśnij, dlaczego czas "

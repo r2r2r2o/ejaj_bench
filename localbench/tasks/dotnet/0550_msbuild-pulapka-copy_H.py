@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.tasks._internal.ext import kw
 
 _T: list[Task] = [
-    Task(key="msbuild-pulapka-copy", domain="msbuild", difficulty=3, lang="pl", tags=["edge"],
+    Task(key="msbuild-pulapka-copy", domain="msbuild", level=4, lang="pl", tags=["edge"],
          title="Edge case: plik danych nie trafia do output",
          prompt=("Plik `dane.json` jest w projekcie z `Copy To Output Directory = Do not copy`. Aplikacja działa "
                  "w Debug z IDE, a po `dotnet publish` rzuca FileNotFound. Dlaczego i jak naprawić (XML)? "

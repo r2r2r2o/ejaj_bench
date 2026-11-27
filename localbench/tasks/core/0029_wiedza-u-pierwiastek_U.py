@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="wiedza-u-pierwiastek", domain="wiedza", difficulty=5,
+    Task(key="wiedza-u-pierwiastek", domain="wiedza", level=6,
              title="Wiedza: liczby, które trzeba policzyć (ultra hard)",
              prompt=(
                  "Bez kalkulatora, ale z uzasadnieniem:\n"

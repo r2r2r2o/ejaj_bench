@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="git-h-drzewo-niezmienione", domain="git", difficulty=3, tags=["edge", "statyczna"],
+    Task(key="git-h-drzewo-niezmienione", domain="git", level=4, tags=["edge", "statyczna"],
              title="Git: dwa commity o tej samej treści",
              prompt=(
                  "Dwa commity w historii mają identyczne drzewo plików, a mimo to są osobnymi "

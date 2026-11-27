@@ -49,7 +49,7 @@ def _logika(prawda: list[str], falsz: list[str] | None = None,
     return _ev
 
 _T: list[Task] = [
-    Task(key="fil-e-syllogizm", domain="filozofia", difficulty=2,
+    Task(key="fil-e-syllogizm", domain="filozofia", level=2,
              title="Logika: sylogizm",
              prompt=(
                  "Przesłanki: (1) Wszyscy logicy są matematykami. "

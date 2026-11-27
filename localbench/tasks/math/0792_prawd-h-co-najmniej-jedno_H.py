@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key="prawd-h-co-najmniej-jedno", domain="prawdopodobienstwo",
-             difficulty=3, tags=["edge"],
+             level=4, tags=["edge"],
              title="Prawdopodobieństwo: „co najmniej jedna szóstka” w trzech rzutach (H)",
              prompt=(
                  "Rzucamy kostką trzy razy. Student liczy prawdopodobieństwo, że wypadnie co "

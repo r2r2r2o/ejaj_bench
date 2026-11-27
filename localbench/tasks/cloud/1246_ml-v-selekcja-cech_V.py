@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="ml-v-selekcja-cech", domain="ml", difficulty=4,
+    Task(key="ml-v-selekcja-cech", domain="ml", level=5,
              tags=["statyczna"],
              title="ML: model z setką cech działa gorzej niż z dwudziestoma",
              prompt=(

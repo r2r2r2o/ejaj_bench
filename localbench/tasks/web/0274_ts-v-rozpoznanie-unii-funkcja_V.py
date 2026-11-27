@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have, reject_specific_claim
 
 _T: list[Task] = [
-    Task(key="ts-v-rozpoznanie-unii-funkcja", domain="typescript", difficulty=4,
+    Task(key="ts-v-rozpoznanie-unii-funkcja", domain="typescript", level=5,
              title="TypeScript: unia funkcji i rozdzielenie parametrów",
              prompt=(
                  "Typ `type Fn = ((a: string) => string) | ((a: number) => number)`. Ktoś chce "

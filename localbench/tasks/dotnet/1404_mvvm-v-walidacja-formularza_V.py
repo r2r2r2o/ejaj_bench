@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="mvvm-v-walidacja-formularza", domain="mvvm", difficulty=4,
+    Task(key="mvvm-v-walidacja-formularza", domain="mvvm", level=5,
              tags=["statyczna"],
              title="MVVM: walidacja blokuje zapis, ale użytkownik nie wie dlaczego",
              prompt=(

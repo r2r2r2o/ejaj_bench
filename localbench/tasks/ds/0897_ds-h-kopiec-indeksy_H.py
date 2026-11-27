@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="ds-h-kopiec-indeksy", domain="struktury_danych", difficulty=3,
+    Task(key="ds-h-kopiec-indeksy", domain="struktury_danych", level=4,
              tags=["edge", "statyczna"],
              title="Struktury: drzewo binarne w tablicy liczy złe dzieci",
              prompt=(

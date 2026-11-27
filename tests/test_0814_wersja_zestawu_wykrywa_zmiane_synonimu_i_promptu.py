@@ -34,7 +34,7 @@ def test_wersja_zestawu_wykrywa_zmiane_synonimu_i_promptu():
     def zbuduj(synonimy, prompt="Pytanie o RAG."):
         oceniacz = kw([("chunking", ["chunk", "podzial"]),
                        ("generowanie", synonimy)])
-        return Task(key="synt", domain="llm", difficulty=2, level=2, lang="pl",
+        return Task(key="synt", domain="llm", level=2, lang="pl",
                     title="t", prompt=prompt, max_tokens=100,
                     solution="Chunking, potem generacja.", evaluator=oceniacz)
 

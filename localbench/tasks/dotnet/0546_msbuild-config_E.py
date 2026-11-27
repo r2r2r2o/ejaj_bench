@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.tasks._internal.ext import kw
 
 _T: list[Task] = [
-    Task(key="msbuild-config", domain="msbuild", difficulty=2, lang="pl", title="MSBuild: konfiguracje i warunki",
+    Task(key="msbuild-config", domain="msbuild", level=2, lang="pl", title="MSBuild: konfiguracje i warunki",
          prompt=("W `.csproj` ustaw w konfiguracji Debug symbol `DEBUG` i `<Optimize>false</Optimize>`, a w Release "
                  "`<Optimize>true</Optimize>` i usuwanie plików PDB. Użyj `Condition=\"'$(Configuration)' == '...'\"`.\n"
                  "Zwróć plik w ```xml."),

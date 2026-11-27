@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key='wpf-u-kolekcja-a-widok', domain='wpf',
-             difficulty=5,
+             level=6,
              tags=['statyczna'],
              title='WPF: dodanie do listy nie odświeża widoku (U)',
              prompt='Lista w widoku nie pokazuje nowych elementów, choć w kodzie są dodawane. Zmiana istniejących działa. Czym różni się aktualizacja elementu od zmiany kolekcji?',

@@ -76,7 +76,7 @@ def _var_square(text: str) -> tuple[float, str]:
     return 1.0, "poprawnie: kwadrat o boku 60 z użyciem zmiennej"
 
 _T: list[Task] = [
-    Task(key="logo-zmienna", domain="logo", difficulty=2, lang="pl",
+    Task(key="logo-zmienna", domain="logo", level=2, lang="pl",
          title="Logo: zmienne (make)",
          prompt=("Napisz program Logo, który ustawia zmienną `n` na 60 (`make \"n 60`) i rysuje kwadrat "
                  "o boku `:n`. Zwróć kod w ```logo."),

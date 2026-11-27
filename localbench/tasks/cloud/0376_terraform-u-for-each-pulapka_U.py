@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="terraform-u-for-each-pulapka", domain="terraform", difficulty=5, tags=["statyczna"],
+    Task(key="terraform-u-for-each-pulapka", domain="terraform", level=6, tags=["statyczna"],
              title="Terraform: for_each vs count przy usuwaniu (ultra hard)",
              prompt=(
                  "Masz trzy instancje utworzone pętlą po pozycji na liście nazw. "

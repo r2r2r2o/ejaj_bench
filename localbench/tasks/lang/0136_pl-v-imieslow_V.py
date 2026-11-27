@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="pl-v-imieslow", domain="polski", difficulty=4, tags=["statyczna"],
+    Task(key="pl-v-imieslow", domain="polski", level=5, tags=["statyczna"],
              title="Polski: imiesłów a podmiot (very hard)",
              prompt=(
                  "Zdanie: „Idąc do sklepu, zaczęło padać.”\n"

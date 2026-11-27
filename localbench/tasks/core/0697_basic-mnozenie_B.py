@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.tasks._internal.ext import has_num
 
 _T: list[Task] = [
-    Task(key="basic-mnozenie", domain="matematyka", difficulty=1, lang="pl", title="Matematyka: mnożenie",
+    Task(key="basic-mnozenie", domain="matematyka", level=1, lang="pl", title="Matematyka: mnożenie",
          prompt="Ile to 12 × 12? Format: `Wynik: <liczba>`.",
          max_tokens=150, evaluator=has_num(144, 1e-9, ["wynik", "144"]), expect="Wynik: 144.")
 ]

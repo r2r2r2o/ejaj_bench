@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key="anom-u-anomalia-z-agregacji", domain="anomalie",
-             difficulty=5,
+             level=6,
              title="Anomalie: anomalia, której źródłem jest sama agregacja (U)",
              prompt=(
                  "Detektor pracuje na średnich godzinowych z 60 jednominutowych próbek. "

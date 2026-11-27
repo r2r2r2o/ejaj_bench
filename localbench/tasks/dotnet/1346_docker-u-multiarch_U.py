@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="docker-u-multiarch", domain="docker", difficulty=5, tags=["statyczna"],
+    Task(key="docker-u-multiarch", domain="docker", level=6, tags=["statyczna"],
              title="Docker: obraz multi-arch i emulacja (ultra hard)",
              prompt=(
                  "Obraz zbudowany na Macu M3 (arm64) działa lokalnie, ale na serwerze "

@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key='probabilistyka-h-powrot-do-poczatku', domain='probabilistyka', difficulty=3, tags=["edge"],
+    Task(key='probabilistyka-h-powrot-do-poczatku', domain='probabilistyka', level=4, tags=["edge"],
              title='Probabilistyka: powrót do początku (H)',
              prompt='Błądzenie losowe po liczbach całkowitych startuje z 0. Z jakim prawdopodobieństwem KIEDYŚ wróci do 0 i ile to trwa w oczekiwaniu?',
              max_tokens=900,

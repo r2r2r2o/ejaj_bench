@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="terraform-v-import-drift", domain="terraform", difficulty=4, tags=["statyczna"],
+    Task(key="terraform-v-import-drift", domain="terraform", level=5, tags=["statyczna"],
              title="Terraform: import a drift (very hard)",
              prompt=(
                  "Zasób powstał ręcznie w konsoli AWS. Chcesz go objąć Terraformem.\n"

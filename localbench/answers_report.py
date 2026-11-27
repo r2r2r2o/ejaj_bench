@@ -12,6 +12,8 @@ import os
 import re
 from typing import Any
 
+from .sandbox_stamp import sandbox_status_lines, status_id
+
 
 def _liczba(v, domyslna: float = 0.0) -> float:
     """Wartosc liczbowa z dowolnego zapisu (`0.5`, `"0.5"`, `"0,5"`).
@@ -105,7 +107,7 @@ def build_rows(results: dict) -> list[dict]:
                 "domain": rec.get("domain", task.domain if task else ""),
                 "test": rec["key"],
                 "title": rec.get("title", ""),
-                "difficulty": rec.get("difficulty", task.difficulty if task else ""),
+                "level": rec.get("level", task.level if task else ""),
                 "score": _liczba(rec.get("score")),
                 "verdict": _verdict(_liczba(rec.get("score")), rec),
                 "answer": rec.get("answer", ""),
@@ -129,7 +131,7 @@ def build_rows(results: dict) -> list[dict]:
                 "domain": "mini-swe",
                 "test": f"swe:{repo['repo']}",
                 "title": f"mini-SWE: {repo['repo']}",
-                "difficulty": 3,
+                "level": 3,
                 # Wada #52: repo pominięte z powodu błędu serwera/modelu nie ma
                 # OCENY — „❌ nie (0/0 testów)” twierdziło, że model poległ.
                 "score": 0.0 if repo.get("error_infra") else (1.0 if repo["passed"] else 0.0),
@@ -178,17 +180,24 @@ def _bezpieczna_komorka(v):
 
 def write_csv(results: dict, path: str) -> str:
     rows = build_rows(results)
+    # (#10) Eksport CSV też niesie wspólny mianownik: `status_id` piaskownicy
+    # w każdym wierszu, żeby plik wyrwany z kontekstu nie udawał porównywalności.
+    meta = results.get("meta") if isinstance(results, dict) else None
+    sbx = status_id(meta) or "brak-statusu"
     os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
     with open(path, "w", encoding="utf-8-sig", newline="") as fh:
         writer = csv.DictWriter(
             fh,
-            fieldnames=["model", "domain", "test", "title", "difficulty", "score", "verdict",
-                        "answer", "reference", "detail", "finish_reason", "tokens_out", "wall_s"],
+            fieldnames=["model", "domain", "test", "title", "level", "score", "verdict",
+                        "answer", "reference", "detail", "finish_reason", "tokens_out", "wall_s",
+                        "sandbox_status"],
             delimiter=";",
         )
         writer.writeheader()
         for row in rows:
-            writer.writerow({k: _bezpieczna_komorka(v) for k, v in row.items()})
+            dane = {k: _bezpieczna_komorka(v) for k, v in row.items()}
+            dane["sandbox_status"] = _bezpieczna_komorka(sbx)
+            writer.writerow(dane)
     return path
 
 
@@ -206,6 +215,9 @@ def write_details(results: dict, path: str, max_answer_chars: int = 1200,
     add(f"**Przebieg:** {meta.get('started', '?')} → {meta.get('finished', '?')}  ")
     add(f"**Modele:** {', '.join(f'`{m}`' for m in models)}  ")
     add(f"**Liczba testów na model:** {len({r['test'] for r in rows})}  ")
+    # (#10) Raport szczegółowy to też raport — jawny `sandbox_status` w nagłówku.
+    for linia in sandbox_status_lines(meta):
+        add(linia)
     add("")
     add("Legenda: ✅ poprawna · 🟡 częściowa (punktacja częściowa) · ❌ błędna. "
         "Dla każdego testu podano odpowiedź modelu i odpowiedź wzorcową.")
@@ -215,7 +227,7 @@ def write_details(results: dict, path: str, max_answer_chars: int = 1200,
     for row in rows:
         if row["domain"] not in domains:
             domains.append(row["domain"])
-    if sort_by == "difficulty":
+    if sort_by == "level":
         domains = sorted(domains)
 
     for domain in domains:
@@ -237,8 +249,8 @@ def write_details(results: dict, path: str, max_answer_chars: int = 1200,
             if only_wrong and not any(_realnie_bledna(r) for r in subset):
                 continue
             title = next((r["title"] for r in subset if r["title"]), "")
-            difficulty = next((r["difficulty"] for r in subset), "")
-            add(f"### `{test}` — {title} (trudność: {difficulty})")
+            level = next((r["level"] for r in subset), "")
+            add(f"### `{test}` — {title} (poziom: {level})")
             add("")
             add("| Model | Wynik | Odpowiedź modelu |")
             add("|---|---|---|")

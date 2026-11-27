@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key='kubernetes-h-liveness-a-startup', domain='kubernetes', difficulty=3, tags=["edge", "statyczna"],
+    Task(key='kubernetes-h-liveness-a-startup', domain='kubernetes', level=4, tags=["edge", "statyczna"],
              title='Kubernetes: liveness a wolny start (H)',
              prompt='Aplikacja startuje 90 sekund, a po wdrożeniu jest restartowana w pętli. Co jest przyczyną i jaka sonda to naprawia?',
              max_tokens=900,

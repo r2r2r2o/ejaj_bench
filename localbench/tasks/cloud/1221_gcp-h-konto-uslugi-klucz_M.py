@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="gcp-h-konto-uslugi-klucz", domain="gcp", difficulty=3,
+    Task(key="gcp-h-konto-uslugi-klucz", domain="gcp", level=3,
              tags=["statyczna"],
              title="GCP: aplikacja działa, ale nikt nie wie, czyim kosztem",
              prompt=(

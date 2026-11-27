@@ -8,7 +8,7 @@ from __future__ import annotations
 from localbench.tasks import number_is, Task, register
 
 _T: list[Task] = [
-    Task(key="v-top-zarowka", domain="logika", difficulty=4,
+    Task(key="v-top-zarowka", domain="logika", level=5,
              title="Logika: żarówka i dzielniki (ekstremalne)",
              prompt=(
                  "W korytarzu jest 100 żarówek, wszystkie zgaszone. Przechodzi 100 osób: "

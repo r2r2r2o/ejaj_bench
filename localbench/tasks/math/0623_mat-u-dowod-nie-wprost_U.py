@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key='mat-u-dowod-nie-wprost', domain='matematyka',
-             difficulty=5,
+             level=6,
              tags=[],
              title='Matematyka: dowód nie wprost o pierwiastku (U)',
              prompt='Udowodnij, że pierwiastek z dwóch nie jest liczbą wymierną. Wskaż, gdzie dokładnie wykorzystujesz założenie i do jakiej sprzeczności dochodzisz.',

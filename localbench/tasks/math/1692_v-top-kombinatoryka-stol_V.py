@@ -8,7 +8,7 @@ from __future__ import annotations
 from localbench.tasks import number_is, Task, register
 
 _T: list[Task] = [
-    Task(key="v-top-kombinatoryka-stol", domain="matematyka", difficulty=4,
+    Task(key="v-top-kombinatoryka-stol", domain="matematyka", level=5,
              title="Matematyka: 8 osób przy okrągłym stole, dwie nie obok siebie",
              prompt=(
                  "Na ile sposobów można posadzić 8 osób przy okrągłym stole, jeśli dwie konkretne "

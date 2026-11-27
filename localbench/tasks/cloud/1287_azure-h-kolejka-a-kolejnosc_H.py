@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key='azure-h-kolejka-a-kolejnosc', domain='azure', difficulty=3, tags=["edge", "statyczna"],
+    Task(key='azure-h-kolejka-a-kolejnosc', domain='azure', level=4, tags=["edge", "statyczna"],
              title='Azure: kolejka nie gwarantuje kolejności (H)',
              prompt='Wiadomości wysłane do kolejki Storage Queue w kolejności 1, 2, 3 są przetwarzane w innej kolejności. Jak to możliwe i czego użyć, gdy kolejność jest wymagana?',
              max_tokens=900,

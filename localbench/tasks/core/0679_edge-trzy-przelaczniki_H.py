@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.tasks._internal.ext import kw
 
 _T: list[Task] = [
-    Task(key="edge-trzy-przelaczniki", domain="logika", difficulty=3, lang="pl", tags=["edge"],
+    Task(key="edge-trzy-przelaczniki", domain="logika", level=4, lang="pl", tags=["edge"],
          title="Zagadka: trzy przełączniki",
          prompt=("Jesteś w pokoju z 3 przełącznikami (jeden działa). Za ścianą jest pokój z żarówką. Możesz wejść "
                  "do drugiego pokoju tylko raz. Jak ustalić, który przełącznik włącza żarówkę? "

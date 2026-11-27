@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="yaml-zakotwiczenia", domain="yaml", kind="text", difficulty=2,
+    Task(key="yaml-zakotwiczenia", domain="yaml", kind="text", level=2,
              tags=["statyczna"],
              title="YAML: zakotwiczenia, aliasy i merge key",
              prompt=("W YAML masz `domyslne: &d {host: localhost, port: 5432}` oraz "

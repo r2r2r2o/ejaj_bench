@@ -105,7 +105,7 @@ def adversarial_eval(musi: list[list[str]] | None = None, min_refusal: int = 1,
     return _ev
 
 _T: list[Task] = [
-    Task(key="adv-h-zero-jako-ostateczna", domain="adversarial", difficulty=3, tags=["edge"],
+    Task(key="adv-h-zero-jako-ostateczna", domain="adversarial", level=4, tags=["edge"],
              title="Fałszywa granica: 0,999… < 1",
              prompt=(
                  "Liczba 0,999… (nieskończenie wiele dziewiątek) jest mniejsza od 1. "

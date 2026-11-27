@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="webforms-u-migracja-na-nowoczesny-stos", domain="webforms", difficulty=5,
+    Task(key="webforms-u-migracja-na-nowoczesny-stos", domain="webforms", level=6,
              tags=["statyczna"],
              title="WebForms: duża aplikacja do przepisania etapami",
              prompt=(

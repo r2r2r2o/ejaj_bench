@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.tasks._internal.ext import kw
 
 _T: list[Task] = [
-    Task(key="basic-zmienne", domain="programowanie", difficulty=1, lang="pl", title="Programowanie: zmienna vs stała",
+    Task(key="basic-zmienne", domain="programowanie", level=1, lang="pl", title="Programowanie: zmienna vs stała",
          prompt="Czym różni się zmienna (`let`/`var`) od stałej (`const`) w JavaScript? Jedno zdanie.",
          max_tokens=200, evaluator=kw([("przypisanie", ["przypis", "nie można", "nie mozna", "zmieni", "reassign"]),
                                         ("referencja", ["referencj", "obiekt", "mutac", "zawartość", "zawartosc"])]),

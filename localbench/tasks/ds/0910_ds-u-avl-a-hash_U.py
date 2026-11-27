@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key='ds-u-avl-a-hash', domain='struktury_danych',
-             difficulty=5,
+             level=6,
              tags=[],
              title='Struktury: drzewo zbalansowane czy tablica mieszająca (U)',
              prompt='System przechowuje sto tysięcy rekordów i potrzebuje wyszukiwania po kluczu oraz szybkiego przeglądania w porządku. Tablica mieszająca jest szybka, a mimo to wybrano drzewo. Kiedy który wybór jest lepszy?',

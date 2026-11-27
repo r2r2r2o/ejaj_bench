@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key='rx-v-zachlanne-a-leniwe', domain='regex',
-             difficulty=4,
+             level=5,
              tags=[],
              title='Regex: zachłanne i leniwe dopasowanie (V)',
              prompt='Wzorzec `<.*>` na tekście `<a><b>` dopasowuje całość, a nie dwa znaczniki. Wyjaśnij dlaczego i podaj dwa sposoby naprawy.',

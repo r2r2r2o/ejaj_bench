@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key='stat-u-test-wielokrotny', domain='statystyka',
-             difficulty=5,
+             level=6,
              tags=[],
              title='Statystyka: wiele testów bez korekty (U)',
              prompt='Zespół porównuje dwadzieścia wariantów i znajduje jeden „istotny” wynik. Czy to dowód? Jak policzyć ryzyko i co zrobić?',

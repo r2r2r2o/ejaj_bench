@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="pl-v-imieslowy-okolicznikowy", domain="polski", difficulty=4, tags=["statyczna"],
+    Task(key="pl-v-imieslowy-okolicznikowy", domain="polski", level=5, tags=["statyczna"],
              title="Polski: imiesłowowy równoważnik zdania (very hard)",
              prompt=(
                  "Zdanie „Idąc do sklepu, zaczęło padać” jest błędne. Wyjaśnij dlaczego i jak je "

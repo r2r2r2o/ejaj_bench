@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="git-u-strategia-scalania", domain="git", difficulty=5,
+    Task(key="git-u-strategia-scalania", domain="git", level=6,
              title="Git: konflikt w pliku generowanym",
              prompt=(
                  "Przy każdym scaleniu wybucha konflikt w plikach generowanych automatycznie, choć "

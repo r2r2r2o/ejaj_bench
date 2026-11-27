@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.tasks._internal.ext import kw
 
 _T: list[Task] = [
-    Task(key="git-submodule-vs-subtree", domain="git", difficulty=3, lang="pl", title="Git: submoduł czy subtree",
+    Task(key="git-submodule-vs-subtree", domain="git", level=3, lang="pl", title="Git: submoduł czy subtree",
          prompt=("Porównaj `git submodule` i `git subtree`: po dwie zalety/wady oraz wskaż, który wybrać, gdy "
                  "zespół nie zna Gita (uzasadnij jednym zdaniem)."),
          max_tokens=800,

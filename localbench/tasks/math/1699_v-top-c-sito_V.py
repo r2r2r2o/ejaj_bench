@@ -8,7 +8,7 @@ from __future__ import annotations
 from localbench.tasks import Task, register
 
 _T: list[Task] = [
-    Task(key="v-top-c-sito", domain="c", difficulty=4,
+    Task(key="v-top-c-sito", domain="c", level=5,
              title="C: sito Eratostenesa do 100",
              prompt=(
                  "Napisz w C program, który wypisze LICZBĘ liczb pierwszych w zakresie 1..100 "

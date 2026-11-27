@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 import re
 
 _T: list[Task] = [
-    Task(key="v-top-regex-email", domain="regex", difficulty=4,
+    Task(key="v-top-regex-email", domain="regex", level=5,
              title="Regex: walidacja adresu e-mail",
              prompt=(
                  "Napisz w Pythonie funkcję `ok(mail)` zwracającą True dla poprawnych adresów "

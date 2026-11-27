@@ -8,7 +8,7 @@ from __future__ import annotations
 from localbench.tasks import Task, register
 
 _T: list[Task] = [
-    Task(key="alg-dijkstra-kod", domain="algorytmy", difficulty=3, lang="pl",
+    Task(key="alg-dijkstra-kod", domain="algorytmy", level=3, lang="pl",
          title="Algorytmy: Dijkstra (kod)",
          prompt=("Napisz `dijkstra(graph, start)`, która dla słownika sąsiedztwa (wagi dodatnie) zwraca "
                  "słownik najkrótszych odległości do wszystkich osiągalnych wierzchołków. Zwróć kod w ```python."),

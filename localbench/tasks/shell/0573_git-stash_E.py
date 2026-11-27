@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.tasks._internal.ext import git_required_actions, kw
 
 _T: list[Task] = [
-    Task(key="git-stash", domain="git", difficulty=2, lang="pl", title="Git: stash",
+    Task(key="git-stash", domain="git", level=2, lang="pl", title="Git: stash",
          prompt=("Masz niezacommitowane zmiany, ale musisz szybko przełączyć branch. Napisz polecenia: schowanie "
                  "zmian, przełączenie na `hotfix`, powrót i przywrócenie zmian (łącznie z nieśledzonymi plikami).\n"
                  "Zwróć polecenia w ```bash."),

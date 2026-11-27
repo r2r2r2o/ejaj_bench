@@ -24,7 +24,7 @@ def _knapsack(text: str) -> tuple[float, str]:
     return (1.0 if value_ok and items_ok else 0.0), f'wartosc={value_ok} | przedmioty={items_ok}'
 
 _T: list[Task] = [
-    Task(key="alg-plecak-has_num", domain="algorytmy", difficulty=3, lang="pl",
+    Task(key="alg-plecak-has_num", domain="algorytmy", level=3, lang="pl",
          title="Algorytmy: problem plecaka (0/1)",
          prompt=("Plecak o pojemności 7. Przedmioty (waga, wartość): (1,1), (3,4), (4,5), (5,7). "
                  "Podaj maksymalną wartość i które przedmioty wybierasz. Format: `Wartość: X, przedmioty: ...`."),

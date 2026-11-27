@@ -63,7 +63,7 @@ def _gcp_public_revoke(text: str, _reference: str = '') -> tuple[float, str]:
     return (0.5 if identity or permission or revoke else 0.0), 'brak tożsamości, uprawnienia odczytu lub cofnięcia'
 
 _T: list[Task] = [
-    Task(key="gcp-pulapka-publiczny-bucket", domain="gcp", difficulty=3,
+    Task(key="gcp-pulapka-publiczny-bucket", domain="gcp", level=4,
              tags=STATIC + ["edge"],
              title="Pułapka GCP: publiczny bucket",
              prompt=("Bucket w GCP jest publicznie dostępny. Jakie uprawnienie za to odpowiada "

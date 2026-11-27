@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.tasks._internal.ext import prob_set
 
 _T: list[Task] = [
-    Task(key="prob-urny-bayes", domain="prawdopodobienstwo", difficulty=3, lang="pl",
+    Task(key="prob-urny-bayes", domain="prawdopodobienstwo", level=3, lang="pl",
          title="Prawdopodobieństwo: urny i prawdopodobieństwo odwrotne",
          prompt=("Dwie urny: A (2 czerwone, 3 białe), B (4 czerwone, 1 biała). Losujesz urnę z p = 1/2, "
                  "potem jedną kulę — wypadła czerwona. Jakie jest prawdopodobieństwo, że losowałeś z urny A? "

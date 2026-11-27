@@ -8,7 +8,7 @@ from __future__ import annotations
 from localbench.tasks import Task, register
 
 _T: list[Task] = [
-    Task(key="c-napisy-dlugosc", domain="c", kind="c", difficulty=2,
+    Task(key="c-napisy-dlugosc", domain="c", kind="c", level=2,
              title="C: długość napisu bez strlen",
              prompt=("Napisz program w C, który policzy długość napisu `\"localbench\"` **bez użycia "
                      "`strlen`** i wypisze `Dlugosc: 10`. Zwróć kod w ```c."),

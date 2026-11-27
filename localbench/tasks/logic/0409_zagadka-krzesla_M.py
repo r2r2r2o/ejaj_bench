@@ -22,7 +22,7 @@ def _eval_fly(text: str) -> tuple[float, str]:
 
 _T: list[Task] = [
     Task(
-        key="zagadka-krzesla", domain="logika", difficulty=3, lang="pl", tags=["zagadka"],
+        key="zagadka-krzesla", domain="logika", level=3, lang="pl", tags=["zagadka"],
         title="Zagadka: spotkanie w drodze",
         prompt=(
             "Dwa pociągi dzieli 100 km, jadą naprzeciw siebie po 50 km/h. Mucha startuje z pierwszego pociągu "

@@ -11,7 +11,7 @@ from localbench.static_eval import must_have
 STATIC = ["statyczna"]
 
 _T: list[Task] = [
-    Task(key="ps-pulapka-pojedyncze-cudzyslowy", domain="powershell", difficulty=3,
+    Task(key="ps-pulapka-pojedyncze-cudzyslowy", domain="powershell", level=4,
              tags=STATIC + ["edge"],
              title="Pułapka PowerShell: cudzysłowy pojedyncze vs podwójne",
              prompt=("Jaka jest różnica między `'$env:PATH'` a `\"$env:PATH\"` w PowerShell? "

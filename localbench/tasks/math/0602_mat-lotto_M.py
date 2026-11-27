@@ -17,7 +17,7 @@ def _lotto(text: str) -> tuple[float, str]:
     return (1.0 if ok else 0.0), ("13 983 816" if ok else f"oczekiwano 13 983 816, jest {body[:60]!r}")
 
 _T: list[Task] = [
-    Task(key="mat-lotto", domain="matematyka", difficulty=3, lang="pl", title="Matematyka: kombinatoryka (lotto)",
+    Task(key="mat-lotto", domain="matematyka", level=3, lang="pl", title="Matematyka: kombinatoryka (lotto)",
          prompt=("Ile jest możliwych wyników 6 liczb z 49 (kolejność nieważna)? Podaj liczbę. "
                  "Format: `Wyników: <liczba>`."),
          max_tokens=300,

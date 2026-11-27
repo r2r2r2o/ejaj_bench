@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="wiedza-v-daty", domain="wiedza", difficulty=4,
+    Task(key="wiedza-v-daty", domain="wiedza", level=5,
              title="Wiedza: daty, które się myli (very hard)",
              prompt=(
                  "Podaj dokładne daty i wyjaśnij, dlaczego są mylone:\n"

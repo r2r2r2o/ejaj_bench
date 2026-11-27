@@ -10,7 +10,7 @@ from localbench.static_eval import must_have, reject_specific_claim
 
 _T: list[Task] = [
     Task(key='logo-u-pierwiastek', domain='logo',
-             difficulty=5,
+             level=6,
              tags=[],
              title='Logo: pierwiastek kwadratowy bez funkcji (U)',
              prompt='Oblicz w Logo pierwiastek kwadratowy liczby dodatniej metodą powtarzanego uśredniania (Herona), bez wywoływania SQRT. Opisz metodę, podaj warunek stopu i wyjaśnij, od czego zależy liczba potrzebnych kroków.',

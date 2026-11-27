@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key='linux-u-swap-a-oom', domain='linux',
-             difficulty=5,
+             level=6,
              tags=[],
              title='Linux: proces zabijany mimo wolnej pamięci (U)',
              prompt='Maszyna ma zapas wolnej pamięci, a proces i tak bywa zabijany. W logach widnieje OOM. Jak to możliwe i co sprawdzić?',

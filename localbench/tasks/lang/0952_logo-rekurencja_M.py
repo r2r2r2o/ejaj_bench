@@ -71,7 +71,7 @@ def _tree(text: str) -> tuple[float, str]:
     return 1.0, "poprawnie: 6 odcinków z rozgałęzieniami na dwóch poziomach"
 
 _T: list[Task] = [
-    Task(key="logo-rekurencja", domain="logo", difficulty=3, lang="pl",
+    Task(key="logo-rekurencja", domain="logo", level=3, lang="pl",
          title="Logo: rekurencja (drzewo)",
          prompt=("Napisz procedurę `drzewo :n`, która dla n = 0 nic nie robi, a dla n > 0 rysuje pień "
                  "(fd 10), skręca w lewo 30°, wywołuje się z :n - 1, skręca w prawo 60°, znów wywołuje "

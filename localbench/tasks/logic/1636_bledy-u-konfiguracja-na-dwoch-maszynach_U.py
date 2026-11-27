@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key="bledy-u-konfiguracja-na-dwoch-maszynach", domain="bledy",
-             difficulty=5,
+             level=6,
              title="Błędy: awaria po zmianie konfiguracji na dwóch maszynach (U)",
              prompt=(
                  "W nocy wdrożono nową wersję konfiguracji na dwóch z trzech serwerów. Rano "

@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key='en-h-past-perfect-vs-past', domain='angielski', difficulty=3, tags=["edge"],
+    Task(key='en-h-past-perfect-vs-past', domain='angielski', level=4, tags=["edge"],
              title='Angielski: past perfect a zwykłe past (H)',
              prompt='Uzupełnij: „When we ___ (arrive) at the cinema, the film ___ (already / start).” Wyjaśnij, dlaczego jeden czasownik wymaga innej formy niż drugi.',
              max_tokens=900,

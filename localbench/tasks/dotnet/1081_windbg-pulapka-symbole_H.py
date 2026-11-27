@@ -22,7 +22,7 @@ def _windbg_symbols(text: str, _reference: str = '') -> tuple[float, str]:
     return (1.0 if good else 0.0), f'brak_symboli={absent}, stos={stack}, nazwy={names}, ograniczenia={limited}'
 
 _T: list[Task] = [
-    Task(key="windbg-pulapka-symbole", domain="windbg", difficulty=3,
+    Task(key="windbg-pulapka-symbole", domain="windbg", level=4,
              tags=STATIC + ["edge"],
              title="Pułapka WinDbg: brak symboli a debugowanie",
              prompt=("Dlaczego debugowanie bez poprawnych symboli (PDB) jest mylące? Co się dzieje "

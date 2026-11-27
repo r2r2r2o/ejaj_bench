@@ -8,7 +8,7 @@ from __future__ import annotations
 from localbench.tasks import number_is, Task, register
 
 _T: list[Task] = [
-    Task(key="mat-hard-2-sklada-sie", domain="matematyka", difficulty=3,
+    Task(key="mat-hard-2-sklada-sie", domain="matematyka", level=3,
              title="Matematyka: wzrost i spadek o ten sam procent",
              prompt=("Cena akcji wzrosła o 25%, a potem spadła o 25%. O ile procent zmieniła się "
                      "cena względem początkowej? Podaj wynik ze znakiem (np. -10 dla spadku o 10%)."),
