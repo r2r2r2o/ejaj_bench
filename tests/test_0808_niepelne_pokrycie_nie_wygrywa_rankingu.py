@@ -29,8 +29,7 @@ def test_niepelne_pokrycie_nie_wygrywa_rankingu():
     from localbench.report import winner
 
     def rek(k, ocena):
-        return {"key": k, "domain": "math", "title": k, "difficulty": 1,
-                "level": 1, "score": ocena, "detail": "ok", "error": False}
+        return {"key": k, "domain": "math", "title": k, "level": 1, "score": ocena, "detail": "ok", "error": False}
 
     pelny = summarize([rek(f"t{i}", 1.0 if i < 6 else 0.0) for i in range(10)])
     przerwany = summarize([rek(f"t{i}", 1.0) for i in range(4)], aborted=6)

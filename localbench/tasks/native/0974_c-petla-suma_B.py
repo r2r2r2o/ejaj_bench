@@ -8,7 +8,7 @@ from __future__ import annotations
 from localbench.tasks import Task, register
 
 _T: list[Task] = [
-    Task(key="c-petla-suma", domain="c", kind="c", difficulty=1,
+    Task(key="c-petla-suma", domain="c", kind="c", level=1,
              title="C: suma pętli",
              prompt=("Napisz program w C, który policzy sumę liczb od 1 do 100 i wypisze ją "
                      "w formacie `Suma: 5050`. Zwróć kod w ```c."),

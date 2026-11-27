@@ -8,7 +8,7 @@ from __future__ import annotations
 from localbench.tasks import number_is, Task, register
 
 _T: list[Task] = [
-    Task(key="u-top-urodziny-23", domain="statystyka", difficulty=4,
+    Task(key="u-top-urodziny-23", domain="statystyka", level=5,
              title="Statystyka: paradoks urodzin (23 osoby)",
              prompt=(
                  "W grupie 23 osób, jakie jest prawdopodobieństwo, że CO NAJMNIEJ dwie osoby mają "

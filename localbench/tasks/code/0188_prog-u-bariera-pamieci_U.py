@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="prog-u-bariera-pamieci", domain="programowanie", difficulty=5,
+    Task(key="prog-u-bariera-pamieci", domain="programowanie", level=6,
              tags=["edge"],
              title="Programowanie: bariera pamięci, której nie widać w kodzie (U)",
              prompt=(

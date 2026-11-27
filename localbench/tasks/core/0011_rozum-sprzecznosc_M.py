@@ -25,7 +25,7 @@ def _eval_witness(text: str) -> tuple[float, str]:
 
 _T: list[Task] = [
     Task(
-        key="rozum-sprzecznosc", domain="rozumowanie", difficulty=3,
+        key="rozum-sprzecznosc", domain="rozumowanie", level=3,
         title="Wykrycie sprzeczności w danych",
         prompt=(
             "Trzej świadkowie mówią:\n"

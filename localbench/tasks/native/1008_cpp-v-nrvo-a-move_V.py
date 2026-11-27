@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key='cpp-v-nrvo-a-move', domain='cpp',
-             difficulty=4,
+             level=5,
              tags=[],
              title='C++: std::move blokuje optymalizację zwrotu (V)',
              prompt='Funkcja zwraca duży obiekt; po dopisaniu std::move w instrukcji return program zwolnił zamiast przyspieszyć. Dlaczego?',

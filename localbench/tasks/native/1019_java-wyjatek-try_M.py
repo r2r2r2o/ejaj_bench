@@ -8,7 +8,7 @@ from __future__ import annotations
 from localbench.tasks import Task, register
 
 _T: list[Task] = [
-    Task(key="java-wyjatek-try", domain="java", kind="java", difficulty=3,
+    Task(key="java-wyjatek-try", domain="java", kind="java", level=3,
              title="Java: wyjątki i finally",
              prompt=("Napisz klasę `Main`, która w bloku `try` dzieli 10 przez 0, przechwytuje "
                      "`ArithmeticException` i wypisze `Przechwycono`, a w `finally` wypisze `Koniec`."

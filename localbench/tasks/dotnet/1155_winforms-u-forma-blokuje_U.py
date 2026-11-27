@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key='winforms-u-forma-blokuje', domain='winforms',
-             difficulty=5,
+             level=6,
              tags=['statyczna'],
              title='WinForms: okno zamarza podczas długiej operacji (U)',
              prompt='Po kliknięciu przycisku okno przestaje reagować, nie odrysowuje się i nie da się go przesunąć, choć operacja trwa poprawnie. Jaka jest przyczyna i dwa sposoby naprawy?',

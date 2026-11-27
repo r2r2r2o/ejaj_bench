@@ -49,7 +49,7 @@ def _logika(prawda: list[str], falsz: list[str] | None = None,
     return _ev
 
 _T: list[Task] = [
-    Task(key="fil-b-koniunkcja", domain="filozofia", difficulty=1,
+    Task(key="fil-b-koniunkcja", domain="filozofia", level=1,
              title="Logika: wartość koniunkcji",
              prompt=(
                  "Zdania: P = „2 + 2 = 4” (prawda), Q = „2 + 2 = 5” (fałsz). "

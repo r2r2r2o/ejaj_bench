@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="hurtownia-u-ziarno-faktu", domain="hurtownia", difficulty=5, tags=["statyczna"],
+    Task(key="hurtownia-u-ziarno-faktu", domain="hurtownia", level=6, tags=["statyczna"],
              title="Hurtownia: ziarno faktu i podwójne liczenie (ultra hard)",
              prompt=(
                  "Tabela faktów `sprzedaz` ma ziarno: jeden wiersz = jedna pozycja "

@@ -8,7 +8,7 @@ from __future__ import annotations
 from localbench.tasks import number_is, Task, register
 
 _T: list[Task] = [
-    Task(key="mat-hard-1-zakup", domain="matematyka", difficulty=3,
+    Task(key="mat-hard-1-zakup", domain="matematyka", level=3,
              title="Matematyka: dwa rabaty to nie ich suma",
              prompt=("Cena katalogowa to 240 zł. Klient dostaje rabat 20%, a potem na już obniżoną "
                      "cenę kolejne 15%. Ile zapłaci? Uwaga: 35% rabatu da inną kwotę — policz "

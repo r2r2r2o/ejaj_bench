@@ -32,7 +32,7 @@ def _run_bash(script: str, data_files: dict[str, str], checks: list[tuple[str, s
     return run_bash_sandboxed(script, data_files, checks, timeout_s=timeout_s)
 
 _T: list[Task] = [
-    Task(key="linux-bash-real-rename", domain="linux", difficulty=2, lang="pl", title="Bash: masowa zmiana nazw (realny test)",
+    Task(key="linux-bash-real-rename", domain="linux", level=2, lang="pl", title="Bash: masowa zmiana nazw (realny test)",
          prompt=("W katalogu są pliki `raport-2024-01.txt`, `raport-2024-02.txt`, ... Napisz skrypt, który "
                  "zmieni nazwy na `2024-01-raport.txt` (data na początek). Nie używaj `rename` (może nie być "
                  "zainstalowany).\nZwróć skrypt w ```bash."),

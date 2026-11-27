@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key='debug-u-dwa-objawy-jedna-przyczyna', domain='debug',
-             difficulty=5,
+             level=6,
              tags=[],
              title='Debug: dwa różne objawy, jedna przyczyna (U)',
              prompt='Po wdrożeniu raporty pokazują zaniżone sumy, a równocześnie czas odpowiedzi wzrósł trzykrotnie. Nikt nie zmieniał logiki sumowania. Jaka jedna zmiana może tłumaczyć oba objawy?',

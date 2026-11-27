@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="instr-v-zakaz-litera", domain="instrukcje", difficulty=4, tags=["statyczna"],
+    Task(key="instr-v-zakaz-litera", domain="instrukcje", level=5, tags=["statyczna"],
              title="Instrukcje: zakaz litery a sensowna treść (very hard)",
              prompt=(
                  "Polecenie: „Wyjaśnij w 2 zdaniach, czym jest fotosynteza. "

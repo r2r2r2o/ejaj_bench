@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key="fiz-v-praca-przy-rozciaganiu-sprezyny", domain="fizyka",
-             difficulty=4,
+             level=5,
              title="Fizyka: praca przy rozciąganiu sprężyny to nie F·s (V)",
              prompt=(
                  "Żeby rozciągnąć sprężynę o 10 cm, trzeba użyć siły 20 N, a siła rośnie "

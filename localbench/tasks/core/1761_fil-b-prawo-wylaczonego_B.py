@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="fil-b-prawo-wylaczonego", domain="filozofia", difficulty=1,
+    Task(key="fil-b-prawo-wylaczonego", domain="filozofia", level=1,
              title="Logika: prawo wyłączonego środka",
              prompt=(
                  "Jak nazywa się prawo głoszące, że każde zdanie jest albo prawdziwe, "

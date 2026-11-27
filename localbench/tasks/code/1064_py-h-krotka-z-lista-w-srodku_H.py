@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key="py-h-krotka-z-lista-w-srodku", domain="python",
-             difficulty=3, tags=["edge"],
+             level=4, tags=["edge"],
              title="Python: krotka jest niezmienna, a jednak się zmieniła (H)",
              prompt=(
                  "`t = (1, [2, 3])` — krotka. Potem `t[1].append(4)` przechodzi bez błędu i "

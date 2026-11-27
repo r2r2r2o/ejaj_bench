@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="mvvm-pulapka-logika-w-codebehind", domain="mvvm", kind="text", difficulty=3,
+    Task(key="mvvm-pulapka-logika-w-codebehind", domain="mvvm", kind="text", level=4,
              tags=["statyczna", "edge"],
              title="MVVM: pułapka logiki w code-behind",
              prompt=("Aplikacja WPF opisana jako MVVM ma w pliku widoku procedurę obsługi kliknięcia, "

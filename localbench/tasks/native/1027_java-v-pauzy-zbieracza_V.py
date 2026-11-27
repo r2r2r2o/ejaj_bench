@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="java-v-pauzy-zbieracza", domain="java", difficulty=4,
+    Task(key="java-v-pauzy-zbieracza", domain="java", level=5,
              title="Java: aplikacja zamarza na sekundy co jakiś czas",
              prompt=(
                  "Usługa przetwarza dużo krótkich żądań i co kilkadziesiąt sekund notuje "

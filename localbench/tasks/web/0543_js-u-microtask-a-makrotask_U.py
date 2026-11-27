@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key='js-u-microtask-a-makrotask', domain='javascript',
-             difficulty=5,
+             level=6,
              tags=[],
              title='JavaScript: kolejność zadań w pętli zdarzeń (U)',
              prompt='Obietnica rozwiązana natychmiast wykonuje się przed `setTimeout(..., 0)`, choć oba są „asynchroniczne”. Wyjaśnij kolejność i podaj przykład, w którym to psuje logikę.',

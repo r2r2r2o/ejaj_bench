@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.tasks._internal.ext import kw
 
 _T: list[Task] = [
-    Task(key="git-worktree", domain="git", difficulty=3, lang="pl", title="Git: worktree i submoduły",
+    Task(key="git-worktree", domain="git", level=3, lang="pl", title="Git: worktree i submoduły",
          prompt=("Jak pracować równolegle na dwóch branchach bez klonowania repozytorium? Podaj polecenie `git worktree` "
                  "oraz jedno ograniczenie (czego nie można zrobić na tym samym branchu)."),
          max_tokens=550,

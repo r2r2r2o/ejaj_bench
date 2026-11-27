@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.tasks._internal.ext import git_eval
 
 _T: list[Task] = [
-    Task(key="git-real-ignore", domain="git", difficulty=2, lang="pl", title="Git: .gitignore (realny test)",
+    Task(key="git-real-ignore", domain="git", level=2, lang="pl", title="Git: .gitignore (realny test)",
          prompt=("W katalogu roboczym są `app.log` (ma być ignorowany) i `build/keep.txt` (ma być w repo), "
                  "a `build/x.bin` ma być ignorowany. Napisz polecenia, które utworzą `.gitignore` z regułami "
                  "`*.log`, `build/*`, `!build/keep.txt` i dodadzą pliki do indeksu (także `build/keep.txt`).\n"

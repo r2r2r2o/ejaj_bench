@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="stat-vhard-2-pulapka-kowariancji", domain="statystyka", difficulty=5,
+    Task(key="stat-vhard-2-pulapka-kowariancji", domain="statystyka", level=6,
              title="Statystyka: korelacja bez przyczynowości w praktyce (ekstremalne)",
              prompt=("Sprzedaż lodów i liczba utonięć są silnie skorelowane w skali roku "
                      "(r = 0,9). Ktoś wnioskuje: „lody powodują utonięcia”. Podaj zmienną "

@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="docker-v-user-root", domain="docker", difficulty=4, tags=["statyczna"],
+    Task(key="docker-v-user-root", domain="docker", level=5, tags=["statyczna"],
              title="Docker: proces jako root i jego skutki (very hard)",
              prompt=(
                  "Kontener działa domyślnie jako root. Zespół dodaje `USER app` na końcu "

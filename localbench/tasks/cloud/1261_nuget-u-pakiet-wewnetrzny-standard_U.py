@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="nuget-u-pakiet-wewnetrzny-standard", domain="nuget", difficulty=5,
+    Task(key="nuget-u-pakiet-wewnetrzny-standard", domain="nuget", level=6,
              tags=["statyczna"],
              title="NuGet: każdy zespół inaczej buduje swoje biblioteki",
              prompt=(

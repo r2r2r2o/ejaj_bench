@@ -8,7 +8,7 @@ from __future__ import annotations
 from localbench.tasks import Task, register
 
 _T: list[Task] = [
-    Task(key="edge-off-by-one", domain="kod", difficulty=2, lang="pl", tags=["edge"],
+    Task(key="edge-off-by-one", domain="kod", level=2, lang="pl", tags=["edge"],
          title="Debug: off-by-one",
          prompt=("Funkcja ma zwracać ostatnie `n` elementów listy. Co jest źle i jaka jest poprawka?\n\n"
                  "```python\ndef last_n(xs, n):\n    return xs[len(xs) - n - 1:]\n```\n\n"

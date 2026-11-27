@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="terraform-v-licznik-a-for-each", domain="terraform", difficulty=4, tags=["statyczna"],
+    Task(key="terraform-v-licznik-a-for-each", domain="terraform", level=5, tags=["statyczna"],
              title="Terraform: kiedy `count`, a kiedy `for_each` (very hard)",
              prompt=(
                  "Zespół używa wszędzie `count`. Wskaż sytuacje, w których to błąd, i podaj regułę "

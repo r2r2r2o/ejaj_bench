@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key='azure-v-queue-widocznosc', domain='azure',
-             difficulty=4,
+             level=5,
              tags=['statyczna'],
              title='Azure: komunikat kolejki przetworzony dwa razy (V)',
              prompt='Własny konsument Azure Storage Queue przetwarza komunikat, a przy dłuższym zadaniu ten sam komunikat wraca i jest przetwarzany ponownie. Co decyduje o powrocie i jak to naprawić?',

@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="linux-u-jadro-pamiec-swap", domain="linux", difficulty=5,
+    Task(key="linux-u-jadro-pamiec-swap", domain="linux", level=6,
              title="Linux: maszyna zwalnia zamiast odpowiadać",
              prompt=(
                  "Maszyna ma dużo pamięci, ale przy pewnym obciążeniu wpada w stan, w którym wszystko "

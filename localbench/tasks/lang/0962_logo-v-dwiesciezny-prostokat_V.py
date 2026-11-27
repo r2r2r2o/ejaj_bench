@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have, reject_specific_claim
 
 _T: list[Task] = [
-    Task(key="logo-v-dwiesciezny-prostokat", domain="logo", difficulty=4,
+    Task(key="logo-v-dwiesciezny-prostokat", domain="logo", level=5,
              title="Logo: rekurencyjna spirala z malejącym krokiem",
              prompt=(
                  "Napisz procedurę `schodki :n :bok`, która dla :n = 0 nic nie rysuje, a dla "

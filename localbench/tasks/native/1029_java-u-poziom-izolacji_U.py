@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="java-u-poziom-izolacji", domain="java", difficulty=5,
+    Task(key="java-u-poziom-izolacji", domain="java", level=6,
              title="Java: raport widzi wiersze, których nigdy nie było",
              prompt=(
                  "Raport złożony z wielu zapytań uruchamiany w trakcie pracy aplikacji pokazuje sumę, która nie "

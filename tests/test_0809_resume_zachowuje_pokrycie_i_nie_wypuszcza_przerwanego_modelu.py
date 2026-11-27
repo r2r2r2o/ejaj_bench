@@ -26,8 +26,7 @@ def test_resume_zachowuje_pokrycie_i_nie_wypuszcza_przerwanego_modelu():
     from localbench.cli import cmd_resume
 
     def rek(k, ocena):
-        return {"key": k, "domain": "math", "title": k, "difficulty": 1,
-                "level": 1, "score": ocena, "detail": "ok", "error": False}
+        return {"key": k, "domain": "math", "title": k, "level": 1, "score": ocena, "detail": "ok", "error": False}
 
     baza = {"meta": {}, "models": [{
         "name": "m",

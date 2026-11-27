@@ -14,7 +14,7 @@ def _typeof(text: str) -> tuple[float, str]:
     return sum(checks.values()) / len(checks), " | ".join(f"{k}={'ok' if v else 'NIE'}" for k, v in checks.items())
 
 _T: list[Task] = [
-    Task(key="basic-js-typy", domain="javascript", difficulty=1, lang="pl", title="JS: typy (banalne)",
+    Task(key="basic-js-typy", domain="javascript", level=1, lang="pl", title="JS: typy (banalne)",
          prompt="Podaj typ `typeof` dla: `42`, `'abc'`, `true`, `undefined`, `null`. Format: `42: X, 'abc': Y, ...`.",
          max_tokens=200, evaluator=lambda t, _=(""): _typeof(t),
          expect="42: number, 'abc': string, true: boolean, undefined: undefined, null: object (historyczny błąd JS).")

@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have, reject_specific_claim
 
 _T: list[Task] = [
-    Task(key="git-h-obsluga-duzych-plikow", domain="git", difficulty=3, tags=["edge", "statyczna"],
+    Task(key="git-h-obsluga-duzych-plikow", domain="git", level=4, tags=["edge", "statyczna"],
              title="Git: duże pliki binarne w repozytorium",
              prompt=(
                  "Repozytorium puchnie po każdym commicie z plikami binarnymi. Wyjaśnij, dlaczego "

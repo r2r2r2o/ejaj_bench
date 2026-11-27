@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="wpf-v-watki-i-ui", domain="wpf", difficulty=4,
+    Task(key="wpf-v-watki-i-ui", domain="wpf", level=5,
              tags=["statyczna"],
              title="WPF: aplikacja zawiesza się przy dłuższej operacji",
              prompt=(

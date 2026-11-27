@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="aws-v-s3-spójność", domain="aws", difficulty=4, tags=["statyczna"],
+    Task(key="aws-v-s3-spójność", domain="aws", level=5, tags=["statyczna"],
              title="AWS: spójność listowania S3 (very hard)",
              prompt=(
                  "Po `PUT` obiektu do S3 aplikacja od razu robi `LIST` i nie widzi "

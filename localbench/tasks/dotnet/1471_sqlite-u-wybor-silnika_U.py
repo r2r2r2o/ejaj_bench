@@ -8,7 +8,7 @@ from __future__ import annotations
 from localbench.tasks import Task, register
 
 _T: list[Task] = [
-    Task(key="sqlite-u-wybor-silnika", sql_ordered=True, sql_required_columns={1: "stan"}, domain="sqlite", kind="sql", difficulty=5,
+    Task(key="sqlite-u-wybor-silnika", sql_ordered=True, sql_required_columns={1: "stan"}, domain="sqlite", kind="sql", level=6,
              title="SQLite: stan konta na wskazany moment",
              prompt=(
                  "Tabela `operacje(id INTEGER PRIMARY KEY, konto TEXT, kwota NUMERIC, ts INTEGER)` "

@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.tasks._internal.ext import js_eval
 
 _T: list[Task] = [
-    Task(key="js-flatten", domain="javascript", difficulty=3, lang="pl", title="JS: własna rekurencja — flatten",
+    Task(key="js-flatten", domain="javascript", level=3, lang="pl", title="JS: własna rekurencja — flatten",
          prompt=("Napisz funkcję `flatten(arr, depth)` spłaszczającą zagnieżdżone tablice do podanego poziomu "
                  "(domyślnie 1). Eksportuj przez `export function flatten`.\nZwróć kod w ```js."),
          max_tokens=550,

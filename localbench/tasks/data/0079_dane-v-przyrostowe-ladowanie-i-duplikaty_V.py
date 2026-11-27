@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="dane-v-przyrostowe-ladowanie-i-duplikaty", domain="dane", difficulty=4,
+    Task(key="dane-v-przyrostowe-ladowanie-i-duplikaty", domain="dane", level=5,
              tags=["edge"],
              title="Dane: ładowanie przyrostowe dubluje wiersze (V)",
              prompt=(

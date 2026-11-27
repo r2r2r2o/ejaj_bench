@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key="dane-u-kohorta-i-niedojrzale-dane", domain="dane",
-             difficulty=5,
+             level=6,
              title="Dane: nowa kohorta wygląda lepiej, bo jest młodsza (U)",
              prompt=(
                  "Firma porównuje retencję użytkowników z dwóch kohort: stara (zarejestrowani "

@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="aws-u-lambda-cold-start", domain="aws", difficulty=5, tags=["statyczna"],
+    Task(key="aws-u-lambda-cold-start", domain="aws", level=6, tags=["statyczna"],
              title="AWS: Lambda w VPC i cold start (ultra hard)",
              prompt=(
                  "Funkcja Lambda w prywatnych podsieciach VPC ma czasy odpowiedzi: "

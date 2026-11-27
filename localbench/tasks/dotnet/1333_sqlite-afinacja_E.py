@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="sqlite-afinacja", domain="sqlite", kind="text", difficulty=2,
+    Task(key="sqlite-afinacja", domain="sqlite", kind="text", level=2,
              tags=["statyczna"],
              title="SQLite: typy dynamiczne i afinacja (affinity)",
              prompt=("SQLite nie egzekwuje typów kolumn tak jak klasyczne bazy. Wyjaśnij, czym "

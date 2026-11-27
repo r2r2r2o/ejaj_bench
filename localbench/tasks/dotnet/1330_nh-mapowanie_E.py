@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="nh-mapowanie", domain="nhibernate", kind="text", difficulty=2,
+    Task(key="nh-mapowanie", domain="nhibernate", kind="text", level=2,
              tags=["statyczna"],
              title="NHibernate: mapowanie i strategie pobierania",
              prompt=("Zapytanie o listę encji powoduje lawinę dodatkowych zapytań o każdą kolekcję "

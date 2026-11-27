@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key='aws-h-koszt-nat-gateway', domain='aws', difficulty=3, tags=["edge"],
+    Task(key='aws-h-koszt-nat-gateway', domain='aws', level=4, tags=["edge"],
              title='AWS: koszt NAT Gateway a ruch w VPC (H)',
              prompt='Aplikacja w prywatnej podsieci pobiera duże pliki z S3 i rachunek za NAT Gateway jest ogromny. Co jest przyczyną i jak to naprawić bez wystawiania podsieci do internetu?',
              max_tokens=900,

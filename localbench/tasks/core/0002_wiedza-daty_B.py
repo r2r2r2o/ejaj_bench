@@ -9,7 +9,7 @@ from localbench.tasks import ordered_years, Task, register
 
 _T: list[Task] = [
     Task(
-        key="wiedza-daty", domain="wiedza", difficulty=1,
+        key="wiedza-daty", domain="wiedza", level=1,
         title="Daty historyczne (3 fakty)",
         prompt=(
             "Podaj same liczby, każdą w nowej linii, bez komentarza:\n"

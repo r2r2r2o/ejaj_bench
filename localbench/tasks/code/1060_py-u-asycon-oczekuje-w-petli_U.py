@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 import time
 
 _T: list[Task] = [
-    Task(key="py-u-asycon-oczekuje-w-petli", domain="python", difficulty=5, tags=["edge"],
+    Task(key="py-u-asycon-oczekuje-w-petli", domain="python", level=6, tags=["edge"],
              title="Python: zadanie, które nigdy nie kończy się w pętli (U)",
              prompt=(
                  "Funkcja asynchroniczna pobiera strony w pętli i wykonuje `await`, ale program "

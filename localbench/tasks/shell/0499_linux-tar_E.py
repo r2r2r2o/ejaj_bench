@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.tasks._internal.ext import kw
 
 _T: list[Task] = [
-    Task(key="linux-tar", domain="linux", difficulty=2, lang="pl", title="Linux: tar bezpiecznie",
+    Task(key="linux-tar", domain="linux", level=2, lang="pl", title="Linux: tar bezpiecznie",
          prompt=("Jak (1) spakować katalog `proj` do `proj.tar.gz`, (2) wypisać zawartość archiwum bez rozpakowania, "
                  "(3) rozpakować do katalogu `out`? Trzy polecenia w ```bash."),
          max_tokens=650,

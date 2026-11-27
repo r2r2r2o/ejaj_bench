@@ -22,7 +22,7 @@ def _seating(text: str) -> tuple[float, str]:
     return 0.0, "zła kolejność (wymagane: Celina, Anna, Bartek)"
 
 _T: list[Task] = [
-    Task(key="log-stoliki", domain="logika", difficulty=3, lang="pl",
+    Task(key="log-stoliki", domain="logika", level=3, lang="pl",
          title="Logika: wnioskowanie z ograniczeń",
          prompt=("Trzy osoby siedzą przy stole w rzędzie: Anna, Bartek i Celina. Anna nie siedzi na końcu, "
                  "Celina siedzi na lewo od Bartka. Podaj kolejność od lewej do prawej (dwa rozwiązania?). "

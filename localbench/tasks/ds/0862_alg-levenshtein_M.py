@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.tasks._internal.ext import has_num
 
 _T: list[Task] = [
-    Task(key="alg-levenshtein", domain="algorytmy", difficulty=3, lang="pl",
+    Task(key="alg-levenshtein", domain="algorytmy", level=3, lang="pl",
          title="Algorytmy: odległość edycyjna",
          prompt=("Jaka jest odległość Levenshteina między `kitten` i `sitting` (wstawienie/usunięcie/zamiana "
                  "znaku = 1)? Format: `Odległość: <liczba>`."),

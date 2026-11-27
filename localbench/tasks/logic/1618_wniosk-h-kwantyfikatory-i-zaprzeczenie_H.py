@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="wniosk-h-kwantyfikatory-i-zaprzeczenie", domain="wnioskowanie", difficulty=3,
+    Task(key="wniosk-h-kwantyfikatory-i-zaprzeczenie", domain="wnioskowanie", level=4,
              tags=["edge"],
              title="Wnioskowanie: zaprzeczenie zdania z kwantyfikatorem (H)",
              prompt=(

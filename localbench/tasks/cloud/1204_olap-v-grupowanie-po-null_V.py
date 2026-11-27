@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="olap-v-grupowanie-po-null", domain="olap", difficulty=4, tags=["statyczna"],
+    Task(key="olap-v-grupowanie-po-null", domain="olap", level=5, tags=["statyczna"],
              title="OLAP: agregacja z NULL-ami (very hard)",
              prompt=(
                  "W kolumnie wymiaru są NULL-e. Po `GROUP BY` raport pokazuje mniej wierszy niż "

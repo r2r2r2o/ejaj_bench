@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="webforms-u-wydajnosc-strony", domain="webforms", difficulty=5,
+    Task(key="webforms-u-wydajnosc-strony", domain="webforms", level=6,
              tags=["statyczna"],
              title="WebForms: strona z danymi ładuje się kilkanaście sekund",
              prompt=(

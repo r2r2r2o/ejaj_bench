@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key="prog-u-limit-pamieci-i-struktura", domain="programowanie",
-             difficulty=5,
+             level=6,
              title="Programowanie: program działa, ale zabija go limit pamięci (U)",
              prompt=(
                  "Usługa ma limit 512 MB i przetwarza plik 2 GB linia po linii. Działa, dopóki "

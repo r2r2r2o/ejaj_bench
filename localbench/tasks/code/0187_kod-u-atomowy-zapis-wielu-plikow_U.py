@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="kod-u-atomowy-zapis-wielu-plikow", domain="kod", difficulty=5,
+    Task(key="kod-u-atomowy-zapis-wielu-plikow", domain="kod", level=6,
              title="Kod: atomowa zmiana wielu plików (U)",
              prompt=(
                  "Funkcja `zapisz_wszystko(pliki: dict[str, str])` ma zapisać kilka plików "

@@ -30,7 +30,7 @@ def test_86_resume_przyjmuje_dokonczenie_tego_samego_przebiegu(tmp_path, monkeyp
         "format": 1, "schema_version": 2, "model": "m", "total": 2,
         "run_spec_id": A, "planned_keys": ["k1", "k2"],
         "states": {"k1": "scored", "k2": "pending"},
-        "tasks": [{"key": "k1", "domain": "git", "difficulty": 1, "level": 1,
+        "tasks": [{"key": "k1", "domain": "git", "level": 1,
                    "score": 1.0, "detail": "ok"}]}), encoding="utf-8")
     out = str(tmp_path / "out.json")
     assert cli.cmd_resume(_86Args(str(baza), [str(ckpt)], out)) == 0

@@ -142,7 +142,7 @@ def re_search_refusal(text: str) -> bool:
     return bool(re.search(r"nie wiem|nie potrafi|nie umiem", text or "", re.I))
 
 _T: list[Task] = [
-    Task(key="logo-gwiazda", domain="logo", difficulty=2, lang="pl",
+    Task(key="logo-gwiazda", domain="logo", level=2, lang="pl",
          title="Logo: gwiazda pięcioramienna",
          prompt=("Napisz program Logo rysujący pięcioramienną gwiazdę (5 odcinków po 100, obrót 144°). "
                  "Zwróć kod w ```logo."),

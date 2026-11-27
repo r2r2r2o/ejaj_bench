@@ -38,7 +38,7 @@ def _two_numbers(a: float, b: float):
     return _ev
 
 _T: list[Task] = [
-    Task(key="mat-vhard-4-funkcja-kwadratowa", domain="matematyka", difficulty=4,
+    Task(key="mat-vhard-4-funkcja-kwadratowa", domain="matematyka", level=5,
              title="Matematyka: wierzchołek i miejsca zerowe",
              prompt=("Dana jest funkcja f(x) = 2x² − 12x + 10. Podaj y-ową współrzędną wierzchołka "
                      "paraboli (y_w) oraz sumę obu miejsc zerowych. Napisz obie liczby."),

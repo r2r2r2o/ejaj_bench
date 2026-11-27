@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.tasks._internal.ext import kw
 
 _T: list[Task] = [
-    Task(key="linux-ps-zabij", domain="linux", difficulty=2, lang="pl",
+    Task(key="linux-ps-zabij", domain="linux", level=2, lang="pl",
          title="Linux: znajdź i zatrzymaj proces",
          prompt=("Serwer `api_server` zjada CPU. Podaj polecenia: (1) znalezienie PID po nazwie "
                  "(z pełną linią polecenia), (2) wysłanie grzecznego sygnału zakończenia. "

@@ -33,7 +33,7 @@ def test_raport_odporny_na_liczby_zapisane_jako_tekst(tmp_path):
                             "errors": [], "timings": {}, "quality": quality}]}
 
     baza = {"ok": True, "pct": 50.0, "score": 1.0, "max": 2.0, "coverage_pct": 100.0,
-            "by_domain": {}, "by_category": {}, "by_difficulty": {}}
+            "by_domain": {}, "by_category": {}}
     warianty = {
         "score tekst": {**baza, "score": "1.0"},
         "coverage tekst": {**baza, "coverage_pct": "100.0"},

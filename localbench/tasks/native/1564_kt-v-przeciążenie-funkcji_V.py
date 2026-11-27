@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="kt-v-przeciążenie-funkcji", domain="kotlin", difficulty=4,
+    Task(key="kt-v-przeciążenie-funkcji", domain="kotlin", level=5,
              title="Kotlin: wywołanie trafia w nieoczekiwaną wersję funkcji",
              prompt=(
                  "Masz dwie wersje funkcji przyjmującej różne typy, a wywołanie z wartością "

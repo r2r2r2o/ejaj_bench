@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="mvvm-u-dwukierunkowe-wiazanie", domain="mvvm", difficulty=5,
+    Task(key="mvvm-u-dwukierunkowe-wiazanie", domain="mvvm", level=6,
              tags=["statyczna"],
              title="MVVM: edycja pola raz trafia do modelu, raz nie",
              prompt=(

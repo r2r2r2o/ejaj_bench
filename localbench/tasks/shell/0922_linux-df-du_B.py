@@ -33,7 +33,7 @@ def _df_du_eval(text: str, _reference: str = '') -> tuple[float, str]:
     return (0.5 if any(facts.values()) else 0.0), 'brak rozróżnienia df dla systemu plików i du dla ścieżek'
 
 _T: list[Task] = [
-    Task(key="linux-df-du", domain="linux", difficulty=1, lang="pl",
+    Task(key="linux-df-du", domain="linux", level=1, lang="pl",
          title="Linux: df a du (banalne)",
          prompt="Czym różni się `df -h` od `du -sh *`? Który pokazuje zajętość systemu plików?",
          max_tokens=400,

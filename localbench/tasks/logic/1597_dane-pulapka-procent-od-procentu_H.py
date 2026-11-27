@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="dane-pulapka-procent-od-procentu", domain="dane", difficulty=3,
+    Task(key="dane-pulapka-procent-od-procentu", domain="dane", level=4,
              title="Analiza danych: punkt procentowy vs procent",
              prompt=("Bezrobocie wzrosło z 4% do 5%. Minister mówi: „wzrost o 1%”. Opozycja: "
                      "„wzrost o 25%”. Kto ma rację? Wyjaśnij różnicę i podaj obie liczby poprawnie."),

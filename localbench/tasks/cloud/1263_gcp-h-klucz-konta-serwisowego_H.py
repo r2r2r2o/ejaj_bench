@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="gcp-h-klucz-konta-serwisowego", domain="gcp", difficulty=3,
+    Task(key="gcp-h-klucz-konta-serwisowego", domain="gcp", level=4,
              tags=["statyczna", "edge"],
              title="GCP: aplikacja działa po utworzeniu klucza JSON (H)",
              prompt=(

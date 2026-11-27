@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key='json-h-null-a-brak-klucza', domain='json', difficulty=3, tags=["edge"],
+    Task(key='json-h-null-a-brak-klucza', domain='json', level=4, tags=["edge"],
              title='JSON: null a brak klucza (H)',
              prompt='W API pole „wiek” raz przychodzi jako null, raz go nie ma. Jaka jest różnica dla klienta i jak odróżnić „nie wiem” od „nie podano”?',
              max_tokens=900,

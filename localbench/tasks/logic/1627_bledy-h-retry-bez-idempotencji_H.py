@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key="bledy-h-retry-bez-idempotencji", domain="bledy",
-             difficulty=3, tags=["edge"],
+             level=4, tags=["edge"],
              title="Błędy: ponawianie bez idempotencji dubluje płatności (H)",
              prompt=(
                  "Płatność przechodzi: serwer banku księguje obciążenie, ale odpowiedź ginie po "

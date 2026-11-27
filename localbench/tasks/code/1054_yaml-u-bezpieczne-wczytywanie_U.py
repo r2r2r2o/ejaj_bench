@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="yaml-u-bezpieczne-wczytywanie", domain="yaml", difficulty=5, tags=["statyczna"],
+    Task(key="yaml-u-bezpieczne-wczytywanie", domain="yaml", level=6, tags=["statyczna"],
              title="YAML: uruchomienie kodu przy wczytaniu (ultra hard)",
              prompt=(
                  "Aplikacja wczytuje YAML od użytkownika. Ktoś przysłał plik, po którym serwer "

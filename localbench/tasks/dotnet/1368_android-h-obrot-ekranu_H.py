@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="android-h-obrot-ekranu", domain="android", difficulty=3,
+    Task(key="android-h-obrot-ekranu", domain="android", level=4,
              tags=["edge", "statyczna"],
              title="Android: obrót ekranu gubi stan",
              prompt=(

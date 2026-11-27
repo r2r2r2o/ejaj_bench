@@ -23,7 +23,7 @@ def _greedy(text: str) -> tuple[float, str]:
     return 0.0, "oczekiwano: zachłanny 3, optymalny 2"
 
 _T: list[Task] = [
-    Task(key="alg-greedy-kontrprzyklad", domain="algorytmy", difficulty=3, lang="pl", tags=["edge"],
+    Task(key="alg-greedy-kontrprzyklad", domain="algorytmy", level=4, lang="pl", tags=["edge"],
          title="Pułapka: algorytm zachłanny nie jest optymalny",
          prompt=("Wydajemy 6 jednostek monetami {1, 3, 4}. Ile monet da algorytm zachłanny (największe "
                  "najpierw), a ile wynosi rozwiązanie optymalne? Format: `zachłanny: X, optymalny: Y`."),

@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="rest-u-rate-limit-budzet", domain="rest", difficulty=5,
+    Task(key="rest-u-rate-limit-budzet", domain="rest", level=6,
              title="Limit szybkości: budżet, nagłówki i 429",
              prompt=(
                  "API dopuszcza 1000 żądań na minutę na klucz, ale klienci raportują nagłe serie "

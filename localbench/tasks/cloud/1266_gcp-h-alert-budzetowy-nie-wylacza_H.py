@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key="gcp-h-alert-budzetowy-nie-wylacza", domain="gcp",
-             difficulty=3, tags=["edge", "statyczna"],
+             level=4, tags=["edge", "statyczna"],
              title="GCP: alert budżetowy nie zatrzymał kosztów (H)",
              prompt=(
                  "W projekcie GCP ustawiono budżet 100 USD z alertem na 50% i 100%. Po miesiącu "

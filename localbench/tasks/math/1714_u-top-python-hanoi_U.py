@@ -8,7 +8,7 @@ from __future__ import annotations
 from localbench.tasks import Task, register
 
 _T: list[Task] = [
-    Task(key="u-top-python-hanoi", domain="algorytmika", difficulty=5,
+    Task(key="u-top-python-hanoi", domain="algorytmika", level=6,
              title="Algorytmika: Hanoi — liczba ruchów dla n krążków",
              prompt=(
                  "Napisz funkcję `hanoi(n)` zwracającą liczbę ruchów potrzebnych do przeniesienia "

@@ -9,7 +9,7 @@ from localbench.tasks import any_group, Task, register
 
 _T: list[Task] = [
     Task(
-        key="prog-solid", domain="programowanie", difficulty=2, lang="pl",
+        key="prog-solid", domain="programowanie", level=2, lang="pl",
         title="Zasady SOLID",
         prompt=(
             "Wyjaśnij jednym zdaniem każdą z zasad SOLID, każda w nowej linii, z literą: S, O, L, I, D."

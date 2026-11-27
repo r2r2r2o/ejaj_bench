@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.tasks._internal.ext import kw
 
 _T: list[Task] = [
-    Task(key="git-remote-fetch", domain="git", difficulty=2, lang="pl", title="Git: praca z remote",
+    Task(key="git-remote-fetch", domain="git", level=2, lang="pl", title="Git: praca z remote",
          prompt=("Czym różni się `git fetch` od `git pull`? Jak sprawdzić, co jest w origin/main, czego nie ma "
                  "lokalnie? Podaj dwa polecenia w ```bash i jedno zdanie wyjaśnienia."),
          max_tokens=800,

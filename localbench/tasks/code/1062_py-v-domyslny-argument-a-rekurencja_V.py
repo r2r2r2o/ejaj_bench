@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key="py-v-domyslny-argument-a-rekurencja", domain="python",
-             difficulty=4,
+             level=5,
              title="Python: akumulator jako argument domyślny w rekurencji (V)",
              prompt=(
                  "Funkcja rekurencyjna zbiera wyniki do listy przekazywanej jako argument z "

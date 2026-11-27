@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="prawd-u-zmienna-losowa-i-jej-funkcja", domain="prawdopodobienstwo", difficulty=5,
+    Task(key="prawd-u-zmienna-losowa-i-jej-funkcja", domain="prawdopodobienstwo", level=6,
              tags=["edge"],
              title="Prawdopodobieństwo: rozkład funkcji zmiennej losowej (U)",
              prompt=(

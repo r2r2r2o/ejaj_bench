@@ -8,7 +8,7 @@ from __future__ import annotations
 from localbench.tasks import Task, register
 
 _T: list[Task] = [
-    Task(key="crypto-mod-inv-kod", domain="kryptografia", difficulty=3, lang="pl",
+    Task(key="crypto-mod-inv-kod", domain="kryptografia", level=3, lang="pl",
          title="Kryptografia: odwrotność modularna (rozszerzony Euklides)",
          prompt=("Napisz `modinv(a, m)`, która zwraca odwrotność a modulo m (0 ≤ x < m) lub `None`, gdy nie "
                  "istnieje. Nie używaj `pow(a, -1, m)`. Zwróć kod w ```python."),

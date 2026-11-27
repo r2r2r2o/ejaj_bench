@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key="prob-u-oczekiwana-a-mediana-skosny", domain="probabilistyka",
-             difficulty=5,
+             level=6,
              title="Probabilistyka: średnia 4, a typowy wynik 1 (U)",
              prompt=(
                  "Rozkład wypłat w grze: z prawdopodobieństwem 0,9 wygrywasz 1 zł, z "

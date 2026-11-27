@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="hurtownia-v-zmiana-wymiaru", domain="hurtownia", difficulty=4, tags=["statyczna"],
+    Task(key="hurtownia-v-zmiana-wymiaru", domain="hurtownia", level=5, tags=["statyczna"],
              title="Hurtownia: fakt a zmiana wymiaru (very hard)",
              prompt=(
                  "Fakt sprzedaży zapisano 1 marca, wskazując wiersz wymiaru klienta "

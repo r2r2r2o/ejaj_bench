@@ -9,7 +9,7 @@ from localbench.tasks import any_group, Task, register
 
 _T: list[Task] = [
     Task(
-        key="wiedza-informatyka", domain="wiedza", difficulty=2, tags=["it"],
+        key="wiedza-informatyka", domain="wiedza", level=2, tags=["it"],
         title="Pojęcia informatyczne",
         prompt=(
             "Zdefiniuj jednym zdaniem każdy termin, każdy w nowej linii:\n"

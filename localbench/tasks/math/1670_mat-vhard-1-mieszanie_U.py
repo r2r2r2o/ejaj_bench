@@ -8,7 +8,7 @@ from __future__ import annotations
 from localbench.tasks import number_is, Task, register
 
 _T: list[Task] = [
-    Task(key="mat-vhard-1-mieszanie", domain="matematyka", difficulty=5,
+    Task(key="mat-vhard-1-mieszanie", domain="matematyka", level=6,
              title="Matematyka: mieszanie roztworów (ekstremalne)",
              prompt=("Masz 6 litrów roztworu 40%. Ile litrów czystej wody trzeba dolać, żeby "
                      "otrzymać roztwór 15%? Podaj liczbę litrów."),

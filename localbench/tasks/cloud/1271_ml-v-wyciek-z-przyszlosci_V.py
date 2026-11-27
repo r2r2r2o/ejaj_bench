@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key="ml-v-wyciek-z-przyszlosci", domain="ml",
-             difficulty=4, tags=["statyczna"],
+             level=5, tags=["statyczna"],
              title="ML: model z AUC 0,99, który nie działa (V)",
              prompt=(
                  "Model przewidujący odejście klientów osiąga AUC 0,99 na zbiorze testowym, a po "

@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="dane-u-laczenie-tabel-bez-klucza", domain="dane", difficulty=5, tags=["edge"],
+    Task(key="dane-u-laczenie-tabel-bez-klucza", domain="dane", level=6, tags=["edge"],
              title="Dane: złączenie, które mnoży wiersze (U)",
              prompt=(
                  "Raport łączy zamówienia z pozycjami i płatnościami. Suma wartości zamówień jest "

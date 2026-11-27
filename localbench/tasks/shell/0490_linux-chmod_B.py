@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.tasks._internal.ext import kw
 
 _T: list[Task] = [
-    Task(key="linux-chmod", domain="linux", difficulty=1, lang="pl", title="Linux: uprawnienia",
+    Task(key="linux-chmod", domain="linux", level=1, lang="pl", title="Linux: uprawnienia",
          prompt=("Wyjaśnij `chmod 640 plik` — kto i co może (user/group/other, odczyt/zapis/wykonanie)? "
                  "Podaj dziesiętnie i binarnie. Maksymalnie 3 zdania."),
          max_tokens=300,

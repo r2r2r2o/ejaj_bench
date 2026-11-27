@@ -19,7 +19,7 @@ def _top_ip(text: str) -> tuple[float, str]:
     return sum(checks.values()) / len(checks), " | ".join(f"{k}={'ok' if v else 'NIE'}" for k, v in checks.items())
 
 _T: list[Task] = [
-    Task(key="linux-potok", domain="linux", difficulty=2, lang="pl", title="Linux: potok — 3 najczęstsze kody",
+    Task(key="linux-potok", domain="linux", level=2, lang="pl", title="Linux: potok — 3 najczęstsze kody",
          prompt=("W pliku `access.log` (format Apache) wypisz 5 najczęstszych adresów IP w formacie `IP liczba`. "
                  "Użyj potoku: `awk` + `sort` + `uniq` + `sort -nr` + `head`.\nZwróć polecenie w ```bash."),
          max_tokens=550,

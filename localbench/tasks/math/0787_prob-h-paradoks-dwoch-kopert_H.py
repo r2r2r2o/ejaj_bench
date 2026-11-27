@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key="prob-h-paradoks-dwoch-kopert", domain="probabilistyka",
-             difficulty=3, tags=["edge"],
+             level=4, tags=["edge"],
              title="Probabilistyka: dwie koperty i „zawsze się opłaca zamienić” (H)",
              prompt=(
                  "W jednej kopercie jest X zł, w drugiej 2X. Wybierasz kopertę, zaglądasz do "

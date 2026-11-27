@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.tasks._internal.ext import has_num
 
 _T: list[Task] = [
-    Task(key="mat-procent-odwrotny", domain="matematyka", difficulty=2, lang="pl", title="Matematyka: procent odwrotny",
+    Task(key="mat-procent-odwrotny", domain="matematyka", level=2, lang="pl", title="Matematyka: procent odwrotny",
          prompt=("Cena po podwyżce o 20% wynosi 96 zł. Jaka była cena przed podwyżką? "
                  "Format: `Cena: <kwota> zł`."),
          max_tokens=250,

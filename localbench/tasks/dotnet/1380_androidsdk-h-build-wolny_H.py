@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="androidsdk-h-build-wolny", domain="androidsdk", difficulty=3,
+    Task(key="androidsdk-h-build-wolny", domain="androidsdk", level=4,
              tags=["edge", "statyczna"],
              title="Android SDK: build trwa coraz dłużej",
              prompt=(

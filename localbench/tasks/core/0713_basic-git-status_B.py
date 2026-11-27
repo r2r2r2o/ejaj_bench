@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.tasks._internal.ext import kw
 
 _T: list[Task] = [
-    Task(key="basic-git-status", domain="git", difficulty=1, lang="pl", title="Git: status (banalne)",
+    Task(key="basic-git-status", domain="git", level=1, lang="pl", title="Git: status (banalne)",
          prompt="Czym różni się `git status` od `git log --oneline`? Jedno zdanie dla każdego.",
          max_tokens=200, evaluator=kw([("status", ["stan", "zmian", "robocz", "niezacommit", "staged"]),
                                         ("log", ["histori", "commit", "commity"])]),

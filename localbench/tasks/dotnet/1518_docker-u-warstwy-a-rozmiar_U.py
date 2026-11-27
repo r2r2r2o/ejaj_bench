@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key='docker-u-warstwy-a-rozmiar', domain='docker',
-             difficulty=5,
+             level=6,
              tags=['statyczna'],
              title='Docker: obraz rośnie mimo czyszczenia w tej samej warstwie (U)',
              prompt='Obraz waży gigabajty, choć na końcu usunięto pliki tymczasowe i cache. W tej samej instrukcji pobieranie i czyszczenie. Co decyduje o rozmiarze obrazu?',

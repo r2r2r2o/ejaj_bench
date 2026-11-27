@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key='csv-u-przyrost-wierszy', domain='csv',
-             difficulty=5,
+             level=6,
              tags=[],
              title='CSV: import dubluje wiersze przy każdym uruchomieniu (U)',
              prompt='Proces importuje plik CSV co godzinę i po kilku dniach tabela ma wielokrotnie więcej wierszy niż plik. Jak wykryć duplikaty i jak zaprojektować import?',

@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="vb-pulapka-on-error", domain="vbnet", kind="text", difficulty=2,
+    Task(key="vb-pulapka-on-error", domain="vbnet", kind="text", level=2,
              tags=["statyczna", "edge"],
              title="VB.NET: pułapka On Error Resume Next (VB6 vs VB.NET)",
              prompt=("Kod przeniesiony z VB6 ma instrukcję, która po każdym błędzie przechodzi do "

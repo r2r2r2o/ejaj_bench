@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="wcf-u-utrzymanie-uslugi", domain="wcf", difficulty=5,
+    Task(key="wcf-u-utrzymanie-uslugi", domain="wcf", level=6,
              tags=["statyczna"],
              title="WCF: usługa używana przez wiele aplikacji, brak planu rozwoju",
              prompt=(

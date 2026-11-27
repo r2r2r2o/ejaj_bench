@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.tasks._internal.ext import has_num
 
 _T: list[Task] = [
-    Task(key="crypto-mod-potegowanie", domain="kryptografia", difficulty=2, lang="pl",
+    Task(key="crypto-mod-potegowanie", domain="kryptografia", level=2, lang="pl",
          title="Kryptografia: potęgowanie modularne",
          prompt="Oblicz 2¹² mod 13. Format: `Wynik: <liczba>`.",
          max_tokens=350,

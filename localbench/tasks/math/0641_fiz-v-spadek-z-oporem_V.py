@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="fiz-v-spadek-z-oporem", domain="fizyka", difficulty=4,
+    Task(key="fiz-v-spadek-z-oporem", domain="fizyka", level=5,
              tags=["edge"],
              title="Fizyka: spadek z oporem powietrza (V)",
              prompt=(

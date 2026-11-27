@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key="py-h-is-a-rowne", domain="python",
-             difficulty=3, tags=["edge"],
+             level=4, tags=["edge"],
              title="Python: `is` działa, dopóki liczby są małe (H)",
              prompt=(
                  "W konsoli `a = 256; b = 256; a is b` daje `True`. Dla 257 wpisane w OSOBNYCH "

@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key='xml-u-schema-a-typ', domain='xml',
-             difficulty=5,
+             level=6,
              tags=[],
              title='XML: walidacja schematem odrzuca poprawny dokument (U)',
              prompt='Dokument wygląda poprawnie i przechodzi parsowanie, a walidacja schematem kończy się błędem typu. Co najczęściej się nie zgadza i jak to diagnozować?',

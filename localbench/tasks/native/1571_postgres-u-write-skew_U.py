@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="postgres-u-write-skew", domain="postgres", difficulty=5,
+    Task(key="postgres-u-write-skew", domain="postgres", level=6,
              tags=["edge"],
              title="PostgreSQL: dwa poprawne odczyty, niepoprawny wynik (U)",
              prompt=(

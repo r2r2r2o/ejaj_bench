@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key='csv-v-bom-na-poczatku', domain='csv',
-             difficulty=4,
+             level=5,
              tags=[],
              title='CSV: pierwsza kolumna nie znajduje nagłówka (V)',
              prompt='Plik CSV wczytany w programie ma nagłówek pozornie poprawny, ale odwołanie do pierwszej kolumny nie działa. Podgląd w edytorze wygląda dobrze. Co jest w pliku i jak to sprawdzić?',

@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="nuget-v-pakiet-prywatny", domain="nuget", difficulty=4,
+    Task(key="nuget-v-pakiet-prywatny", domain="nuget", level=5,
              tags=["statyczna"],
              title="NuGet: wewnętrzna biblioteka w publicznym kanale",
              prompt=(

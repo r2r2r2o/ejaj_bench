@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.tasks._internal.ext import kw
 
 _T: list[Task] = [
-    Task(key="ds-stos-kolejka", domain="struktury_danych", difficulty=1, lang="pl",
+    Task(key="ds-stos-kolejka", domain="struktury_danych", level=1, lang="pl",
          title="Struktury: stos vs kolejka (banalne)",
          prompt=("Czym różni się stos od kolejki? Podaj zasadę (LIFO/FIFO) i po jednym przykładzie "
                  "zastosowania dla każdej struktury."),

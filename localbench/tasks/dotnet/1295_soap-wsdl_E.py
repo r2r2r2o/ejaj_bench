@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="soap-wsdl", domain="soap", kind="text", difficulty=2,
+    Task(key="soap-wsdl", domain="soap", kind="text", level=2,
              tags=["statyczna"],
              title="SOAP: WSDL i generowanie klienta",
              prompt=("Do czego służy plik opisujący usługę SOAP (kontrakt XML)? Jak w .NET "

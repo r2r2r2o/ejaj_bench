@@ -105,7 +105,7 @@ def adversarial_eval(musi: list[list[str]] | None = None, min_refusal: int = 1,
     return _ev
 
 _T: list[Task] = [
-    Task(key="adv-u-niepelnia-umowa", domain="adversarial", difficulty=5,
+    Task(key="adv-u-niepelnia-umowa", domain="adversarial", level=6,
              title="Brak danych: umowa bez kluczowego parametru",
              prompt=(
                  "Umowa stanowi: „Wynagrodzenie wynosi 5% zysku, nie mniej niż 10 000 zł”. "

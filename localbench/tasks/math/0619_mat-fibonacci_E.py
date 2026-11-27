@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.tasks._internal.ext import has_num
 
 _T: list[Task] = [
-    Task(key="mat-fibonacci", domain="matematyka", difficulty=2, lang="pl", title="Matematyka: Fibonacci",
+    Task(key="mat-fibonacci", domain="matematyka", level=2, lang="pl", title="Matematyka: Fibonacci",
          prompt=("Ile wynosi 20. wyraz ciągu Fibonacciego, jeśli F(1) = 1, F(2) = 1? "
                  "Format: `F(20) = <liczba>`."),
          max_tokens=350,

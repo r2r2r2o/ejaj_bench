@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="wniosk-u-rozklad-nie-wynika-ze-zbioru", domain="wnioskowanie", difficulty=5,
+    Task(key="wniosk-u-rozklad-nie-wynika-ze-zbioru", domain="wnioskowanie", level=6,
              tags=["edge"],
              title="Wnioskowanie: suma własności nie daje własności sumy (U)",
              prompt=(

@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.tasks._internal.ext import seq
 
 _T: list[Task] = [
-    Task(key="mat-transpozycja", domain="macierze", difficulty=1, lang="pl",
+    Task(key="mat-transpozycja", domain="macierze", level=1, lang="pl",
          title="Macierze: transpozycja",
          prompt="Podaj transpozycję macierzy [[1, 2, 3], [4, 5, 6]]. Format: `Aᵀ = [[..],[..],[..]]`.",
          max_tokens=300,

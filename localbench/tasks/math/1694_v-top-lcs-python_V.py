@@ -8,7 +8,7 @@ from __future__ import annotations
 from localbench.tasks import Task, register
 
 _T: list[Task] = [
-    Task(key="v-top-lcs-python", domain="algorytmika", difficulty=4,
+    Task(key="v-top-lcs-python", domain="algorytmika", level=5,
              title="Algorytmika: najdłuższy wspólny podciąg (LCS)",
              prompt=(
                  "Napisz w Pythonie funkcję `lcs(a, b)` zwracającą DŁUGOŚĆ najdłuższego wspólnego "

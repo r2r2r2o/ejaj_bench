@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="wpf-u-dostepnosc-i-ux", domain="wpf", difficulty=5,
+    Task(key="wpf-u-dostepnosc-i-ux", domain="wpf", level=6,
              tags=["statyczna"],
              title="WPF: aplikacja nie działa z klawiaturą i czytnikiem ekranu",
              prompt=(

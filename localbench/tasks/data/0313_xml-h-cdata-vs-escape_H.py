@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="xml-h-cdata-vs-escape", domain="xml", difficulty=3, tags=["edge", "statyczna"],
+    Task(key="xml-h-cdata-vs-escape", domain="xml", level=4, tags=["edge", "statyczna"],
              title="XML: CDATA a encje (hard)",
              prompt=(
                  "Masz wstawić do XML fragment HTML z tagami (z `<` i `&` w treści). Opisz dwie "

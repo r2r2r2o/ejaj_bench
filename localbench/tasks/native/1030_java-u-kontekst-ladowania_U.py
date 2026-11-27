@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="java-u-kontekst-ladowania", domain="java", difficulty=5,
+    Task(key="java-u-kontekst-ladowania", domain="java", level=6,
              title="Java: klasa widzi inną kopię typu niż reszta aplikacji",
              prompt=(
                  "W aplikacji uruchomionej pod serwerem aplikacyjnym rzutowanie działa "

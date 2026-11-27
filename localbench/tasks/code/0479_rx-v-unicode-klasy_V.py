@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="rx-v-unicode-klasy", domain="regex", difficulty=4,
+    Task(key="rx-v-unicode-klasy", domain="regex", level=5,
              title="Regex: litery spoza alfabetu łacińskiego",
              prompt=(
                  "Wzorzec `[a-z]` nie łapie polskich znaków ani cyrylicy. Opisz, jak pisać klasy "

@@ -10,7 +10,7 @@ from localbench.tasks._internal.grpc_review import flow_eval
 
 _T: list[Task] = [
     Task(key='grpc-u-backpressure-strumien', domain='grpc',
-             difficulty=5,
+             level=6,
              tags=['statyczna'],
              title='gRPC: strumień bez kontroli tempa (U)',
              prompt='Serwer wysyła strumień danych szybciej, niż klient je przetwarza, i pamięć rośnie. Kto kontroluje tempo w gRPC i co trzeba zrobić po obu stronach?',

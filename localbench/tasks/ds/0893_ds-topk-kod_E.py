@@ -8,7 +8,7 @@ from __future__ import annotations
 from localbench.tasks import Task, register
 
 _T: list[Task] = [
-    Task(key="ds-topk-kod", domain="struktury_danych", difficulty=2, lang="pl",
+    Task(key="ds-topk-kod", domain="struktury_danych", level=2, lang="pl",
          title="Struktury: k największych elementów (kopiec)",
          prompt=("Napisz `top_k(xs, k)`, która zwraca k największych elementów malejąco (użyj heapq). "
                  "Zwróć kod w ```python."),

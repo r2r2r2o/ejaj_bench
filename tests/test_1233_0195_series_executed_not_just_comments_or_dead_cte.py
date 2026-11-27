@@ -5,6 +5,8 @@ Kod przepisany verbatim; współdzielone helpery/stałe modułu zostały skopiow
 
 from localbench.quality import _evaluate
 from localbench.tasks import get_task
+import pytest
+pytestmark = [pytest.mark.toolchain]
 
 def test_0195_series_executed_not_just_comments_or_dead_cte():
     task = get_task('pg-generate-series')

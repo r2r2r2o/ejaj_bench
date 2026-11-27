@@ -19,7 +19,7 @@ def _xpath(text: str) -> tuple[float, str]:
 
 _T: list[Task] = [
     Task(
-        key="xml-xpath", domain="xml", difficulty=2, lang="pl",
+        key="xml-xpath", domain="xml", level=2, lang="pl",
         title="XPath: wybór węzłów",
         prompt=(
             "Masz dokument XML:\n"

@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="en-h-countable", domain="angielski", difficulty=3, tags=["edge", "statyczna"],
+    Task(key="en-h-countable", domain="angielski", level=4, tags=["edge", "statyczna"],
              title="English: countable vs uncountable quantifiers (hard)",
              prompt=(
                  "Popraw zdanie: „She gave me many informations and few advices”. Wyjaśnij regułę "

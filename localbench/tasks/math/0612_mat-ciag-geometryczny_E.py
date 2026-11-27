@@ -18,7 +18,7 @@ def _geometric(text: str) -> tuple[float, str]:
     return (1.0, "q = 2") if q == 2 else (0.0, "oczekiwano q = 2")
 
 _T: list[Task] = [
-    Task(key="mat-ciag-geometryczny", domain="matematyka", difficulty=2, lang="pl", title="Matematyka: ciąg geometryczny",
+    Task(key="mat-ciag-geometryczny", domain="matematyka", level=2, lang="pl", title="Matematyka: ciąg geometryczny",
          prompt=("W ciągu geometrycznym a2 = 6, a5 = 48. Ile wynosi iloraz q? Format: `q = <liczba>`."),
          max_tokens=350,
          evaluator=lambda t, _="": _geometric(t),

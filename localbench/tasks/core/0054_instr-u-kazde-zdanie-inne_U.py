@@ -31,7 +31,7 @@ def _cztery_zdania(text: str, _reference: str = '') -> tuple[float, str]:
 
 _T: list[Task] = [
     Task(key='instr-u-kazde-zdanie-inne', domain='instrukcje',
-             difficulty=5,
+             level=6,
              tags=[],
              title='Instrukcje: każde zdanie z innym początkiem (U)',
              prompt='Napisz cztery zdania o elastycznej organizacji obowiązków. Każde zdanie musi zaczynać się inną literą, żadne nie może zawierać litery „w”, a ostatnie musi kończyć się słowem „efekty”.',

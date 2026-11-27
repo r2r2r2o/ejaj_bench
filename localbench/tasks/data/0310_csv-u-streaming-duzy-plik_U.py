@@ -25,7 +25,7 @@ def _bounded_csv_eval(baza):
     return _ev
 
 _T: list[Task] = [
-    Task(key="csv-u-streaming-duzy-plik", domain="csv", difficulty=5, tags=["statyczna"],
+    Task(key="csv-u-streaming-duzy-plik", domain="csv", level=6, tags=["statyczna"],
              title="CSV: 20 GB w strumieniu i agregacja (ultra hard)",
              prompt=(
                  "Masz plik CSV 20 GB i 4 GB RAM. Trzeba policzyć sumę i średnią po kolumnie "

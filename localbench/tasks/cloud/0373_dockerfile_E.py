@@ -56,7 +56,7 @@ def _required_checks(checks: dict[str, bool]) -> tuple[float, str]:
 
 _T: list[Task] = [
     Task(
-        key="dockerfile", domain="terraform", difficulty=2, lang="pl", tags=["docker"],
+        key="dockerfile", domain="terraform", level=2, lang="pl", tags=["docker"],
         title="Dockerfile: wieloetapowy build",
         prompt=(
             "Napisz wieloetapowy Dockerfile dla aplikacji Python (FastAPI): etap build z instalacją zależności, "

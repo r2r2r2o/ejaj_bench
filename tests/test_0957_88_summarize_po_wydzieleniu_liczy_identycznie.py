@@ -14,13 +14,13 @@ def test_88_summarize_po_wydzieleniu_liczy_identycznie():
     """Aliasy liczą identycznie i są odporne na tekstowe pola wyników."""
     from localbench import quality, scoring
     recs = [
-        {"key": "a", "domain": "python", "difficulty": 1, "level": 1,
+        {"key": "a", "domain": "python", "level": 1,
          "score": 1.0, "detail": "ok", "wall_s": 2.0, "tokens_out": 10},
-        {"key": "b", "domain": "python", "difficulty": 4, "level": "4",
+        {"key": "b", "domain": "python", "level": "4",
          "score": "0.5", "detail": "częściowo", "wall_s": 3.0},
-        {"key": "c", "domain": "git", "difficulty": 2, "level": 2,
+        {"key": "c", "domain": "git", "level": 2,
          "score": 1.0, "error": True, "detail": "BLAD: serwer"},
-        {"key": "d", "domain": "git", "difficulty": 2, "level": 2,
+        {"key": "d", "domain": "git", "level": 2,
          "score": 1.0, "error": True,
          "detail": "POMINIĘTO: INFRASTRUKTURA (brak kompilatora)"},
     ]

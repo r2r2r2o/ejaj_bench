@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have, reject_specific_claim
 
 _T: list[Task] = [
-    Task(key="pbi-model-gwiazda", domain="powerbi", kind="text", difficulty=2,
+    Task(key="pbi-model-gwiazda", domain="powerbi", kind="text", level=2,
              tags=["statyczna"],
              title="Power BI: model gwiazdy i relacje",
              prompt=("Wyjaśnij, dlaczego w Power BI zaleca się schemat z centralną tabelą zdarzeń "

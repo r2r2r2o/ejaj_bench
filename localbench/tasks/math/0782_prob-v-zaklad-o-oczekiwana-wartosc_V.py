@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="prob-v-zaklad-o-oczekiwana-wartosc", domain="probabilistyka", difficulty=4,
+    Task(key="prob-v-zaklad-o-oczekiwana-wartosc", domain="probabilistyka", level=5,
              tags=["edge"],
              title="Probabilistyka: gra o nieskończonej wartości oczekiwanej (V)",
              prompt=(

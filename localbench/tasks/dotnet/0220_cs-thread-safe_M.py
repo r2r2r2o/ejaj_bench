@@ -34,7 +34,7 @@ CS_ONLY = "Zwróć tylko kod C# w bloku ```csharp, bez wyjaśnień."
 
 _T: list[Task] = [
     Task(
-        key="cs-thread-safe", domain="csharp", difficulty=3, lang="pl",
+        key="cs-thread-safe", domain="csharp", level=3, lang="pl",
         title="Współbieżność: thread-safe licznik",
         prompt=(
             "Napisz klasę `Counter` z metodą `void Increment()` i `int Value { get; }`, bezpieczną "

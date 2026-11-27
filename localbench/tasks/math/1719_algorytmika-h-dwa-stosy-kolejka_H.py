@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="algorytmika-h-dwa-stosy-kolejka", domain="algorytmika", difficulty=3,
+    Task(key="algorytmika-h-dwa-stosy-kolejka", domain="algorytmika", level=4,
              tags=["edge"],
              title="Algorytmika: kolejka z dwóch stosów (H)",
              prompt=(

@@ -8,7 +8,7 @@ from __future__ import annotations
 from localbench.tasks import Task, register
 
 _T: list[Task] = [
-    Task(key="java-pulapka-equals", domain="java", kind="java", difficulty=3, tags=["edge"],
+    Task(key="java-pulapka-equals", domain="java", kind="java", level=4, tags=["edge"],
              title="Pułapka Java: == vs equals",
              prompt=("Napisz klasę `Main`, która zbuduje dwa napisy `\"abc\"` przez `new String(...)` "
                      "i wypisze wynik porównania `==` jako `==: false`, a `equals` jako `equals: true`."

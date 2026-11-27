@@ -870,6 +870,11 @@ def cmd_resume(args) -> int:
         zadania_modeli[m["name"]] = {t["key"]: t for t in rekordy}
         kolejnosc_modeli[m["name"]] = [t["key"] for t in rekordy]
 
+    # (#10) Wspólny mianownik: zapamiętaj status piaskownicy pliku bazowego,
+    # żeby odróżnić dokończenie TEGO SAMEGO przebiegu od łatki z innej maszyny.
+    from .sandbox_stamp import status_id_z_dokumentu
+    _baz_sid = status_id_z_dokumentu(base)
+
     łatki: list[dict] = []
     for path in args.patch:
         if not os.path.exists(path):
@@ -880,6 +885,17 @@ def cmd_resume(args) -> int:
         except ValueError as exc:
             print(f"BŁĄD: {exc}")
             return 2
+        # (#10) Łatka z innej piaskownicy (inne jądro/izolacja/tryb) to NIE
+        # jest dokończenie tego samego pomiaru. RunSpec i tak odmawia przy
+        # różnym spec_id; tu ostrzegamy także wtedy, gdy oba pliki są starszego
+        # formatu bez RunSpecu, ale niosą jawny `sandbox_status`.
+        _lat_sid = status_id_z_dokumentu(data)
+        if _baz_sid and _lat_sid and _lat_sid != _baz_sid:
+            # Pełne `status_id` — skrót `[:12]` ucinał właśnie wyróżnik
+            # (`sbx-maszyna-A` vs `sbx-maszyna-B` wyglądały identycznie).
+            print(f"UWAGA: {path}: inna piaskownica ({_lat_sid} vs "
+                  f"{_baz_sid} w {args.base}) — łatka pochodzi z innych "
+                  f"warunków izolacji; wynik nie ma jednego mianownika")
         # Latka musi byc obiektem z obiektowym `quality`. `models: ["tekst"]` dalo
         # `AttributeError: 'str' object has no attribute 'get'`, a `quality: "..."` —
         # to samo nizej, przy `.get("tasks")`. Oba to surowe tracebacki bez
@@ -1030,7 +1046,7 @@ def cmd_resume(args) -> int:
     # produkowało plik bez `run_spec_id` — następne scalenie traktowałoby go
     # jako legacy i znów można byłoby dokleić dowolny inny przebieg.
     for pole in ("schema_version", "states_schema", "run_spec_id", "run_spec_ref",
-                 "runspec_path", "planned_keys", "states"):
+                 "runspec_path", "planned_keys", "states", "sandbox_status"):
         if pole in q and q[pole] is not None:
             q_new[pole] = q[pole]
     if not q_new.get("run_spec_id"):
@@ -1040,6 +1056,8 @@ def cmd_resume(args) -> int:
                              "planned_keys", "states", "states_schema", "schema_version"):
                     if pole in z and z[pole] is not None:
                         q_new.setdefault(pole, z[pole])
+                if z.get("sandbox_status") and not q_new.get("sandbox_status"):
+                    q_new["sandbox_status"] = z["sandbox_status"]
                 break
     if isinstance(q_new.get("states"), dict):
         for t in tasks:
@@ -1076,6 +1094,11 @@ def cmd_resume(args) -> int:
     _meta_out = base.setdefault("meta", {})
     _meta_out["schema_version"] = SCHEMA_VERSION
     _meta_out["run_spec_ids"] = sorted(spec_ids_from_document(base))
+    # (#10) `resume` to dokończenie jednego przebiegu na jednej maszynie:
+    # zachowaj status z pliku bazowego, a gdy go nie ma (starszy format) —
+    # dopisz status maszyny, na której kończymy. Plik wynikowy zawsze go ma.
+    from .sandbox_stamp import ensure_sandbox_status
+    ensure_sandbox_status(_meta_out)
     save_json(base, args.out)
     if scalone_inne:
         print(f"Scalono {len(tasks)} zadań ({len(scored)} ocenionych) -> {args.out} "

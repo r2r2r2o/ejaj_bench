@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="linux-v-inode-wyczerpanie", domain="linux", difficulty=4,
+    Task(key="linux-v-inode-wyczerpanie", domain="linux", level=5,
              title="Linux: brak miejsca mimo wolnego dysku",
              prompt=(
                  "Zapis pliku kończy się komunikatem o braku miejsca, choć narzędzie do zajętości "

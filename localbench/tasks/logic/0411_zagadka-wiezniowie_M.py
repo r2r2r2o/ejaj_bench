@@ -17,7 +17,7 @@ def _eval_hats(text: str) -> tuple[float, str]:
 
 _T: list[Task] = [
     Task(
-        key="zagadka-wiezniowie", domain="logika", difficulty=3, lang="pl", tags=["zagadka"],
+        key="zagadka-wiezniowie", domain="logika", level=3, lang="pl", tags=["zagadka"],
         title="Zagadka: kolor kapelusza",
         prompt=(
             "Trzej więźniowie w rzędzie mają kapelusze: A widzi B i C, B widzi C, C nie widzi nikogo. "

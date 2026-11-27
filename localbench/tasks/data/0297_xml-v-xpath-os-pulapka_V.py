@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="xml-v-xpath-os-pulapka", domain="xml", difficulty=4, tags=["statyczna"],
+    Task(key="xml-v-xpath-os-pulapka", domain="xml", level=5, tags=["statyczna"],
              title="XML: XPath i pułapka `//` (very hard)",
              prompt=(
                  "Masz dokument z zagnieżdżonymi sekcjami: `<doc><sec><sec><item/></sec>"

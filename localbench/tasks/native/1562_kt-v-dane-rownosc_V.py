@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="kt-v-dane-rownosc", domain="kotlin", difficulty=4,
+    Task(key="kt-v-dane-rownosc", domain="kotlin", level=5,
              title="Kotlin: dwa identyczne obiekty nie są równe w zbiorze",
              prompt=(
                  "Dwa obiekty z tymi samymi wartościami pól nie są traktowane jako ten sam "

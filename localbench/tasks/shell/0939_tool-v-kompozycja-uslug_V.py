@@ -34,7 +34,7 @@ def _compose_service_connection(text: str, reference: str = '') -> tuple[float, 
     )
 
 _T: list[Task] = [
-    Task(key="tool-v-kompozycja-uslug", domain="narzedzia", difficulty=4,
+    Task(key="tool-v-kompozycja-uslug", domain="narzedzia", level=5,
              title="Narzędzia: usługi widzą się nawzajem albo nie",
              prompt=(
                  "W Docker Compose klient łączy się z inną usługą po jej nazwie w jednej "

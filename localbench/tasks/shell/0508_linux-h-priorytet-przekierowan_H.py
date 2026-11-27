@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 from localbench.tasks._internal.shard07_review import redirection
 
 _T: list[Task] = [
-    Task(key="linux-h-priorytet-przekierowan", domain="linux", difficulty=3, tags=["edge", "statyczna"],
+    Task(key="linux-h-priorytet-przekierowan", domain="linux", level=4, tags=["edge", "statyczna"],
              title="Linux: kolejność przekierowań i deskryptorów",
              prompt=(
                  "Polecenie ma zapisać jednocześnie komunikaty zwykłe i błędy do jednego pliku. "

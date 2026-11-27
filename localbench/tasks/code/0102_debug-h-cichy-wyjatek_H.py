@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="debug-h-cichy-wyjatek", domain="debug", difficulty=3, tags=["edge", "statyczna"],
+    Task(key="debug-h-cichy-wyjatek", domain="debug", level=4, tags=["edge", "statyczna"],
              title="Debug: połknięty wyjątek (hard)",
              prompt=(
                  "Program kończy pracę z pustym wynikiem i bez błędu, choć dane wejściowe są złe. "

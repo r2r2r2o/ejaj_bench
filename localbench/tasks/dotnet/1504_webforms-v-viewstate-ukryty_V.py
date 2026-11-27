@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key='webforms-v-viewstate-ukryty', domain='webforms',
-             difficulty=4,
+             level=5,
              tags=['statyczna'],
              title='WebForms: dane giną mimo `ViewState` (V)',
              prompt='Kontrolka trzyma listę wyborów w `ViewState`, ale po ogłoszeniu zmiany przez zdarzenie wyboru lista jest pusta. Co dzieje się z `ViewState` i jak temu zapobiec?',

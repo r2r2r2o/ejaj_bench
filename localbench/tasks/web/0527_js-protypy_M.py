@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.tasks._internal.ext import kw
 
 _T: list[Task] = [
-    Task(key="js-protypy", domain="javascript", difficulty=3, lang="pl", title="JS: prototypy i class",
+    Task(key="js-protypy", domain="javascript", level=3, lang="pl", title="JS: prototypy i class",
          prompt=("Dlaczego dodawanie metody do `Array.prototype` jest ryzykowne? Podaj dwa konkretne problemy "
                  "(`for...in`, kolizje z natywnymi). Maksymalnie 3 zdania."),
          max_tokens=400,

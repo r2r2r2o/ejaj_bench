@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.tasks._internal.ext import kw
 
 _T: list[Task] = [
-    Task(key="tool-systemd-unit", domain="narzedzia", difficulty=3, lang="pl",
+    Task(key="tool-systemd-unit", domain="narzedzia", level=3, lang="pl",
          title="Narzędzia: systemd — unit usługi",
          prompt=("Napisz minimalny unit systemd dla usługi `/usr/local/bin/api`, uruchamianej po sieci, "
                  "z automatycznym restartem po błędzie i włączanej przy starcie systemu. "

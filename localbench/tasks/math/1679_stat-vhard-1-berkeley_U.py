@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="stat-vhard-1-berkeley", domain="statystyka", difficulty=5,
+    Task(key="stat-vhard-1-berkeley", domain="statystyka", level=6,
              tags=["edge"],
              title="Statystyka: paradoks Berkeley na liczbach (ekstremalne)",
              prompt=("Przyjęcia na dwa kierunki:\n"

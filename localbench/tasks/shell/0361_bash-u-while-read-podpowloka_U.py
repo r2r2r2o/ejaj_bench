@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key='bash-u-while-read-podpowloka', domain='bash',
-             difficulty=5,
+             level=6,
              tags=[],
              title='Bash: pętla czyta dane, a licznik zostaje zero (U)',
              prompt='Skrypt czyta plik w pętli i zwiększa licznik, po pętli licznik wynosi zero, choć wiersze zostały przetworzone. Co jest przyczyną i jakie są dwa sposoby naprawy?',

@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key="postgres-h-jsonb-bez-indeksu", domain="postgres",
-             difficulty=3, tags=["edge"],
+             level=4, tags=["edge"],
              title="PostgreSQL: jsonb jest, indeks jest, a zapytanie skanuje (H)",
              prompt=(
                  "Tabela ma kolumnę `jsonb` i indeks GIN na całej kolumnie. Zapytanie "

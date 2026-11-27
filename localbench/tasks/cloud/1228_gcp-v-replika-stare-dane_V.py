@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="gcp-v-replika-stare-dane", domain="gcp", difficulty=4,
+    Task(key="gcp-v-replika-stare-dane", domain="gcp", level=5,
              tags=["statyczna"],
              title="GCP: po zapisie odczyt zwraca starą wartość",
              prompt=(

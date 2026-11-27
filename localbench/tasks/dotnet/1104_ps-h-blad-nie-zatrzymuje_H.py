@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="ps-h-blad-nie-zatrzymuje", domain="powershell", difficulty=3,
+    Task(key="ps-h-blad-nie-zatrzymuje", domain="powershell", level=4,
              tags=["edge", "statyczna"],
              title="PowerShell: skrypt kończy się sukcesem mimo błędów w środku",
              prompt=(

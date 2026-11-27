@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key='tool-u-pipefail-kod-wyjscia', domain='narzedzia',
-             difficulty=5,
+             level=6,
              tags=[],
              title='Narzędzia: potok zwraca sukces przy błędzie (U)',
              prompt='Skrypt sprawdza kod wyjścia polecenia w potoku, ale błąd pośredniego etapu nie jest wykrywany, a skrypt kończy się sukcesem. Co decyduje o kodzie potoku i jak to naprawić?',

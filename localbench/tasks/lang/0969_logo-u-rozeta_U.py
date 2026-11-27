@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="logo-u-rozeta", domain="logo", difficulty=5,
+    Task(key="logo-u-rozeta", domain="logo", level=6,
              title="Logo: rozeta z obróconych figur",
              prompt=(
                  "Narysuj rozetę z dwunastoma ramionami: każde ramię to figura foremna o trzech "

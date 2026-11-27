@@ -8,7 +8,7 @@ from __future__ import annotations
 from localbench.tasks import Task, register
 
 _T: list[Task] = [
-    Task(key="cpp-mapa-czestosc", domain="cpp", kind="cpp", difficulty=3,
+    Task(key="cpp-mapa-czestosc", domain="cpp", kind="cpp", level=3,
              title="C++: std::map — częstości",
              prompt=("Policz częstości znaków w napisie `\"aba\"` używając `std::map<char,int>` "
                      "i wypisz: `a=2` oraz `b=1` (rosnąco po znaku). Zwróć kod w ```cpp."),

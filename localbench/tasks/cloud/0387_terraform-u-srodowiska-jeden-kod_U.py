@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="terraform-u-srodowiska-jeden-kod", domain="terraform", difficulty=5, tags=["statyczna"],
+    Task(key="terraform-u-srodowiska-jeden-kod", domain="terraform", level=6, tags=["statyczna"],
              title="Terraform: dev/prod z jednego kodu (ultra hard)",
              prompt=(
                  "Trzeba utrzymać trzy środowiska z tego samego kodu, bez rozjeżdżania się "

@@ -9,7 +9,7 @@ from localbench.tasks import contains_all, Task, register
 
 _T: list[Task] = [
     Task(
-        key="pl-skladnia", domain="polski", difficulty=3,
+        key="pl-skladnia", domain="polski", level=3,
         title="Analiza składniowa",
         prompt=(
             "W zdaniu: 'Wczoraj wieczorem dziewczynka podarowała koleżance książkę.' wskaż podmiot, "

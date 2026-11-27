@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="olap-v-windows-vs-groupby", domain="olap", difficulty=4, tags=["statyczna"],
+    Task(key="olap-v-windows-vs-groupby", domain="olap", level=5, tags=["statyczna"],
              title="OLAP: okno a GROUP BY (very hard)",
              prompt=(
                  "Masz tabelę sprzedaży i chcesz w jednym zapytaniu pokazać kwotę każdej transakcji "

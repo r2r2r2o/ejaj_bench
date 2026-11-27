@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="kt-h-funkcja-rozszerzajaca", domain="kotlin", difficulty=3,
+    Task(key="kt-h-funkcja-rozszerzajaca", domain="kotlin", level=4,
              tags=["edge"],
              title="Kotlin: własna funkcja dla typu nie jest widoczna w innym pliku",
              prompt=(

@@ -9,7 +9,7 @@ from localbench.tasks import number_is, Task, register
 
 _T: list[Task] = [
     Task(
-        key="rozum-zbiornik", domain="rozumowanie", difficulty=3,
+        key="rozum-zbiornik", domain="rozumowanie", level=3,
         title="Problem z kranami",
         prompt=(
             "Do pustego zbiornika woda wpływa dwoma kranami: pierwszy napełniłby go w 6 godzin, "

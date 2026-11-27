@@ -32,7 +32,7 @@ def _salt_entropy(text: str) -> tuple[float, str]:
     return hits / len(parts), " | ".join(notes)
 
 _T: list[Task] = [
-    Task(key="crypto-pulapka-sol-sila", domain="kryptografia", difficulty=3, lang="pl", tags=["edge"],
+    Task(key="crypto-pulapka-sol-sila", domain="kryptografia", level=4, lang="pl", tags=["edge"],
          title="Pułapka: sól nie zastępuje entropii",
          prompt=("Hasło to `qwerty123`. Czy dodanie losowej soli sprawi, że stanie się ono bezpieczne "
                  "przy ataku słownikowym online? Odpowiedz tak/nie i uzasadnij w dwóch zdaniach."),

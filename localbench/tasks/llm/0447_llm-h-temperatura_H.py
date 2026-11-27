@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="llm-h-temperatura", domain="llm", difficulty=3, tags=["edge", "statyczna"],
+    Task(key="llm-h-temperatura", domain="llm", level=4, tags=["edge", "statyczna"],
              title="LLM: temperatura a faktyczność (hard)",
              prompt=(
                  "Zespół obniża temperaturę z 0,9 do 0,1, żeby model przestał halucynować.\n"

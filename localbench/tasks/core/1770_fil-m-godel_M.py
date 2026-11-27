@@ -49,7 +49,7 @@ def _logika(prawda: list[str], falsz: list[str] | None = None,
     return _ev
 
 _T: list[Task] = [
-    Task(key="fil-m-godel", domain="filozofia", difficulty=3,
+    Task(key="fil-m-godel", domain="filozofia", level=3,
              title="Logika: pierwsze twierdzenie Gödla",
              prompt=(
                  "Co mówi pierwsze twierdzenie o niezupełności Gödla? Wskaż, czego "

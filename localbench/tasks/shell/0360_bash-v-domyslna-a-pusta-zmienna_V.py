@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key='bash-v-domyslna-a-pusta-zmienna', domain='bash',
-             difficulty=4,
+             level=5,
              tags=[],
              title='Bash: `${x:-y}` a `${x-y}` (V)',
              prompt='Skrypt ma użyć wartości domyślnej, gdy zmienna jest pusta. W jednym miejscu działa, w innym nie. Wyjaśnij różnicę między dwoma wariantami rozszerzenia i kiedy który stosować.',

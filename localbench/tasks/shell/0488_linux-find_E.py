@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.tasks._internal.ext import kw
 
 _T: list[Task] = [
-    Task(key="linux-find", domain="linux", difficulty=2, lang="pl", title="Linux: find + exec",
+    Task(key="linux-find", domain="linux", level=2, lang="pl", title="Linux: find + exec",
          prompt=("Napisz polecenie `find`, które znajdzie w `/var/log` wszystkie pliki `.log` starsze niż 7 dni "
                  "i każdy usunie. Musi być bezpieczne przy pustej liście i obsługiwać nazwy ze spacjami.\n"
                  "Zwróć polecenie w ```bash."),

@@ -8,7 +8,7 @@ from __future__ import annotations
 from localbench.tasks import Task, register
 
 _T: list[Task] = [
-    Task(key="v-top-mnozenie-macierzy", domain="macierze", difficulty=4,
+    Task(key="v-top-mnozenie-macierzy", domain="macierze", level=5,
              title="Macierze: mnożenie i ślad iloczynu",
              prompt=(
                  "Dane są macierze A = [[1, 2], [3, 4]] i B = [[5, 6], [7, 8]]. "

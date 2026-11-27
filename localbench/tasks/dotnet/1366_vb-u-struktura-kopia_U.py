@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="vb-u-struktura-kopia", domain="vbnet", tags=["statyczna"], difficulty=5,
+    Task(key="vb-u-struktura-kopia", domain="vbnet", tags=["statyczna"], level=6,
              title="VB.NET: struktura przekazana do metody",
              prompt=(
                  "Struktura z polem publicznym jest przekazywana do metody, a zmiana pola w metodzie "

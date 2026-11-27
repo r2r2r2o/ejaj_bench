@@ -21,7 +21,7 @@ def _statek_kryterium(text: str, _reference: str = '') -> tuple[float, str]:
     return 0.0, 'brak powiązania kryterium z uzasadnionym wyborem statku'
 
 _T: list[Task] = [
-    Task(key="fil-h-identycznosc", domain="filozofia", difficulty=3, tags=["edge"],
+    Task(key="fil-h-identycznosc", domain="filozofia", level=4, tags=["edge"],
              title="Metafizyka: statek Tezeusza",
              prompt=(
                  "Statek Tezeusza: wymieniamy po kolei wszystkie deski. Potem z "

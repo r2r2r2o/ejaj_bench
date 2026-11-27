@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="llm-h-finish-length", domain="llm", difficulty=3, tags=["edge", "statyczna"],
+    Task(key="llm-h-finish-length", domain="llm", level=4, tags=["edge", "statyczna"],
              title="LLM: odpowiedź ucięta przez limit",
              prompt=(
                  "Odpowiedź urywa się w połowie zdania, a w metadanych widać, że model przestał "

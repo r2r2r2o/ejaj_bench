@@ -9,7 +9,7 @@ from localbench.tasks import any_group, Task, register
 
 _T: list[Task] = [
     Task(
-        key="prog-async", domain="programowanie", difficulty=3, lang="pl",
+        key="prog-async", domain="programowanie", level=3, lang="pl",
         title="Współbieżność: async vs wątki",
         prompt=(
             "Czym różni się model async/await od wątków? W jakim przypadku async jest lepszy, a kiedy gorszy? "

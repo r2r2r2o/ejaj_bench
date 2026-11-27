@@ -42,7 +42,7 @@ def _xml_ns_eval(baza) -> "callable":
     return _ev
 
 _T: list[Task] = [
-    Task(key="xml-h-namespaces", domain="xml", difficulty=3, tags=["edge", "statyczna"],
+    Task(key="xml-h-namespaces", domain="xml", level=4, tags=["edge", "statyczna"],
              title="XML: przestrzenie nazw (hard)",
              prompt=(
                  "Dokument ma `<root xmlns:a=\"urn:x\" xmlns:b=\"urn:x\"><a:t/><b:t/></root>`. "

@@ -21,7 +21,7 @@ def _demorgan(text: str) -> tuple[float, str]:
     return 0.0, "niepoprawna negacja"
 
 _T: list[Task] = [
-    Task(key="log-negacja-zlozona", domain="logika", difficulty=2, lang="pl",
+    Task(key="log-negacja-zlozona", domain="logika", level=2, lang="pl",
          title="Logika: negacja zdania złożonego",
          prompt=("Zapisz negację zdania „Pada deszcz i jest zimno” w postaci bez słowa „nie” na początku "
                  "(użyj praw de Morgana). Format: `Negacja: <zdanie>`."),

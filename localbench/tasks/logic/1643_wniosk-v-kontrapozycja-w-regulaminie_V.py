@@ -10,7 +10,7 @@ from localbench.static_eval import must_have, reject_specific_claim
 
 _T: list[Task] = [
     Task(key="wniosk-v-kontrapozycja-w-regulaminie", domain="wnioskowanie",
-             difficulty=4,
+             level=5,
              title="Wnioskowanie: co wynika z „jeśli…, to…” w regulaminie (V)",
              prompt=(
                  "Regulamin mówi: „Jeśli wniosek wpłynie po terminie, nie zostanie rozpatrzony”. "

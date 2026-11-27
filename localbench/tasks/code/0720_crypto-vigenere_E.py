@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.tasks._internal.ext import kw
 
 _T: list[Task] = [
-    Task(key="crypto-vigenere", domain="kryptografia", difficulty=2, lang="pl",
+    Task(key="crypto-vigenere", domain="kryptografia", level=2, lang="pl",
          title="Kryptografia: szyfr Vigenère'a",
          prompt=("Zaszyfruj `ATTACKATDAWN` szyfrem Vigenère'a z kluczem `LEMON` (A=0). "
                  "Format: `Szyfrogram: <WIELKIE_LITERY>`."),

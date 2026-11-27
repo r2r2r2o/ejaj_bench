@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key='macierze-h-sluch-wierszy', domain='macierze', difficulty=3, tags=["edge"],
+    Task(key='macierze-h-sluch-wierszy', domain='macierze', level=4, tags=["edge"],
              title='Macierze: ślad a wyznacznik (H)',
              prompt='Dwie macierze 2×2 mają ten sam wyznacznik i ten sam ślad, a mimo to są różne. Co odróżnia je wymiarowo i ile stopni swobody ma macierz 2×2?',
              max_tokens=900,

@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="ts-h-satisfies", domain="typescript", difficulty=3, tags=["edge", "statyczna"],
+    Task(key="ts-h-satisfies", domain="typescript", level=4, tags=["edge", "statyczna"],
              title="TypeScript: `satisfies` zamiast adnotacji",
              prompt=(
                  "Masz `const cfg = { retries: 3, mode: 'fast' }`. Chcesz, by klucze były "

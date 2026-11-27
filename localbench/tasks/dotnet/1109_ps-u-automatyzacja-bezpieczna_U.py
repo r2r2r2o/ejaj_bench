@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="ps-u-automatyzacja-bezpieczna", domain="powershell", difficulty=5,
+    Task(key="ps-u-automatyzacja-bezpieczna", domain="powershell", level=6,
              tags=["statyczna"],
              title="PowerShell: skrypty operacyjne bez kontroli wersji i uprawnień",
              prompt=(

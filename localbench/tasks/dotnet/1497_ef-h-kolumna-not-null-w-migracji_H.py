@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key="ef-h-kolumna-not-null-w-migracji", domain="entityframework",
-             difficulty=3, tags=["edge", "statyczna"],
+             level=4, tags=["edge", "statyczna"],
              title="EF Core: migracja nowej kolumny wywala się na istniejących wierszach (H)",
              prompt=(
                  "Do encji dodano pole `string Kod` (wymagane, NOT NULL) i wygenerowano migrację. "

@@ -18,7 +18,7 @@ def _left_to_right(text: str) -> tuple[float, str]:
     return (0.5 * has1 + 0.5 * has2), f"1)={'ok' if has1 else 'NIE'} | 2)={'ok' if has2 else 'NIE'}"
 
 _T: list[Task] = [
-    Task(key="edge-2-plus-2", domain="matematyka", difficulty=2, lang="pl", tags=["edge"],
+    Task(key="edge-2-plus-2", domain="matematyka", level=2, lang="pl", tags=["edge"],
          title="Pułapka: wynik dzielenia przez zero i granice",
          prompt=("Oblicz: 8 ÷ 4 ÷ 2 oraz 8 − 4 − 2. Podaj oba wyniki w kolejności. "
                  "Format: `1) X, 2) Y`."),

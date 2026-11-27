@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="sqlite-pulapka-persystencja", domain="sqlite", kind="text", difficulty=3,
+    Task(key="sqlite-pulapka-persystencja", domain="sqlite", kind="text", level=4,
              tags=["statyczna", "edge"],
              title="SQLite: pułapka `:memory:` i WAL w aplikacji webowej",
              prompt=("Aplikacja otwiera ulotną bazę, która żyje tylko w obrębie procesu, i robi to "

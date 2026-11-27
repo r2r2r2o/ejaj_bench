@@ -8,7 +8,7 @@ from __future__ import annotations
 from localbench.tasks import Task, register
 
 _T: list[Task] = [
-    Task(key="c-pulapka-dzielenie", domain="c", kind="c", difficulty=3, tags=["edge"],
+    Task(key="c-pulapka-dzielenie", domain="c", kind="c", level=4, tags=["edge"],
              title="Pułapka C: dzielenie całkowite",
              prompt=("W C `7 / 2` to 3, a `7 % 2` to 1. Napisz program, który wypisze oba wyniki "
                      "w formacie `7/2=3 7%2=1` oraz **poprawny** wynik zmiennoprzecinkowy "

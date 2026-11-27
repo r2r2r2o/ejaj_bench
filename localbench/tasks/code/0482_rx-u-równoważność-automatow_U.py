@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="rx-u-równoważność-automatow", domain="regex", difficulty=5,
+    Task(key="rx-u-równoważność-automatow", domain="regex", level=6,
              title="Regex: dlaczego dwa silniki dają różne wyniki",
              prompt=(
                  "Ten sam wzorzec i ten sam tekst dają różne dopasowania w dwóch bibliotekach. "

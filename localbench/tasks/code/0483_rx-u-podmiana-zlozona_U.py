@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="rx-u-podmiana-zlozona", domain="regex", difficulty=5,
+    Task(key="rx-u-podmiana-zlozona", domain="regex", level=6,
              title="Regex: wieloetapowa normalizacja tekstu",
              prompt=(
                  "Trzeba ujednolicić zapis numerów telefonów z wielu źródeł: myślniki, spacje, "

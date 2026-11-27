@@ -13,6 +13,7 @@ import threading
 import json
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import pytest
+pytestmark = [pytest.mark.slow]
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 

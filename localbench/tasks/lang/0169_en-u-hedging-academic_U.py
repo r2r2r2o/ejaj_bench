@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 from localbench.tasks._internal.meaning_guards import wrap as meaning_guard
 
 _T: list[Task] = [
-    Task(key="en-u-hedging-academic", domain="angielski", difficulty=5, tags=["statyczna"],
+    Task(key="en-u-hedging-academic", domain="angielski", level=6, tags=["statyczna"],
              title="English: hedging in academic writing (ultra hard)",
              prompt=(
                  "Zamień zdanie „This proves that social media destroys democracy” na wersję "

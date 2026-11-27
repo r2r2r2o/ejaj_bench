@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="rx-u-wydajnosc-wzorcow", domain="regex", difficulty=5,
+    Task(key="rx-u-wydajnosc-wzorcow", domain="regex", level=6,
              title="Regex: przyspieszenie walidacji w pętli",
              prompt=(
                  "Ten sam wzorzec jest używany do sprawdzenia milionów krótkich napisów i staje się "

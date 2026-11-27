@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.tasks._internal.ext import kw
 
 _T: list[Task] = [
-    Task(key="basic-html", domain="wiedza", difficulty=1, lang="pl", title="Wiedza: HTML — podstawy",
+    Task(key="basic-html", domain="wiedza", level=1, lang="pl", title="Wiedza: HTML — podstawy",
          prompt=("Co robi znacznik `<head>` w HTML i czym różni się od `<header>`? Dwa zdania."),
          max_tokens=250, evaluator=kw([("meta", ["meta", "metadan", "tytuł", "tytul", "style", "skrypt", "nie wyświetla"]),
                                        ("header", ["sekcj", "nagłówek", "naglowek", "treści", "tresci", "widoczn"])]),

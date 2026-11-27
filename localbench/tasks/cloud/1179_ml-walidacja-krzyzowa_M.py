@@ -11,7 +11,7 @@ from localbench.static_eval import must_have
 STATIC = ["statyczna"]
 
 _T: list[Task] = [
-    Task(key="ml-walidacja-krzyzowa", domain="ml", difficulty=3, tags=STATIC,
+    Task(key="ml-walidacja-krzyzowa", domain="ml", level=3, tags=STATIC,
              title="ML: walidacja krzyżowa",
              prompt=("Wyjaśnij k-krotną walidację krzyżową. Dlaczego nie dzielić danych "
                      "losowo w szeregach czasowych?"),

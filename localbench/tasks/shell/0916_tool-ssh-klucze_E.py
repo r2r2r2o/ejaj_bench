@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.tasks._internal.ext import kw
 
 _T: list[Task] = [
-    Task(key="tool-ssh-klucze", domain="narzedzia", difficulty=2, lang="pl",
+    Task(key="tool-ssh-klucze", domain="narzedzia", level=2, lang="pl",
          title="Narzędzia: SSH — klucze i uprawnienia",
          prompt=("Dlaczego klucz prywatny musi mieć uprawnienia 600 i co przechowuje `known_hosts`? "
                  "Format: dwa zdania."),

@@ -9,7 +9,7 @@ from localbench.tasks import any_group, Task, register
 
 _T: list[Task] = [
     Task(
-        key="pl-falszywy-przyjaciel", domain="polski", difficulty=2,
+        key="pl-falszywy-przyjaciel", domain="polski", level=2,
         title="Pułapki tłumaczeniowe",
         prompt=(
             "Co znaczy angielskie słowo `eventually`? Odpowiedz po polsku, jednym słowem lub krótkim zwrotem. "

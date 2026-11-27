@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key='prawd-h-sito-paradoks', domain='prawdopodobienstwo', difficulty=3, tags=["edge"],
+    Task(key='prawd-h-sito-paradoks', domain='prawdopodobienstwo', level=4, tags=["edge"],
              title='Prawdopodobieństwo: sito testów (H)',
              prompt='Dwa niezależne testy wykrywają defekt z prawdopodobieństwem 0,9 każdy. Jaka jest szansa, że defekt wykryje co najmniej jeden z nich i co to znaczy dla liczby testów?',
              max_tokens=900,

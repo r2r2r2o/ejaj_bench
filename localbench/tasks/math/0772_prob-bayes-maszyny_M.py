@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.tasks._internal.ext import prob_set
 
 _T: list[Task] = [
-    Task(key="prob-bayes-maszyny", domain="prawdopodobienstwo", difficulty=3, lang="pl",
+    Task(key="prob-bayes-maszyny", domain="prawdopodobienstwo", level=3, lang="pl",
          title="Prawdopodobieństwo: Bayes w produkcji",
          prompt=("Maszyna A robi 60% części z 1% braków, maszyna B 40% z 5% braków. Wybrana część jest wadliwa. "
                  "Jakie jest prawdopodobieństwo, że pochodzi z maszyny B? Format: `P(B|wadliwa) = <liczba>`."),

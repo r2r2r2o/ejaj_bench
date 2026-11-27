@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="k8s-podstawy", domain="kubernetes", kind="text", difficulty=1,
+    Task(key="k8s-podstawy", domain="kubernetes", kind="text", level=1,
              tags=["statyczna"],
              title="Kubernetes: Pod, Deployment, Service (banalne)",
              prompt=("Opisz trzy podstawowe obiekty Kubernetes: najmniejszą jednostkę uruchomieniową, "

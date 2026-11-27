@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="log-kubki-trucizna", domain="logika", difficulty=4,
+    Task(key="log-kubki-trucizna", domain="logika", level=5,
              title="Logika: trzy etykiety, wszystkie fałszywe (bardzo trudne)",
              prompt=("Masz trzy pudełka: „jabłka”, „gruszki”, „jabłka i gruszki”. Każda etykieta "
                      "kłamie. Wolno ci wyjąć dokładnie jeden owoc z jednego pudełka (bez "

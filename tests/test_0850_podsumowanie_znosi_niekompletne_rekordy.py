@@ -13,11 +13,12 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 def test_podsumowanie_znosi_niekompletne_rekordy():
     """`summarize()` czyta PLIKI wyników — niekompletny rekord nie może go położyć.
 
-    Wada zmierzona: `rec["domain"]` i `rec["difficulty"]` były brane bez
-    zabezpieczenia. Rekord bez choćby jednego z tych pól rzucał `KeyError`
-    i wywalał CAŁE podsumowanie modelu — traciło się wynik wszystkich zadań,
-    nie jednego. Dotyczy to zwłaszcza plików sprzed zmian formatu i plików
-    pisanych ręcznie (np. przy odtwarzaniu przebiegu z logu).
+    Wada zmierzona: `rec["domain"]` było brane bez zabezpieczenia. Rekord bez
+    choćby jednego z pól rzucał `KeyError` i wywalał CAŁE podsumowanie modelu —
+    traciło się wynik wszystkich zadań, nie jednego. Dotyczy to zwłaszcza plików
+    sprzed zmian formatu i plików pisanych ręcznie (np. przy odtwarzaniu
+    przebiegu z logu). Stare pliki mogą mieć dodatkowe, dziś nieużywane pole
+    trudności; `summarize()` je ignoruje i czyta wyłącznie `level`.
     """
     from localbench.quality import summarize, weighted_pct
 
@@ -25,7 +26,7 @@ def test_podsumowanie_znosi_niekompletne_rekordy():
         out = []
         for i in range(12):
             r = {"key": f"k{i}", "domain": "math" if i % 2 else "code",
-                 "difficulty": 2, "level": 2, "score": [0.0, 0.5, 1.0][i % 3],
+                 "level": 2, "score": [0.0, 0.5, 1.0][i % 3],
                  "error": False, "detail": "ok"}
             for pole in usun:
                 r.pop(pole, None)
@@ -35,13 +36,17 @@ def test_podsumowanie_znosi_niekompletne_rekordy():
     # komplet danych: wynik policzony
     pelne = summarize(_rekordy())
     assert pelne["pct"] > 0
+    assert pelne["by_level"]["2"]["count"] == 12
 
-    # brak `difficulty` — wcześniej KeyError w `by_difficulty`
-    assert summarize(_rekordy(difficulty=3))["pct"] > 0
+    # brak `level` — wcześniej KeyError w grupowaniu po poziomach
+    assert summarize(_rekordy(level=3))["pct"] > 0
     # brak `domain` — wcześniej KeyError w `by_domain` ORAZ w `_group_pct`
     assert summarize(_rekordy(domain=2))["pct"] > 0
     # brak obu
-    assert summarize(_rekordy(domain=2, difficulty=3))["pct"] > 0
+    assert summarize(_rekordy(domain=2, level=3))["pct"] > 0
+
+    # nadmiarowe, nieużywane pole w rekordzie nie może zmienić wyniku
+    assert summarize([dict(r, dowolne_pole=3) for r in _rekordy()])["pct"] == pelne["pct"]
 
     # skrajny przypadek: rekord ma tylko `score` i `error`
     minimalne = [{"key": "a", "score": 1.0, "error": False},
@@ -50,4 +55,3 @@ def test_podsumowanie_znosi_niekompletne_rekordy():
 
     # `weighted_pct` też musi to znieść (korzysta z tych samych pól)
     weighted_pct(minimalne)
-

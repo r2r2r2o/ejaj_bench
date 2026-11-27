@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key="stat-h-odchylenie-n-czy-n-minus-1", domain="statystyka",
-             difficulty=3, tags=["edge"],
+             level=4, tags=["edge"],
              title="Statystyka: odchylenie z n czy z n−1 (H)",
              prompt=(
                  "Z pięciu pomiarów: 2, 4, 4, 4, 6 — laborant policzył odchylenie standardowe, "

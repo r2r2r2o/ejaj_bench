@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key='aws-v-sqs-widocznosc', domain='aws',
-             difficulty=4,
+             level=5,
              tags=[],
              title='AWS: komunikat wraca mimo przetworzenia (V)',
              prompt='Kolejka SQS, konsument przetwarza komunikat dziesięć sekund, a zadanie trwa trzydzieści. Komunikat wraca i zostaje przetworzony dwa razy. Co odpowiada za powrót i jak to naprawić?',

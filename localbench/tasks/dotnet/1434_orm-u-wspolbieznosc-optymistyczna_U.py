@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="orm-u-wspolbieznosc-optymistyczna", domain="orm", difficulty=5,
+    Task(key="orm-u-wspolbieznosc-optymistyczna", domain="orm", level=6,
              tags=["statyczna"],
              title="ORM: dwie sesje nadpisują sobie zmiany",
              prompt=(

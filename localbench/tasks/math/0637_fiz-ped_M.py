@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.tasks._internal.ext import has_num
 
 _T: list[Task] = [
-    Task(key="fiz-ped", domain="fizyka", difficulty=3, lang="pl", title="Fizyka: pęd i zderzenie",
+    Task(key="fiz-ped", domain="fizyka", level=3, lang="pl", title="Fizyka: pęd i zderzenie",
          prompt=("Ciało 2 kg z 3 m/s zderza się niesprężyście z ciałem 4 kg w spoczynku (zlepiają się). "
                  "Jaka jest prędkość po zderzeniu? Format: `v = <liczba> m/s`."),
          max_tokens=700,

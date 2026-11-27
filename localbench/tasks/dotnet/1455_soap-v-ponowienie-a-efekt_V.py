@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="soap-v-ponowienie-a-efekt", domain="soap", difficulty=4,
+    Task(key="soap-v-ponowienie-a-efekt", domain="soap", level=5,
              tags=["statyczna"],
              title="SOAP: ponowienie po timeoucie wykonało operację dwa razy",
              prompt=(

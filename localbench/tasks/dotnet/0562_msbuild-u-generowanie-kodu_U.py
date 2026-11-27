@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="msbuild-u-generowanie-kodu", domain="msbuild", difficulty=5,
+    Task(key="msbuild-u-generowanie-kodu", domain="msbuild", level=6,
              tags=["statyczna"],
              title="MSBuild: generowany kod nie odświeża się przy zmianie szablonu",
              prompt=(

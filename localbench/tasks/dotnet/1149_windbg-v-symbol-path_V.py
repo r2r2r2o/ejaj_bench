@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key='windbg-v-symbol-path', domain='windbg',
-             difficulty=4,
+             level=5,
              tags=['statyczna'],
              title='WinDbg: stos bez nazw funkcji (V)',
              prompt='Debugger pokazuje adresy zamiast nazw funkcji, choć symbole są opublikowane. Co jest przyczyną i jak to sprawdzić?',

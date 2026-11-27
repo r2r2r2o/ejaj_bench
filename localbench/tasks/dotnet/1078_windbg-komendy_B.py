@@ -31,7 +31,7 @@ def _windbg_commands(text: str, reference: str = '') -> tuple[float, str]:
     return (1.0 if analyze and stack and modules else 0.0), f'analiza={analyze} | stos={stack} | moduly={modules}'
 
 _T: list[Task] = [
-    Task(key="windbg-komendy", domain="windbg", difficulty=1, tags=STATIC,
+    Task(key="windbg-komendy", domain="windbg", level=1, tags=STATIC,
              title="WinDbg: podstawowe komendy (banalne)",
              prompt=("Do czego służą komendy `!analyze -v`, `k` i `lm` w WinDbg? Odpowiedz krótko "
                      "przy każdej."),

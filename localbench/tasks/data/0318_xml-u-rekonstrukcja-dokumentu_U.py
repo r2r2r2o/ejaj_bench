@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="xml-u-rekonstrukcja-dokumentu", domain="xml", difficulty=5, tags=["statyczna"],
+    Task(key="xml-u-rekonstrukcja-dokumentu", domain="xml", level=6, tags=["statyczna"],
              title="XML: odtworzenie dokumentu z listy ścieżek (ultra hard)",
              prompt=(
                  "Masz listę ścieżek XPath do liści: `/a/b/c`, `/a/b/d`, `/a/e/f`. Odtwórz "

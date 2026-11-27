@@ -18,7 +18,7 @@ def _paradoks_klamcy(text: str, _reference: str = '') -> tuple[float, str]:
     return round(score, 2), 'sprzeczność, wyprowadzenie i jedna z metod ograniczenia paradoksu'
 
 _T: list[Task] = [
-    Task(key="fil-v-paradoks-klamcy-formalnie", domain="filozofia", difficulty=4,
+    Task(key="fil-v-paradoks-klamcy-formalnie", domain="filozofia", level=5,
              title="Logika: formalizacja paradoksu kłamcy",
              prompt=(
                  "Zdanie L: „L jest fałszywe”. Załóż klasyczny rachunek zdań, w którym "

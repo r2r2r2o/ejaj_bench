@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="fil-v-wolna-wola", domain="filozofia", difficulty=4,
+    Task(key="fil-v-wolna-wola", domain="filozofia", level=5,
              title="Metafizyka: wolna wola a determinizm",
              prompt=(
                  "Sformułuj „dylemat wolnej woli” jako układ trzech twierdzeń, z których "

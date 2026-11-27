@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="pl-v-szyk-zdania", domain="polski", difficulty=4, tags=["statyczna"],
+    Task(key="pl-v-szyk-zdania", domain="polski", level=5, tags=["statyczna"],
              title="Polski: szyk a znaczenie (very hard)",
              prompt=(
                  "„Ala kocha Piotra” i „Piotra kocha Ala” znaczą coś innego? Wyjaśnij, jak szyk "

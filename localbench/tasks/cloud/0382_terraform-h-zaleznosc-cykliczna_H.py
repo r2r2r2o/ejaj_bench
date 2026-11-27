@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="terraform-h-zaleznosc-cykliczna", domain="terraform", difficulty=3, tags=["edge", "statyczna"],
+    Task(key="terraform-h-zaleznosc-cykliczna", domain="terraform", level=4, tags=["edge", "statyczna"],
              title="Terraform: zależność cykliczna (hard)",
              prompt=(
                  "`terraform plan` kończy się błędem o zależności cyklicznej między dwoma zasobami. "

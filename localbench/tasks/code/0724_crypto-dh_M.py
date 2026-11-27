@@ -33,7 +33,7 @@ def _labeled_nums(pairs: list[tuple[str, float]]):
     return _ev
 
 _T: list[Task] = [
-    Task(key="crypto-dh", domain="kryptografia", difficulty=3, lang="pl",
+    Task(key="crypto-dh", domain="kryptografia", level=3, lang="pl",
          title="Kryptografia: Diffie-Hellman",
          prompt=("Uzgodniono p = 23, g = 5. Alicja ma sekret a = 6, Bob b = 15. Podaj klucz publiczny "
                  "Alicji, publiczny Boba i wspólny sekret. Format: `A = X, B = Y, K = Z`."),

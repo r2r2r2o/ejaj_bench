@@ -2,7 +2,7 @@
 
 NNNN_<klucz>_<LETTER>.py — NNNN = pozycja zadania w rejestrze HEAD
 (zero-padded, ciągła sekwencja 0001..1786; kolejność TASKS zachowana).
-LETTER = litera poziomu (B/E/M/H/V/U) wg `compute_level`.
+LETTER = litera poziomu (B/E/M/H/V/U) wg jawnego `task.level`.
 
 Elementy wspólne kopiowane (duplikacja, nie import) — decyzja usera.
 Tryb: --apply (domyślnie dry-run z raportem).

@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key="rozum-h-trzy-pudelka-etykiety", domain="rozumowanie",
-             difficulty=3, tags=["edge"],
+             level=4, tags=["edge"],
              title="Rozumowanie: trzy pudełka, wszystkie etykiety fałszywe (H)",
              prompt=(
                  "Na stole stoją trzy pudełka z etykietami „jabłka”, „gruszki” i „jabłka i "

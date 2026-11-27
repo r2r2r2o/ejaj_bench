@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key='debug-v-cache-przy-obciazeniu', domain='debug',
-             difficulty=4,
+             level=5,
              tags=[],
              title='Debug: błąd widoczny tylko pod obciążeniem (V)',
              prompt='Funkcja zwraca poprawne wyniki przy jednym użytkowniku, a przy stu zwraca czasem dane innego użytkownika. Testy jednostkowe przechodzą. Co jest najbardziej prawdopodobną przyczyną i jak ją potwierdzić?',

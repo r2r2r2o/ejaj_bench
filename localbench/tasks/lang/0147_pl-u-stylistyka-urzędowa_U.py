@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="pl-u-stylistyka-urzędowa", domain="polski", difficulty=5, tags=["statyczna"],
+    Task(key="pl-u-stylistyka-urzędowa", domain="polski", level=6, tags=["statyczna"],
              title="Polski: odżargonowienie tekstu urzędowego (ultra hard)",
              prompt=(
                  'Przepisz na język zrozumiały: „W związku z zaistnieniem okoliczności uniemożliwiających realizację przedmiotu umowy, niniejszym informujemy o konieczności dokonania stosownych czynności”. Wskaż, co usuwasz.'

@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 
 _T: list[Task] = [
     Task(
-        key="dane-pandas-czyszczenie", domain="dane", difficulty=3, lang="pl",
+        key="dane-pandas-czyszczenie", domain="dane", level=3, lang="pl",
         title="pandas: czyszczenie danych",
         prompt=(
             "Plik `messy.csv` ma kolumny `imie`, `wiek`, `miasto`. Wiek bywa pusty lub jako tekst z przecinkiem (np. 30,0); przyjmij, że niepuste poprawne wartości są całkowite. "

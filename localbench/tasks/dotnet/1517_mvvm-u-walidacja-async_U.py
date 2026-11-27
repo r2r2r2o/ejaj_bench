@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key='mvvm-u-walidacja-async', domain='mvvm',
-             difficulty=5,
+             level=6,
              tags=['statyczna'],
              title='MVVM: walidacja asynchroniczna a stan przycisku (U)',
              prompt='Formularz sprawdza dostępność nazwy użytkownika zapytaniem do serwera. Przycisk „Zapisz” jest aktywny, zanim odpowiedź dotrze, więc można wysłać niepoprawne dane. Jak to zorganizować?',

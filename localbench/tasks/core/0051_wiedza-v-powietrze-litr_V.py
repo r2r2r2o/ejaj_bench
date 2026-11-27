@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key='wiedza-v-powietrze-litr', domain='wiedza',
-             difficulty=4,
+             level=5,
              tags=[],
              title='Wiedza: ile waży litr powietrza (V)',
              prompt='Ile w przybliżeniu waży litr powietrza w warunkach pokojowych? Podaj wynik i uzasadnij rząd wielkości.',

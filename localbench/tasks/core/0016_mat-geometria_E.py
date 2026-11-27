@@ -9,7 +9,7 @@ from localbench.tasks import any_group, Task, register
 
 _T: list[Task] = [
     Task(
-        key="mat-geometria", domain="matematyka", difficulty=2,
+        key="mat-geometria", domain="matematyka", level=2,
         title="Geometria: pole i obwód",
         prompt=(
             "Prostokąt ma przekątną 13 cm i jeden bok 5 cm. Podaj pole i obwód.\n"

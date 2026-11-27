@@ -33,7 +33,7 @@ def _labeled_nums(pairs: list[tuple[str, float]]):
     return _ev
 
 _T: list[Task] = [
-    Task(key="crypto-rsa-wykladniki", domain="kryptografia", difficulty=2, lang="pl",
+    Task(key="crypto-rsa-wykladniki", domain="kryptografia", level=2, lang="pl",
          title="Kryptografia: RSA — klucz prywatny",
          prompt=("W RSA dane są p = 61, q = 53, e = 17. Podaj n, φ(n) i wykładnik prywatny d. "
                  "Format: `n = X, phi = Y, d = Z`."),

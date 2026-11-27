@@ -9,7 +9,7 @@ from localbench.tasks import number_is, Task, register
 
 _T: list[Task] = [
     Task(
-        key="rozum-procenty", domain="rozumowanie", difficulty=1,
+        key="rozum-procenty", domain="rozumowanie", level=1,
         title="Zadanie tekstowe (zbiory)",
         prompt=(
             "W klasie jest 30 uczniów. 60% uczniów uczy się hiszpańskiego, a jedna trzecia uczniów "

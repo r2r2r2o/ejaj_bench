@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="winforms-h-invoke-async", domain="winforms", difficulty=3, tags=["edge", "statyczna"],
+    Task(key="winforms-h-invoke-async", domain="winforms", level=4, tags=["edge", "statyczna"],
              title="WinForms: Invoke, BeginInvoke i async/await",
              prompt=(
                  "Metoda obsługi zdarzenia robi `await Task.Run(...)`, a po await aktualizuje "

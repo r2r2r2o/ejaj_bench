@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 from localbench.tasks._internal.partial_review import partial_review
 
 _T: list[Task] = [
-    Task(key="alg-u-sparametryzowany", domain="algorytmy", difficulty=5,
+    Task(key="alg-u-sparametryzowany", domain="algorytmy", level=6,
              tags=["statyczna"],
              title="Algorytmy: parametr, który czyni problem łatwym",
              prompt=(

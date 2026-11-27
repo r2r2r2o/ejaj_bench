@@ -8,7 +8,7 @@ from __future__ import annotations
 from localbench.tasks import number_is, Task, register
 
 _T: list[Task] = [
-    Task(key="v-top-bayes-medyczny", domain="statystyka", difficulty=4,
+    Task(key="v-top-bayes-medyczny", domain="statystyka", level=5,
              title="Statystyka: test medyczny o czułości 99%",
              prompt=(
                  "Chorobę ma 0,1% populacji. Test ma czułość 99% (wykrywa chorobę u chorych) "

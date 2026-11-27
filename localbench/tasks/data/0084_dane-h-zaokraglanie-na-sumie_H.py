@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key="dane-h-zaokraglanie-na-sumie", domain="dane",
-             difficulty=3, tags=["edge"],
+             level=4, tags=["edge"],
              title="Dane: faktura zaokrąglona raz czy sto razy (H)",
              prompt=(
                  "Faktura ma 100 pozycji po 0,035 zł netto każda. System liczy VAT 23% od każdej "

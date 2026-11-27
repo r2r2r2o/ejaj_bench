@@ -11,7 +11,7 @@ from localbench.static_eval import must_have
 STATIC = ["statyczna"]
 
 _T: list[Task] = [
-    Task(key="winforms-watki-ui", domain="winforms", difficulty=3, tags=STATIC,
+    Task(key="winforms-watki-ui", domain="winforms", level=3, tags=STATIC,
              title="WinForms: aktualizacja UI z innego wątku",
              prompt=("Dlaczego aktualizacja kontrolki WinForms z innego wątku rzuca wyjątek? "
                      "Jak to poprawnie zrobić (`Invoke`/`BeginInvoke`)?"),

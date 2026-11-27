@@ -17,7 +17,7 @@ def _turn_analysis(text: str) -> tuple[float, str]:
     return round(score, 2), f"powtórzenia=12 {'ok' if reps else 'NIE'} | kąt=360 {'ok' if angle else 'NIE'}"
 
 _T: list[Task] = [
-    Task(key="logo-analiza-obrotu", domain="logo", difficulty=2, lang="pl",
+    Task(key="logo-analiza-obrotu", domain="logo", level=2, lang="pl",
          title="Logo: ile obrotów i kątów",
          prompt=("Ile razy wykona się ciało pętli `repeat 12 [ fd 10 rt 30 ]` i o jaki kąt łącznie obróci "
                  "się żółw? Format: `Powtórzenia: X, Kąt: Y°`."),

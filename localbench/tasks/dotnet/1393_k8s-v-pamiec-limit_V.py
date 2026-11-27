@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="k8s-v-pamiec-limit", domain="kubernetes", difficulty=4,
+    Task(key="k8s-v-pamiec-limit", domain="kubernetes", level=5,
              tags=["statyczna"],
              title="Kubernetes: aplikacja zabijana bez błędu w dzienniku",
              prompt=(

@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="mvvm-podstawy", domain="mvvm", kind="text", difficulty=1,
+    Task(key="mvvm-podstawy", domain="mvvm", kind="text", level=1,
              tags=["statyczna"],
              title="MVVM: trzy warstwy i kierunek zależności (banalne)",
              prompt=("Wzorzec MVVM dzieli aplikację na trzy warstwy. Opisz rolę każdej z nich, "

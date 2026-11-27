@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 
 _T: list[Task] = [
     Task(
-        key="dane-sql-grupowanie", domain="dane", difficulty=2, lang="pl",
+        key="dane-sql-grupowanie", domain="dane", level=2, lang="pl",
         title="SQL: GROUP BY z filtrem HAVING",
         prompt=(
             "Tabele: `klienci(id, imie, miasto)` i `zamowienia(id, klient_id, kwota, data)`.\n"

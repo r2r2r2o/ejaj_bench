@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key='sqlite-v-jeden-pisarz', domain='sqlite',
-             difficulty=4,
+             level=5,
              tags=[],
              title='SQLite: zapis blokuje wszystkich (V)',
              prompt='Aplikacja z wieloma wątkami dostaje błędy „baza zajęta”, choć czyta równolegle. Jak działa blokowanie w SQLite i co poprawić?',

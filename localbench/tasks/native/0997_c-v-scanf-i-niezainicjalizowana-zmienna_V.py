@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key="c-v-scanf-i-niezainicjalizowana-zmienna", domain="c",
-             difficulty=4,
+             level=5,
              title="C: zmienna niezainicjalizowana wychodzi „przypadkiem” poprawna (V)",
              prompt=(
                  "Program czyta liczbę przez `scanf(\"%d\", &n)` i wypisuje `n`. Gdy użytkownik "

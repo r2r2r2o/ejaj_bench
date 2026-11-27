@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="wzorce-pulapka-singleton", domain="wzorce", kind="text", difficulty=3,
+    Task(key="wzorce-pulapka-singleton", domain="wzorce", kind="text", level=4,
              tags=["statyczna", "edge"],
              title="Wzorzec Singleton: pułapka globalnego stanu i testów",
              prompt=("Wzorzec zapewniający dokładnie jedną instancję klasy bywa uznawany za "

@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="aws-h-s3-vs-ebs", domain="aws", difficulty=3, tags=["edge", "statyczna"],
+    Task(key="aws-h-s3-vs-ebs", domain="aws", level=4, tags=["edge", "statyczna"],
              title="AWS: S3 a EBS — co do czego (hard)",
              prompt=(
                  "Trzy instancje EC2 w różnych strefach mają czytać te same pliki aplikacji. Kolega radzi "

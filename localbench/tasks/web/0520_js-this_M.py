@@ -17,7 +17,7 @@ def _this(text: str) -> tuple[float, str]:
     return sum(checks.values()) / len(checks), " | ".join(f"{k}={'ok' if v else 'NIE'}" for k, v in checks.items())
 
 _T: list[Task] = [
-    Task(key="js-this", domain="javascript", difficulty=3, lang="pl", title="JS: `this` i metody",
+    Task(key="js-this", domain="javascript", level=3, lang="pl", title="JS: `this` i metody",
          prompt=("Dlaczego `const f = obj.metoda; f()` rzuca błąd lub daje `undefined`? Podaj dwa sposoby "
                  "zachowania kontekstu (`bind`, arrow). Kod w ```js."),
          max_tokens=600,

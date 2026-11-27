@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="yaml-v-listy-wcięcia", domain="yaml", difficulty=4, tags=["statyczna"],
+    Task(key="yaml-v-listy-wcięcia", domain="yaml", level=5, tags=["statyczna"],
              title="YAML: lista w mapie i mapa w liście (very hard)",
              prompt=(
                  "Konfiguracja ma listę obiektów, z których każdy ma własną listę. Plik się "

@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key="azure-h-private-endpoint-a-dns", domain="azure",
-             difficulty=3, tags=["edge", "statyczna"],
+             level=4, tags=["edge", "statyczna"],
              title="Azure: private endpoint jest, a ruch idzie publicznie (H)",
              prompt=(
                  "Zespół utworzył prywatny punkt końcowy do konta Storage i wyłączył dostęp "

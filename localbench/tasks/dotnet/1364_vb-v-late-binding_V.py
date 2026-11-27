@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="vb-v-late-binding", domain="vbnet", tags=["statyczna"], difficulty=4,
+    Task(key="vb-v-late-binding", domain="vbnet", tags=["statyczna"], level=5,
              title="VB.NET: późne wiązanie i nazwa metody",
              prompt=(
                  "Kod wywołuje metodę na zmiennej typu Object i działa, ale po zmianie nazwy metody "

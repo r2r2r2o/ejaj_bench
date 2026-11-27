@@ -49,7 +49,7 @@ def _logika(prawda: list[str], falsz: list[str] | None = None,
     return _ev
 
 _T: list[Task] = [
-    Task(key="fil-e-de-morgan", domain="filozofia", difficulty=2,
+    Task(key="fil-e-de-morgan", domain="filozofia", level=2,
              title="Logika: prawo de Morgana",
              prompt=(
                  "Zaprzecz zdaniu: „Pada deszcz I świeci słońce”. Podaj zaprzeczenie "

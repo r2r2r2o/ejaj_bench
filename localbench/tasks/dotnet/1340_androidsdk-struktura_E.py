@@ -32,7 +32,7 @@ def _android_sdk_structure(text: str, _reference: str = "") -> tuple[float, str]
     return round(score, 2), f"katalogi={sum(dirs)}/4, objaśnione poziomy={len(levels)}/3"
 
 _T: list[Task] = [
-    Task(key="androidsdk-struktura", domain="androidsdk", kind="text", difficulty=2,
+    Task(key="androidsdk-struktura", domain="androidsdk", kind="text", level=2,
              tags=["statyczna"],
              title="Android SDK: struktura katalogów i poziomy API",
              prompt=("Opisz cztery główne katalogi instalacji Android SDK: ten z plikami "

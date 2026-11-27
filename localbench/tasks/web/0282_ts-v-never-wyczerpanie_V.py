@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key='ts-v-never-wyczerpanie', domain='typescript',
-             difficulty=4,
+             level=5,
              tags=[],
              title='TypeScript: never i wyczerpujące sprawdzenie (V)',
              prompt='Funkcja ma obsłużyć trzy warianty unii, a po dodaniu czwartego wariantu kompilator milczy i program wpada w gałąź domyślną. Jak wymusić błąd kompilacji przy nieobsłużonym wariancie?',

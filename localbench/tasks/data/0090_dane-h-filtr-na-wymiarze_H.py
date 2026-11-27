@@ -28,7 +28,7 @@ def _filtr_kwoty_eval():
     return _ev
 
 _T: list[Task] = [
-    Task(key='dane-h-filtr-na-wymiarze', domain='dane', difficulty=3, tags=["edge"],
+    Task(key='dane-h-filtr-na-wymiarze', domain='dane', level=4, tags=["edge"],
              title='Dane: filtr na wymiarze a liczba wierszy (H)',
              prompt='Raport sprzedaży po filtrze „klienci z Warszawy” pokazuje MNIEJ wierszy, ale suma kwot jest większa niż bez filtra. Jak to możliwe?',
              max_tokens=900,

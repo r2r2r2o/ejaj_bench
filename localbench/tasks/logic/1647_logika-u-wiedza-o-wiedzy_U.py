@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key="logika-u-wiedza-o-wiedzy", domain="logika",
-             difficulty=5,
+             level=6,
              title="Logika: kapelusze i wiedza o wiedzy (U)",
              prompt=(
                  "Trzej mędrcy mają kapelusze — wiadomo, że co najmniej jeden jest biały, a "

@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.tasks._internal.ext import kw
 
 _T: list[Task] = [
-    Task(key="rx-greedy", domain="regex", difficulty=2, lang="pl", title="Regex: greedy vs lazy",
+    Task(key="rx-greedy", domain="regex", level=2, lang="pl", title="Regex: greedy vs lazy",
          prompt=("Czym różni się `.*` od `.*?`? Dla tekstu `<a><b>` wskaż, co dopasuje `<.*>` a co `<.*?>`. "
                  "Format: `greedy: <...>, lazy: <...>`"),
          max_tokens=550,

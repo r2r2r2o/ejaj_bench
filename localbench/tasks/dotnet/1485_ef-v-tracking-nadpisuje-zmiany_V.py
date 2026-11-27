@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="ef-v-tracking-nadpisuje-zmiany", domain="entityframework", difficulty=4,
+    Task(key="ef-v-tracking-nadpisuje-zmiany", domain="entityframework", level=5,
              tags=["statyczna"],
              title="EF Core: śledzenie nadpisuje cudze zmiany (V)",
              prompt=(

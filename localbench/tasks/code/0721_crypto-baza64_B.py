@@ -36,7 +36,7 @@ def _b64(text: str) -> tuple[float, str]:
     return round(score, 2), f"token={'ok' if cipher_ok else 'NIE'} | wyjasnienie={'ok' if expl_ok else 'NIE'}"
 
 _T: list[Task] = [
-    Task(key="crypto-baza64", domain="kryptografia", difficulty=1, lang="pl",
+    Task(key="crypto-baza64", domain="kryptografia", level=1, lang="pl",
          title="Kryptografia: Base64 (kodowanie, nie szyfrowanie)",
          prompt=("Zakoduj tekst `Ala` w Base64 i odpowiedz jednym zdaniem, czy Base64 zapewnia poufność. "
                  "Format: `Base64: <wynik>` + jedno zdanie."),

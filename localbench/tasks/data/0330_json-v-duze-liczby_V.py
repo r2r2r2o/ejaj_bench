@@ -10,7 +10,7 @@ from localbench.static_eval import must_have, reject_specific_claim
 
 _T: list[Task] = [
     Task(key='json-v-duze-liczby', domain='json',
-             difficulty=4,
+             level=5,
              tags=[],
              title='JSON: duża liczba całkowita traci precyzję (V)',
              prompt='Identyfikator 64-bitowy zapisany w JSON po stronie przeglądarki zmienia ostatnią cyfrę. Czy to błąd serializacji i co zrobić?',

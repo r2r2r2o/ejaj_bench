@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key="dane-u-wskaznik-na-osobach-a-sesje", domain="dane",
-             difficulty=5,
+             level=6,
              title="Dane: konwersja liczona na sesjach, decyzja o osobach (U)",
              prompt=(
                  "Raport pokazuje, że konwersja wzrosła z 2% do 4%, więc firma zwiększa budżet "

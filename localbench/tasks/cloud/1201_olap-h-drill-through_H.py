@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="olap-h-drill-through", domain="olap", difficulty=3, tags=["edge", "statyczna"],
+    Task(key="olap-h-drill-through", domain="olap", level=4, tags=["edge", "statyczna"],
              title="OLAP: drill-through i jego koszt (hard)",
              prompt=(
                  "Użytkownik widzi w kostce liczbę 1 234 i chce „wejść w szczegóły”. "

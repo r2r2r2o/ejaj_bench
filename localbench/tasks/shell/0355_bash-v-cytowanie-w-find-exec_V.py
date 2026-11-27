@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="bash-v-cytowanie-w-find-exec", domain="bash", difficulty=4, tags=["statyczna"],
+    Task(key="bash-v-cytowanie-w-find-exec", domain="bash", level=5, tags=["statyczna"],
              title="Bash: `find -exec` a znak zachęty (very hard)",
              prompt=(
                  "`find . -name '*.log' -exec rm {} \\;` działa, ale z `+` na końcu skrypt się "

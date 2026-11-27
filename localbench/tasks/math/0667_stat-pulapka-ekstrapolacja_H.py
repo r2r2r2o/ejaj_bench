@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.tasks._internal.ext import kw
 
 _T: list[Task] = [
-    Task(key="stat-pulapka-ekstrapolacja", domain="statystyka", difficulty=3, lang="pl", tags=["edge"],
+    Task(key="stat-pulapka-ekstrapolacja", domain="statystyka", level=4, lang="pl", tags=["edge"],
          title="Pułapka: regresja i ekstrapolacja",
          prompt=("Model liniowy dopasowany do lat 2015-2025 przewiduje sprzedaż na 2035. Dlaczego wynik bywa "
                  "bezsensowny? Podaj dwa powody i jedno zabezpieczenie."),

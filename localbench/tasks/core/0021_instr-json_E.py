@@ -32,7 +32,7 @@ def _element_json(text: str) -> tuple[float, str]:
 
 _T: list[Task] = [
     Task(
-        key="instr-json", domain="instrukcje", difficulty=2,
+        key="instr-json", domain="instrukcje", level=2,
         title="Ścisły JSON, bez markdownu",
         prompt=(
             "Zwróć WYŁĄCZNIE poprawny JSON (bez bloków markdown) z dokładnie dwoma kluczami: "

@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="docker-v-siec-kontenerow", domain="docker", difficulty=4, tags=["statyczna"],
+    Task(key="docker-v-siec-kontenerow", domain="docker", level=5, tags=["statyczna"],
              title="Docker: dlaczego `localhost` nie działa (very hard)",
              prompt=(
                  "Dwie usługi w compose nie mogą się połączyć: w konfiguracji jest "

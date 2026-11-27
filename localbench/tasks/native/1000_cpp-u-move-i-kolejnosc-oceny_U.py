@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key="cpp-u-move-i-kolejnosc-oceny", domain="cpp",
-             difficulty=5,
+             level=6,
              title="C++: std::move w wywołaniu i pusta zmienna (U)",
              prompt=(
                  "Kod: `auto r = f(std::move(a), g(a));` — po wywołaniu `a` jest pusta, a "

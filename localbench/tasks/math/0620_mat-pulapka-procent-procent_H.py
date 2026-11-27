@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.tasks._internal.ext import has_num
 
 _T: list[Task] = [
-    Task(key="mat-pulapka-procent-procent", domain="matematyka", difficulty=3, lang="pl", tags=["edge"],
+    Task(key="mat-pulapka-procent-procent", domain="matematyka", level=4, lang="pl", tags=["edge"],
          title="Edge case: podwyżka i obniżka",
          prompt=("Cenę podniesiono o 30%, a potem obniżono o 30%. Jaka jest cena końcowa względem początkowej? "
                  "Podaj procent. Format: `Cena: <liczba>% pierwotnej`."),

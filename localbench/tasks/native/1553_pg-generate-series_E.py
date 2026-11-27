@@ -8,7 +8,7 @@ from __future__ import annotations
 from localbench.tasks import Task, register
 
 _T: list[Task] = [
-    Task(key="pg-generate-series", domain="postgres", kind="postgres", difficulty=2,
+    Task(key="pg-generate-series", domain="postgres", kind="postgres", level=2,
              title="PostgreSQL: generate_series i filtr",
              prompt=("Wypisz liczby parzyste z zakresu 1–10 włącznie, każdą w osobnym wierszu, "
                      "w kolumnie `n`, rosnąco. Skorzystaj z `generate_series`. Wynik to 5 wierszy."),

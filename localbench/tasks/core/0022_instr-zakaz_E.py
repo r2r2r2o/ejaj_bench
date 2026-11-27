@@ -26,7 +26,7 @@ def _forbidden_letter(text: str, forbidden_chars: str) -> tuple[float, str]:
 
 _T: list[Task] = [
     Task(
-        key="instr-zakaz", domain="instrukcje", difficulty=2,
+        key="instr-zakaz", domain="instrukcje", level=2,
         title="Zakazana litera (e)",
         prompt=(
             "Napisz jedno krótkie zdanie o kotach. Zakaz: bez litery `e` i `ę`. Zdanie musi mieć ≥3 słowa."

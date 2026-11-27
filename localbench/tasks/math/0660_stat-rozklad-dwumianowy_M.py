@@ -10,7 +10,7 @@ from localbench.tasks._internal.ext import frac_or_dec
 from localbench.tasks._internal.probability_notation import accept_latex_fraction
 
 _T: list[Task] = [
-    Task(key="stat-rozklad-dwumianowy", domain="prawdopodobienstwo", difficulty=3, lang="pl",
+    Task(key="stat-rozklad-dwumianowy", domain="prawdopodobienstwo", level=3, lang="pl",
          title="Prawdopodobieństwo: rozkład dwumianowy",
          prompt=("Rzucamy 4 razy monetą. Jakie jest prawdopodobienstwo dokładnie 3 orłów? Podaj ułamek. "
                  "Format: `P = <ułamek>`."),

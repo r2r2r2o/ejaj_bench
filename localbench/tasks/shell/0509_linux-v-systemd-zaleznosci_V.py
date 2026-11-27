@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="linux-v-systemd-zaleznosci", domain="linux", difficulty=4,
+    Task(key="linux-v-systemd-zaleznosci", domain="linux", level=5,
              title="Linux: zależności i restart usługi systemd",
              prompt=(
                  "Usługa wstaje przed bazą danych i kończy się błędem. Opisz, jak wymusić poprawną "

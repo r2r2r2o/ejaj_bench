@@ -41,7 +41,7 @@ def _subset_counterexample(text: str, reference: str = '') -> tuple[float, str]:
     return (1.0 if witness and no and condition else 0.0), f'kontrprzykład={witness} | odpowiedź nie={no} | wystarczający warunek={condition}'
 
 _T: list[Task] = [
-    Task(key="wniosk-u-dowody-rozkladowe", domain="wnioskowanie", difficulty=5,
+    Task(key="wniosk-u-dowody-rozkladowe", domain="wnioskowanie", level=6,
              tags=["edge"],
              title="Wnioskowanie: zbiór A podzbiorem B i C (U)",
              prompt=(

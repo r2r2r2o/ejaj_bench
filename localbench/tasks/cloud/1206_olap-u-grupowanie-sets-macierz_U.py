@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="olap-u-grupowanie-sets-macierz", domain="olap", difficulty=5, tags=["statyczna"],
+    Task(key="olap-u-grupowanie-sets-macierz", domain="olap", level=6, tags=["statyczna"],
              title="OLAP: macierz rok × region jednym zapytaniem (ultra hard)",
              prompt=(
                  "Potrzebujesz macierzy: wiersze = region, kolumny = rok, plus wiersz i kolumna "

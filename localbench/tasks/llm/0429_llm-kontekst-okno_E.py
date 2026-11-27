@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.tasks._internal.ext import kw
 
 _T: list[Task] = [
-    Task(key="llm-kontekst-okno", domain="llm", difficulty=2, lang="pl", title="LLM: okno kontekstu",
+    Task(key="llm-kontekst-okno", domain="llm", level=2, lang="pl", title="LLM: okno kontekstu",
          prompt=("Model ma okno 8k tokenów. Prompt ma 7000 tokenów, a odpowiedź ma zająć 2000 tokenów. "
                  "Co się stanie i jak to naprawić? Podaj 2 rozwiązania techniczne."),
          max_tokens=550,

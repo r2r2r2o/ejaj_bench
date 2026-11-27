@@ -31,10 +31,10 @@ def test_answers_errors_only_bez_duplikatow_przy_wielu_modelach(tmp_path):
 
     def _err(k):
         return {"key": k, "score": 0.0, "level": "B", "domain": "wiedza",
-                "difficulty": 1, "error": True, "_infra": "llm", "detail": "BLAD: timeout"}
+                "error": True, "_infra": "llm", "detail": "BLAD: timeout"}
 
     def _ok(k):
-        return {"key": k, "score": 1.0, "level": "B", "domain": "wiedza", "difficulty": 1}
+        return {"key": k, "score": 1.0, "level": "B", "domain": "wiedza"}
 
     dane = {"meta": {}, "models": [
         {"name": "bielik", "quality": {"tasks": [_err("t1"), _err("t2"), _ok("t3")]}},

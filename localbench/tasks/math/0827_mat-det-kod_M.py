@@ -8,7 +8,7 @@ from __future__ import annotations
 from localbench.tasks import Task, register
 
 _T: list[Task] = [
-    Task(key="mat-det-kod", domain="macierze", difficulty=3, lang="pl",
+    Task(key="mat-det-kod", domain="macierze", level=3, lang="pl",
          title="Macierze: wyznacznik rekurencyjnie (kod)",
          prompt=("Napisz `det(m)`, która liczy wyznacznik macierzy kwadratowej dowolnego rozmiaru "
                  "(rekurencyjnie, bez numpy). Zwróć kod w ```python."),

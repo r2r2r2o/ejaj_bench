@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.tasks._internal.ext import has_num
 
 _T: list[Task] = [
-    Task(key="fiz-ruch-po-okregu", domain="fizyka", difficulty=3, lang="pl", title="Fizyka: przyspieszenie dośrodkowe",
+    Task(key="fiz-ruch-po-okregu", domain="fizyka", level=3, lang="pl", title="Fizyka: przyspieszenie dośrodkowe",
          prompt=("Ciało porusza się po okręgu o promieniu 2 m z prędkością 6 m/s. Ile wynosi przyspieszenie "
                  "dośrodkowe? Format: `a = <liczba> m/s²`."),
          max_tokens=300,

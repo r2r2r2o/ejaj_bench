@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key="wniosk-v-z-falszu-wynika-wszystko", domain="wnioskowanie",
-             difficulty=4,
+             level=5,
              title="Wnioskowanie: z fałszywego założenia wynika każde zdanie (V)",
              prompt=(
                  "Ktoś dowodzi: „Jeśli 2 + 2 = 5, to jestem królem”. Słuchacz oburza się, że to "

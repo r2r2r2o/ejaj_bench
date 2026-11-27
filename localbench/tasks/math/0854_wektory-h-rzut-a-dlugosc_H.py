@@ -30,7 +30,7 @@ def _rzut_dlugosci(text: str, reference: str = '') -> tuple[float, str]:
     return 0.5 * (projection + vector), f'dlugosc rzutu={projection} | wektora={vector}'
 
 _T: list[Task] = [
-    Task(key='wektory-h-rzut-a-dlugosc', domain='wektory', difficulty=3, tags=["edge"],
+    Task(key='wektory-h-rzut-a-dlugosc', domain='wektory', level=4, tags=["edge"],
              title='Wektory: rzut a długość (H)',
              prompt='Wektor (3, 4) rzutujemy na kierunek osi X. Ile wynosi długość rzutu i ile długość samego wektora?',
              max_tokens=900,

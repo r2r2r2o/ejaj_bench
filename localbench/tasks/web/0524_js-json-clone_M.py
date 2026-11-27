@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.tasks._internal.ext import kw
 
 _T: list[Task] = [
-    Task(key="js-json-clone", domain="javascript", difficulty=3, lang="pl", title="JS: kopiowanie obiektów (edge)",
+    Task(key="js-json-clone", domain="javascript", level=3, lang="pl", title="JS: kopiowanie obiektów (edge)",
          prompt=("Dlaczego `JSON.parse(JSON.stringify(obj))` nie jest poprawnym deep clone? Wymień 3 rzeczy, "
                  "które gubi lub psuje, i podaj lepsze rozwiązanie (`structuredClone`)."),
          max_tokens=800,

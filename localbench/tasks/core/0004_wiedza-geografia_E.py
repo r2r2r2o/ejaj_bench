@@ -9,7 +9,7 @@ from localbench.tasks import any_group, Task, register
 
 _T: list[Task] = [
     Task(
-        key="wiedza-geografia", domain="wiedza", difficulty=2,
+        key="wiedza-geografia", domain="wiedza", level=2,
         title="Geografia: rzeki i szczyty",
         prompt=(
             "Podaj: (1) najdłuższą rzekę Polski, (2) najwyższy szczyt Polski, (3) największe jezioro w Polsce.\n"

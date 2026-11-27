@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have, reject_specific_claim
 
 _T: list[Task] = [
-    Task(key="rest-v-etag-slaby", domain="rest", difficulty=4,
+    Task(key="rest-v-etag-slaby", domain="rest", level=5,
              title="ETag: słaby vs silny i Vary",
              prompt=(
                  "Serwer zwraca `ETag: W/\"v1\"` oraz `Vary: Accept-Encoding`. Klient używa tego "

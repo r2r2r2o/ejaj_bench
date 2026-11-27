@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="grpc-h-deadline-rozpycha-sie", domain="grpc", difficulty=3,
+    Task(key="grpc-h-deadline-rozpycha-sie", domain="grpc", level=4,
              tags=["statyczna", "edge"],
              title="gRPC: termin przekraczany mimo szybkiego serwera (H)",
              prompt=(

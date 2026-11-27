@@ -49,7 +49,7 @@ def _logika(prawda: list[str], falsz: list[str] | None = None,
     return _ev
 
 _T: list[Task] = [
-    Task(key="fil-u-godel-znaczenie", domain="filozofia", difficulty=5,
+    Task(key="fil-u-godel-znaczenie", domain="filozofia", level=6,
              title="Logika: co Gödel NAPRAWDĘ pokazał",
              prompt=(
                  "Częsty błąd: „Gödel udowodnił, że matematyka jest niepewna / że prawda "

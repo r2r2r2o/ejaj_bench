@@ -8,7 +8,7 @@ from __future__ import annotations
 from localbench.tasks import Task, register
 
 _T: list[Task] = [
-    Task(key="u-top-c-liczby-doskonale", domain="c", difficulty=5,
+    Task(key="u-top-c-liczby-doskonale", domain="c", level=6,
              title="C: liczby doskonałe do 10 000",
              prompt=(
                  "Napisz w C program, który wypisze liczby doskonałe mniejsze od 10 000 "

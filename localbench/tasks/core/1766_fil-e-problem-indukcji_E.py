@@ -49,7 +49,7 @@ def _logika(prawda: list[str], falsz: list[str] | None = None,
     return _ev
 
 _T: list[Task] = [
-    Task(key="fil-e-problem-indukcji", domain="filozofia", difficulty=2,
+    Task(key="fil-e-problem-indukcji", domain="filozofia", level=2,
              title="Epistemologia: problem indukcji",
              prompt=(
                  "Widziałeś 10 000 białych łabędzi i wnioskujesz: „wszystkie łabędzie "

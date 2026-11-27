@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="log-sprzecznosc-klamcy", domain="logika", difficulty=4,
+    Task(key="log-sprzecznosc-klamcy", domain="logika", level=5,
              title="Logika: wyspa kłamców (bardzo trudne)",
              prompt=("Na wyspie każde zdanie wypowiedziane przez tubylca jest prawdziwe tylko wtedy, "
                      "gdy mówi je Rycerz (zawsze prawda); Łotr zawsze kłamie. Spotykasz A i B.\n"

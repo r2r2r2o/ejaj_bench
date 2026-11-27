@@ -33,7 +33,7 @@ def _pbi_kierunek(text: str, reference: str = '') -> tuple[float, str]:
 
 _T: list[Task] = [
     Task(key='powerbi-v-relacja-nieaktywna', domain='powerbi',
-             difficulty=4,
+             level=5,
              tags=['statyczna'],
              title='Power BI: relacja nieaktywna nie filtruje (V)',
              prompt='Dwie tabele są połączone relacją, ale wizualizacja nie reaguje na filtr z jednej z nich, choć w modelu widać połączenie. Co decyduje o kierunku filtrowania?',

@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="aws-v-iam-policy-arn", domain="aws", difficulty=4, tags=["statyczna"],
+    Task(key="aws-v-iam-policy-arn", domain="aws", level=5, tags=["statyczna"],
              title="AWS: dlaczego polityka nie działa (very hard)",
              prompt=(
                  "Polityka IAM wygląda poprawnie i przyznaje `s3:GetObject`, ale rola wciąż dostaje "

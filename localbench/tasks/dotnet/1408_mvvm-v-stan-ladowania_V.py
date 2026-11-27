@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="mvvm-v-stan-ladowania", domain="mvvm", difficulty=4,
+    Task(key="mvvm-v-stan-ladowania", domain="mvvm", level=5,
              tags=["statyczna"],
              title="MVVM: interfejs pozwala klikać w trakcie ładowania",
              prompt=(

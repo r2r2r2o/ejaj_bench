@@ -42,7 +42,7 @@ def _cov_zero(text: str) -> tuple[float, str]:
 
 _T: list[Task] = [
     Task(key="prawd-v-kowariancja-zero-nie-znaczy-niezaleznosci", domain="prawdopodobienstwo",
-             difficulty=4,
+             level=5,
              title="Prawdopodobieństwo: kowariancja 0 i mimo to zależność (V)",
              prompt=(
                  "Zmienna X ma rozkład symetryczny wokół zera, a Y = X². Student policzył "

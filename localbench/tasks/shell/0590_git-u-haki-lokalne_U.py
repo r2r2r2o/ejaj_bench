@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="git-u-haki-lokalne", domain="git", difficulty=5,
+    Task(key="git-u-haki-lokalne", domain="git", level=6,
              title="Git: egzekwowanie reguł przed commitem",
              prompt=(
                  "Zespół chce, by żadna zmiana nie weszła bez sprawdzeń i formatowania. Opisz "

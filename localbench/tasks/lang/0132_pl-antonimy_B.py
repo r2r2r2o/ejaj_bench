@@ -9,7 +9,7 @@ from localbench.tasks import any_group, Task, register
 
 _T: list[Task] = [
     Task(
-        key="pl-antonimy", domain="polski", difficulty=1,
+        key="pl-antonimy", domain="polski", level=1,
         title="Antonimy",
         prompt=(
             "Podaj antonimy słów: gorący, ciężki, wcześnie, otwierać.\n"

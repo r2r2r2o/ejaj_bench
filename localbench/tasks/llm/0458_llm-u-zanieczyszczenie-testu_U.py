@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="llm-u-zanieczyszczenie-testu", domain="llm", difficulty=5,
+    Task(key="llm-u-zanieczyszczenie-testu", domain="llm", level=6,
              title="LLM: zawyżone wyniki testów",
              prompt=(
                  "Wyniki modelu na popularnym teście są świetne, ale w praktyce wyraźnie gorsze. "

@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="k8s-pulapka-brak-limits", domain="kubernetes", kind="text", difficulty=3,
+    Task(key="k8s-pulapka-brak-limits", domain="kubernetes", kind="text", level=4,
              tags=["statyczna", "edge"],
              title="Kubernetes: pułapka braku requests/limits i OOMKilled",
              prompt=("Pod działa lokalnie, ale w klastrze jest wielokrotnie ubijany przez "

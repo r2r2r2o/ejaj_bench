@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="webforms-v-ajax-odswiezanie", domain="webforms", difficulty=4,
+    Task(key="webforms-v-ajax-odswiezanie", domain="webforms", level=5,
              tags=["statyczna"],
              title="WebForms: częściowe odświeżanie psuje stan strony",
              prompt=(

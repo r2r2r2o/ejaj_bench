@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="mat-vhard-5-logika-liczba", domain="matematyka", difficulty=5,
+    Task(key="mat-vhard-5-logika-liczba", domain="matematyka", level=6,
              title="Matematyka: liczba, która nie istnieje (ekstremalne)",
              prompt=("Czy istnieje liczba naturalna n, dla której n! kończy się dokładnie 5 zerami? "
                      "Rozstrzygnij i uzasadnij rachunkiem. W uzasadnieniu odnieś się do tego, "

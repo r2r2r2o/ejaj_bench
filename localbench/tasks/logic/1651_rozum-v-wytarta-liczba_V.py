@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key='rozum-v-wytarta-liczba', domain='rozumowanie',
-             difficulty=4,
+             level=5,
              tags=[],
              title='Rozumowanie: wytarta liczba z tablicy (V)',
              prompt='Na tablicy wypisano liczby od 1 do 100, po czym jedną liczbę wytarto. Suma pozostałych wynosi 5047. Którą liczbę wytarto i jak to policzyć?',

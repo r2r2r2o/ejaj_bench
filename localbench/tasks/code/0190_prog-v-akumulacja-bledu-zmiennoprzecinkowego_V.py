@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="prog-v-akumulacja-bledu-zmiennoprzecinkowego", domain="programowanie", difficulty=4,
+    Task(key="prog-v-akumulacja-bledu-zmiennoprzecinkowego", domain="programowanie", level=5,
              tags=["edge"],
              title="Programowanie: suma tysiąca liczb nie zgadza się (V)",
              prompt=(

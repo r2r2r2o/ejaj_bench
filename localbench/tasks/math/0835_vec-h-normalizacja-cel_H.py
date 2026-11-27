@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="vec-h-normalizacja-cel", domain="wektory", difficulty=3, tags=["edge", "statyczna"],
+    Task(key="vec-h-normalizacja-cel", domain="wektory", level=4, tags=["edge", "statyczna"],
              title="Wektory: po co normalizować (hard)",
              prompt=(
                  "Po co normalizuje się wektor? Co się zachowuje, a co ginie, i kiedy to błąd?"

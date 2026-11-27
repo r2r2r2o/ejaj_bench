@@ -11,7 +11,7 @@ from localbench.static_eval import must_have
 STATIC = ["statyczna"]
 
 _T: list[Task] = [
-    Task(key="wpf-pulapka-mvvm-brak-powiadomien", domain="wpf", difficulty=3,
+    Task(key="wpf-pulapka-mvvm-brak-powiadomien", domain="wpf", level=4,
              tags=STATIC + ["edge"],
              title="Pułapka WPF: binding nie odświeża się",
              prompt=("WPF nie odświeża widoku po zmianie właściwości. Jaka jest najczęstsza "

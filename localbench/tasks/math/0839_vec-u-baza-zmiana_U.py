@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 from localbench.tasks._internal.vector_review import vector_review
 
 _T: list[Task] = [
-    Task(key="vec-u-baza-zmiana", domain="wektory", difficulty=5, tags=["statyczna"],
+    Task(key="vec-u-baza-zmiana", domain="wektory", level=6, tags=["statyczna"],
              title="Wektory: współrzędne w innej bazie (ultra hard)",
              prompt=(
                  "Wektor ma współrzędne (2, 1) w bazie standardowej. Jak znaleźć jego "

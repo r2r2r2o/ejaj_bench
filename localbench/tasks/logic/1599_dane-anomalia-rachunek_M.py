@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="dane-anomalia-rachunek", domain="anomalie", difficulty=3,
+    Task(key="dane-anomalia-rachunek", domain="anomalie", level=3,
              title="Wykrywanie anomalii: który wiersz jest podejrzany",
              prompt=("Cztery transakcje tego samego klienta: 12,40 zł o 09:12; 11,80 zł o 09:47; "
                      "13,10 zł o 10:05; 1240,00 zł o 10:09. Wskaż podejrzaną operację i policz, "

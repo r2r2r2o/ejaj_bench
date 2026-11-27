@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key='algorytmika-u-heurystyka-nie-gwarancja', domain='algorytmika',
-             difficulty=5,
+             level=6,
              tags=[],
              title='Algorytmika: heurystyka bez gwarancji (U)',
              prompt='Algorytm heurystyczny daje dobre wyniki na testach i nie ma gwarancji jakości. Jak uczciwie ocenić taki algorytm i kiedy można go użyć?',

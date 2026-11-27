@@ -20,7 +20,7 @@ def _falsify(text: str) -> tuple[float, str]:
     return 0.0, "wskazano zły przykład — twierdzenie ogólne obala tylko kontrprzykład (czarny łabędź)"
 
 _T: list[Task] = [
-    Task(key="log-falsyfikacja", domain="logika", difficulty=2, lang="pl", tags=["edge"],
+    Task(key="log-falsyfikacja", domain="logika", level=2, lang="pl", tags=["edge"],
          title="Logika: co falsyfikuje twierdzenie",
          prompt=("Twierdzenie: „Każdy łabędź jest biały”. Który pojedynczy przykład je obala: "
                  "(a) czarny łabędź, (b) biała gęś, (c) niebieska sroka, (d) 1000 białych łabędzi? "

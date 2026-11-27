@@ -28,7 +28,7 @@ INSERT INTO zamowienia VALUES
 """
 
 _T: list[Task] = [
-    Task(key="pg-pulapka-count-null", domain="postgres", kind="postgres", difficulty=2,
+    Task(key="pg-pulapka-count-null", domain="postgres", kind="postgres", level=2,
              tags=["edge"],
              title="PostgreSQL: count(*) vs count(kolumna)",
              prompt=("W tabeli `klienci(id, imie, miasto)` jeden wiersz ma `miasto = NULL`. "

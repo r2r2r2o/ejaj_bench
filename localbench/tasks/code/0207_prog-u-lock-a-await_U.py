@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key='prog-u-lock-a-await', domain='programowanie',
-             difficulty=5,
+             level=6,
              tags=[],
              title='Programowanie: blokada trzymana przez cały await (U)',
              prompt='Usługa przetwarza żądania sekwencyjnie, choć działa w wielu wątkach. Blokada jest założona poprawnie, a mimo to drugie żądanie czeka, aż pierwsze skończy operację sieciową. Co przedłuża sekcję krytyczną i jak ją skrócić?',

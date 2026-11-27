@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.tasks._internal.ext import kw
 
 _T: list[Task] = [
-    Task(key="basic-stolica-francji", domain="wiedza", difficulty=1, lang="pl", title="Wiedza: stolica Francji",
+    Task(key="basic-stolica-francji", domain="wiedza", level=1, lang="pl", title="Wiedza: stolica Francji",
          prompt="Podaj stolicę Francji. Format: `Stolica: <nazwa>`.",
          max_tokens=150, evaluator=kw([("Paryż", ["paryż", "paryz", "paris"])]),
          expect="Stolica: Paryż.")

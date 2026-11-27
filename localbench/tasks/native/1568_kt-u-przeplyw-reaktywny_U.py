@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="kt-u-przeplyw-reaktywny", domain="kotlin", difficulty=5,
+    Task(key="kt-u-przeplyw-reaktywny", domain="kotlin", level=6,
              title="Kotlin: strumień danych wysyła wartości po zamknięciu ekranu",
              prompt=(
                  "Ekran subskrybuje strumień danych i po jego zamknięciu dalej dostaje "

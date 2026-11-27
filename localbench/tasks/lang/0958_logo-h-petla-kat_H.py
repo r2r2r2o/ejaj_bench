@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="logo-h-petla-kat", domain="logo", difficulty=3, tags=["edge", "statyczna"],
+    Task(key="logo-h-petla-kat", domain="logo", level=4, tags=["edge", "statyczna"],
              title="Logo: kąt a liczba boków (hard)",
              prompt=(
                  "Program: `repeat 8 [forward 50 right 45]`.\n"

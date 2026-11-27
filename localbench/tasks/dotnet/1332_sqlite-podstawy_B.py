@@ -8,7 +8,7 @@ from __future__ import annotations
 from localbench.tasks import Task, register
 
 _T: list[Task] = [
-    Task(key="sqlite-podstawy", sql_ordered=True, domain="sqlite", kind="sql", difficulty=1,
+    Task(key="sqlite-podstawy", sql_ordered=True, domain="sqlite", kind="sql", level=1,
              title="SQLite: SELECT i typy dynamiczne (banalne)",
              prompt=("W tabeli `pracownicy(id INTEGER, imie TEXT, pensja REAL)` wypisz `imie` i "
                      "`pensja` pracowników z pensją powyżej 4000, posortowanych malejąco po pensji. "

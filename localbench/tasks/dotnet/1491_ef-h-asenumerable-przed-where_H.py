@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key="ef-h-asenumerable-przed-where", domain="entityframework",
-             difficulty=3, tags=["edge", "statyczna"],
+             level=4, tags=["edge", "statyczna"],
              title="EF Core: AsEnumerable przed Where ściąga całą tabelę (H)",
              prompt=(
                  "Zapytanie EF Core:\n\n"

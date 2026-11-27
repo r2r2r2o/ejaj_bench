@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="anomalie-wzorzec-sekwencji", domain="anomalie", difficulty=4,
+    Task(key="anomalie-wzorzec-sekwencji", domain="anomalie", level=5,
              title="Wykrywanie wzorców: ukryta reguła sekwencji (bardzo trudne)",
              prompt=("Dany jest ciąg: 2, 3, 5, 7, 11, 13, 17, 19, 23. Podaj następny wyraz. "
                      "A gdyby ciąg był: 2, 3, 5, 7, 11, 13, 17, 20, 23 — wskaż wyraz zaburzający "

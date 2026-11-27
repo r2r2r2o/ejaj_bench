@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="docker-h-env-arg", domain="docker", difficulty=3, tags=["edge", "statyczna"],
+    Task(key="docker-h-env-arg", domain="docker", level=4, tags=["edge", "statyczna"],
              title="Docker: ARG a ENV (hard)",
              prompt=(
                  "Chcesz przekazać wersję aplikacji do budowania obrazu i mieć ją dostępną "

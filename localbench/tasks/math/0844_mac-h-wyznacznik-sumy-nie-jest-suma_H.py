@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key="mac-h-wyznacznik-sumy-nie-jest-suma", domain="macierze",
-             difficulty=3, tags=["edge"],
+             level=4, tags=["edge"],
              title="Macierze: wyznacznik sumy to nie suma wyznaczników (H)",
              prompt=(
                  "Student liczy wyznacznik macierzy A + B i korzysta z reguły „det(A + B) = "

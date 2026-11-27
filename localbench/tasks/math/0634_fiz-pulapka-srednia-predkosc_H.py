@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.tasks._internal.ext import has_num
 
 _T: list[Task] = [
-    Task(key="fiz-pulapka-srednia-predkosc", domain="fizyka", difficulty=3, lang="pl", tags=["edge"],
+    Task(key="fiz-pulapka-srednia-predkosc", domain="fizyka", level=4, lang="pl", tags=["edge"],
          title="Edge case: prędkość średnia a średnia prędkości",
          prompt=("Rowerzysta jedzie 30 km z 15 km/h i 30 km z 30 km/h. Podaj prędkość średnią (nie średnią "
                  "prędkości). Format: `v_śr = <liczba> km/h`."),

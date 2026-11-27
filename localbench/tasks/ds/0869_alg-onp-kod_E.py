@@ -8,7 +8,7 @@ from __future__ import annotations
 from localbench.tasks import Task, register
 
 _T: list[Task] = [
-    Task(key="alg-onp-kod", domain="algorytmy", difficulty=2, lang="pl",
+    Task(key="alg-onp-kod", domain="algorytmy", level=2, lang="pl",
          title="Algorytmy: kalkulator ONP (kod)",
          prompt=("Napisz `rpn(expr)`, która oblicza wyrażenie w notacji odwrotnej (tokeny oddzielone spacjami, "
                  "operatory + − * /). Zwróć kod w ```python."),

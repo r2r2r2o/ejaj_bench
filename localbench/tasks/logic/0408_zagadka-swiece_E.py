@@ -27,7 +27,7 @@ def _eval_candles(text: str) -> tuple[float, str]:
 
 _T: list[Task] = [
     Task(
-        key="zagadka-swiece", domain="logika", difficulty=2, lang="pl", tags=["zagadka"],
+        key="zagadka-swiece", domain="logika", level=2, lang="pl", tags=["zagadka"],
         title="Zagadka: świece i przeciąg",
         prompt=(
             "W pokoju pali się 10 świec. Przez okno zdmuchnęło 3 świece, a potem jeszcze 2. Wieczorem zostało "

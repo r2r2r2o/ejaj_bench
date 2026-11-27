@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="wzorce-fabryka-vs-builder", domain="wzorce", kind="text", difficulty=2,
+    Task(key="wzorce-fabryka-vs-builder", domain="wzorce", kind="text", level=2,
              tags=["statyczna"],
              title="Factory Method vs Builder — co wybrać",
              prompt=("Porównaj dwa wzorce kreacyjne: jeden tworzy jeden z kilku typów obiektów "

@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.tasks._internal.ext import has_num
 
 _T: list[Task] = [
-    Task(key="mat-pulapka-przelicznik", domain="matematyka", difficulty=3, lang="pl", tags=["edge"],
+    Task(key="mat-pulapka-przelicznik", domain="matematyka", level=4, lang="pl", tags=["edge"],
          title="Edge case: jednostki i jednostki czasu",
          prompt=("Pociąg jedzie 90 km/h. Ile metrów przejedzie w ciągu 4 sekund? Format: `Odległość: <liczba> m`."),
          max_tokens=350,

@@ -29,7 +29,7 @@ CS_ONLY = "Zwróć tylko kod C# w bloku ```csharp, bez wyjaśnień."
 
 _T: list[Task] = [
     Task(
-        key="cs-di", domain="csharp", difficulty=2, lang="pl",
+        key="cs-di", domain="csharp", level=2, lang="pl",
         title="Dependency Injection: rejestracja",
         prompt=(
             "W `Program.cs` (minimal hosting) zarejestruj: interfejs `IEmailSender` z implementacją "

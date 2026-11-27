@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="wiedza-u-jednostki-pochodne", domain="wiedza", difficulty=5, tags=["statyczna"],
+    Task(key="wiedza-u-jednostki-pochodne", domain="wiedza", level=6, tags=["statyczna"],
              title="Wiedza: jednostki pochodne i ich sens (ultra hard)",
              prompt=(
                  'Jak powiązane są jednostki: niuton, dżul i wat? Zilustruj to przykładem podniesienia ciężarka o znanej masie na wysokość jednego metra w różnym czasie.'

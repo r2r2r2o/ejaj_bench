@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.tasks._internal.ext import has_num
 
 _T: list[Task] = [
-    Task(key="alg-binary-search-porownania", domain="algorytmy", difficulty=2, lang="pl",
+    Task(key="alg-binary-search-porownania", domain="algorytmy", level=2, lang="pl",
          title="Algorytmy: ile porównań w wyszukiwaniu binarnym",
          prompt=("Ile maksymalnie porównań wykona wyszukiwanie binarne w posortowanej tablicy 1000 elementów? "
                  "Format: `Porównania: <liczba>`."),

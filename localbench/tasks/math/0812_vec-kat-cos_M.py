@@ -24,7 +24,7 @@ def _cos(text: str) -> tuple[float, str]:
     return 0.5, 'poprawny ułamek, brak poprawnego przybliżenia'
 
 _T: list[Task] = [
-    Task(key="vec-kat-cos", domain="wektory", difficulty=3, lang="pl",
+    Task(key="vec-kat-cos", domain="wektory", level=3, lang="pl",
          title="Wektory: cosinus kąta",
          prompt=("Oblicz cosinus kąta między u = [2, −1, 2] i w = [1, 2, 2]. Podaj dokładną wartość "
                  "(ułamek) i przybliżenie. Format: `cos = <ułamek>`."),

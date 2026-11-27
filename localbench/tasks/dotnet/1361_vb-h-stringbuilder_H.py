@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="vb-h-stringbuilder", domain="vbnet", difficulty=3, tags=["edge", "statyczna"],
+    Task(key="vb-h-stringbuilder", domain="vbnet", level=4, tags=["edge", "statyczna"],
              title="VB.NET: sklejanie napisów w pętli",
              prompt=(
                  "Metoda dokleja pięćdziesiąt tysięcy krótkich napisów operatorem `&`. Wyjaśnij, "

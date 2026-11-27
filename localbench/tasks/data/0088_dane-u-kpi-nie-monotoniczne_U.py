@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key='dane-u-kpi-nie-monotoniczne', domain='dane',
-             difficulty=5,
+             level=6,
              tags=[],
              title='Dane: wskaźnik liczony na dwóch różnych mianownikach (U)',
              prompt='Wskaźnik konwersji liczony jako „zamówienia / wejścia” spadł, choć liczba zamówień wzrosła. Jak to możliwe i jak sprawdzić, czy to prawdziwy spadek?',

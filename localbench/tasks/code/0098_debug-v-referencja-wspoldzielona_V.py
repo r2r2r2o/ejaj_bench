@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="debug-v-referencja-wspoldzielona", domain="debug", difficulty=4, tags=["statyczna"],
+    Task(key="debug-v-referencja-wspoldzielona", domain="debug", level=5, tags=["statyczna"],
              title="Debug: współdzielona referencja w macierzy (very hard)",
              prompt=(
                  "`m = [[0]*3]*3; m[0][0] = 1` — zmienia się CAŁA pierwsza kolumna.\n"

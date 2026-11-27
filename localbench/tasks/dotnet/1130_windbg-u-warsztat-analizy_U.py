@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="windbg-u-warsztat-analizy", domain="windbg", difficulty=5,
+    Task(key="windbg-u-warsztat-analizy", domain="windbg", level=6,
              tags=["statyczna"],
              title="WinDbg: zespół nie umie analizować zrzutów",
              prompt=(

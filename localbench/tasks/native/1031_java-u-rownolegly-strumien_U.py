@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="java-u-rownolegly-strumien", domain="java", difficulty=5,
+    Task(key="java-u-rownolegly-strumien", domain="java", level=6,
              title="Java: równoległy strumień gubi wyniki i daje różne sumy",
              prompt=(
                  "Po przełączeniu potoku na wariant równoległy wyniki zmieniają się między "

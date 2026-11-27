@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.tasks._internal.ext import has_num
 
 _T: list[Task] = [
-    Task(key="mat-sl-rzad-kolumn", domain="macierze", difficulty=2, lang="pl",
+    Task(key="mat-sl-rzad-kolumn", domain="macierze", level=2, lang="pl",
          title="Macierze: ślad macierzy",
          prompt="Podaj ślad (trace) macierzy [[1, 2], [3, 4]]. Format: `trace = <liczba>`.",
          max_tokens=250,

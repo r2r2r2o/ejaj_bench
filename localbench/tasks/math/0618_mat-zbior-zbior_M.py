@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.tasks._internal.ext import has_num
 
 _T: list[Task] = [
-    Task(key="mat-zbior-zbior", domain="matematyka", difficulty=3, lang="pl", title="Matematyka: zbiory",
+    Task(key="mat-zbior-zbior", domain="matematyka", level=3, lang="pl", title="Matematyka: zbiory",
          prompt=("W grupie 30 osób: 18 zna angielski, 15 zna niemiecki, 8 zna oba. Ile osób nie zna żadnego? "
                  "Format: `Odpowiedź: <liczba>`."),
          max_tokens=300,

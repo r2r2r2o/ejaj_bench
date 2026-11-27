@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have, reject_specific_claim
 
 _T: list[Task] = [
-    Task(key='rest-h-kod-204-a-200', domain='rest', difficulty=3, tags=["edge"],
+    Task(key='rest-h-kod-204-a-200', domain='rest', level=4, tags=["edge"],
              title='REST: 204 a 200 z pustym ciałem (H)',
              prompt='Endpoint usuwający zasób zwraca 200 z pustym ciałem. Dlaczego to problem dla klientów i jaka odpowiedź jest poprawna?',
              max_tokens=900,

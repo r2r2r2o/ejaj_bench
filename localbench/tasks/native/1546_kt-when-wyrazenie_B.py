@@ -8,7 +8,7 @@ from __future__ import annotations
 from localbench.tasks import Task, register
 
 _T: list[Task] = [
-    Task(key="kt-when-wyrazenie", domain="kotlin", kind="kotlin", difficulty=1,
+    Task(key="kt-when-wyrazenie", domain="kotlin", kind="kotlin", level=1,
              title="Kotlin: when jako wyrażenie",
              prompt=("Napisz program z funkcją `ocena(punkty: Int): String`, która zwraca "
                      "`\"celujacy\"` dla >= 90, `\"dobry\"` dla >= 70, `\"dostateczny\"` dla >= 50, "

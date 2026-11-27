@@ -49,7 +49,7 @@ def _logika(prawda: list[str], falsz: list[str] | None = None,
     return _ev
 
 _T: list[Task] = [
-    Task(key="fil-m-zenon", domain="filozofia", difficulty=3,
+    Task(key="fil-m-zenon", domain="filozofia", level=3,
              title="Paradoksy: Achilles i żółw",
              prompt=(
                  "Achilles biegnie 10× szybciej niż żółw, żółw ma 100 m przewagi. "

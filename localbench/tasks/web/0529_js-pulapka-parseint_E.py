@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.tasks._internal.ext import kw
 
 _T: list[Task] = [
-    Task(key="js-pulapka-parseint", domain="javascript", difficulty=2, lang="pl", tags=["edge"],
+    Task(key="js-pulapka-parseint", domain="javascript", level=2, lang="pl", tags=["edge"],
          title="Edge case: parseInt i sort",
          prompt=("Dlaczego `[10, 9, 1].sort()` daje `[1, 10, 9]`? Podaj poprawne sortowanie liczb i wytłumacz "
                  "`parseInt('08')` vs `parseInt('08', 10)` w jednym zdaniu.\nKod w ```js."),

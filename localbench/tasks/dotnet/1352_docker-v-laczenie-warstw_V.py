@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="docker-v-laczenie-warstw", domain="docker", difficulty=4, tags=["statyczna"],
+    Task(key="docker-v-laczenie-warstw", domain="docker", level=5, tags=["statyczna"],
              title="Docker: każda instrukcja to warstwa (very hard)",
              prompt=(
                  "Obraz ma 1,2 GB, choć aplikacja waży 40 MB. W Dockerfile jest 20 osobnych "

@@ -11,7 +11,7 @@ from localbench.static_eval import must_have
 STATIC = ["statyczna"]
 
 _T: list[Task] = [
-    Task(key="ml-pulapka-wyciek-danych", domain="ml", difficulty=3, tags=STATIC + ["edge"],
+    Task(key="ml-pulapka-wyciek-danych", domain="ml", level=4, tags=STATIC + ["edge"],
              title="Pułapka ML: wyciek danych",
              prompt=("Model ma 99% trafności na walidacji, a na produkcji 60%. Podaj dwie "
                      "najbardziej prawdopodobne przyczyny związane z danymi."),

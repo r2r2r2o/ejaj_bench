@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="wniosk-h-sprzecznosc-warunkow", domain="wnioskowanie", difficulty=3,
+    Task(key="wniosk-h-sprzecznosc-warunkow", domain="wnioskowanie", level=4,
              tags=["edge"],
              title="Wnioskowanie: dwa warunki, jedno rozwiązanie (H)",
              prompt=(

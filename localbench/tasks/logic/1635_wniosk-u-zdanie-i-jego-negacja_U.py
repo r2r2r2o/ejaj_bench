@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key="wniosk-u-zdanie-i-jego-negacja", domain="wnioskowanie",
-             difficulty=5,
+             level=6,
              title="Wnioskowanie: zdanie i jego negacja są sprzeczne z faktami (U)",
              prompt=(
                  "Wiadomo, że dokładnie jedno z dwóch zdań jest prawdziwe:\n"

@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="java-v-strumien-nie-startuje", domain="java", difficulty=4,
+    Task(key="java-v-strumien-nie-startuje", domain="java", level=5,
              title="Java: strumień nic nie robi, dopóki nie poprosi się o wynik",
              prompt=(
                  "Kod buduje potok operacji na kolekcji i nic się nie dzieje; po dodaniu jednej "

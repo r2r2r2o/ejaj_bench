@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="alg-h-tablica-mieszajaca-pamiec", domain="algorytmy", difficulty=3,
+    Task(key="alg-h-tablica-mieszajaca-pamiec", domain="algorytmy", level=4,
              tags=["edge", "statyczna"],
              title="Algorytmy: tablica mieszająca zajmuje więcej, niż powinna",
              prompt=(

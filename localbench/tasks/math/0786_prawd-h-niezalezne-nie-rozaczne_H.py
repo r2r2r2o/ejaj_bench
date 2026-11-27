@@ -10,7 +10,7 @@ from localbench.tasks._internal.probability_result import probability_with_reaso
 
 _T: list[Task] = [
     Task(key="prawd-h-niezalezne-nie-rozaczne", domain="prawdopodobienstwo",
-             difficulty=3, tags=["edge"],
+             level=4, tags=["edge"],
              title="Prawdopodobieństwo: niezależne czy rozłączne (H)",
              prompt=(
                  "Rzucamy kostką. Zdarzenie A: wypadła liczba parzysta (P = 1/2). "

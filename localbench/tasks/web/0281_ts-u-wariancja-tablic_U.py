@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="ts-u-wariancja-tablic", domain="typescript", difficulty=5,
+    Task(key="ts-u-wariancja-tablic", domain="typescript", level=6,
              title="TypeScript: wariancja tablic i dziura bezpieczeństwa",
              prompt=(
                  "Dlaczego tablicę typów pochodnych można przypisać tam, gdzie oczekiwana jest "

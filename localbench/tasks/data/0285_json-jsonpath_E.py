@@ -52,7 +52,7 @@ def _jsonpath(text: str) -> tuple[float, str]:
 
 _T: list[Task] = [
     Task(
-        key="json-jsonpath", domain="json", difficulty=2, lang="pl",
+        key="json-jsonpath", domain="json", level=2, lang="pl",
         title="JSONPath: wybór danych",
         prompt=(
             "Masz dokument JSON:\n```json\n" + json.dumps(ORDERS_JSON, ensure_ascii=False, indent=2) + "\n```\n"

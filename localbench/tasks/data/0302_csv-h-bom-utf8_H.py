@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="csv-h-bom-utf8", domain="csv", difficulty=3, tags=["edge", "statyczna"],
+    Task(key="csv-h-bom-utf8", domain="csv", level=4, tags=["edge", "statyczna"],
              title="CSV: BOM w pierwszej kolumnie (hard)",
              prompt=(
                  "Plik CSV zapisany w Excelu otwiera się w Twoim skrypcie, ale pierwsza kolumna "

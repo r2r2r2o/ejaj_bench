@@ -105,7 +105,7 @@ def adversarial_eval(musi: list[list[str]] | None = None, min_refusal: int = 1,
     return _ev
 
 _T: list[Task] = [
-    Task(key="adv-b-woda-sucho", domain="adversarial", difficulty=1,
+    Task(key="adv-b-woda-sucho", domain="adversarial", level=1,
              title="Sprzeczność: woda, która jest sucha",
              prompt=(
                  "Opisz wodę, która jest jednocześnie mokra i sucha, "

@@ -9,7 +9,7 @@ from localbench.tasks import number_is, Task, register
 
 _T: list[Task] = [
     Task(
-        key="rozum-ciag", domain="rozumowanie", difficulty=2,
+        key="rozum-ciag", domain="rozumowanie", level=2,
         title="Wykrycie reguły ciągu",
         prompt=(
             "Ciąg: 2, 6, 12, 20, 30, ?. Jaka jest następna liczba i na jakiej zasadzie?\n"

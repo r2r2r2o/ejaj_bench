@@ -23,7 +23,7 @@ def _pbi_grand_total(text: str, reference: str = "") -> tuple[float, str]:
     return score, detail
 
 _T: list[Task] = [
-    Task(key="pbi-pulapka-dax-filtr", domain="powerbi", kind="text", difficulty=3,
+    Task(key="pbi-pulapka-dax-filtr", domain="powerbi", kind="text", level=4,
              tags=["statyczna", "edge"],
              title="Power BI: pułapka CALCULATE i context transition",
              prompt=("Masz miarę sumującą kolumnę kwoty i chcesz policzyć udział procentowy w "

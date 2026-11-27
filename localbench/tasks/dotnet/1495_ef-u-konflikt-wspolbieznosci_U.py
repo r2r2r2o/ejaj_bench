@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key="ef-u-konflikt-wspolbieznosci", domain="entityframework",
-             difficulty=5, tags=["statyczna"],
+             level=6, tags=["statyczna"],
              title="EF Core: zapis cicho nadpisuje cudzą zmianę (U)",
              # F0406: scenariusz wymaga JAWNEGO mechanizmu wciągającego starą cenę
              # do SET — tu Update() na ODŁĄCZONEJ encji. Śledzona encja wysłałaby

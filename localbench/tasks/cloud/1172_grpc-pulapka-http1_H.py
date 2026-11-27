@@ -11,7 +11,7 @@ from localbench.static_eval import must_have
 STATIC = ["statyczna"]
 
 _T: list[Task] = [
-    Task(key="grpc-pulapka-http1", domain="grpc", difficulty=3, tags=STATIC + ["edge"],
+    Task(key="grpc-pulapka-http1", domain="grpc", level=4, tags=STATIC + ["edge"],
              title="Pułapka gRPC: HTTP/1.1 i proxy",
              prompt=("gRPC działa lokalnie, ale za reverse proxy (np. nginx) żądania się wywalają. "
                      "Jaka jest najczęstsza przyczyna i co trzeba włączyć?"),

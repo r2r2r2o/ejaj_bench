@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="pbi-h-odswiezanie-danych", domain="powerbi", difficulty=3,
+    Task(key="pbi-h-odswiezanie-danych", domain="powerbi", level=4,
              tags=["edge", "statyczna"],
              title="Power BI: raport pokazuje dane sprzed tygodnia",
              prompt=(

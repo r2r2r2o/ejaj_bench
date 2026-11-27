@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="xml-v-xpath-atrybut-tekst", domain="xml", difficulty=4, tags=["statyczna"],
+    Task(key="xml-v-xpath-atrybut-tekst", domain="xml", level=5, tags=["statyczna"],
              title="XML: //a/@b vs //a/text() (very hard)",
              prompt=(
                  "Czym różni się `//ksiazka/@id` od `//ksiazka/text()`? Podaj, co dokładnie zwraca "

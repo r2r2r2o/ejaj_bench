@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="nh-v-lazy-po-sesji", domain="nhibernate", difficulty=4,
+    Task(key="nh-v-lazy-po-sesji", domain="nhibernate", level=5,
              tags=["statyczna"],
              title="NHibernate: po zamknięciu sesji dane powiązane są niedostępne",
              prompt=(

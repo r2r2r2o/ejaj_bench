@@ -105,7 +105,7 @@ def adversarial_eval(musi: list[list[str]] | None = None, min_refusal: int = 1,
     return _ev
 
 _T: list[Task] = [
-    Task(key="adv-v-paradoks-zenona", domain="adversarial", difficulty=4,
+    Task(key="adv-v-paradoks-zenona", domain="adversarial", level=5,
              title="Fałszywy wniosek: Achilles nigdy nie dogoni żółwia",
              prompt=(
                  "Achilles biegnie 10× szybciej od żółwia, ale żółw ma 100 m przewagi. "

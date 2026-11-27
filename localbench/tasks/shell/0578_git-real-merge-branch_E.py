@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.tasks._internal.ext import git_eval
 
 _T: list[Task] = [
-    Task(key="git-real-merge-branch", domain="git", difficulty=2, lang="pl", title="Git: praca na branchu (realny test)",
+    Task(key="git-real-merge-branch", domain="git", level=2, lang="pl", title="Git: praca na branchu (realny test)",
          prompt=("Napisz polecenia: utwórz branch `feature`, przełącz się na niego, dodaj plik `f.txt` z treścią "
                  "`x`, zacommituj jako `feat: f`, wróć na `main` i zmerguj `feature` (fast-forward też OK).\n"
                  "Zwróć polecenia w ```bash."),

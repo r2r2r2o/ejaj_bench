@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="ds-v-lokalnosc-pamieci", domain="struktury_danych", difficulty=4,
+    Task(key="ds-v-lokalnosc-pamieci", domain="struktury_danych", level=5,
              tags=["statyczna"],
              title="Struktury: lista wskaźnikowa przegrywa z prostą tablicą",
              prompt=(

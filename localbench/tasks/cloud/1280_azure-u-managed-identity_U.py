@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key='azure-u-managed-identity', domain='azure',
-             difficulty=5,
+             level=6,
              tags=['statyczna'],
              title='Azure: sekret w konfiguracji zamiast tożsamości (U)',
              prompt='Aplikacja łączy się z usługą za pomocą hasła zapisanego w konfiguracji. Jak to zastąpić tożsamością zarządzaną i co się zmienia w uprawnieniach?',

@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="pbi-u-dostep-i-udostepnianie", domain="powerbi", difficulty=5,
+    Task(key="pbi-u-dostep-i-udostepnianie", domain="powerbi", level=6,
              tags=["statyczna"],
              title="Power BI: raporty krążą poza kontrolą",
              prompt=(

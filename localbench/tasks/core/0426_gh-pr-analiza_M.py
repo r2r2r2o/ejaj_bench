@@ -20,7 +20,7 @@ def _gh_pr_case(text: str) -> tuple[float, str]:
 
 _T: list[Task] = [
     Task(
-        key="gh-pr-analiza", domain="programowanie", difficulty=3, lang="pl", tags=["github"],
+        key="gh-pr-analiza", domain="programowanie", level=3, lang="pl", tags=["github"],
         title="GitHub: analiza Pull Requesta z CLI",
         prompt=(
             "Chcesz znaleźć wszystkie PR-y w `django/django` oznaczone etykietą `async` zamknięte w 2025 roku "

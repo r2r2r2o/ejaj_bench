@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have, reject_specific_claim
 
 _T: list[Task] = [
-    Task(key="json-v-merge-patch-null", domain="json", difficulty=4,
+    Task(key="json-v-merge-patch-null", domain="json", level=5,
              title="Merge Patch: null, rekurencja i tablice",
              prompt=(
                  "Dokument docelowy: `{\"a\": {\"x\": 1, \"y\": 2}, \"b\": [1, 2]}`. Łatka: "

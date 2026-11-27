@@ -8,7 +8,7 @@ from __future__ import annotations
 from localbench.tasks import Task, register
 
 _T: list[Task] = [
-    Task(key="py-slownik-grupowanie", domain="python", kind="code", difficulty=2,
+    Task(key="py-slownik-grupowanie", domain="python", kind="code", level=2,
              title="Python: grupowanie słownika",
              prompt=("Napisz funkcję `grupuj(pary)`, która ze listy par `(klucz, wartosc)` buduje "
                      "słownik z listami wartości, np. `[('a',1),('b',2),('a',3)]` → "

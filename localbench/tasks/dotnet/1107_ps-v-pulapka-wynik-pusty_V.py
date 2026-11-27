@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="ps-v-pulapka-wynik-pusty", domain="powershell", difficulty=4,
+    Task(key="ps-v-pulapka-wynik-pusty", domain="powershell", level=5,
              tags=["statyczna"],
              title="PowerShell: warunek przechodzi, choć wynik jest pusty",
              prompt=(

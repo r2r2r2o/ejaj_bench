@@ -10,7 +10,7 @@ from localbench.tasks._internal.ext import kw
 import re
 
 _T: list[Task] = [
-    Task(key="rx-flagi", domain="regex", difficulty=2, lang="pl", title="Regex: flagi",
+    Task(key="rx-flagi", domain="regex", level=2, lang="pl", title="Regex: flagi",
          prompt=("Co robią flagi `re.IGNORECASE`, `re.MULTILINE` i `re.DOTALL`? Podaj po jednym zdaniu, "
                  "a dla `re.MULTILINE` podaj, jak zmienia działanie `^` i `$`."),
          max_tokens=300,

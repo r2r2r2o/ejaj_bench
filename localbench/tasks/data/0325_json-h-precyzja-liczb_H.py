@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="json-h-precyzja-liczb", domain="json", difficulty=3, tags=["edge", "statyczna"],
+    Task(key="json-h-precyzja-liczb", domain="json", level=4, tags=["edge", "statyczna"],
              title="JSON: duże liczby całkowite",
              prompt=(
                  "W dokumencie jest identyfikator 9007199254740993. Opisz, co się z nim stanie po "

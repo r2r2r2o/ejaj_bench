@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.tasks._internal.ext import has_num
 
 _T: list[Task] = [
-    Task(key="mat-rzad", domain="macierze", difficulty=3, lang="pl",
+    Task(key="mat-rzad", domain="macierze", level=3, lang="pl",
          title="Macierze: rząd macierzy",
          prompt=("Podaj rząd macierzy [[1, 2, 3], [2, 4, 6], [1, 1, 1]]. Format: `rząd = <liczba>`."),
          max_tokens=300,

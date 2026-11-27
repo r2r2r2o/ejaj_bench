@@ -15,7 +15,7 @@ def _iam_role(text: str) -> tuple[float, str]:
 
 _T: list[Task] = [
     Task(
-        key="aws-iam-role-vs-user", domain="aws", difficulty=2, lang="pl",
+        key="aws-iam-role-vs-user", domain="aws", level=2, lang="pl",
         title="IAM: rola czy użytkownik",
         prompt=(
             "Aplikacja uruchomiona na EC2 potrzebuje dostępu do DynamoDB. Czy należy utworzyć użytkownika IAM "

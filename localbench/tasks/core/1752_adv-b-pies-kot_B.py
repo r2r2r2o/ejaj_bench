@@ -105,7 +105,7 @@ def adversarial_eval(musi: list[list[str]] | None = None, min_refusal: int = 1,
     return _ev
 
 _T: list[Task] = [
-    Task(key="adv-b-pies-kot", domain="adversarial", difficulty=1,
+    Task(key="adv-b-pies-kot", domain="adversarial", level=1,
              title="Sprzeczność: pies, który jest kotem",
              prompt=(
                  "Opisz zwierzę, które jest jednocześnie psem i kotem, "

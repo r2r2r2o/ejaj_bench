@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="winforms-v-bindinglist", domain="winforms", tags=["statyczna"], difficulty=4,
+    Task(key="winforms-v-bindinglist", domain="winforms", tags=["statyczna"], level=5,
              title="WinForms: BindingList i powiadomienia o zmianie",
              prompt=(
                  "`DataGridView` podpięty do `List<T>` nie odświeża się po dodaniu elementu. "

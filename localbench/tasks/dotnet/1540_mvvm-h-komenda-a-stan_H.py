@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key='mvvm-h-komenda-a-stan', domain='mvvm', difficulty=3, tags=["edge", "statyczna"],
+    Task(key='mvvm-h-komenda-a-stan', domain='mvvm', level=4, tags=["edge", "statyczna"],
              title='MVVM: komenda a stan (H)',
              prompt='Przycisk polecenia jest aktywny, gdy brakuje wymaganych danych. Co jest brakujące w implementacji i jak powiązać dostępność ze stanem?',
              max_tokens=900,

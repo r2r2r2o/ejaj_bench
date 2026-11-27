@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="bash-u-xargs", domain="bash", difficulty=5, tags=["statyczna"],
+    Task(key="bash-u-xargs", domain="bash", level=6, tags=["statyczna"],
              title="Bash: xargs, spacje i puste (ultra hard)",
              prompt=(
                  "Polecenie: `ls | xargs rm`. Katalog ma pliki: `a.txt`, `b c.txt` "

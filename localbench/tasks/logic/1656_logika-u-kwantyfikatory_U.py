@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key='logika-u-kwantyfikatory', domain='logika',
-             difficulty=5,
+             level=6,
              tags=[],
              title='Logika: kolejność kwantyfikatorów (U)',
              prompt='Zdania „dla każdego ucznia istnieje nauczyciel, który go uczy” i „istnieje nauczyciel, który uczy każdego ucznia” wyglądają podobnie. Wskaż różnicę i podaj, kiedy pierwsze jest prawdziwe, a drugie fałszywe.',

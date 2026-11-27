@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 
 _T: list[Task] = [
     Task(
-        key="debug-wyjatek", domain="debug", difficulty=2, lang="pl",
+        key="debug-wyjatek", domain="debug", level=2, lang="pl",
         title="Naprawa wyjątku w kodzie",
         prompt=(
             "Poniższa funkcja ma zwracać `imię + ' ' + nazwisko` (z pasków), ale rzuca TypeError dla None. "

@@ -31,7 +31,7 @@ def _asp_controller(text: str, reference: str = '') -> tuple[float, str]:
 
 _T: list[Task] = [
     Task(
-        key="asp-controller", domain="csharp", difficulty=2, lang="pl",
+        key="asp-controller", domain="csharp", level=2, lang="pl",
         title="ASP.NET Core: kontroler REST",
         prompt=(
             "Napisz kontroler ASP.NET Core `TasksController` z endpointami: `GET /api/tasks` (200), "

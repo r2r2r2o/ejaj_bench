@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="c-v-ub-znika-przy-optymalizacji", domain="c", difficulty=4,
+    Task(key="c-v-ub-znika-przy-optymalizacji", domain="c", level=5,
              tags=["edge"],
              title="C: działa z -O0, psuje się z -O2 (V)",
              prompt=(

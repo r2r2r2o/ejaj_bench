@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.tasks._internal.ext import frac_or_dec
 
 _T: list[Task] = [
-    Task(key="prob-kostka-suma", domain="prawdopodobienstwo", difficulty=3, lang="pl",
+    Task(key="prob-kostka-suma", domain="prawdopodobienstwo", level=3, lang="pl",
          title="Prawdopodobieństwo: suma > 9 dwiema kostkami",
          prompt=("Rzucamy dwiema kostkami. Jakie jest prawdopodobienstwo sumy większej od 9? Podaj ułamek. "
                  "Format: `P = <ułamek>`."),

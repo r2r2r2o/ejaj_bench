@@ -40,7 +40,7 @@ def _ts_omit(text: str, _r: str = "") -> tuple[float, str]:
 
 _T: list[Task] = [
     Task(
-        key="ts-utility-types", domain="typescript", difficulty=2, lang="pl",
+        key="ts-utility-types", domain="typescript", level=2, lang="pl",
         title="Utility types: Partial i Pick",
         prompt=(
             "Masz interfejs `User { id: number; name: string; email: string; createdAt: Date }`. "

@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key='xml-h-cdata-a-encje', domain='xml', difficulty=3, tags=["edge"],
+    Task(key='xml-h-cdata-a-encje', domain='xml', level=4, tags=["edge"],
              title='XML: CDATA a encje (H)',
              prompt='W dokumencie XML treść zawiera znak < oraz &. Jak zapisać ją poprawnie w dwóch sposobach i czego NIE wolno wewnątrz CDATA?',
              max_tokens=900,

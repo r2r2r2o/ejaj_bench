@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="crypto-u-porownanie-stale", domain="kryptografia", difficulty=5,
+    Task(key="crypto-u-porownanie-stale", domain="kryptografia", level=6,
              title="Kryptografia: weryfikacja znacznika pozwala go zgadnąć bajt po bajcie",
              prompt=(
                  "Kod sprawdza znacznik uwierzytelniający zwykłym porównaniem i przerywa przy "

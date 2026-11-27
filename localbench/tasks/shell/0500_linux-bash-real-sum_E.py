@@ -32,7 +32,7 @@ def _run_bash(script: str, data_files: dict[str, str], checks: list[tuple[str, s
     return run_bash_sandboxed(script, data_files, checks, timeout_s=timeout_s)
 
 _T: list[Task] = [
-    Task(key="linux-bash-real-sum", domain="linux", difficulty=2, lang="pl", title="Bash: parsowanie CSV (realny test)",
+    Task(key="linux-bash-real-sum", domain="linux", level=2, lang="pl", title="Bash: parsowanie CSV (realny test)",
          prompt=("Napisz skrypt bash, który z pliku `data.csv` (kolumny `id,nazwa,kwota`, separator przecinek, "
                  "pierwsza linia to nagłówek) wypisze `SUMA: <suma>` z dwoma miejscami po przecinku oraz "
                  "`MAX: <id>` dla wiersza z największą kwotą. Plik istnieje w katalogu roboczym.\n"

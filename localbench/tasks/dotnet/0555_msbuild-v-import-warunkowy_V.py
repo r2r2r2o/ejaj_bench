@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="msbuild-v-import-warunkowy", domain="msbuild", difficulty=4,
+    Task(key="msbuild-v-import-warunkowy", domain="msbuild", level=5,
              tags=["statyczna"],
              title="MSBuild: import działa lokalnie, a psuje budowanie na serwerze",
              prompt=(

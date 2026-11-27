@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key='llm-h-kontekst-rosnacy', domain='llm', difficulty=3, tags=["edge"],
+    Task(key='llm-h-kontekst-rosnacy', domain='llm', level=4, tags=["edge"],
              title='LLM: rosnący kontekst a koszt (H)',
              prompt='Rozmowa z asystentem po 20 turach zwalnia i drożeje, choć każda odpowiedź jest krótka. Jaki mechanizm za to odpowiada i co się zmieni po włączeniu strumieniowania?',
              max_tokens=900,

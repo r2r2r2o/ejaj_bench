@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have, reject_specific_claim
 
 _T: list[Task] = [
-    Task(key="json-u-diff-patch", domain="json", difficulty=5,
+    Task(key="json-u-diff-patch", domain="json", level=6,
              title="Różnica między dokumentami i jej odwracalność",
              prompt=(
                  "Masz dwie wersje dokumentu JSON. Porównaj dwa standardowe formaty łatek IETF "

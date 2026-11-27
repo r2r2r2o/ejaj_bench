@@ -10,7 +10,7 @@ import re
 
 _T: list[Task] = [
     Task(
-        key="debug-regex", domain="debug", difficulty=3, lang="pl",
+        key="debug-regex", domain="debug", level=3, lang="pl",
         title="Błąd w wyrażeniu regularnym",
         prompt=(
             "Funkcja ma walidować kod pocztowy w formacie `NN-NNN` i zwracać bool. Obecnie akceptuje "

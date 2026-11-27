@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="docker-v-volume-vs-bind", domain="docker", difficulty=4, tags=["statyczna"],
+    Task(key="docker-v-volume-vs-bind", domain="docker", level=5, tags=["statyczna"],
              title="Docker: volume czy bind mount (very hard)",
              prompt=(
                  "Dane bazy w kontenerze znikają po `docker compose down`. Jak dobrać sposób "

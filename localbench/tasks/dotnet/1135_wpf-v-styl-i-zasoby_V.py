@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="wpf-v-styl-i-zasoby", domain="wpf", difficulty=4,
+    Task(key="wpf-v-styl-i-zasoby", domain="wpf", level=5,
              tags=["statyczna"],
              title="WPF: ten sam wygląd kopiowany w wielu widokach",
              prompt=(

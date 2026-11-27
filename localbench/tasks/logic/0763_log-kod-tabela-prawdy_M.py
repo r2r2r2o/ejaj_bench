@@ -8,7 +8,7 @@ from __future__ import annotations
 from localbench.tasks import Task, register
 
 _T: list[Task] = [
-    Task(key="log-kod-tabela-prawdy", domain="logika", difficulty=3, lang="pl",
+    Task(key="log-kod-tabela-prawdy", domain="logika", level=3, lang="pl",
          title="Logika: generator tabeli prawdy (kod)",
          prompt=("Napisz `truth_table(expr)`, która dla wyrażenia w postaci ONP z operatorami and/or/not "
                  "zwraca listę wierszy (a, b, wynik) dla wszystkich kombinacji a, b. "

@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="k8s-h-zasob-nie-startuje", domain="kubernetes", difficulty=3,
+    Task(key="k8s-h-zasob-nie-startuje", domain="kubernetes", level=4,
              tags=["edge", "statyczna"],
              title="Kubernetes: nowy zasób wisi w oczekiwaniu bez komunikatu",
              prompt=(

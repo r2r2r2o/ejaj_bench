@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="ds-h-hash-przebudowa", domain="struktury_danych", difficulty=3,
+    Task(key="ds-h-hash-przebudowa", domain="struktury_danych", level=4,
              tags=["edge", "statyczna"],
              title="Struktury: tablica mieszająca gubi wpisy po zapełnieniu",
              prompt=(

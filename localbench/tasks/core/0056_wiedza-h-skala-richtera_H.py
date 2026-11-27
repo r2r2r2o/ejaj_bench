@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key='wiedza-h-skala-richtera', domain='wiedza', difficulty=3, tags=["edge"],
+    Task(key='wiedza-h-skala-richtera', domain='wiedza', level=4, tags=["edge"],
              title='Wiedza: skala Richtera a energia (H)',
              prompt='Trzęsienie o magnitudzie 7 ma ile razy więcej energii niż o magnitudzie 5? Podaj liczbę i wyjaśnij, skąd się bierze.',
              max_tokens=900,

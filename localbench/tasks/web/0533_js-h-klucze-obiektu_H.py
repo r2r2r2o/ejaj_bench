@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="js-h-klucze-obiektu", domain="javascript", difficulty=3,
+    Task(key="js-h-klucze-obiektu", domain="javascript", level=4,
              tags=["edge", "statyczna"],
              title="JavaScript: kolejność kluczy w obiekcie nie jest taka, jak zapisano",
              prompt=(

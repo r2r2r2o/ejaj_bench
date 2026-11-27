@@ -54,7 +54,7 @@ def _paginacja(text: str) -> tuple[float, str]:
 
 _T: list[Task] = [
     Task(
-        key="rest-paginacja", domain="rest", difficulty=2, lang="pl",
+        key="rest-paginacja", domain="rest", level=2, lang="pl",
         title="REST: paginacja i nagłówki",
         prompt=(
             "Zaprojektuj stronicowanie dla `GET /items` obejmującego milion rekordów, które są "

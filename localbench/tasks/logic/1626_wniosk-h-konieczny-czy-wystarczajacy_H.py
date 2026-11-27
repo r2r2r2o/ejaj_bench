@@ -10,7 +10,7 @@ from localbench.static_eval import must_have, reject_specific_claim
 
 _T: list[Task] = [
     Task(key="wniosk-h-konieczny-czy-wystarczajacy", domain="wnioskowanie",
-             difficulty=3, tags=["edge"],
+             level=4, tags=["edge"],
              title="Wnioskowanie: „jeśli” a „tylko jeśli” (H)",
              prompt=(
                  "Zdanie: „Jeśli student zda egzamin, dostanie stypendium”. Student dostał "

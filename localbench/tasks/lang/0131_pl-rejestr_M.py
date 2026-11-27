@@ -35,7 +35,7 @@ def _eval_official(text: str) -> tuple[float, str]:
 
 _T: list[Task] = [
     Task(
-        key="pl-rejestr", domain="polski", difficulty=3,
+        key="pl-rejestr", domain="polski", level=3,
         title="Zmiana rejestru wypowiedzi",
         prompt=(
             "Przekształć zdanie na formę oficjalną (email do klienta, forma 'Państwo'), zachowując sens:\n"

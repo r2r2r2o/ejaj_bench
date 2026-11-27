@@ -26,7 +26,7 @@ def _two_values(a: float, b: float):
     return _ev
 
 _T: list[Task] = [
-    Task(key="stat-hard-5-mediana-parzysta", domain="statystyka", difficulty=3,
+    Task(key="stat-hard-5-mediana-parzysta", domain="statystyka", level=3,
              title="Statystyka: mediana i rozstęp przy parzystej liczbie danych",
              prompt=("Dane: 3, 7, 8, 10, 12, 15. Podaj medianę oraz rozstęp (max − min). "
                      "Napisz obie liczby."),

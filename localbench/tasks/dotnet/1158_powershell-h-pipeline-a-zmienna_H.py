@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key='powershell-h-pipeline-a-zmienna', domain='powershell', difficulty=3, tags=["edge", "statyczna"],
+    Task(key='powershell-h-pipeline-a-zmienna', domain='powershell', level=4, tags=["edge", "statyczna"],
              title='PowerShell: potok a zmienna (H)',
              prompt='W PowerShell 7 przypisujemy $x = Get-Process z filtrem dającym zero, jeden lub wiele wyników. Jaki kształt ma $x i jak zapewnić tablicę?',
              max_tokens=900,

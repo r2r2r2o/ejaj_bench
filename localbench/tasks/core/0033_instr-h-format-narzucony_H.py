@@ -21,7 +21,7 @@ def _trzy_punkty_mozliwe(text: str, _reference: str = '') -> tuple[float, str]:
     return 0.0, 'wymagana wykonalność trzech zdań w limicie słów'
 
 _T: list[Task] = [
-    Task(key="instr-h-format-narzucony", domain="instrukcje", difficulty=3, tags=["edge", "statyczna"],
+    Task(key="instr-h-format-narzucony", domain="instrukcje", level=4, tags=["edge", "statyczna"],
              title="Instrukcje: zgodność formatu i limitu (hard)",
              prompt=(
                  "Polecenie brzmi: „odpowiedz w dokładnie trzech punktach, każdy po jednym zdaniu, "

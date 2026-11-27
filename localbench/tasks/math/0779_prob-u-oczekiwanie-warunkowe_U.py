@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="prob-u-oczekiwanie-warunkowe", domain="probabilistyka", difficulty=5,
+    Task(key="prob-u-oczekiwanie-warunkowe", domain="probabilistyka", level=6,
              tags=["edge"],
              title="Probabilistyka: wartość oczekiwana pod warunkiem (U)",
              prompt=(

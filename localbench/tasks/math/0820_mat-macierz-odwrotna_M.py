@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.tasks._internal.ext import seq
 
 _T: list[Task] = [
-    Task(key="mat-macierz-odwrotna", domain="macierze", difficulty=3, lang="pl",
+    Task(key="mat-macierz-odwrotna", domain="macierze", level=3, lang="pl",
          title="Macierze: macierz odwrotna 2×2",
          prompt=("Oblicz macierz odwrotną do [[4, 7], [2, 6]]. Format: `A⁻¹ = [[a, b], [c, d]]`."),
          max_tokens=500,

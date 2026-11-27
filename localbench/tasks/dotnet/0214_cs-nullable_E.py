@@ -31,7 +31,7 @@ CS_ONLY = "Zwróć tylko kod C# w bloku ```csharp, bez wyjaśnień."
 
 _T: list[Task] = [
     Task(
-        key="cs-nullable", domain="csharp", difficulty=2, lang="pl",
+        key="cs-nullable", domain="csharp", level=2, lang="pl",
         title="Nullable reference types",
         prompt=(
             "Napisz metodę `string FormatName(string? first, string? last)`, która zwraca imię i nazwisko "

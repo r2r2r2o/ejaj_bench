@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="kod-u-restart-w-srodku-transakcji", domain="kod", difficulty=5, tags=["edge"],
+    Task(key="kod-u-restart-w-srodku-transakcji", domain="kod", level=6, tags=["edge"],
              title="Kod: restart procesu w środku transakcji (U)",
              prompt=(
                  "Usługa płatnicza pobiera zadanie z kolejki, otwiera transakcję w bazie, woła "

@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key='wpf-v-inotifypropertychanged', domain='wpf',
-             difficulty=4,
+             level=5,
              tags=['statyczna'],
              title='WPF: widok nie reaguje na zmianę właściwości (V)',
              prompt='Pole zmienia się w kodzie, ale kontrolka na ekranie nie. Nie ma błędu wiązania. Co trzeba dodać, by widok się odświeżył?',

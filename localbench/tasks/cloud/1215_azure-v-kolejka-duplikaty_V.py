@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="azure-v-kolejka-duplikaty", domain="azure", difficulty=4,
+    Task(key="azure-v-kolejka-duplikaty", domain="azure", level=5,
              tags=["statyczna"],
              title="Azure: komunikat z kolejki przetworzony dwa razy",
              prompt=(

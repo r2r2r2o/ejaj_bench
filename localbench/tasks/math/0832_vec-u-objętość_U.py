@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 from localbench.tasks._internal.vector_review import vector_review
 
 _T: list[Task] = [
-    Task(key="vec-u-objętość", domain="wektory", difficulty=5,
+    Task(key="vec-u-objętość", domain="wektory", level=6,
              title="Wektory: objętość równoległościanu (ultra hard)",
              prompt=(
                  "a = (1, 2, 3), b = (2, 1, 0), c = (0, 3, 1).\n"

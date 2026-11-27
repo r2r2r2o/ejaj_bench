@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 
 _T: list[Task] = [
     Task(
-        key="solid-ocp", domain="programowanie", difficulty=2, lang="pl",
+        key="solid-ocp", domain="programowanie", level=2, lang="pl",
         title="SOLID: OCP — rozszerzanie bez modyfikacji",
         prompt=(
             "Funkcja `def discount(customer_type):` ma rosnącą liczbę `if/elif` dla typów klientów. "

@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have, reject_specific_claim
 
 _T: list[Task] = [
-    Task(key="pbi-v-kontekst-filtru", domain="powerbi", difficulty=4,
+    Task(key="pbi-v-kontekst-filtru", domain="powerbi", level=5,
              tags=["statyczna"],
              title="Power BI: miara z filtrem zwraca błędne wartości po zmianie wizualizacji",
              prompt=(

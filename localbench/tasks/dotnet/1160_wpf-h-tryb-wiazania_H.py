@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key='wpf-h-tryb-wiazania', domain='wpf', difficulty=3, tags=["edge", "statyczna"],
+    Task(key='wpf-h-tryb-wiazania', domain='wpf', level=4, tags=["edge", "statyczna"],
              title='WPF: tryb wiązania a źródło (H)',
              prompt='Pole tekstowe edytuje właściwość, ale widok nie odświeża się po zmianie z kodu, a UpdateSourceTrigger zmieniono na PropertyChanged. Co jest przyczyną?',
              max_tokens=900,

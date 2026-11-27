@@ -8,7 +8,7 @@ from __future__ import annotations
 from localbench.tasks import Task, register
 
 _T: list[Task] = [
-    Task(key="edge-pusty-input", domain="kod", difficulty=3, lang="pl", tags=["edge"],
+    Task(key="edge-pusty-input", domain="kod", level=4, lang="pl", tags=["edge"],
          title="Edge case: puste wejście i typy",
          prompt=("Napisz funkcję `avg(nums)`, która zwraca średnią, a dla pustej listy `None` (żadnych wyjątków). "
                  "Musi akceptować int i float.\nZwróć kod w ```python."),

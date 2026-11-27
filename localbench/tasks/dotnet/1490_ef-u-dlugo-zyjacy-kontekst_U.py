@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="ef-u-dlugo-zyjacy-kontekst", domain="entityframework", difficulty=5,
+    Task(key="ef-u-dlugo-zyjacy-kontekst", domain="entityframework", level=6,
              tags=["statyczna"],
              title="EF Core: kontekst żyjący przez cały proces (U)",
              prompt=(

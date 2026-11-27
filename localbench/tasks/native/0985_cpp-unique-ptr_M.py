@@ -8,7 +8,7 @@ from __future__ import annotations
 from localbench.tasks import Task, register
 
 _T: list[Task] = [
-    Task(key="cpp-unique-ptr", domain="cpp", kind="cpp", difficulty=3,
+    Task(key="cpp-unique-ptr", domain="cpp", kind="cpp", level=3,
              title="C++: unique_ptr (RAII)",
              prompt=("Napisz program w C++, który utworzy `std::unique_ptr<int>` z wartością 42 "
                      "przez `std::make_unique`, wypisze `Wartosc: 42`, a następnie **przeniesie** "

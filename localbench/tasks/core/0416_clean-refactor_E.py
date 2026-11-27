@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 
 _T: list[Task] = [
     Task(
-        key="clean-refactor", domain="programowanie", difficulty=2, lang="pl",
+        key="clean-refactor", domain="programowanie", level=2, lang="pl",
         title="Czysty kod: refaktoryzacja funkcji",
         prompt=(
             "Zrefaktoryzuj poniższą funkcję: czytelne nazwy, brak powtórzeń, obsługa błędów, wczesny return. "

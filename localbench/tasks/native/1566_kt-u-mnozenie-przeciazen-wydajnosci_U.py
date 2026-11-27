@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="kt-u-mnozenie-przeciazen-wydajnosci", domain="kotlin", difficulty=5,
+    Task(key="kt-u-mnozenie-przeciazen-wydajnosci", domain="kotlin", level=6,
              title="Kotlin: lambda w pętli tworzy milion obiektów",
              prompt=(
                  "Po zamianie pętli na łańcuch operacji na kolekcji profil pokazuje masę "

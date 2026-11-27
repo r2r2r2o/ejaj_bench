@@ -18,7 +18,7 @@ def _system(text: str) -> tuple[float, str]:
     return sum(checks.values()) / len(checks), " | ".join(f"{k}={'ok' if v else 'NIE'}" for k, v in checks.items())
 
 _T: list[Task] = [
-    Task(key="mat-uklad-rownan", domain="matematyka", difficulty=3, lang="pl", title="Matematyka: układ równań",
+    Task(key="mat-uklad-rownan", domain="matematyka", level=3, lang="pl", title="Matematyka: układ równań",
          prompt=("Rozwiąż układ: 2x + y = 11, x − y = 1. Podaj x i y. Format: `x = <liczba>, y = <liczba>`."),
          max_tokens=300,
          evaluator=lambda t, _=(""): _system(t),

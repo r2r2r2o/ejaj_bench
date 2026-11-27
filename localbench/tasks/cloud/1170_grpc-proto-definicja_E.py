@@ -11,7 +11,7 @@ from localbench.static_eval import must_have
 STATIC = ["statyczna"]
 
 _T: list[Task] = [
-    Task(key="grpc-proto-definicja", domain="grpc", difficulty=2, tags=STATIC,
+    Task(key="grpc-proto-definicja", domain="grpc", level=2, tags=STATIC,
              title="gRPC: definicja w .proto",
              prompt=("Napisz definicję protobuf dla serwisu `Kalkulator` z metodą `Dodaj`, "
                      "przyjmującą komunikat `Liczby {int32 a; int32 b;}` i zwracającą "

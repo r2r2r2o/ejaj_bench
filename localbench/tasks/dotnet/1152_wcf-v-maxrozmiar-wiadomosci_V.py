@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key='wcf-v-maxrozmiar-wiadomosci', domain='wcf',
-             difficulty=4,
+             level=5,
              tags=['statyczna'],
              title='WCF: duża wiadomość odrzucona przez serwer (V)',
              prompt='Metoda działa dla małych żądań, a przy większych kończy się błędem komunikacji. Komunikat mówi o przekroczeniu limitu. Jakie limity trzeba podnieść razem i dlaczego same nie wystarczą?',

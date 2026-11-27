@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="debug-u-lancuch-przyczyn", domain="debug", difficulty=5, tags=["statyczna"],
+    Task(key="debug-u-lancuch-przyczyn", domain="debug", level=6, tags=["statyczna"],
              title="Debug: objaw daleko od przyczyny (ultra hard)",
              prompt=(
                  "Raport pokazuje złe liczby, ale błąd jest w zupełnie innym miejscu systemu. "

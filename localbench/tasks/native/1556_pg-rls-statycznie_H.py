@@ -61,7 +61,7 @@ def _rls_owner_policy(text: str, reference: str = '') -> tuple[float, str]:
     return (1.0 if ok else 0.0), f'predykat wlasciciel=current_user={predicate} | default deny={default_deny} | jawne zaprzeczenie={false_deny}'
 
 _T: list[Task] = [
-    Task(key="pg-rls-statycznie", domain="postgres", kind="text", difficulty=3,
+    Task(key="pg-rls-statycznie", domain="postgres", kind="text", level=4,
              tags=["statyczna", "edge"],
              title="PostgreSQL: RLS — polityka dopasowana do użytkownika",
              prompt=("Tabela `dokumenty(id, wlasciciel text, tresc text)` ma być odfiltrowana na "

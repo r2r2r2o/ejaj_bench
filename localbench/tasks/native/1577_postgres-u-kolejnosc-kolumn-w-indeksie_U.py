@@ -10,7 +10,7 @@ from localbench.static_eval import must_have, reject_specific_claim
 
 _T: list[Task] = [
     Task(key="postgres-u-kolejnosc-kolumn-w-indeksie", domain="postgres",
-             difficulty=5,
+             level=6,
              title="PostgreSQL: indeks jest, a zajętość tabeli rośnie (U)",
              prompt=(
                  "Tabela ma indeks złożony na (status, data_utworzenia). Zapytanie filtruje po "

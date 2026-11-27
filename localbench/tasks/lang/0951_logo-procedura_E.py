@@ -142,7 +142,7 @@ def re_search_refusal(text: str) -> bool:
     return bool(re.search(r"nie wiem|nie potrafi|nie umiem", text or "", re.I))
 
 _T: list[Task] = [
-    Task(key="logo-procedura", domain="logo", difficulty=2, lang="pl",
+    Task(key="logo-procedura", domain="logo", level=2, lang="pl",
          title="Logo: procedura z parametrem",
          prompt=("Zdefiniuj w Logo procedurę `square :n`, która rysuje kwadrat o boku `:n`, a następnie "
                  "wywołaj ją z parametrem 50. Zwróć kod w ```logo."),

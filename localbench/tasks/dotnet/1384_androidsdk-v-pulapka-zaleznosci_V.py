@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="androidsdk-v-pulapka-zaleznosci", domain="androidsdk", difficulty=4,
+    Task(key="androidsdk-v-pulapka-zaleznosci", domain="androidsdk", level=5,
              tags=["statyczna"],
              title="Android SDK: konflikt wersji bibliotek",
              prompt=(

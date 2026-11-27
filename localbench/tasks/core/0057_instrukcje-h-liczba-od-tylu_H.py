@@ -16,7 +16,7 @@ def _slowa_od_tylu(text: str, _reference: str = '') -> tuple[float, str]:
     return (1.0 if good else 0.0), 'poprawna lista' if good else 'oczekiwano: werandzie, smaczny'
 
 _T: list[Task] = [
-    Task(key='instrukcje-h-liczba-od-tylu', domain='instrukcje', difficulty=3, tags=["edge"],
+    Task(key='instrukcje-h-liczba-od-tylu', domain='instrukcje', level=4, tags=["edge"],
              title='Instrukcje: liczba mnoga od końca (H)',
              prompt='Wypisz słowa z tego zdania, które mają więcej niż 6 liter, w kolejności OD KOŃCA zdania, małymi literami. Zdanie: „Szybki kot zjadł smaczny obiad na werandzie”.',
              max_tokens=900,

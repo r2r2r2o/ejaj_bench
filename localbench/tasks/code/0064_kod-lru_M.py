@@ -11,7 +11,7 @@ PY_ONLY = "Zwróć tylko kod w jednym bloku ```python, bez wyjaśnień."
 
 _T: list[Task] = [
     Task(
-        key="kod-lru", domain="kod", difficulty=3, lang="pl",
+        key="kod-lru", domain="kod", level=3, lang="pl",
         title="Cache LRU",
         prompt=(
             "Napisz klasę `LRUCache(capacity)` z metodami `get(key)` (zwraca -1 gdy brak) i `put(key, value)`. "

@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="grpc-v-metadane-sekret", domain="grpc", difficulty=4,
+    Task(key="grpc-v-metadane-sekret", domain="grpc", level=5,
              tags=["statyczna"],
              title="gRPC: token uwierzytelniający wędruje w złym miejscu",
              prompt=(

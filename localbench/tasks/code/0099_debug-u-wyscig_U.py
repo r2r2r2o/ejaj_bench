@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 import threading
 
 _T: list[Task] = [
-    Task(key="debug-u-wyscig", domain="debug", difficulty=5, tags=["statyczna"],
+    Task(key="debug-u-wyscig", domain="debug", level=6, tags=["statyczna"],
              title="Debug: wyścig, który znika w debuggerze (ultra hard)",
              prompt=(
                  "W pewnym środowisku licznik w dwóch wątkach: `counter += 1` w pętli 100 000 razy daje "

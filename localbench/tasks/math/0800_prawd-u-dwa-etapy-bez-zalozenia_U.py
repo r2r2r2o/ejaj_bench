@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key='prawd-u-dwa-etapy-bez-zalozenia', domain='prawdopodobienstwo',
-             difficulty=5,
+             level=6,
              tags=[],
              title='Prawdopodobieństwo: dwa etapy bez niezależności (U)',
              prompt='Dwie maszyny wykonują kolejne etapy tego samego zadania. Pierwsza psuje 10% sztuk, druga 5% — ale druga psuje tylko te, które przeszły całą. Czy odsetek braków to 15%, i jak to policzyć prawidłowo?',

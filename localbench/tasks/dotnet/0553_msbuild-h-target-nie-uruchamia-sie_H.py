@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="msbuild-h-target-nie-uruchamia-sie", domain="msbuild", difficulty=3,
+    Task(key="msbuild-h-target-nie-uruchamia-sie", domain="msbuild", level=4,
              tags=["edge", "statyczna"],
              title="MSBuild: nowy cel nigdy nie zostaje wywołany",
              prompt=(

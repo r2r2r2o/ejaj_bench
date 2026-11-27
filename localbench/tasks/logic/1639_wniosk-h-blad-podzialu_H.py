@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key="wniosk-h-blad-podzialu", domain="wnioskowanie",
-             difficulty=3, tags=["edge"],
+             level=4, tags=["edge"],
              title="Wnioskowanie: zespół jest szybki, więc każdy jest szybki (H)",
              prompt=(
                  "Zespół developerski dostarcza zadania średnio w 2 dni. Menedżer wnioskuje: "

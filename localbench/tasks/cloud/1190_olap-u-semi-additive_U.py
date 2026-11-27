@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="olap-u-semi-additive", domain="olap", difficulty=5, tags=["statyczna"],
+    Task(key="olap-u-semi-additive", domain="olap", level=6, tags=["statyczna"],
              title="OLAP: miary semi-additive (ultra hard)",
              prompt=(
                  "Masz tabelę faktów dzienną ze stanem magazynu (`stan`). Chcesz raport: "

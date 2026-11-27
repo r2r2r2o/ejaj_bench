@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="en-h-preposition", domain="angielski", difficulty=3, tags=["edge", "statyczna"],
+    Task(key="en-h-preposition", domain="angielski", level=4, tags=["edge", "statyczna"],
              title="English: dependent prepositions (hard)",
              prompt=(
                  "Uzupełnij: „I'm good ___ maths, depend ___ you, interested ___ art”. Wyjaśnij, dlaczego przyimki są tu problematyczne dla Polaków."

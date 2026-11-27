@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.tasks._internal.ext import seq
 
 _T: list[Task] = [
-    Task(key="mat-obrot", domain="macierze", difficulty=2, lang="pl",
+    Task(key="mat-obrot", domain="macierze", level=2, lang="pl",
          title="Macierze: macierz obrotu",
          prompt=("Zastosuj macierz obrotu o 90° (przeciwnie do ruchu wskazówek zegara): [[0, −1], [1, 0]] "
                  "do wektora [1, 0]. Format: `Wynik: [x, y]`."),

@@ -6,6 +6,7 @@ import os
 from typing import Any
 
 from .util import human_ms, now_stamp
+from .sandbox_stamp import sandbox_status_lines
 
 
 # --------------------------------------------------------------------- terminal
@@ -42,6 +43,70 @@ def _obiekt(v) -> dict:
     mimo że `_fmt`/`_liczba` w tym samym pliku obsługują złe typy pól.
     """
     return v if isinstance(v, dict) else {}
+
+
+def _liczba_metryki(v) -> float | None:
+    """Dodatnia liczba z pola metryki (`12.5`, ``\"12,5\"``, None) albo None.
+
+    Pliki wyników bywają pisane ręcznie i mają liczby jako tekst; tekst
+    nieliczbowy, zero, NaN i nieskończoność nie są pomiarem.
+    """
+    if v is None or isinstance(v, bool):
+        return None
+    try:
+        x = float(str(v).strip().replace(",", "."))
+    except (TypeError, ValueError):
+        return None
+    return x if x > 0 and x == x and x != float("inf") else None
+
+
+def _srednia_pol(rekordy, pole: str) -> float | None:
+    """Średnia dodatnich wartości `pole` w rekordach zadań (bez błędów)."""
+    if not isinstance(rekordy, list):
+        return None
+    wartosci = []
+    for r in rekordy:
+        if not isinstance(r, dict) or r.get("error"):
+            continue
+        v = _liczba_metryki(r.get(pole))
+        if v is not None:
+            wartosci.append(v)
+    return sum(wartosci) / len(wartosci) if wartosci else None
+
+
+def _metryki_z_jakosci(q: dict) -> tuple[dict, bool]:
+    """Odtwarza decode / prefill / TTFT z warstwy jakości.
+
+    Zwraca `(metryki, prefill_szacowany)`. Kolejność źródeł:
+
+    1. `avg_*` z `summarize()` — przebiegi po P4 mają też `avg_prefill_tps`,
+    2. średnia po rekordach `q["tasks"]` — starsze pliki wyników,
+    3. prefill = `tokens_in / ttft_s` per zadanie, gdy jakość nie zapisała go
+       wcale. To ten sam szacunek, którego `client.py` używa przy braku
+       natywnych `timings` serwera — dlatego raport oznacza go jako „≈”.
+
+    To NIE są mediany z powtórzeń warstwy `speed`: inne prompty, inne
+    warunki. Wartości są jawnie oznaczone, żeby nie mieszać metod pomiaru.
+    """
+    rekordy = q.get("tasks")
+    decode = _liczba_metryki(q.get("avg_decode_tps")) or _srednia_pol(rekordy, "decode_tps")
+    ttft = _liczba_metryki(q.get("avg_ttft_s")) or _srednia_pol(rekordy, "ttft_s")
+    prefill = (_liczba_metryki(q.get("avg_prefill_tps"))
+               or _srednia_pol(rekordy, "prefill_tps"))
+    szacowany = False
+    if prefill is None and isinstance(rekordy, list):
+        est = []
+        for r in rekordy:
+            if not isinstance(r, dict) or r.get("error"):
+                continue
+            ti = _liczba_metryki(r.get("tokens_in"))
+            tf = _liczba_metryki(r.get("ttft_s"))
+            if ti and tf:
+                est.append(ti / tf)
+        if est:
+            prefill = sum(est) / len(est)
+            szacowany = True
+    return {"decode_tps": decode, "prefill_tps": prefill, "ttft_s": ttft}, szacowany
 
 
 def _table(headers: list[str], rows: list[list[str]], align: str = "l") -> str:
@@ -112,10 +177,34 @@ def console_summary(results: dict) -> str:
         return (1 if niepelny else 0, -_liczba(q.get("pct")), -_liczba(_obiekt(m.get("swe")).get("pct")))
 
     ranked = sorted(models, key=_klucz)
+    uzyto_jakosci = False
+    uzyto_estymaty = False
     for i, m in enumerate(ranked, 1):
         q = _obiekt(m.get("quality"))
         s = _obiekt(m.get("swe"))
-        sp = _obiekt(m.get("speed")).get("summary") or {}
+        sp = dict(_obiekt(m.get("speed")).get("summary") or {})
+        # `--layers quality` nie uruchamia warstwy `speed`, więc trzy kolumny
+        # wydajności dostawały „-”, mimo że jakość mierzy te same wielkości
+        # per zadanie (P4: także prefill). Uzupełniamy tylko BRAKUJĄCE
+        # komórki i oznaczamy je „≈”, żeby nie udawać mediany z powtórzeń.
+        alt: dict = {}
+        if any(_liczba_metryki(sp.get(k)) is None
+               for k in ("decode_tps", "prefill_tps", "ttft_s")):
+            alt, szacowany = _metryki_z_jakosci(q)
+            uzyto_estymaty = uzyto_estymaty or szacowany
+
+        def _predkosc(klucz: str, spec: str, mnoznik: float = 1.0,
+                      sufiks: str = "") -> str:
+            nonlocal uzyto_jakosci
+            v = _liczba_metryki(sp.get(klucz))
+            if v is not None:
+                return _fmt(v * mnoznik, spec) + sufiks
+            a = alt.get(klucz)
+            if a is not None:
+                uzyto_jakosci = True
+                return "≈" + _fmt(a * mnoznik, spec) + sufiks
+            return "-"
+
         errors = m.get("errors") or []
         rows.append(
             [
@@ -131,16 +220,24 @@ def console_summary(results: dict) -> str:
                 # (wada #52) — wtedy uczciwie „-”.
                 (_fmt(s.get("pct")) + "%" if (s.get("pct") is not None
                                               and (s.get("total") or 0) > 0) else "-"),
-                _fmt(sp.get("decode_tps"), ".1f"),
-                _fmt(sp.get("prefill_tps"), ".0f"),
-                _fmt((sp.get("ttft_s") or 0) * 1000 if sp.get("ttft_s") else None, ".0f") + " ms" if sp.get("ttft_s") else "-",
+                _predkosc("decode_tps", ".1f"),
+                _predkosc("prefill_tps", ".0f"),
+                _predkosc("ttft_s", ".0f", 1000.0, " ms"),
                 human_ms(_obiekt(m.get("timings")).get("total_s")) if _obiekt(m.get("timings")).get("total_s")
                 else human_ms(q.get("total_wall_s")),
                 ("BŁĄD: " + errors[0].splitlines()[0][:44]) if errors else "OK",
             ]
         )
     headers = ["#", "Model", "Jakość", "mini-SWE", "decode t/s", "prefill t/s", "TTFT", "Czas", "Status"]
-    return _table(headers, rows) if rows else "(brak wyników)"
+    tabela = _table(headers, rows) if rows else "(brak wyników)"
+    if uzyto_jakosci:
+        tabela += ("\n≈ decode t/s, prefill t/s i TTFT uzupełnione z pomiarów warstwy jakości "
+                   "(średnia po zadaniach) — to NIE mediana z powtórzeń warstwy speed.")
+        if uzyto_estymaty:
+            tabela += (" Prefill odtworzony jako tokeny wejściowe / TTFT — szacunek, "
+                       "nie pomiar silnika.")
+        tabela += " Pełne pomiary: --layers quality,speed."
+    return tabela
 
 
 # --------------------------------------------------------------------- markdown
@@ -267,6 +364,11 @@ def write_markdown(results: dict, out_path: str) -> str:
     else:
         add("**Zestaw pytań:** ⚠️ brak wersji — wynik ze starszego formatu, "
             "nie porównuj go z nowszymi bez zawężenia do wspólnych zadań  ")
+    # (#10) Jawny `sandbox_status` w KAŻDYM raporcie Markdown. Funkcja czyta
+    # tylko `meta` — nigdy nie odpala sondy izolacji przy renderowaniu cudzego
+    # pliku, więc brak statusu (starszy format) jest pokazany uczciwie.
+    for linia in sandbox_status_lines(meta):
+        add(linia)
     if meta.get("settings_note"):
         add(f"**⚠️ Różne warunki:** {meta['settings_note']}  ")
     # (#89) Jawna zgoda na `merge --allow-legacy/--allow-mixed` musi być
@@ -336,23 +438,27 @@ def write_markdown(results: dict, out_path: str) -> str:
         return (1 if niepelny else 0, -_liczba(q.get("pct")), -_liczba(_obiekt(m.get("swe")).get("pct")))
 
     ranked = sorted(models, key=_klucz_md)
+    uzyto_jakosci_md = False
+    uzyto_estymaty_md = False
     for i, m in enumerate(ranked, 1):
         q = _obiekt(m.get("quality"))
         s = _obiekt(m.get("swe"))
-        sp = _obiekt(m.get("speed")).get("summary") or {}
-        # Gdy warstwa wydajnosci nie byla uruchamiana (`--layers quality`), nie ma
-        # obiektu `speed`. Wtedy NIE pokazujemy „-”: warstwa jakosci tez mierzy
-        # te same wielkosci (tokens_out/wall_s per zadanie) i liczy `avg_decode_tps`
-        # oraz `avg_ttft_s`. Wczesniej raport zostawial pustke w decode i TTFT
-        # mimo ze dane byly w JSON — wygladalo to jak brak pomiaru.
-        z_jakosci = False
-        if not sp and (q.get("avg_decode_tps") or q.get("avg_ttft_s")):
-            sp = {
-                "decode_tps": q.get("avg_decode_tps"),
-                "ttft_s": q.get("avg_ttft_s"),
-                "prefill_tps": None,      # jakosc nie mierzy prefillu osobno
-            }
-            z_jakosci = True
+        sp = dict(_obiekt(m.get("speed")).get("summary") or {})
+        # P4: `--layers quality` nie ma obiektu `speed`. Uzupełniamy tylko
+        # BRAKUJĄCE metryki z pomiarów jakości (także prefill, który od teraz
+        # jest zapisywany w rekordach; dla starych plików: tokens_in / TTFT).
+        # Znacznik `*` idzie na konkretną komórkę, nie na cały wiersz.
+        z_j: set[str] = set()
+        if any(_liczba_metryki(sp.get(k)) is None
+               for k in ("decode_tps", "prefill_tps", "ttft_s")):
+            alt, szacowany = _metryki_z_jakosci(q)
+            for k in ("decode_tps", "prefill_tps", "ttft_s"):
+                if _liczba_metryki(sp.get(k)) is None and alt.get(k) is not None:
+                    sp[k] = alt[k]
+                    z_j.add(k)
+            if szacowany and "prefill_tps" in z_j:
+                uzyto_estymaty_md = True
+        uzyto_jakosci_md = uzyto_jakosci_md or bool(z_j)
         rows.append(
             [
                 str(i),
@@ -362,10 +468,11 @@ def write_markdown(results: dict, out_path: str) -> str:
                 # (wada #52) — wtedy uczciwie „-”.
                 (_fmt(s.get("pct")) + "%" if (s.get("pct") is not None
                                               and (s.get("total") or 0) > 0) else "-"),
-                (_fmt(sp.get("decode_tps"), ".1f") + ("*" if z_jakosci else ""))
+                (_fmt(sp.get("decode_tps"), ".1f") + ("*" if "decode_tps" in z_j else ""))
                 if sp.get("decode_tps") else "-",
-                _fmt(sp.get("prefill_tps"), ".0f") if sp.get("prefill_tps") else "—",
-                (human_ms(sp.get("ttft_s")) + ("*" if z_jakosci else ""))
+                (_fmt(sp.get("prefill_tps"), ".0f") + ("*" if "prefill_tps" in z_j else ""))
+                if sp.get("prefill_tps") else "—",
+                (human_ms(sp.get("ttft_s")) + ("*" if "ttft_s" in z_j else ""))
                 if sp.get("ttft_s") else "-",
                 human_ms(_obiekt(m.get("timings")).get("total_s")) if _obiekt(m.get("timings")).get("total_s")
                 else human_ms(q.get("total_wall_s")),
@@ -389,12 +496,13 @@ def write_markdown(results: dict, out_path: str) -> str:
         rows,
     ))
     add("")
-    if any(not (_obiekt(m.get("speed")).get("summary") or {})
-           and (_obiekt(m.get("quality")).get("avg_decode_tps")) for m in models):
-        add("`*` decode tok/s i TTFT policzone z warstwy jakości (średnia po zadaniach: "
-            "`tokens_out` / czas dekodowania, czas do pierwszego tokenu) — warstwa wydajności "
-            "nie była uruchamiana. `—` w kolumnie prefill oznacza, że jakość nie mierzy go "
-            "osobno. Pełne pomiary: `--layers speed`.")
+    if uzyto_jakosci_md:
+        add("`*` decode / prefill tok/s i TTFT uzupełnione z pomiarów warstwy jakości "
+            "(średnia po zadaniach) — warstwa wydajności nie była uruchamiana lub nie "
+            "podała danej metryki. To nie są mediany z powtórzeń `--layers speed`.")
+        if uzyto_estymaty_md:
+            add("Prefill w starszych plikach odtworzono jako `tokens_in / TTFT` — szacunek, "
+                "nie pomiar silnika.")
         add("")
 
     # ---------------------------------------------------------------- werdykt

@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="android-u-narzedzia-async", domain="android", difficulty=5,
+    Task(key="android-u-narzedzia-async", domain="android", level=6,
              tags=["statyczna"],
              title="Android: anulowanie pracy przy zniszczeniu ekranu",
              prompt=(

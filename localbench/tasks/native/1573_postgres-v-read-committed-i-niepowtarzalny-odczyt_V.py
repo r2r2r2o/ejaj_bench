@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key="postgres-v-read-committed-i-niepowtarzalny-odczyt", domain="postgres",
-             difficulty=4,
+             level=5,
              title="PostgreSQL: ten sam SELECT dwa razy daje różne sumy (V)",
              prompt=(
                  "Transakcja czyta sumę sald, potem coś liczy przez kilka sekund i czyta sumę "

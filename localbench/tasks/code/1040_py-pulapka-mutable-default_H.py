@@ -8,7 +8,7 @@ from __future__ import annotations
 from localbench.tasks import Task, register
 
 _T: list[Task] = [
-    Task(key="py-pulapka-mutable-default", domain="python", kind="code", difficulty=3,
+    Task(key="py-pulapka-mutable-default", domain="python", kind="code", level=4,
              tags=["edge"],
              title="Pułapka Python: mutowalny argument domyślny",
              prompt=("Napisz funkcję `dodaj(x, lista=None)`, która dopisuje x do listy i ją zwraca. "

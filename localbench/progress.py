@@ -54,6 +54,27 @@ def _fmt_dur(seconds: float | None) -> str:
     return f"{seconds // 3600}h {seconds % 3600 // 60:02d}m"
 
 
+def _tabela(headers: list[str], rows: list[list[str]],
+            lewe: tuple[int, ...] = (0,)) -> list[str]:
+    """Tabela o szerokościach wyliczonych z DANYCH, nie z założeń.
+
+    Wada zgłoszona z Windows/WSL: stałe formatowanie (`{dom:<17}`, `{czas:>7}`)
+    rozjeżdżało kolumny, gdy nazwa dziedziny była dłuższa niż 17 znaków albo
+    czas/tokeny przekraczały zarezerwowaną szerokość. Nagłówek i wiersze
+    przechodzą przez ten sam kod, więc zawsze mają identyczną szerokość.
+    """
+    szer = [len(h) for h in headers]
+    for row in rows:
+        for i, komorka in enumerate(row):
+            szer[i] = max(szer[i], len(komorka))
+    out = []
+    for komorki in [headers, *rows]:
+        out.append("    " + "  ".join(
+            kom.ljust(szer[i]) if i in lewe else kom.rjust(szer[i])
+            for i, kom in enumerate(komorki)))
+    return out
+
+
 # Znaczniki zaliczenia: + pełny punkt, ± częściowy, - zero, ! błąd, ~ pominięte.
 MARK_PASS, MARK_PART, MARK_FAIL = "+", "±", "-"
 
@@ -425,14 +446,30 @@ def _print_run_summary(records: list[dict], elapsed_s: float) -> None:
             d["tps"].append(r["decode_tps"])
     print("", flush=True)
     print("  Dziedziny (posortowane po ocenie malejąco)", flush=True)
-    print(f"    {'dziedzina':<17} {'ocena':>8}  {'zadań':>5}  {'tok/s':>6}  {'tok wyj':>8}  {'czas':>7}",
-          flush=True)
-    for dom, d in sorted(aggr.items(), key=lambda kv: -kv[1]["score"] / kv[1]["n"]):
-        sr = 100.0 * d["score"] / d["mozliwe"] if d["mozliwe"] else 0.0
+
+    def _procent(d: dict) -> float:
+        """Ocena WAŻONA domeny — dokładnie to, co widać w kolumnie «ocena»."""
+        return 100.0 * d["score"] / d["mozliwe"] if d.get("mozliwe") else 0.0
+
+    wiersze: list[list[str]] = []
+    # Sortuj po TYM, co jest w kolumnie „ocena” (procent ważony), a nie po
+    # surowych punktach na zadanie. Wcześniej `-score/n` stawiał domenę samych
+    # zadań H z 90% NAD domeną samych B ze 100% (H ma większą wagę), czyli
+    # tabela zapowiadała „ocena malejąco”, a pokazywała co innego.
+    # Drugi człon klucza (nazwa) daje stabilną kolejność przy remisie.
+    for dom, d in sorted(aggr.items(), key=lambda kv: (-_procent(kv[1]), kv[0])):
         mtps = sum(d["tps"]) / len(d["tps"]) if d["tps"] else None
-        print(f"    {dom:<17} {sr:>7.2f}%  {d['n']:>5}  "
-              f"{(f'{mtps:.1f}' if mtps else '—'):>6}  {d['tok_out']:>8,}  {_fmt_dur(d['wall']):>7}"
-              .replace(",", " "), flush=True)
+        wiersze.append([
+            dom,
+            f"{_procent(d):.2f}%",
+            str(d["n"]),
+            f"{mtps:.1f}" if mtps is not None else "—",
+            f"{d['tok_out']:,}".replace(",", " "),
+            _fmt_dur(d["wall"]),
+        ])
+    for linia in _tabela(["dziedzina", "ocena", "zadań", "tok/s", "tok wyj", "czas"],
+                         wiersze):
+        print(linia, flush=True)
 
     # poziomy trudności
     lv: dict[int, dict] = {}
@@ -446,14 +483,20 @@ def _print_run_summary(records: list[dict], elapsed_s: float) -> None:
         e["wall"] += r.get("wall_s") or 0
     print("", flush=True)
     print("  Poziomy trudności", flush=True)
-    print(f"    {'poz':<3} {'nazwa':<12} {'ocena':>8}  {'zadań':>5}  {'zaliczone':>9}  {'tok wyj':>8}",
-          flush=True)
+    wiersze_poz: list[list[str]] = []
     for k in sorted(lv):
         e = lv[k]
         sr = 100.0 * e["score"] / e["mozliwe"] if e["mozliwe"] else 0.0
         zal = sum(1 for r in answered if _level_of(r) == k and _s(r) >= 0.999)
-        print(f"    {level_letter(k):<3} {level_name(k):<12} {sr:>7.2f}%  {e['n']:>5}  "
-              f"{zal:>4}/{e['n']:<4}  {e['tok_out']:>8,}".replace(",", " "), flush=True)
+        wiersze_poz.append([
+            level_letter(k), level_name(k), f"{sr:.2f}%", str(e["n"]),
+            f"{zal}/{e['n']}", f"{e['tok_out']:,}".replace(",", " "),
+        ])
+    # Ta sama tabela z szerokościami z danych — `tok wyj` też potrafi
+    # przekroczyć zarezerwowane wcześniej 8 znaków.
+    for linia in _tabela(["poz", "nazwa", "ocena", "zadań", "zaliczone", "tok wyj"],
+                         wiersze_poz, lewe=(0, 1)):
+        print(linia, flush=True)
     print("  " + "═" * 76, flush=True)
 
 

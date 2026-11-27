@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 import re
 
 _T: list[Task] = [
-    Task(key="rx-sub-cenzura", domain="regex", difficulty=2, lang="pl", title="Regex: cenzura słów",
+    Task(key="rx-sub-cenzura", domain="regex", level=2, lang="pl", title="Regex: cenzura słów",
          prompt=("Zamień pierwszeństwo: napisz w Pythonie funkcję `censor(text)`, która zamienia wybrane słowa "
                  "(np. `idiota`, `głupi` — niezależnie od wielkości liter) na gwiazdki tej samej długości. "
                  "Zwróć kod w ```python."),

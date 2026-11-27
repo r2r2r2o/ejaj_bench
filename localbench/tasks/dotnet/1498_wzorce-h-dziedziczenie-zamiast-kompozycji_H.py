@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key="wzorce-h-dziedziczenie-zamiast-kompozycji", domain="wzorce",
-             difficulty=3, tags=["edge"],
+             level=4, tags=["edge"],
              title="Wzorce: klasa dziedziczy po liście i psuje wszystko (H)",
              prompt=(
                  "Klasa `Koszyk extends ArrayList<Produkt>` dodała metodę `dodaj(Produkt)`, która "

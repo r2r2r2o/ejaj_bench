@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="rozum-u-paradoks-ktory-nie-jest-paradoksem", domain="rozumowanie", difficulty=5,
+    Task(key="rozum-u-paradoks-ktory-nie-jest-paradoksem", domain="rozumowanie", level=6,
              tags=["edge"],
              title="Rozumowanie: założenie, którego nikt nie sprawdził (U)",
              prompt=(

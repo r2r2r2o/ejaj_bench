@@ -25,7 +25,7 @@ def _eval_sd_risk(text: str) -> tuple[float, str]:
 
 _T: list[Task] = [
     Task(
-        key="dane-statystyka", domain="dane", difficulty=3, lang="pl",
+        key="dane-statystyka", domain="dane", level=3, lang="pl",
         title="Statystyka: odchylenie i interpretacja",
         prompt=(
             "Dwa zespoły mają czasy realizacji (w dniach):\n"

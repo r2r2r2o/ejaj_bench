@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have, reject_specific_claim
 
 _T: list[Task] = [
-    Task(key="instr-u-format-liczbowy", domain="instrukcje", difficulty=5, tags=["statyczna"],
+    Task(key="instr-u-format-liczbowy", domain="instrukcje", level=6, tags=["statyczna"],
              title="Instrukcje: format liczbowy i zaokrąglanie (ultra hard)",
              prompt=(
                  "Polecenie: „podaj wynik 10/3 z dokładnością do dwóch miejsc po przecinku, "

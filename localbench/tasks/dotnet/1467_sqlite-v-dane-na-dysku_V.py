@@ -8,7 +8,7 @@ from __future__ import annotations
 from localbench.tasks import Task, register
 
 _T: list[Task] = [
-    Task(key="sqlite-v-dane-na-dysku", sql_ordered=True, domain="sqlite", kind="sql", difficulty=4,
+    Task(key="sqlite-v-dane-na-dysku", sql_ordered=True, domain="sqlite", kind="sql", level=5,
              title="SQLite: różnice między dwiema wersjami tabeli",
              prompt=(
                  "Przed migracja dane skopiowano do tabeli `osoby_nowe`; teraz trzeba sprawdzic, "

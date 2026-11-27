@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="webforms-viewstate", domain="webforms", kind="text", difficulty=2,
+    Task(key="webforms-viewstate", domain="webforms", kind="text", level=2,
              tags=["statyczna"],
              title="WebForms: ViewState — do czego i kiedy wyłączyć",
              prompt=("Czym jest ViewState w WebForms, jak jest przenoszony między żądaniami "

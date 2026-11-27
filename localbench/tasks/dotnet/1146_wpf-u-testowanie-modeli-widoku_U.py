@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="wpf-u-testowanie-modeli-widoku", domain="wpf", difficulty=5,
+    Task(key="wpf-u-testowanie-modeli-widoku", domain="wpf", level=6,
              tags=["statyczna"],
              title="WPF: logika w widoku i brak testów",
              prompt=(

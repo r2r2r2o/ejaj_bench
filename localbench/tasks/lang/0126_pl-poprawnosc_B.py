@@ -9,7 +9,7 @@ from localbench.tasks import any_group, Task, register
 
 _T: list[Task] = [
     Task(
-        key="pl-poprawnosc", domain="polski", difficulty=1,
+        key="pl-poprawnosc", domain="polski", level=1,
         title="Korekta błędów językowych",
         prompt="Popraw zdanie, zachowując znaczenie: `Wczoraj poszłem do sklepu i kupiłem pięc jabłek.`\nPodaj tylko poprawione zdanie.",
         max_tokens=200,

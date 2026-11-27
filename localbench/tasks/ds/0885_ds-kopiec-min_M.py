@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.tasks._internal.shard06_numeric import sequence
 
 _T: list[Task] = [
-    Task(key="ds-kopiec-min", domain="struktury_danych", difficulty=3, lang="pl",
+    Task(key="ds-kopiec-min", domain="struktury_danych", level=3, lang="pl",
          title="Struktury: kopiec binarny (tablica)",
          prompt=("Do pustego kopca minimum wstawiasz kolejno 5, 3, 8, 1. Podaj reprezentację tablicową "
                  "kopca po wszystkich wstawieniach. Format: `Kopiec: [a, b, c, d]`."),

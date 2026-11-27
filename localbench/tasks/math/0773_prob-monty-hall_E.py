@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.tasks._internal.ext import prob_set
 
 _T: list[Task] = [
-    Task(key="prob-monty-hall", domain="prawdopodobienstwo", difficulty=2, lang="pl",
+    Task(key="prob-monty-hall", domain="prawdopodobienstwo", level=2, lang="pl",
          title="Prawdopodobieństwo: paradoks Monty'ego Halla",
          prompt=("Monty Hall: wybierasz bramkę 1, prowadzący otwiera bramkę 3 z kozą. Jeśli zmienisz wybór, "
                  "jakie jest prawdopodobieństwo wygranej auta? Format: `P = <ułamek>`."),

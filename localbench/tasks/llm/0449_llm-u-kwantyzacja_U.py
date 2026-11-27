@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="llm-u-kwantyzacja", domain="llm", difficulty=5, tags=["statyczna"],
+    Task(key="llm-u-kwantyzacja", domain="llm", level=6, tags=["statyczna"],
              title="LLM: kwantyzacja a jakość (ultra hard)",
              prompt=(
                  "Model 7B w Q4_K_M działa, w Q8 jest mądrzejszy, a w Q2 gubi sens.\n"

@@ -9,7 +9,7 @@ from localbench.tasks import any_group, Task, register
 
 _T: list[Task] = [
     Task(
-        key="pl-homonimy", domain="polski", difficulty=2,
+        key="pl-homonimy", domain="polski", level=2,
         title="Rozróżnienie znaczeń (polisemia)",
         prompt=(
             "Wyraz `zamek` może znaczyć co najmniej trzy rzeczy. Podaj trzy różne znaczenia, "

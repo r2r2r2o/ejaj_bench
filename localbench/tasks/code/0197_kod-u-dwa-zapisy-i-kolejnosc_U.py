@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key="kod-u-dwa-zapisy-i-kolejnosc", domain="kod",
-             difficulty=5,
+             level=6,
              title="Kod: dwa zapisy bez kolejności i zgubiona aktualizacja (U)",
              prompt=(
                  "Dwa procesy aktualizują ten sam rekord: pierwszy zwiększa licznik o 1, drugi "

@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.tasks._internal.ext import prob_set
 
 _T: list[Task] = [
-    Task(key="prob-rozkład-dwumianowy", domain="prawdopodobienstwo", difficulty=3, lang="pl",
+    Task(key="prob-rozkład-dwumianowy", domain="prawdopodobienstwo", level=3, lang="pl",
          title="Prawdopodobieństwo: rozkład dwumianowy",
          prompt=("Rzucasz monetą 5 razy. Ile wynosi prawdopodobieństwo dokładnie 2 orłów? "
                  "Format: `P = <liczba>`."),

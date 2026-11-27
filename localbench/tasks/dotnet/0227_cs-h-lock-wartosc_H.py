@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="cs-h-lock-wartosc", domain="csharp", difficulty=3, tags=["edge", "statyczna"],
+    Task(key="cs-h-lock-wartosc", domain="csharp", level=4, tags=["edge", "statyczna"],
              title="C#: `lock` na wartości, nie na obiekcie (hard)",
              prompt=(
                  "Kod robi `lock (this)` w jednej klasie i `lock (typeof(X))` w drugiej. "

@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="nuget-h-pakiet-wielocelowy", domain="nuget", difficulty=3,
+    Task(key="nuget-h-pakiet-wielocelowy", domain="nuget", level=4,
              tags=["edge", "statyczna"],
              title="NuGet: biblioteka działa w jednym projekcie, nie działa w innym",
              prompt=(

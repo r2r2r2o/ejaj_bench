@@ -27,7 +27,7 @@ def _siedem_slow_segregacja(base):
     return _ev
 
 _T: list[Task] = [
-    Task(key="instr-v-stala-dlugosc", domain="instrukcje", difficulty=4, tags=["statyczna"],
+    Task(key="instr-v-stala-dlugosc", domain="instrukcje", level=5, tags=["statyczna"],
              title="Instrukcje: każde zdanie tej samej długości (very hard)",
              prompt=(
                  "Napisz trzy zdania o segregacji odpadów, każde dokładnie siedem słów. "

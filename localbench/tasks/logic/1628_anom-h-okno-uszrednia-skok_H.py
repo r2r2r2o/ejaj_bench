@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key="anom-h-okno-uszrednia-skok", domain="anomalie",
-             difficulty=3, tags=["edge"],
+             level=4, tags=["edge"],
              title="Anomalie: średnia z 15 minut ukrywa 40-sekundową awarię (H)",
              prompt=(
                  "Monitoring liczy średni czas odpowiedzi za 15-minutowe okno i alarmuje, gdy "

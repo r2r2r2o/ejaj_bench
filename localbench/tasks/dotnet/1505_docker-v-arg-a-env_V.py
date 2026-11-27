@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key='docker-v-arg-a-env', domain='docker',
-             difficulty=4,
+             level=5,
              tags=['statyczna'],
              title='Docker: `ARG` nie jest widoczny w kontenerze (V)',
              prompt='Wartość przekazana podczas budowania jest dostępna w instrukcji budowania, a w uruchomionym kontenerze już jej nie ma. Co to za różnica i jak ją przenieść?',

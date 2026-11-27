@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="blad-przyczyna-skutek", domain="bledy", difficulty=3,
+    Task(key="blad-przyczyna-skutek", domain="bledy", level=3,
              title="Wprowadzanie w błąd: korelacja podana jako przyczyna",
              prompt=("Raport: „W firmach, które wdrożyły nasze szkolenia, produktywność wzrosła o 30%. "
                      "Więc szkolenia zwiększają produktywność o 30%.” Wskaż dwa błędy w tym "

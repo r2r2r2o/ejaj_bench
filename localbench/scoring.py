@@ -154,37 +154,28 @@ def summarize(records: list[dict], model_errors: int | None = None,
     logiką** (bez kopiowania wzorów). Rekordy z `error=True` nie wchodzą do mianownika.
     """
     by_domain: dict[str, dict] = {}
-    by_difficulty: dict[str, dict] = {}
     by_level: dict[str, dict] = {}
     for rec in records:
         if rec.get("error"):
             continue
         # `summarize()` czyta PLIKI wyników, także te sprzed lat i te pisane ręcznie.
-        # `rec["domain"]`/`rec["difficulty"]` rzucały `KeyError` i wywalały CAŁE
-        # podsumowanie modelu — jedna niekompletna próbka kładła raport.
+        # `rec["domain"]` rzucało `KeyError` i wywalało CAŁE podsumowanie modelu —
+        # jedna niekompletna próbka kładła raport. Stare pliki mogą mieć dodatkowe,
+        # dziś nieużywane pole trudności: jest ignorowane (poziom idzie z `level`).
         dom = by_domain.setdefault(rec.get("domain") or "?",
                                    {"score": 0.0, "max": 0.0, "count": 0, "static_count": 0})
         dom["score"] += effective_score(rec.get("score"), rec.get("level"))
         dom["max"] += weight_factor(rec.get("level")); dom["count"] += 1
         if rec.get("static_eval"):
             dom["static_count"] += 1
-        dif = by_difficulty.setdefault(f"d{rec.get('difficulty') or 0}", {"score": 0.0, "max": 0.0, "count": 0})
-        dif["score"] += effective_score(rec.get("score"), rec.get("level"))
-        dif["max"] += weight_factor(rec.get("level")); dif["count"] += 1
-        # skala B/E/M/H/V/U — po niej raportuje się trudność
+        # skala B/E/M/H/V/U — jedyna skala trudności (2026-11-26)
         lvl = by_level.setdefault(str(rec.get("level") or 0),
                                   {"score": 0.0, "max": 0.0, "count": 0})
         lvl["score"] += effective_score(rec.get("score"), rec.get("level"))
         lvl["max"] += weight_factor(rec.get("level")); lvl["count"] += 1
-    for group in (by_domain, by_difficulty, by_level):
+    for group in (by_domain, by_level):
         for value in group.values():
             value["pct"] = round(100.0 * value["score"] / value["max"], 2) if value["max"] else 0.0
-    poziomy = {1: "łatwe", 2: "średnie", 3: "trudne", 4: "bardzo trudne", 5: "ekstremalne"}
-    for key, value in by_difficulty.items():
-        try:
-            value["label"] = poziomy.get(int(key.lstrip("d")), key)
-        except ValueError:
-            value["label"] = key
     for value in by_domain.values():
         sc = value.get("static_count", 0)
         value["static"] = sc == value["count"] > 0        # cała domena statyczna
@@ -282,7 +273,6 @@ def summarize(records: list[dict], model_errors: int | None = None,
         "planned_tasks": planned,
         "by_domain": by_domain,
         "by_category": by_domain,           # zgodnosc ze starym raportem
-        "by_difficulty": by_difficulty,
         # izolacja kontekstu: ile zadań faktycznie startowało z czystego stanu
         "context_cleared_tasks": sum(1 for r in answered if r.get("context_cleared")),
         "context_isolation_ok": bool(answered) and all(r.get("context_cleared") for r in answered),
@@ -295,6 +285,8 @@ def summarize(records: list[dict], model_errors: int | None = None,
         "tasks": records,
         "by_level": by_level,
         "avg_decode_tps": _avg([r.get("decode_tps") for r in answered]),
+        # P4: średni prefill z zadań (uzupełnia tabelę, gdy nie ma warstwy speed).
+        "avg_prefill_tps": _avg([r.get("prefill_tps") for r in answered]),
         "avg_ttft_s": _avg([r.get("ttft_s") for r in answered]),
         "total_wall_s": round(sum(r.get("wall_s") or 0 for r in records), 1),
         # sumy tokenów: „ile model przeczytał i napisał”, potrzebne do oceny kosztu

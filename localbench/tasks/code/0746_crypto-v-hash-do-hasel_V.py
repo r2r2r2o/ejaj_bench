@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="crypto-v-hash-do-hasel", domain="kryptografia", difficulty=4,
+    Task(key="crypto-v-hash-do-hasel", domain="kryptografia", level=5,
              tags=["statyczna"],
              title="Kryptografia: szybka funkcja skrótu zamiast funkcji dla haseł",
              prompt=(

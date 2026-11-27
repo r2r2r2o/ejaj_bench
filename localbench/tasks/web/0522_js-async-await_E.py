@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.tasks._internal.ext import kw
 
 _T: list[Task] = [
-    Task(key="js-async-await", domain="javascript", difficulty=2, lang="pl", title="JS: async i kolejność",
+    Task(key="js-async-await", domain="javascript", level=2, lang="pl", title="JS: async i kolejność",
          prompt=("W jakiej kolejności wypiszą się logi A, B, C, D? Uzasadnij jednym zdaniem (mikrotaski vs makrotaski).\n\n"
                  "```js\nconsole.log('A');\nsetTimeout(() => console.log('D'), 0);\nPromise.resolve().then(() => console.log('C'));\n"
                  "console.log('B');\n```"),

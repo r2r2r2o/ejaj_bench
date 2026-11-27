@@ -11,7 +11,7 @@ PY_ONLY = "Zwróć tylko kod w jednym bloku ```python, bez wyjaśnień."
 
 _T: list[Task] = [
     Task(
-        key="kod-liczby-rzymskie", domain="kod", difficulty=2, lang="pl",
+        key="kod-liczby-rzymskie", domain="kod", level=2, lang="pl",
         title="Liczby rzymskie w obie strony",
         prompt=(
             "Napisz `to_roman(n)` (1..3999 -> string) i `from_roman(s)` (z powrotem).\n" + PY_ONLY

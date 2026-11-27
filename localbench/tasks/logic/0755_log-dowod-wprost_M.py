@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.tasks._internal.ext import kw
 
 _T: list[Task] = [
-    Task(key="log-dowod-wprost", domain="logika", difficulty=3, lang="pl",
+    Task(key="log-dowod-wprost", domain="logika", level=3, lang="pl",
          title="Logika: dowód nie wprost",
          prompt=("Udowodnij nie wprost, że jeśli n² jest liczbą parzystą, to n jest parzyste. "
                  "Podaj 3 kroki: założenie przeciwne, sprzeczność, wniosek."),

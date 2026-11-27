@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="java-v-usuwanie-w-petli", domain="java", difficulty=4,
+    Task(key="java-v-usuwanie-w-petli", domain="java", level=5,
              title="Java: usuwanie z listy w pętli kończy się wyjątkiem",
              prompt=(
                  "Pętla przechodząca po liście i usuwająca wybrane elementy kończy się błędem "

@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="git-v-cherry-pick", domain="git", difficulty=4,
+    Task(key="git-v-cherry-pick", domain="git", level=5,
              title="Git: przenoszenie pojedynczych commitów",
              prompt=(
                  "Chcesz przenieść jedną poprawkę z gałęzi wydania na gałąź główną, bez reszty zmian. "

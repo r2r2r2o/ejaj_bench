@@ -112,7 +112,7 @@ def test_etap35_piate_h_w_kazdej_dziedzinie():
     cienkie = []
     for d in DOMAINS:
         poziomy = Counter(t.level for t in get_tasks(domains=[d]))
-        ile = poziomy.get(4, 0)          # 4 = H (compute_level: d3 + edge)
+        ile = poziomy.get(4, 0)          # 4 = H (jawny level zadania)
         if ile < 5:
             cienkie.append(f"{d}({ile})")
     assert not cienkie, f"dziedziny z mniej niz 5 zadaniami H: {cienkie}"

@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 
 _T: list[Task] = [
     Task(
-        key="logika-bitowe", domain="logika", difficulty=2, tags=["code"],
+        key="logika-bitowe", domain="logika", level=2, tags=["code"],
         python_forbid_names=["bin", "bit_count"],
         title="Logika bitowa (implementacja)",
         prompt=(

@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.tasks._internal.ext import kw
 
 _T: list[Task] = [
-    Task(key="ds-trie", domain="struktury_danych", difficulty=2, lang="pl",
+    Task(key="ds-trie", domain="struktury_danych", level=2, lang="pl",
          title="Struktury: drzewo trie",
          prompt=("Do czego służy drzewo trie (prefiksowe) i jaka jest złożoność wyszukania słowa o długości d? "
                  "Format: `Złożoność: O(...)` + jedno zdanie zastosowania."),

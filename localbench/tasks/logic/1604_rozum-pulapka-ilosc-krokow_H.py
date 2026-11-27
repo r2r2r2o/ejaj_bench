@@ -8,7 +8,7 @@ from __future__ import annotations
 from localbench.tasks import number_is, Task, register
 
 _T: list[Task] = [
-    Task(key="rozum-pulapka-ilosc-krokow", domain="rozumowanie", difficulty=3,
+    Task(key="rozum-pulapka-ilosc-krokow", domain="rozumowanie", level=4,
              title="Rozumowanie: ile cięć trzeba naprawdę (trudne)",
              prompt=("Mamy prostokątny tort. Ile cięć nożem (proste cięcia, każdy przez cały blok) "
                      "trzeba, aby otrzymać dokładnie 8 równych kawałków? Podaj minimalną liczbę "

@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key="c-h-sizeof-tablicy-w-funkcji", domain="c",
-             difficulty=3, tags=["edge"],
+             level=4, tags=["edge"],
              title="C: sizeof tablicy wewnątrz funkcji (H)",
              prompt=(
                  "Program liczy liczbę elementów tablicy przez `sizeof(tab) / sizeof(tab[0])` "

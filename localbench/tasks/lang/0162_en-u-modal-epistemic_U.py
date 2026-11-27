@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="en-u-modal-epistemic", domain="angielski", difficulty=5,
+    Task(key="en-u-modal-epistemic", domain="angielski", level=6,
              title="English: epistemic vs deontic modality (ultra hard)",
              prompt=(
                  "Trzy zdania używają tego samego czasownika modalnego:\n"

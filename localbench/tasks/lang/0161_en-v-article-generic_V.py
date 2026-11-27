@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 from localbench.tasks._internal.meaning_guards import wrap as meaning_guard
 
 _T: list[Task] = [
-    Task(key="en-v-article-generic", domain="angielski", difficulty=4,
+    Task(key="en-v-article-generic", domain="angielski", level=5,
              title="English: generic reference and articles (very hard)",
              prompt=(
                  "Three sentences with the same noun:\n"

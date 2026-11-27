@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 
 _T: list[Task] = [
     Task(
-        key="dane-sql-cte", domain="dane", difficulty=3, lang="pl",
+        key="dane-sql-cte", domain="dane", level=3, lang="pl",
         title="SQL: CTE + okno",
         prompt=(
             "Tabele: `klienci(id, imie, miasto)` i `zamowienia(id, klient_id, kwota, data)`.\n"

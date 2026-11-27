@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key="fiz-v-opor-zastepczy", domain="fizyka",
-             difficulty=4,
+             level=5,
              title="Fizyka: dwa oporniki i dwa razy większy opór (V)",
              prompt=(
                  "Masz dwa oporniki po 10 omów. Student twierdzi, że niezależnie od sposobu "

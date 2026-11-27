@@ -16,7 +16,7 @@ SETUP_BASIC = [
 ]
 
 _T: list[Task] = [
-    Task(key="git-commit-amend", domain="git", difficulty=2, lang="pl", title="Git: poprawka ostatniego commita",
+    Task(key="git-commit-amend", domain="git", level=2, lang="pl", title="Git: poprawka ostatniego commita",
          prompt=("Ostatni commit ma zły komunikat `init2` i brakuje w nim pliku `b.txt` (istnieje w katalogu, "
                  "nie jest w indeksie). Napisz polecenia, które dodadzą plik do ostatniego commita i zmienią "
                  "jego treść na `feat: dodaj b`, bez tworzenia nowego commita.\nZwróć polecenia w ```bash."),

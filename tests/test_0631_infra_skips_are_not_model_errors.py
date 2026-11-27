@@ -21,12 +21,12 @@ def test_infra_skips_are_not_model_errors():
     from localbench.quality import summarize
 
     records = [
-        {"key": "a", "domain": "git", "difficulty": 1, "score": 1.0},
-        {"key": "b", "domain": "c", "difficulty": 3, "score": 0.0, "error": True,
+        {"key": "a", "domain": "git", "score": 1.0},
+        {"key": "b", "domain": "c", "score": 0.0, "error": True,
          "detail": "POMINIĘTO: INFRASTRUKTURA: brak kompilatora c (gcc/g++) w PATH"},
-        {"key": "c", "domain": "cpp", "difficulty": 3, "score": 0.0, "error": True,
+        {"key": "c", "domain": "cpp", "score": 0.0, "error": True,
          "detail": "POMINIĘTO: INFRASTRUKTURA: brak kompilatora cpp (gcc/g++) w PATH"},
-        {"key": "d", "domain": "logika", "difficulty": 2, "score": 0.0, "error": True,
+        {"key": "d", "domain": "logika", "score": 0.0, "error": True,
          "detail": "BLAD: timeout serwera"},
     ]
     s = summarize(records)

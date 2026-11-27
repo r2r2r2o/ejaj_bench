@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.tasks._internal.ext import frac_or_dec
 
 _T: list[Task] = [
-    Task(key="prob-drzewo", domain="prawdopodobienstwo", difficulty=3, lang="pl", title="Prawdopodobieństwo: drzewo decyzyjne",
+    Task(key="prob-drzewo", domain="prawdopodobienstwo", level=3, lang="pl", title="Prawdopodobieństwo: drzewo decyzyjne",
          prompt=("Trzy urny: pierwsza ma 2 białe i 1 czarną, druga 1 białą i 2 czarne, trzecia 3 białe. "
                  "Losujemy urnę (prawdopodobieństwa równe), potem kulę. Jakie jest prawdopodobienstwo białej? "
                  "Format: `P(biała) = <ułamek>`."),

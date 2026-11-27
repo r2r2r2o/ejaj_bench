@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key='wzorce-v-fabryka-a-di', domain='wzorce',
-             difficulty=4,
+             level=5,
              tags=[],
              title='Wzorce: fabryka a wstrzykiwanie zależności (V)',
              prompt='Kod tworzy obiekty przez fabrykę z instrukcją warunkową, a jednocześnie korzysta z kontenera zależności. Role się mieszają. Kiedy co stosować?',

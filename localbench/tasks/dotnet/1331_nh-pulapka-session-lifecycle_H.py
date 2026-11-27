@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="nh-pulapka-session-lifecycle", domain="nhibernate", kind="text", difficulty=3,
+    Task(key="nh-pulapka-session-lifecycle", domain="nhibernate", kind="text", level=4,
              tags=["statyczna", "edge"],
              title="NHibernate: pułapka długiej sesji i LazyInitializationException",
              prompt=("Po zakończeniu jednostki pracy odwołanie do kolekcji encji rzuca wyjątek "

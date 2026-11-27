@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="logo-v-petla-zagniezdzona", domain="logo", difficulty=4,
+    Task(key="logo-v-petla-zagniezdzona", domain="logo", level=5,
              title="Logo: pętla w pętli — liczba odcinków",
              prompt=(
                  "Program zewnętrzną pętlę wykonuje czterokrotnie, a w każdej iteracji trzykrotnie "

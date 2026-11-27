@@ -31,7 +31,7 @@ def test_quality_marks_context_isolation_false(monkeypatch):
     c = LLMClient("http://127.0.0.1:1234")
     c._session = session
     info = c.reset_context()
-    rec = {"key": "a", "domain": "git", "difficulty": 1, "score": 1.0,
+    rec = {"key": "a", "domain": "git", "score": 1.0,
            "context_cleared": bool(info.get("slots_erased") or info.get("cache_reset")),
            "context_reset_unsupported": info.get("unsupported")}
     s = summarize([rec])

@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.tasks._internal.ext import kw
 
 _T: list[Task] = [
-    Task(key="llm-lora", domain="llm", difficulty=3, lang="pl", title="LLM: LoRA i QLoRA",
+    Task(key="llm-lora", domain="llm", level=3, lang="pl", title="LLM: LoRA i QLoRA",
          prompt=("Czym jest LoRA i czym różni się od pełnego fine-tuningu? Co dodatkowo robi QLoRA? "
                  "Podaj dwie liczby: typowy rangi `r` i redukcję liczby trenowanych parametrów."),
          max_tokens=500,

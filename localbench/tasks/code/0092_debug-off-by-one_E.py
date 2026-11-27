@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 
 _T: list[Task] = [
     Task(
-        key="debug-off-by-one", domain="debug", difficulty=2, lang="pl",
+        key="debug-off-by-one", domain="debug", level=2, lang="pl",
         title="Błąd off-by-one w pętli",
         prompt=(
             "Funkcja ma zwracać sumę elementów listy, ale gubi ostatni element albo rzuca IndexError. "

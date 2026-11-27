@@ -14,7 +14,7 @@ def _awk_sum(text: str) -> tuple[float, str]:
     return sum(checks.values()) / len(checks), " | ".join(f"{k}={'ok' if v else 'NIE'}" for k, v in checks.items())
 
 _T: list[Task] = [
-    Task(key="linux-awk-sum", domain="linux", difficulty=2, lang="pl", title="Linux: awk — suma kolumny",
+    Task(key="linux-awk-sum", domain="linux", level=2, lang="pl", title="Linux: awk — suma kolumny",
          prompt=("Masz plik `sales.csv` z kolumnami `data;produkt;kwota`. Napisz polecenie `awk` sumujące kwoty "
                  "i wypisujące `SUMA: <liczba>` z dwoma miejscami po przecinku.\nZwróć polecenie w ```bash."),
          max_tokens=350,

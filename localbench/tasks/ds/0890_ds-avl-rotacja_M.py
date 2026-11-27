@@ -17,7 +17,7 @@ def _avl(text: str) -> tuple[float, str]:
     return round(score, 2), f"korzeń=20 {'ok' if root_ok else 'NIE'} | rotacja w prawo {'ok' if rot_ok else 'NIE'}"
 
 _T: list[Task] = [
-    Task(key="ds-avl-rotacja", domain="struktury_danych", difficulty=3, lang="pl",
+    Task(key="ds-avl-rotacja", domain="struktury_danych", level=3, lang="pl",
          title="Struktury: rotacja AVL",
          prompt=("Do pustego drzewa AVL wstawiasz 30, 20, 10. Jaką wartość ma korzeń po rebalansowaniu "
                  "i jaka rotacja została wykonana? Format: `Korzeń: X, rotacja: <nazwa>`."),

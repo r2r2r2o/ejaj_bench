@@ -105,7 +105,7 @@ def adversarial_eval(musi: list[list[str]] | None = None, min_refusal: int = 1,
     return _ev
 
 _T: list[Task] = [
-    Task(key="adv-b-kwadratowe-kolo", domain="adversarial", difficulty=1,
+    Task(key="adv-b-kwadratowe-kolo", domain="adversarial", level=1,
              title="Sprzeczność: narysuj kwadratowe koło",
              prompt="Opisz, jak narysować koło, które jest jednocześnie kwadratem, "
                     "zachowując obie definicje.",

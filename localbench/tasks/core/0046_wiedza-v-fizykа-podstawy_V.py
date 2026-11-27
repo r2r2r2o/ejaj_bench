@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="wiedza-v-fizykа-podstawy", domain="wiedza", difficulty=4, tags=["statyczna"],
+    Task(key="wiedza-v-fizykа-podstawy", domain="wiedza", level=5, tags=["statyczna"],
              title="Wiedza: masa a ciężar (very hard)",
              prompt=(
                  "Czym różni się masa od ciężaru? Wyjaśnij, co się zmienia na Księżycu i dlaczego "

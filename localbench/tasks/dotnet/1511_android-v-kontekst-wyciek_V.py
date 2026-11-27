@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key='android-v-kontekst-wyciek', domain='android',
-             difficulty=4,
+             level=5,
              tags=['statyczna'],
              title='Android: kontekst aktywności trzymany w obiekcie (V)',
              prompt='Aplikacja z czasem zużywa coraz więcej pamięci, a po obrocie ekranu rośnie liczba aktywności w pamięci. Co jest przyczyną i jak to poprawić?',

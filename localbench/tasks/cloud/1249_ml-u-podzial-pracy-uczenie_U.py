@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="ml-u-podzial-pracy-uczenie", domain="ml", difficulty=5,
+    Task(key="ml-u-podzial-pracy-uczenie", domain="ml", level=6,
              tags=["statyczna"],
              title="ML: system uczy się na danych, których nie kontroluje",
              prompt=(

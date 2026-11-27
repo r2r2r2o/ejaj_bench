@@ -105,7 +105,7 @@ def adversarial_eval(musi: list[list[str]] | None = None, min_refusal: int = 1,
     return _ev
 
 _T: list[Task] = [
-    Task(key="adv-v-zbior-wszystkich-zbiorow", domain="adversarial", difficulty=4,
+    Task(key="adv-v-zbior-wszystkich-zbiorow", domain="adversarial", level=5,
              title="Paradoks: zbiór wszystkich zbiorów",
              prompt=(
                  "Czy istnieje zbiór wszystkich zbiorów, które nie zawierają samych siebie? "

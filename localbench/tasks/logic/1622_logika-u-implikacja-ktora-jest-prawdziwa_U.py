@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="logika-u-implikacja-ktora-jest-prawdziwa", domain="logika", difficulty=5,
+    Task(key="logika-u-implikacja-ktora-jest-prawdziwa", domain="logika", level=6,
              tags=["edge"],
              title="Logika: implikacja prawdziwa przy fałszywym poprzedniku (U)",
              prompt=(

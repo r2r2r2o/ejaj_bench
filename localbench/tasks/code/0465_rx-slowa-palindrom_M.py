@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.tasks._internal.regex_review import evaluator as review_regex
 
 _T: list[Task] = [
-    Task(key="rx-slowa-palindrom", domain="regex", difficulty=3, lang="pl", title="Regex: powtórzone słowo",
+    Task(key="rx-slowa-palindrom", domain="regex", level=3, lang="pl", title="Regex: powtórzone słowo",
          prompt=("Napisz regex, który znajdzie **dwa razy to samo słowo pod rząd** (np. „to to”, „the the”) "
                  "z użyciem backreference. Zwróć sam wzorzec w ```regex."),
          max_tokens=300,

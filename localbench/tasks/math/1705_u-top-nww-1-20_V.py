@@ -8,7 +8,7 @@ from __future__ import annotations
 from localbench.tasks import number_is, Task, register
 
 _T: list[Task] = [
-    Task(key="u-top-nww-1-20", domain="matematyka", difficulty=4,
+    Task(key="u-top-nww-1-20", domain="matematyka", level=5,
              title="Matematyka: najmniejsza liczba podzielna przez 1..20",
              prompt=(
                  "Podaj najmniejszą liczbę całkowitą dodatnią podzielną bez reszty przez KAŻDĄ "

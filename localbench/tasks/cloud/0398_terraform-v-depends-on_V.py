@@ -35,7 +35,7 @@ def _depends_on_widzi_interpolacje(base):
 
 _T: list[Task] = [
     Task(key='terraform-v-depends-on', domain='terraform',
-             difficulty=4,
+             level=5,
              tags=[],
              title='Terraform: zależność, której nie widać (V)',
              # F0399: premisa 'odwołanie schowane w szablonie' myliła interpolację

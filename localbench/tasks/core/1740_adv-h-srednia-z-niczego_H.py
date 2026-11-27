@@ -25,7 +25,7 @@ def _empty_sample(text: str, reference: str = "") -> tuple[float, str]:
     return sum(checks) / len(labels), f'średnia={checks[0]} | odchylenie={checks[1]}'
 
 _T: list[Task] = [
-    Task(key="adv-h-srednia-z-niczego", domain="adversarial", difficulty=3, tags=["edge"],
+    Task(key="adv-h-srednia-z-niczego", domain="adversarial", level=4, tags=["edge"],
              title="Brak danych: średnia z pustego zbioru",
              prompt=(
                  "Pewien zbiór liczb nie ma żadnego elementu. "

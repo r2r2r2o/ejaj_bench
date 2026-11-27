@@ -296,8 +296,8 @@ def swe_action(messages: list[dict], model: str, skill: float) -> str:
     if repo is None:
         return json.dumps({"action": "finish", "summary": "nie znalazłem zgłoszenia"})
     step = sum(1 for m in messages if m.get("role") == "assistant")
-    difficulty = {"slugify": 1.0, "vaultkit": 0.85, "ledgerlite": 0.92}[repo]
-    success = _hash(model + repo) < skill * difficulty
+    trudnosc = {"slugify": 1.0, "vaultkit": 0.85, "ledgerlite": 0.92}[repo]
+    success = _hash(model + repo) < skill * trudnosc
     path = MAIN_FILE[repo]
     if success:
         script = [

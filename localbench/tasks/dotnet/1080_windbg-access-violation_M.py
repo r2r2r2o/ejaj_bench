@@ -22,7 +22,7 @@ def _windbg_av(text: str, _reference: str = '') -> tuple[float, str]:
     return (1.0 if good else 0.0), f'analiza={analyze}, stos={stack}, null={null}, kontrola={inspect}'
 
 _T: list[Task] = [
-    Task(key="windbg-access-violation", domain="windbg", difficulty=3, tags=STATIC,
+    Task(key="windbg-access-violation", domain="windbg", level=3, tags=STATIC,
              title="WinDbg: analiza Access Violation",
              prompt=("Masz zrzut z `Access violation` (0xC0000005). Jakie komendy uruchomisz "
                      "po kolei i czego szukasz? Wspomnij o `!analyze -v`, `k` i sprawdzeniu "

@@ -35,7 +35,7 @@ def _iam_least_privilege() -> callable:
 
 _T: list[Task] = [
     Task(
-        key="aws-iam-least-privilege", domain="aws", difficulty=2, lang="pl",
+        key="aws-iam-least-privilege", domain="aws", level=2, lang="pl",
         title="IAM: zasada minimalnych uprawnień",
         prompt=(
             "Klient chce politykę IAM pozwalającą TYLKO na odczyt obiektów z bucketu `acme-reports` "

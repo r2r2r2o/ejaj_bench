@@ -37,7 +37,7 @@ def _ps_evaluator(required: list[str], forbidden: list[str] | None = None):
 
 _T: list[Task] = [
     Task(
-        key="pwsh-procesy", domain="bash", difficulty=2, lang="pl", tags=["powershell"],
+        key="pwsh-procesy", domain="bash", level=2, lang="pl", tags=["powershell"],
         title="PowerShell: top procesy po pamięci",
         prompt=(
             "Napisz polecenie PowerShell, które wypisze 5 procesów zużywających najwięcej pamięci "

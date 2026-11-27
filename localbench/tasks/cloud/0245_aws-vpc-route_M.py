@@ -9,7 +9,7 @@ from localbench.tasks import any_group, Task, register
 
 _T: list[Task] = [
     Task(
-        key="aws-vpc-route", domain="aws", difficulty=3, lang="pl",
+        key="aws-vpc-route", domain="aws", level=3, lang="pl",
         title="VPC: dostęp do S3 bez NAT",
         prompt=(
             "Instancje w prywatnej podsieci (bez NAT Gateway) mają uzyskać dostęp do S3. "

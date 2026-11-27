@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key="rozum-h-ankieta-sumuje-sie-do-105", domain="rozumowanie",
-             difficulty=3, tags=["edge"],
+             level=4, tags=["edge"],
              title="Rozumowanie: 60% + 45% = 105%, czyli „niemal wszyscy” (H)",
              prompt=(
                  "W ankiecie 60% respondentów zadeklarowało, że umie programować, a 45%, "

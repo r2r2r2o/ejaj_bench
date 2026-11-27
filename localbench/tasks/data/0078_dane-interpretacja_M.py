@@ -19,7 +19,7 @@ def _eval_ab(text: str) -> tuple[float, str]:
 
 _T: list[Task] = [
     Task(
-        key="dane-interpretacja", domain="dane", difficulty=3, lang="pl",
+        key="dane-interpretacja", domain="dane", level=3, lang="pl",
         title="Interpretacja wyników A/B",
         prompt=(
             "Test A/B: grupa A (n=1000) konwersja 10%, grupa B (n=1000) konwersja 11%. p-value = 0.15, przyjmij poziom istotności 0,05.\n"

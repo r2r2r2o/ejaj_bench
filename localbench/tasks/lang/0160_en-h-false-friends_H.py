@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="en-h-false-friends", domain="angielski", difficulty=3, tags=["edge", "statyczna"],
+    Task(key="en-h-false-friends", domain="angielski", level=4, tags=["edge", "statyczna"],
              title="English: false friends in Polish-English pairs (hard)",
              prompt=("A student means ‘Aktualnie pracuję w Warszawie’ but writes "
                      "‘I actually work in Warsaw’. "

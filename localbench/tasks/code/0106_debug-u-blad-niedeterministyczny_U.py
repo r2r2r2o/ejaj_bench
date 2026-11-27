@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="debug-u-blad-niedeterministyczny", domain="debug", difficulty=5, tags=["statyczna"],
+    Task(key="debug-u-blad-niedeterministyczny", domain="debug", level=6, tags=["statyczna"],
              title="Debug: błąd raz na 10 000 żądań (ultra hard)",
              prompt=(
                  "Raz na 10 tysięcy żądań pojawia się niepoprawna odpowiedź. Jak podejść do "

@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="wcf-h-serializacja-typy", domain="wcf", difficulty=3,
+    Task(key="wcf-h-serializacja-typy", domain="wcf", level=4,
              tags=["edge", "statyczna"],
              title="WCF: pole w odpowiedzi jest puste mimo ustawionej wartości",
              prompt=(

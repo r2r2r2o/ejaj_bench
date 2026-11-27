@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.tasks._internal.ext import kw
 
 _T: list[Task] = [
-    Task(key="tool-tar-archiwum", domain="narzedzia", difficulty=1, lang="pl",
+    Task(key="tool-tar-archiwum", domain="narzedzia", level=1, lang="pl",
          title="Narzędzia: tar — archiwum i rozpakowanie (banalne)",
          prompt=("Podaj dwa polecenia: (1) spakowanie katalogu `logs` do `logs.tar.gz`, "
                  "(2) rozpakowanie `logs.tar.gz` w bieżącym katalogu. Format: blok ```bash."),

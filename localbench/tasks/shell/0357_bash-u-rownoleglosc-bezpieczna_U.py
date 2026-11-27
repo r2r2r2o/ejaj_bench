@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="bash-u-rownoleglosc-bezpieczna", domain="bash", difficulty=5, tags=["statyczna"],
+    Task(key="bash-u-rownoleglosc-bezpieczna", domain="bash", level=6, tags=["statyczna"],
              title="Bash: 500 zadań równolegle bez zabicia maszyny (ultra hard)",
              prompt=(
                  "Masz 500 pozycji do przetworzenia i chcesz wykorzystać wiele rdzeni, ale nie "

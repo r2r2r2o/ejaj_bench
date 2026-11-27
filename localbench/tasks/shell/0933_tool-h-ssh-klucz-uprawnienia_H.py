@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="tool-h-ssh-klucz-uprawnienia", domain="narzedzia", difficulty=3, tags=["edge", "statyczna"],
+    Task(key="tool-h-ssh-klucz-uprawnienia", domain="narzedzia", level=4, tags=["edge", "statyczna"],
              title="Narzędzia: odmowa klucza SSH",
              prompt=(
                  "Połączenie z kluczem kończy się odmową, choć klucz publiczny jest u celu. "

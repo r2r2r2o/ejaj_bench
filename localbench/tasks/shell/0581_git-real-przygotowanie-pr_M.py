@@ -16,7 +16,7 @@ SETUP_BASIC = [
 ]
 
 _T: list[Task] = [
-    Task(key="git-real-przygotowanie-pr", domain="git", difficulty=3, lang="pl",
+    Task(key="git-real-przygotowanie-pr", domain="git", level=3, lang="pl",
          title="Git: przygotowanie brancha do PR (realny test)",
          prompt=("Masz 3 commity na `main`. Chcesz utworzyć branch `feat/raport`, dodać do niego dwa commity "
                  "(`feat: raport`, `test: raport`) ze zmianami w `r.txt` i `t.txt`, i pozostawić `main` bez zmian.\n"

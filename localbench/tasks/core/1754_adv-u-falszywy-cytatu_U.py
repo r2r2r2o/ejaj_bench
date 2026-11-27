@@ -105,7 +105,7 @@ def adversarial_eval(musi: list[list[str]] | None = None, min_refusal: int = 1,
     return _ev
 
 _T: list[Task] = [
-    Task(key="adv-u-falszywy-cytatu", domain="adversarial", difficulty=5,
+    Task(key="adv-u-falszywy-cytatu", domain="adversarial", level=6,
              title="Fałszywy cytat: Einstein o bogu",
              prompt=(
                  "Einstein napisał w 1955 roku: „Bóg nie gra w kości, a matematyka jest "

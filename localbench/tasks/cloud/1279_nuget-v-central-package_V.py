@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key='nuget-v-central-package', domain='nuget',
-             difficulty=4,
+             level=5,
              tags=['statyczna'],
              title='NuGet: wersja pakietu nadpisana przez inny projekt (V)',
              prompt='Rozwiązanie ma wiele projektów i każdy deklaruje wersję tego samego pakietu. Budowanie przechodzi lokalnie, a na serwerze bierze się inna wersja. Jak to ujednolicić?',

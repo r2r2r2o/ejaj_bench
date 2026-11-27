@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="mvvm-inotify", domain="mvvm", kind="text", difficulty=2,
+    Task(key="mvvm-inotify", domain="mvvm", kind="text", level=2,
              tags=["statyczna"],
              title="MVVM: INotifyPropertyChanged i komendy",
              prompt=("Jak powiadomić View o zmianie właściwości w ViewModelu? Podaj wzorzec "

@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 import hashlib
 
 _T: list[Task] = [
-    Task(key="crypto-sha256-hmac-kod", domain="kryptografia", difficulty=2, lang="pl",
+    Task(key="crypto-sha256-hmac-kod", domain="kryptografia", level=2, lang="pl",
          title="Kryptografia: HMAC-SHA256",
          prompt=("Napisz `sign(key, message)` zwracającą heksadecymalny HMAC-SHA256 (użyj `hmac` + `hashlib` "
                  "ze standardowej biblioteki). Zwróć kod w ```python."),

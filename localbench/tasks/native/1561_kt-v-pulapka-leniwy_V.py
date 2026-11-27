@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="kt-v-pulapka-leniwy", domain="kotlin", difficulty=4,
+    Task(key="kt-v-pulapka-leniwy", domain="kotlin", level=5,
              title="Kotlin: wartość liczona raz, a zmienia się w czasie",
              prompt=(
                  "Pole z opóźnionym inicjowaniem zwraca pierwszą obliczoną wartość, także po "

@@ -66,7 +66,7 @@ def test_86_stany_jawne_pending_running_error_skipped(tmp_path, monkeypatch):
             if self.n == 2:
                 raise KeyboardInterrupt()
             return {"key": task.key, "domain": task.domain, "title": task.title,
-                    "difficulty": task.difficulty, "level": getattr(task, "level", 0),
+                    "level": getattr(task, "level", 0),
                     "score": 1.0, "detail": "ok", "answer": "x"}
 
     oryginal_run_one_task = quality._run_one_task

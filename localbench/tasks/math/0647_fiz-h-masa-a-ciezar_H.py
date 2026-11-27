@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key="fiz-h-masa-a-ciezar", domain="fizyka",
-             difficulty=3, tags=["edge"],
+             level=4, tags=["edge"],
              title="Fizyka: „ważę 70 kg” — a na Księżycu? (H)",
              prompt=(
                  "Kosmonauta o masie 70 kg staje na wadze łazienkowej na Księżycu, gdzie "

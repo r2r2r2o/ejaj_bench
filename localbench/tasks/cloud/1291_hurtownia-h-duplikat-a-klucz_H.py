@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key='hurtownia-h-duplikat-a-klucz', domain='hurtownia', difficulty=3, tags=["edge", "statyczna"],
+    Task(key='hurtownia-h-duplikat-a-klucz', domain='hurtownia', level=4, tags=["edge", "statyczna"],
              title='Hurtownia: klucz naturalny bez kolacji (H)',
              prompt='Ładowanie faktów kończy się duplikatami po ponownym uruchomieniu, choć klucz tabeli faktów jest unikalny. Jak to możliwe?',
              max_tokens=900,

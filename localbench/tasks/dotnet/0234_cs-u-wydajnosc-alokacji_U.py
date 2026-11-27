@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="cs-u-wydajnosc-alokacji", domain="csharp", difficulty=5, tags=["statyczna"],
+    Task(key="cs-u-wydajnosc-alokacji", domain="csharp", level=6, tags=["statyczna"],
              title="C#: GC w pętli na gorącej ścieżce (ultra hard)",
              prompt=(
                  "Serwer HTTP ma wysokie opóźnienia przez GC. Kod tworzy dużo małych obiektów "

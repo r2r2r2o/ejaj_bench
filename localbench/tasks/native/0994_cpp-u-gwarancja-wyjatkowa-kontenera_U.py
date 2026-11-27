@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="cpp-u-gwarancja-wyjatkowa-kontenera", domain="cpp", difficulty=5,
+    Task(key="cpp-u-gwarancja-wyjatkowa-kontenera", domain="cpp", level=6,
              tags=["edge"],
              title="C++: własny kontener a bezpieczeństwo wyjątkowe (U)",
              prompt=(

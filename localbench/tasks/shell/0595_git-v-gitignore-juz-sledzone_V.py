@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key='git-v-gitignore-juz-sledzone', domain='git',
-             difficulty=4,
+             level=5,
              tags=[],
              title='Git: wpis w gitignore nie działa (V)',
              prompt='Plik dopisano do pomijanych, a i tak jest w repozytorium i wraca po każdym usunięciu. Dlaczego i jak to posprzątać bez szkody dla historii?',

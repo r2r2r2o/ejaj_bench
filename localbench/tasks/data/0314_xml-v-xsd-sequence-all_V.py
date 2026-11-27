@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="xml-v-xsd-sequence-all", domain="xml", difficulty=4, tags=["statyczna"],
+    Task(key="xml-v-xsd-sequence-all", domain="xml", level=5, tags=["statyczna"],
              title="XML: xs:sequence vs xs:all (very hard)",
              prompt=(
                  "W schemacie XSD musisz zadeklarować trzy elementy potomne. Kiedy `xs:sequence`, "

@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="wnios-zagniezdzone-warunki", domain="wnioskowanie", difficulty=3,
+    Task(key="wnios-zagniezdzone-warunki", domain="wnioskowanie", level=3,
              title="Wnioskowanie: cztery warunki, jedna odpowiedź",
              prompt=("Wiadomo, że:\n"
                      "1) Jeśli projekt zostanie zatwierdzony, budżet wzrośnie.\n"

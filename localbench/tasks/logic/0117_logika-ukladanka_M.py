@@ -9,7 +9,7 @@ from localbench.tasks import matches, Task, register
 
 _T: list[Task] = [
     Task(
-        key="logika-ukladanka", domain="logika", difficulty=3,
+        key="logika-ukladanka", domain="logika", level=3,
         title="Zagadka z przypisaniem",
         prompt=(
             "Trzy osoby (Ania, Bartek, Celina) mieszkają w trzech miastach: Warszawa, Kraków, Gdańsk — każda w innym.\n"

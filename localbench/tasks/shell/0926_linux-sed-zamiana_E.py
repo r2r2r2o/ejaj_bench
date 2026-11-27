@@ -41,7 +41,7 @@ def _extract_script(text: str) -> str:
 SED_DATA = {"in.txt": "foo bar foo\nbaz foo\n"}
 
 _T: list[Task] = [
-    Task(key="linux-sed-zamiana", domain="linux", difficulty=2, lang="pl",
+    Task(key="linux-sed-zamiana", domain="linux", level=2, lang="pl",
          title="Linux: sed — zamiana w pliku",
          prompt=("W pliku `in.txt` zamień każde wystąpienie `foo` na `bar` (w miejscu). "
                  "Zwróć kod w ```bash."),

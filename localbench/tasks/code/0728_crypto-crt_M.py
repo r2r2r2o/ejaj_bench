@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.tasks._internal.ext import has_num
 
 _T: list[Task] = [
-    Task(key="crypto-crt", domain="kryptografia", difficulty=3, lang="pl",
+    Task(key="crypto-crt", domain="kryptografia", level=3, lang="pl",
          title="Kryptografia: chińskie twierdzenie o resztach",
          prompt=("Znajdź najmniejszą nieujemną liczbę x taką, że x ≡ 2 (mod 3), x ≡ 3 (mod 5), x ≡ 2 (mod 7). "
                  "Format: `x = <liczba>`."),

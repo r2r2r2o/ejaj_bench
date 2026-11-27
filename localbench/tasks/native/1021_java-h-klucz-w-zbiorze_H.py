@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="java-h-klucz-w-zbiorze", domain="java", difficulty=3,
+    Task(key="java-h-klucz-w-zbiorze", domain="java", level=4,
              tags=["edge"],
              title="Java: obiekt ginie w zbiorze po zmianie pola",
              prompt=(

@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="pl-u-interpunkcja-przecinek", domain="polski", difficulty=5, tags=["statyczna"],
+    Task(key="pl-u-interpunkcja-przecinek", domain="polski", level=6, tags=["statyczna"],
              title="Polski: przecinek przed „że”, „który”, „lub” (ultra hard)",
              prompt=(
                  "Kiedy stawiamy przecinek przed „że”, a kiedy przed „lub”? Podaj reguły "

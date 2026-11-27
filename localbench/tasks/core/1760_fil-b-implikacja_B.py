@@ -49,7 +49,7 @@ def _logika(prawda: list[str], falsz: list[str] | None = None,
     return _ev
 
 _T: list[Task] = [
-    Task(key="fil-b-implikacja", domain="filozofia", difficulty=1,
+    Task(key="fil-b-implikacja", domain="filozofia", level=1,
              title="Logika: implikacja z fałszywym poprzednikiem",
              prompt=(
                  "Zdanie: „Jeśli 1 = 2, to księżyc jest z sera”. Poprzednik jest fałszywy. "

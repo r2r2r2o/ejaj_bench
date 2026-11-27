@@ -11,7 +11,7 @@ from localbench.static_eval import must_have
 STATIC = ["statyczna"]
 
 _T: list[Task] = [
-    Task(key="ps-podstawy", domain="powershell", difficulty=1, tags=STATIC,
+    Task(key="ps-podstawy", domain="powershell", level=1, tags=STATIC,
              title="PowerShell: cmdlety i potoki (banalne)",
              prompt=("Czym jest cmdlet w PowerShell i jak działa potok (`|`)? Podaj przykład "
                      "polecenia, które wypisze 5 największych plików w katalogu."),

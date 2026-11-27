@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have, reject_specific_claim
 
 _T: list[Task] = [
-    Task(key='wniosk-h-swiadomy-blad', domain='wnioskowanie', difficulty=3, tags=["edge"],
+    Task(key='wniosk-h-swiadomy-blad', domain='wnioskowanie', level=4, tags=["edge"],
              title='Wnioskowanie: błąd świadka a prawda (H)',
              prompt='Świadek zeznaje z 90% pewnością, ale wiadomo, że w 5% przypadków myli się w kierunku, który zawsze sprzyja oskarżonemu. Czy zeznanie jest mocnym dowodem?',
              max_tokens=900,

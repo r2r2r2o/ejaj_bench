@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="webforms-cykl-zycia", domain="webforms", kind="text", difficulty=2,
+    Task(key="webforms-cykl-zycia", domain="webforms", kind="text", level=2,
              tags=["statyczna"],
              title="WebForms: cykl życia strony",
              prompt=("Wymień w kolejności główne etapy cyklu życia strony ASP.NET WebForms "

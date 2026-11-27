@@ -20,7 +20,7 @@ def _hexagon_analysis(text: str) -> tuple[float, str]:
     return round(score, 2), f"figura={'ok' if name_ok else 'NIE'} | obwód=300 {'ok' if per_ok else 'NIE'}"
 
 _T: list[Task] = [
-    Task(key="logo-analiza-figury", domain="logo", difficulty=2, lang="pl",
+    Task(key="logo-analiza-figury", domain="logo", level=2, lang="pl",
          title="Logo: co narysuje program (analiza)",
          prompt=("Co narysuje program `repeat 6 [ fd 50 rt 60 ]`? Podaj nazwę figury i obwód. "
                  "Format: `Figura: <nazwa>, Obwód: <liczba>`."),

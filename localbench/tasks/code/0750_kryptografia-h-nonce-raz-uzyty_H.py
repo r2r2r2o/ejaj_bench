@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key='kryptografia-h-nonce-raz-uzyty', domain='kryptografia', difficulty=3, tags=["edge"],
+    Task(key='kryptografia-h-nonce-raz-uzyty', domain='kryptografia', level=4, tags=["edge"],
              title='Kryptografia: nonce użyty dwa razy (H)',
              prompt='W trybie GCM ten sam nonce użyto dla dwóch różnych wiadomości tym samym kluczem. Co się stanie i dlaczego to gorsze niż w trybie CBC?',
              max_tokens=900,

@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key='ml-u-dryf-a-progi', domain='ml',
-             difficulty=5,
+             level=6,
              tags=['statyczna'],
              title='ML: model traci jakość bez zmiany kodu (U)',
              prompt='Model działał dobrze przez pół roku, a potem dokładność spadła, choć nic nie zmieniono. Jakie zjawisko to tłumaczy i jak je wykrywać?',

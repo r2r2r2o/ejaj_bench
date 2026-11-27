@@ -33,7 +33,7 @@ def _gof_groups(text: str, _reference: str = "") -> tuple[float, str]:
     return round(score, 2), "liczba wzorców: " + ", ".join(f"{key}={len(items)}" for key, items in found.items())
 
 _T: list[Task] = [
-    Task(key="wzorce-podstawy", domain="wzorce", kind="text", difficulty=1,
+    Task(key="wzorce-podstawy", domain="wzorce", kind="text", level=1,
              tags=["statyczna"],
              title="Wzorce projektowe: trzy grupy i po dwa przykłady (banalne)",
              prompt=("Podziel wzorce projektowe GoF na trzy grupy i podaj po dwa przykłady wzorców "

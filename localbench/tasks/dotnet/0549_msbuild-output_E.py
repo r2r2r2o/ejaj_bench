@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.tasks._internal.ext import kw
 
 _T: list[Task] = [
-    Task(key="msbuild-output", domain="msbuild", difficulty=2, lang="pl", title="MSBuild: OutputPath i RuntimeIdentifier",
+    Task(key="msbuild-output", domain="msbuild", level=2, lang="pl", title="MSBuild: OutputPath i RuntimeIdentifier",
          prompt=("Czym różni się `OutputPath` od `PublishDir`? Jak ustawić build pod `linux-x64` i self-contained? "
                  "Podaj właściwości (XML), które trzeba wpisać. Maksymalnie 4 zdania."),
          max_tokens=450,

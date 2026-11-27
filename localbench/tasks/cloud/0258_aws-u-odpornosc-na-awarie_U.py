@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="aws-u-odpornosc-na-awarie", domain="aws", difficulty=5, tags=["statyczna"],
+    Task(key="aws-u-odpornosc-na-awarie", domain="aws", level=6, tags=["statyczna"],
              title="AWS: RTO i RPO w praktyce (ultra hard)",
              prompt=(
                  "Właściciel mówi: „mamy backup S3, więc jesteśmy bezpieczni”. Zaprojektuj "

@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="android-u-migracja-bazy", domain="android", difficulty=5,
+    Task(key="android-u-migracja-bazy", domain="android", level=6,
              tags=["statyczna"],
              title="Android: migracja bazy bez utraty danych użytkownika",
              prompt=(

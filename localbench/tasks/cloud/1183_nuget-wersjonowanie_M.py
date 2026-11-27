@@ -11,7 +11,7 @@ from localbench.static_eval import must_have
 STATIC = ["statyczna"]
 
 _T: list[Task] = [
-    Task(key="nuget-wersjonowanie", domain="nuget", difficulty=3, tags=STATIC,
+    Task(key="nuget-wersjonowanie", domain="nuget", level=3, tags=STATIC,
              title="NuGet: wersjonowanie semantyczne",
              prompt=("Co oznaczają trzy liczby w wersji `2.4.1` i kiedy podnieść każdą z nich? "
                      "Wspomnij o zakresach wersji w PackageReference."),

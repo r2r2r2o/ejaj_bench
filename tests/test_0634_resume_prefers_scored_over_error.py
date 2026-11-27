@@ -17,14 +17,14 @@ def test_resume_prefers_scored_over_error(tmp_path):
 
     base_q = {
         "tasks": [
-            {"key": "x", "domain": "git", "difficulty": 5, "level": 6,
+            {"key": "x", "domain": "git", "level": 6,
              "score": 0.0, "error": True},
-            {"key": "y", "domain": "git", "difficulty": 1, "level": 1, "score": 1.0},
+            {"key": "y", "domain": "git", "level": 1, "score": 1.0},
         ]
     }
     patch_q = {
         "tasks": [
-            {"key": "x", "domain": "git", "difficulty": 5, "level": 6, "score": 0.5},
+            {"key": "x", "domain": "git", "level": 6, "score": 0.5},
         ]
     }
     base = {"meta": {}, "models": [{"name": "m", "quality": base_q}]}

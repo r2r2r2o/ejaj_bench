@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="ef-pulapka-lazy-loading", domain="entityframework", kind="text", difficulty=3,
+    Task(key="ef-pulapka-lazy-loading", domain="entityframework", kind="text", level=4,
              tags=["statyczna", "edge"],
              title="EF Core: pułapka serializacji encji z nawigacją",
              prompt=("API zwraca `db.Zamowienia.ToList()` i kończy się błędem serializacji albo "

@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 from localbench.tasks._internal.partial_review import partial_review
 
 _T: list[Task] = [
-    Task(key="git-v-praca-rownolegla", domain="git", difficulty=4,
+    Task(key="git-v-praca-rownolegla", domain="git", level=5,
              title="Git: dwie gałęzie zmieniają ten sam plik",
              prompt=(
                  "Dwie osoby równolegle zmieniają ten sam plik i obie wypychają zmiany. Opisz, co "

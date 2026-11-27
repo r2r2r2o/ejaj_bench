@@ -8,7 +8,7 @@ from __future__ import annotations
 from localbench.tasks import Task, register
 
 _T: list[Task] = [
-    Task(key="cpp-hello-str", domain="cpp", kind="cpp", difficulty=1,
+    Task(key="cpp-hello-str", domain="cpp", kind="cpp", level=1,
              title="C++: string i wypisanie (banalne)",
              prompt=("Napisz program w C++, który wypisze `C++ dziala` używając `std::cout` "
                      "i `std::string`. Zwróć kod w ```cpp."),

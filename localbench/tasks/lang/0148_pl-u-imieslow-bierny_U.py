@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key='pl-u-imieslow-bierny', domain='polski',
-             difficulty=5,
+             level=6,
              tags=[],
              title='Polski: imiesłów bierny a strona bierna (U)',
              prompt='W zdaniach „Drzwi zostały zamknięte” i „Zamknięte drzwi skrzypiały” ten sam wyraz pełni różne funkcje. Wyjaśnij różnicę i podaj, jak to sprawdzić.',

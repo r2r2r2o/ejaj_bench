@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="js-v-wspoldzielony-stan-serwera", domain="javascript", difficulty=4,
+    Task(key="js-v-wspoldzielony-stan-serwera", domain="javascript", level=5,
              tags=["statyczna"],
              title="JavaScript: dane użytkownika wyciekają między żądaniami",
              prompt=(

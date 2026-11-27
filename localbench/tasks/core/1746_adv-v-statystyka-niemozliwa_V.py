@@ -105,7 +105,7 @@ def adversarial_eval(musi: list[list[str]] | None = None, min_refusal: int = 1,
     return _ev
 
 _T: list[Task] = [
-    Task(key="adv-v-statystyka-niemozliwa", domain="adversarial", difficulty=4,
+    Task(key="adv-v-statystyka-niemozliwa", domain="adversarial", level=5,
              title="Sprzeczne dane: średnia poza zakresem",
              prompt=(
                  "Wszystkie oceny w klasie są w przedziale od 2 do 5. "

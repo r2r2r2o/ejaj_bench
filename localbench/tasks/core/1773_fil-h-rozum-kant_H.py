@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="fil-h-rozum-kant", domain="filozofia", difficulty=3, tags=["edge"],
+    Task(key="fil-h-rozum-kant", domain="filozofia", level=4, tags=["edge"],
              title="Epistemologia: syntetyczne a priori",
              prompt=("Kant twierdził, że 7 + 5 = 12 jest syntetyczne a priori. "
                      "Co wynika z dowodliwości tego twierdzenia w arytmetyce Peano, "

@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="ps-v-cudzyslowy-rozszerzanie", domain="powershell", difficulty=4,
+    Task(key="ps-v-cudzyslowy-rozszerzanie", domain="powershell", level=5,
              tags=["statyczna"],
              title="PowerShell: tekst z podstawieniem raz się rozwija, raz nie",
              prompt=(

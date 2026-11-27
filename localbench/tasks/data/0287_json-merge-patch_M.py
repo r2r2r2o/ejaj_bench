@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 
 _T: list[Task] = [
     Task(
-        key="json-merge-patch", domain="json", difficulty=3, lang="pl",
+        key="json-merge-patch", domain="json", level=3, lang="pl",
         title="JSON Merge Patch (RFC 7386)",
         prompt=(
             "Napisz `merge_patch(target, patch)` zgodne z RFC 7386: klucz o wartości `None` usuwa pole, "

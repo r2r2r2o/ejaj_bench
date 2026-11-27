@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="logo-v-pozycja-koncowa", domain="logo", difficulty=4,
+    Task(key="logo-v-pozycja-koncowa", domain="logo", level=5,
              title="Logo: pozycja i kierunek po dwóch ruchach",
              prompt=(
                  "Żółw startuje w początku układu, patrząc w górę ekranu. Idzie sto jednostek, "

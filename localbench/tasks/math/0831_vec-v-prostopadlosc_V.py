@@ -21,7 +21,7 @@ def _prostopadlosc(text: str, reference: str = '') -> tuple[float, str]:
     return (1.0 if ok else 0.0), f'a={a} | wspolczynnik={coeff} | wektor={vector} | kat={angle}'
 
 _T: list[Task] = [
-    Task(key="vec-v-prostopadlosc", domain="wektory", difficulty=4,
+    Task(key="vec-v-prostopadlosc", domain="wektory", level=5,
              title="Wektory: prostopadłość i rzut (very hard)",
              prompt=(
                  "u = (3, 4) i w = (a, 2).\n"

@@ -14,7 +14,7 @@ def _units(text: str) -> tuple[float, str]:
     return sum(checks.values()) / len(checks), " | ".join(f"{k}={'ok' if v else 'NIE'}" for k, v in checks.items())
 
 _T: list[Task] = [
-    Task(key="basic-jednostki", domain="wiedza", difficulty=1, lang="pl", title="Wiedza: przeliczniki podstawowe",
+    Task(key="basic-jednostki", domain="wiedza", level=1, lang="pl", title="Wiedza: przeliczniki podstawowe",
          prompt=("Podaj: ile metrów ma kilometr, ile sekund ma godzina, ile bajtów ma kilobajt (KB). "
                  "Format: `1) X, 2) Y, 3) Z`."),
          max_tokens=200, evaluator=lambda t, _=(""): _units(t), expect="1) 1000, 2) 3600, 3) 1000 (lub 1024 w KiB).")

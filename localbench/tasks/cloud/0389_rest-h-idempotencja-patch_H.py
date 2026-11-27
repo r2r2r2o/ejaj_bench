@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="rest-h-idempotencja-patch", domain="rest", difficulty=3, tags=["edge", "statyczna"],
+    Task(key="rest-h-idempotencja-patch", domain="rest", level=4, tags=["edge", "statyczna"],
              title="PATCH, PUT i klucz idempotencji",
              prompt=(
                  "Klient ponawia zapis po timeoucie: raz przez `PUT` z pełnym zasobem, raz przez "

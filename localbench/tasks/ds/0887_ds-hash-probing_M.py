@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.tasks._internal.ext import has_num
 
 _T: list[Task] = [
-    Task(key="ds-hash-probing", domain="struktury_danych", difficulty=3, lang="pl",
+    Task(key="ds-hash-probing", domain="struktury_danych", level=3, lang="pl",
          title="Struktury: tablica mieszająca i liniowe próbkowanie",
          prompt=("Tablica rozmiaru 7, h(k) = k mod 7, kolizje przez liniowe próbkowanie. Wstawiasz kolejno "
                  "7, 14, 21. Ile ŁĄCZNIE prób (sondowań) wykonają te trzy wstawienia? "

@@ -16,7 +16,7 @@ def _android_two_io_eval(text: str, _reference: str = "") -> tuple[float, str]:
     return score, f"skutek={explanation}, korutyny={coroutine}, executor={executor}"
 
 _T: list[Task] = [
-    Task(key="android-pulapka-ui-watku", domain="android", kind="text", difficulty=3,
+    Task(key="android-pulapka-ui-watku", domain="android", kind="text", level=4,
              tags=["statyczna", "edge"],
              title="Android: pułapka pracy sieciowej na wątku głównym",
              prompt=("Aplikacja rzuca `NetworkOnMainThreadException` albo ANR. Wyjaśnij, dlaczego "

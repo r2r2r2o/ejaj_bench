@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="winforms-u-layout-dpi", domain="winforms", tags=["statyczna"], difficulty=5,
+    Task(key="winforms-u-layout-dpi", domain="winforms", tags=["statyczna"], level=6,
              title="WinForms: DPI, AutoScaleMode i układ kotwiczony",
              prompt=(
                  "Aplikacja ma działać poprawnie na monitorach o różnym zagęszczeniu pikseli i przy "

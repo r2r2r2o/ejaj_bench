@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="yaml-u-merge-wielopoziomowy", domain="yaml", difficulty=5, tags=["statyczna"],
+    Task(key="yaml-u-merge-wielopoziomowy", domain="yaml", level=6, tags=["statyczna"],
              title="YAML: merge key w kilku poziomach (ultra hard)",
              prompt=(
                  "Masz trzy definicje: bazową, środowiskową i produkcyjną, gdzie każda dziedziczy "

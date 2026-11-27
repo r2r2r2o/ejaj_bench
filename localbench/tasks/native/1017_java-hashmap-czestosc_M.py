@@ -8,7 +8,7 @@ from __future__ import annotations
 from localbench.tasks import Task, register
 
 _T: list[Task] = [
-    Task(key="java-hashmap-czestosc", domain="java", kind="java", difficulty=3,
+    Task(key="java-hashmap-czestosc", domain="java", kind="java", level=3,
              title="Java: HashMap — częstości",
              prompt=("Policz częstości znaków w napisie `\"aba\"` używając `HashMap<Character,Integer>` "
                      "i wypisz `a=2` oraz `b=1`. Kolejność nie ma znaczenia — wypisz w dwóch liniach."

@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="wcf-h-wyjatki-na-kliencie", domain="wcf", difficulty=3,
+    Task(key="wcf-h-wyjatki-na-kliencie", domain="wcf", level=4,
              tags=["edge", "statyczna"],
              title="WCF: klient widzi ogólny błąd zamiast przyczyny",
              prompt=(

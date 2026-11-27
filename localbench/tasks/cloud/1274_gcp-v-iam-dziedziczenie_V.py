@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key='gcp-v-iam-dziedziczenie', domain='gcp',
-             difficulty=4,
+             level=5,
              tags=['statyczna'],
              title='GCP: odmowa mimo roli odziedziczonej z organizacji (V)',
              prompt='Użytkownik ma rolę w organizacji, a w projekcie i tak dostaje odmowę. Jak działa dziedziczenie uprawnień i co może odebrać dostęp mimo roli?',

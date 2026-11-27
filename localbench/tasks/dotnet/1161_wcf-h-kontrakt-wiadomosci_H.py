@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key='wcf-h-kontrakt-wiadomosci', domain='wcf', difficulty=3, tags=["edge", "statyczna"],
+    Task(key='wcf-h-kontrakt-wiadomosci', domain='wcf', level=4, tags=["edge", "statyczna"],
              title='WCF: kontrakt komunikatu a serializacja (H)',
              prompt='Serwis WCF zwraca obiekt z prywatnym polem — klient go nie widzi, choć pole ma wartość. Jaki mechanizm o tym decyduje?',
              max_tokens=900,

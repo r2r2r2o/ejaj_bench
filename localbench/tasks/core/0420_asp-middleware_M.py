@@ -27,7 +27,7 @@ def _asp_middleware(text: str, reference: str = '') -> tuple[float, str]:
 
 _T: list[Task] = [
     Task(
-        key="asp-middleware", domain="csharp", difficulty=3, lang="pl",
+        key="asp-middleware", domain="csharp", level=3, lang="pl",
         title="ASP.NET Core: middleware i DI",
         prompt=(
             "Napisz middleware ASP.NET Core, który mierzy czas żądania i dodaje nagłówek `X-Elapsed-Ms`. "

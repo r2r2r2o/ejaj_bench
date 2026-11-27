@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="linux-u-przestrzen-nazw", domain="linux", difficulty=5,
+    Task(key="linux-u-przestrzen-nazw", domain="linux", level=6,
              title="Linux: proces widzi inny system plików",
              prompt=(
                  "Dwa procesy na tej samej maszynie widzą inne wersje tego samego pliku, a trzeci nie "

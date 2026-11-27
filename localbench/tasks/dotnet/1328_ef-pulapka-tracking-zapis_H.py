@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="ef-pulapka-tracking-zapis", domain="entityframework", kind="text", difficulty=3,
+    Task(key="ef-pulapka-tracking-zapis", domain="entityframework", kind="text", level=4,
              tags=["statyczna", "edge"],
              title="EF Core: pułapka AsNoTracking i brak zapisu",
              prompt=("Po dodaniu `AsNoTracking()` do zapytania zmiany przestały się zapisywać. "

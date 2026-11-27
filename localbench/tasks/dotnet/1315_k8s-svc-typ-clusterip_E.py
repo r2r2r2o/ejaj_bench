@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="k8s-svc-typ-clusterip", domain="kubernetes", kind="text", difficulty=2,
+    Task(key="k8s-svc-typ-clusterip", domain="kubernetes", kind="text", level=2,
              tags=["statyczna"],
              title="Kubernetes: typy Service i Ingress",
              prompt=("W Kubernetes dostęp do usługi można wystawić na trzy sposoby: tylko wewnątrz "

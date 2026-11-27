@@ -26,7 +26,7 @@ function advance(ms) {
 '''
 
 _T: list[Task] = [
-    Task(key="js-debounce", domain="javascript", difficulty=3, lang="pl", title="JS: debounce (realny test)",
+    Task(key="js-debounce", domain="javascript", level=3, lang="pl", title="JS: debounce (realny test)",
          prompt=("Napisz funkcję `debounce(fn, ms)` — wywołuje `fn` dopiero po `ms` ms ciszy od ostatniego wywołania. "
                  "Eksportuj przez `export function debounce`.\nZwróć kod w ```js."),
          max_tokens=550,

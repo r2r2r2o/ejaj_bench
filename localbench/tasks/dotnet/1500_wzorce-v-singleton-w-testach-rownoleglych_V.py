@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key="wzorce-v-singleton-w-testach-rownoleglych", domain="wzorce",
-             difficulty=4,
+             level=5,
              title="Wzorce: testy przechodzą pojedynczo, padają razem (V)",
              prompt=(
                  "Testy jednostkowe przechodzą, gdy uruchamiam je pojedynczo, a w całym pakiecie "

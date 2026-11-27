@@ -32,7 +32,7 @@ def test_brak_pokrycia_nie_jest_pelnym_pokryciem(tmp_path):
     from localbench.report import winner
 
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-    zad = [{"key": f"t{i}", "domain": "math", "difficulty": 2, "level": 2,
+    zad = [{"key": f"t{i}", "domain": "math", "level": 2,
             "score": [1.0, 0.5, 0.0][i % 3], "error": False, "detail": "ok"}
            for i in range(9)]
 

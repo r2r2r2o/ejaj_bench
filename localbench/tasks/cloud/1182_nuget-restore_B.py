@@ -11,7 +11,7 @@ from localbench.static_eval import must_have
 STATIC = ["statyczna"]
 
 _T: list[Task] = [
-    Task(key="nuget-restore", domain="nuget", difficulty=1, tags=STATIC,
+    Task(key="nuget-restore", domain="nuget", level=1, tags=STATIC,
              title="NuGet: przywracanie pakietów (banalne)",
              prompt=("Do czego służy `dotnet restore` i czym różni się od `dotnet build`?"),
              max_tokens=350,

@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 
 _T: list[Task] = [
     Task(
-        key="kod-test-jednostkowy", domain="kod", difficulty=3, lang="pl",
+        key="kod-test-jednostkowy", domain="kod", level=3, lang="pl",
         title="Napisanie testów jednostkowych",
         prompt=(
             "Masz funkcję `discount(price, is_member)` zwracającą cenę po rabacie: 10% dla każdego, "

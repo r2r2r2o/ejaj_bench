@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="bledy-h-stos-wskazuje-nie-to-miejsce", domain="bledy", difficulty=3,
+    Task(key="bledy-h-stos-wskazuje-nie-to-miejsce", domain="bledy", level=4,
              tags=["edge"],
              title="Błędy: stos wywołań wskazuje niewinną funkcję (H)",
              prompt=(

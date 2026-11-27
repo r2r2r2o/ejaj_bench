@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="yaml-pulapka-tabulatory", domain="yaml", kind="text", difficulty=2,
+    Task(key="yaml-pulapka-tabulatory", domain="yaml", kind="text", level=2,
              tags=["statyczna", "edge"],
              title="YAML: pułapka tabulatorów i skalarów logicznych",
              prompt=("Plik YAML pada z błędem parsowania, a w edytorze wcięcia „wyglądają dobrze”. "

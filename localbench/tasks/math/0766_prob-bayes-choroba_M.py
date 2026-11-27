@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.tasks._internal.ext import prob_set
 
 _T: list[Task] = [
-    Task(key="prob-bayes-choroba", domain="prawdopodobienstwo", difficulty=3, lang="pl",
+    Task(key="prob-bayes-choroba", domain="prawdopodobienstwo", level=3, lang="pl",
          title="Prawdopodobieństwo: twierdzenie Bayesa",
          prompt=("Choroba występuje u 1% populacji. Test wykrywa ją u 99% chorych i daje fałszywie dodatni "
                  "u 5% zdrowych. Pacjent ma wynik dodatni — jakie jest prawdopodobieństwo, że jest chory? "

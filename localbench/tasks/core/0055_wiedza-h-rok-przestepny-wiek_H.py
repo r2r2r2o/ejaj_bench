@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key='wiedza-h-rok-przestepny-wiek', domain='wiedza', difficulty=3, tags=["edge"],
+    Task(key='wiedza-h-rok-przestepny-wiek', domain='wiedza', level=4, tags=["edge"],
              title='Wiedza: urodziny 29 lutego a licznik lat (H)',
              prompt='Ktoś urodził się 29 lutego 2000 roku. Dziś jest 28 lutego 2021. Ile razy obchodził swoje urodziny w kalendarzu? Podaj liczbę i wyjaśnij, dlaczego licznik „lat” w dokumentach bywa inny.',
              max_tokens=900,

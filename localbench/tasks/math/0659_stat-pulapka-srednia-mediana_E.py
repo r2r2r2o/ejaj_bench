@@ -14,7 +14,7 @@ def _salary(text: str) -> tuple[float, str]:
     return sum(checks.values()) / len(checks), " | ".join(f"{k}={'ok' if v else 'NIE'}" for k, v in checks.items())
 
 _T: list[Task] = [
-    Task(key="stat-pulapka-srednia-mediana", domain="statystyka", difficulty=2, lang="pl", tags=["edge"],
+    Task(key="stat-pulapka-srednia-mediana", domain="statystyka", level=2, lang="pl", tags=["edge"],
          title="Edge case: średnia vs mediana",
          prompt=("W firmie 9 osób zarabia 4000 zł, a prezes 40 000 zł. Podaj średnią i medianę oraz wskaż, "
                  "która miara lepiej opisuje „typową” pensję. Format: `średnia: X, mediana: Y`."),

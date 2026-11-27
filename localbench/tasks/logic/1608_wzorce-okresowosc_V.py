@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="wzorce-okresowosc", domain="wzorce", difficulty=4,
+    Task(key="wzorce-okresowosc", domain="wzorce", level=5,
              title="Wykrywanie wzorców: okresowość w danych",
              prompt=("Sprzedaż rośnie od poniedziałku, szczyt w piątek, w weekend spada, "
                      "i tak w kółko co siedem dni. Nazwij typ wzorca, opisz metodę ilościową "

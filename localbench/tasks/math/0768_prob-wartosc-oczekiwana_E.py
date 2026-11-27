@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.tasks._internal.ext import labeled_pair_guard, prob_set
 
 _T: list[Task] = [
-    Task(key="prob-wartosc-oczekiwana", domain="prawdopodobienstwo", difficulty=2, lang="pl",
+    Task(key="prob-wartosc-oczekiwana", domain="prawdopodobienstwo", level=2, lang="pl",
          title="Prawdopodobieństwo: wartość oczekiwana i wariancja",
          prompt=("Rzucamy sześcienną kostką. Podaj wartość oczekiwaną E(X) i wariancję Var(X). "
                  "Format: `E = X, Var = Y`."),

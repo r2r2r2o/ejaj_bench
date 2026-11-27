@@ -11,7 +11,7 @@ from localbench.static_eval import must_have
 STATIC = ["statyczna"]
 
 _T: list[Task] = [
-    Task(key="ps-parametry-obowiazkowe", domain="powershell", difficulty=2, tags=STATIC,
+    Task(key="ps-parametry-obowiazkowe", domain="powershell", level=2, tags=STATIC,
              title="PowerShell: parametry funkcji",
              prompt=("Napisz funkcję PowerShell `Pobierz-Plik` z obowiązkowym parametrem `-Sciezka` "
                      "i opcjonalnym `-Timeout` (domyślnie 30). Użyj atrybutu `[Parameter(Mandatory)]`."),

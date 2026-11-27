@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="cs-h-struktura-vs-klasa", domain="csharp", difficulty=3, tags=["edge", "statyczna"],
+    Task(key="cs-h-struktura-vs-klasa", domain="csharp", level=4, tags=["edge", "statyczna"],
              title="C#: struktura kopiuje przy przypisaniu (hard)",
              prompt=(
                  "Zmiana pola w strukturze przekazanej do metody nie działa na oryginale, a ta sama "

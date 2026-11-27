@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="llm-u-rag-ewaluacja", domain="llm", difficulty=5,
+    Task(key="llm-u-rag-ewaluacja", domain="llm", level=6,
              title="RAG: pomiar retrievalu i generacji osobno",
              prompt=(
                  "Zespół zmienił model embeddingów w systemie RAG. Odpowiedzi stały się gorsze, "

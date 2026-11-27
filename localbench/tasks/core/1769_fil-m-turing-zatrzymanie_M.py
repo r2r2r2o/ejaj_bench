@@ -21,7 +21,7 @@ def _turing_zatrzymanie(text: str, _reference: str = '') -> tuple[float, str]:
     return 1.0, 'NIE i twierdzenie Turinga'
 
 _T: list[Task] = [
-    Task(key="fil-m-turing-zatrzymanie", domain="filozofia", difficulty=3,
+    Task(key="fil-m-turing-zatrzymanie", domain="filozofia", level=3,
              title="Obliczalność: problem zatrzymania",
              prompt=(
                  "Czy istnieje algorytm, który dla każdego programu i danych wejściowych "

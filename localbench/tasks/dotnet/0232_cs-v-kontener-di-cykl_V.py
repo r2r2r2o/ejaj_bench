@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="cs-v-kontener-di-cykl", domain="csharp", difficulty=4, tags=["statyczna"],
+    Task(key="cs-v-kontener-di-cykl", domain="csharp", level=5, tags=["statyczna"],
              title="C#: cykl w DI (very hard)",
              prompt=(
                  "Aplikacja nie startuje: kontener DI zgłasza cykl zależności. Jakie są przyczyny "

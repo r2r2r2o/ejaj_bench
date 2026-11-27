@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.tasks._internal.ext import kw
 
 _T: list[Task] = [
-    Task(key="linux-stderr", domain="linux", difficulty=2, lang="pl",
+    Task(key="linux-stderr", domain="linux", level=2, lang="pl",
          title="Linux: przekierowania strumieni",
          prompt=("Wyjaśnij, co robi `2>&1` i jakie znaczenie ma kolejność w `cmd > out.log 2>&1`. "
                  "Format: dwa zdania."),

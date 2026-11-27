@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key="kod-u-zegary-nieporownywalne", domain="kod",
-             difficulty=5,
+             level=6,
              title="Kod: dwie maszyny i zdarzenia, których nie da się uporządkować (U)",
              prompt=(
                  "Dwa serwery zapisują zdarzenia do wspólnego logu, każde z własnym czasem "

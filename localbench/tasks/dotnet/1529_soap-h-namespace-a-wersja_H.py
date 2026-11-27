@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key='soap-h-namespace-a-wersja', domain='soap', difficulty=3, tags=["edge", "statyczna"],
+    Task(key='soap-h-namespace-a-wersja', domain='soap', level=4, tags=["edge", "statyczna"],
              title='SOAP: przestrzeń nazw a wersja (H)',
              prompt='Klient wysyła poprawny XML, ale serwer odpowiada błędem „nieznany element”. Co jest najczęstszą przyczyną w SOAP 1.1 i 1.2?',
              max_tokens=900,

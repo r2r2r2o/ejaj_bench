@@ -49,7 +49,7 @@ def _logika(prawda: list[str], falsz: list[str] | None = None,
     return _ev
 
 _T: list[Task] = [
-    Task(key="fil-u-hume-gilotyna", domain="filozofia", difficulty=5,
+    Task(key="fil-u-hume-gilotyna", domain="filozofia", level=6,
              title="Etyka: gilotyna Hume'a",
              prompt=(
                  "Zdanie: „Skoro każdy człowiek pragnie szczęścia, to szczęście JEST dobrem”. "

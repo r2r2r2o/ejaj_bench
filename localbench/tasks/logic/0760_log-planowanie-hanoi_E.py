@@ -15,7 +15,7 @@ def _hanoi(text: str) -> tuple[float, str]:
     return (0.5 * has7 + 0.5 * has15), f"3->7 {'ok' if has7 else 'NIE'} | 4->15 {'ok' if has15 else 'NIE'}"
 
 _T: list[Task] = [
-    Task(key="log-planowanie-hanoi", domain="logika", difficulty=2, lang="pl",
+    Task(key="log-planowanie-hanoi", domain="logika", level=2, lang="pl",
          title="Logika: wieża Hanoi — liczba ruchów",
          prompt=("Ile minimalnie ruchów trzeba, aby przełożyć wieżę Hanoi z 3 krążkami? A dla 4 krążków? "
                  "Format: `3: X, 4: Y`."),

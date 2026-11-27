@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="soap-h-wersja-kontraktu", domain="soap", difficulty=3,
+    Task(key="soap-h-wersja-kontraktu", domain="soap", level=4,
              tags=["edge", "statyczna"],
              title="SOAP: po aktualizacji opisu usługi klient przestał się kompilować",
              prompt=(

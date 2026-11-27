@@ -36,7 +36,7 @@ def _ts_guard(text: str, _r: str = "") -> tuple[float, str]:
 
 _T: list[Task] = [
     Task(
-        key="ts-type-guard", domain="typescript", difficulty=3, lang="pl",
+        key="ts-type-guard", domain="typescript", level=3, lang="pl",
         title="Type guard (predykat typu)",
         prompt=(
             "Napisz funkcję `isStringArray(x: unknown): x is string[]`, która sprawdza, że argument jest "

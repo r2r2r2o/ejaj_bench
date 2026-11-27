@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="bash-u-ciasteczka-bezpieczne", domain="bash", difficulty=5, tags=["statyczna"],
+    Task(key="bash-u-ciasteczka-bezpieczne", domain="bash", level=6, tags=["statyczna"],
              title="Bash: skrypt z hasłem w ciasteczku (ultra hard)",
              prompt=(
                  "Napisz skrypt, który pobiera dane z API z tokenem pobranym ze zmiennej "

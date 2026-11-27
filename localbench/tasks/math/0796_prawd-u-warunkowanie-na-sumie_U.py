@@ -46,7 +46,7 @@ def _conditional_dice(text: str, reference: str = '') -> tuple[float, str]:
 
 _T: list[Task] = [
     Task(key="prawd-u-warunkowanie-na-sumie", domain="prawdopodobienstwo",
-             difficulty=5,
+             level=6,
              title="Prawdopodobieństwo: dwa rzuty i ta sama suma (U)",
              prompt=(
                  "Rzucasz niezależnie dwiema uczciwymi sześciennymi kostkami. Wiadomo, że suma oczek wynosi 8. "

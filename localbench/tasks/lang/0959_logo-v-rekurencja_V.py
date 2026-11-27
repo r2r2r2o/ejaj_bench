@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="logo-v-rekurencja", domain="logo", difficulty=4,
+    Task(key="logo-v-rekurencja", domain="logo", level=5,
              title="Logo: rekurencja i liczba wywołań (very hard)",
              prompt=(
                  "Procedura: `to f :n  if :n > 0 [forward 10 f :n - 1]  end`\n"

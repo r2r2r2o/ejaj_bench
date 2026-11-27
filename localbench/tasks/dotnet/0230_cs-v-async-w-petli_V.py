@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="cs-v-async-w-petli", domain="csharp", difficulty=4, tags=["statyczna"],
+    Task(key="cs-v-async-w-petli", domain="csharp", level=5, tags=["statyczna"],
              title="C#: `await` w pętli szereguje pracę (very hard)",
              prompt=(
                  "Pętla pobiera 100 elementów po kolei i trwa 100 sekund. Jak wykonać to "

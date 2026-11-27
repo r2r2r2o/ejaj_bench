@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="git-u-repozytorium-czesciowe", domain="git", difficulty=5,
+    Task(key="git-u-repozytorium-czesciowe", domain="git", level=6,
              title="Git: praca tylko na fragmencie dużego repozytorium",
              prompt=(
                  "Projekt ma ogromny zbiór wersji i setki tysięcy ścieżek, a zespołowi wystarczy "

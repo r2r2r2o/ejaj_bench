@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key="cpp-u-wyjatek-w-destruktorze", domain="cpp",
-             difficulty=5,
+             level=6,
              title="C++: wyjątek w destruktorze podczas odwracania stosu (U)",
              prompt=(
                  "Klasa w destruktorze wykonuje operację, która może rzucić wyjątek. Program "

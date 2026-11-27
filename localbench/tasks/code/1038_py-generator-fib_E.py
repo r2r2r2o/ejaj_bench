@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 import itertools
 
 _T: list[Task] = [
-    Task(key="py-generator-fib", domain="python", kind="code", difficulty=2,
+    Task(key="py-generator-fib", domain="python", kind="code", level=2,
              title="Python: generator",
              prompt=("Napisz generator `fib()`, który nieskończenie zwraca kolejne liczby Fibonacciego "
                      "zaczynając od 0, 1, 1, 2, ... Użyj `yield`. Zwróć kod w ```python."),

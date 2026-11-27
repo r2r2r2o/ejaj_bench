@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="xml-h-atrybut-vs-element", domain="xml", difficulty=3, tags=["edge", "statyczna"],
+    Task(key="xml-h-atrybut-vs-element", domain="xml", level=4, tags=["edge", "statyczna"],
              title="XML: atrybut czy element (hard)",
              prompt=(
                  "Kiedy dane w XML umieszcza się w atrybucie, a kiedy w elemencie? Podaj reguły "

@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="vb-v-async-sub", domain="vbnet", tags=["statyczna"], difficulty=4,
+    Task(key="vb-v-async-sub", domain="vbnet", tags=["statyczna"], level=5,
              title="VB.NET: Async Sub i pożarte wyjątki",
              prompt=(
                  "Procedura obsługi zdarzenia jest asynchroniczna, a wyjątek z niej nie dochodzi do "

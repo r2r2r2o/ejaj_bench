@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="gcp-v-instancja-zniknela", domain="gcp", difficulty=4,
+    Task(key="gcp-v-instancja-zniknela", domain="gcp", level=5,
              tags=["statyczna"],
              title="GCP: maszyna w grupie sama się zrestartowała i straciła dane",
              prompt=(

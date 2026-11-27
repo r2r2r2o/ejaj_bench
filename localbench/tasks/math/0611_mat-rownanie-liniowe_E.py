@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.tasks._internal.ext import has_num
 
 _T: list[Task] = [
-    Task(key="mat-rownanie-liniowe", domain="matematyka", difficulty=2, lang="pl", title="Matematyka: równanie",
+    Task(key="mat-rownanie-liniowe", domain="matematyka", level=2, lang="pl", title="Matematyka: równanie",
          prompt=("Rozwiąż: 3(x − 2) = 2(x + 5) − 1. Podaj x. Format: `x = <liczba>`."),
          max_tokens=250,
          evaluator=has_num(15, 1e-9, ["x", "15"]),

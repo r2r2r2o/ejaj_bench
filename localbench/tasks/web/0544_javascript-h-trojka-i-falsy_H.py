@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key='javascript-h-trojka-i-falsy', domain='javascript', difficulty=3, tags=["edge"],
+    Task(key='javascript-h-trojka-i-falsy', domain='javascript', level=4, tags=["edge"],
              title='JavaScript: falsy a porównanie (H)',
              prompt='if (tablica.length) działa, ale if (liczba) już nie. Gdzie jest granica i jak napisać warunek, który nie zależy od przypadków?',
              max_tokens=900,

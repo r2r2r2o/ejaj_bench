@@ -11,7 +11,7 @@ from localbench.static_eval import must_have
 STATIC = ["statyczna"]
 
 _T: list[Task] = [
-    Task(key="wcf-bindingi", domain="wcf", difficulty=3, tags=STATIC,
+    Task(key="wcf-bindingi", domain="wcf", level=3, tags=STATIC,
              title="WCF: wybór bindingu",
              prompt=("Czym różnią się `basicHttpBinding`, `wsHttpBinding` i `netTcpBinding`? "
                      "Kiedy wybrać który?"),

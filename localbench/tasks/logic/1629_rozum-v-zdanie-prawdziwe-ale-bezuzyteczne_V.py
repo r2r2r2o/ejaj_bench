@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key="rozum-v-zdanie-prawdziwe-ale-bezuzyteczne", domain="rozumowanie",
-             difficulty=4,
+             level=5,
              title="Rozumowanie: prawdziwe zdanie, z którego nic nie wynika (V)",
              prompt=(
                  "Firma ogłasza: „90% naszych klientów poleca nas znajomym”. Ankieta została "

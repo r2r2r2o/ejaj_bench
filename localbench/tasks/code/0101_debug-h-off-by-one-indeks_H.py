@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="debug-h-off-by-one-indeks", domain="debug", difficulty=3, tags=["edge", "statyczna"],
+    Task(key="debug-h-off-by-one-indeks", domain="debug", level=4, tags=["edge", "statyczna"],
              title="Debug: pętla gubi ostatni element (hard)",
              prompt=(
                  "Pętla `for i in range(len(xs) - 1)` nie przetwarza ostatniego elementu. Jak "

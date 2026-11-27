@@ -11,7 +11,7 @@ from localbench.static_eval import must_have
 STATIC = ["statyczna"]
 
 _T: list[Task] = [
-    Task(key="gcp-bigquery-zapytanie", domain="gcp", difficulty=2, tags=STATIC,
+    Task(key="gcp-bigquery-zapytanie", domain="gcp", level=2, tags=STATIC,
              title="GCP: zapytanie w BigQuery",
              prompt=("Napisz zapytanie BigQuery, które policzy liczbę wierszy w tabeli "
                      "`projekt.dataset.tabela` i pogrupuje po kolumnie `kraj`. Wspomnij o "

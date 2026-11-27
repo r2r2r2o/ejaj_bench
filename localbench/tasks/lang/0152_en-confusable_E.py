@@ -11,7 +11,7 @@ EN_SYSTEM = "You are a precise English-language assistant. Answer only what is a
 
 _T: list[Task] = [
     Task(
-        key="en-confusable", domain="angielski", difficulty=2, lang="en", system=EN_SYSTEM,
+        key="en-confusable", domain="angielski", level=2, lang="en", system=EN_SYSTEM,
         title="Confusable words",
         prompt=(
             "Choose the correct word: `affect` or `effect`?\n"

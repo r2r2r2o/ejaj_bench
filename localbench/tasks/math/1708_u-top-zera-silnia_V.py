@@ -8,7 +8,7 @@ from __future__ import annotations
 from localbench.tasks import number_is, Task, register
 
 _T: list[Task] = [
-    Task(key="u-top-zera-silnia", domain="matematyka", difficulty=4,
+    Task(key="u-top-zera-silnia", domain="matematyka", level=5,
              title="Matematyka: ile zer na końcu 100!",
              prompt=(
                  "Ile zer na końcu ma zapis dziesiętny liczby 100! (silnia)? "

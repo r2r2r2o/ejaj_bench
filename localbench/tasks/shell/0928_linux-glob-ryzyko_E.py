@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.tasks._internal.ext import kw
 
 _T: list[Task] = [
-    Task(key="linux-glob-ryzyko", domain="linux", difficulty=2, lang="pl", tags=["edge"],
+    Task(key="linux-glob-ryzyko", domain="linux", level=2, lang="pl", tags=["edge"],
          title="Pułapka: glob i rm",
          prompt=("Dlaczego `rm *.log` bywa niebezpieczne, gdy katalog jest dokładnie określony przez "
                  "zmienną (np. `rm $DIR/*.log`)? Podaj bezpieczniejszy wariant. Format: dwa zdania + polecenie."),

@@ -1,56 +1,31 @@
-"""Klasyfikacja testów do CI (#87, P2 z oceny zewnętrznej).
+"""Konfiguracja pytest: markery są JAWNE, w pliku testu (P0, 2026-11-26).
 
-Ocena: „separate platform-independent and optional-toolchain tests". Pełna
-bramka `pytest tests -q` trwa ~14 min i odpala m.in. C/C++/Java, Kotlin, Node
-i PGlite. Na maszynie bez tych narzędzi część testów albo odpada przez
-`INFRASTRUKTURA`, albo (co gorsza) dostaje TIMEOUT przez przeciążenie CPU —
-tak jak w #86, gdy bramki uruchomiono równolegle z pytestem.
+Dawniej ten plik dokładał `pytest.mark.toolchain` i `pytest.mark.slow` w
+`pytest_collection_modifyitems()` na podstawie PREFIKSÓW NAZW testów. To było
+kruche: nazwa `test_0194_*` czy `test_exact_payload[...]` nie pasowała do
+żadnego prefiksu, więc testy wymagające PGlite/rg trafiały do „platform-
+independent" bramki quick i wywracały ją na świeżym runnerze.
 
-Rozwiązanie: **markery, nie zmiana zachowania**. Ten plik wyłącznie DOKŁADA
-metadane do wybranych testów. Domyślny przebieg nadal wykonuje WSZYSTKO i daje
-dokładnie tę samą liczbę testów co przed #87. CI może natomiast uruchomić
-szybką, platform-independent bramkę:
+Teraz każdy plik sam deklaruje swoje wymagania:
 
-    pytest -m "not toolchain" -q
+    import pytest
+    pytestmark = pytest.mark.toolchain          # jeden marker
+    pytestmark = [pytest.mark.toolchain,
+                  pytest.mark.skipif(...)]       # kilka markerów
 
-Markery są też zarejestrowane w `pyproject.toml` (`[tool.pytest.ini_options]`),
-żeby `-m` nie rzucało `PytestUnknownMarkWarning`. Rejestracja tutaj jest
-zabezpieczeniem na wypadek uruchomienia pytestu z innego rootdir.
+`pytest -m "not toolchain" -q` odselekcjonowuje dokładnie te pliki, które
+wymagają opcjonalnego toolchainu — bez zgadywania po nazwie. Markery są też
+zarejestrowane w `pyproject.toml` (`[tool.pytest.ini_options]`); rejestracja
+poniżej jest zabezpieczeniem przy innym rootdir.
 
-Listy są JAWNE, nie heurystyczne: dodanie wzorca to decyzja recenzenta, nie
-zgadywanie po imporcie wewnątrz funkcji testowej.
+Brak heurystyki jest celowy: dopisanie nowego testu z toolchainem wymaga
+jednej jawnej linii w tymże pliku, a nie edycji listy prefiksów w conftestcie.
 """
 from __future__ import annotations
 
 from pathlib import Path
 
 import pytest
-
-# Testy, które faktycznie uruchamiają opcjonalny toolchain albo sprawdzają
-# jego obecność. `test_reference_answers_score_high` jest tu celowo: przechodzi
-# po kolei 1786 zadań, w tym 8 zadań `postgres` na PGlite — to on dostał
-# `TIMEOUT po 60s` w #86 przy przeciążeniu CPU.
-TOOLCHAIN_PREFIXES = (
-    "test_native_",
-    "test_kotlin_",
-    "test_postgres_",
-    "test_c_cpp_",
-    "test_javascript_dziala_w_node",
-    "test_kompilacja_c_cpp_statyczna_na_windows",
-    "test_run_dodaje_katalog_kompilatora_do_path",
-    "test_doctor_nie_ukrywa_awarii_diagnostyki_kompilatorow",
-    "test_etap26_koszt_zadania_odroznia_toolchain",
-    "test_pandas_tasks_have_data_files",
-    "test_reference_answers_score_high",
-    "test_narzedzia",
-)
-
-# Długie, ale w pełni platform-independent — CI może je puścić w osobnym jobie.
-SLOW_NAMES = frozenset({
-    "test_reference_answers_score_high",
-    "test_tryb_rownolegly_loguje_na_biezaco",
-    "test_86_runspec_jest_niezmienny_i_hash_rozroznia_kazdy_wymiar_pomiaru",
-})
 
 
 def pytest_addoption(parser):
@@ -81,14 +56,10 @@ def pytest_configure(config):
     # Duplikat wpisów z pyproject.toml jest nieszkodliwy; dzięki temu markery
     # działają także przy `pytest /tmp/kopia/tests` z innym rootdir.
     config.addinivalue_line(
-        "markers", "toolchain: wymaga opcjonalnego toolchainu (C/C++/Java/Kotlin/Node/PGlite)")
+        "markers", "toolchain: wymaga opcjonalnego toolchainu (C/C++/Java/Kotlin/Node/PGlite/rg)")
     config.addinivalue_line("markers", "slow: trwa ponad ~30 s")
 
 
-def pytest_collection_modifyitems(items):
-    for item in items:
-        nazwa = item.name
-        if nazwa.startswith(TOOLCHAIN_PREFIXES):
-            item.add_marker(pytest.mark.toolchain)
-        if nazwa in SLOW_NAMES:
-            item.add_marker(pytest.mark.slow)
+# ŚWIADOMIE BRAK `pytest_collection_modifyitems`: conftest nie dokłada już
+# żadnych markerów. Regresję (test bez jawnego markera, który odpala toolchain)
+# wyłapuje `tests/test_p0_markery_sa_jawne.py` oraz sama bramka quick.

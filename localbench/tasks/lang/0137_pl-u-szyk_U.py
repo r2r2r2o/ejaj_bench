@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="pl-u-szyk", domain="polski", difficulty=5, tags=["statyczna"],
+    Task(key="pl-u-szyk", domain="polski", level=6, tags=["statyczna"],
              title="Polski: szyk a struktura temat–rema (ultra hard)",
              prompt=(
                  "Cztery warianty tej samej treści różnią się kolejnością: podmiot, "

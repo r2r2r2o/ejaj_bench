@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.tasks._internal.ext import has_num
 
 _T: list[Task] = [
-    Task(key="crypto-euler-phi", domain="kryptografia", difficulty=2, lang="pl",
+    Task(key="crypto-euler-phi", domain="kryptografia", level=2, lang="pl",
          title="Kryptografia: funkcja Eulera φ",
          prompt="Ile wynosi φ(36) (liczba liczb 1..36 względnie pierwszych z 36)? Format: `phi(36) = <liczba>`.",
          max_tokens=350,

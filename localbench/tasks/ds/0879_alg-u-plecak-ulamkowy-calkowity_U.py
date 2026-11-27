@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="alg-u-plecak-ulamkowy-calkowity", domain="algorytmy", difficulty=5,
+    Task(key="alg-u-plecak-ulamkowy-calkowity", domain="algorytmy", level=6,
              tags=["statyczna"],
              title="Algorytmy: dwa plecaki, dwa różne światy",
              prompt=(

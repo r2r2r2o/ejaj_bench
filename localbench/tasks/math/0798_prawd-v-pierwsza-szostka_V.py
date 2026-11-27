@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key='prawd-v-pierwsza-szostka', domain='prawdopodobienstwo',
-             difficulty=4,
+             level=5,
              tags=[],
              title='Prawdopodobieństwo: ile rzutów do pierwszej szóstki (V)',
              prompt='Rzucamy kostką aż wypadnie six. Ile rzutów wykonamy średnio i jakie jest prawdopodobieństwo, że potrzeba więcej niż trzy?',

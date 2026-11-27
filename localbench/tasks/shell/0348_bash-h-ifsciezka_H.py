@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="bash-h-ifsciezka", domain="bash", difficulty=3, tags=["edge", "statyczna"],
+    Task(key="bash-h-ifsciezka", domain="bash", level=4, tags=["edge", "statyczna"],
              title="Bash: `[ ]` a `[[ ]]` (hard)",
              prompt=(
                  "Fragment: `if [ $x = \"a b\" ]; then ...`. Przy `x` równym `a b` skrypt "

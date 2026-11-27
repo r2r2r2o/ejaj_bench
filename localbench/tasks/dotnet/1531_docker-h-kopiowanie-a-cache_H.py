@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key='docker-h-kopiowanie-a-cache', domain='docker', difficulty=3, tags=["edge", "statyczna"],
+    Task(key='docker-h-kopiowanie-a-cache', domain='docker', level=4, tags=["edge", "statyczna"],
              title='Docker: kolejność COPY a cache warstw (H)',
              prompt='Po dodaniu jednej linii do README kompilacja obrazu znowu instaluje wszystkie zależności od zera. Jak to naprawić?',
              max_tokens=900,

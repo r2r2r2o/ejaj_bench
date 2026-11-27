@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="rest-v-412", domain="rest", difficulty=4, tags=["statyczna"],
+    Task(key="rest-v-412", domain="rest", level=5, tags=["statyczna"],
              title="REST: ETag i warunkowe żądania (very hard)",
              prompt=(
                  "Klient robi GET, dostaje `ETag: \"v1\"`. Potem wysyła PUT z warunkiem "

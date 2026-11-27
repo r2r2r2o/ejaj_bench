@@ -9,7 +9,7 @@ from localbench.tasks import number_is, Task, register
 
 _T: list[Task] = [
     Task(
-        key="rozum-srednia", domain="rozumowanie", difficulty=2,
+        key="rozum-srednia", domain="rozumowanie", level=2,
         title="Średnia ważona",
         prompt=(
             "Student ma oceny: 4 (waga 1), 5 (waga 2), 3 (waga 3). Jaka jest średnia ważona?\n"

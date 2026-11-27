@@ -41,7 +41,7 @@ def _octagon(text: str) -> tuple[float, str]:
     return round(score, 2), f"kod={score - (0.2 if _kom_ok else 0):.1f} | komentarz={'ok' if _kom_ok else 'NIE'}"
 
 _T: list[Task] = [
-    Task(key="logo-h-wielokat-wewnetrzny", domain="logo", difficulty=3, tags=["edge", "statyczna"],
+    Task(key="logo-h-wielokat-wewnetrzny", domain="logo", level=4, tags=["edge", "statyczna"],
              title="Logo: kąt wewnętrzny a obrót żółwia",
              prompt=(
                  "Napisz procedurę `osmiokat :bok`, która rysuje ośmiokąt foremny o boku `:bok`. "

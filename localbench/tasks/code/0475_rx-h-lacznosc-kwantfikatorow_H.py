@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="rx-h-lacznosc-kwantfikatorow", domain="regex", difficulty=3, tags=["edge", "statyczna"],
+    Task(key="rx-h-lacznosc-kwantfikatorow", domain="regex", level=4, tags=["edge", "statyczna"],
              title="Regex: zachłanność i oszczędność",
              prompt=(
                  "Wzorzec dopasowuje więcej, niż powinien, gdy w tekście jest kilka znaczników tego "

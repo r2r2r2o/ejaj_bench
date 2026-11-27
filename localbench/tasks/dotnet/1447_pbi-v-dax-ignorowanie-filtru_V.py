@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="pbi-v-dax-ignorowanie-filtru", domain="powerbi", difficulty=4,
+    Task(key="pbi-v-dax-ignorowanie-filtru", domain="powerbi", level=5,
              tags=["statyczna"],
              title="Power BI: udział procentowy liczony w złym mianowniku",
              prompt=(

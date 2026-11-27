@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.tasks._internal.ext import kw
 
 _T: list[Task] = [
-    Task(key="linux-suid", domain="linux", difficulty=3, lang="pl", tags=["edge"],
+    Task(key="linux-suid", domain="linux", level=4, lang="pl", tags=["edge"],
          title="Pułapka: bit setuid",
          prompt=("Co robi bit setuid na pliku wykonywalnym i dlaczego bywa niebezpieczny? "
                  "Podaj jeden przykład legalnego zastosowania. Format: trzy zdania."),

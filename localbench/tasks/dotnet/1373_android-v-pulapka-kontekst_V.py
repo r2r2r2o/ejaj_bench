@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="android-v-pulapka-kontekst", domain="android", difficulty=4,
+    Task(key="android-v-pulapka-kontekst", domain="android", level=5,
              tags=["statyczna"],
              title="Android: wyciek kontekstu przez długo żyjący obiekt",
              prompt=(

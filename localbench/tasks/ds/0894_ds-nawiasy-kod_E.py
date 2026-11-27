@@ -8,7 +8,7 @@ from __future__ import annotations
 from localbench.tasks import Task, register
 
 _T: list[Task] = [
-    Task(key="ds-nawiasy-kod", domain="struktury_danych", difficulty=2, lang="pl",
+    Task(key="ds-nawiasy-kod", domain="struktury_danych", level=2, lang="pl",
          title="Struktury: stos — zbalansowane nawiasy (kod)",
          prompt=("Napisz `balanced(s)`, która sprawdza poprawność nawiasów (), [] i {} w stringu. "
                  "Zwróć kod w ```python."),

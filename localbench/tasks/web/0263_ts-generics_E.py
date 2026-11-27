@@ -11,7 +11,7 @@ TS_ONLY = "Zwróć tylko kod TypeScript w bloku ```ts, bez wyjaśnień."
 
 _T: list[Task] = [
     Task(
-        key="ts-generics", domain="typescript", difficulty=2, lang="pl",
+        key="ts-generics", domain="typescript", level=2, lang="pl",
         title="Generics: funkcja grupująca",
         prompt=(
             "Napisz generyczną funkcję `groupBy`, która przyjmuje tablicę obiektów i nazwę pola, a zwraca "

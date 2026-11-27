@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="nuget-u-prywatny-rejestr", domain="nuget", difficulty=5,
+    Task(key="nuget-u-prywatny-rejestr", domain="nuget", level=6,
              tags=["statyczna"],
              title="NuGet: własny rejestr pakietów dla wielu zespołów",
              prompt=(

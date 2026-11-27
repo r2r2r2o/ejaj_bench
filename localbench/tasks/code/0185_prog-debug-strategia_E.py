@@ -9,7 +9,7 @@ from localbench.tasks import any_group, Task, register
 
 _T: list[Task] = [
     Task(
-        key="prog-debug-strategia", domain="programowanie", difficulty=2, lang="pl",
+        key="prog-debug-strategia", domain="programowanie", level=2, lang="pl",
         title="Strategia debugowania",
         prompt=(
             "Aplikacja produkcyjna zwraca błędne dane tylko u 1% użytkowników i tylko w piątki po 22:00. "

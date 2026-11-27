@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="anom-u-dwie-metryki-przeciwne", domain="anomalie", difficulty=5, tags=["edge"],
+    Task(key="anom-u-dwie-metryki-przeciwne", domain="anomalie", level=6, tags=["edge"],
              title="Anomalie: awaria, której nie widać w żadnej metryce (U)",
              prompt=(
                  "System ma alerty na błędy i na czas odpowiedzi. Wszystkie metryki są zielone, "

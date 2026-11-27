@@ -10,7 +10,7 @@ from localbench.static_eval import must_have, reject_specific_claim
 
 _T: list[Task] = [
     Task(key="prawd-u-warunkowanie-na-niezajsciu", domain="prawdopodobienstwo",
-             difficulty=5,
+             level=6,
              title="Prawdopodobieństwo: warunkowanie na tym, że coś NIE zaszło (U)",
              prompt=(
                  "W pudełku jest 5 kul: 3 białe i 2 czarne. Losujesz dwie bez zwracania. "

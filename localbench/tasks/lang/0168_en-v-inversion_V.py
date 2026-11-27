@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="en-v-inversion", domain="angielski", difficulty=4, tags=["statyczna"],
+    Task(key="en-v-inversion", domain="angielski", level=5, tags=["statyczna"],
              title="English: inversion after negative adverbials (very hard)",
              prompt=(
                  "Zdanie „Never I have seen such a thing” jest błędne. Wyjaśnij regułę i podaj "

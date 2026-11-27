@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="logo-h-kat-zewnetrzny", domain="logo", difficulty=3, tags=["edge", "statyczna"],
+    Task(key="logo-h-kat-zewnetrzny", domain="logo", level=4, tags=["edge", "statyczna"],
              title="Logo: figura zamknięta i suma obrotów",
              prompt=(
                  "Program dwanaście razy wykonuje odcinek TEJ SAMEJ długości i skręt "

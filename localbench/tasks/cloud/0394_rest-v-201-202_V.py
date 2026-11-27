@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="rest-v-201-202", domain="rest", difficulty=4,
+    Task(key="rest-v-201-202", domain="rest", level=5,
              title="REST: tworzenie asynchroniczne",
              prompt=(
                  "Operacja tworzy zasób asynchronicznie. Zaprojektuj odpowiedź serwera: kody, "

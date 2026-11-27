@@ -37,7 +37,7 @@ def _ps_evaluator(required: list[str], forbidden: list[str] | None = None):
 
 _T: list[Task] = [
     Task(
-        key="cmd-petla", domain="bash", difficulty=2, lang="pl", tags=["cmd"],
+        key="cmd-petla", domain="bash", level=2, lang="pl", tags=["cmd"],
         title="cmd.exe: pętla i warunek",
         prompt=(
             "Napisz skrypt `cmd.exe` (batch), który w pętli `for` przejdzie po plikach `*.txt` w katalogu "

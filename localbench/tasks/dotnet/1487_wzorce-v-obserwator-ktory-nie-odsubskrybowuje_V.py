@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="wzorce-v-obserwator-ktory-nie-odsubskrybowuje", domain="wzorce", difficulty=4,
+    Task(key="wzorce-v-obserwator-ktory-nie-odsubskrybowuje", domain="wzorce", level=5,
              tags=["edge"],
              title="Wzorce: obserwator, który nigdy nie znika (V)",
              prompt=(

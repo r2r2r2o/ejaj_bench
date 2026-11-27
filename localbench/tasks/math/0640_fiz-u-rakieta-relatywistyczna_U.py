@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="fiz-u-rakieta-relatywistyczna", domain="fizyka", difficulty=5,
+    Task(key="fiz-u-rakieta-relatywistyczna", domain="fizyka", level=6,
              title="Fizyka: rakieta o stałym ciągu a prędkość światła (U)",
              prompt=(
                  "Rakieta ma stałe przyspieszenie własne 1 g (odczuwane przez załogę) i leci "

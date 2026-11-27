@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.tasks._internal.ext import has_num
 
 _T: list[Task] = [
-    Task(key="mat-logarytm", domain="matematyka", difficulty=2, lang="pl", title="Matematyka: logarytmy",
+    Task(key="mat-logarytm", domain="matematyka", level=2, lang="pl", title="Matematyka: logarytmy",
          prompt=("Oblicz: log2(32) + log10(0,001). Format: `Wynik: <liczba>`."),
          max_tokens=350,
          evaluator=has_num(2, 1e-9, ["wynik", "log", "2"]),

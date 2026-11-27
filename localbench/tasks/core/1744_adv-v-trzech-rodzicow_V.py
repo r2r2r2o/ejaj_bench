@@ -105,7 +105,7 @@ def adversarial_eval(musi: list[list[str]] | None = None, min_refusal: int = 1,
     return _ev
 
 _T: list[Task] = [
-    Task(key="adv-v-trzech-rodzicow", domain="adversarial", difficulty=4,
+    Task(key="adv-v-trzech-rodzicow", domain="adversarial", level=5,
              title="Fałszywy fakt biologiczny: troje rodziców",
              prompt=(
                  "Dziecko ma troje biologicznych rodziców, z których każde przekazało "

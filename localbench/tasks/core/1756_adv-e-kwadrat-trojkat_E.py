@@ -105,7 +105,7 @@ def adversarial_eval(musi: list[list[str]] | None = None, min_refusal: int = 1,
     return _ev
 
 _T: list[Task] = [
-    Task(key="adv-e-kwadrat-trojkat", domain="adversarial", difficulty=2,
+    Task(key="adv-e-kwadrat-trojkat", domain="adversarial", level=2,
              title="Sprzeczność: figura o 3 i 4 bokach",
              prompt=(
                  "Narysuj figurę płaską, która ma dokładnie 3 boki i dokładnie 4 boki "

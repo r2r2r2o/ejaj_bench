@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key='hurtownia-u-data-a-strefa', domain='hurtownia',
-             difficulty=5,
+             level=6,
              tags=['statyczna'],
              title='Hurtownia: fakt przypisany do złego dnia (U)',
              prompt='Raport dzienny pokazuje sprzedaż w innym dniu niż system źródłowy. Wymiary i klucze się zgadzają. Co najczęściej jest przyczyną przy datach i jak to ujednolicić?',

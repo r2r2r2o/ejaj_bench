@@ -37,7 +37,7 @@ def _ps_evaluator(required: list[str], forbidden: list[str] | None = None):
 
 _T: list[Task] = [
     Task(
-        key="pwsh-pliki", domain="bash", difficulty=2, lang="pl", tags=["powershell"],
+        key="pwsh-pliki", domain="bash", level=2, lang="pl", tags=["powershell"],
         title="PowerShell: filtrowanie plików po dacie",
         prompt=(
             "Napisz polecenie PowerShell, które znajdzie w `C:\\logs` pliki `.log` starsze niż 30 dni "

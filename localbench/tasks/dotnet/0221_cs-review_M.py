@@ -46,7 +46,7 @@ def _eval_cs_review(text: str) -> tuple[float, str]:
 
 _T: list[Task] = [
     Task(
-        key="cs-review", domain="csharp", difficulty=3, lang="pl",
+        key="cs-review", domain="csharp", level=3, lang="pl",
         title="Code review kodu C#",
         prompt=(
             "Wskaż trzy problemy w poniższym kodzie C# i zaproponuj poprawki (każdy w osobnej linii):\n\n"

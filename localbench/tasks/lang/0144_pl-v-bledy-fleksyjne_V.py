@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="pl-v-bledy-fleksyjne", domain="polski", difficulty=4, tags=["statyczna"],
+    Task(key="pl-v-bledy-fleksyjne", domain="polski", level=5, tags=["statyczna"],
              title="Polski: błędne formy fleksyjne (very hard)",
              prompt=(
                  'Wskaż błędy w: „wziąść”, „włanczać”, „w każdym bądz razie”, „tą książkę”. Wyjaśnij każdy i podaj regułę.'

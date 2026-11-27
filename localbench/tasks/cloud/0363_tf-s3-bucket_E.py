@@ -41,7 +41,7 @@ def _tf_evaluator(required: list[str], forbidden: list[str] | None = None,
 
 _T: list[Task] = [
     Task(
-        key="tf-s3-bucket", domain="terraform", difficulty=2, lang="pl",
+        key="tf-s3-bucket", domain="terraform", level=2, lang="pl",
         title="Terraform: bucket S3 z wersjonowaniem",
         prompt=(
             "Napisz konfigurację Terraform tworzącą bucket S3 o nazwie `acme-reports-2026` z włączonym "

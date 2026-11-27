@@ -8,7 +8,7 @@ from __future__ import annotations
 from localbench.tasks import Task, register
 
 _T: list[Task] = [
-    Task(key="mat-mnozenie-kod", domain="macierze", difficulty=2, lang="pl",
+    Task(key="mat-mnozenie-kod", domain="macierze", level=2, lang="pl",
          title="Macierze: mnożenie macierzy (kod)",
          prompt=("Napisz `matmul(a, b)`, która mnoży dwie macierze (listy list) i zwraca listę list "
                  "(bez numpy). Zwróć kod w ```python."),

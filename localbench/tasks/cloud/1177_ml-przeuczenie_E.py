@@ -11,7 +11,7 @@ from localbench.static_eval import must_have
 STATIC = ["statyczna"]
 
 _T: list[Task] = [
-    Task(key="ml-przeuczenie", domain="ml", difficulty=2, tags=STATIC,
+    Task(key="ml-przeuczenie", domain="ml", level=2, tags=STATIC,
              title="ML: przeuczenie i jak je rozpoznać",
              prompt=("Co to jest przeuczenie (overfitting)? Jak je rozpoznać po metrykach i jak "
                      "mu zapobiec?"),

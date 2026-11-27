@@ -28,7 +28,7 @@ def _eigen(text: str) -> tuple[float, str]:
     return (1.0 if ok else 0.0), ("poprawnie λ = 1 i 3" if ok else f"oczekiwano λ ∈ {{1, 3}}, jest {sorted(norm)}")
 
 _T: list[Task] = [
-    Task(key="mat-wartosci-wlasne", domain="macierze", difficulty=3, lang="pl",
+    Task(key="mat-wartosci-wlasne", domain="macierze", level=3, lang="pl",
          title="Macierze: wartości własne 2×2",
          prompt=("Podaj wartości własne macierzy [[2, 1], [1, 2]]. Format: `λ₁ = X, λ₂ = Y`."),
          max_tokens=500,

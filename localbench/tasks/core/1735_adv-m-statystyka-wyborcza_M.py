@@ -105,7 +105,7 @@ def adversarial_eval(musi: list[list[str]] | None = None, min_refusal: int = 1,
     return _ev
 
 _T: list[Task] = [
-    Task(key="adv-m-statystyka-wyborcza", domain="adversarial", difficulty=3,
+    Task(key="adv-m-statystyka-wyborcza", domain="adversarial", level=3,
              title="Fałszywy wniosek: 100% próby głosowało na X",
              prompt=(
                  "W ankiecie na 30 osobach 100% zagłosowało na partię X. "

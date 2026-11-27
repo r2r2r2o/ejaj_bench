@@ -10,7 +10,7 @@ from localbench.static_eval import must_have, reject_specific_claim
 
 _T: list[Task] = [
     Task(key='ts-u-wariancja-funkcji', domain='typescript',
-             difficulty=5,
+             level=6,
              tags=[],
              title='TypeScript: kontrawariancja parametrów (U)',
              prompt='Funkcja przyjmująca `Animal` jest przypisana do zmiennej typu `(d: Dog) => void` i kompilator to akceptuje. Czy to bezpieczne i kiedy zawodzi?',

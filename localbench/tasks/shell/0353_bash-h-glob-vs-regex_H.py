@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="bash-h-glob-vs-regex", domain="bash", difficulty=3, tags=["edge", "statyczna"],
+    Task(key="bash-h-glob-vs-regex", domain="bash", level=4, tags=["edge", "statyczna"],
              title="Bash: glob a rozszerzone wzorce (hard)",
              prompt=(
                  "Chcesz dopasować pliki kończące się na `.log` lub `.txt`. `ls *.log *.txt` "

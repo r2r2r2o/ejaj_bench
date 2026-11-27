@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="debug-u-pamiec-rosnaca", domain="debug", difficulty=5, tags=["statyczna"],
+    Task(key="debug-u-pamiec-rosnaca", domain="debug", level=6, tags=["statyczna"],
              title="Debug: pamięć rośnie i nie wraca (ultra hard)",
              prompt=(
                  "Usługa po kilku godzinach zjada całą pamięć i trzeba ją restartować. "

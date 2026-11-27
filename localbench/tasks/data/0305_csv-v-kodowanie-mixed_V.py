@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="csv-v-kodowanie-mixed", domain="csv", difficulty=4, tags=["statyczna"],
+    Task(key="csv-v-kodowanie-mixed", domain="csv", level=5, tags=["statyczna"],
              title="CSV: dwa kodowania w jednym pliku (very hard)",
              prompt=(
                  "Plik CSV powstał przez dopisywanie danych z dwóch systemów: pierwsza część jest "

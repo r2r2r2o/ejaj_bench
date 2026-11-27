@@ -8,7 +8,7 @@ from __future__ import annotations
 from localbench.tasks import Task, register
 
 _T: list[Task] = [
-    Task(key="alg-binary-search-kod", domain="algorytmy", difficulty=2, lang="pl",
+    Task(key="alg-binary-search-kod", domain="algorytmy", level=2, lang="pl",
          title="Algorytmy: wyszukiwanie binarne (kod)",
          prompt=("Napisz `bsearch(xs, target)`, która zwraca indeks elementu w posortowanej liście albo −1. "
                  "Złożoność O(log n). Zwróć kod w ```python."),

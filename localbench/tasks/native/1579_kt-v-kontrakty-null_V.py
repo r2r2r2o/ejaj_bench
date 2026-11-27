@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key='kt-v-kontrakty-null', domain='kotlin',
-             difficulty=4,
+             level=5,
              tags=[],
              title='Kotlin: `!!` ukrywa brak wartości (V)',
              prompt='Kod kompiluje się z operatorem `!!`, a w czasie działania wybucha wyjątkiem w miejscu, które „nie może się zdarzyć”. Jak zaprojektować to bez operatora i czym zastąpić?',

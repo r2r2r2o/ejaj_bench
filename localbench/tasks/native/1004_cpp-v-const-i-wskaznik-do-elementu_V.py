@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key="cpp-v-const-i-wskaznik-do-elementu", domain="cpp",
-             difficulty=4,
+             level=5,
              title="C++: const obiecuje, a wektor się zmienia (V)",
              prompt=(
                  "Funkcja przyjmuje `const std::vector<int>& dane`, zapamiętuje `&dane[0]` i "

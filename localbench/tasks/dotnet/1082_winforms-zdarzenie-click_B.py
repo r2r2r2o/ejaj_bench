@@ -11,7 +11,7 @@ from localbench.static_eval import must_have
 STATIC = ["statyczna"]
 
 _T: list[Task] = [
-    Task(key="winforms-zdarzenie-click", domain="winforms", difficulty=1, tags=STATIC,
+    Task(key="winforms-zdarzenie-click", domain="winforms", level=1, tags=STATIC,
              title="WinForms: obsługa kliknięcia (banalne)",
              prompt=("Jak w WinForms podpiąć zdarzenie `Click` przycisku do metody obsługi? "
                      "Pokaż kod C# (bez designera)."),

@@ -8,7 +8,7 @@ from __future__ import annotations
 from localbench.tasks import number_is, Task, register
 
 _T: list[Task] = [
-    Task(key="stat-hard-1-bayes-medyczny", domain="statystyka", difficulty=4,
+    Task(key="stat-hard-1-bayes-medyczny", domain="statystyka", level=5,
              title="Statystyka: twierdzenie Bayesa na wynikach testu (bardzo trudne)",
              prompt=("Choroba występuje u 1 na 1000 osób. Test wykrywa ją u 99% chorych, ale daje "
                      "fałszywy alarm u 5% zdrowych. Pacjent ma wynik dodatni. Jakie jest "

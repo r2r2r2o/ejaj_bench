@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.tasks._internal.ext import kw
 
 _T: list[Task] = [
-    Task(key="llm-halucynacje", domain="llm", difficulty=2, lang="pl", title="LLM: halucynacje",
+    Task(key="llm-halucynacje", domain="llm", level=2, lang="pl", title="LLM: halucynacje",
          prompt=("Wyjaśnij mechanizm powstawania halucynacji w LLM (1 zdanie) i podaj 3 praktyczne sposoby "
                  "ograniczania ich w aplikacji."),
          max_tokens=450,

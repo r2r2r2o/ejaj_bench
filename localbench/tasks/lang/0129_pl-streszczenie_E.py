@@ -22,7 +22,7 @@ def _eval_summary(text: str) -> tuple[float, str]:
 
 _T: list[Task] = [
     Task(
-        key="pl-streszczenie", domain="polski", difficulty=2,
+        key="pl-streszczenie", domain="polski", level=2,
         title="Streszczenie ze ścisłym limitem",
         prompt=(
             "Streszcz poniższy tekst w maksymalnie 20 słowach. Zwróć tylko streszczenie.\n\n"

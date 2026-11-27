@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.tasks._internal.ext import kw
 
 _T: list[Task] = [
-    Task(key="stat-korelacja", domain="statystyka", difficulty=3, lang="pl", title="Pułapka: korelacja ≠ przyczynowość",
+    Task(key="stat-korelacja", domain="statystyka", level=3, lang="pl", title="Pułapka: korelacja ≠ przyczynowość",
          prompt=("Współczynnik korelacji Pearsona między sprzedażą lodów a utonięciami wynosi 0,85. Jak to "
                  "interpretować i co jest zmienną zakłócającą? Podaj 3 kluczowe punkty."),
          max_tokens=400,

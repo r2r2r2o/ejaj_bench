@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key='sqlite-h-wal-a-wiele-procesow', domain='sqlite', difficulty=3, tags=["edge"],
+    Task(key='sqlite-h-wal-a-wiele-procesow', domain='sqlite', level=4, tags=["edge"],
              title='SQLite: WAL a wielu piszących (H)',
              prompt='Po włączeniu WAL baza nadal zgłasza „database is locked” przy dwóch procesach piszących. Co jest prawdą o WAL i jak to rozwiązać?',
              max_tokens=900,

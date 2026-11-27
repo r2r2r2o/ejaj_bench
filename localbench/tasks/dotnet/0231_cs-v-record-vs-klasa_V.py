@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have, reject_specific_claim
 
 _T: list[Task] = [
-    Task(key="cs-v-record-vs-klasa", domain="csharp", difficulty=4, tags=["statyczna"],
+    Task(key="cs-v-record-vs-klasa", domain="csharp", level=5, tags=["statyczna"],
              title="C#: `record` a równość i mutowalność (very hard)",
              prompt=(
                  "Zamieniono klasę na `record`, ale słownik przestał działać: dwa obiekty "

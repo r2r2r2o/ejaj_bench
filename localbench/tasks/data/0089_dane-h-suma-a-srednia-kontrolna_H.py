@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key='dane-h-suma-a-srednia-kontrolna', domain='dane', difficulty=3, tags=["edge"],
+    Task(key='dane-h-suma-a-srednia-kontrolna', domain='dane', level=4, tags=["edge"],
              title='Dane: suma kontrolna a średnia (H)',
              prompt='W hurtowni po ponownym wczytaniu tabeli liczba wierszy i suma kwot się zgadzają, ale średnia się zmieniła. Jak to możliwe i czego brakuje w kontroli jakości?',
              max_tokens=900,

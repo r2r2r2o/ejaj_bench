@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 
 _T: list[Task] = [
     Task(
-        key="kod-jakosc-bezpieczenstwo", domain="kod", difficulty=3, lang="pl",
+        key="kod-jakosc-bezpieczenstwo", domain="kod", level=3, lang="pl",
         title="Kod bez podatności (SQL injection)",
         prompt=(
             "Napisz funkcję `get_user(conn, username)` (obsługa sqlite3) zwracającą wiersz użytkownika. "

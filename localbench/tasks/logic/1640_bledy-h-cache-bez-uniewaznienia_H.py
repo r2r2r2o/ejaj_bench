@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key="bledy-h-cache-bez-uniewaznienia", domain="bledy",
-             difficulty=3, tags=["edge"],
+             level=4, tags=["edge"],
              title="Błędy: wdrożenie na 20 minut cofa dane (H)",
              prompt=(
                  "Po wdrożeniu nowej wersji użytkownicy przez około 20 minut widzą stare ceny, "

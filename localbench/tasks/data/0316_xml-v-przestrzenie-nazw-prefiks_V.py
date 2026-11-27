@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="xml-v-przestrzenie-nazw-prefiks", domain="xml", difficulty=4, tags=["statyczna"],
+    Task(key="xml-v-przestrzenie-nazw-prefiks", domain="xml", level=5, tags=["statyczna"],
              title="XML: prefiks a URI przestrzeni nazw (very hard)",
              prompt=(
                  "Ten sam dokument raz parsuje się poprawnie, raz nie — zależy, czy query używa "

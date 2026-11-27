@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key='prog-h-float-w-kluczu', domain='programowanie', difficulty=3, tags=["edge"],
+    Task(key='prog-h-float-w-kluczu', domain='programowanie', level=4, tags=["edge"],
              title='Programowanie: liczba zmiennoprzecinkowa w kluczu (H)',
              prompt='Słownik po kluczu 0.1 + 0.2 nie znajduje wpisu dodanego pod kluczem 0.3. Dlaczego i czego użyć zamiast tego?',
              max_tokens=900,

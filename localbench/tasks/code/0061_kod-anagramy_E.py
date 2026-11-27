@@ -11,7 +11,7 @@ PY_ONLY = "Zwróć tylko kod w jednym bloku ```python, bez wyjaśnień."
 
 _T: list[Task] = [
     Task(
-        key="kod-anagramy", domain="kod", difficulty=2, lang="pl",
+        key="kod-anagramy", domain="kod", level=2, lang="pl",
         title="Grupowanie anagramów",
         prompt=(
             "Napisz `group_anagrams(words)` zwracające listę grup anagramów (każda grupa posortowana "

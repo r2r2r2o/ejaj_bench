@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="ds-u-wybor-struktury-do-zadania", domain="struktury_danych", difficulty=5,
+    Task(key="ds-u-wybor-struktury-do-zadania", domain="struktury_danych", level=6,
              title="Struktury: dobór rozwiązań do trzech różnych potrzeb",
              prompt=(
                  "W jednym systemie trzeba szybko odpowiadać, czy element został już widziany, "

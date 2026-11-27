@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key='debug-h-blad-tylko-po-restarcie', domain='debug', difficulty=3, tags=["edge"],
+    Task(key='debug-h-blad-tylko-po-restarcie', domain='debug', level=4, tags=["edge"],
              title='Debug: błąd tylko po restarcie (H)',
              prompt='Testy przechodzą, aplikacja działa, ale po pierwszym restarcie zgłasza błąd inicjalizacji. Co jest najbardziej prawdopodobną przyczyną i jak to znaleźć?',
              max_tokens=900,

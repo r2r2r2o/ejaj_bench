@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key='anomalie-h-sezonowosc-podwojna', domain='anomalie', difficulty=3, tags=["edge"],
+    Task(key='anomalie-h-sezonowosc-podwojna', domain='anomalie', level=4, tags=["edge"],
              title='Anomalie: dwie sezonowości naraz (H)',
              prompt='Detektor progowy zgłasza skok co tydzień i co miesiąc, ale po usunięciu trendu alarmy nie znikają. Co przeoczono i jak to modelować?',
              max_tokens=900,

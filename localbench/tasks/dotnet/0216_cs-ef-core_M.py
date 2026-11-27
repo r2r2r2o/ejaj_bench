@@ -29,7 +29,7 @@ CS_ONLY = "Zwróć tylko kod C# w bloku ```csharp, bez wyjaśnień."
 
 _T: list[Task] = [
     Task(
-        key="cs-ef-core", domain="csharp", difficulty=3, lang="pl",
+        key="cs-ef-core", domain="csharp", level=3, lang="pl",
         title="EF Core: zapytanie i N+1",
         prompt=(
             "Masz `DbContext` z `DbSet<Order> Orders` i `DbSet<OrderItem> Items` (Order ma kolekcję Items). "

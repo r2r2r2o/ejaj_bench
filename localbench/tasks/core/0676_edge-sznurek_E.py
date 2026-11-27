@@ -14,7 +14,7 @@ def _rope(text: str) -> tuple[float, str]:
     return sum(checks.values()) / len(checks), " | ".join(f"{k}={'ok' if v else 'NIE'}" for k, v in checks.items())
 
 _T: list[Task] = [
-    Task(key="edge-sznurek", domain="logika", difficulty=2, lang="pl", tags=["edge"],
+    Task(key="edge-sznurek", domain="logika", level=2, lang="pl", tags=["edge"],
          title="Pułapka: cięcie sznurka",
          prompt=("Masz 100-metrowy sznurek. Tniesz go co 10 metrów. Ile kawałków dostaniesz i ile cięć wykonasz? "
                  "Format: `Kawałki: A, Cięcia: B`."),

@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key="ml-u-niezbalansowane-klasy", domain="ml",
-             difficulty=5, tags=["statyczna"],
+             level=6, tags=["statyczna"],
              title="ML: 99% dokładności i bezużyteczny model (U)",
              prompt=(
                  "Model wykrywający oszustwa ma dokładność 99% na zbiorze, w którym 1% transakcji "

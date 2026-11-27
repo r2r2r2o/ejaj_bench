@@ -42,7 +42,7 @@ def _bash_safe_script(text: str) -> tuple[float, str]:
 
 _T: list[Task] = [
     Task(
-        key="bash-bezpieczny-skrypt", domain="bash", difficulty=3, lang="pl",
+        key="bash-bezpieczny-skrypt", domain="bash", level=3, lang="pl",
         title="Bash: bezpieczny skrypt (set -euo pipefail)",
         prompt=(
             "Napisz `solution.sh`, który: (1) ma `set -euo pipefail`, (2) przyjmuje ścieżkę katalogu jako "

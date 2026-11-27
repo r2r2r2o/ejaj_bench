@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.tasks._internal.ext import kw
 
 _T: list[Task] = [
-    Task(key="linux-systemd", domain="linux", difficulty=3, lang="pl", title="Linux: systemd unit",
+    Task(key="linux-systemd", domain="linux", level=3, lang="pl", title="Linux: systemd unit",
          prompt=("Napisz unit `mojaaplikacja.service` uruchamiający `/opt/app/serwer --port 8080` jako użytkownika "
                  "`app`, z restartem przy błędzie i limitem pamięci 512M.\nZwróć plik w ```ini."),
          max_tokens=900,

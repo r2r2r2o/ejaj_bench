@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="gcp-u-koszt-pamieci-podrecznej", domain="gcp", difficulty=5,
+    Task(key="gcp-u-koszt-pamieci-podrecznej", domain="gcp", level=6,
              tags=["statyczna"],
              title="GCP: pamięć podręczna działa, ale rachunek wyższy niż bez niej",
              prompt=(

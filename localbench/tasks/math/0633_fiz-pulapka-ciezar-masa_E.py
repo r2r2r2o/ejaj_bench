@@ -13,7 +13,7 @@ def _weight(text: str) -> tuple[float, str]:
     return sum(checks.values()) / len(checks), " | ".join(f"{k}={'ok' if v else 'NIE'}" for k, v in checks.items())
 
 _T: list[Task] = [
-    Task(key="fiz-pulapka-ciezar-masa", domain="fizyka", difficulty=2, lang="pl", tags=["edge"],
+    Task(key="fiz-pulapka-ciezar-masa", domain="fizyka", level=2, lang="pl", tags=["edge"],
          title="Edge case: masa a ciężar",
          prompt=("Ciało ma masę 10 kg. Ile wynosi jego ciężar na Ziemi (g = 9,81) i na Księżycu (g = 1,62)? "
                  "Podaj w niutonach. Format: `Ziemia: X N, Księżyc: Y N`."),

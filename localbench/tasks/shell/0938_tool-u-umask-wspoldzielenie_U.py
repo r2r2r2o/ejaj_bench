@@ -33,7 +33,7 @@ def _shared_group_directory(text: str, reference: str = '') -> tuple[float, str]
     return score, f'grupa i dziedziczenie={group and inheritance} | odczyt i zapis={group_access}'
 
 _T: list[Task] = [
-    Task(key="tool-u-umask-wspoldzielenie", domain="narzedzia", difficulty=5,
+    Task(key="tool-u-umask-wspoldzielenie", domain="narzedzia", level=6,
              title="Narzędzia: katalog współdzielony przez grupę",
              prompt=(
                  "W systemie Linux członkowie jednej grupy pracują we wspólnym katalogu. Zwykłe pliki "

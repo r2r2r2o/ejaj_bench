@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key="ef-v-executeupdate-i-tracker", domain="entityframework",
-             difficulty=4, tags=["statyczna"],
+             level=5, tags=["statyczna"],
              title="EF Core: ExecuteUpdate zmienił bazę, a aplikacja widzi stare dane (V)",
              prompt=(
                  "Kod masowo aktualizuje encje przez `ExecuteUpdate`, a następnie odczytuje je z "

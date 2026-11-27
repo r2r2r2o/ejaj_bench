@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.tasks._internal.ext import has_num
 
 _T: list[Task] = [
-    Task(key="basic-mediana-3", domain="statystyka", difficulty=1, lang="pl", title="Statystyka: mediana (banalne)",
+    Task(key="basic-mediana-3", domain="statystyka", level=1, lang="pl", title="Statystyka: mediana (banalne)",
          # 4 elementy, nie 3: przy nieparzystej liczbie elementów mediana ZAWSZE jest jedną
          # z liczb podanych w treści, więc odpowiedź byłaby widoczna bez liczenia.
          prompt="Mediana zbioru 2, 5, 9, 14 wynosi? Format: `Mediana: <liczba>`.",

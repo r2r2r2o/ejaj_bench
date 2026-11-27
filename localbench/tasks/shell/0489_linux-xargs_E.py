@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.tasks._internal.ext import kw
 
 _T: list[Task] = [
-    Task(key="linux-xargs", domain="linux", difficulty=2, lang="pl", title="Linux: xargs bezpiecznie",
+    Task(key="linux-xargs", domain="linux", level=2, lang="pl", title="Linux: xargs bezpiecznie",
          prompt=("Dlaczego `find . -name '*.txt' | xargs rm` i `ls *.log | wc -l` są ryzykowne? "
                  "Podaj bezpieczne zamienniki (dwa polecenia)."),
          max_tokens=550,

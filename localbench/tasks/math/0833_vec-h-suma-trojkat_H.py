@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 from localbench.tasks._internal.vector_review import vector_review
 
 _T: list[Task] = [
-    Task(key="vec-h-suma-trojkat", domain="wektory", difficulty=3, tags=["edge", "statyczna"],
+    Task(key="vec-h-suma-trojkat", domain="wektory", level=4, tags=["edge", "statyczna"],
              title="Wektory: nierówność trójkąta (hard)",
              prompt=(
                  "Dwa wektory mają długości 3 i 5. Jaki może być zakres długości ich sumy "

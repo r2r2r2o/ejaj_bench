@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="logo-u-spirala", domain="logo", difficulty=5,
+    Task(key="logo-u-spirala", domain="logo", level=6,
              title="Logo: spirala i suma (ultra hard)",
              prompt=(
                  "Program: `make \"d 10  repeat 10 [forward :d right 30 make \"d :d + 10]`\n"

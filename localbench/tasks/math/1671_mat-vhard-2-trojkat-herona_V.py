@@ -8,7 +8,7 @@ from __future__ import annotations
 from localbench.tasks import number_is, Task, register
 
 _T: list[Task] = [
-    Task(key="mat-vhard-2-trojkat-herona", domain="matematyka", difficulty=4,
+    Task(key="mat-vhard-2-trojkat-herona", domain="matematyka", level=5,
              title="Matematyka: pole trójkąta bez wysokości",
              prompt=("Trójkąt ma boki 13, 14 i 15 cm. Oblicz jego pole (cm²). "
                      "Podaj wynik bez jednostek."),

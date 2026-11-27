@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.tasks._internal.ext import kw
 
 _T: list[Task] = [
-    Task(key="basic-ulamek", domain="matematyka", difficulty=1, lang="pl", title="Matematyka: ułamek",
+    Task(key="basic-ulamek", domain="matematyka", level=1, lang="pl", title="Matematyka: ułamek",
          prompt="Ile to 3/4 + 1/8? Podaj ułamek nieskracalny. Format: `Wynik: <ułamek>`.",
          max_tokens=150, evaluator=kw([("7/8", ["7/8", "0.875", "0,875"])]), expect="Wynik: 7/8.")
 ]

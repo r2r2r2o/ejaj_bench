@@ -8,7 +8,7 @@ from __future__ import annotations
 from localbench.tasks import number_is, Task, register
 
 _T: list[Task] = [
-    Task(key="mat-hard-4-srednia-harmoniczna", domain="matematyka", difficulty=4,
+    Task(key="mat-hard-4-srednia-harmoniczna", domain="matematyka", level=5,
              title="Matematyka: średnia prędkość na dwóch odcinkach",
              prompt=("Samochód przejechał 60 km z prędkością 30 km/h, a potem 60 km z prędkością "
                      "60 km/h. Jaka była średnia prędkość na całej trasie (w km/h)? "

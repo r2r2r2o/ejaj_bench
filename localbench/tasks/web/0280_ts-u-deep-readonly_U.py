@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have, reject_specific_claim
 
 _T: list[Task] = [
-    Task(key="ts-u-deep-readonly", domain="typescript", difficulty=5,
+    Task(key="ts-u-deep-readonly", domain="typescript", level=6,
              title="TypeScript: rekurencyjny typ tylko do odczytu",
              prompt=(
                  "Napisz typ, który rekurencyjnie czyni wszystkie pola tylko do odczytu, poprawnie "

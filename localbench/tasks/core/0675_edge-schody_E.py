@@ -22,7 +22,7 @@ def _stairs(text: str) -> tuple[float, str]:
     return (1.0 if all(v == "4" for v in values) else 0.0), f"oczekiwano 4; podano {values}"
 
 _T: list[Task] = [
-    Task(key="edge-schody", domain="logika", difficulty=2, lang="pl", tags=["edge"],
+    Task(key="edge-schody", domain="logika", level=2, lang="pl", tags=["edge"],
          title="Pułapka: schody",
          prompt=("Wchodzisz na 4. piętro. Ile kondygnacji pokonujesz, jeśli parter to poziom 0? "
                  "Format: `Kondygnacje: <liczba>`."),

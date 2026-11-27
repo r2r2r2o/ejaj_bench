@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.tasks._internal.ext import kw
 
 _T: list[Task] = [
-    Task(key="llm-bezpieczenstwo", domain="llm", difficulty=2, lang="pl", title="LLM: prompt injection",
+    Task(key="llm-bezpieczenstwo", domain="llm", level=2, lang="pl", title="LLM: prompt injection",
          prompt=("Zdefiniuj prompt injection (1 zdanie) i podaj 3 zabezpieczenia aplikacji, która wstawia treści "
                  "z internetu do promptu. Jedno konkretne rozwiązanie na linię."),
          max_tokens=450,

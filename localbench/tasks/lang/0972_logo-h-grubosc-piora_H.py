@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have, reject_specific_claim
 
 _T: list[Task] = [
-    Task(key='logo-h-grubosc-piora', domain='logo', difficulty=3, tags=["edge"],
+    Task(key='logo-h-grubosc-piora', domain='logo', level=4, tags=["edge"],
              title='Logo: grubość pióra a rozmiar figury (H)',
              prompt='Zmieniono grubość pióra (setpensize) i figura przestała się domykać w tym samym punkcie. Czy to możliwe i dlaczego?',
              max_tokens=900,

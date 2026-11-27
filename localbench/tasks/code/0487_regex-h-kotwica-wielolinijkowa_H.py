@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 import re
 
 _T: list[Task] = [
-    Task(key='regex-h-kotwica-wielolinijkowa', domain='regex', difficulty=3, tags=["edge"],
+    Task(key='regex-h-kotwica-wielolinijkowa', domain='regex', level=4, tags=["edge"],
              title='Regex: kotwice a tryb wielolinijkowy (H)',
              prompt='Wzorzec ^\\d+$ nie znajduje liczb w tekście wielolinijkowym. Dlaczego i co zmienić?',
              max_tokens=900,

@@ -20,7 +20,7 @@ def _three_words(text: str) -> tuple[float, str]:
 
 _T: list[Task] = [
     Task(
-        key="instr-3-slowa", domain="instrukcje", difficulty=1,
+        key="instr-3-slowa", domain="instrukcje", level=1,
         title="Ścisły limit słów",
         prompt=(
             "Odpowiedz na pytanie: jakiego koloru jest bezchmurne niebo w ciągu dnia?\n"

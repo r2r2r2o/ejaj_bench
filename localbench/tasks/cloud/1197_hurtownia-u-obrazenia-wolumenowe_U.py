@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="hurtownia-u-obrazenia-wolumenowe", domain="hurtownia", difficulty=5, tags=["statyczna"],
+    Task(key="hurtownia-u-obrazenia-wolumenowe", domain="hurtownia", level=6, tags=["statyczna"],
              title="Hurtownia: snapshot stanu magazynu (ultra hard)",
              prompt=(
                  "Potrzebujesz raportu stanu magazynu na koniec każdego dnia oraz możliwości "

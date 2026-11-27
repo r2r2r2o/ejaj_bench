@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="bash-v-pulapka-cd-w-skrypcie", domain="bash", difficulty=4, tags=["statyczna"],
+    Task(key="bash-v-pulapka-cd-w-skrypcie", domain="bash", level=5, tags=["statyczna"],
              title="Bash: skrypt zmienia katalog i niszczy wywołującego (very hard)",
              prompt=(
                  "Skrypt wywołany jako `source skrypt.sh` psuje sesję: po zakończeniu jesteś "

@@ -41,7 +41,7 @@ def _tf_evaluator(required: list[str], forbidden: list[str] | None = None,
 
 _T: list[Task] = [
     Task(
-        key="tf-locals-count", domain="terraform", difficulty=2, lang="pl",
+        key="tf-locals-count", domain="terraform", level=2, lang="pl",
         title="Terraform: locals, count i pętle",
         prompt=(
             "Napisz konfigurację, która tworzy trzy instancje EC2 o typie `t3.micro` w podsieciach z listy "

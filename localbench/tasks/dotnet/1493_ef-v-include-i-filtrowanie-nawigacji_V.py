@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key="ef-v-include-i-filtrowanie-nawigacji", domain="entityframework",
-             difficulty=4, tags=["statyczna"],
+             level=5, tags=["statyczna"],
              title="EF Core: Include z filtrem daje niepełne dane (V)",
              prompt=(
                  "Zapytanie:\n\n"

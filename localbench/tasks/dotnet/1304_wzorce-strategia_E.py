@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="wzorce-strategia", domain="wzorce", kind="text", difficulty=2,
+    Task(key="wzorce-strategia", domain="wzorce", kind="text", level=2,
              tags=["statyczna"],
              title="Wzorzec Strategy: kiedy zamiast łańcucha if-ów",
              prompt=("Opisz wzorzec Strategy. Kiedy warto go użyć zamiast `if/else` lub `switch`? "

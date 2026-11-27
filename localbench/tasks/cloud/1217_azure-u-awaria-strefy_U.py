@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="azure-u-awaria-strefy", domain="azure", difficulty=5,
+    Task(key="azure-u-awaria-strefy", domain="azure", level=6,
              tags=["statyczna"],
              title="Azure: plan na utratę całej strefy",
              prompt=(

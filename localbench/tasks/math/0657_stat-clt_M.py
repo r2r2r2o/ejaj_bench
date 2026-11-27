@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.tasks._internal.ext import kw
 
 _T: list[Task] = [
-    Task(key="stat-clt", domain="statystyka", difficulty=3, lang="pl", title="Statystyka: centralne twierdzenie graniczne",
+    Task(key="stat-clt", domain="statystyka", level=3, lang="pl", title="Statystyka: centralne twierdzenie graniczne",
          prompt=("Czym jest CLT i dlaczego ma znaczenie przy małych próbach? Wyjaśnij w 3 zdaniach, "
                  "w tym jedno o rozkładzie średniej z próby."),
          max_tokens=400,

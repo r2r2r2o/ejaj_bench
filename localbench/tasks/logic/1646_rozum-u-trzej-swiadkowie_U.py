@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key="rozum-u-trzej-swiadkowie", domain="rozumowanie",
-             difficulty=5,
+             level=6,
              title="Rozumowanie: trzej świadkowie, jeden sprawca (U)",
              prompt=(
                  "Trzej świadkowie opisują sprawcę. A: „To był B albo C”. B: „To nie byłem ja”. "

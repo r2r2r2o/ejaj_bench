@@ -54,7 +54,8 @@ def wczytaj_json(path: str) -> Any | None:
 def zapisz_checkpoint(path: str, records: list[dict], total: int,
                       model_name: str, model_errors: int, infra_skips: int,
                       partial_abort: str, *, spec=None, states: dict | None = None,
-                      runspec_path: str | None = None) -> bool:
+                      runspec_path: str | None = None,
+                      sandbox_status: dict | None = None) -> bool:
     """Zapisuje dotychczasowe wyniki warstwy jakości po KAŻDYM zadaniu (#67).
 
     Przebieg na Windows przerwał się na zadaniu 23 z 1786 i plik wynikowy
@@ -78,6 +79,10 @@ def zapisz_checkpoint(path: str, records: list[dict], total: int,
         "partial_abort": partial_abort,
         "tasks": [{k: v for k, v in r.items() if k != "_pozycja"} for r in records],
     }
+    # (#10) Checkpoint też jest wynikiem/raportem: niesie jawny status
+    # piaskownicy, żeby `resume` mógł rozpoznać łatkę z innej maszyny.
+    if sandbox_status is not None:
+        dane["sandbox_status"] = sandbox_status
     if spec is not None:
         dane.update({
             "run_spec_id": spec.spec_id,

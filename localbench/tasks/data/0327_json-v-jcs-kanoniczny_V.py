@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have, reject_specific_claim
 
 _T: list[Task] = [
-    Task(key="json-v-jcs-kanoniczny", domain="json", difficulty=4,
+    Task(key="json-v-jcs-kanoniczny", domain="json", level=5,
              title="Kanoniczna postać JSON i sumy kontrolne",
              prompt=(
                  "Dwie usługi liczą skrót tego samego dokumentu i wychodzą im różne wyniki. "

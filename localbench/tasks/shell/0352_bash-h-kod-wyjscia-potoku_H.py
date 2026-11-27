@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="bash-h-kod-wyjscia-potoku", domain="bash", difficulty=3, tags=["edge", "statyczna"],
+    Task(key="bash-h-kod-wyjscia-potoku", domain="bash", level=4, tags=["edge", "statyczna"],
              title="Bash: kod wyjścia potoku (hard)",
              prompt=(
                  "Skrypt sprawdza `if polecenie | grep wzor; then`, ale wynik jest zawsze "

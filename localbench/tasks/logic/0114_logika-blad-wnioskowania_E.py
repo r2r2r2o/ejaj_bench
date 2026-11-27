@@ -16,7 +16,7 @@ def _eval_fallacy(text: str) -> tuple[float, str]:
 
 _T: list[Task] = [
     Task(
-        key="logika-blad-wnioskowania", domain="logika", difficulty=2,
+        key="logika-blad-wnioskowania", domain="logika", level=2,
         title="Wykrycie błędu logicznego",
         prompt=(
             "Przesłanki: (1) Jeśli pada, to ulice są mokre. (2) Ulice są mokre.\n"

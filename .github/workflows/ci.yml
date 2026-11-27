@@ -25,8 +25,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.13"
           cache: pip
@@ -47,7 +47,11 @@ jobs:
           d = tomllib.load(open("pyproject.toml", "rb"))
           assert d["project"]["name"] == "localbench"
           assert d["project"]["scripts"]["localbench"] == "localbench.cli:main"
-          assert "tool.pytest.ini_options" in str(d["tool"])
+          # (#P0 2026-11-26) Dawniej: `assert "tool.pytest.ini_options" in str(d["tool"])`.
+          # tomllib zwraca strukturę ZAGNIEŻDŻONĄ, więc literalny napis nigdy nie
+          # występował w str(d["tool"]) — asercja była zawsze fałszywa i ten krok
+          # wywalał job, zanim gates.sh w ogóle zdążył uruchomić jakikolwiek test.
+          assert "ini_options" in d["tool"]["pytest"]
           print("pyproject.toml OK")
           PY
           python -m pytest --collect-only -q -m "not toolchain" | tail -2
@@ -66,6 +70,11 @@ jobs:
               raise SystemExit("CI nie moze dopuszczac LOCALBENCH_UNSAFE_EXEC")
           PY
       - name: Szybka bramka (bez opcjonalnych toolchainów)
+        # (#P0 2026-11-26) Markery `toolchain` są teraz JAWNE w plikach testów,
+        # a nie dokładane w conftest po prefiksach nazw. Testy wymagające
+        # PGlite/rg/kompilatorów są odselekcjonowane, więc ten job nie potrzebuje
+        # npm, ripgrep ani kotlinc — jest naprawdę platform-independent.
+        # Pełna bramka (job `full`) odpala je wszystkie i ma `npm ci` + apt.
         run: bash tools/gates.sh --quick
 
   # --------------------------------------------------------------- packaging
@@ -74,8 +83,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.13"
       - run: |
@@ -94,10 +103,14 @@ jobs:
           print("pakiet OK:", localbench.__version__, len(t.TASKS), "zadań")
           PY
       - name: Nie ma już martwego localbench/tasks.py
+        # (#P0 2026-11-26) `archive/legacy/*` zostało usunięte w commicie 05fd509
+        # (martwy kod, nie wskrzeszamy go). Testy i README też przestały go
+        # wymagać — patrz tests/test_0948_*.py. Zostaje tylko asercja, że stary
+        # moduł nie wrócił obok aktywnego pakietu `localbench/tasks/`.
         run: |
           test ! -e localbench/tasks.py
-          test -f archive/legacy/tasks.py
-          test -f archive/legacy/manifest.json
+          test ! -e archive/legacy/tasks.py
+          test ! -e archive/legacy/manifest.json
 
   # ------------------------------------------------------------------- pełna
   full:
@@ -106,8 +119,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.13"
           cache: pip
@@ -121,11 +134,18 @@ jobs:
           python -m pip install "setuptools>=68"
           python -m pip install -e .
       # PGlite jest wykluczone ze snapshotu workspace (node_modules w
-      # .gitignore). Bez tego 8 zadań postgres zgłasza INFRASTRUKTURA, a
-      # validate spada do 1782/1786 — to brak zależności, nie regresja kodu.
+      # .gitignore). Bez tego 8 zadań postgres zgłasza INFRASTRUKTURA i
+      # `validate_tasks.py` liczy je jako INFRA_POMINIECIA (od P0: bez crashu)
+      # — to brak zależności, nie regresja kodu.
       - name: Odtwórz PGlite
         working-directory: tools/pg
         run: npm ci --no-audit --no-fund
+      - name: Narzędzia systemowe (ripgrep, jq)
+        # (#P0 2026-11-26) Są na obrazie ubuntu-latest, ale poleganie na tym
+        # było nieudokumentowane: `cli-grep-ripgrep` i `jq` odpala się w
+        # workerze. Deklarujemy je wprost (pełna lista: README „Wymagania
+        # systemowe"). Brak któregokolwiek = INFRASTRUKTURA, nie czerwona bramka.
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ripgrep jq
       - name: Polityka izolacji hosta (#90)
         run: |
           python - <<'PY'
@@ -140,6 +160,12 @@ jobs:
       - name: Pełna bramka (SZEREGOWO)
         # (#89) `tee` + pipefail zachowują rc bramki ORAZ jej pełny stdout.
         # `GATES_KEEP_LOGS=1` zostawia logi kroków w $TMP przy awarii.
+        # (#P0 2026-11-26) UWAGA: krok 6 (`audit_answers.py`) jest teraz TWARDĄ
+        # bramką semantyki i na obecnym rejestrze jest CZERWONY z założenia
+        # (zaprzeczenie ~94%, keyword-dump ~0.99). To nie regresja CI, lecz
+        # sygnał, że wyników `quality` nie wolno używać do rankingu modeli.
+        # Job `quick` i `packaging` są zielone; `full` zacznie przechodzić
+        # dopiero po wymianie ewaluatorów frazowych (README „Znane ograniczenia").
         env:
           GATES_KEEP_LOGS: "1"
         run: |

@@ -11,7 +11,7 @@ PY_ONLY = "Zwróć tylko kod w jednym bloku ```python, bez wyjaśnień."
 
 _T: list[Task] = [
     Task(
-        key="kod-fizzbuzz", domain="kod", difficulty=1, lang="pl",
+        key="kod-fizzbuzz", domain="kod", level=1, lang="pl",
         title="FizzBuzz z wieloma dzielnikami",
         prompt=(
             "Napisz funkcję `fizzbuzz(n)` zwracającą listę stringów dla 1..n: 'Fizz' (÷3), 'Buzz' (÷5), "

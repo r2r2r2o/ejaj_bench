@@ -45,7 +45,7 @@ def _ef_migration(text: str) -> tuple[float, str]:
 
 _T: list[Task] = [
     Task(
-        key="asp-ef-migration", domain="csharp", difficulty=3, lang="pl",
+        key="asp-ef-migration", domain="csharp", level=3, lang="pl",
         title="ASP.NET Core: EF Core + migracje",
         prompt=(
             "Opisz w 4 krokach procedurę dodania encji `Invoice` z relacją 1-do-wielu do `Customer` "

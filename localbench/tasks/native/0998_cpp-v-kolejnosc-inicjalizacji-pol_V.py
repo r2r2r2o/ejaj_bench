@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key="cpp-v-kolejnosc-inicjalizacji-pol", domain="cpp",
-             difficulty=4,
+             level=5,
              title="C++: lista inicjalizacyjna w złej kolejności (V)",
              prompt=(
                  "Konstruktor wygląda tak:\n\n"

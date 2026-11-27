@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="js-u-bezpieczenstwo-przegladarki", domain="javascript", difficulty=5,
+    Task(key="js-u-bezpieczenstwo-przegladarki", domain="javascript", level=6,
              title="JavaScript: dane wprowadzone przez użytkownika wykonują się w przeglądarce",
              prompt=(
                  "Aplikacja wyświetla treści od użytkowników i potrafi wykonać wpisany kod. "

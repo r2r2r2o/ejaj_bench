@@ -8,7 +8,7 @@ from __future__ import annotations
 from localbench.tasks import Task, register
 
 _T: list[Task] = [
-    Task(key="java-string-builder", domain="java", kind="java", difficulty=2,
+    Task(key="java-string-builder", domain="java", kind="java", level=2,
              title="Java: StringBuilder",
              prompt=("Napisz klasę `Main`, która zbuduje napis z liter 'a','b','c' używając "
                      "`StringBuilder` i wypisze `abc` oraz jego długość jako `dlugosc: 3`."

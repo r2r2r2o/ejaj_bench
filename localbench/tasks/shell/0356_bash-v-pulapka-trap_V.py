@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="bash-v-pulapka-trap", domain="bash", difficulty=4, tags=["statyczna"],
+    Task(key="bash-v-pulapka-trap", domain="bash", level=5, tags=["statyczna"],
              title="Bash: sprzątanie po przerwaniu (very hard)",
              prompt=(
                  "Skrypt tworzy katalog tymczasowy, ale po Ctrl+C zostawia śmieci. Jak zapewnić "

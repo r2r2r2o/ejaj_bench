@@ -82,7 +82,7 @@ def _basics(text: str) -> tuple[float, str]:
     return round(score, 2), " | ".join(opis) + (" | KARA×0,5" if kara else "")
 
 _T: list[Task] = [
-    Task(key="logo-podstawy", domain="logo", difficulty=1, lang="pl",
+    Task(key="logo-podstawy", domain="logo", level=1, lang="pl",
          title="Logo: podstawowe polecenia (banalne)",
          prompt=("Co robią w Logo polecenia `fd 50`, `rt 90`, `pu` i `pd`? Podaj cztery krótkie wyjaśnienia."),
          max_tokens=550,

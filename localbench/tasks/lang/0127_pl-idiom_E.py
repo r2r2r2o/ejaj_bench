@@ -9,7 +9,7 @@ from localbench.tasks import any_group, Task, register
 
 _T: list[Task] = [
     Task(
-        key="pl-idiom", domain="polski", difficulty=2,
+        key="pl-idiom", domain="polski", level=2,
         title="Znaczenie powiedzenia",
         prompt=("Wyjaśnij jednym zdaniem, co znaczy powiedzenie „rzucać grochem o ścianę”."),
         max_tokens=200,

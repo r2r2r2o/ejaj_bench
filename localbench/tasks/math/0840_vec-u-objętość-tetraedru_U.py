@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="vec-u-objętość-tetraedru", domain="wektory", difficulty=5, tags=["statyczna"],
+    Task(key="vec-u-objętość-tetraedru", domain="wektory", level=6, tags=["statyczna"],
              title="Wektory: objętość czworościanu (ultra hard)",
              prompt=(
                  "Jak policzyć objętość czworościanu rozpiętego na trzech wektorach z jednego "

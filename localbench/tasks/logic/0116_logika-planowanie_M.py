@@ -49,7 +49,7 @@ def _eval_jugs(text: str) -> tuple[float, str]:
 
 _T: list[Task] = [
     Task(
-        key="logika-planowanie", domain="logika", difficulty=3,
+        key="logika-planowanie", domain="logika", level=3,
         title="Nawodnienie wiader (planowanie)",
         prompt=(
             "Masz wiadro 5 l i wiadro 3 l oraz nieograniczony kran. Odmierz dokładnie 4 l.\n"

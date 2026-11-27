@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key='gcp-h-zwrotny-adres', domain='gcp', difficulty=3, tags=["edge", "statyczna"],
+    Task(key='gcp-h-zwrotny-adres', domain='gcp', level=4, tags=["edge", "statyczna"],
              title='GCP: zwrotny adres IP a mit „stałego IP” (H)',
              prompt='Maszyna w GCP ma „zewnętrzny” adres IP, ale po restarcie się zmienił, choć nie zmieniano konfiguracji. Jaki typ adresu był przypisany i co zrobić, by się nie zmieniał?',
              max_tokens=900,

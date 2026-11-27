@@ -52,7 +52,7 @@ def _extract_script(text: str) -> str:
 
 _T: list[Task] = [
     Task(
-        key="bash-logi-bledow", domain="bash", difficulty=2, lang="pl",
+        key="bash-logi-bledow", domain="bash", level=2, lang="pl",
         title="Bash: zliczanie błędów z logów",
         prompt=(
             "W katalogu `logs/` są pliki `.log`. Napisz skrypt bash `solution.sh`, który wypisze liczbę "

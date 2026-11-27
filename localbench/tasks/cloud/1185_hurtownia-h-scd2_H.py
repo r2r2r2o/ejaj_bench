@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="hurtownia-h-scd2", domain="hurtownia", difficulty=3, tags=["edge", "statyczna"],
+    Task(key="hurtownia-h-scd2", domain="hurtownia", level=4, tags=["edge", "statyczna"],
              title="Hurtownia: SCD typ 2 (hard)",
              prompt=(
                  "Klient zmienił adres. W hurtowni chcesz zachować HISTORIĘ przypisań "

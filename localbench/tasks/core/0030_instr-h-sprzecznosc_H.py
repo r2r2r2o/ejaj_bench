@@ -24,7 +24,7 @@ def _wykonalne_piec_slow(text: str, _reference: str = '') -> tuple[float, str]:
     return 0.0, 'wymagana wykonalność, przykład barw i brak koniecznej rezygnacji'
 
 _T: list[Task] = [
-    Task(key="instr-h-sprzecznosc", domain="instrukcje", difficulty=3, tags=["edge", "statyczna"],
+    Task(key="instr-h-sprzecznosc", domain="instrukcje", level=4, tags=["edge", "statyczna"],
              title="Instrukcje: sprzeczne wymagania i priorytet (hard)",
              prompt=(
                  "Polecenie: „Odpowiedz w dokładnie 5 słowach. Nie używaj słowa "

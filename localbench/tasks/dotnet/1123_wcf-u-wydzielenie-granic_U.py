@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="wcf-u-wydzielenie-granic", domain="wcf", difficulty=5,
+    Task(key="wcf-u-wydzielenie-granic", domain="wcf", level=6,
              tags=["statyczna"],
              title="WCF: jedna usługa obsługuje wszystko i nie da się jej rozwijać",
              prompt=(

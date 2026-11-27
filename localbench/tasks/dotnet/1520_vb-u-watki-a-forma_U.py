@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key='vb-u-watki-a-forma', domain='vbnet',
-             difficulty=5,
+             level=6,
              tags=['statyczna'],
              title='VB.NET: aktualizacja formularza z wątku w tle (U)',
              prompt='Wątek w tle aktualizuje kontrolkę i pojawia się błąd o nieprawidłowym wątku. Jak to zrobić poprawnie i dlaczego samo sprawdzenie nie wystarcza?',

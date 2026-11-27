@@ -11,7 +11,7 @@ from localbench.static_eval import must_have
 STATIC = ["statyczna"]
 
 _T: list[Task] = [
-    Task(key="azure-pulapka-klucz-w-kodzie", domain="azure", difficulty=3,
+    Task(key="azure-pulapka-klucz-w-kodzie", domain="azure", level=4,
              tags=STATIC + ["edge"],
              title="Pułapka Azure: klucz w kodzie",
              prompt=("W kodzie aplikacji jest `AccountKey=...` na sztywno. Dlaczego to złe i jak "

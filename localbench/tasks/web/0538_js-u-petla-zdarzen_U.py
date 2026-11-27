@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="js-u-petla-zdarzen", domain="javascript", difficulty=5,
+    Task(key="js-u-petla-zdarzen", domain="javascript", level=6,
              title="JavaScript: operacja dławi aplikację mimo asynchroniczności",
              prompt=(
                  "Aplikacja przeglądarkowa zacina się na kilka sekund przy dużej operacji, "

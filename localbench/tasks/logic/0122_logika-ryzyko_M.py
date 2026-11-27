@@ -9,7 +9,7 @@ from localbench.tasks import number_is, Task, register
 
 _T: list[Task] = [
     Task(
-        key="logika-ryzyko", domain="logika", difficulty=3,
+        key="logika-ryzyko", domain="logika", level=3,
         title="Wnioskowanie probabilistyczne",
         prompt=(
             "Choroba występuje u 1% populacji. Test ma czułość 99% i swoistość 95%.\n"

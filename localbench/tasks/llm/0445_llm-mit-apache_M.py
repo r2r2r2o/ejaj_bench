@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.tasks._internal.ext import kw
 
 _T: list[Task] = [
-    Task(key="llm-mit-apache", domain="llm", difficulty=3, lang="pl", title="LLM: licencje modeli",
+    Task(key="llm-mit-apache", domain="llm", level=3, lang="pl", title="LLM: licencje modeli",
          prompt=("Czym różni się licencja Apache 2.0 od Meta Llama 3 Community License (18 kwietnia 2024) w praktyce wdrożenia komercyjnego? "
                  "Podaj dwie konkretne różnice i jedno ograniczenie Llamy."),
          max_tokens=800,

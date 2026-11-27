@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key="stat-h-korelacja-nie-przyczynowosc", domain="statystyka",
-             difficulty=3, tags=["edge"],
+             level=4, tags=["edge"],
              title="Statystyka: lody i utonięcia (H)",
              prompt=(
                  "Dane z 10 lat pokazują korelację 0,9 między sprzedażą lodów a liczbą utonięć. "

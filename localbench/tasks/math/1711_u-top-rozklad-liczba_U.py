@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="u-top-rozklad-liczba", domain="matematyka", difficulty=5,
+    Task(key="u-top-rozklad-liczba", domain="matematyka", level=6,
              title="Matematyka: rozkład 123456789 na czynniki pierwsze",
              prompt=(
                  "Rozłóż liczbę 123456789 na czynniki PIERWSZE i podaj wynik w formacie "

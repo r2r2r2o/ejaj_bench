@@ -8,6 +8,14 @@ Zestaw do porównywania modeli uruchomionych lokalnie przez `llama-server`. Mier
 | **quality** | **1786 zadań**: wiedza, rozumowanie, matematyka, logika, instrukcje, kod, debugowanie, dane (pandas + SQL), programowanie, C#/.NET + ASP.NET Core, polski, angielski, **AWS, TypeScript, Terraform, Docker, JSON, XML, CSV/YAML, REST/OpenAPI, bash/PowerShell/cmd, Linux, regex, Git, JavaScript, MSBuild, LLM/AI, fizyka, statystyka, prawdopodobieństwo, kryptografia, wektory, macierze, algorytmy, struktury danych, narzędzia (Docker/kubectl/ssh/tar/systemd), Logo** | automatyczne sprawdzanie; kod Python, SQL, JS, bash i **Logo** są **realnie uruchamiane**, C# oceniany statycznie lub przez `dotnet` |
 | **swe** | mini-SWE: agent naprawia błąd w repozytorium | 3 repo, ukryte testy pytest, budżet 12 kroków |
 
+> **Tylko `--layers quality`?** Tabela PODSUMOWANIE i tabela zbiorcza raportu
+> nie zostawiają wtedy pustych kolumn `decode t/s`, `prefill t/s`, `TTFT`:
+> uzupełnia je średnia z pomiarów zapisanych per zadanie, oznaczona `≈`
+> (w Markdown `*`). To **nie** są mediany z powtórzeń warstwy `speed` —
+> porównywalne 1:1 tylko w obrębie tej samej metody. W starszych plikach
+> wyników prefill jest odtwarzany jako `tokens_in / TTFT` (szacunek, nie pomiar
+> silnika). Pełne pomiary: `--layers quality speed`.
+
 Lokalny, samodzielny odpowiednik **SWE-bench** w małej skali, bez zadań pobranych
 z internetu — odporny na kontaminację, bo zadania są pisane pod ten harness.
 
@@ -25,6 +33,28 @@ z internetu — odporny na kontaminację, bo zadania są pisane pod ten harness.
 - Do pełnej oceny wykonawczej: **Linux** z przestrzeniami nazw i `setpriv`
   obsługującymi Landlock/seccomp (patrz „Bezpieczeństwo i izolacja”)
 - ~200 MB miejsca na wyniki (zależnie od długości odpowiedzi)
+
+## Wymagania systemowe (poza `pip install`)
+
+Poniższe narzędzia **nie są** w `requirements.txt`. Ich brak nie daje modelu zera:
+zadanie jest pomijane jako `INFRASTRUKTURA` (fail-closed), a `validate_tasks.py`
+i `audit_answers.py` liczą je odpowiednio w `INFRA_POMINIECIA: N` i
+`AUDIT_METRICS: ... infra=N` — zamiast kończyć cały skrypt tracebackiem.
+
+| Narzędzie | Do czego | Instalacja (Linux) |
+|---|---|---|
+| `bash`, `git` | skrypty powłoki i zadania `git-*`, health-check workera | w systemie |
+| `ripgrep` (`rg`), `jq` | `cli-grep-ripgrep`, `cli-jq`, filtry JSON w workerze | `sudo apt install ripgrep jq` |
+| `unshare`, `setpriv`, `mount` | `unshare -rn -m` + tmpfs, weryfikowana izolacja hosta | `util-linux` |
+| `node` + PGlite | 8 wykonywalnych zadań `postgres` | `sudo apt install nodejs` + `(cd tools/pg && npm ci)` |
+| `gcc`/`g++`, `javac`, `kotlinc`, `dotnet` | zadania C/C++/Java/Kotlin/C# | `tools/pobierz_toolchainy.sh`, `tools/sprawdz_toolchainy.sh` |
+| MinGW-w64 / MSVC (Windows) | kompilacja C/C++ na Windows | `tools/pobierz_toolchainy.bat` |
+
+**Szybka bramka jest od tego niezależna.** Testy wymagające toolchainu mają jawny
+`pytestmark = pytest.mark.toolchain` w swoim pliku (nie są dokładane w `conftest.py`
+po prefiksach nazw) i `bash tools/gates.sh --quick` odselekcjonowuje je przez
+`pytest -m "not toolchain"`. Pełna bramka odpala wszystko — w CI job `full`
+robi `npm ci` w `tools/pg` oraz `apt-get install ripgrep jq`.
 
 ## Instalacja
 
@@ -97,6 +127,13 @@ LOCALBENCH_FORCE_NO_ISOLATION=1 python -m localbench sandbox   # wymuś odmowę 
 - Każda dodatnia ocena, także poniżej 67%, daje punkty **proporcjonalnie**.
 - Punkty zadania = ocena × **pierwiastek z wagi poziomu** (B=1, E=1.5, M=2, H=3, V=3.5, U=4).
 - Wynik (`pct`) = suma punktów / suma czynników wagowych zadań ocenionych.
+- **Jedyna skala trudności to `level` 1–6** (B/E/M/H/V/U). Każde z 1786 zadań
+  deklaruje poziom wprost w swojej definicji, a `register()` odrzuca zadanie,
+  któremu go brak (fail-closed). Wagi, `by_level`, kolumna CSV `level` i nagłówek
+  `(poziom: …)` w raporcie szczegółowym czytają wyłącznie to pole. Skróty manifestu
+  zawsze hashowały `level`, więc konsolidacja nie zmieniła `set_label`. Stare pliki
+  wyników mogą jeszcze zawierać dodatkowe pole z dawną skalą autorską 1–5: jest
+  ignorowane przy odczycie i nie jest zapisywane w nowych wynikach.
 - `2/3` (`PASS_THRESHOLD`) służy **wyłącznie** do kolorów `+`/`±` w logu i statystyk zaliczeń — nie zmienia punktów.
 - Błędy modelu i pominięcia toolchainowe **nie wchodzą do mianownika**; są
   liczone osobno (`model_errors`, `infra_skips`). Przebieg po części zadań
@@ -159,15 +196,25 @@ LOCALBENCH_FORCE_NO_ISOLATION=1 python -m localbench sandbox   # wymuś odmowę 
 ## Kontrola jakości ocen
 
 ```bash
-python tools/validate_tasks.py     # wzorce = 1.0, puste/odmowy = 0 (1786/1786, problemy: 0)
-python tools/audit_answers.py      # kontrprzykłady (zaprzeczenie!, bełkot, podmieniona liczba)
+python tools/validate_tasks.py     # wzorce = 1.0, puste/odmowy = 0; INFRA_POMINIECIA = brak narzędzia, nie regresja
+python tools/audit_answers.py      # kontrprzykłady + AUDIT_METRICS (zaprzeczenie_pct, keyword_dump_mean)
 python tools/e2e/przebieg_pozytywny.py   # cały rejestr na atrapie: 100%
 for i in 0 1 2 3 4 5; do python tools/e2e/przebieg_negatywny.py $i; done
-bash tools/gates.sh --quick        # AST + pytest (not toolchain) + sandbox + manifest
-bash tools/gates.sh                # pełna bramka: + validate + audit (~25–30 min, SZEREGOWO)
+bash tools/gates.sh --quick        # AST + pytest (not toolchain) + sandbox + manifest — bez toolchainów
+bash tools/gates.sh                # pełna bramka: + validate + TWARDA bramka audytu (~25–30 min, SZEREGOWO)
 ```
 
-`pytest tests -q` — pełne testy harnessu (nie wymagają modelu).
+> **Uwaga (P0, 2026-11-26): krok 6 pełnej bramki jest czerwony z założenia.**
+> `audit_answers.py` nie jest już „raportem do ręcznego sprawdzenia" — `gates.sh`
+> wymaga `zaprzeczenie_pct < 5`, `keyword_dump_mean < 0.34` **oraz** `rc=0`.
+> Dawniej `rc=1` przy niepustym `bad` było traktowane jako oczekiwane, więc
+> znane ~94% zadań przyjmujących zaprzeczenie dawało zielony build. Na obecnym
+> rejestrze progi nie przechodzą — to sygnalizuje dokładnie to, co opisuje
+> sekcja „Znane ograniczenia". Nie obniżaj progu: trzeba zmienić ewaluatory,
+> nie bramkę. `quick` i `packaging` w CI pozostają zielone.
+
+`pytest tests -q` — pełne testy harnessu (nie wymagają modelu). Testy z jawnym
+markerem `toolchain` można pominąć: `pytest -m "not toolchain" -q`.
 
 ## Konfiguracja modeli
 
@@ -295,6 +342,46 @@ Porównanie przebiegów z różnych wydań zestawu bez zawężenia do wspólnych
 daje wynik mylący — użyj `tools/tasks_version.py --runs stary.json nowy.json`.
 Aktualność pliku wynikowego: `python tools/tasks_version.py --check results/bench-....json`.
 
+## Status piaskownicy — wspólny mianownik dla różnych maszyn
+
+Dwa przebiegi na różnych maszynach mogą mieć inne jądro, inne `unshare`/netns
+i inny tryb wykonania (np. `isolated` vs `refused` vs `unsafe`). Bez tej
+informacji tabela porównawcza udaje jeden pomiar, choć liczby powstały w
+różnych warunkach. Zamiast wymuszać kontener (powtarzalny kernel/flagi),
+harness **stempluje jawny `sandbox_status` w każdym wyniku i raporcie**:
+
+```json
+"meta": {
+  "sandbox_status": {
+    "status_id": "sbx-…",          // skrót jądra/arch/izolacji/trybu
+    "exec_mode": "isolated",        // isolated | refused | unsafe | unknown
+    "host_security": true,
+    "network_isolation": true,
+    "kernel": "6.1.189+", "os": "Linux", "arch": "x86_64",
+    "honest_note": "…"             // pełny opis z localbench sandbox
+  }
+}
+```
+
+Gdzie trafia: `bench-*.json` / `latest.json`, `checkpoint-*.json`, podsumowanie
+warstwy `quality`, `raport-*.md`, `szczegoly-*.md` (nagłówek), `scalony.md`
+oraz kolumna `sandbox_status` w `szczegoly-*.csv`. Renderowanie raportu jest
+**czyste** — czyta tylko `meta`, nigdy nie odpala sondy izolacji, więc plik
+z innej maszyny nie zostaje opisany statusem maszyny, na której go otwarto.
+
+`status_id` to stabilny skrót pól zmieniających izolację: zmiana jądra,
+architektury albo trybu wykonania daje inny identyfikator. Dzięki temu:
+
+| operacja | zachowanie |
+|---|---|
+| `merge` dwóch pomiarów jakości z **różnym** `status_id` | **odmawia** (`rc=2`, `MERGE FAIL-CLOSED`) — wymaga jawnej zgody `--allow-mixed`; wtedy `meta.sandbox_status.divergent=true` i raport ostrzega |
+| `merge` plików sprzed tej zmiany (brak statusu) | kompatybilny wstecz, ale wynik dostaje jawny `unknown` — nie „status bieżącej maszyny" |
+| `resume` łatki z innej piaskownicy | ostrzeżenie `inna piaskownica (…)`; zachowuje status pliku bazowego |
+| `python -m localbench sandbox --json` | ten sam, zweryfikowany obraz na żywo |
+
+Pliki bez `status_id` są w raporcie oznaczone `⚠️ brak / starszy format`, a nie
+cicho uznane za porównywalne. Regresję pilnują `tests/test_p2_sandbox_status_w_kazdym_raporcie.py`.
+
 ## Struktura
 
 ```
@@ -310,11 +397,11 @@ localbench/
   mini_swe.py        # pętla agenta (list/read/write/append/run/finish) + ocena
   mini_repos.py      # 3 mini-repozytoria + ukryte testy
   sandbox.py         # izolacja hosta i limity procesu (fail-closed)
+  sandbox_stamp.py   # jawny sandbox_status + status_id w każdym wyniku/raporcie (#10)
   cli.py             # doctor / list / run / report / answers / resume / merge / autobench
 tests/               # testy samego harnessu (nie wymagają modelu)
 tools/               # bramki i narzędzia (patrz tools/README.md)
 manifest/            # tasks-manifest.json (CONTENT/RUBRIC/SET)
-archive/             # pliki nieaktywne (archive/README.md)
 ```
 
 ## Dokumentacja

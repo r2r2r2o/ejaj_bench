@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="docker-pulapka-latest-tag", domain="docker", kind="text", difficulty=2,
+    Task(key="docker-pulapka-latest-tag", domain="docker", kind="text", level=2,
              tags=["statyczna", "edge"],
              title="Docker: pułapka tagu `latest` i pinned wersji",
              prompt=("Dlaczego `FROM python:latest` w produkcji jest złym pomysłem? Co się dzieje "

@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have, reject_specific_claim
 
 _T: list[Task] = [
-    Task(key="ts-v-typ-znacznikowy", domain="typescript", difficulty=4,
+    Task(key="ts-v-typ-znacznikowy", domain="typescript", level=5,
              title="TypeScript: rozróżnienie dwóch identyfikatorów",
              prompt=(
                  "Chcesz, by dwa identyfikatory będące napisami — jeden użytkownika, drugi "

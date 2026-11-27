@@ -17,7 +17,7 @@ def _eval_review(text: str) -> tuple[float, str]:
 
 _T: list[Task] = [
     Task(
-        key="prog-czyszczenie-kodu", domain="programowanie", difficulty=3, lang="pl",
+        key="prog-czyszczenie-kodu", domain="programowanie", level=3, lang="pl",
         title="Refaktoryzacja (review kodu)",
         prompt=(
             "Wskaż trzy problemy w kodzie i zaproponuj poprawki (każda w osobnej linii, krótko):\n\n"

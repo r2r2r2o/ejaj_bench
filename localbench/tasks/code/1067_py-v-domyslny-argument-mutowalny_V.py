@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key='py-v-domyslny-argument-mutowalny', domain='python',
-             difficulty=4,
+             level=5,
              tags=[],
              title='Python: wspólny domyślny argument (V)',
              prompt='Funkcja dopisuje element do listy przekazanej jako argument domyślny. Pierwsze wywołanie daje jeden element, drugie — dwa, choć lista nie była przekazana. Dlaczego?',

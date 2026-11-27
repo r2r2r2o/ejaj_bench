@@ -8,7 +8,7 @@ from __future__ import annotations
 from localbench.tasks import Task, register
 
 _T: list[Task] = [
-    Task(key="py-pulapka-plytka-kopia", domain="python", kind="code", difficulty=3,
+    Task(key="py-pulapka-plytka-kopia", domain="python", kind="code", level=4,
              tags=["edge"],
              title="Pułapka Python: płytka kopia",
              # F0412: ćwiczenie ograniczone do komórek skalarnych (macierz liczb) —

@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="crypto-u-bezpieczne-losowanie-protokolu", domain="kryptografia", difficulty=5,
+    Task(key="crypto-u-bezpieczne-losowanie-protokolu", domain="kryptografia", level=6,
              title="Kryptografia: protokół zbudowany z poprawnych elementów nadal jest łamany",
              prompt=(
                  "Protokół używa sprawdzonych szyfrów, podpisów i losowych wartości, a mimo to "

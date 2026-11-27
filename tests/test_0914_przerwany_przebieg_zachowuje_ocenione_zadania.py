@@ -59,7 +59,7 @@ def test_przerwany_przebieg_zachowuje_ocenione_zadania():
         if licznik["n"] > 2:
             raise KeyboardInterrupt()
         return {"key": task.key, "domain": task.domain, "title": task.title,
-                "difficulty": task.difficulty, "level": getattr(task, "level", 0),
+                "level": getattr(task, "level", 0),
                 "score": 1.0, "detail": "ok", "answer": "x"}
 
     quality._run_one_task = przerwie_na_trzecim

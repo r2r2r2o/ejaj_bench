@@ -17,7 +17,7 @@ def _missionaries(text: str) -> tuple[float, str]:
     return 0.0, f"oczekiwano 11, znaleziono {found[:5]}"
 
 _T: list[Task] = [
-    Task(key="log-planowanie-wiezienie", domain="logika", difficulty=3, lang="pl",
+    Task(key="log-planowanie-wiezienie", domain="logika", level=3, lang="pl",
          title="Logika: planowanie (3 misjonarze)",
          prompt=("Trzech misjonarzy i trzech kanibali ma przeprawić się łodzią mieszczącą 2 osoby. "
                  "Na żadnym brzegu, na którym są misjonarze, kanibale nie mogą przewyższać ich liczebnie. Ile minimalnie "

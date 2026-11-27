@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="rest-u-outbox", domain="rest", difficulty=5,
+    Task(key="rest-u-outbox", domain="rest", level=6,
              title="REST: spójność zapisu i publikacji zdarzenia",
              prompt=(
                  "Zapis do bazy i publikacja zdarzenia do kolejki muszą być spójne. Opisz wzorzec "

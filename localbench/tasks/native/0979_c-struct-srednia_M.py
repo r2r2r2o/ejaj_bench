@@ -8,7 +8,7 @@ from __future__ import annotations
 from localbench.tasks import Task, register
 
 _T: list[Task] = [
-    Task(key="c-struct-srednia", domain="c", kind="c", difficulty=3,
+    Task(key="c-struct-srednia", domain="c", kind="c", level=3,
              title="C: struktura i średnia",
              prompt=("Zdefiniuj `struct Punkt { double x, y; }`. Policz średnią współrzędną x "
                      "z trzech punktów (1,2), (3,4), (5,6) i wypisz z dwoma miejscami po kropce: "

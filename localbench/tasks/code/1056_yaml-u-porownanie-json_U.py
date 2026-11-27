@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="yaml-u-porownanie-json", domain="yaml", difficulty=5, tags=["statyczna"],
+    Task(key="yaml-u-porownanie-json", domain="yaml", level=6, tags=["statyczna"],
              title="YAML: zamiana na JSON i utrata informacji (ultra hard)",
              prompt=(
                  "Konwersja YAML → JSON → YAML gubi część rzeczy w konfiguracji. Wymień, co "

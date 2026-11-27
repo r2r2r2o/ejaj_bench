@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key='terraform-h-licznik-na-mapie', domain='terraform', difficulty=3, tags=["edge"],
+    Task(key='terraform-h-licznik-na-mapie', domain='terraform', level=4, tags=["edge"],
              title='Terraform: licznik zamiast mapy (H)',
              prompt='Zasoby utworzone przez for_each podmieniono w kodzie na count, bo „było prościej”. Jaki to miało skutek przy zmianie jednego elementu i jak wrócić bezpiecznie?',
              max_tokens=900,

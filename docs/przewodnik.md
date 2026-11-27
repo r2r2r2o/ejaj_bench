@@ -64,6 +64,11 @@ llama-server -m models/x.gguf --host 127.0.0.1 --port 8080 \
 
 - `decode tok/s`, `prefill tok/s`, `TTFT` — z natywnych `timings` llama.cpp,
   nie z zegara HTTP (zegar pokazuje kolejkę + prompt eval + generację łącznie).
+- Przy `--layers quality` bez warstwy `speed` te trzy kolumny w PODSUMOWANIU
+  dostają `≈` (w Markdown `*`): to **średnia po zadaniach** z pomiarów jakości,
+  nie mediana z powtórzeń. W starszych plikach prefill odtwarza się jako
+  `tokens_in / TTFT` — szacunek, nie pomiar silnika. Jeśli plik nie ma żadnych
+  pomiarów czasu, kolumny uczciwie pozostają puste (`-`).
 - `tok/s` w wierszu postępu to **generacja tego zadania**, nie średnia z przebiegu.
 - `tok wy`: `264` = dokładna liczba z serwera (`usage`/`timings`), `~7` = szacunek,
   `—` = brak danych.
@@ -78,7 +83,10 @@ llama-server -m models/x.gguf --host 127.0.0.1 --port 8080 \
   liczy się **wyłącznie z zadań ocenionych**.
 - `by_domain` mówi, gdzie model jest słaby; domeny w całości statyczne mają
   `static: true`, mieszane — `mixed: true` (oznaczenie `` `stat.` `` / `` `stat. częściowo` ``).
-- `by_level` (B/E/M/H/V/U) — czy model radzi sobie z trudnymi, czy tylko wygrywa na łatwych.
+- `by_level` (B/E/M/H/V/U) — jedyna skala trudności; mówi, czy model radzi sobie
+  z trudnymi, czy tylko wygrywa na łatwych. Poziom jest jawny w każdej definicji
+  zadania (brak `level` = odmowa rejestracji). Dodatkowe pole z dawną skalą 1–5 w
+  starych plikach wyników jest ignorowane; CSV i raport szczegółowy używają `level`.
 
 ### mini-SWE (swe)
 
@@ -187,12 +195,13 @@ Stan na 2026-11; liczby przybliżone — rosną razem z zestawem zadań.
 | ścieżka | co zawiera |
 |---|---|
 | `localbench/` | kod harnessu (pakiet instalowalny): `cli.py` (doctor / list / run / report / answers / resume / merge), `quality.py` (granica oceniania i wykonywania), `rpc_grader.py` (asercje w rodzicu, dziecko zwraca dane), `report.py`, `scoring.py`, `speed.py`, `client.py`, `mini_swe.py`, `mini_repos.py`, `sandbox.py` (fail-closed), `tasks_version.py` (CONTENT/RUBRIC/SET) — ~15 k linii w modułach najwyższego poziomu |
-| `localbench/tasks/` | rejestr zadań — **pakiet** (~52 k linii, 110 modułów w 14 katalogach kategorii: 48 domenowych + 62 wewnętrzne) + `__init__.py` (~0,95 k linii, jawna lista importów w `_load()`; bez autodiscovery) |
-| `tests/` | testy samego harnessu — nie wymagają modelu (~32 k linii, ~340 modułów + `review_integration/` + `fixtures/`) |
+| `localbench/tasks/` | rejestr zadań — **pakiet** (~85 k linii, ~1,86 tys. plików: P3 „jedno zadanie = jeden plik", 13 katalogów per kategoria + `_internal/`) + `__init__.py` (jawna lista importów w `_load()`; bez autodiscovery) |
+| `tests/` | testy samego harnessu — nie wymagają modelu (~56 k linii, ~2,3 tys. plików `test_*.py`: P5 „jeden test = jeden plik" + `review_integration/` + `fixtures/`); markery `toolchain`/`slow` są jawne w plikach (patrz `docs/CI.md`) |
 | `tools/` | bramki i narzędzia: **jedyna** bramka to `gates.sh`; `tools/` **nie jest pakietem dystrybuowanym** (`tools/__init__.py` istnieje wyłącznie dla importów z testów) — mapa w `tools/README.md` |
 | `docs/` | `CI.md` (bramki i CI), `przewodnik.md` (ten plik) |
 | `manifest/` | `tasks-manifest.json` — CONTENT/RUBRIC/SET zestawu; **nie edytować ręcznie**; regenerowane przez bramkę / `tools/tasks_version.py` |
-| `archive/` | pliki nieaktywne, nieimportowane przez kod ani testy (patrz `archive/README.md`) |
+| `localbench/infra.py` | klasyfikacja błędów oceniania: brak narzędzia (`INFRASTRUKTURA`) vs błąd ewaluatora — używana przez `tools/validate_tasks.py` i `tools/audit_answers.py` |
+| `localbench/sandbox_stamp.py` | jawny `sandbox_status` + stabilny `status_id` (jądro/izolacja/tryb) stemplowany w `meta`, checkpointach i obu raportach; `scal_statusy()` dla `merge`/`resume` (#10) |
 | `results/` | lokalne przebiegi i raporty — celowo poza gitem (`.gitignore`) |
 | `README.md`, `Uruchom-Windows.bat`, `autobench.bat`, `run_all.sh`, `servers.example.sh`, `settings.yaml`, `models*.yaml` | wejścia i launchery kontraktowane z README oraz testami — uwaga: **`models.demo.yaml` jest wymagany przez testy i nie może trafić do `.gitignore`** (patrz komentarz w `.gitignore`) |
 | `.github/workflows/ci.yml` | CI: job `quick` (AST + `pytest -m "not toolchain"`), `packaging` (import bez PYTHONPATH), `full` (szeregowa bramka) |
@@ -287,6 +296,7 @@ zachowaniem zachowania (bramka zielona po każdym etapie).
 | przegląd i szybki start | `README.md` |
 | bramki i CI | `docs/CI.md` |
 | mapa `tools/` | `tools/README.md` |
-| archiwum (nieaktywne) | `archive/README.md` |
+| błędy infra vs błędy kodu | `localbench/infra.py` (`is_infra_error`) |
 | manifest zestawu zadań | `manifest/tasks-manifest.json` (+ `localbench/tasks_version.py`) |
 | wersjonowanie zestawu / porównywanie przebiegów | `tools/tasks_version.py --help` |
+| wspólny mianownik / izolacja różnych maszyn | `README.md` → „Status piaskownicy"; `meta.sandbox_status`, `localbench/sandbox_stamp.py`, `python -m localbench sandbox --json` |

@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.tasks._internal.ext import has_num
 
 _T: list[Task] = [
-    Task(key="vec-prostopadlosc", domain="wektory", difficulty=2, lang="pl",
+    Task(key="vec-prostopadlosc", domain="wektory", level=2, lang="pl",
          title="Wektory: dobór parametru (prostopadłość)",
          prompt=("Dla jakiego k wektory u = [2, k, 3] i v = [1, 2, −1] są prostopadłe? "
                  "Format: `k = <liczba>`."),

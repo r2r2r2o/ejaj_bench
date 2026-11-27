@@ -19,7 +19,7 @@ def _mixed(text: str) -> tuple[float, str]:
     return 0.0, 'oczekiwano oznaczonego wyniku −3'
 
 _T: list[Task] = [
-    Task(key="vec-iloczyn-mieszany", domain="wektory", difficulty=3, lang="pl",
+    Task(key="vec-iloczyn-mieszany", domain="wektory", level=3, lang="pl",
          title="Wektory: iloczyn mieszany i objętość",
          prompt=("Oblicz iloczyn mieszany (a × b)·c dla a = [1, 2, 3], b = [4, 5, 6], c = [7, 8, 10]. "
                  "Format: `Wynik: <liczba>`."),

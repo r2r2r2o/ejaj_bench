@@ -32,7 +32,7 @@ def _sets(text: str) -> tuple[float, str]:
     return (hits + card) / 4, " | ".join(notes) + f" | |A∩B|={'ok' if card else 'NIE'}"
 
 _T: list[Task] = [
-    Task(key="log-notacja-zbiorow", domain="logika", difficulty=2, lang="pl",
+    Task(key="log-notacja-zbiorow", domain="logika", level=2, lang="pl",
          title="Logika: kwantyfikatory i zbiory",
          prompt=("Zbiór A = {1,2,3,4,5,6}, B = {4,5,6,7,8}. Podaj A∩B, A∪B, A∖B i |A∩B|. "
                  "Format: `A∩B: {...}, A∪B: {...}, A∖B: {...}, |A∩B|: n`."),

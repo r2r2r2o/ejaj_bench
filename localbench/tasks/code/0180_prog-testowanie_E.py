@@ -9,7 +9,7 @@ from localbench.tasks import any_group, Task, register
 
 _T: list[Task] = [
     Task(
-        key="prog-testowanie", domain="programowanie", difficulty=2, lang="pl",
+        key="prog-testowanie", domain="programowanie", level=2, lang="pl",
         title="Testowanie i piramida testów",
         prompt=(
             "Czym różni się test jednostkowy od integracyjnego? Podaj po jednym przykładzie dla każdego "

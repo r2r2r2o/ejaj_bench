@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="js-v-pamiec-timery", domain="javascript", difficulty=4,
+    Task(key="js-v-pamiec-timery", domain="javascript", level=5,
              tags=["statyczna"],
              title="JavaScript: proces rośnie w pamięci po każdym żądaniu",
              prompt=(

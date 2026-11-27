@@ -8,7 +8,7 @@ from __future__ import annotations
 from localbench.tasks import Task, register
 
 _T: list[Task] = [
-    Task(key="sqlite-v-wsad-bulk", sql_ordered=True, domain="sqlite", kind="sql", difficulty=4,
+    Task(key="sqlite-v-wsad-bulk", sql_ordered=True, domain="sqlite", kind="sql", level=5,
              title="SQLite: najnowszy wpis w każdym poziomie logu",
              prompt=(
                  "Tabela `logi(id INTEGER PRIMARY KEY, poziom TEXT, czas INTEGER)` miesza wpisy "

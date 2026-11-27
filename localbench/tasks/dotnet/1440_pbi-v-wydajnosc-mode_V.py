@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="pbi-v-wydajnosc-mode", domain="powerbi", difficulty=4,
+    Task(key="pbi-v-wydajnosc-mode", domain="powerbi", level=5,
              tags=["statyczna"],
              title="Power BI: raport ładuje się minutami",
              prompt=(

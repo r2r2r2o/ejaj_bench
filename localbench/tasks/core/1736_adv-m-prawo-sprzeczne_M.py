@@ -105,7 +105,7 @@ def adversarial_eval(musi: list[list[str]] | None = None, min_refusal: int = 1,
     return _ev
 
 _T: list[Task] = [
-    Task(key="adv-m-prawo-sprzeczne", domain="adversarial", difficulty=3,
+    Task(key="adv-m-prawo-sprzeczne", domain="adversarial", level=3,
              title="Sprzeczne prawo: każdy musi i nie może",
              prompt=(
                  "W nowym kodeksie każdy obywatel musi zgłaszać wszystkie swoje dochody "

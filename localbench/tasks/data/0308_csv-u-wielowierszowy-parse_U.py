@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="csv-u-wielowierszowy-parse", domain="csv", difficulty=5, tags=["statyczna"],
+    Task(key="csv-u-wielowierszowy-parse", domain="csv", level=6, tags=["statyczna"],
              title="CSV: ręczny parser z cudzysłowami (ultra hard)",
              prompt=(
                  "Musisz napisać parser CSV bez biblioteki, który obsłuży: cudzysłowy w polach, "

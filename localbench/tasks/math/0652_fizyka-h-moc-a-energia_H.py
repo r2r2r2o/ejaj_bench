@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key='fizyka-h-moc-a-energia', domain='fizyka', difficulty=3, tags=["edge"],
+    Task(key='fizyka-h-moc-a-energia', domain='fizyka', level=4, tags=["edge"],
              title='Fizyka: moc a energia (H)',
              prompt='Dwa silniki wykonują tę samą pracę: pierwszy w 2 s, drugi w 10 s. Który ma większą moc i ile razy? Co można powiedzieć o wykonanej pracy?',
              max_tokens=900,

@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="mvvm-h-kolekcja-nowa", domain="mvvm", difficulty=3,
+    Task(key="mvvm-h-kolekcja-nowa", domain="mvvm", level=4,
              tags=["edge", "statyczna"],
              title="MVVM: lista w interfejsie nie reaguje na dodane elementy",
              prompt=(

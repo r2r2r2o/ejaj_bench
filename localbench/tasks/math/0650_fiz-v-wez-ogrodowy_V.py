@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key='fiz-v-wez-ogrodowy', domain='fizyka',
-             difficulty=4,
+             level=5,
              tags=[],
              title='Fizyka: woda z węża i zwężenie (V)',
              prompt='Woda płynie wężem o stałym ciśnieniu; po zatkaniu wylotu częściowo strumień leci dalej, a woda w środku płynie szybciej. Jak to opisać i dlaczego ciśnienie w zwężeniu spada?',

@@ -35,7 +35,7 @@ def _digits(text: str) -> tuple[float, str]:
     return (1.0 if ok else 0.0), ("ok" if ok else "wzorzec nie spełnia kryteriów (cyfry tak, litery nie)")
 
 _T: list[Task] = [
-    Task(key="basic-regex-cyfry", domain="regex", difficulty=1, lang="pl", title="Regex: tylko cyfry (banalne)",
+    Task(key="basic-regex-cyfry", domain="regex", level=1, lang="pl", title="Regex: tylko cyfry (banalne)",
          prompt="Napisz regex dopasowujący wyłącznie ciąg cyfr (co najmniej jedna). Zwróć wzorzec w ```regex.",
          max_tokens=150, evaluator=lambda t, _=(""): _digits(t), expect=r"^\d+$")
 ]

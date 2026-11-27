@@ -115,6 +115,11 @@ def _scal_metadane(wszystkie: list[dict], pierwsza: dict) -> dict:
     NIE są uśredniane ani podmieniane — jeśli pliki się różnią, wstawiamy jawne
     ostrzeżenie, bo uśredniona temperatura albo „wolniejsza maszyna” byłyby
     liczbami, których nikt nie zmierzył.
+
+    (#10) `sandbox_status` jest scalany TAK SAMO uczciwie: jeden wspólny status
+    zostaje, różne warunki izolacji dają jawny wpis `divergent`, a pliki sprzed
+    #10 dają `unknown`. NIGDY nie podstawiamy statusu bieżącej maszyny pod
+    cudze pomiary — to byłaby liczba, której nikt nie zmierzył.
     """
     meta = dict(pierwsza)
     starty = [m.get("started") for m in wszystkie if isinstance(m.get("started"), str)]
@@ -139,6 +144,8 @@ def _scal_metadane(wszystkie: list[dict], pierwsza: dict) -> dict:
             # zostawiamy ustawienia z pliku #1, ale raport ma o tym powiedzieć
             meta["settings_note"] = (f"scalono {len(ustawienia)} różne zestawy ustawień "
                                      f"(temperatura/seed mogą się różnić między plikami)")
+    from .sandbox_stamp import scal_statusy
+    meta["sandbox_status"] = scal_statusy(wszystkie)
     return meta
 
 
@@ -225,6 +232,10 @@ def tozsamosc_pliku(sciezka: str, dokument: dict) -> dict:
     skroty = _kanoniczny(list(h)) if any(h) else None
     ust = meta.get("settings")
     ustawienia = _kanoniczny([meta.get("settings_schema"), ust]) if isinstance(ust, dict) else None
+    # (#10) Wspólny mianownik: `status_id` piaskownicy (jądro/izolacja/tryb).
+    # `None` dla plików sprzed #10 → traktowane NEUTRALNIE (kompatybilność).
+    from .sandbox_stamp import status_id
+    sandbox_status_id = status_id(meta)
 
     if not jakosci:
         status = "neutral"
@@ -246,6 +257,7 @@ def tozsamosc_pliku(sciezka: str, dokument: dict) -> dict:
         "plany": plany,
         "skroty": skroty,
         "ustawienia": ustawienia,
+        "sandbox_status_id": sandbox_status_id,
         "modele": modele,
     }
 
@@ -280,6 +292,18 @@ def sprawdz_tozsamosc_merge(dokumenty: list[tuple[str, dict]] | None = None, *,
     statusy = {f["status"] for f in jakosciowe}
     if len(jakosciowe) >= 2:
         nazwy = ", ".join(f["name"] for f in jakosciowe)
+        # (#10) WSPÓLNY MIANOWNIK: dwa pomiary jakości z różną piaskownicą
+        # (inne jądro / izolacja hosta / tryb wykonania) NIE mogą trafić do
+        # jednej tabeli porównawczej bez jawnej zgody `--allow-mixed`.
+        # `None` (plik sprzed #10) jest pomijany — kompatybilność wsteczna.
+        # `.get()` odporne też na migawki zbudowane ręcznie w testach.
+        sbx = [f.get("sandbox_status_id") for f in jakosciowe
+               if f.get("sandbox_status_id")]
+        if len(set(sbx)) > 1:
+            naruszenia.append((
+                f"różny status piaskownicy ({', '.join(sorted(set(sbx)))}) — "
+                f"przebiegi z różnych maszyn / warunków izolacji: {nazwy}",
+                "allow_mixed"))
         if "identified" in statusy and "legacy" in statusy:
             naruszenia.append((
                 f"mieszanie zweryfikowanego przebiegu (RunSpec) z historycznym "

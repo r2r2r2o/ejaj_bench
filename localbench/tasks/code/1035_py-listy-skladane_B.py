@@ -8,7 +8,7 @@ from __future__ import annotations
 from localbench.tasks import Task, register
 
 _T: list[Task] = [
-    Task(key="py-listy-skladane", domain="python", kind="code", difficulty=1,
+    Task(key="py-listy-skladane", domain="python", kind="code", level=1,
              title="Python: list comprehension (banalne)",
              prompt=("Napisz funkcję `kwadraty(n)`, która zwraca listę kwadratów liczb 1..n. "
                      "Dla n=4 wynik to `[1, 4, 9, 16]`. Zwróć kod w ```python."),

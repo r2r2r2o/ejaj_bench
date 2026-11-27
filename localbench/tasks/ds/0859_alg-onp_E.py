@@ -20,7 +20,7 @@ def _rpn(text: str) -> tuple[float, str]:
     return (1.0 if ok1 and ok2 else 0.0), f"1→35={ok1} | 2→6={ok2}"
 
 _T: list[Task] = [
-    Task(key="alg-onp", domain="algorytmy", difficulty=2, lang="pl",
+    Task(key="alg-onp", domain="algorytmy", level=2, lang="pl",
          title="Algorytmy: notacja odwrotna (ONP)",
          prompt=("Oblicz wyrażenia w ONP: (1) `3 4 + 5 *`, (2) `6 2 / 3 +`. Format: `1) X, 2) Y`."),
          max_tokens=400,

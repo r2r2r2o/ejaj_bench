@@ -9,7 +9,7 @@ from localbench.tasks import any_group, Task, register
 
 _T: list[Task] = [
     Task(
-        key="aws-cost-s3", domain="aws", difficulty=3, lang="pl",
+        key="aws-cost-s3", domain="aws", level=3, lang="pl",
         title="Koszty: klasa storage S3",
         prompt=(
             "Masz 10 TB danych archiwalnych, dostępnych średnio raz w roku, przechowywanych 5 lat. "

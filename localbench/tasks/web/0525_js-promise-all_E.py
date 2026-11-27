@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.tasks._internal.ext import kw
 
 _T: list[Task] = [
-    Task(key="js-promise-all", domain="javascript", difficulty=2, lang="pl", title="JS: Promise.all vs allSettled",
+    Task(key="js-promise-all", domain="javascript", level=2, lang="pl", title="JS: Promise.all vs allSettled",
          prompt=("Czym różni się `Promise.all` od `Promise.allSettled`? Co się dzieje, gdy jedna obietnica "
                  "zostanie odrzucona? Maksymalnie 3 zdania."),
          max_tokens=350,

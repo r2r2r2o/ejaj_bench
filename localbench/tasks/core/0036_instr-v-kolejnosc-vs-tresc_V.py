@@ -29,7 +29,7 @@ def _algorytm_trzecia_litera(text: str, _reference: str = '') -> tuple[float, st
     return 0.0, 'wymagane kroki G → H oraz końcowe wielkie H'
 
 _T: list[Task] = [
-    Task(key="instr-v-kolejnosc-vs-tresc", domain="instrukcje", difficulty=4, tags=["statyczna"],
+    Task(key="instr-v-kolejnosc-vs-tresc", domain="instrukcje", level=5, tags=["statyczna"],
              title="Instrukcje: kolejność wykonania zagnieżdżona (very hard)",
              prompt=(
                  "Polecenie: „weź trzecią literę słowa ALGORYTM, potem zamień ją na następną w "

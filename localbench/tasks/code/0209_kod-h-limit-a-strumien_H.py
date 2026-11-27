@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key='kod-h-limit-a-strumien', domain='kod', difficulty=3, tags=["edge"],
+    Task(key='kod-h-limit-a-strumien', domain='kod', level=4, tags=["edge"],
              title='Kod: limit a strumień danych (H)',
              prompt='Funkcja czytająca strumień robi pętlę while (linia = czytaj()) bez limitu i pamięć rośnie. Co jest przyczyną i jak zbudować bezpieczne przetwarzanie?',
              max_tokens=900,

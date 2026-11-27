@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key='alg-h-zlozonosc-amortyzowana', domain='algorytmy', difficulty=3, tags=["edge"],
+    Task(key='alg-h-zlozonosc-amortyzowana', domain='algorytmy', level=4, tags=["edge"],
              title='Algorytmy: złożoność amortyzowana (H)',
              prompt='Operacja append na liście dynamicznej raz kosztuje O(n), a raz O(1). Dlaczego mówi się, że koszt amortyzowany to O(1), i kiedy to przestaje być prawdą?',
              max_tokens=900,

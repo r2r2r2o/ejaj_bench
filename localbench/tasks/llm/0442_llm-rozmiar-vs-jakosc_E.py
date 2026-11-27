@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.tasks._internal.llm_model_review import model_comparison
 
 _T: list[Task] = [
-    Task(key="llm-rozmiar-vs-jakosc", domain="llm", difficulty=2, lang="pl", title="LLM: rozmiar a jakość na CPU",
+    Task(key="llm-rozmiar-vs-jakosc", domain="llm", level=2, lang="pl", title="LLM: rozmiar a jakość na CPU",
          prompt=("Masz CPU i 16 GB RAM. Porównaj 3B Q8 i 7B Q4, ale nie podano nazw modeli ani "
                  "docelowych zadań. Czy można wskazać jednoznacznego zwycięzcę? Wyjaśnij kompromis "
                  "jakości i prędkości oraz jak podjąć decyzję. Odpowiedz w 2–3 zdaniach."),

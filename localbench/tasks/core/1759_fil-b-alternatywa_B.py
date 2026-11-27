@@ -49,7 +49,7 @@ def _logika(prawda: list[str], falsz: list[str] | None = None,
     return _ev
 
 _T: list[Task] = [
-    Task(key="fil-b-alternatywa", domain="filozofia", difficulty=1,
+    Task(key="fil-b-alternatywa", domain="filozofia", level=1,
              title="Logika: alternatywa z prawdziwym członem",
              prompt=(
                  "P = fałsz, Q = prawda. Podaj wartość logiczną P ∨ Q (alternatywa). "

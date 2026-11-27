@@ -35,8 +35,7 @@ def test_wynik_zawsze_z_dwoma_miejscami_po_przecinku(capsys):
         return _re.findall(r"\d+\.\d+%|\d+%", tekst)
 
     # 1) kolumna „wynik śr”: 2/3 to 66.67%, nie 66.70% ani 67%
-    rec = {"key": "x", "domain": "logika", "level": 3, "difficulty": 3,
-           "score": 2 / 3, "decode_tps": 10.0, "tokens_out": 10, "wall_s": 1.0}
+    rec = {"key": "x", "domain": "logika", "level": 3, "score": 2 / 3, "decode_tps": 10.0, "tokens_out": 10, "wall_s": 1.0}
     _progress_line(1, 1, _T(), [rec], 1.0, 0.0, last=rec)
     out = capsys.readouterr().out
     assert "66.67%" in out, out

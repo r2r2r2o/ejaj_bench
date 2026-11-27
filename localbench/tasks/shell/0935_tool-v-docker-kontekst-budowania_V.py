@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="tool-v-docker-kontekst-budowania", domain="narzedzia", difficulty=4,
+    Task(key="tool-v-docker-kontekst-budowania", domain="narzedzia", level=5,
              title="Narzędzia: kontekst budowania i jego rozmiar",
              prompt=(
                  "Budowanie obrazu trwa długo jeszcze przed wykonaniem pierwszej instrukcji, a ilość "

@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key="c-v-modulo-dla-ujemnych", domain="c",
-             difficulty=4,
+             level=5,
              title="C: modulo liczby ujemnej daje minus (V)",
              prompt=(
                  "Funkcja indeksuje tablicę haszową przez `hash % rozmiar` i przy ujemnym hashu "

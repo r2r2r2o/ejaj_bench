@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="wiedza-h-daty-porzadek", domain="wiedza", difficulty=3, tags=["edge", "statyczna"],
+    Task(key="wiedza-h-daty-porzadek", domain="wiedza", level=4, tags=["edge", "statyczna"],
              title="Wiedza: kolejność wydarzeń (hard)",
              prompt=(
                  'Uporządkuj chronologicznie cztery wydarzenia: upadek Konstantynopola, odkrycie Ameryki, wynalezienie druku, rewolucja francuska. Podaj rok i wiek każdego z nich oraz wskaż, które dwa dzieli najmniej czasu.'

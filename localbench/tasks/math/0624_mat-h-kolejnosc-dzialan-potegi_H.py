@@ -29,7 +29,7 @@ def _minus_potegi(text: str, reference: str = '') -> tuple[float, str]:
     return (1.0, 'poprawne wyniki i wyjaśnienie') if explanation else (0.5, 'brak wyjaśnienia nawiasów i pierwszeństwa')
 
 _T: list[Task] = [
-    Task(key='mat-h-kolejnosc-dzialan-potegi', domain='matematyka', difficulty=3, tags=["edge"],
+    Task(key='mat-h-kolejnosc-dzialan-potegi', domain='matematyka', level=4, tags=["edge"],
              title='Matematyka: potęga a minus (H)',
              prompt='Ile wynosi −3² oraz (−3)²? Podaj obie wartości i wyjaśnij różnicę w zapisie.',
              max_tokens=900,

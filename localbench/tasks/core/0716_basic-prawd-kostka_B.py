@@ -64,7 +64,7 @@ def _fraction_and_percent(text: str) -> tuple[float, str]:
     return 0.0, "brak poprawnego ułamka i procentu"
 
 _T: list[Task] = [
-    Task(key="basic-prawd-kostka", domain="prawdopodobienstwo", difficulty=1, lang="pl", title="Prawdopodobieństwo: kostka (banalne)",
+    Task(key="basic-prawd-kostka", domain="prawdopodobienstwo", level=1, lang="pl", title="Prawdopodobieństwo: kostka (banalne)",
          prompt="Prawdopodobieństwo wyrzucenia szóstki na kostce? Podaj ułamek i procent. Format: `P = <ułamek> = <procent>%`.",
          max_tokens=150, evaluator=lambda t, _=(""): _fraction_and_percent(t), expect="P = 1/6 ≈ 16,7%.")
 ]

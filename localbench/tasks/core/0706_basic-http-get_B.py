@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.tasks._internal.ext import kw
 
 _T: list[Task] = [
-    Task(key="basic-http-get", domain="programowanie", difficulty=1, lang="pl", title="Programowanie: GET vs POST",
+    Task(key="basic-http-get", domain="programowanie", level=1, lang="pl", title="Programowanie: GET vs POST",
          prompt="Czym różni się GET od POST w HTTP? Podaj dwie różnice (jedna na linię).",
          max_tokens=450, evaluator=kw([("parametry w url", ["url", "query", "parametr"]),
                                         ("ciało/bezpieczeństwo", ["ciało", "cialo", "body", "idempot", "cache", "widoczn"])]),

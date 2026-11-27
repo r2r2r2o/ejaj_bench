@@ -11,7 +11,7 @@ from localbench.static_eval import must_have
 STATIC = ["statyczna"]
 
 _T: list[Task] = [
-    Task(key="ps-blad-terminating", domain="powershell", difficulty=3, tags=STATIC,
+    Task(key="ps-blad-terminating", domain="powershell", level=3, tags=STATIC,
              title="PowerShell: błędy terminating vs non-terminating",
              prompt=("Wyjaśnij różnicę między błędem terminating i non-terminating w PowerShell. "
                      "Jak wymusić zatrzymanie skryptu na pierwszym błędzie?"),

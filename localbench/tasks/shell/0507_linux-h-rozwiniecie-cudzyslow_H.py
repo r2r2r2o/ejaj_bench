@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="linux-h-rozwiniecie-cudzyslow", domain="linux", difficulty=3, tags=["edge", "statyczna"],
+    Task(key="linux-h-rozwiniecie-cudzyslow", domain="linux", level=4, tags=["edge", "statyczna"],
              title="Linux: cudzysłowy a rozwijanie wzorca",
              prompt=(
                  "Zmienna zawiera wzorzec z gwiazdką. Po podstawieniu raz gwiazdka działa, a raz nie. "

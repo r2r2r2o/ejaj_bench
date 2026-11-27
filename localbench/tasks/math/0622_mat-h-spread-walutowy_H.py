@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key="mat-h-spread-walutowy", domain="matematyka",
-             difficulty=3, tags=["edge"],
+             level=4, tags=["edge"],
              title="Matematyka: kantor skupuje po 3,90, sprzedaje po 4,10 (H)",
              prompt=(
                  "Kantor skupuje euro po 3,90 zł i sprzedaje po 4,10 zł. Klient wymienia 1000 zł "

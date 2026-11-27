@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="linux-u-ulimit-proces", domain="linux", difficulty=5,
+    Task(key="linux-u-ulimit-proces", domain="linux", level=6,
              title="Linux: limit deskryptorów a działający proces",
              prompt=(
                  "Serwer odrzuca nowe połączenia, gdy liczba otwartych plików przekroczy tysiąc. "

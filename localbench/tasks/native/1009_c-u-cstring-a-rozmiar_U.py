@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key='c-u-cstring-a-rozmiar', domain='c',
-             difficulty=5,
+             level=6,
              tags=[],
              title='C: `sizeof` tablicy w funkcji (U)',
              prompt='Funkcja dostaje tablicę jako parametr i liczy jej rozmiar, ale zawsze dostaje rozmiar wskaźnika. Co dokładnie się dzieje i jakie są dwa poprawne rozwiązania?',

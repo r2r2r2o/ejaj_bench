@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="bash-h-ifs-rozszerzenie", domain="bash", difficulty=3, tags=["edge", "statyczna"],
+    Task(key="bash-h-ifs-rozszerzenie", domain="bash", level=4, tags=["edge", "statyczna"],
              title="Bash: IFS i rozdzielanie słów (hard)",
              prompt=(
                  "Pętla `for f in $lista` działa dla prostych nazw, a przy nazwach ze spacjami "

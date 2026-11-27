@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="nh-u-wydajnosc-zbioru", domain="nhibernate", difficulty=5,
+    Task(key="nh-u-wydajnosc-zbioru", domain="nhibernate", level=6,
              tags=["statyczna"],
              title="NHibernate: raport ładuje pół bazy, żeby policzyć sumę",
              prompt=(

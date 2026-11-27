@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key='sqlite-u-indeks-a-kolacja', domain='sqlite',
-             difficulty=5,
+             level=6,
              tags=[],
              title='SQLite: indeks istnieje, a zapytanie go nie używa (U)',
              prompt='Kolumna ma indeks, a zapytanie z porównaniem tekstu nadal skanuje całą tabelę. Co sprawdzić i dlaczego indeks bywa pomijany?',

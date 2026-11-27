@@ -35,7 +35,7 @@ def _birthday(text: str) -> tuple[float, str]:
     return (1.0 if expl else 0.75), "23 + " + ("uzasadnienie" if expl else "brak uzasadnienia")
 
 _T: list[Task] = [
-    Task(key="prob-pulapka-urodziny", domain="prawdopodobienstwo", difficulty=4, lang="pl", tags=["edge"],
+    Task(key="prob-pulapka-urodziny", domain="prawdopodobienstwo", level=5, lang="pl", tags=["edge"],
          title="Edge case: paradoks urodzin",
          prompt=("Ile osób w grupie wystarczy, by prawdopodobienstwo powtórzenia daty urodzin przekroczyło 50%? "
                  "Podaj liczbę i uzasadnij jednym zdaniem (dlaczego tak mało). Format: `Osób: <liczba>`."),

@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="wcf-u-diagnostyka-rozproszona", domain="wcf", difficulty=5,
+    Task(key="wcf-u-diagnostyka-rozproszona", domain="wcf", level=6,
              tags=["statyczna"],
              title="WCF: zgłoszenia o wolnych odpowiedziach bez wspólnego obrazu",
              prompt=(

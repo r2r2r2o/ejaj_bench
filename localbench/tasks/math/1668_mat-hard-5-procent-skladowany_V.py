@@ -8,7 +8,7 @@ from __future__ import annotations
 from localbench.tasks import number_is, Task, register
 
 _T: list[Task] = [
-    Task(key="mat-hard-5-procent-skladowany", domain="matematyka", difficulty=4,
+    Task(key="mat-hard-5-procent-skladowany", domain="matematyka", level=5,
              title="Matematyka: procent składany i logarytm (bardzo trudne)",
              prompt=("Lokata 5000 zł na 8% rocznie, kapitalizacja roczna. Po ilu PEŁNYCH latach "
                      "saldo przekroczy 7500 zł? Podaj liczbę lat (całkowitą)."),

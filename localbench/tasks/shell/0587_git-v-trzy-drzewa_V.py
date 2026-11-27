@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have, reject_specific_claim
 
 _T: list[Task] = [
-    Task(key="git-v-trzy-drzewa", domain="git", difficulty=4,
+    Task(key="git-v-trzy-drzewa", domain="git", level=5,
              title="Git: trzy obszary i co robi reset",
              prompt=(
                  "Opisz, czym różnią się trzy miejsca, w których może znajdować się zmiana, i jak "

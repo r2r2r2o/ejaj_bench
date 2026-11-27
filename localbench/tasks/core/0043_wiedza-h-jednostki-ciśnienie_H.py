@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="wiedza-h-jednostki-ciśnienie", domain="wiedza", difficulty=3, tags=["edge", "statyczna"],
+    Task(key="wiedza-h-jednostki-ciśnienie", domain="wiedza", level=4, tags=["edge", "statyczna"],
              title="Wiedza: jednostki ciśnienia (hard)",
              prompt=(
                  'Jedna jednostka ciśnienia równa się stu tysiącom paskali i około 0,987 atmosfery — o jakiej jednostce mowa? Skąd biorą się różne jednostki ciśnienia i w jakiej dziedzinie używa się skali z przedrostkiem hekto?'

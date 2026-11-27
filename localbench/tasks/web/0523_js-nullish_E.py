@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.tasks._internal.ext import kw
 
 _T: list[Task] = [
-    Task(key="js-nullish", domain="javascript", difficulty=2, lang="pl", title="JS: ?? vs ||",
+    Task(key="js-nullish", domain="javascript", level=2, lang="pl", title="JS: ?? vs ||",
          prompt=("Czym różni się `a ?? b` od `a || b`? Podaj przykład, gdy wynik jest różny, i wyjaśnij jedną linią."),
          max_tokens=350,
          evaluator=kw([("?? tylko null/undefined", ["null", "undefined", "nullish"]),

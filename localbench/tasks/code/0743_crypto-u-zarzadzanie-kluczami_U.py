@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="crypto-u-zarzadzanie-kluczami", domain="kryptografia", difficulty=5,
+    Task(key="crypto-u-zarzadzanie-kluczami", domain="kryptografia", level=6,
              title="Kryptografia: klucze w konfiguracji, rotacja nigdy",
              prompt=(
                  "Aplikacja trzyma klucze szyfrujące w plikach konfiguracyjnych, nikt ich nie "

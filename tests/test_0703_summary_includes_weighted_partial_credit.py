@@ -15,10 +15,10 @@ def test_summary_includes_weighted_partial_credit(capsys):
     from localbench.quality import _print_run_summary, score_pct, summarize, weighted_pct
 
     recs = [
-        {"key": "a", "domain": "git", "level": 1, "difficulty": 1, "score": 1.0},
-        {"key": "b", "domain": "git", "level": 6, "difficulty": 5, "score": 0.5},
-        {"key": "c", "domain": "git", "level": 6, "difficulty": 5, "score": 0.0},
-        {"key": "d", "domain": "git", "level": 6, "difficulty": 5, "score": 1.0, "error": True},
+        {"key": "a", "domain": "git", "level": 1, "score": 1.0},
+        {"key": "b", "domain": "git", "level": 6, "score": 0.5},
+        {"key": "c", "domain": "git", "level": 6, "score": 0.0},
+        {"key": "d", "domain": "git", "level": 6, "score": 1.0, "error": True},
     ]
     q = summarize(recs)
     # (1.0 × 1 + 0.5 × 2 + 0.0 × 2) / (1 + 2 + 2) = 40%
@@ -26,7 +26,7 @@ def test_summary_includes_weighted_partial_credit(capsys):
     assert score_pct(recs) == q["pct"]
     assert weighted_pct(recs[:3]) == (40.0, 2.0, 5.0)
     assert q["by_domain"]["git"]["pct"] == q["coding_pct"] == 40.0
-    assert q["by_level"]["6"]["pct"] == q["by_difficulty"]["d5"]["pct"] == 25.0
+    assert q["by_level"]["6"]["pct"] == 25.0
     assert (q["pct_unweighted"], q["score_unweighted"], q["max_unweighted"]) == (50.0, 1.5, 3.0)
     # Klasyfikacja diagnostyczna nadal używa progu, ale nie decyduje o punktach.
     assert (q["passed"], q["partial"], q["failed"]) == (1, 0, 2)

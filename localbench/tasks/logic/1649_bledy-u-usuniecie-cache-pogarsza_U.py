@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key="bledy-u-usuniecie-cache-pogarsza", domain="bledy",
-             difficulty=5,
+             level=6,
              title="Błędy: „zbędny” cache wyłączony i serwer pada (U)",
              prompt=(
                  "Aby uprościć system, zespół wyłączył warstwę cache’u, uznając ją za zbędne "

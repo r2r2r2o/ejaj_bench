@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="xml-u-streaming-bardzo-duzy", domain="xml", difficulty=5, tags=["statyczna"],
+    Task(key="xml-u-streaming-bardzo-duzy", domain="xml", level=6, tags=["statyczna"],
              title="XML: 5 GB plik i tylko 1 GB RAM (ultra hard)",
              prompt=(
                  "Masz plik XML 5 GB i 1 GB RAM. Trzeba wyciągnąć rekordy i policzyć agregat. "

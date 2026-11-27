@@ -11,7 +11,7 @@ EN_SYSTEM = "You are a precise English-language assistant. Answer only what is a
 
 _T: list[Task] = [
     Task(
-        key="en-collocations", domain="angielski", difficulty=2, lang="en", system=EN_SYSTEM,
+        key="en-collocations", domain="angielski", level=2, lang="en", system=EN_SYSTEM,
         title="Collocations",
         prompt=(
             "Fill in the missing preposition: 1) depend ___ , 2) consist ___ , 3) good ___ maths, 4) interested ___ .\n"

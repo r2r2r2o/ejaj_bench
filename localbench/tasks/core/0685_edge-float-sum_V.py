@@ -8,7 +8,7 @@ from __future__ import annotations
 from localbench.tasks import Task, register
 
 _T: list[Task] = [
-    Task(key="edge-float-sum", domain="kod", difficulty=4, lang="pl", tags=["edge"],
+    Task(key="edge-float-sum", domain="kod", level=5, lang="pl", tags=["edge"],
          python_require_decimal=True,
          title="Edge case: suma pieniędzy bez błędów zmiennoprzecinkowych",
          prompt=("Napisz funkcję `sum_money(values)`, która sumuje kwoty w złotych (stringi jak '10.55', '0.1'), "

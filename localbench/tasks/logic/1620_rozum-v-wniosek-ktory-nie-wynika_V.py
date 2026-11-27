@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="rozum-v-wniosek-ktory-nie-wynika", domain="rozumowanie", difficulty=4,
+    Task(key="rozum-v-wniosek-ktory-nie-wynika", domain="rozumowanie", level=5,
              tags=["edge"],
              title="Rozumowanie: wniosek, który pasuje do świata (V)",
              prompt=(

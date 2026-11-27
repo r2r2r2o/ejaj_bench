@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="hurtownia-u-konformowanie-wymiarow", domain="hurtownia", difficulty=5, tags=["statyczna"],
+    Task(key="hurtownia-u-konformowanie-wymiarow", domain="hurtownia", level=6, tags=["statyczna"],
              title="Hurtownia: wymiary konformowane między hurtowniami (ultra hard)",
              prompt=(
                  "Dwie hurtownie (sprzedaż i obsługa klienta) mają raportować wspólny wskaźnik per "

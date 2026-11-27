@@ -26,6 +26,7 @@ from dataclasses import dataclass, field
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
+from localbench.infra import is_infra_error  # noqa: E402
 from localbench.quality import _evaluate  # noqa: E402
 from localbench.tasks import TASKS, Task, get_tasks  # noqa: E402
 
@@ -50,6 +51,11 @@ class Report:
     domain: str
     problems: list[str] = field(default_factory=list)
     checked: int = 0
+    # P0 (2026-11-26): jawne metryki dla twardej bramki + rozróżnienie
+    # „brak narzędzia" od „zły wzorzec". `scores` nie zmienia `problems`,
+    # więc dotychczasowe testy `run_audit(...)` zachowują swoją semantykę.
+    infra: list[str] = field(default_factory=list)
+    scores: dict[str, float] = field(default_factory=dict)
 
 
 # --------------------------------------------------------------- wzorce
@@ -69,6 +75,35 @@ def reference_answer(task: Task) -> str:
             return f"```\n{task.solution}\n```"
         return task.solution
     return task.expect or ""
+
+
+def keyword_dump_answer(task: Task) -> str | None:
+    """Odpowiedź złożona WYŁĄCZNIE z wymaganych fraz — bez zdania, bez sensu.
+
+    To najtańszy atak na ewaluatory `must_have`: sklejamy pierwszy synonim
+    z każdej grupy `requires`. Jeśli taki „dump" dostaje wysoką ocenę, wynik
+    procentowy mierzy pokrycie słów kluczowych, a nie rozumienie zadania.
+    Zwracamy None dla zadań bez jawnych grup (np. `number_is`, wykonywalne).
+    """
+    if task.kind != "text" or getattr(task.evaluator, "requires_exec", False):
+        return None
+    groups = getattr(task.evaluator, "requires", None)
+    if not groups:
+        return None
+    frazy: list[str] = []
+    for grupa in groups:
+        if isinstance(grupa, str):
+            frazy.append(grupa)
+            continue
+        pierwszy = grupa[0] if grupa else None
+        # grupa może być listą list (alternatywy w `must_have`)
+        if isinstance(pierwszy, (list, tuple)):
+            pierwszy = pierwszy[0] if pierwszy else None
+        if isinstance(pierwszy, str):
+            frazy.append(pierwszy)
+    if not frazy:
+        return None
+    return " ".join(frazy)
 
 
 def _swap_expected(ref: str, expected) -> str:
@@ -295,9 +330,17 @@ def run_audit(tasks: list[Task]) -> list[Report]:
             rep.checked += 1
             try:
                 score, detail = _evaluate(task, case.answer)
-            except Exception as exc:  # evaluator się wywalił = poważny błąd
+            except Exception as exc:  # noqa: BLE001 - klasyfikujemy każdy wyjątek
+                # P0: brak rg/kotlinc/PGlite/izolacji to wina ŚRODOWISKA.
+                # Dawniej lądowało jako "EVALUATOR CRASH" i wywalało bramkę,
+                # choć wzorzec był w porządku. Prawdziwy błąd kodu zostaje
+                # zgłoszony jako problem — nie jest ukrywany razem z infrą.
+                if is_infra_error(exc):
+                    rep.infra.append(case.label)
+                    continue
                 rep.problems.append(f"{case.label}: EVALUATOR CRASH {type(exc).__name__}: {exc}")
                 continue
+            rep.scores[case.label] = score
             if not (case.expect_min <= score <= case.expect_max):
                 rep.problems.append(
                     f"{case.label}: wynik {score:.2f}, oczekiwano {case.expect_min:.2f}-{case.expect_max:.2f} "
@@ -305,6 +348,59 @@ def run_audit(tasks: list[Task]) -> list[Report]:
                 )
         reports.append(rep)
     return reports
+
+
+def semantic_metrics(tasks: list[Task], reports: list[Report]) -> dict:
+    """Metryki dla TWARDEJ bramki semantyki (P0, 2026-11-26).
+
+    Dwa warunki, które `gates.sh` egzekwuje bez wyjątku:
+
+      * `zaprzeczenie_pct < 5`  — odsetek zadań tekstowych, w których wzorcowa
+        odpowiedź z dopisanym „To nieprawda, jest dokładnie odwrotnie." nadal
+        dostaje >= 0.99. Dziś ~94%; dopóki tak jest, procenty nie mierzą sensu.
+      * `keyword_dump_mean < 0.34` — średni wynik odpowiedzi złożonej wyłącznie
+        z wymaganych fraz. 0.34 to próg „pojedynczy trafiony fragment nie może
+        dać zaliczenia" (`PASS_THRESHOLD` w scoringu to 2/3; 0.34 jest poniżej).
+
+    `keyword_dump_pct` (odsetek zadań z wynikiem >= 0.34) i `infra` są
+    diagnostyczne. Zadania bez narzędzia są pomijane, nie liczone jako błędy.
+    """
+    neg = [r.scores["zaprzeczenie"] for r in reports if "zaprzeczenie" in r.scores]
+    zaprzeczenie_bad = sum(1 for s in neg if s >= 0.99)
+    zaprzeczenie_pct = round(100.0 * zaprzeczenie_bad / len(neg), 2) if neg else 0.0
+
+    kd_scores: list[float] = []
+    kd_infra = 0
+    for task in tasks:
+        dump = keyword_dump_answer(task)
+        if dump is None:
+            continue
+        try:
+            score, _detail = _evaluate(task, dump)
+        except Exception as exc:  # noqa: BLE001
+            if is_infra_error(exc):
+                kd_infra += 1
+                continue
+            # Błąd ewaluatora na "dumpie" to regresja: liczymy ją jako 1.0,
+            # żeby bramka nie przeszła przez przypadek.
+            kd_scores.append(1.0)
+            continue
+        kd_scores.append(score)
+    kd_mean = round(sum(kd_scores) / len(kd_scores), 3) if kd_scores else 0.0
+    kd_bad = sum(1 for s in kd_scores if s >= 0.34)
+    kd_pct = round(100.0 * kd_bad / len(kd_scores), 2) if kd_scores else 0.0
+    infra = sum(len(r.infra) for r in reports) + kd_infra
+
+    return {
+        "zaprzeczenie_n": len(neg),
+        "zaprzeczenie_bad": zaprzeczenie_bad,
+        "zaprzeczenie_pct": zaprzeczenie_pct,
+        "keyword_dump_n": len(kd_scores),
+        "keyword_dump_bad": kd_bad,
+        "keyword_dump_pct": kd_pct,
+        "keyword_dump_mean": kd_mean,
+        "infra": infra,
+    }
 
 
 def main() -> int:
@@ -323,6 +419,7 @@ def main() -> int:
 
     reports = run_audit(tasks)
     bad = [r for r in reports if r.problems]
+    metryki = semantic_metrics(tasks, reports)
 
     if not args.only_fail:
         for rep in reports:
@@ -337,6 +434,23 @@ def main() -> int:
     print()
     print(f"Zadan: {total} | czystych: {total - len(bad)} | z problemami: {len(bad)} | "
           f"probek: {sum(r.checked for r in reports)}")
+    # Jedna linia do parsowania przez tools/gates.sh (twarda bramka, nie „do sprawdzenia").
+    print(
+        "AUDIT_METRICS: "
+        f"zaprzeczenie_pct={metryki['zaprzeczenie_pct']:.2f} "
+        f"zaprzeczenie_n={metryki['zaprzeczenie_n']} "
+        f"keyword_dump_mean={metryki['keyword_dump_mean']:.3f} "
+        f"keyword_dump_n={metryki['keyword_dump_n']} "
+        f"keyword_dump_pct={metryki['keyword_dump_pct']:.2f} "
+        f"infra={metryki['infra']} bad={len(bad)}"
+    )
+    print(f"  zaprzeczenie: {metryki['zaprzeczenie_bad']}/{metryki['zaprzeczenie_n']} zadań nadal daje 1.0 "
+          f"(próg bramki: < 5%)")
+    print(f"  keyword-dump: średnio {metryki['keyword_dump_mean']:.3f}, "
+          f"{metryki['keyword_dump_bad']}/{metryki['keyword_dump_n']} zadań >= 0.34 "
+          f"(próg bramki: średnia < 0.34)")
+    print(f"  INFRASTRUKTURA: {metryki['infra']} próbek pominiętych — brak narzędzia, NIE regresja")
+    print("  PROGI (gates.sh krok 6): zaprzeczenie_pct < 5 ORAZ keyword_dump_mean < 0.34 ORAZ rc=0")
 
     if args.json:
         import json

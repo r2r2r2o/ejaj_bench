@@ -49,7 +49,7 @@ def _logika(prawda: list[str], falsz: list[str] | None = None,
     return _ev
 
 _T: list[Task] = [
-    Task(key="fil-m-paradoks-russella", domain="filozofia", difficulty=3,
+    Task(key="fil-m-paradoks-russella", domain="filozofia", level=3,
              title="Teoria mnogości: antynomia Russella",
              prompt=(
                  "Rozważ zbiór R wszystkich zbiorów, które NIE są swoimi własnymi "

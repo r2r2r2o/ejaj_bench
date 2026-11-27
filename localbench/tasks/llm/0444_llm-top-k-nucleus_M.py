@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.tasks._internal.ext import kw
 
 _T: list[Task] = [
-    Task(key="llm-top-k-nucleus", domain="llm", difficulty=3, lang="pl", title="LLM: top-k vs nucleus",
+    Task(key="llm-top-k-nucleus", domain="llm", level=3, lang="pl", title="LLM: top-k vs nucleus",
          prompt=("Model ma rozkład: A=0.5, B=0.3, C=0.15, D=0.05. Dla top_p=0.85 wskaż zbiór tokenów "
                  "dopuszczonych do próbkowania (najmniejszy prefiks) i uzasadnij jednym zdaniem. "
                  "Format: `Zbiór: A, B, ...`."),

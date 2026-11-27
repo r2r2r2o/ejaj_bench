@@ -8,7 +8,7 @@ from __future__ import annotations
 from localbench.tasks import Task, register
 
 _T: list[Task] = [
-    Task(key="java-interface-ksztalt", domain="java", kind="java", difficulty=3,
+    Task(key="java-interface-ksztalt", domain="java", kind="java", level=3,
              title="Java: interfejs i implementacja",
              prompt=("Zdefiniuj interfejs `Ksztalt` z metodą `double pole()`. Zaimplementuj go w klasie "
                      "`Kwadrat` (bok 4). Wypisz `Pole: 16.0`. Wszystko w jednym pliku (klasa publiczna "

@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.tasks._internal.ext import has_num
 
 _T: list[Task] = [
-    Task(key="ds-drzewo-pelne", domain="struktury_danych", difficulty=2, lang="pl",
+    Task(key="ds-drzewo-pelne", domain="struktury_danych", level=2, lang="pl",
          title="Struktury: pełne drzewo binarne",
          prompt=("Ile węzłów ma drzewo binarne o czterech poziomach, w którym wszystkie poziomy są całkowicie wypełnione (korzeń na poziomie 1)? "
                  "Format: `Węzły: <liczba>`."),

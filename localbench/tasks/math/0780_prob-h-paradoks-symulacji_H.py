@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="prob-h-paradoks-symulacji", domain="probabilistyka", difficulty=3,
+    Task(key="prob-h-paradoks-symulacji", domain="probabilistyka", level=4,
              tags=["edge"],
              title="Probabilistyka: symulacja daje inny wynik niż wzór (H)",
              prompt=(

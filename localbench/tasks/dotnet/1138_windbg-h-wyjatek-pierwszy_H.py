@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="windbg-h-wyjatek-pierwszy", domain="windbg", difficulty=3,
+    Task(key="windbg-h-wyjatek-pierwszy", domain="windbg", level=4,
              tags=["edge", "statyczna"],
              title="WinDbg: analiza wskazuje skutek, nie przyczynę",
              prompt=(

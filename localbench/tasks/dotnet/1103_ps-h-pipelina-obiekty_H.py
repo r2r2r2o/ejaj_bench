@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="ps-h-pipelina-obiekty", domain="powershell", difficulty=3,
+    Task(key="ps-h-pipelina-obiekty", domain="powershell", level=4,
              tags=["edge", "statyczna"],
              title="PowerShell: porównanie działa inaczej niż w powłoce tekstowej",
              prompt=(

@@ -24,7 +24,7 @@ def _bool_identity(text: str) -> tuple[float, str]:
     return round(score, 2), f"tak={'ok' if yes else 'NIE'} | prawo={'ok' if law else 'NIE'} | uzasadnienie={'ok' if why else 'NIE'}"
 
 _T: list[Task] = [
-    Task(key="log-obwod-bramki", domain="logika", difficulty=2, lang="pl",
+    Task(key="log-obwod-bramki", domain="logika", level=2, lang="pl",
          title="Logika: bramki i tożsamość Boola",
          prompt=("Czy wyrażenie (A ∧ B) ∨ (A ∧ ¬B) jest równoważne A? Odpowiedz tak/nie i uzasadnij "
                  "w jednym zdaniu prawem rozdzielności."),

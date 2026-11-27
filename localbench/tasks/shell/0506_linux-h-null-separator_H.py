@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="linux-h-null-separator", domain="linux", difficulty=3, tags=["edge", "statyczna"],
+    Task(key="linux-h-null-separator", domain="linux", level=4, tags=["edge", "statyczna"],
              title="Linux: nazwy plików z białymi znakami w potoku",
              prompt=(
                  "Skrypt przetwarza listę plików przez potok i gubi część z nich, gdy w nazwie jest "

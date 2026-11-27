@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key='wcf-u-wyjatek-a-fault', domain='wcf',
-             difficulty=5,
+             level=6,
              tags=['statyczna'],
              title='WCF: wyjątek po stronie usługi nie dociera do klienta (U)',
              prompt='Usługa rzuca wyjątek domenowy, a klient dostaje ogólny błąd komunikacji bez szczegółów. Dlaczego i jak przekazać błąd w kontrolowany sposób?',

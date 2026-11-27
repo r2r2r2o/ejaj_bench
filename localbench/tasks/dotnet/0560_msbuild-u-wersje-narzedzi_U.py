@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="msbuild-u-wersje-narzedzi", domain="msbuild", difficulty=5,
+    Task(key="msbuild-u-wersje-narzedzi", domain="msbuild", level=6,
              tags=["statyczna"],
              title="MSBuild: budowanie zależy od tego, kto je uruchamia",
              prompt=(

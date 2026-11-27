@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.tasks._internal.ext import nums_all
 
 _T: list[Task] = [
-    Task(key="tool-umask", domain="narzedzia", difficulty=3, lang="pl", tags=["edge"],
+    Task(key="tool-umask", domain="narzedzia", level=4, lang="pl", tags=["edge"],
          title="Pułapka: umask a uprawnienia nowych plików",
          prompt=("Przy `umask 022` jakie uprawnienia (ósemkowo) dostanie nowy plik utworzony przez program "
                  "z domyślnym 666, a jaki nowy katalog (777)? Format: `plik: X, katalog: Y`."),

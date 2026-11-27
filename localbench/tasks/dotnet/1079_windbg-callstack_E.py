@@ -21,7 +21,7 @@ def _windbg_stack(text: str, _reference: str = '') -> tuple[float, str]:
     return (1.0 if good else 0.0), f'stos={stack}, brak_symboli={missing}, serwer={server}'
 
 _T: list[Task] = [
-    Task(key="windbg-callstack", domain="windbg", difficulty=2, tags=STATIC,
+    Task(key="windbg-callstack", domain="windbg", level=2, tags=STATIC,
              title="WinDbg: czytanie stosu",
              prompt=("Jak odczytać stos wywołań w WinDbg i co oznacza brak symboli? Podaj komendę "
                      "do załadowania symboli z serwera Microsoftu."),

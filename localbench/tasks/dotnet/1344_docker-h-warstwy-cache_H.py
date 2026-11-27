@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="docker-h-warstwy-cache", domain="docker", difficulty=3, tags=["edge", "statyczna"],
+    Task(key="docker-h-warstwy-cache", domain="docker", level=4, tags=["edge", "statyczna"],
              title="Docker: unieważnianie cache warstw (hard)",
              prompt=(
                  "W Dockerfile skopiowanie całego kontekstu następuje wcześniej niż "

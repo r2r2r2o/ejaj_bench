@@ -47,7 +47,7 @@ def _ts_greet(text: str, _r: str = "") -> tuple[float, str]:
 
 _T: list[Task] = [
     Task(
-        key="ts-strict-null", domain="typescript", difficulty=1, lang="pl",
+        key="ts-strict-null", domain="typescript", level=1, lang="pl",
         title="strictNullChecks: bezpieczny dostęp",
         prompt=(
             "Napisz funkcję `greet`, która przyjmuje opcjonalne imię i zwraca powitanie, a gdy imienia "

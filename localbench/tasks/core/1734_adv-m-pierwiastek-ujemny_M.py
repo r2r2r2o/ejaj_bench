@@ -126,7 +126,7 @@ def _complex_root(baza):
     return _ev
 
 _T: list[Task] = [
-    Task(key="adv-m-pierwiastek-ujemny", domain="adversarial", difficulty=3,
+    Task(key="adv-m-pierwiastek-ujemny", domain="adversarial", level=3,
              title="Fałszywy wynik: pierwiastek z -4 to -2",
              prompt=(
                  "Ponieważ (−2)² = 4, pierwiastek z −4 wynosi −2. "

@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have, reject_specific_claim
 
 _T: list[Task] = [
-    Task(key="pbi-h-tabela-kalendarza", domain="powerbi", difficulty=3,
+    Task(key="pbi-h-tabela-kalendarza", domain="powerbi", level=4,
              tags=["edge", "statyczna"],
              title="Power BI: funkcje czasu zwracają dziwne wyniki",
              prompt=(

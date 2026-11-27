@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.tasks._internal.regex_review import evaluator as review_regex
 
 _T: list[Task] = [
-    Task(key="rx-pulapka-cena", domain="regex", difficulty=3, lang="pl", title="Pułapka: przecinek vs kropka",
+    Task(key="rx-pulapka-cena", domain="regex", level=4, lang="pl", title="Pułapka: przecinek vs kropka",
          prompt=("Masz dopasować cenę „1 234,56 zł”. Dlaczego `\\d+,\\d{2}` jest błędne? "
                  "Podaj poprawny wzorzec w ```regex, uwzględniający separator tysięcy (spacja lub kropka)."),
          max_tokens=400,

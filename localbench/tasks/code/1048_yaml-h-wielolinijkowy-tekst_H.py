@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="yaml-h-wielolinijkowy-tekst", domain="yaml", difficulty=3, tags=["edge", "statyczna"],
+    Task(key="yaml-h-wielolinijkowy-tekst", domain="yaml", level=4, tags=["edge", "statyczna"],
              title="YAML: `|` a `>` (hard)",
              prompt=(
                  "W konfiguracji jest blok tekstu opisowego i skrypt wielolinijkowy. Czym różni się "

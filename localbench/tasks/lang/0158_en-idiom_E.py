@@ -12,7 +12,7 @@ EN_SYSTEM = "You are a precise English-language assistant. Answer only what is a
 
 _T: list[Task] = [
     Task(
-        key="en-idiom", domain="angielski", difficulty=2, lang="en", system=EN_SYSTEM,
+        key="en-idiom", domain="angielski", level=2, lang="en", system=EN_SYSTEM,
         title="Idiom comprehension",
         prompt=(
             "Explain what `to bite the bullet` means in one sentence and use it in a work-related example."

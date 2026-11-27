@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 
 _T: list[Task] = [
     Task(
-        key="debug-mutable-default", domain="debug", difficulty=2, lang="pl",
+        key="debug-mutable-default", domain="debug", level=2, lang="pl",
         title="Wspólny domyślny argument (mutable default)",
         prompt=(
             "Funkcja `add_item` ma klasyczny błąd: domyślna lista jest współdzielona między wywołaniami. "

@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="k8s-u-rola-i-uprawnienia", domain="kubernetes", difficulty=5,
+    Task(key="k8s-u-rola-i-uprawnienia", domain="kubernetes", level=6,
              tags=["statyczna"],
              title="Kubernetes: aplikacja ma uprawnienia, które pozwalają przejąć klaster",
              prompt=(

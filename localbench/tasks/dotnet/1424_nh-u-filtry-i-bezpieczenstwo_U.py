@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="nh-u-filtry-i-bezpieczenstwo", domain="nhibernate", difficulty=5,
+    Task(key="nh-u-filtry-i-bezpieczenstwo", domain="nhibernate", level=6,
              tags=["statyczna"],
              title="NHibernate: zapytanie zbudowane ze sklejania tekstu",
              prompt=(

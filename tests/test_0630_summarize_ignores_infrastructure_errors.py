@@ -15,9 +15,9 @@ def test_summarize_ignores_infrastructure_errors():
     from localbench.quality import summarize
 
     records = [
-        {"key": "a", "domain": "git", "difficulty": 1, "score": 1.0},
-        {"key": "b", "domain": "git", "difficulty": 2, "score": 0.0},
-        {"key": "c", "domain": "logo", "difficulty": 2, "score": 0.0, "error": True},
+        {"key": "a", "domain": "git", "score": 1.0},
+        {"key": "b", "domain": "git", "score": 0.0},
+        {"key": "c", "domain": "logo", "score": 0.0, "error": True},
     ]
     s = summarize(records)
     assert s["answered_tasks"] == 2

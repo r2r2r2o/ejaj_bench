@@ -24,7 +24,7 @@ def _dijkstra(text: str) -> tuple[float, str]:
     return round(hits / 5, 2), " | ".join(notes)
 
 _T: list[Task] = [
-    Task(key="alg-dijkstra-wynik", domain="algorytmy", difficulty=3, lang="pl",
+    Task(key="alg-dijkstra-wynik", domain="algorytmy", level=3, lang="pl",
          title="Algorytmy: Dijkstra — wynik",
          prompt=("Graf: A→B (4), A→C (1), C→B (2), C→D (5), B→D (1), D→E (3). Podaj najkrótsze odległości "
                  "z A do wszystkich wierzchołków. Format: `A: 0, B: X, C: Y, D: Z, E: W`."),

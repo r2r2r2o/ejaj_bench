@@ -26,7 +26,7 @@ def _error_provider(text: str, reference: str = '') -> tuple[float, str]:
     )
 
 _T: list[Task] = [
-    Task(key="winforms-h-errorprovider", domain="winforms", difficulty=3, tags=["edge", "statyczna"],
+    Task(key="winforms-h-errorprovider", domain="winforms", level=4, tags=["edge", "statyczna"],
              title="WinForms: wskazywanie błędnych pól",
              prompt=(
                  "W formularzu WinForms chcesz wskazywać błędy przy poszczególnych polach, bez "

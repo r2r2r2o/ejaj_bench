@@ -34,7 +34,7 @@ def _run_bash(script: str, data_files: dict[str, str], checks: list[tuple[str, s
     return run_bash_sandboxed(script, data_files, checks, timeout_s=timeout_s)
 
 _T: list[Task] = [
-    Task(key="linux-bash-real-parse", domain="linux", difficulty=3, lang="pl", title="Bash: parsowanie logów do CSV (realny test)",
+    Task(key="linux-bash-real-parse", domain="linux", level=3, lang="pl", title="Bash: parsowanie logów do CSV (realny test)",
          prompt=("Z pliku `app.log` wypisz linie `POZIOM liczba` (np. `ERROR 3`) dla każdego poziomu, "
                  "posortowane malejąco po liczbie. Format każdej linii: `POZIOM liczba`.\n"
                  "Przykładowe linie: `2026-11-10 10:00:01 INFO start`, `2026-11-10 10:00:02 ERROR db`, "

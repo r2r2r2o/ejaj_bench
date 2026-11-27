@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key='k8s-v-probe-a-ruchu', domain='kubernetes',
-             difficulty=4,
+             level=5,
              tags=['statyczna'],
              title='Kubernetes: gotowość a ruch do poda (V)',
              prompt='Nowy pod wstaje, ale nie dostaje ruchu, choć proces nasłuchuje. Kontrola żywotności przechodzi. Co decyduje o wysłaniu ruchu i jak to sprawdzić?',

@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="winforms-u-doevents", domain="winforms", tags=["statyczna"], difficulty=5,
+    Task(key="winforms-u-doevents", domain="winforms", tags=["statyczna"], level=6,
              title="WinForms: blokująca operacja w wątku interfejsu",
              prompt=(
                  "Długa operacja blokuje interfejs. Ktoś proponuje wywoływanie w pętli metody, która "

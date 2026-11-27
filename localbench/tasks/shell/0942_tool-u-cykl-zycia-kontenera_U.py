@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="tool-u-cykl-zycia-kontenera", domain="narzedzia", difficulty=5,
+    Task(key="tool-u-cykl-zycia-kontenera", domain="narzedzia", level=6,
              title="Narzędzia: kontener kończy pracę zaraz po starcie",
              prompt=(
                  "Kontener z aplikacją zatrzymuje się po sekundzie z kodem zero, choć na maszynie "

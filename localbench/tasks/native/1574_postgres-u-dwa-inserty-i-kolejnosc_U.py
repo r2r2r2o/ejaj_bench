@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key="postgres-u-dwa-inserty-i-kolejnosc", domain="postgres",
-             difficulty=5,
+             level=6,
              title="PostgreSQL: dwa inserty i numer, który nie istnieje (U)",
              prompt=(
                  "Dwie transakcje wstawiają wiersze do tabeli z kolumną `id GENERATED ALWAYS AS "

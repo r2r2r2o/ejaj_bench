@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="k8s-u-wielosrodowiskowa-konfiguracja", domain="kubernetes", difficulty=5,
+    Task(key="k8s-u-wielosrodowiskowa-konfiguracja", domain="kubernetes", level=6,
              tags=["statyczna"],
              title="Kubernetes: opisy zasobów rozjechały się między środowiskami",
              prompt=(

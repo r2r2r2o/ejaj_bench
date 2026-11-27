@@ -8,7 +8,7 @@ from __future__ import annotations
 from localbench.tasks import number_is, Task, register
 
 _T: list[Task] = [
-    Task(key="rozum-pulapka-wiek", domain="rozumowanie", difficulty=3,
+    Task(key="rozum-pulapka-wiek", domain="rozumowanie", level=4,
              title="Rozumowanie: pułapka wieku (trudne)",
              prompt=("Mama jest 4 razy starsza od córki. Za 20 lat będzie od niej 2 razy starsza. "
                      "Ile lat ma córka TERAZ? Uwaga: odpowiedź „5” jest pułapką — sprawdź, "

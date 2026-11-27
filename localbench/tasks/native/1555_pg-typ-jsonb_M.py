@@ -8,7 +8,7 @@ from __future__ import annotations
 from localbench.tasks import Task, register
 
 _T: list[Task] = [
-    Task(key="pg-typ-jsonb", domain="postgres", kind="postgres", difficulty=3,
+    Task(key="pg-typ-jsonb", domain="postgres", kind="postgres", level=3,
              title="PostgreSQL: jsonb i operator ->>",
              prompt=("Tabela `zdarzenia(id int, dane jsonb)` z wierszem "
                      "`(1, '{\"typ\":\"login\",\"czas\":12}')`. Wypisz `typ` z JSON-a jako tekst "

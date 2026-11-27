@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="rest-h-wersjonowanie", domain="rest", difficulty=3, tags=["edge", "statyczna"],
+    Task(key="rest-h-wersjonowanie", domain="rest", level=4, tags=["edge", "statyczna"],
              title="REST: wersjonowanie niezgodne wstecz",
              prompt=(
                  "Interfejs ma zmienić kształt odpowiedzi w sposób niezgodny wstecz. Porównaj "

@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="csv-v-naglowek-bez-naglowka", domain="csv", difficulty=4, tags=["statyczna"],
+    Task(key="csv-v-naglowek-bez-naglowka", domain="csv", level=5, tags=["statyczna"],
              title="CSV: plik z nagłówkiem i bez (very hard)",
              prompt=(
                  "W katalogu masz tysiące plików CSV od różnych klientów: część ma nagłówek, "

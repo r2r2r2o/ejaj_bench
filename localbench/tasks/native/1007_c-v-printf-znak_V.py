@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key='c-v-printf-znak', domain='c',
-             difficulty=4,
+             level=5,
              tags=[],
              title='C: printf czyta znak jako liczbę (V)',
              prompt='Funkcja wypisuje dla litery ogromną liczbę zamiast znaku. Kod jest poprawny składniowo. Co jest przyczyną i jak to naprawić?',

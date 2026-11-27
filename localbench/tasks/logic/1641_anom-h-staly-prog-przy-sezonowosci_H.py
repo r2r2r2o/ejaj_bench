@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key="anom-h-staly-prog-przy-sezonowosci", domain="anomalie",
-             difficulty=3, tags=["edge"],
+             level=4, tags=["edge"],
              title="Anomalie: ten sam próg na zimę i na lato (H)",
              prompt=(
                  "Alert ustawiono na „więcej niż 1000 zamówień na godzinę”. Zimą wyje prawie "

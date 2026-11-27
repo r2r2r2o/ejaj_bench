@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="grpc-h-strumien-wolny-konsument", domain="grpc", difficulty=3,
+    Task(key="grpc-h-strumien-wolny-konsument", domain="grpc", level=3,
              tags=["statyczna"],
              title="gRPC: strumień nie nadąża i serwer puchnie",
              prompt=(

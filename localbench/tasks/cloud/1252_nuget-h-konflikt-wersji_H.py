@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="nuget-h-konflikt-wersji", domain="nuget", difficulty=3,
+    Task(key="nuget-h-konflikt-wersji", domain="nuget", level=4,
              tags=["edge", "statyczna"],
              title="NuGet: dwie biblioteki żądają niezgodnych wersji",
              prompt=(

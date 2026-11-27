@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="aws-h-iam-polityka", domain="aws", difficulty=3, tags=["edge", "statyczna"],
+    Task(key="aws-h-iam-polityka", domain="aws", level=4, tags=["edge", "statyczna"],
              title="AWS: jawna odmowa i kolejność oceny IAM (hard)",
              prompt=(
                  "Tożsamość ma politykę zezwalającą na `s3:*`. Dołączono do niej drugi "

@@ -37,7 +37,7 @@ def _kontrprzyklad_monet(text: str, reference: str = '') -> tuple[float, str]:
     return 0.5 * (greedy_ok + better_ok), f'zachłanny={greedy_ok} | mniej monet={better_ok}'
 
 _T: list[Task] = [
-    Task(key='algorytmika-h-zachlanne-nie-optymalne', domain='algorytmika', difficulty=3, tags=["edge"],
+    Task(key='algorytmika-h-zachlanne-nie-optymalne', domain='algorytmika', level=4, tags=["edge"],
              title='Algorytmika: zachłanność nie jest optymalna (H)',
              prompt='Masz nieograniczoną liczbę monet o nominałach 1, 3 i 4. Znajdź dowolną całkowitą kwotę od 1 do 100, dla której wybieranie za każdym razem największej monety nieprzekraczającej reszty daje więcej monet niż inny rozkład. Podaj trzy linie: `Kwota: <liczba>`, `Zachłannie: <nominały>`, `Lepiej: <nominały>`. Wypisz każdą monetę osobno; nominały oddziel plusami albo przecinkami.',
              max_tokens=900,

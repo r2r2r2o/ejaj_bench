@@ -20,7 +20,7 @@ def _solid_lsp(text: str) -> tuple[float, str]:
 
 _T: list[Task] = [
     Task(
-        key="solid-lsp-isp", domain="programowanie", difficulty=3, lang="pl",
+        key="solid-lsp-isp", domain="programowanie", level=3, lang="pl",
         title="SOLID: LSP i ISP w praktyce",
         prompt=(
             "Interfejs `Worker` ma metody `work()` i `eat()`. Klasa `Robot` implementuje `eat()` jako "

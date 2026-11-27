@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key='msbuild-u-wlasciwosc-a-item', domain='msbuild',
-             difficulty=5,
+             level=6,
              tags=[],
              title='MSBuild: właściwość i element o tej samej nazwie (U)',
              prompt='Cel odwołuje się do nazwy, która raz zwraca wartość, a raz listę plików. Budowanie działa albo nie, w zależności od pliku wejściowego. Wyjaśnij różnicę i sposób diagnozy.',

@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="azure-h-identity-dostep", domain="azure", difficulty=3,
+    Task(key="azure-h-identity-dostep", domain="azure", level=3,
              tags=["statyczna"],
              title="Azure: aplikacja widzi magazyn, choć nikt jej nie dawał dostępu",
              prompt=(

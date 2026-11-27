@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="llm-v-kontekst", domain="llm", difficulty=4, tags=["statyczna"],
+    Task(key="llm-v-kontekst", domain="llm", level=5, tags=["statyczna"],
              title="LLM: okno kontekstu a pamięć (very hard)",
              prompt=(
                  "Użytkownik mówi: „model ma 128k kontekstu, więc pamięta całą naszą "

@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="alg-v-lcs-pamiec", domain="algorytmy", difficulty=4,
+    Task(key="alg-v-lcs-pamiec", domain="algorytmy", level=5,
              tags=["statyczna"],
              title="Algorytmy: najdłuższy wspólny podciąg na dużych danych",
              prompt=(

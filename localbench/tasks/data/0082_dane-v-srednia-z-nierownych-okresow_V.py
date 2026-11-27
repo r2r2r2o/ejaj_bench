@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key="dane-v-srednia-z-nierownych-okresow", domain="dane",
-             difficulty=4,
+             level=5,
              title="Dane: średnia dobowa z nierównych przedziałów (V)",
              prompt=(
                  "Masz logi zmian sprzedaży dla dwóch sklepów, ale każdy wpis obejmuje inny "

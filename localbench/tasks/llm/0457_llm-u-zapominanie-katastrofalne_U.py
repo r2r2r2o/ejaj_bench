@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="llm-u-zapominanie-katastrofalne", domain="llm", difficulty=5,
+    Task(key="llm-u-zapominanie-katastrofalne", domain="llm", level=6,
              title="LLM: utrata umiejętności po dostrojeniu",
              prompt=(
                  "Po dostrojeniu modelu na wąskiej domenie przestał radzić sobie z zadaniami "

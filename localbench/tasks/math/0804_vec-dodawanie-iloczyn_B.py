@@ -34,7 +34,7 @@ def _sum_dot(text: str) -> tuple[float, str]:
     return round(score, 2), f"suma={s_sum:.2f} | a·b={'ok' if ok_dot else 'NIE'}"
 
 _T: list[Task] = [
-    Task(key="vec-dodawanie-iloczyn", domain="wektory", difficulty=1, lang="pl",
+    Task(key="vec-dodawanie-iloczyn", domain="wektory", level=1, lang="pl",
          title="Wektory: suma i iloczyn skalarny",
          prompt=("Dane są wektory a = [1, 2, 3] i b = [4, −1, 2]. Podaj a + b oraz a·b. "
                  "Format: `suma: [x, y, z], a·b: <liczba>`."),

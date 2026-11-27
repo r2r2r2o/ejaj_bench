@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.tasks._internal.ext import git_eval
 
 _T: list[Task] = [
-    Task(key="git-real-tag", domain="git", difficulty=2, lang="pl", title="Git: tag wydania (realny test)",
+    Task(key="git-real-tag", domain="git", level=2, lang="pl", title="Git: tag wydania (realny test)",
          prompt=("W repozytorium z jednym commitem utwórz tag adnotowany `v2.0.0` z opisem `Wydanie 2.0`.\n"
                  "Zwróć polecenie w ```bash."),
          max_tokens=400,

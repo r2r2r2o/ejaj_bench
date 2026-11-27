@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="pbi-u-dane-w-czasie-rzeczywistym", domain="powerbi", difficulty=5,
+    Task(key="pbi-u-dane-w-czasie-rzeczywistym", domain="powerbi", level=6,
              tags=["statyczna"],
              title="Power BI: pulpit ma pokazywać dane na bieżąco",
              prompt=(

@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="anom-h-skoki-poziomu-a-pojedyncze-szczyty", domain="anomalie", difficulty=3,
+    Task(key="anom-h-skoki-poziomu-a-pojedyncze-szczyty", domain="anomalie", level=4,
              tags=["edge"],
              title="Anomalie: seria skoków to nie to samo co szum (H)",
              prompt=(

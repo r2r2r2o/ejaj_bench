@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.tasks._internal.ext import kw
 
 _T: list[Task] = [
-    Task(key="basic-planety", domain="wiedza", difficulty=1, lang="pl", title="Wiedza: planety Układu Słonecznego",
+    Task(key="basic-planety", domain="wiedza", level=1, lang="pl", title="Wiedza: planety Układu Słonecznego",
          prompt=("Wymień planety Układu Słonecznego w kolejności od Słońca, oddzielając przecinkami "
                  "(bez Plutona). Format: `Planety: A, B, ...`."),
          max_tokens=200,

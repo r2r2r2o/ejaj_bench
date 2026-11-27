@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key='llm-u-rag-nie-wystarcza', domain='llm',
-             difficulty=5,
+             level=6,
              tags=[],
              title='LLM: wyszukiwanie zwraca dokumenty, a model zmyśla (U)',
              prompt='System RAG wyszukuje właściwe fragmenty, ale model i tak podaje liczby, których w nich nie ma. Jakie są przyczyny i jak ograniczyć to zjawisko?',

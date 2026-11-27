@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="hurtownia-h-mostek-tabela", domain="hurtownia", difficulty=3, tags=["edge", "statyczna"],
+    Task(key="hurtownia-h-mostek-tabela", domain="hurtownia", level=4, tags=["edge", "statyczna"],
              title="Hurtownia: tabela mostkowa dla relacji wiele-do-wielu (hard)",
              prompt=(
                  "Jeden klient ma wielu opiekunów, a jeden opiekun wielu klientów, i to z historią "

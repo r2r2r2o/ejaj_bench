@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.tasks._internal.ext import has_num
 
 _T: list[Task] = [
-    Task(key="ds-kolejka-cykliczna", domain="struktury_danych", difficulty=3, lang="pl", tags=["edge"],
+    Task(key="ds-kolejka-cykliczna", domain="struktury_danych", level=4, lang="pl", tags=["edge"],
          title="Pułapka: kolejka cykliczna",
          prompt=("Kolejka cykliczna w tablicy rozmiaru 5 ma head = 4 i tail = 1 (indeksy, bez licznika). "
                  "head wskazuje następny element do odczytu, tail następne wolne miejsce do zapisu. "

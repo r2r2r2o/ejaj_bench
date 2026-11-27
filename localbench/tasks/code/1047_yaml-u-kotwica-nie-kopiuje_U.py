@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 import copy
 
 _T: list[Task] = [
-    Task(key="yaml-u-kotwica-nie-kopiuje", domain="yaml", difficulty=5, tags=["statyczna"],
+    Task(key="yaml-u-kotwica-nie-kopiuje", domain="yaml", level=6, tags=["statyczna"],
              title="YAML: alias to referencja, nie kopia (ultra hard)",
              prompt=(
                  "Wczytujesz YAML:\n"

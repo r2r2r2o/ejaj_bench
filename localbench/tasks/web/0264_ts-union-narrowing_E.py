@@ -45,7 +45,7 @@ def _ts_union_narrowing(text: str, _r: str = "") -> tuple[float, str]:
 
 _T: list[Task] = [
     Task(
-        key="ts-union-narrowing", domain="typescript", difficulty=2, lang="pl",
+        key="ts-union-narrowing", domain="typescript", level=2, lang="pl",
         title="Zawężanie typów unii",
         prompt=(
             "Masz typ `type Shape = { kind: 'circle'; r: number } | { kind: 'square'; a: number };`. "

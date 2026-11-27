@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="prog-h-wyszukiwanie-binarne-zla-granica", domain="programowanie", difficulty=3,
+    Task(key="prog-h-wyszukiwanie-binarne-zla-granica", domain="programowanie", level=4,
              tags=["edge"],
              title="Programowanie: wyszukiwanie binarne gubi element (H)",
              prompt=(

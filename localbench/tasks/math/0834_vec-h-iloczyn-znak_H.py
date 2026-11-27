@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="vec-h-iloczyn-znak", domain="wektory", difficulty=3, tags=["edge", "statyczna"],
+    Task(key="vec-h-iloczyn-znak", domain="wektory", level=4, tags=["edge", "statyczna"],
              title="Wektory: znak iloczynu skalarnego (hard)",
              prompt=(
                  "Co oznacza dodatni, a co ujemny iloczyn skalarny? Podaj interpretację geometryczną "

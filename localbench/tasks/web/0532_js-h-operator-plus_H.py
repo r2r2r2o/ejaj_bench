@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="js-h-operator-plus", domain="javascript", difficulty=3,
+    Task(key="js-h-operator-plus", domain="javascript", level=4,
              tags=["edge", "statyczna"],
              title="JavaScript: suma liczb wyszła jako tekst",
              prompt=(

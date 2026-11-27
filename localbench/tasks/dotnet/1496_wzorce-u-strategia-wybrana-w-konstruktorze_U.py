@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key="wzorce-u-strategia-wybrana-w-konstruktorze", domain="wzorce",
-             difficulty=5,
+             level=6,
              title="Wzorce: strategia wybrana raz, a wymagania się zmieniają (U)",
              prompt=(
                  "Klasa wybiera algorytm w konstruktorze na podstawie konfiguracji i trzyma go "

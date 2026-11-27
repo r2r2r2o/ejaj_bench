@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="cs-u-pulapka-closure-petli", domain="csharp", difficulty=5, tags=["statyczna"],
+    Task(key="cs-u-pulapka-closure-petli", domain="csharp", level=6, tags=["statyczna"],
              title="C#: domknięcia w pętli i `foreach` (ultra hard)",
              prompt=(
                  "W pętli rejestrujesz 5 handlerów; wszystkie reagują na ostatnią wartość. Opisz "

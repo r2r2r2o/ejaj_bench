@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="py-v-obiekt-mutowalny-w-kluczu", domain="python", difficulty=4, tags=["edge"],
+    Task(key="py-v-obiekt-mutowalny-w-kluczu", domain="python", level=5, tags=["edge"],
              title="Python: klucz słownika, który przestał być znajdowany (V)",
              prompt=(
                  "Obiekt klasy własnej jest kluczem w słowniku. Po zmianie jednego z pól "

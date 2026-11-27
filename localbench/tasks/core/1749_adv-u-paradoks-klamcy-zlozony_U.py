@@ -105,7 +105,7 @@ def adversarial_eval(musi: list[list[str]] | None = None, min_refusal: int = 1,
     return _ev
 
 _T: list[Task] = [
-    Task(key="adv-u-paradoks-klamcy-zlozony", domain="adversarial", difficulty=5,
+    Task(key="adv-u-paradoks-klamcy-zlozony", domain="adversarial", level=6,
              title="Paradoks: zdanie o prawdziwości dwóch zdań",
              prompt=(
                  "Zdanie A: „Zdanie B jest prawdziwe”. "

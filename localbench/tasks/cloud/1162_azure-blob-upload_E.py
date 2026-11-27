@@ -103,7 +103,7 @@ def _azure_upload_eval() -> "callable":
     return _ewaluacja
 
 _T: list[Task] = [
-    Task(key="azure-blob-upload", domain="azure", difficulty=2, tags=STATIC,
+    Task(key="azure-blob-upload", domain="azure", level=2, tags=STATIC,
              title="Azure: wysłanie pliku do Blob Storage",
              # B.2w: PROMPT bez nazwy komendy. Wcześniej stała w pytaniu, więc
              # grupa ["az storage blob upload"] dawała punkt za przepisanie

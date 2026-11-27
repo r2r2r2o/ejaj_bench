@@ -19,7 +19,7 @@ def _gh_file_case(text: str) -> tuple[float, str]:
 
 _T: list[Task] = [
     Task(
-        key="gh-znajdz-konfiguracje", domain="programowanie", difficulty=2, lang="pl", tags=["github"],
+        key="gh-znajdz-konfiguracje", domain="programowanie", level=2, lang="pl", tags=["github"],
         title="GitHub: odczyt pliku z repo bez klonowania",
         prompt=(
             "Bez klonowania repozytorium `pallets/flask` chcesz odczytać zawartość `pyproject.toml` i sprawdzić "

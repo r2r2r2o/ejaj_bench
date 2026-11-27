@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key="algorytmika-h-zla-funkcja-hashujaca", domain="algorytmika",
-             difficulty=3, tags=["edge"],
+             level=4, tags=["edge"],
              title="Algorytmika: słownik działa jak lista (H)",
              prompt=(
                  "Struktura z haszowaniem ma 10 000 elementów, a operacja wyszukiwania trwa "

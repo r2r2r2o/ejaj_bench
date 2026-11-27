@@ -16,7 +16,7 @@ def _eval_tautology(text: str) -> tuple[float, str]:
 
 _T: list[Task] = [
     Task(
-        key="logika-tabela-prawdy", domain="logika", difficulty=2,
+        key="logika-tabela-prawdy", domain="logika", level=2,
         title="Tabela prawdy i tautologia",
         prompt=(
             "Zbadaj formułę: (p ∧ q) → p. Czy jest tautologią? Odpowiedz `Tautologia: tak/nie` "

@@ -41,7 +41,7 @@ def _extract_script(text: str) -> str:
 AWK_DATA = {"dane.csv": "a,10\nb,20\nc,30\n"}
 
 _T: list[Task] = [
-    Task(key="linux-awk-suma", domain="linux", difficulty=2, lang="pl",
+    Task(key="linux-awk-suma", domain="linux", level=2, lang="pl",
          title="Linux: awk — suma kolumny",
          prompt=("Plik `dane.csv` ma dwie kolumny (nazwa, liczba). Napisz skrypt bash, który wypisze "
                  "sumę drugiej kolumny jako `SUMA: <suma>`. Zwróć kod w ```bash."),

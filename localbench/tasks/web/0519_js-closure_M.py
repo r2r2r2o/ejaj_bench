@@ -19,7 +19,7 @@ def _closure(text: str) -> tuple[float, str]:
     return sum(checks.values()) / len(checks), " | ".join(f"{k}={'ok' if v else 'NIE'}" for k, v in checks.items())
 
 _T: list[Task] = [
-    Task(key="js-closure", domain="javascript", difficulty=3, lang="pl", title="JS: domknięcie w pętli (edge)",
+    Task(key="js-closure", domain="javascript", level=3, lang="pl", title="JS: domknięcie w pętli (edge)",
          prompt=("Co wypisze poniższy kod i dlaczego? Podaj poprawioną wersję z `let`. Zwróć krótkie wyjaśnienie "
                  "oraz kod w ```js.\n\n```js\nfor (var i = 0; i < 3; i++) {\n  setTimeout(() => console.log(i), 0);\n}\n```"),
          max_tokens=500,

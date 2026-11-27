@@ -34,7 +34,7 @@ def _linear_system(text: str) -> tuple[float, str]:
     return round(0.5 * ok_x + 0.5 * ok_y, 2), f"x=3 {'ok' if ok_x else 'NIE'} | y=1 {'ok' if ok_y else 'NIE'}"
 
 _T: list[Task] = [
-    Task(key="mat-uklad-macierzowy", domain="macierze", difficulty=2, lang="pl",
+    Task(key="mat-uklad-macierzowy", domain="macierze", level=2, lang="pl",
          title="Macierze: układ równań",
          prompt=("Rozwiąż układ: 2x + y = 7, x − y = 2 (metodą macierzową lub przez podstawienie). "
                  "Format: `x = X, y = Y`."),

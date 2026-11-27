@@ -20,7 +20,7 @@ def _cli_s3(text: str) -> tuple[float, str]:
 
 _T: list[Task] = [
     Task(
-        key="aws-cli-s3", domain="aws", difficulty=1, lang="pl",
+        key="aws-cli-s3", domain="aws", level=1, lang="pl",
         title="AWS CLI: kopiowanie z filtrem",
         prompt=(
             "Napisz jedno polecenie AWS CLI, które wylistuje obiekty z `s3://acme-logs/2026/` starsze niż 30 dni "

@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.tasks._internal.ext import has_num
 
 _T: list[Task] = [
-    Task(key="mat-wyznacznik-2x2", domain="macierze", difficulty=1, lang="pl",
+    Task(key="mat-wyznacznik-2x2", domain="macierze", level=1, lang="pl",
          title="Macierze: wyznacznik 2×2",
          prompt="Podaj wyznacznik macierzy [[3, 8], [4, 6]]. Format: `det = <liczba>`.",
          max_tokens=250,

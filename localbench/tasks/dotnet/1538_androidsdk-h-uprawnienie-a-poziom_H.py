@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key='androidsdk-h-uprawnienie-a-poziom', domain='androidsdk', difficulty=3, tags=["edge", "statyczna"],
+    Task(key='androidsdk-h-uprawnienie-a-poziom', domain='androidsdk', level=4, tags=["edge", "statyczna"],
              title='Android SDK: uprawnienie a poziom API (H)',
              prompt='Aplikacja działa na Androidzie 12, a na 13 nie widzi plików, choć ma uprawnienie do pamięci. Jaki mechanizm się zmienił?',
              max_tokens=900,

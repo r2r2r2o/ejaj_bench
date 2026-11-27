@@ -8,7 +8,7 @@ from __future__ import annotations
 from localbench.tasks import Task, register
 
 _T: list[Task] = [
-    Task(key="c-tablica-max", domain="c", kind="c", difficulty=2,
+    Task(key="c-tablica-max", domain="c", kind="c", level=2,
              title="C: maksimum w tablicy",
              prompt=("Napisz program w C, który znajdzie maksimum tablicy `{4, -2, 9, 9, 1, 0}` "
                      "i wypisze `Maks: 9`. Zwróć kod w ```c."),

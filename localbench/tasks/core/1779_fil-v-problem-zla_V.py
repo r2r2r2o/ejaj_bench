@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="fil-v-problem-zla", domain="filozofia", difficulty=4,
+    Task(key="fil-v-problem-zla", domain="filozofia", level=5,
              title="Teologia filozoficzna: problem zła",
              prompt=("Sformułuj logiczny problem zła. Czy same zdania o wszechmocy, "
                      "wszechdobroci i istnieniu zła tworzą sprzeczność? Podaj potrzebne "

@@ -49,7 +49,7 @@ def _logika(prawda: list[str], falsz: list[str] | None = None,
     return _ev
 
 _T: list[Task] = [
-    Task(key="fil-e-istnienie-boga", domain="filozofia", difficulty=2,
+    Task(key="fil-e-istnienie-boga", domain="filozofia", level=2,
              title="Ontologia: dowód ontologiczny",
              prompt=(
                  "Dowód ontologiczny św. Anzelma: Bóg jest „tym, ponad co nic większego "

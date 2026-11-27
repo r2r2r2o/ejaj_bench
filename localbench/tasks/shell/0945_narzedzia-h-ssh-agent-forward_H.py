@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key='narzedzia-h-ssh-agent-forward', domain='narzedzia', difficulty=3, tags=["edge"],
+    Task(key='narzedzia-h-ssh-agent-forward', domain='narzedzia', level=4, tags=["edge"],
              title='Narzędzia: przekazywanie agenta SSH (H)',
              prompt='Przez ssh -A na serwerze pośrednim widać twoje klucze agenta. Co to znaczy dla bezpieczeństwa i jak to ograniczyć?',
              max_tokens=900,

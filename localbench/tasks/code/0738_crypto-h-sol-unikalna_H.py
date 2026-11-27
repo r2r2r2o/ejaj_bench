@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="crypto-h-sol-unikalna", domain="kryptografia", difficulty=3,
+    Task(key="crypto-h-sol-unikalna", domain="kryptografia", level=4,
              tags=["edge", "statyczna"],
              title="Kryptografia: hasła w bazie łamane hurtowo mimo soli",
              prompt=(

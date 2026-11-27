@@ -16,8 +16,17 @@
 #                                 # + sandbox + list + manifest
 #
 # Kody wyjścia: 0 = wszystko OK, 1 = co najmniej jedna bramka zawiodła.
-# `audit_answers.py` zwraca 1 przy niepustym `bad` — to OCZEKIWANE i jawnie
-# obsłużone poniżej, nie jest traktowane jako awaria.
+#
+# P0 (2026-11-26) — dwie zmiany w krokach 5/6:
+#   * `validate_tasks.py` wypisuje `INFRA_POMINIECIA: N`. Brak narzędzia
+#     (rg/kotlinc/PGlite/izolacja) jest POMINIĘCIEM, nie regresją wzorca —
+#     bramka pokazuje N, ale nie czerwieni się z tego powodu.
+#   * `audit_answers.py` to TERAZ TWARDA bramka semantyki, a nie „raport do
+#     sprawdzenia". Dawniej `rc=1` przy niepustym `bad` było traktowane jako
+#     OCZEKIWANE (czyli znane ~94% zaprzeczeń dostawało zielony build).
+#     Teraz wymagamy: zaprzeczenie_pct < 5, keyword_dump_mean < 0.34 i rc=0.
+#     Na obecnym rejestrze krok 6 jest CZERWONY — to zamierzone: bramka ma
+#     pilnować metryki, a nie tylko tego, że audyt się uruchomił.
 # ============================================================================
 set -uo pipefail
 
@@ -133,23 +142,36 @@ PY
 if [ $? -eq 0 ]; then ok "$(cat "$TMP/man.out")"; else zle "manifest: $(cat "$TMP/man.out" "$TMP/man.err")"; fi
 
 if [ "$QUICK" -eq 0 ]; then
-    krok "5. tools/validate_tasks.py"
+    krok "5. tools/validate_tasks.py (wzorce; INFRA = pominiecie, nie regresja)"
     "$PY" tools/validate_tasks.py > "$TMP/val.out" 2> "$TMP/val.err"
     RC=$?
+    INFRA=$(sed -n 's/^INFRA_POMINIECIA: \([0-9][0-9]*\).*/\1/p' "$TMP/val.out" | head -1)
+    INFRA="${INFRA:-0}"
+    PODSUM=$(grep -m1 '^Zadan:' "$TMP/val.out" || true)
     if [ "$RC" -eq 0 ] && grep -q "problemy: 0" "$TMP/val.out"; then
-        ok "$(tail -1 "$TMP/val.out")"
+        ok "$PODSUM | INFRASTRUKTURA=$INFRA (pominięte: brak narzędzia)"
     else
-        zle "validate (rc=$RC): $(tail -6 "$TMP/val.out") $(tail -6 "$TMP/val.err")"
+        zle "validate (rc=$RC, INFRASTRUKTURA=$INFRA): $(tail -8 "$TMP/val.out") $(tail -8 "$TMP/val.err")"
     fi
 
-    krok "6. tools/audit_answers.py (rc=1 przy niepustym bad jest OCZEKIWANY)"
+    krok "6. tools/audit_answers.py — TWARDA bramka semantyki (zaprzeczenie + keyword-dump)"
     "$PY" tools/audit_answers.py > "$TMP/aud.out" 2> "$TMP/aud.err"
     RC=$?
-    INFRA=$(grep -c "INFRASTRUKTURA" "$TMP/aud.out" || true)
-    if [ "$RC" -eq 1 ] && [ "$INFRA" -eq 0 ]; then
-        ok "$(tail -1 "$TMP/aud.out") | INFRASTRUKTURA=0"
+    METRIKA=$(grep -m1 '^AUDIT_METRICS:' "$TMP/aud.out" || true)
+    NEG=$(printf '%s\n' "$METRIKA" | sed -n 's/.*zaprzeczenie_pct=\([0-9.]*\).*/\1/p')
+    NEG_N=$(printf '%s\n' "$METRIKA" | sed -n 's/.*zaprzeczenie_n=\([0-9][0-9]*\).*/\1/p')
+    KD=$(printf '%s\n' "$METRIKA" | sed -n 's/.*keyword_dump_mean=\([0-9.]*\).*/\1/p')
+    KD_N=$(printf '%s\n' "$METRIKA" | sed -n 's/.*keyword_dump_n=\([0-9][0-9]*\).*/\1/p')
+    AUD_INFRA=$(printf '%s\n' "$METRIKA" | sed -n 's/.*infra=\([0-9][0-9]*\).*/\1/p')
+    # Progi: < 5% zadań akceptuje zaprzeczenie; średni wynik „same frazy" < 0.34.
+    # Wymagamy też niepustych próbek, żeby bramka nie przeszła „próżno".
+    # awk, bo bash nie porównuje liczb zmiennoprzecinkowych. Brak metryki = awaria.
+    PROGI_OK=$(awk -v n="${NEG:-999}" -v nn="${NEG_N:-0}" -v k="${KD:-999}" -v kn="${KD_N:-0}" \
+                    'BEGIN { print ((nn + 0) > 0 && (kn + 0) > 0 && (n + 0) < 5 && (k + 0) < 0.34) ? 1 : 0 }')
+    if [ "$RC" -eq 0 ] && [ -n "$METRIKA" ] && [ "$PROGI_OK" -eq 1 ]; then
+        ok "$METRIKA | INFRASTRUKTURA=${AUD_INFRA:-0} (pominięte: brak narzędzia)"
     else
-        zle "audit (rc=$RC, INFRASTRUKTURA=$INFRA): $(tail -8 "$TMP/aud.out") $(tail -8 "$TMP/aud.err")"
+        zle "audit (rc=$RC, zaprzeczenie_pct=${NEG:-BRAK}, keyword_dump_mean=${KD:-BRAK}, INFRASTRUKTURA=${AUD_INFRA:-0}). PROGI: zaprzeczenie < 5%, keyword-dump < 0.34, rc=0. $(grep -m1 '^Zadan:' "$TMP/aud.out") $(grep -m1 '^  zaprzeczenie:' "$TMP/aud.out") $(grep -m1 '^  keyword-dump:' "$TMP/aud.out") $(tail -6 "$TMP/aud.err")"
     fi
 fi
 

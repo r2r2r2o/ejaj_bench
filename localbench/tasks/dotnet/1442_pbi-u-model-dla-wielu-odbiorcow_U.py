@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="pbi-u-model-dla-wielu-odbiorcow", domain="powerbi", difficulty=5,
+    Task(key="pbi-u-model-dla-wielu-odbiorcow", domain="powerbi", level=6,
              tags=["statyczna"],
              title="Power BI: dziesięć raportów z osobnymi modelami tych samych danych",
              prompt=(

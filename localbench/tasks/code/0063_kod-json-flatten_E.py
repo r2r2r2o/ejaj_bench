@@ -11,7 +11,7 @@ PY_ONLY = "Zwróć tylko kod w jednym bloku ```python, bez wyjaśnień."
 
 _T: list[Task] = [
     Task(
-        key="kod-json-flatten", domain="kod", difficulty=2, lang="pl",
+        key="kod-json-flatten", domain="kod", level=2, lang="pl",
         title="Spłaszczanie zagnieżdżonego JSON",
         prompt=(
             "Napisz `flatten(obj)` zamieniające zagnieżdżony dict w płaski z kluczami łączonymi kropką "

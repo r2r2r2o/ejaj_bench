@@ -10,7 +10,7 @@ from localbench.static_eval import must_have
 
 _T: list[Task] = [
     Task(key='rest-u-idempotencja-put', domain='rest',
-             difficulty=5,
+             level=6,
              tags=[],
              title='REST: PUT wysłany dwa razy tworzy dwa zasoby (U)',
              prompt='Klient ponawia żądanie po timeoucie i w systemie powstają dwa zasoby. Metoda to PUT, a nie POST. Co jest niezgodne ze specyfikacją i jak to naprawić po stronie serwera?',

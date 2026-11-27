@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="en-u-register-shift", domain="angielski", difficulty=5, tags=["statyczna"],
+    Task(key="en-u-register-shift", domain="angielski", level=6, tags=["statyczna"],
              title="English: register shift formal ↔ informal (ultra hard)",
              prompt=(
                  "Przekształć mail „Hey, so we kinda need the report asap, can you like send it?” "

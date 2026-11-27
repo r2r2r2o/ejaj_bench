@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have, reject_specific_claim
 
 _T: list[Task] = [
-    Task(key="cs-h-string-vs-rozmiar", domain="csharp", difficulty=3, tags=["edge", "statyczna"],
+    Task(key="cs-h-string-vs-rozmiar", domain="csharp", level=4, tags=["edge", "statyczna"],
              title="C#: `Length` a liczba znaków (hard)",
              prompt=(
                  "Walidacja odrzuca tekst z emoji, bo `tekst.Length` jest większe niż limit, "

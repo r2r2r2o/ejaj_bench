@@ -33,7 +33,7 @@ def _labeled_nums(pairs: list[tuple[str, float]]):
     return _ev
 
 _T: list[Task] = [
-    Task(key="crypto-rsa-pulapka-phi", domain="kryptografia", difficulty=2, lang="pl", tags=["edge"],
+    Task(key="crypto-rsa-pulapka-phi", domain="kryptografia", level=2, lang="pl", tags=["edge"],
          title="Pułapka: φ(n) to nie n−1",
          prompt=("Mały RSA: p = 11, q = 13. Podaj φ(n) oraz najmniejsze dodatnie d dla e = 7 "
                  "spełniające e·d ≡ 1 (mod φ(n)) — kongruencja względem φ, nie λ. "

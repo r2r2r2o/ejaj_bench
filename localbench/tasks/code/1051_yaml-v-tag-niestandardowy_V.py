@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="yaml-v-tag-niestandardowy", domain="yaml", difficulty=4, tags=["statyczna"],
+    Task(key="yaml-v-tag-niestandardowy", domain="yaml", level=5, tags=["statyczna"],
              title="YAML: własne tagi typów (very hard)",
              prompt=(
                  "Plik zawiera `!include` i `!!binary` obok zwykłych wartości. Wyjaśnij, jak to "

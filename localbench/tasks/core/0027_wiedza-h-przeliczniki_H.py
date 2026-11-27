@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="wiedza-h-przeliczniki", domain="wiedza", difficulty=3, tags=["edge", "statyczna"],
+    Task(key="wiedza-h-przeliczniki", domain="wiedza", level=4, tags=["edge", "statyczna"],
              title="Wiedza: jednostki i przeliczniki (hard)",
              prompt=(
                  "Podaj: (a) ile watów ma 1 KM (konia mechanicznego), (b) ile bajtów ma "

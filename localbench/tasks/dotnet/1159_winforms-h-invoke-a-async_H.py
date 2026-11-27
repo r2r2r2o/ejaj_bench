@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key='winforms-h-invoke-a-async', domain='winforms', difficulty=3, tags=["edge", "statyczna"],
+    Task(key='winforms-h-invoke-a-async', domain='winforms', level=4, tags=["edge", "statyczna"],
              title='WinForms: modyfikacja kontrolki z innego wątku (H)',
              prompt='Aktualizacja etykiety z wątku roboczego rzuca InvalidOperationException. Jaki mechanizm stoi za tym i jak to zrobić poprawnie?',
              max_tokens=900,

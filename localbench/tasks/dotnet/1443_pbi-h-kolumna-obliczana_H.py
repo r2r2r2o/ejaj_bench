@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have, reject_specific_claim
 
 _T: list[Task] = [
-    Task(key="pbi-h-kolumna-obliczana", domain="powerbi", difficulty=3,
+    Task(key="pbi-h-kolumna-obliczana", domain="powerbi", level=4,
              tags=["edge", "statyczna"],
              title="Power BI: kolumna obliczana nie widzi danych z drugiej tabeli",
              prompt=(

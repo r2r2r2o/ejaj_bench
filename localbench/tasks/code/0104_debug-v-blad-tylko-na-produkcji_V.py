@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="debug-v-blad-tylko-na-produkcji", domain="debug", difficulty=4, tags=["statyczna"],
+    Task(key="debug-v-blad-tylko-na-produkcji", domain="debug", level=5, tags=["statyczna"],
              title="Debug: działa lokalnie, pada na produkcji (very hard)",
              prompt=(
                  "Testy przechodzą, lokalnie działa, na produkcji błąd. Jakie klasy przyczyn "

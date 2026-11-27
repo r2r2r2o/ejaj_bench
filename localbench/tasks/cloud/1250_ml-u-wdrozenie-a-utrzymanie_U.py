@@ -9,7 +9,7 @@ from localbench.tasks import Task, register
 from localbench.static_eval import must_have
 
 _T: list[Task] = [
-    Task(key="ml-u-wdrozenie-a-utrzymanie", domain="ml", difficulty=5,
+    Task(key="ml-u-wdrozenie-a-utrzymanie", domain="ml", level=6,
              tags=["statyczna"],
              title="ML: prototyp w notesie, a produkt w systemie",
              prompt=(

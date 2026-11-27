@@ -17,7 +17,7 @@ def _resistance(text: str) -> tuple[float, str]:
     return (1.0 if ok else 0.0), ("0,85 Ω" if ok else f"oczekiwano 0,85 Ω, jest {body[:60]!r}")
 
 _T: list[Task] = [
-    Task(key="fiz-opor-przewodu", domain="fizyka", difficulty=3, lang="pl", title="Fizyka: opór przewodu",
+    Task(key="fiz-opor-przewodu", domain="fizyka", level=3, lang="pl", title="Fizyka: opór przewodu",
          prompt=("Przewód miedziany o długości 100 m i przekroju 2 mm². Rezystywność miedzi 0,017 Ω·mm²/m. "
                  "Ile wynosi opór? Format: `R = <liczba> Ω`."),
          max_tokens=400,
