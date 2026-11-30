@@ -11,11 +11,12 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 
 def test_kontekst_jest_czyszczony_przed_kazdym_zadaniem():
-    """Każde zadanie: nowa rozmowa, cache_prompt=false, n_keep=0, reset slotów.
+    """Sprawdza wyłącznie deklaracje w kodzie wywołującym, nie działanie serwera.
 
-    Po refaktorze na tryb równoległy obsługa jednego zadania żyje w `_run_one_task`,
-    a nie w `run_quality` — test sprawdza więc OBIE funkcje razem, żeby nie przestał
-    pilnować tego, co ma pilnować.
+    Po refaktorze obsługa jednego zadania żyje w `_run_one_task`. Tekstowe
+    asercje nie dowodzą resetu ani wysłania `cache_prompt` w każdym endpoincie:
+    natywny v0 tego pola nie przekazuje. `test_v3_blok13_izolacja_transport.py`
+    porównuje ścieżki na fikcyjnym transporcie, ale nie weryfikuje serwera.
     """
     import inspect
 

@@ -21,6 +21,10 @@ SCRIPT = Path(__file__).resolve()
 ROOT = SCRIPT.parent.parent
 RUN_ID = re.compile(r"\d{8}T\d{6}Z-[0-9a-f]{12}")
 PGLITE_HELPER = "tools/pg/plan_polynomial.mjs"
+V3_RUNTIME_EXTRAS = (
+    "localbench/cli_types.py", "localbench/quality_deps.py", "localbench/result_reader.py",
+    "localbench/resume_coverage.py", "manifest/task-spec-v3.json",
+)
 DEFAULT_VENV = ".venvs/localbench"
 # Tak jak _tool() workera: szukamy systemowego setpriv, nie pliku z kopiowanego repo.
 WORKER_PATH = "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
@@ -82,6 +86,7 @@ def excluded(rel: PurePosixPath) -> bool:
                          ".ssh", ".aws", ".netrc"}
                 or any(p == ".env" or p.startswith(".env.") for p in parts)
                 or rel.suffix.lower() in {".pem", ".key", ".pfx", ".gguf", ".exe", ".dll"}
+                or rel.parts[0].lower() in {"implementacja_v3", "raporty_wsl"}
                 or rel.parts[:2] in {("tools", "node"), ("tools", "mingw64"),
                                      ("tools", "jdk"), ("tools", "kotlinc")})
 
@@ -92,6 +97,18 @@ def source_files(root: Path, includes: list[str]) -> list[str]:
     explicitly_added = {relative_path(p) for p in includes}
     if (root / PGLITE_HELPER).is_file():
         files.add(PGLITE_HELPER)  # wymagany import runnera, nawet gdy jeszcze nie jest śledzony
+    # Launcher kopiuje bieżącą zawartość plików śledzonych. Podczas pracy nad
+    # v3 może więc już kopiować nowe importy, ale indeks nadal nie zna pakietu.
+    # Dołącz wyłącznie pliki źródłowe pakietu i jawne zależności tej migracji.
+    v3 = PurePosixPath("localbench/v3")
+    package_dir = repo_path(root, v3)
+    if package_dir.is_dir() and (package_dir / "__init__.py").is_file():
+        additions = [v3 / p.name for p in package_dir.glob("*.py") if p.stem.isidentifier()]
+        additions.extend(PurePosixPath(p) for p in V3_RUNTIME_EXTRAS)
+        for rel in additions:
+            if not repo_path(root, rel).is_file():
+                raise ValueError(f"Niekompletne źródła v3 dla WSL: brak {rel}")
+            files.add(rel.as_posix())
     for rel in explicitly_added:
         if excluded(rel) or not repo_path(root, rel).is_file():
             raise ValueError(f"--include: brak zwykłego pliku projektu albo plik wykluczony: {rel}")
@@ -424,8 +441,8 @@ def check_wsl(wsl: list[str], runtime: str) -> list[str]:
     if not m:
         errors.append(f"nie można uruchomić {runtime}: {version or 'brak interpretera'}. "
                       "Sprawdź --python (możesz użyć ~/...) albo pomiń tę opcję i dodaj --prepare.")
-    elif tuple(map(int, m.groups())) < (3, 11):
-        errors.append(f"{runtime}: {version}; wymagany Python 3.11+")
+    elif tuple(map(int, m.groups())) < (3, 13):
+        errors.append(f"{runtime}: {version}; wymagany Python 3.13+")
     help_text = output("/usr/bin/env", f"PATH={WORKER_PATH}", "setpriv", "--help")
     missing = [flag for flag in ("--landlock-access", "--seccomp-filter") if flag not in help_text]
     if missing:
@@ -471,6 +488,8 @@ def windows_main(argv: list[str]) -> int:
     pos = argv.index("--") if "--" in argv else len(argv)
     opt = parser.parse_args(argv[:pos])
     args = argv[pos + 1:]
+    if sys.version_info < (3, 13):
+        parser.error("launcher wymaga Pythona 3.13 lub nowszego na Windows")
     if opt.recover:
         if not RUN_ID.fullmatch(opt.recover) or args or opt.prepare or opt.include:
             parser.error("--recover wymaga ID przebiegu i nie przyjmuje argumentów benchmarku")

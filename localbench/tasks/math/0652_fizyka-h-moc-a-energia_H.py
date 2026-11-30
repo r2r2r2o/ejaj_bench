@@ -1,3 +1,20 @@
+# === TASK-SPEC-V3 BEGIN (kolejnosc 3->1->2) ===
+# interface_version=task-spec-v3
+# key=fizyka-h-moc-a-energia
+# verifier_kind=consistency
+# execution_requirement=none
+# capability_group=matematyka_statystyka
+# answer_schema={"max_chars":2000,"typ":"string","wynik_pole":"wynik"}
+# answerable=true
+# answerability_status=heuristic_unverified
+# calibration_status=uncalibrated
+# channel_a_schema={"additionalProperties":false,"properties":{"pewnosc":{"type":"number"},"wynik":{"type":"string"}},"required":["wynik","pewnosc"],"type":"object"}
+# self_grade_weight_in_ranking=0.0
+# self_grade_context_requirement=context_cleared
+# forbidden_in_prompt_sha256=e3b0c44298fc1c14
+# leakage_clean=true
+# leakage_shape=tekst
+# === TASK-SPEC-V3 END ===
 """fizyka-h-moc-a-energia — Fizyka: moc a energia (H)
 
 Poziom H (hard). Plik wygenerowany w podziale P3
@@ -20,7 +37,7 @@ _T: list[Task] = [
                  ['dżul', 'dzul', 'wat', 'praca przez czas', 'praca / czas'],
              ]),
              solution='Praca jest TA SAMA (to założenie zadania), a moc to praca przez czas (P = W/t). Pierwszy silnik: W/2, drugi: W/10 — PIERWSZY ma więc PIĘĆ RAZY większą moc (10/2 = 5). Jednostki: praca w DŻULACH, moc w WATACH (1 W = 1 J/s). Pułapka potoczna: „mocniejszy silnik wykona więcej pracy” — nie, mocniejszy wykona tę samą pracę SZYBCIEJ. Drugą stroną jest sprawność: silnik o większej mocy nie musi być sprawniejszy — moc mówi o tempie, sprawność o stratach.',
-             expect='Pierwszy ma 5× większą moc (P = W/t przy tej samej pracy). Praca jest identyczna; moc mówi o tempie, nie o ilości pracy.')
+             expect='Pierwszy ma 5 razy większą moc (P = W/t); praca jest ta sama. Moc mówi o tempie, nie o ilości pracy.')
 ]
 
 

@@ -1,3 +1,20 @@
+# === TASK-SPEC-V3 BEGIN (kolejnosc 3->1->2) ===
+# interface_version=task-spec-v3
+# key=asp-controller
+# verifier_kind=exec
+# execution_requirement=if_cs_compile
+# capability_group=kod_natywny_dotnet
+# answer_schema={"max_chars":2000,"typ":"string","wynik_pole":"wynik"}
+# answerable=true
+# answerability_status=heuristic_unverified
+# calibration_status=uncalibrated
+# channel_a_schema={"additionalProperties":false,"properties":{"pewnosc":{"type":"number"},"wynik":{"type":"string"}},"required":["wynik","pewnosc"],"type":"object"}
+# self_grade_weight_in_ranking=0.0
+# self_grade_context_requirement=context_cleared
+# forbidden_in_prompt_sha256=e3b0c44298fc1c14
+# leakage_clean=true
+# leakage_shape=kod
+# === TASK-SPEC-V3 END ===
 """asp-controller — ASP.NET Core: kontroler REST
 
 Poziom E (easy). Plik wygenerowany w podziale P3
@@ -68,7 +85,33 @@ public class TasksController : ControllerBase
     }
 }
 """,
-        expect="ApiController + CreatedAtAction + NotFound + async",
+        expect="""
+[ApiController]
+[Route("api/tasks")]
+public class TasksController : ControllerBase
+{
+    private readonly ITaskService _service;
+    public TasksController(ITaskService service) => _service = service;
+
+    [HttpGet]
+    public async Task<ActionResult<List<TaskDto>>> GetAll(CancellationToken ct)
+        => Ok(await _service.GetAllAsync(ct));
+
+    [HttpGet("{id:int}")]
+    public async Task<ActionResult<TaskDto>> GetById(int id, CancellationToken ct)
+    {
+        var task = await _service.GetAsync(id, ct);
+        return task is null ? NotFound() : Ok(task);
+    }
+
+    [HttpPost]
+    public async Task<ActionResult<TaskDto>> Create([FromBody] CreateTaskDto dto, CancellationToken ct)
+    {
+        var created = await _service.CreateAsync(dto, ct);
+        return CreatedAtAction(nameof(GetById), new { id = created.Id }, created);
+    }
+}
+""",
     )
 ]
 

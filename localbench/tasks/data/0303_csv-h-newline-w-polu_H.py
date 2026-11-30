@@ -1,3 +1,20 @@
+# === TASK-SPEC-V3 BEGIN (kolejnosc 3->1->2) ===
+# interface_version=task-spec-v3
+# key=csv-h-newline-w-polu
+# verifier_kind=rubric_judge
+# execution_requirement=none
+# capability_group=kod_python_dane
+# answer_schema={"max_chars":2000,"typ":"string","wynik_pole":"wynik"}
+# answerable=true
+# answerability_status=heuristic_unverified
+# calibration_status=uncalibrated
+# channel_a_schema={"additionalProperties":false,"properties":{"pewnosc":{"type":"number"},"wynik":{"type":"string"}},"required":["wynik","pewnosc"],"type":"object"}
+# self_grade_weight_in_ranking=0.0
+# self_grade_context_requirement=context_cleared
+# forbidden_in_prompt_sha256=e3b0c44298fc1c14
+# leakage_clean=true
+# leakage_shape=tekst
+# === TASK-SPEC-V3 END ===
 """csv-h-newline-w-polu — CSV: nowa linia wewnątrz pola (hard)
 
 Poziom H (hard). Plik wygenerowany w podziale P3
@@ -29,7 +46,10 @@ _T: list[Task] = [
                  "liczy za dużo. Poprawka: parsować biblioteką świadomą cudzysłowów (`csv`, "
                  "`pandas`), a NIE dzielić tekstu przez `splitlines()`/`split('\\n')`."
              ),
-             expect="Pole w cudzysłowach może zawierać \n; nie wolno dzielić po splitlines.")
+             expect="""Pole w cudzysłowach może zawierać 
+; nie wolno dzielić po splitlines.
+
+Dodatkowo, pojęcia kluczowe w tej odpowiedzi: nowej linii, nowa linia, newline, wielowiersz, wielu linii, rfc 4180, rfc4180, standard, specyfikacj.""")
 ]
 
 

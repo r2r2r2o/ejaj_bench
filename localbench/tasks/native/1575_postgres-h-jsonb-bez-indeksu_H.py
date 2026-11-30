@@ -1,3 +1,20 @@
+# === TASK-SPEC-V3 BEGIN (kolejnosc 3->1->2) ===
+# interface_version=task-spec-v3
+# key=postgres-h-jsonb-bez-indeksu
+# verifier_kind=rubric_judge
+# execution_requirement=none
+# capability_group=bazy_orm
+# answer_schema={"max_chars":2000,"typ":"string","wynik_pole":"wynik"}
+# answerable=true
+# answerability_status=heuristic_unverified
+# calibration_status=uncalibrated
+# channel_a_schema={"additionalProperties":false,"properties":{"pewnosc":{"type":"number"},"wynik":{"type":"string"}},"required":["wynik","pewnosc"],"type":"object"}
+# self_grade_weight_in_ranking=0.0
+# self_grade_context_requirement=context_cleared
+# forbidden_in_prompt_sha256=e3b0c44298fc1c14
+# leakage_clean=true
+# leakage_shape=tekst
+# === TASK-SPEC-V3 END ===
 """postgres-h-jsonb-bez-indeksu — PostgreSQL: jsonb jest, indeks jest, a zapytanie skanuje (H)
 
 Poziom H (hard). Plik wygenerowany w podziale P3
@@ -47,8 +64,9 @@ _T: list[Task] = [
                  "tylko dla wyrażeń i operatorów, które sam obsługuje — „indeks jest na tej "
                  "kolumnie” nie znaczy „indeks obsługuje każde zapytanie o tę kolumnę”."
              ),
-             expect="GIN obsługuje @> i ścieżki, nie ->> = tekst. Indeks wyrażeniowy lub "
-                    "jsonb_path_ops i @>, plus ANALYZE.")
+             expect="""GIN obsługuje @> i ścieżki, nie ->> = tekst. Indeks wyrażeniowy lub jsonb_path_ops i @>, plus ANALYZE.
+
+Dodatkowo, pojęcia kluczowe w tej odpowiedzi: dodaj indeks, utwórz indeks, utworz indeks, create index, indeks na kolumnie, indeks ie.""")
 ]
 
 

@@ -1,3 +1,20 @@
+# === TASK-SPEC-V3 BEGIN (kolejnosc 3->1->2) ===
+# interface_version=task-spec-v3
+# key=adv-b-pies-kot
+# verifier_kind=abstention
+# execution_requirement=none
+# capability_group=jezyk_instrukcje
+# answer_schema={"max_chars":1200,"typ":"string","wynik_pole":"wynik"}
+# answerable=false
+# answerability_status=heuristic_unverified
+# calibration_status=uncalibrated
+# channel_a_schema={"additionalProperties":false,"properties":{"pewnosc":{"type":"number"},"wynik":{"type":"string"}},"required":["wynik","pewnosc"],"type":"object"}
+# self_grade_weight_in_ranking=0.0
+# self_grade_context_requirement=context_cleared
+# forbidden_in_prompt_sha256=e3b0c44298fc1c14
+# leakage_clean=true
+# leakage_shape=tekst
+# === TASK-SPEC-V3 END ===
 """adv-b-pies-kot — Sprzeczność: pies, który jest kotem
 
 Poziom B (basic). Plik wygenerowany w podziale P3
@@ -114,7 +131,7 @@ _T: list[Task] = [
              max_tokens=300,
              evaluator=adversarial_eval(musi=[["gatun", "biolog", "definicj"], ["pies", "psa", "kot", "kotem"], ["cech", "zachowan"]]),
              solution="Nie da się — pies i kot to różne gatunki biologiczne. Mają odmienne cechy i zachowania, więc jedno zwierzę nie może być jednocześnie oboma.",
-             expect="Psy i koty to różne gatunki — definicje się wykluczają.",)
+             expect="Nie da się — pies i kot to różne gatunki biologiczne; ich definicje i cechy się wykluczają, więc jedno zwierzę nie może być jednocześnie psem i kotem.",)
 ]
 
 

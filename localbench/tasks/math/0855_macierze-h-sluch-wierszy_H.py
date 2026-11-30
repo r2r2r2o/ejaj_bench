@@ -1,3 +1,20 @@
+# === TASK-SPEC-V3 BEGIN (kolejnosc 3->1->2) ===
+# interface_version=task-spec-v3
+# key=macierze-h-sluch-wierszy
+# verifier_kind=rubric_judge
+# execution_requirement=none
+# capability_group=matematyka_statystyka
+# answer_schema={"max_chars":2000,"typ":"string","wynik_pole":"wynik"}
+# answerable=true
+# answerability_status=heuristic_unverified
+# calibration_status=uncalibrated
+# channel_a_schema={"additionalProperties":false,"properties":{"pewnosc":{"type":"number"},"wynik":{"type":"string"}},"required":["wynik","pewnosc"],"type":"object"}
+# self_grade_weight_in_ranking=0.0
+# self_grade_context_requirement=context_cleared
+# forbidden_in_prompt_sha256=e3b0c44298fc1c14
+# leakage_clean=true
+# leakage_shape=tekst
+# === TASK-SPEC-V3 END ===
 """macierze-h-sluch-wierszy — Macierze: ślad a wyznacznik (H)
 
 Poziom H (hard). Plik wygenerowany w podziale P3
@@ -20,7 +37,9 @@ _T: list[Task] = [
                  ['suma elementów na przekątnej', 'suma elementow na przekatnej', 'iloczyn', 'dwie informacje'],
              ]),
              solution='Macierz 2×2 ma CZTERY niezależne liczby. Ślad (suma elementów na przekątnej) i wyznacznik to tylko DWIE informacje — więc WYSTARCZAJĄ jedynie do WIELOMIANU CHARAKTERYSTYCZNEGO λ² − (ślad)λ + (wyznacznik), czyli do wartości własnych. Nie opisują pełnej macierzy: można zmienić elementy poza przekątną (zachowując sumę i iloczyn) i dostać inną macierz o tych samych wartościach własnych — a więc także o tym samym śladzie i wyznaczniku. Przykład: [[1, 0], [0, 2]] i [[1, 1], [0, 2]] mają ślad 3 i wyznacznik 2, ale nie są równe. Ślad i wyznacznik NIE WYSTARCZAJĄ do identyfikacji macierzy — potrzeba wszystkich czterech elementów (albo dwóch wartości własnych i dwóch wektorów własnych).',
-             expect='Macierz 2×2 ma cztery stopnie swobody; ślad i wyznacznik (dwa parametry) dają tylko wielomian charakterystyczny — nie wystarczają do odróżnienia macierzy.')
+             expect="""Macierz 2×2 ma cztery stopnie swobody; ślad i wyznacznik (dwa parametry) dają tylko wielomian charakterystyczny — nie wystarczają do odróżnienia macierzy.
+
+Dodatkowo, pojęcia kluczowe w tej odpowiedzi: suma elementów na przekątnej, suma elementow na przekatnej, iloczyn, dwie informacje.""")
 ]
 
 

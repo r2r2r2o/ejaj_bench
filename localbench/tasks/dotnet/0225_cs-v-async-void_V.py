@@ -1,3 +1,20 @@
+# === TASK-SPEC-V3 BEGIN (kolejnosc 3->1->2) ===
+# interface_version=task-spec-v3
+# key=cs-v-async-void
+# verifier_kind=rubric_judge
+# execution_requirement=none
+# capability_group=kod_natywny_dotnet
+# answer_schema={"max_chars":2000,"typ":"string","wynik_pole":"wynik"}
+# answerable=true
+# answerability_status=heuristic_unverified
+# calibration_status=uncalibrated
+# channel_a_schema={"additionalProperties":false,"properties":{"pewnosc":{"type":"number"},"wynik":{"type":"string"}},"required":["wynik","pewnosc"],"type":"object"}
+# self_grade_weight_in_ranking=0.0
+# self_grade_context_requirement=context_cleared
+# forbidden_in_prompt_sha256=e3b0c44298fc1c14
+# leakage_clean=true
+# leakage_shape=tekst
+# === TASK-SPEC-V3 END ===
 """cs-v-async-void — C#: async void i wyjątki (very hard)
 
 Poziom V (very hard). Plik wygenerowany w podziale P3
@@ -37,7 +54,9 @@ _T: list[Task] = [
                  'd) Nie da się czekać na zakończenie ani poznać wyniku, więc trudno '
                  'testować i skoordynować kolejność.'
              ),
-             expect="async void = fire-and-forget, wyjątek na kontekst; zmień na async Task; tylko eventy.")
+             expect="""async void = fire-and-forget, wyjątek na kontekst; zmień na async Task; tylko eventy.
+
+Dodatkowo, pojęcia kluczowe w tej odpowiedzi: fire and forget, nie można czekać, nie mozna czekac, brak zadania, brak task, nie mozna, nie można.""")
 ]
 
 

@@ -1,3 +1,20 @@
+# === TASK-SPEC-V3 BEGIN (kolejnosc 3->1->2) ===
+# interface_version=task-spec-v3
+# key=kod-v-serializacja-nie-zgodna-miedzy-wersjami
+# verifier_kind=rubric_judge
+# execution_requirement=none
+# capability_group=kod_python_dane
+# answer_schema={"max_chars":2000,"typ":"string","wynik_pole":"wynik"}
+# answerable=true
+# answerability_status=heuristic_unverified
+# calibration_status=uncalibrated
+# channel_a_schema={"additionalProperties":false,"properties":{"pewnosc":{"type":"number"},"wynik":{"type":"string"}},"required":["wynik","pewnosc"],"type":"object"}
+# self_grade_weight_in_ranking=0.0
+# self_grade_context_requirement=context_cleared
+# forbidden_in_prompt_sha256=e3b0c44298fc1c14
+# leakage_clean=true
+# leakage_shape=tekst
+# === TASK-SPEC-V3 END ===
 """kod-v-serializacja-nie-zgodna-miedzy-wersjami — Kod: nowa wersja czyta dane starej i gubi pola (V)
 
 Poziom V (very hard). Plik wygenerowany w podziale P3
@@ -42,8 +59,9 @@ _T: list[Task] = [
                  "Nigdy odwrotnie: „dodam wymagane pole i wszyscy się dostosują” działa tylko "
                  "przy wdrożeniu zatrzymującym cały ruch."
              ),
-             expect="Pole wymagane łamie zgodność wstecz; powinno być opcjonalne z domyślną "
-                    "wartością, nieznane pola ignorowane, kontrakt wersjonowany.")
+             expect="""Pole wymagane łamie zgodność wstecz; powinno być opcjonalne z domyślną wartością, nieznane pola ignorowane, kontrakt wersjonowany.
+
+Dodatkowo, pojęcia kluczowe w tej odpowiedzi: kompatybiln wstecz, kompatybiln, zgodnoś wstecz, zgodnos wstecz, zgodn w obie stron, zgodn w dwie stron, okres przejściow, okres przejsciow, zaostrz, dopiero po, wszyscy producenci, wdrożeniu zatrzymującym, wdrozeniu zatrzymujacym.""")
 ]
 
 

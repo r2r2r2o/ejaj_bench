@@ -6,4 +6,9 @@ Warstwy pomiaru:
   * swe     - mini-SWE: agent dostaje repozytorium i musi naprawic kod tak, by przeszly ukryte testy
 """
 
+import sys
+
+if sys.version_info < (3, 13):
+    raise RuntimeError("localbench wymaga Pythona 3.13 lub nowszego")
+
 __version__ = "1.0.0"

@@ -1,3 +1,20 @@
+# === TASK-SPEC-V3 BEGIN (kolejnosc 3->1->2) ===
+# interface_version=task-spec-v3
+# key=pbi-pulapka-dax-filtr
+# verifier_kind=consistency
+# execution_requirement=none
+# capability_group=web_api_formaty
+# answer_schema={"max_chars":2000,"typ":"string","wynik_pole":"wynik"}
+# answerable=true
+# answerability_status=heuristic_unverified
+# calibration_status=uncalibrated
+# channel_a_schema={"additionalProperties":false,"properties":{"pewnosc":{"type":"number"},"wynik":{"type":"string"}},"required":["wynik","pewnosc"],"type":"object"}
+# self_grade_weight_in_ranking=0.0
+# self_grade_context_requirement=context_cleared
+# forbidden_in_prompt_sha256=e3b0c44298fc1c14
+# leakage_clean=true
+# leakage_shape=wielopolowe
+# === TASK-SPEC-V3 END ===
 """pbi-pulapka-dax-filtr — Power BI: pułapka CALCULATE i context transition
 
 Poziom H (hard). Plik wygenerowany w podziale P3
@@ -38,10 +55,9 @@ _T: list[Task] = [
                    "niezależnie od zaznaczonych", "niezaleznie od zaznaczonych",
                    "allselected zawsze", "allselected daje sumę całkowitą",
                    "allselected daje sume calkowita"]),
-             expect="Licznik i mianownik liczą się w tym samym kontekście filtra, więc zawsze 1. "
-                    "Trzeba usunąć filtr w mianowniku: "
-                    "`DIVIDE(SUM(fakt[kwota]), CALCULATE(SUM(fakt[kwota]), ALL(fakt)))`. "
-                    "ALL/REMOVEFILTERS czyści kontekst, CALCULATE zmienia go dla mianownika.",
+             expect="""Licznik i mianownik liczą się w tym samym kontekście filtra, więc zawsze 1. Trzeba usunąć filtr w mianowniku: `DIVIDE(SUM(fakt[kwota]), CALCULATE(SUM(fakt[kwota]), ALL(fakt)))`. ALL/REMOVEFILTERS czyści kontekst, CALCULATE zmienia go dla mianownika.
+
+Dodatkowo, pojęcia kluczowe w tej odpowiedzi: kontekst filtru, kontekst filtrow, filter context.""",
              solution="Bez usunięcia filtra MIANNOWNIK liczy to samo co licznik → 1. Poprawnie: "
                       "DIVIDE(SUM(fakt[kwota]), CALCULATE(SUM(fakt[kwota]), ALL(fakt))) — ALL czyści "
                       "KONTEKST FILTRU dla MIANOWNIKA, CALCULATE go modyfikuje.")

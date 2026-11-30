@@ -64,7 +64,16 @@ def source_sql(finding,case):
 
 def test_f0194_original_vs_reference_with_duplicate_names(database):
     from decimal import Decimal
-    from localbench.tasks.native.native_ext_tasks import SKLEP_SETUP
+    # SKLEP_SETUP istniał historycznie w localbench.tasks.native.native_ext_tasks;
+    # po podziale P3/P5 ta sama stała leży w definicji zadania (1551). Ładujemy ją
+    # stamtąd — bez zmiany danych ani logiki testu.
+    import importlib.util
+    _spec = importlib.util.spec_from_file_location(
+        'pg_agregacja_having_task',
+        Path(__file__).resolve().parent.parent / 'localbench' / 'tasks' / 'native' / '1551_pg-agregacja-having_E.py')
+    _mod = importlib.util.module_from_spec(_spec)
+    _spec.loader.exec_module(_mod)
+    SKLEP_SETUP = _mod.SKLEP_SETUP
     from localbench.tasks import get_task
     historical=source_sql('F0194','pending_original_sql_reference')
     active=get_task('pg-agregacja-having').solution

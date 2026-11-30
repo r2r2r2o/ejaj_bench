@@ -1,3 +1,20 @@
+# === TASK-SPEC-V3 BEGIN (kolejnosc 3->1->2) ===
+# interface_version=task-spec-v3
+# key=mat-u-dowod-nie-wprost
+# verifier_kind=rubric_judge
+# execution_requirement=none
+# capability_group=matematyka_statystyka
+# answer_schema={"max_chars":2000,"typ":"string","wynik_pole":"wynik"}
+# answerable=true
+# answerability_status=heuristic_unverified
+# calibration_status=uncalibrated
+# channel_a_schema={"additionalProperties":false,"properties":{"pewnosc":{"type":"number"},"wynik":{"type":"string"}},"required":["wynik","pewnosc"],"type":"object"}
+# self_grade_weight_in_ranking=0.0
+# self_grade_context_requirement=context_cleared
+# forbidden_in_prompt_sha256=e3b0c44298fc1c14
+# leakage_clean=true
+# leakage_shape=wielopolowe
+# === TASK-SPEC-V3 END ===
 """mat-u-dowod-nie-wprost — Matematyka: dowód nie wprost o pierwiastku (U)
 
 Poziom U (ultra hard). Plik wygenerowany w podziale P3
@@ -31,7 +48,7 @@ _T: list[Task] = [
                  ['parzyst', '2k', 'dwa'],
                  ['sprzecznoś', 'sprzecznos', 'sprzeczne'],
              ]),
-             solution='Załóżmy NIEWPROST, że pierwiastek z dwóch jest WYMIERNY, czyli równy ułamkowi p/q w postaci SKRÓCONEJ (względnie pierwsze, q różne od zera). Po podniesieniu do kwadratu dostajemy 2q² = p², więc p² jest PARZYSTE, a stąd p jest parzyste: p = 2k. Po podstawieniu 2q² = 4k², czyli q² = 2k², więc q też jest parzyste. To SPRZECZNOŚĆ z założeniem, że ułamek był skrócony — oba są parzyste, więc mają wspólny dzielnik dwa. Wniosek: założenie było fałszywe, więc pierwiastek z dwóch nie jest wymierny. Kluczowy krok to SKRÓCENIE ułamka na początku; bez niego sprzeczność nie wynika.')
+             solution='Załóżmy NIEWPROST, że pierwiastek z dwóch jest WYMIERNY, czyli równy ułamkowi p/q w postaci SKRÓCONEJ (względnie pierwsze, q różne od zera). Po podniesieniu do kwadratu dostajemy 2q² = p², więc p² jest PARZYSTE, a stąd p jest parzyste: p = 2k. Po podstawieniu 2q² = 4k², czyli q² = 2k², więc q też jest parzyste. To SPRZECZNOŚĆ z założeniem, że ułamek był skrócony — oba są parzyste, więc mają wspólny dzielnik dwa. Wniosek: założenie było fałszywe, więc pierwiastek z dwóch nie jest wymierny. Kluczowy krok to SKRÓCENIE ułamka na początku; bez niego sprzeczność nie wynika.', expect="""Załóżmy NIEWPROST, że pierwiastek z dwóch jest WYMIERNY, czyli równy ułamkowi p/q w postaci SKRÓCONEJ (względnie pierwsze, q różne od zera). Po podniesieniu do kwadratu dostajemy 2q² = p², więc p² jest PARZYSTE, a stąd p jest parzyste: p = 2k. Po podstawieniu 2q² = 4k², czyli q² = 2k², więc q też jest parzyste. To SPRZECZNOŚĆ z założeniem, że ułamek był skrócony — oba są parzyste, więc mają wspólny dzielnik dwa. Wniosek: założenie było fałszywe, więc pierwiastek z dwóch nie jest wymierny. Kluczowy krok to SKRÓCENIE ułamka na początku; bez niego sprzeczność nie wynika.""")
 ]
 
 

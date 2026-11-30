@@ -50,6 +50,16 @@ case "${1:-}" in
     *) echo "NIEZNANA OPCJA: $1 (dozwolone: --quick, --help)" >&2; exit 2 ;;
 esac
 
+# Nie uruchamiaj nawet części bramki nieobsługiwanym interpreterem.
+if ! "$PY" -c 'import sys; sys.exit(sys.version_info < (3, 13))' >/dev/null 2>&1; then
+    if [ -z "${PYTHON:-}" ] && python3.13 -c 'import sys; sys.exit(sys.version_info < (3, 13))' >/dev/null 2>&1; then
+        PY=python3.13
+    else
+        echo "BŁĄD: bramka wymaga Pythona 3.13 lub nowszego (ustaw PYTHON)." >&2
+        exit 1
+    fi
+fi
+
 TMP="$(mktemp -d)"
 cleanup() {
     if [ "${GATES_KEEP_LOGS:-0}" = "1" ]; then
@@ -140,6 +150,14 @@ print(m["set_label"], m["content_hash"][:12], m["rubric_hash"][:12],
 sys.exit(0 if zgodny else 1)
 PY
 if [ $? -eq 0 ]; then ok "$(cat "$TMP/man.out")"; else zle "manifest: $(cat "$TMP/man.out" "$TMP/man.err")"; fi
+
+krok "4b. TASK-SPEC-V3 — kontrakt bez lokalnych notatek"
+"$PY" tools/v3_migracja.py --check > "$TMP/v3-man.out" 2> "$TMP/v3-man.err"
+if [ $? -eq 0 ]; then ok "Manifest TaskSpec v3: $(cat "$TMP/v3-man.out")"
+else zle "Manifest TaskSpec v3: $(cat "$TMP/v3-man.out" "$TMP/v3-man.err")"; fi
+LOCALBENCH_NOTES= "$PY" tools/v3_audyt.py > "$TMP/v3.out" 2> "$TMP/v3.err"
+if [ $? -eq 0 ]; then ok "TaskSpec v3: $(head -1 "$TMP/v3.out")"
+else zle "TaskSpec v3: $(cat "$TMP/v3.out" "$TMP/v3.err")"; fi
 
 if [ "$QUICK" -eq 0 ]; then
     krok "5. tools/validate_tasks.py (wzorce; INFRA = pominiecie, nie regresja)"

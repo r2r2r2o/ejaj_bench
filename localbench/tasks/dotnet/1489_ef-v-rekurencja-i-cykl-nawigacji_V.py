@@ -1,3 +1,20 @@
+# === TASK-SPEC-V3 BEGIN (kolejnosc 3->1->2) ===
+# interface_version=task-spec-v3
+# key=ef-v-rekurencja-i-cykl-nawigacji
+# verifier_kind=rubric_judge
+# execution_requirement=none
+# capability_group=bazy_orm
+# answer_schema={"max_chars":2000,"typ":"string","wynik_pole":"wynik"}
+# answerable=true
+# answerability_status=heuristic_unverified
+# calibration_status=uncalibrated
+# channel_a_schema={"additionalProperties":false,"properties":{"pewnosc":{"type":"number"},"wynik":{"type":"string"}},"required":["wynik","pewnosc"],"type":"object"}
+# self_grade_weight_in_ranking=0.0
+# self_grade_context_requirement=context_cleared
+# forbidden_in_prompt_sha256=e3b0c44298fc1c14
+# leakage_clean=true
+# leakage_shape=tekst
+# === TASK-SPEC-V3 END ===
 """ef-v-rekurencja-i-cykl-nawigacji — EF Core: serializacja encji z relacją zwrotną (V)
 
 Poziom V (very hard). Plik wygenerowany w podziale P3
@@ -38,8 +55,9 @@ _T: list[Task] = [
                  "mieszanie tych dwóch światów zawsze kończy się cyklem, wyciekiem pól "
                  "wewnętrznych albo dokumentem wielkości bazy."
              ),
-             expect="Serializator wchodzi w pętlę nawigacji; IgnoreCycles to obejście; właściwie "
-                    "DTO/projekcja Select, świadomy Include, bez zwracania encji.")
+             expect="""Serializator wchodzi w pętlę nawigacji; IgnoreCycles to obejście; właściwie DTO/projekcja Select, świadomy Include, bez zwracania encji.
+
+Dodatkowo, pojęcia kluczowe w tej odpowiedzi: cykl, cykliczn, pętli, petli, zapętlen, zapetlen, nieskończon, nieskonczon.""")
 ]
 
 

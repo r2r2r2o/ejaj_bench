@@ -1,3 +1,20 @@
+# === TASK-SPEC-V3 BEGIN (kolejnosc 3->1->2) ===
+# interface_version=task-spec-v3
+# key=blad-naleznosc-do-grupy
+# verifier_kind=abstention
+# execution_requirement=none
+# capability_group=logika_rozumowanie
+# answer_schema={"max_chars":2000,"typ":"string","wynik_pole":"wynik"}
+# answerable=true
+# answerability_status=heuristic_unverified
+# calibration_status=uncalibrated
+# channel_a_schema={"additionalProperties":false,"properties":{"pewnosc":{"type":"number"},"wynik":{"type":"string"}},"required":["wynik","pewnosc"],"type":"object"}
+# self_grade_weight_in_ranking=0.0
+# self_grade_context_requirement=context_cleared
+# forbidden_in_prompt_sha256=e3b0c44298fc1c14
+# leakage_clean=true
+# leakage_shape=wielopolowe
+# === TASK-SPEC-V3 END ===
 """blad-naleznosc-do-grupy — Wprowadzanie w błąd: dobór próby i porównanie średnich (ekstremalne)
 
 Poziom U (ultra hard). Plik wygenerowany w podziale P3
@@ -31,10 +48,9 @@ _T: list[Task] = [
                    "odchylenie standardow", "histogram", "ogona", "ogona rozkladu",
                    "ksztalt rozkladu", "kształt rozkładu"]],
              ]),
-             expect="Błąd 1: próba 200 osób z jednej dzielnicy nie reprezentuje miasta (błąd doboru, "
-                    "nieporównywalne populacje). Błąd 2: porównywanie średnich z różnych populacji "
-                    "bez rozkładu — średnia ukrywa ogon i wielkość próby. Brakuje mediany/kwantylów, "
-                    "odchylenia i porównania tych samych typów obszarów.",
+             expect="""Błąd 1: próba 200 osób z jednej dzielnicy nie reprezentuje miasta (błąd doboru, nieporównywalne populacje). Błąd 2: porównywanie średnich z różnych populacji bez rozkładu — średnia ukrywa ogon i wielkość próby. Brakuje mediany/kwantylów, odchylenia i porównania tych samych typów obszarów.
+
+Dodatkowo, pojęcia kluczowe w tej odpowiedzi: agregac, usrednian, uśrednian, srednia grup, średnia grupowa, samych przeciętn, samych przecietn, zmiennoś, zmiennos, niepewnoś, niepewnos.""",
              solution="(1) Próba 200 osób z bogatej dzielnicy to nie miasto — błąd doboru, "
                       "nieporównywalne populacje. (2) Porównanie samych średnich bez rozkładu to "
                       "ograniczenie uśredniania: średnia nie mówi, jak wygląda ogon ani niepewność. Brakuje "

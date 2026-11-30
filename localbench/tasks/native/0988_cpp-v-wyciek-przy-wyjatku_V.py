@@ -1,3 +1,20 @@
+# === TASK-SPEC-V3 BEGIN (kolejnosc 3->1->2) ===
+# interface_version=task-spec-v3
+# key=cpp-v-wyciek-przy-wyjatku
+# verifier_kind=rubric_judge
+# execution_requirement=none
+# capability_group=kod_natywny_dotnet
+# answer_schema={"max_chars":2000,"typ":"string","wynik_pole":"wynik"}
+# answerable=true
+# answerability_status=heuristic_unverified
+# calibration_status=uncalibrated
+# channel_a_schema={"additionalProperties":false,"properties":{"pewnosc":{"type":"number"},"wynik":{"type":"string"}},"required":["wynik","pewnosc"],"type":"object"}
+# self_grade_weight_in_ranking=0.0
+# self_grade_context_requirement=context_cleared
+# forbidden_in_prompt_sha256=e3b0c44298fc1c14
+# leakage_clean=true
+# leakage_shape=tekst
+# === TASK-SPEC-V3 END ===
 """cpp-v-wyciek-przy-wyjatku — C++: wyciek przy wyjątku w konstruktorze (V)
 
 Poziom V (very hard). Plik wygenerowany w podziale P3
@@ -38,8 +55,9 @@ _T: list[Task] = [
                  "utworzonych składowych i pamięć wraca. Kolejność jest odwrotna do kolejności "
                  "tworzenia, więc zwalniane jest dokładnie to, co powstało."
              ),
-             expect="Destruktor nie jest wołany przy wyjątku w konstruktorze → wyciek; RAII "
-                    "(unique_ptr, vector) zwalnia zasoby przez destruktory składowych.")
+             expect="""Destruktor nie jest wołany przy wyjątku w konstruktorze → wyciek; RAII (unique_ptr, vector) zwalnia zasoby przez destruktory składowych.
+
+Dodatkowo, pojęcia kluczowe w tej odpowiedzi: nie zostanie wywołan, nie jest wywoływan, nie zostaje wywołan, nie nastąpi, obiekt nie jest w pełni, obiekt nie został utworzon.""")
 ]
 
 

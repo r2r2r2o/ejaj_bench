@@ -12,9 +12,9 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 
 def test_quality_marks_context_isolation_false(monkeypatch):
-    """Gdy serwer nie umie czyścić kontekstu, wynik musi to pokazywać (nie milczeć)."""
+    """Bez potwierdzenia erase nie zakładamy czystości ani braku endpointu."""
     from localbench.quality import summarize
-    from localbench.client import LLMClient
+    from localbench.client import LLMClient, context_reset_confirmed
 
     class Resp:
         ok = True
@@ -32,11 +32,11 @@ def test_quality_marks_context_isolation_false(monkeypatch):
     c._session = session
     info = c.reset_context()
     rec = {"key": "a", "domain": "git", "score": 1.0,
-           "context_cleared": bool(info.get("slots_erased") or info.get("cache_reset")),
+           "context_cleared": context_reset_confirmed(info),
            "context_reset_unsupported": info.get("unsupported")}
     s = summarize([rec])
     assert s["context_isolation_ok"] is False
     assert s["context_cleared_tasks"] == 0
     notka = (s["context_reset_note"] or "").lower()
-    assert "brak /slots" in notka or "nie da się skasować" in notka, notka
+    assert "brak potwierdzenia" in notka and "endpoint" in notka, notka
 

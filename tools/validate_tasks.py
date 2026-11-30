@@ -29,31 +29,14 @@ from localbench.quality import _evaluate             # noqa: E402
 from localbench.tasks import TASKS                   # noqa: E402
 
 
-FENCES = {"code": "python", "sql": "sql", "cs": "csharp", "tf": "hcl", "ts": "ts", "js": "js",
-          "c": "c", "cpp": "cpp", "java": "java", "postgres": "sql", "kotlin": "kotlin"}
-LOGO_DOMAINS = {"logo"}
+# A25: jedyna mapa ogrodzen jest w localbench/v3/reference.py. Dwaj odbiorcy
+# (autotest i cross-grade) musza widziec IDENTYCZNY wzorzec.
+from localbench.v3.reference import reference_solution as _reference_solution
 
 
 def reference_answer(task) -> str | None:
-    """Bierze rozwiazanie referencyjne zadania: kod (w ogrodzeniu) albo wzorcowa odpowiedz tekstowa."""
-    if task.solution:
-        # Wzorzec MOŻE już zawierać ogrodzenie (tak robią zadania z hard_top.py —
-        # opakowuje je po rejestracji). Wtedy nie owijamy drugi raz, bo powstaje
-        # „```python ```python ...```” i extract_code nie znajduje kodu.
-        if task.solution.lstrip().startswith("```"):
-            return task.solution
-        if task.kind in FENCES:
-            return f"```{FENCES[task.kind]}\n{task.solution}\n```"
-        if task.domain in LOGO_DOMAINS:
-            return f"```logo\n{task.solution}\n```"
-        if task.domain in {"narzedzia", "linux", "bash", "narzedzia_os"}:
-            return f"```bash\n{task.solution}\n```"
-        # zadania tekstowe, ktore jednak maja kod (np. JS/regex/bash) -> ogrodzenie
-        if "\n" in task.solution and ("def " in task.solution or "function " in task.solution
-                                       or "=>" in task.solution or task.solution.lstrip().startswith("set ")):
-            return f"```\n{task.solution}\n```"
-        return task.solution
-    return task.expect
+    """Wzorzec referencyjny zadania: kod w ogrodzeniu albo odpowiedz tekstowa."""
+    return _reference_solution(task)
 
 
 def safe_evaluate(task, answer):

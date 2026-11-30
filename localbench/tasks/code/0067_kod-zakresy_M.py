@@ -1,3 +1,20 @@
+# === TASK-SPEC-V3 BEGIN (kolejnosc 3->1->2) ===
+# interface_version=task-spec-v3
+# key=kod-zakresy
+# verifier_kind=exec
+# execution_requirement=always
+# capability_group=kod_python_dane
+# answer_schema={"max_chars":2000,"typ":"string","wynik_pole":"wynik"}
+# answerable=true
+# answerability_status=heuristic_unverified
+# calibration_status=uncalibrated
+# channel_a_schema={"additionalProperties":false,"properties":{"pewnosc":{"type":"number"},"wynik":{"type":"string"}},"required":["wynik","pewnosc"],"type":"object"}
+# self_grade_weight_in_ranking=0.0
+# self_grade_context_requirement=context_cleared
+# forbidden_in_prompt_sha256=e3b0c44298fc1c14
+# leakage_clean=true
+# leakage_shape=kod
+# === TASK-SPEC-V3 END ===
 """kod-zakresy — Scalanie przedziałów
 
 Poziom M (middle). Plik wygenerowany w podziale P3
@@ -42,7 +59,19 @@ def merge_ranges(ranges):
             out.append([start, end])
     return out
 """,
-        expect="3 przedziały",
+        expect="""
+def merge_ranges(ranges):
+    if not ranges:
+        return []
+    ranges = sorted(ranges)
+    out = [list(ranges[0])]
+    for start, end in ranges[1:]:
+        if start <= out[-1][1]:
+            out[-1][1] = max(out[-1][1], end)
+        else:
+            out.append([start, end])
+    return out
+""",
     )
 ]
 

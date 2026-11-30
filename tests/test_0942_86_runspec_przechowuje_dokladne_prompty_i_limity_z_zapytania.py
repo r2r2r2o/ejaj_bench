@@ -87,6 +87,10 @@ def test_86_runspec_przechowuje_dokladne_prompty_i_limity_z_zapytania():
     assert spec["spec_id"] == dane["run_spec_id"] == out2["run_spec_id"]
     assert spec["planned_keys"] == klucze
     for model, messages, kw in klient2.wyslane:
+        # Warstwa v3 (kanał A / samoocena) ma własne system markery i nie jest
+        # częścią zapisanego promptu głównego w RunSpecu.
+        if messages and str(messages[0].get("content", "")).startswith("LOCALBENCH_V3"):
+            continue
         user = messages[1]["content"]
         system = messages[0]["content"]
         znalazl = [k for k, p in spec["prompts"].items() if p["user"] == user]
@@ -104,3 +108,29 @@ def test_86_runspec_przechowuje_dokladne_prompty_i_limity_z_zapytania():
             t, ustawienia, 2400)
     assert spec is not None
 
+
+def test_86_produkcja_domyslnie_wlacza_v3(monkeypatch, tmp_path):
+    """B14/A18: conftest ustawia 0, ale produkcja bez zmiennej ma 3 wywolania.
+
+    Dotychczasowy test tylko POMIJAL markery v3 przy `LOCALBENCH_V3=0`,
+    wiec nie potwierdzal, ze domyslna produkcja jest dwukanalowa.
+    """
+    from localbench import quality
+    from localbench.v3.config import v3_enabled
+
+    monkeypatch.delenv("LOCALBENCH_V3", raising=False)
+    assert v3_enabled() is True
+
+    klient = _86Klient()
+    ustawienia = Settings(max_tokens_quality=64)
+    out = quality.run_quality(klient, ModelConfig(name="m"), ustawienia,
+                              keys=[t.key for t in _86_zadania()],
+                              progress=False, shuffle=False,
+                              checkpoint_path=str(tmp_path / "prod.json"),
+                              runspec_dir=str(tmp_path))
+    # 1 glowna odpowiedz + kanal A + samoocena dla kazdego z 3 zadan.
+    assert len(klient.wyslane) == 9, klient.wyslane
+    assert out["tasks"] and all(r["v3_enabled"] is True for r in out["tasks"])
+    markery = [msgs for _, msgs, _ in klient.wyslane
+               if msgs and str(msgs[0].get("content", "")).startswith("LOCALBENCH_V3")]
+    assert len(markery) == 6

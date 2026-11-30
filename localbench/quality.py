@@ -19,7 +19,7 @@ import tempfile
 import threading
 import time
 
-from .client import LLMClient, LLMError
+from .client import LLMClient, LLMError, context_reset_confirmed
 from .config import ModelConfig, Settings
 from .plan import EtaModel, interleave, task_cost
 from .tasks import (CODING_DOMAINS, LANGUAGE_DOMAINS, Task, build_user_prompt,
@@ -29,26 +29,8 @@ from ._sql_extract import extract_sql
 
 
 # --------------------------------------------------------------------- kod
-# Moduły, których brak jest winą ŚRODOWISKA, nie modelu. Model napisał poprawny
-# kod (zmierzone: `dane-pandas-*` — kod używał pandas zgodnie z promptem i test_code),
-# a ocena wyniosła 0, bo na maszynie nie było pakietu. To ten sam fałszywy zer,
-# co `preexec_fn` w B.2k2. Lista obejmuje biblioteki, które zadania WPROST każą
-# użyć (`test_code` importuje je samodzielnie).
-_ZALEZNOSCI_SRODOWISKA = (
-    "pandas", "numpy", "scipy", "matplotlib", "sklearn", "sympy", "requests",
-    "yaml", "lxml", "bs4", "sqlalchemy", "pytest", "regex",
-)
-
-
-def _brak_zaleznosci(output: str) -> str | None:
-    """Nazwa modułu, którego brakuje w ŚRODOWISKU (nie w odpowiedzi modelu)."""
-    import re as _re
-
-    m = _re.search(r"ModuleNotFoundError: No module named '([\w.]+)'", output or "")
-    if not m:
-        return None
-    modul = m.group(1).split(".")[0]
-    return modul if modul in _ZALEZNOSCI_SRODOWISKA else None
+# Re-eksport dla istniejących wywołań i diagnostyki.
+from .quality_deps import _ZALEZNOSCI_SRODOWISKA, _brak_zaleznosci
 
 
 def _run_python(code: str, extra: str | None, data_files: dict[str, str] | None = None,
@@ -286,11 +268,8 @@ def _evaluate(task: Task, text: str, cs_compile: bool = False) -> tuple[float, s
 
     _odmowa = _wymagaj()
     # `cs` bez --cs-compile to ocena STATYCZNA (zaden proces nie startuje).
-    _wykonawcze = {"code", "sql", "postgres", "cs", "c", "cpp", "java",
-                   "kotlin", "ts", "js", "tf", "logo", "bash"}
-    if _odmowa and ((task.kind in _wykonawcze
-                     and not (task.kind == "cs" and not cs_compile))
-                    or getattr(task.evaluator, "requires_exec", False)):
+    from .v3.execution import requires_execution
+    if _odmowa and requires_execution(task, cs_compile=cs_compile):
         raise LLMError("INFRASTRUKTURA: " + _odmowa["output"])
 
     if task.kind == "code":
@@ -493,6 +472,7 @@ from .scoring import (                                    # noqa: E402,F401
     PASS_THRESHOLD, LEVEL_WEIGHT, level_weight, weight_factor,
     _level_of, _score_of, effective_score, score_pct, weighted_pct,
     _count_infra, _skip_reasons, _avg, summarize,
+    self_grade_value, self_grade_weighted_pct,
 )
 from .progress import (                                   # noqa: E402,F401
     MARK_PASS, MARK_PART, MARK_FAIL, MARK_ERR, MARK_SKIP,
@@ -516,49 +496,56 @@ def _run_one_task(client: LLMClient, model, settings, task, *,
     # `Settings.max_tokens_quality` to limit GLOBALNY przebiegu; dawniej go
     # ignorowano, a rekord zapisywał `task.max_tokens` (deklarację) zamiast
     # wartości wysłanej do serwera. Teraz `effective_max_tokens()` jest
-    # współdzielona z `runspec.build_runspec()`, więc zapisany RunSpec nie
-    # może kłamać o „exact submitted limits" (ocena zewnętrzna, P1).
+    # współdzielona z `runspec.build_runspec()`; poprawia zgodność planowanych
+    # limitów z wykonaniem, ale nie chroni przed późniejszą mutacją ustawień.
     from .runspec import effective_max_tokens
     max_tokens = effective_max_tokens(task, settings, max_tokens_cap)
     # ile NAPRAWDĘ wysłano — to trafia do rekordu (patrz niżej)
     efektywny = max_tokens
+    concurrency = max(1, int(concurrency or getattr(settings, "concurrency", 1) or 1))
 
-    # KAZDE zadanie startuje od czystego kontekstu: nowa rozmowa (tylko system+user),
-    # wyczyszczone sloty/KV cache po stronie serwera, brak cache'owania promptu.
+    # Każde zadanie wysyła nową rozmowę (system+user, bez historii). Reset
+    # jest próbą, a izolacja/cache zależą od endpointu i zachowania serwera.
     #
     # UWAGA NA `--jobs > 1`: `reset_context()` czyści stan GLOBALNY serwera
     # (slot + KV cache). Wywołane w wątku B, gdy wątek A właśnie generuje,
-    # kasuje kontekst A w połowie — a `cache_prompt: false` wymusza ponowne
-    # przetworzenie CAŁEGO promptu A (czyli podwójny koszt prefllu).
+    # może kasować kontekst A w połowie; w niektórych implementacjach może
+    # też zwiększyć koszt ponownego przetwarzania promptu.
     # Zmierzone: 6 zadań startujących co 0,15 s → 5 z 6 resetów trafiło
     # w cudze generowanie.
-    # W trybie równoległym NIE czyścimy po stronie serwera. Izolację daje
-    # konstrukcja zapytania: nowa rozmowa bez historii + `cache_prompt: false`
-    # w samym żądaniu czatu, więc treść poprzedniego zadania nie wchodzi
-    # do nowego. Kasowanie slotów jest wtedy nie tylko bezużyteczne, ale szkodliwe.
+    # W trybie równoległym NIE czyścimy globalnych slotów. Nowa rozmowa nie
+    # dowodzi erase KV. Parametr cache_prompt nie zawsze jest wysyłany (np.
+    # natywne v0) ani nie dowodzi erase KV, nawet jeśli został wysłany.
     cleared = False
     reset_unsupported = ""
     if getattr(settings, "reset_context_per_task", True):
         if concurrency > 1:
             reset_unsupported = (
                 "tryb równoległy (--jobs > 1): czyszczenie slotów/KV cache pominięte — "
-                "kasowałoby kontekst zadania generowanego równolegle; izolacja przez nową "
-                "rozmowę i cache_prompt=false"
+                "kasowałoby kontekst zadania generowanego równolegle; nowa rozmowa "
+                "nie potwierdza izolacji, cache zależy od endpointu i serwera"
             )
         else:
             try:
                 info = client.reset_context()
-                cleared = bool(info.get("slots_erased") or info.get("cache_reset"))
-                reset_unsupported = str(info.get("unsupported") or "")
+                cleared = context_reset_confirmed(info)
+                reset_unsupported = str(info.get("unsupported") or
+                                        ("brak potwierdzenia erase wszystkich slotow" if not cleared else ""))
             except Exception as exc:
                 cleared = False
                 reset_unsupported = f"błąd: {exc}"[:200]
 
     from .sandbox import exec_policy
+    # B7/A12: deklaratywny kontrakt i uruchomienie warstwy v3 sa w jednym
+    # module polityki. Tutaj zostaje tylko liczenie jakosci i metryk transportu.
+    from .v3.layer import V3RunPolicy
     policy = exec_policy()
+    _v3_policy = V3RunPolicy(concurrency=concurrency)
     wspolne = {
         "key": task.key, "domain": task.domain, "title": task.title,
         "level": task.level,
+        # v3: deklaratywny kontrakt (3), zanim powstaną kanał A (1) i samoocena (2).
+        **_v3_policy.base_fields(task),
         "context_cleared": cleared,
         "context_reset_unsupported": reset_unsupported or None,
         "execution_mode": policy["mode"], "unsafe_exec": policy["unsafe"],
@@ -589,10 +576,22 @@ def _run_one_task(client: LLMClient, model, settings, task, *,
         return {**wspolne, "score": 0.0, "detail": f"BLAD: {exc}", "error": True,
                 "_infra": "llm"}
 
+    # v3 (3->1->2): kanał B w resp.text; A bez wzorca; wzorzec dopiero
+    # w samoocenie. Polityka izoluje bledy warstwy dodatkowej.
+    _v3_pola = _v3_policy.run(client, model, settings, task, resp.text or "")
+
+    answer_limit = int(getattr(settings, "answer_chars", 6000) or 6000)
+    answer_chars = len(resp.text) if isinstance(resp.text, str) else None
+    _raw_meta = getattr(resp, "raw_meta", None)
+    _sse_error = _raw_meta.get("stream_error_event") if isinstance(_raw_meta, dict) else None
     metryki = {
-        # ile znaków odpowiedzi trafia do wyniku — `Settings.answer_chars` (BENCH_ANSWER_CHARS),
-        # bo 1500 ucinało odpowiedzi H/V/U w połowie uzasadnienia (audyt 20261111)
-        "answer": truncate(resp.text, int(getattr(settings, "answer_chars", 6000) or 6000)),
+        "channel_b_sse_error_event": _sse_error if type(_sse_error) is bool else None,
+        # Pole answer nie zawsze zawiera calosc B: scoring nadal dostaje pelny tekst.
+        # Metadane dotycza tworzonego rekordu, nie potwierdzaja trwalego zapisu.
+        "answer": truncate(resp.text, answer_limit),
+        "answer_original_chars": answer_chars,
+        "answer_truncated": answer_chars > answer_limit if answer_chars is not None else None,
+        "answer_truncation_limit": answer_limit,
         "tokens_out": resp.out_tokens,
         "tokens_estimated": bool((resp.usage or {}).get("estimated")),
         "tokens_in": resp.prompt_tokens,
@@ -611,10 +610,12 @@ def _run_one_task(client: LLMClient, model, settings, task, *,
         "max_tokens": efektywny,
         "max_tokens_budget": task.max_tokens,
         "max_tokens_cap": max_tokens_cap,
+        **_v3_pola,
     }
 
     try:
-        score, detail = _evaluate(task, resp.text, cs_compile=cs_compile)
+        from .v3.quality_bridge import evaluate_response_b as _evaluate_b
+        score, detail = (_evaluate_b if _v3_policy.enabled else _evaluate)(task, resp.text, cs_compile=cs_compile)
     except LLMError as exc:
         if "INFRASTRUKTURA" in str(exc):
             # brak kompilatora = wina środowiska, nie modelu. Model ODPOWIEDZIAŁ,
@@ -689,6 +690,13 @@ def _rekord_awarii(task, exc: BaseException) -> dict:
     return {
         "key": task.key, "domain": task.domain, "title": task.title,
         "level": task.level,
+        "interface_version": getattr(task, "interface_version", "task-spec-v3"),
+        "verifier_kind": getattr(task, "verifier_kind", ""),
+        "capability_group": getattr(task, "capability_group", ""),
+        "calibration_status": getattr(task, "calibration_status", "uncalibrated"),
+        "v3_enabled": False,
+        "self_grade_pct": None,
+        "self_grade_weight_in_ranking": 0.0,
         "score": 0.0,
         "detail": (f"POMINIĘTO: INFRASTRUKTURA (ocena niemożliwa): {powód}"
                    if infrastruktura else f"BLAD: {powód}"),
@@ -720,6 +728,10 @@ def run_quality(
     UWAGA na pomiar: przy `concurrency > 1` tok/s i TTFT są ZANIŻONE, bo zadania
     dzielą jeden model i CPU — to miara przepustowości, nie szybkości pojedynczego
     zapytania. Do pomiaru wydajności służy warstwa `speed` (zawsze pojedynczo).
+
+    Przy serialnym przerwaniu po trzecim kolejnym błędzie klasyfikowanym jako
+    modelu rekord wyzwalający próg nie trafia do listy ani checkpointu; zwrócony
+    stan zadania i licznik błędów mogą wyprzedzać ostatni zapis checkpointu.
     """
     # ── #88: SCHEDULING wydzielony do `localbench/scheduling.py` ──
     # `concurrency` normalizujemy PRZED zbudowaniem planu, bo wchodzi do
@@ -753,14 +765,32 @@ def run_quality(
 
     t_start = time.perf_counter()
     csum_sq = 0.0
+    # v3: samoocena ważona poziomem ma osobny licznik, nie dotyka csum_sq.
+    sg_licznik = 0.0
+    sg_mianownik = 0.0
     if progress and tasks:
         _progress_header()
 
     _zapis_lock = threading.Lock()   # tryb równoległy pisze z wielu wątków
+    # Diagnostyka dotyczy tylko zwrotów funkcji zapisu, nie dowodzi trwałości
+    # fizycznej ani poprawności osobnego pliku RunSpec.
+    checkpoint_diag = {"wlaczony": bool(checkpoint_path), "proby": 0,
+                       "nieudane": 0, "ostatni_zapis_ok": None}
     # nazwa modelu do checkpointu: `ModelConfig` ma `.served_model_name`, ale
     # checkpoint ma być czytelny także dla plików z `model.name`.
     _nazwa_modelu = str(getattr(model, "served_model_name", None)
                         or getattr(model, "name", None) or "?")
+
+    def _ustaw_samoocene_narastajaco(rec: dict) -> None:
+        nonlocal sg_licznik, sg_mianownik
+        if not rec.get("error"):
+            v = self_grade_value(rec)
+            if v is not None:
+                w = weight_factor(rec.get("level"))
+                sg_licznik += (v / 100.0) * w
+                sg_mianownik += w
+        rec["self_grade_cumulative_pct"] = (
+            round(100.0 * sg_licznik / sg_mianownik, 2) if sg_mianownik else None)
 
     def _zapis(index: int, task, rec: dict) -> None:
         """Wspólna ścieżka zapisu rekordu + wiersz logu (po wykonaniu zadania)."""
@@ -777,14 +807,19 @@ def run_quality(
         states[task.key] = state_for_record(rec)
         rec["_pozycja"] = index          # tylko do sortowania, usuwane przed zapisem
         records.append(rec)
+        _ustaw_samoocene_narastajaco(rec)
         # Wada #67: wynik był zapisywany DOPIERO po całej warstwie. Gdy jedno
         # zadanie rzuciło `PermissionError` (Windows), 22 już ocenione odpowiedzi
         # przepadały — w pliku zostawało `"quality": {}`, czyli zero rekordów.
-        # Zapis po KAŻDYM zadaniu: przerwany przebieg traci co najwyżej ostatnie.
+        # Zapis przy dopisaniu rekordu; ścieżka serialnego progu błędów przerywa
+        # przed tym miejscem i nie dopisuje ani nie zapisuje rekordu wyzwalającego.
         if checkpoint_path:
-            _zapisz_checkpoint(checkpoint_path, records, total, _nazwa_modelu, model_errors,
-                               infra_skips, partial_abort, spec=spec, states=states,
-                               runspec_path=runspec_path, sandbox_status=_sandbox)
+            ok = _zapisz_checkpoint(checkpoint_path, records, total, _nazwa_modelu, model_errors,
+                                    infra_skips, partial_abort, spec=spec, states=states,
+                                    runspec_path=runspec_path, sandbox_status=_sandbox) is True
+            checkpoint_diag["proby"] += 1
+            checkpoint_diag["nieudane"] += int(not ok)
+            checkpoint_diag["ostatni_zapis_ok"] = ok
         if progress:
             _progress_line(index, total, task, records, t_start, csum_sq, last=rec,
                            eta_model=eta)
@@ -901,6 +936,12 @@ def run_quality(
                                spec=spec, states=states, runspec_path=runspec_path,
                                sandbox_status=_sandbox)
         raise
+    # W trybie równoległym rekordy wpływały w kolejności ukończenia; po
+    # `records.sort()` kumulatywna samoocena musi odpowiadać kolejkowaniu PLANU.
+    sg_licznik, sg_mianownik = 0.0, 0.0
+    for _rec in records:
+        _ustaw_samoocene_narastajaco(_rec)
+
     # `_pozycja` to szczegół implementacyjny sortowania — nie może wyciec do
     # JSON-a ani do Markdowna, bo testy porównują rekordy słownik w słownik,
     # a archiwalne przebiegi tego pola nie mają.
@@ -914,6 +955,11 @@ def run_quality(
                         infra_skips=infra_skips, aborted=len(przerwane_zadania),
                         planned=total)
     summary.pop("tasks", None)
+    from .v3.config import v3_status
+    summary["v3"] = v3_status()
+    summary["checkpoint_diagnostyka"] = checkpoint_diag
+    summary["self_grade_cumulative_last_pct"] = (
+        records[-1].get("self_grade_cumulative_pct") if records else None)
     # Versioned result schema: plik wynikowy SAM mówi, z jakiego RunSpecu
     # pochodzi, jaki był kompletny plan i w jakim stanie jest każde zadanie.
     summary.update({
@@ -922,6 +968,7 @@ def run_quality(
         "run_spec_id": spec.spec_id,
         "run_spec_ref": spec.ref(runspec_path),
         "runspec_path": runspec_path,
+        "runspec_zapis_ok": getattr(plan, "runspec_zapis_ok", None),
         "execution_mode": spec.settings.get("execution_mode"),
         "unsafe_exec": spec.settings.get("execution_mode") == "unsafe",
         "planned_keys": list(spec.planned_keys),

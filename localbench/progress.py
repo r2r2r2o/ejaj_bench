@@ -21,7 +21,8 @@ import sys
 import time
 
 from .scoring import (PASS_THRESHOLD, _level_of, _score_of, effective_score,
-                      score_pct, weight_factor)
+                      score_pct, weight_factor, self_grade_value,
+                      self_grade_weighted_pct)
 from .util import median
 
 
@@ -212,6 +213,10 @@ PROGRESS_COLUMNS = [
     ("czas", 6, ">"),
     ("łącznie", 7, ">"),
     ("ETA", 8, ">"),
+    # v3: OSOBNA samoocena. Kolumna 1 = samoocena TEGO zadania,
+    # kolumna 2 = skumulowany wynik wg skali trudności (sqrt(LEVEL_WEIGHT)).
+    ("samoocena", 10, ">"),
+    ("sam.waż.", 10, ">"),
 ]
 
 
@@ -222,11 +227,12 @@ def _progress_render(cells: list[str]) -> str:
     wiersz ma zawsze tyle samo znaków co nagłówek — niezależnie od długości danych.
     Bez obcinania jeden długi klucz zadania rozjeżdżałby całą tabelę.
     """
-    import re as _re
-
     out = []
-    for text, (_, width, align) in zip(cells, PROGRESS_COLUMNS):
-        text = str(text)
+    # Archiwalne wywołania z 11 komórkami: brakujące kolumny v3 zostawiamy
+    # puste, żeby szerokość wiersza zgadzała się z nagłówkiem, a myślnik
+    # nadal oznaczał wyłącznie BRAK DANYCH w kolumnach starszych.
+    for i, (_, width, align) in enumerate(PROGRESS_COLUMNS):
+        text = str(cells[i] if i < len(cells) else "")
         visible = _ansi_re.sub("", text)
         if len(visible) > width:
             codes = _ansi_re.findall(text)
@@ -280,7 +286,7 @@ def _progress_line(index: int, total: int, task, records: list[dict],
 
     if index > total or task is None:            # linia domykająca
         avg = score_pct(done) if done else None
-        print("  " + "─" * 116, flush=True)
+        print("  " + "─" * len(PROGRESS_HEADER.strip()), flush=True)
         print(f"  [{total}/{total}]  ukończono"
               + (f"  |  średnia {avg:.2f}%" if avg is not None else "")
               + f"  |  {_fmt_dur(elapsed)}"
@@ -355,6 +361,13 @@ def _progress_line(index: int, total: int, task, records: list[dict],
     else:
         tok_txt = str(tok)
 
+    # v3: samoocena zadania i narastający wynik ważony poziomem. Brak
+    # pomiaru zostaje pusty — myślnik rezerwujemy dla BRAKU danych.
+    sg_last = self_grade_value(rec)
+    sg_cum = self_grade_weighted_pct(done)
+    sg_txt = f"{sg_last:.1f}%" if sg_last is not None else ""
+    sgc_txt = f"{sg_cum:.1f}%" if sg_cum is not None else ""
+
     print(_progress_render([
         num_txt,
         letter,
@@ -367,6 +380,8 @@ def _progress_line(index: int, total: int, task, records: list[dict],
         _fmt_dur(wall),
         _fmt_dur(total_s),
         (_fmt_eta(eta_s) if left else "—"),
+        sg_txt,
+        sgc_txt,
     ]), flush=True)
 
 
@@ -415,6 +430,17 @@ def _print_run_summary(records: list[dict], elapsed_s: float) -> None:
     print(f"  Ocena (wazona):   {pct:.2f}%   ({suma:.2f} / {mozliwe:.2f} pkt)", flush=True)
     print(f"  Ocena (bez wag):  {100.0 * suma_bez_wag / len(answered):.2f}%"
           f"   ({suma_bez_wag:.2f} / {len(answered)} zad.)", flush=True)
+    # v3: samoocena jest osobną warstwą — NIE dodajemy jej do oceny powyżej.
+    sg_sr = self_grade_weighted_pct(answered)
+    sg_plasko = None
+    vals = [self_grade_value(r) for r in answered]
+    vals = [v for v in vals if v is not None]
+    if vals:
+        sg_plasko = sum(vals) / len(vals)
+    if sg_sr is not None or sg_plasko is not None:
+        print(f"  Samoocena (osobna): średnia {(f'{sg_plasko:.2f}%' if sg_plasko is not None else '—')}"
+              f" | wg skali trudności {(f'{sg_sr:.2f}%' if sg_sr is not None else '—')}"
+              f" | waga w rankingu 0.0", flush=True)
     print(f"  Zaliczone:        + {passed}    ± {partial}    - {failed}"
           + (f"    ! {errs}" if errs else "") + (f"    ~ {skips}" if skips else ""), flush=True)
     print("", flush=True)

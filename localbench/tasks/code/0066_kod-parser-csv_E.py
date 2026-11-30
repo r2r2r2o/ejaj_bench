@@ -1,3 +1,20 @@
+# === TASK-SPEC-V3 BEGIN (kolejnosc 3->1->2) ===
+# interface_version=task-spec-v3
+# key=kod-parser-csv
+# verifier_kind=exec
+# execution_requirement=always
+# capability_group=kod_python_dane
+# answer_schema={"max_chars":2000,"typ":"string","wynik_pole":"wynik"}
+# answerable=true
+# answerability_status=heuristic_unverified
+# calibration_status=uncalibrated
+# channel_a_schema={"additionalProperties":false,"properties":{"pewnosc":{"type":"number"},"wynik":{"type":"string"}},"required":["wynik","pewnosc"],"type":"object"}
+# self_grade_weight_in_ranking=0.0
+# self_grade_context_requirement=context_cleared
+# forbidden_in_prompt_sha256=e3b0c44298fc1c14
+# leakage_clean=true
+# leakage_shape=kod
+# === TASK-SPEC-V3 END ===
 """kod-parser-csv — Parser CSV z cudzysłowami
 
 Poziom E (easy). Plik wygenerowany w podziale P3
@@ -53,7 +70,29 @@ def parse_csv(line):
     out.append(field)
     return out
 """,
-        expect="obsługa cudzysłowów",
+        expect="""
+def parse_csv(line):
+    out, field, in_q, i = [], '', False, 0
+    while i < len(line):
+        ch = line[i]
+        if in_q:
+            if ch == '"':
+                if i + 1 < len(line) and line[i + 1] == '"':
+                    field += '"'; i += 1
+                else:
+                    in_q = False
+            else:
+                field += ch
+        elif ch == '"':
+            in_q = True
+        elif ch == ',':
+            out.append(field); field = ''
+        else:
+            field += ch
+        i += 1
+    out.append(field)
+    return out
+""",
     )
 ]
 

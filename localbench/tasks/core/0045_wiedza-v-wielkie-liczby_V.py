@@ -1,3 +1,20 @@
+# === TASK-SPEC-V3 BEGIN (kolejnosc 3->1->2) ===
+# interface_version=task-spec-v3
+# key=wiedza-v-wielkie-liczby
+# verifier_kind=rubric_judge
+# execution_requirement=none
+# capability_group=logika_rozumowanie
+# answer_schema={"max_chars":2000,"typ":"string","wynik_pole":"wynik"}
+# answerable=true
+# answerability_status=heuristic_unverified
+# calibration_status=uncalibrated
+# channel_a_schema={"additionalProperties":false,"properties":{"pewnosc":{"type":"number"},"wynik":{"type":"string"}},"required":["wynik","pewnosc"],"type":"object"}
+# self_grade_weight_in_ranking=0.0
+# self_grade_context_requirement=context_cleared
+# forbidden_in_prompt_sha256=e3b0c44298fc1c14
+# leakage_clean=true
+# leakage_shape=tekst
+# === TASK-SPEC-V3 END ===
 """wiedza-v-wielkie-liczby — Wiedza: skale wielkich liczb (very hard)
 
 Poziom V (very hard). Plik wygenerowany w podziale P3
@@ -43,7 +60,7 @@ _T: list[Task] = [
                   "nieporozumien", "nieporozumień"],
              ]),
              solution='DŁUGA: 12, KRÓTKA: 9. Polski bilion ma 12 zer (10^12), amerykański billion ma 9 zer — czyli to, co po polsku nazywamy miliardem (10^9). Stąd pomyłki w tłumaczeniach i w danych: amerykański „1 billion” to polski miliard, a nie bilion.',
-             expect="Polski bilion = 10^12 (12 zer), amerykański billion = 10^9 = polski miliard.")
+             expect="Polski bilion ma 12 zer (skala długa, long scale); amerykański billion ma 9 zer (skala krótka, short scale) i oznacza polski miliard (10^9, tysiąc milionów); różnice skal prowadzą do nieporozumień i pomyłek w obliczeniach.")
 ]
 
 

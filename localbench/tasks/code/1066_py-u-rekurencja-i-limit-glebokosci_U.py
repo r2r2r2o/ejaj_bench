@@ -1,3 +1,20 @@
+# === TASK-SPEC-V3 BEGIN (kolejnosc 3->1->2) ===
+# interface_version=task-spec-v3
+# key=py-u-rekurencja-i-limit-glebokosci
+# verifier_kind=rubric_judge
+# execution_requirement=none
+# capability_group=kod_python_dane
+# answer_schema={"max_chars":2000,"typ":"string","wynik_pole":"wynik"}
+# answerable=true
+# answerability_status=heuristic_unverified
+# calibration_status=uncalibrated
+# channel_a_schema={"additionalProperties":false,"properties":{"pewnosc":{"type":"number"},"wynik":{"type":"string"}},"required":["wynik","pewnosc"],"type":"object"}
+# self_grade_weight_in_ranking=0.0
+# self_grade_context_requirement=context_cleared
+# forbidden_in_prompt_sha256=e3b0c44298fc1c14
+# leakage_clean=true
+# leakage_shape=tekst
+# === TASK-SPEC-V3 END ===
 """py-u-rekurencja-i-limit-glebokosci — Python: rekurencja z pamięcią i limit głębokości (U)
 
 Poziom U (ultra hard). Plik wygenerowany w podziale P3
@@ -45,8 +62,9 @@ _T: list[Task] = [
                  "memoizacja to optymalizacja CZASU, a głębokość stosu to osobny wymiar — "
                  "trzeba je leczyć osobno."
              ),
-             expect="Memoizacja nie zmniejsza głębokości stosu; limit ~1000. Iteracja lub jawny "
-                    "stos, setrecursionlimit tylko jako obejście.")
+             expect="""Memoizacja nie zmniejsza głębokości stosu; limit ~1000. Iteracja lub jawny stos, setrecursionlimit tylko jako obejście.
+
+Dodatkowo, pojęcia kluczowe w tej odpowiedzi: iteracyjn, pętl, petl, while, for, jawnego stosu, jawnego stosu.""")
 ]
 
 

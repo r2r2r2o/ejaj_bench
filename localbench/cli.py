@@ -7,33 +7,20 @@ import os
 import sys
 
 from . import __version__
-from .client import LLMClient
-from .config import DEFAULT_MODELS_PATH, ConfigError, load_models, load_settings
+from .client import LLMClient, context_reset_confirmed
+from .config import DEFAULT_MODELS_PATH, LAYERS as _LAYERS, ConfigError, load_models, load_settings
 from .mini_repos import SUITE
 from .report import write_markdown
 from .tasks import TASKS, categories as task_categories
 
+# Zachowaj publiczny typ z wcześniejszego CLI; wspólna definicja pochodzi z config.
+LAYERS = list(_LAYERS)
 
-LAYERS = ["speed", "quality", "swe"]
 
-
-def _liczba_jobs(tekst: str) -> int:
-    """Walidator `--jobs`: dodatnia liczba całkowita.
-
-    Bez tego `--jobs 0` i `--jobs -1` przechodziły przez parser bez słowa,
-    a `run_quality` normalizowało je po cichu do 1 (`max(1, ...)`). Użytkownik
-    był przekonany, że puścił przebieg równoległy, dostawał sekwencyjny
-    i nie miał o tym żadnej informacji.
-    """
-    try:
-        wartosc = int(tekst)
-    except ValueError:
-        raise argparse.ArgumentTypeError(f"--jobs wymaga liczby całkowitej, jest {tekst!r}")
-    if wartosc < 1:
-        raise argparse.ArgumentTypeError(
-            f"--jobs musi być >= 1 (jest {wartosc}). Dla przebiegu sekwencyjnego "
-            f"użyj --jobs 1 albo pomiń flagę.")
-    return wartosc
+# Re-eksport dawnych nazw; walidatory typów utrzymujemy osobno od parsera.
+from .cli_types import (_bezpieczny_klucz_polecenia, _dodatnia_liczba,
+                        _liczba_jobs, _ostrzez_o_braku_ustawien, _skonczona_temperatura,
+                        _ostrzez_rozne_typy_rownych_nazw)
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -71,7 +58,8 @@ def build_parser() -> argparse.ArgumentParser:
     r.add_argument("--layers", nargs="+", choices=LAYERS, action="extend", default=None,
                    help="warstwy do uruchomienia (domyślnie wszystkie)")
     r.add_argument("--output", default=None, help="katalog na wyniki (domyślnie ./results)")
-    r.add_argument("--speed-runs", type=int, default=5, help="liczba powtórzeń pomiaru szybkości (domyślnie 5)")
+    r.add_argument("--speed-runs", type=_dodatnia_liczba, default=5,
+                   help="dodatnia liczba powtórzeń pomiaru szybkości (domyślnie 5)")
     r.add_argument("--speed-prompt", choices=["krotki", "sredni", "dlugi-prefill"], default=None,
                    help="tylko jeden wariant promptu wydajnościowego")
     r.add_argument("--domain", "--category", dest="category", nargs="*", action="extend",
@@ -83,14 +71,15 @@ def build_parser() -> argparse.ArgumentParser:
     r.add_argument("--cs-only", action="store_true", help="skrót: tylko dziedzina csharp")
     r.add_argument("--repos", nargs="*", action="extend", choices=[r.name for r in SUITE],
                    help="repozytoria mini-SWE")
-    r.add_argument("--swe-steps", type=int, default=None, help="budżet kroków agenta (domyślnie 12)")
-    r.add_argument("--temperature", type=float, default=None, help="nadpisz temperature")
+    r.add_argument("--swe-steps", type=_dodatnia_liczba, default=None,
+                   help="dodatni budżet kroków agenta (domyślnie 12)")
+    r.add_argument("--temperature", type=_skonczona_temperatura, default=None, help="nadpisz temperature")
     r.add_argument("--seed", type=int, default=None, help="nadpisz seed")
     r.add_argument("--dry-run", action="store_true", help="pokaż plan bez wykonywania zapytań")
     r.add_argument("--continue-on-errors", action="store_true",
                    help="nie przerywaj serii po 3 kolejnych błędach serwera (domyślnie przerywa, by nie tracić czasu)")
-    r.add_argument("--max-tokens-cap", type=int, default=None,
-                   help="twardy limit długości odpowiedzi modelu (domyślnie z settings.yaml: 1024)")
+    r.add_argument("--max-tokens-cap", type=_dodatnia_liczba, default=None,
+                   help="dodatni twardy limit długości odpowiedzi modelu (domyślnie z ustawień)")
     r.add_argument("-v", "--verbose", action="store_true")
     r.add_argument("-q", "--quiet", action="store_true",
                    help="bez linii postępu (tylko podsumowanie)")
@@ -100,9 +89,9 @@ def build_parser() -> argparse.ArgumentParser:
                    help="zostaw kolejność zadań z rejestru (dziedzinami) zamiast "
                         "przemieszać je tak, by koszt był równo rozłożony. "
                         "Przydatne do porównania z dawnymi przebiegami")
-    r.add_argument("--shuffle-seed", type=int, default=42, metavar="S",
-                   help="ziarno przemieszania (domyślnie 42 = ten sam plan przy każdym "
-                        "przebiegu; ta sama wartość daje identyczną kolejność)")
+    r.add_argument("--shuffle-seed", type=int, default=None, metavar="S",
+                   help="ziarno przemieszania (domyślnie z ustawień, zwykle 42; "
+                        "ta sama liczba daje identyczną kolejność dla tego samego planu)")
     r.add_argument("--jobs", "-j", type=_liczba_jobs, default=None, metavar="N",
                    help="ile zapytań wysyłać NARAZ do serwera (domyślnie 1 = po kolei). "
                         "Przyspiesza przebieg, ale zaniża tok/s i TTFT — do pomiaru "
@@ -130,7 +119,7 @@ def build_parser() -> argparse.ArgumentParser:
                     help="dodatkowe flagi dla każdego serwera")
     ab.add_argument("--keep-servers", action="store_true", help="nie zamykaj serwerów po testach")
     ab.add_argument("--restart-loaded", action="store_true",
-                    help="restartuj też modele już uruchomione (domyślnie podpinamy się bez restartu)")
+                    help="nie szukaj już uruchomionych serwerów; uruchom nowy (nie zatrzymuje istniejących)")
     ab.add_argument("--dry-run", action="store_true", help="pokaż plan (wykryte modele + flagi) bez uruchamiania")
     ab.add_argument("--bench-args", nargs=argparse.REMAINDER, default=[],
                     help="argumenty przekazywane do `localbench run` (np. --speed-runs 3)")
@@ -160,24 +149,28 @@ def build_parser() -> argparse.ArgumentParser:
     rs.add_argument("--out", required=True, help="docelowy scalony plik JSON")
     rs.add_argument("--report", default=None, help="opcjonalnie: wygeneruj też raport Markdown")
     rs.add_argument("--allow-legacy", action="store_true",
-                    help="pozwól dołączyć plik sprzed #86 (bez RunSpecu) do wyniku, który RunSpec ma "
-                         "— domyślnie zabronione, bo to mieszanie historycznego artefaktu z pomiarem")
+                    help="opcja zachowana dla zgodności składni; nie znosi wymogu planu i "
+                         "deklaracji RunSpec dla każdego modelu")
 
     mg = sub.add_parser("merge", parents=[common], help="scal kilka plików bench-*.json w jeden raport")
     mg.add_argument("json_files", nargs="+", help="pliki JSON z wynikami")
     mg.add_argument("--out", default=None, help="docelowy plik .md (domyślnie ./results/scalony.md)")
+    mg.add_argument("--compare-pair", nargs=2, metavar=("MODEL_A", "MODEL_B"),
+                    help="para ustalona przed oceną; brak korekty między parami")
     mg.add_argument("--json-out", default=None, help="opcjonalny scalony plik JSON")
     mg.add_argument("--allow-legacy", action="store_true",
                     help="(#89) pozwól zestawić historyczne pliki bez RunSpecu lub "
-                         "wymieszać je ze zweryfikowanym przebiegiem — domyślnie ZABRONIONE")
+                         "wymieszać je z plikiem z deklaracją RunSpecu — domyślnie ZABRONIONE")
     mg.add_argument("--allow-mixed", action="store_true",
-                    help="(#89) pozwól zestawić zweryfikowane przebiegi o RÓŻNYM planie, "
-                         "graderze, schemacie lub ustawieniach — domyślnie ZABRONIONE")
+                    help="(#89) pozwól zestawić pliki o RÓŻNYCH deklaracjach planu, "
+                         "gradera, schematu lub ustawień — domyślnie ZABRONIONE")
 
     # ---------------------------------------------------------------- report
     rp = sub.add_parser("report", parents=[common], help="wygeneruj raport Markdown z pliku wyników JSON")
     rp.add_argument("json_file", help="plik bench-*.json")
     rp.add_argument("--out", default=None, help="docelowy plik .md")
+    rp.add_argument("--compare-pair", nargs=2, metavar=("MODEL_A", "MODEL_B"),
+                    help="para ustalona przed oceną; brak korekty między parami")
 
     return p
 
@@ -196,6 +189,7 @@ def cmd_doctor(args) -> int:
             print(f"BŁĄD: nie ma modeli o nazwach: {sorted(missing)}")
             return 2
     try:
+        _ostrzez_o_braku_ustawien(args.settings_file)
         settings = load_settings(args.settings_file)
     except ConfigError as exc:
         # `load_models()` wyzej jest w try/except, ale `load_settings()` NIE bylo:
@@ -235,7 +229,7 @@ def cmd_doctor(args) -> int:
                 # sprawdzamy też, czy serwer wspiera czyszczenie kontekstu między zadaniami
                 reset_info = client.reset_context()
                 entry["context_reset"] = {
-                    "supported": bool(reset_info.get("slots_erased") or reset_info.get("cache_reset")),
+                    "supported": context_reset_confirmed(reset_info),
                     "methods": reset_info.get("methods", []),
                     "unsupported": reset_info.get("unsupported"),
                 }
@@ -279,14 +273,14 @@ def cmd_doctor(args) -> int:
                 print(f"        n_ctx: {s.get('n_ctx')}  sloty: {s.get('total_slots')}  build: {s.get('build')}")
                 ctx = e.get("context_reset") or {}
                 if ctx.get("supported"):
-                    print(f"        czyszczenie kontekstu: TAK ({', '.join(ctx['methods'][:2])})")
+                    print(f"        erase wszystkich slotów: zadeklarowane przez serwer ({', '.join(ctx['methods'][:2])}); "
+                          "nie jest to niezależny audyt pamięci")
                 else:
-                    print("        czyszczenie kontekstu: NIE — serwer nie ma /slots ani działającego "
-                          "/completion; używam tylko cache_prompt=false")
+                    print("        czyszczenie kontekstu: brak potwierdzenia erase wszystkich slotów")
                     if ctx.get("unsupported"):
                         print(f"          powód: {ctx['unsupported'][:100]}")
-                    print("          znaczenie: każde zadanie to nowa rozmowa (bez historii), ale KV cache "
-                          "może zostać — porównania między modelami pozostają uczciwe")
+                    print("          Nowa rozmowa nie potwierdza izolacji KV; wysłanie i obsługa "
+                          "cache_prompt zależą od endpointu i serwera.")
                 probe = e.get("probe") or {}
                 if probe.get("ok"):
                     print(f"        próbka: {probe['text']!r}")
@@ -474,6 +468,7 @@ def cmd_run(args) -> int:
 
     try:
         models = load_models(args.models_file)
+        _ostrzez_o_braku_ustawien(args.settings_file)
         settings = load_settings(args.settings_file)
     except ConfigError as exc:
         print(f"BŁĄD konfiguracji: {exc}")
@@ -609,61 +604,30 @@ def cmd_run(args) -> int:
 
 
 # --------------------------------------------------------------------- report
-def _wczytaj_wynik(path: str) -> dict:
-    """Wczytuje plik wyników z komunikatem BŁĄD zamiast tracebacku.
-
-    `report` i `answers` robiły `json.load(open(...))` bez zabezpieczenia:
-    urwany plik (przebieg przerwany w trakcie zapisu) dawał surowy
-    `json.decoder.JSONDecodeError: Expecting property name enclosed in double
-    quotes: line 1 column 2 (char 1)` i rc=1, bez informacji KTÓRY to plik.
-    `merge` i `resume` mają to od §B.4.5 — `answers` i `report` zostały pominięte.
-    """
-    if not os.path.exists(path):
-        raise ValueError(f"nie ma pliku {path}")
-    try:
-        with open(path, "r", encoding="utf-8") as fh:
-            data = json.load(fh)
-    except (OSError, UnicodeDecodeError) as exc:
-        raise ValueError(f"nie mogę odczytać {path}: {type(exc).__name__}: {exc}") from exc
-    except json.JSONDecodeError as exc:
-        raise ValueError(f"{path} nie jest poprawnym JSON-em: {exc}") from exc
-    if not isinstance(data, dict):
-        raise ValueError(f"{path} zawiera {type(data).__name__}, oczekiwano obiektu z 'models'")
-    if "models" in data and not isinstance(data["models"], list):
-        raise ValueError(f"{path}: 'models' ma typ {type(data['models']).__name__}, oczekiwano listy")
-    # Kazdy element musi byc OBIEKTEM. `models: ["tekst"]` dawalo
-    # `AttributeError: 'str' object has no attribute 'get'` w `_entry_layers`,
-    # w `report.write_markdown` i w `answers_report.build_rows` — surowym
-    # tracebackiem i rc=1, bez wskazania pliku. Ten sam warunek jest w `merge`.
-    zle = [i for i, m in enumerate(data.get("models") or []) if not isinstance(m, dict)]
-    if zle:
-        raise ValueError(f"{path}: 'models[{zle[0]}]' ma typ "
-                         f"{type(data['models'][zle[0]]).__name__}, oczekiwano obiektu "
-                         f"(błędnych wpisów: {len(zle)})")
-    # Wada #49: warstwy też muszą być OBIEKTAMI. `merge`, `resume` i `answers
-    # --errors-only` mają to sprawdzenie od §B.4.5, ale `report` i `answers`
-    # (pełny) nie — plik z `"quality": "to nie obiekt"` dawał surowy
-    # `AttributeError: 'str' object has no attribute 'get'` z wnętrza
-    # `report.write_markdown` (rc=1, bez wskazania pliku), a `answers` radośnie
-    # „udawał”, że wpis nie ma zadań (cichy zły wynik zamiast odmowy).
-    zle_warstwy = [(m.get("name"), warstwa) for m in data["models"]
-                   for warstwa in ("quality", "swe", "speed")
-                   if m.get(warstwa) is not None and not isinstance(m.get(warstwa), dict)]
-    if zle_warstwy:
-        nazwa, warstwa = zle_warstwy[0]
-        raise ValueError(f"{path}: '{warstwa}' nie jest obiektem w wpisie {nazwa!r} "
-                         f"(błędnych warstw: {len(zle_warstwy)})")
-    return data
+# Re-eksport dla dotychczasowych użytkowników CLI.
+from .result_reader import (_klucze_bledow, _liczba_sygnalow_sse, _sprawdz_kontenery_merge,
+                            _sprawdz_niekolidujace_sciezki, _wczytaj_json, _wczytaj_wynik,
+                            _mianownik_niezgodny_z_planem, _sprawdz_pola_odpowiedzi)
 
 
 def cmd_report(args) -> int:
     try:
         results = _wczytaj_wynik(args.json_file)
+        out = args.out or os.path.splitext(args.json_file)[0] + ".md"
+        _sprawdz_niekolidujace_sciezki([args.json_file, out])
     except ValueError as exc:
         print(f"BŁĄD: {exc}")
         return 2
-    out = args.out or os.path.splitext(args.json_file)[0] + ".md"
-    write_markdown(results, out)
+    pair = getattr(args, "compare_pair", None)
+    if pair:
+        from .v3.reporter import comparison_report
+        probe = comparison_report(results, pair=tuple(pair))
+        if not probe.get("dostepne"):
+            print(f"BŁĄD porównania: {probe.get('powod')}")
+            return 2
+        write_markdown(results, out, comparison_pair=tuple(pair), comparison_precomputed=probe)
+    else:
+        write_markdown(results, out)
     print(f"Zapisano raport: {out}")
     return 0
 
@@ -671,8 +635,10 @@ def cmd_report(args) -> int:
 # ---------------------------------------------------------------- autobench
 def cmd_autobench(args) -> int:
     from .autobench import autobench
+    from .server_ctl import BenchManagedArgumentError
 
     try:
+        _ostrzez_o_braku_ustawien(args.settings_file)
         settings = load_settings(args.settings_file)
     except ConfigError as exc:
         # Ta sama luka co w `doctor`: zly `settings.yaml` wywalal autobench
@@ -681,6 +647,13 @@ def cmd_autobench(args) -> int:
         return 2
     outdir = args.output or settings.results_dir
     os.makedirs(outdir, exist_ok=True)
+    # Dziecko ma inny cwd. Przekaż jawny plik rodzica jako absolutną ścieżkę;
+    # późniejsze opcje bench_args nadal mogą wskazać inny plik lub nadpisania.
+    # _flatten_args używa shlex.split również dla pojedynczych elementów.
+    import shlex
+    bench_args = list(args.bench_args or [])
+    if args.settings_file:
+        bench_args.insert(0, shlex.quote(f"--settings-file={os.path.abspath(args.settings_file)}"))
     try:
         autobench(
             models_dir=args.models_dir,
@@ -690,7 +663,7 @@ def cmd_autobench(args) -> int:
             outdir=outdir,
             settings=settings,
             timeout_s=args.timeout,
-            bench_args=list(args.bench_args or []),
+            bench_args=bench_args,
             threads=args.threads,
             ctx=args.ctx,
             only=args.only,
@@ -700,7 +673,7 @@ def cmd_autobench(args) -> int:
             dry_run=args.dry_run,
             extra_server_args=list(args.extra_server_args or []),
         )
-    except (FileNotFoundError, SystemExit) as exc:
+    except (FileNotFoundError, SystemExit, BenchManagedArgumentError) as exc:
         print(f"BŁĄD: {exc}")
         return 2
     return 0
@@ -723,37 +696,28 @@ def cmd_answers(args) -> int:
         print(f"BŁĄD: {exc}")
         return 2
     if args.errors_only:
-        # lista zadań do dokończenia po awarii serwera — wprost do `run --task ...`
-        # UWAGA (wada #36): klucze były zbierane ze WSZYSTKICH modeli do jednej listy
-        # BEZ deduplikacji. Dwa modele z tym samym zadaniem w błędzie dawały
-        # „Zadania z błędem infrastruktury (3): t1, t2, t1”. `run --task t1 t2 t1`
-        # wykonywał 2 zadania (`get_tasks` filtruje po `key in keys`), więc komunikat
-        # obiecywał więcej pracy, niż się działo — a przy `--errors-only` czyta się go
-        # jako listę do odhaczenia. Deduplikacja z zachowaniem kolejności.
-        keys: list[str] = []
-        widziane: set[str] = set()
-        for m in results.get("models") or []:
-            # Te same pułapki typów co w `merge`/`resume`: `models: ["tekst"]`
-            # wywalało `AttributeError`, a `tasks` jako tekst iterowało po ZNAKACH.
-            if not isinstance(m, dict):
-                continue
-            quality = m.get("quality") or {}
-            if not isinstance(quality, dict):
-                continue
-            rekordy = quality.get("tasks") or []
-            if not isinstance(rekordy, list):
-                continue
-            for r in rekordy:
-                # rekord bez `key` nie da się dokończyć przez `run --task` —
-                # wcześniej leciał `KeyError`, a w `run --task None` trafiałoby „None”
-                if not isinstance(r, dict) or not r.get("error") or not r.get("key"):
-                    continue
-                if r["key"] in widziane:
-                    continue
-                widziane.add(r["key"])
-                keys.append(r["key"])
+        # Bezpieczne klucze są deduplikowane; pominięte rekordy liczone osobno.
+        try:
+            keys, brak_klucza = _klucze_bledow(results)
+        except ValueError as exc:
+            print(f"BŁĄD: {exc}")
+            return 2
+        sygnaly_sse = _liczba_sygnalow_sse(results)
+        if brak_klucza:
+            print(f"Uwaga: {brak_klucza} rekordów z błędem nie ma użytecznego klucza; "
+                  "lista może być niekompletna. Sprawdź plik wyników.")
+        if sygnaly_sse:
+            print(f"Uwaga: {sygnaly_sse} zapisanych rekordów ma sygnał SSE w kanale B. "
+                  "To nie jest rozstrzygnięcie błędu ani lista zadań do dokończenia; "
+                  "sprawdź JSON, raport i logi serwera.")
         if not keys:
-            print("Brak zadań z błędem infrastruktury — nic do dokończenia.")
+            if brak_klucza:
+                print("Brak kluczy pozwalających utworzyć polecenie dokończenia.")
+            elif sygnaly_sse:
+                print("Brak zadań sklasyfikowanych z błędem infrastruktury. "
+                      "Sygnał SSE wymaga osobnej weryfikacji.")
+            else:
+                print("Brak zadań z błędem infrastruktury — nic do dokończenia.")
             return 0
         print(f"Zadania z błędem infrastruktury ({len(keys)}):")
         for k in keys:
@@ -765,6 +729,12 @@ def cmd_answers(args) -> int:
     base = os.path.splitext(args.json_file)[0]
     out_md = args.out or f"{base}-szczegoly.md"
     out_csv = args.csv or f"{base}-szczegoly.csv"
+    try:
+        _sprawdz_pola_odpowiedzi(results, args.json_file)
+        _sprawdz_niekolidujace_sciezki([args.json_file, out_md, out_csv])
+    except ValueError as exc:
+        print(f"BŁĄD: {exc}")
+        return 2
     write_details(results, out_md, max_answer_chars=args.max_answer, only_wrong=args.only_wrong)
     write_csv(results, out_csv)
     print(f"Zapisano: {out_md}")
@@ -776,45 +746,40 @@ def cmd_answers(args) -> int:
 def cmd_resume(args) -> int:
     """Scala zadania tego samego modelu z kilku przebiegów.
 
-    Reguła: dla każdego zadania wygrywa wynik *oceniony* (bez błędu infrastruktury);
-    błąd nigdy nie przesłania realnej odpowiedzi. Przydatne, gdy serwer padnie w połowie
-    i dokańczamy tylko brakujące zadania osobnym `run --task ...`.
+    Przy konflikcie klucza istniejący rekord z `error: true` ustępuje łatce
+    bez błędu tylko po walidacji wejścia. `error`, jeżeli zapisano, to boolean;
+    rekord bez błędu wymaga liczbowego `score` z zakresu [0, 1]. Poprawny format
+    nie potwierdza realnej odpowiedzi ani merytorycznej poprawności oceny.
+
+    Wersja declared-plan-v1 liczy pokrycie każdego modelu względem jego
+    zadeklarowanego planu; przy brakujących lub sprzecznych deklaracjach
+    odmawia scalenia przed zapisem, również z --allow-legacy. Równe deklaracje
+    nie uwierzytelniają pochodzenia ani nie dowodzą poprawności pomiaru.
     """
-    from .report import save_json, write_markdown
+    from .report import save_json, render_markdown, save_markdown
     from . import quality as quality_mod
     from .runspec import SCHEMA_VERSION, spec_ids_from_document, state_for_record
+    from .resume_coverage import (validate_document, apply_coverage, validate_score_aggregates,
+                                  preserve_ref_declarations)
 
-    allow_legacy = bool(getattr(args, "allow_legacy", False))
-
-    def _mapa_spec(dokument: dict) -> dict[str, dict]:
-        """Per-model: RunSpec ID + kompletny plan. Klucz = nazwa modelu."""
-        out: dict[str, dict] = {}
-        for m in dokument.get("models") or []:
-            if not isinstance(m, dict):
-                continue
-            qm = m.get("quality") or {}
-            if not isinstance(qm, dict):
-                continue
-            out[str(m.get("name") or "?")] = {
-                "id": qm.get("run_spec_id"),
-                "plan": qm.get("planned_keys"),
-            }
-        return out
+    if args.report:
+        try:
+            wejscia = [args.base, *args.patch, args.out]
+            _sprawdz_niekolidujace_sciezki([*wejscia, args.report], first_output=len(wejscia))
+        except ValueError as exc:
+            print(f"BŁĄD: {exc}")
+            return 2
 
     def _load(path: str) -> dict:
         # Każdy z tych plików może być pusty albo urwany (przebieg przerwany w
         # trakcie zapisu). Wcześniej leciał surowy `JSONDecodeError` bez nazwy
         # pliku, a `models` o złym typie dawało `AttributeError: 'str' object
         # has no attribute 'get'` — komunikat, z którego nie wynika nic.
-        try:
-            with open(path, "r", encoding="utf-8") as fh:
-                data = json.load(fh)
-        except (OSError, UnicodeDecodeError) as exc:
-            raise ValueError(f"nie mogę odczytać {path}: {type(exc).__name__}: {exc}") from exc
-        except json.JSONDecodeError as exc:
-            raise ValueError(f"{path} nie jest poprawnym JSON-em: {exc}") from exc
+        data = _wczytaj_json(path, unique_keys=True)
         if not isinstance(data, dict):
             raise ValueError(f"{path} zawiera {type(data).__name__}, oczekiwano obiektu")
+        if "meta" in data and not isinstance(data["meta"], dict):
+            raise ValueError(f"{path}: 'meta' nie jest obiektem")
         if "models" in data and not isinstance(data["models"], list):
             raise ValueError(f"{path}: 'models' ma typ {type(data['models']).__name__}, "
                              f"oczekiwano listy")
@@ -826,36 +791,23 @@ def cmd_resume(args) -> int:
                 raise ValueError(f"{path}: 'tasks' ma typ {type(data['tasks']).__name__}, "
                                  f"oczekiwano listy")
             quality = {k: v for k, v in data.items() if k != "tasks"}
-            return {"models": [{"name": data.get("model") or "?", "quality": {
+            return {"models": [{"name": data.get("model"), "quality": {
                 **quality, "tasks": data["tasks"]}}]}
         return data
 
+    refs_porownawcze: dict = {}
     try:
         base = _load(args.base)
+        plany = validate_document(base, args.base, known_refs=refs_porownawcze)
     except ValueError as exc:
         print(f"BŁĄD: {exc}")
         return 2
-    if not base.get("models"):
-        print(f"BŁĄD: {args.base} nie zawiera modeli")
-        return 2
-    # UWAGA (wada #35): wcześniej był `entry = base["models"][0]` i JEDEN wspólny
-    # słownik `merged` na wszystkie łatki. Przy pliku z dwoma modelami dawało to:
-    #   * zadania pozostałych modeli zostawały nietknięte (łatka nie działała),
-    #   * łatka modelu #2 trafiała do modelu #1 — zmierzone: `bielik` dostał
-    #     100,00% z odpowiedzi, którą w łatce dokończył `qwen` (ten sam `key`).
-    # To cicha korupcja wyniku, więc scalanie jest teraz PER MODEL, po nazwie.
-    for i, m in enumerate(base["models"]):
-        if not isinstance(m, dict):
-            print(f"BŁĄD: {args.base}: 'models[{i}]' nie jest obiektem")
-            return 2
-        if not m.get("name"):
-            print(f"BŁĄD: {args.base}: 'models[{i}]' nie ma 'name' — nie da się przypisać łatki")
-            return 2
-    numery = [i for i, m in enumerate(base["models"]) if not (m.get("quality") or {}).get("tasks")]
-    if len(numery) > 1 and len({m["name"] for m in base["models"]}) < len(base["models"]):
-        print(f"BŁĄD: {args.base} ma {len(base['models'])} modeli o powtarzających się nazwach — "
-              f"nie da się jednoznacznie przypisać łatek")
-        return 2
+    # validate_document sprawdza wszystkie modele przed operacją. Zachowujemy
+    # informację, że inne liczniki, stany i pochodzenie mogą być niespójne.
+    if len(base["models"]) > 1:
+        print("UWAGA: resume wielu modeli może pozostawić niespójne liczniki, stany "
+              "lub pochodzenie; sprawdź je osobno dla każdego modelu. "
+              "Reguły scalania rekordów pozostają bez zmian")
     # Model do scalenia: pierwszy w pliku (tak jak dotąd — kompatybilność komunikatów),
     # ale łatki rozdzielane są po nazwie do WSZYSTKICH modeli.
     entry = base["models"][0]
@@ -876,135 +828,49 @@ def cmd_resume(args) -> int:
     _baz_sid = status_id_z_dokumentu(base)
 
     łatki: list[dict] = []
+    zapisane_v3 = {m["name"]: m["quality"].get("v3") for m in base["models"]}
+    konflikty_sse = 0
     for path in args.patch:
         if not os.path.exists(path):
             print(f"BŁĄD: nie ma pliku {path}")
             return 2
         try:
             data = _load(path)
+            validate_document(data, path, plany, known_refs=refs_porownawcze)
         except ValueError as exc:
             print(f"BŁĄD: {exc}")
             return 2
-        # (#10) Łatka z innej piaskownicy (inne jądro/izolacja/tryb) to NIE
-        # jest dokończenie tego samego pomiaru. RunSpec i tak odmawia przy
-        # różnym spec_id; tu ostrzegamy także wtedy, gdy oba pliki są starszego
-        # formatu bez RunSpecu, ale niosą jawny `sandbox_status`.
+        # Niezgodna deklaracja statusu izolacji: ostrzeżenie, nie uwierzytelnienie.
         _lat_sid = status_id_z_dokumentu(data)
         if _baz_sid and _lat_sid and _lat_sid != _baz_sid:
             # Pełne `status_id` — skrót `[:12]` ucinał właśnie wyróżnik
             # (`sbx-maszyna-A` vs `sbx-maszyna-B` wyglądały identycznie).
-            print(f"UWAGA: {path}: inna piaskownica ({_lat_sid} vs "
-                  f"{_baz_sid} w {args.base}) — łatka pochodzi z innych "
+            print(f"UWAGA: {path}: inna piaskownica ({_lat_sid!r} vs "
+                  f"{_baz_sid!r} w {args.base}) — łatka pochodzi z innych "
                   f"warunków izolacji; wynik nie ma jednego mianownika")
-        # Latka musi byc obiektem z obiektowym `quality`. `models: ["tekst"]` dalo
-        # `AttributeError: 'str' object has no attribute 'get'`, a `quality: "..."` —
-        # to samo nizej, przy `.get("tasks")`. Oba to surowe tracebacki bez
-        # wskazania pliku, a pliki lat produkuje ten sam harness (przerwany zapis).
-        zle = [i for i, m in enumerate(data.get("models") or []) if not isinstance(m, dict)]
-        if zle:
-            print(f"BŁĄD: {path}: 'models[{zle[0]}]' nie jest obiektem")
-            return 2
-        zle_q = [m.get("name") for m in (data.get("models") or [])
-                 if m.get("quality") is not None and not isinstance(m.get("quality"), dict)]
-        if zle_q:
-            print(f"BŁĄD: {path}: 'quality' nie jest obiektem w wpisach: {zle_q[:3]}")
-            return 2
-        # ── WADA #86: RESUME NIE MOŻE ŁĄCZYĆ RÓŻNYCH PRZEBIEGÓW ──
-        # Ocena zewnętrzna (P1): checkpoint nie znał tożsamości przebiegu, a
-        # `resume` scalało nawet jedno-modelowe pliki o RÓŻNYCH nazwach modeli
-        # (tylko ostrzeżenie). Dwa `run_spec_id` różnią się, gdy zmienił się
-        # model, konfiguracja, limit, kolejność, wersja rubryk albo grader —
-        # czyli z definicji NIE jest to ten sam pomiar. Sprawdzamy PER MODEL,
-        # bo jeden `bench-*.json` może mieć kilka modeli = kilka RunSpeców.
-        mapa_b, mapa_p = _mapa_spec(base), _mapa_spec(data)
-        jednomodelowe = len(mapa_b) == 1 and len(mapa_p) == 1
-        for nazwa, ip in mapa_p.items():
-            ib = mapa_b.get(nazwa)
-            if ib is None and jednomodelowe:
-                # wyjątek #35 (oba pliki po jednym modelu) — ale teraz z
-                # WERYFIKACJĄ: różna nazwa modelu = inny hash = odmowa.
-                ib = next(iter(mapa_b.values()))
-            if ib is None:
-                continue        # obcy model: obsługuje go ostrzeżenie niżej
-            if (jednomodelowe and ib.get("id") and ip.get("id")
-                    and ib["id"] == ip["id"]
-                    and next(iter(mapa_b)) != next(iter(mapa_p))):
-                # Ocena zewnętrzna wprost: `resume` scalało jedno-modelowe
-                # pliki o RÓŻNYCH nazwach za samym ostrzeżeniem. RunSpec
-                # hashuje tożsamość modelu, więc „inny model + ten sam hash"
-                # jest wewnętrznie sprzeczny — plik został podmieniony.
-                print(f"BŁĄD: {path}: nazwa modelu {next(iter(mapa_p))!r} różni się od "
-                      f"{next(iter(mapa_b))!r} w {args.base}, choć oba deklarują ten sam "
-                      f"RunSpec ({str(ip['id'])[:12]}). Tożsamość modelu wchodzi do hasha — "
-                      f"nie wolno łączyć tych plików.")
-                return 2
-            if ib.get("id") and ip.get("id") and ib["id"] != ip["id"]:
-                print(f"BŁĄD: {path}: model {nazwa!r} pochodzi z INNEGO przebiegu "
-                      f"(RunSpec {str(ip['id'])[:12]} vs {str(ib['id'])[:12]} w {args.base}). "
-                      f"Nie wolno łączyć wyników różnych modeli/konfiguracji/wersji oceniania.")
-                return 2
-            if ib.get("id") and not ip.get("id") and not allow_legacy:
-                print(f"BŁĄD: {path}: model {nazwa!r} nie ma RunSpecu (plik sprzed #86), "
-                      f"a {args.base} go ma. To historyczny artefakt, nie porównywalny "
-                      f"pomiar. Użyj --allow-legacy, jeśli naprawdę chcesz go dołączyć.")
-                return 2
-            pb, pp = ib.get("plan"), ip.get("plan")
-            if isinstance(pb, list) and isinstance(pp, list) and pb != pp:
-                print(f"BŁĄD: {path}: model {nazwa!r} ma inny PLAN ZADAŃ "
-                      f"({len(pp)} vs {len(pb)} w {args.base}) — to nie jest "
-                      f"dokończenie tego samego przebiegu.")
-                return 2
-        if not _mapa_spec(base) and not any(v.get("id") for v in mapa_p.values()):
-            print(f"UWAGA: {args.base} i {path} nie mają RunSpecu (pliki sprzed #86) — "
-                  f"tożsamość przebiegu NIEZWERYFIKOWANA; wynik jest historycznym artefaktem.")
-        elif any(v.get("id") for v in mapa_p.values()) and not any(
-                v.get("id") for v in _mapa_spec(base).values()):
-            # Baza to często pusty szkielet `bench.json`, a łatka to checkpoint
-            # TEGO SAMEGO przerwanego przebiegu — dziedziczymy jego tożsamość.
-            pass
-        łatki.extend((m.get("quality") or {}) for m in (data.get("models") or []))
-        for m in data.get("models") or []:
-            zadania = (m.get("quality") or {}).get("tasks") or []
-            if not isinstance(zadania, list):
-                print(f"BŁĄD: {path}: 'quality.tasks' ma typ {type(zadania).__name__}, oczekiwano listy")
-                return 2
-            nazwa = m.get("name")
-            # Łatka modelu NIE MOŻE trafić do innego modelu. Gdy nazwa nie pasuje do
-            # żadnego wpisu w pliku bazowym — pomijamy ją z ostrzeżeniem, zamiast
-            # dorzucać cudze odpowiedzi do modelu #1 (wada #35).
-            #
-            # Wyjątek: oba pliki mają DOKŁADNIE po jednym modelu. Wtedy nie ma
-            # niejednoznaczności — plik dotyczy jednego modelu, więc różnica nazw
-            # (przemianowany model w `models.yaml`) nie czyni go innym. Bez tego
-            # wyjątku `resume` odmawiał scalenia, które wcześniej działało.
-            if nazwa not in {mm["name"] for mm in base["models"]}:
-                jednomodelowe = (len(base["models"]) == 1
-                                 and len(data.get("models") or []) == 1)
-                if not jednomodelowe:
-                    if zadania:
-                        print(f"UWAGA: {path}: model {nazwa!r} nie występuje w {args.base} "
-                              f"— {len(zadania)} rekordów pominięto")
-                    continue
-                if zadania and str(nazwa) != str(entry["name"]):
-                    print(f"UWAGA: {path}: nazwa modelu {nazwa!r} różni się od "
-                          f"{entry['name']!r} w {args.base} — scalono, bo oba pliki "
-                          f"mają po jednym modelu")
-                nazwa = entry["name"]
-            docelowy = merged if nazwa == entry["name"] else zadania_modeli.get(nazwa)
-            kolejnosc = order if nazwa == entry["name"] else kolejnosc_modeli.get(nazwa)
-            if docelowy is None:
-                continue
-            for t in zadania:
-                if not isinstance(t, dict) or not t.get("key"):
-                    # rekord bez `key` nie da się scalić — pomijamy go z ostrzeżeniem
-                    print(f"UWAGA: {path}: rekord bez 'key' pominięty")
-                    continue
+        łatki.extend(m["quality"] for m in data["models"] if m["name"] == entry["name"])
+        for m in data["models"]:
+            # Walidator wcześniej potwierdził nazwę, plan i każde zadanie.
+            nazwa = m["name"]
+            if zapisane_v3[nazwa] != m["quality"].get("v3"):
+                zapisane_v3[nazwa] = None
+            docelowy = merged if nazwa == entry["name"] else zadania_modeli[nazwa]
+            kolejnosc = order if nazwa == entry["name"] else kolejnosc_modeli[nazwa]
+            for t in m["quality"]["tasks"]:
+                if (t["key"] in docelowy and
+                        (t.get("channel_b_sse_error_event") is True or
+                         docelowy[t["key"]].get("channel_b_sse_error_event") is True)):
+                    konflikty_sse += 1
                 if t["key"] not in docelowy:
                     docelowy[t["key"]] = t
                     kolejnosc.append(t["key"])
                 elif docelowy[t["key"]].get("error") and not t.get("error"):
                     docelowy[t["key"]] = t          # błąd ustępuje realnej odpowiedzi
 
+    if konflikty_sse:
+        print(f"UWAGA: {konflikty_sse} konfliktów rekordów z sygnałem SSE. "
+              "Sygnał nie zmienia reguły wyboru; mógł pozostać albo zostać "
+              "odrzucony. Sprawdź oryginały, wynik i logi serwera.")
     tasks = [merged[k] for k in order]
     if not tasks:
         # Scalanie, w ktorym nie ma ANI JEDNEGO zadania, nie jest wynikiem 0,00%.
@@ -1034,7 +900,19 @@ def cmd_resume(args) -> int:
     klucze_rekordow = {t["key"] for t in tasks}
     doliczone = sum(1 for k in (q.get("aborted_keys") or []) if k in klucze_rekordow)
     anulowane = max(0, anulowane_plik - doliczone)
-    q_new = quality_mod.summarize(tasks, aborted=anulowane)
+
+    def _podsumuj(rekordy, *, aborted, nazwa):
+        try:
+            return quality_mod.summarize(rekordy, aborted=aborted)
+        except (TypeError, ValueError, OverflowError, KeyError) as exc:
+            # Nie pokazujemy wartości z rekordów (mogą zawierać wrażliwe dane).
+            print(f"BŁĄD: nie można przeliczyć podsumowania modelu {nazwa!r} "
+                  f"({type(exc).__name__}); sprawdź dane i kod podsumowania")
+            return None
+
+    q_new = _podsumuj(tasks, aborted=anulowane, nazwa=entry["name"])
+    if q_new is None:
+        return 2
     # Mianownik nie może zmaleć: przebieg, który obiecywał 10 zadań, dalej ich wymaga.
     policzone = q_new.get("expected_tasks") or len(tasks)
     oczekiwane = max(oczekiwane_plik, policzone)
@@ -1064,6 +942,7 @@ def cmd_resume(args) -> int:
             k = t.get("key")
             if k in q_new["states"]:
                 q_new["states"][k] = state_for_record(t)
+    apply_coverage(q_new, tasks, plany[entry["name"]]["plan"])
     entry["quality"] = q_new
     # WERSJA ZESTAWU PO SCALENIU (B.2k): `base` zachowuje `meta` z pliku bazowego,
     # więc scalony wynik odziedziczyłby wersję z momentu PIERWSZEGO przebiegu —
@@ -1083,12 +962,47 @@ def cmd_resume(args) -> int:
             continue
         rekordy = [zadania_modeli[nazwa][k] for k in kolejnosc_modeli[nazwa]]
         if not rekordy:
-            continue
+            print("BŁĄD: jeden z modeli nie ma żadnych rekordów po scaleniu")
+            return 2
         # Przeliczenie tą samą funkcją co przebieg — inaczej `pct` zostałby
         # z przebiegu sprzed łatki, mimo zmienionych rekordów.
-        m["quality"] = {**q_inne, **quality_mod.summarize(
-            rekordy, aborted=int(q_inne.get("aborted_tasks") or 0))}
+        summary_inne = _podsumuj(rekordy, aborted=int(q_inne.get("aborted_tasks") or 0),
+                                 nazwa=nazwa)
+        if summary_inne is None:
+            return 2
+        m["quality"] = {**q_inne, **summary_inne}
+        if isinstance(m["quality"].get("states"), dict):
+            for t in rekordy:
+                if t["key"] in m["quality"]["states"]:
+                    m["quality"]["states"][t["key"]] = state_for_record(t)
+        apply_coverage(m["quality"], rekordy, plany[nazwa]["plan"])
         scalone_inne += 1
+
+    # Zachowaj niepoświadczone deklaracje także z łatek, by kolejne wywołanie
+    # potrafiło wykryć sprzeczność. Nie przenosimy ścieżek z łatek.
+    for m in base["models"]:
+        declared = plany[m["name"]]
+        preserve_ref_declarations(m["quality"], declared["id"], declared["plan"], refs_porownawcze)
+        # `summarize` opisuje bieżące ENV, nie historię wejść. Zachowujemy
+        # wyłącznie wspólną deklarację źródeł; brak/rozjazd zostaje nieznany.
+        saved = zapisane_v3[m["name"]]
+        summary = m["quality"]
+        for field in ("v3", "v3_protocol", "v3_interface_version"):
+            summary.pop(field, None)
+        if isinstance(saved, dict):
+            summary["v3"] = saved
+            for field in ("protocol", "interface_version"):
+                if isinstance(saved.get(field), str):
+                    summary[f"v3_{field}"] = saved[field]
+
+    # Skończone score mogą mimo to przepełnić sumę, wagę lub procent.
+    # Sprawdzamy wszystkie modele po podsumowaniu, lecz przed dowolnym zapisem.
+    try:
+        for m in base["models"]:
+            validate_score_aggregates(m["quality"], m["name"])
+    except ValueError as exc:
+        print(f"BŁĄD: {exc}")
+        return 2
 
     _odswiez_wersje_zestawu(base, [args.base, *args.patch])
     _meta_out = base.setdefault("meta", {})
@@ -1099,6 +1013,17 @@ def cmd_resume(args) -> int:
     # dopisz status maszyny, na której kończymy. Plik wynikowy zawsze go ma.
     from .sandbox_stamp import ensure_sandbox_status
     ensure_sandbox_status(_meta_out)
+    # Renderowanie może się wyłożyć na wadliwych danych spoza walidacji planu.
+    # Przed zapisem JSON oblicz cały opcjonalny Markdown; nadal nie jest to
+    # transakcja obu plików i sam zapis któregokolwiek może później zawieść.
+    markdown = None
+    if args.report:
+        try:
+            markdown = render_markdown(base)
+        except Exception as exc:
+            print(f"BŁĄD: nie można przygotować raportu ({type(exc).__name__}); "
+                  "żaden plik wynikowy nie został zapisany")
+            return 2
     save_json(base, args.out)
     if scalone_inne:
         print(f"Scalono {len(tasks)} zadań ({len(scored)} ocenionych) -> {args.out} "
@@ -1109,7 +1034,7 @@ def cmd_resume(args) -> int:
     for dom, v in sorted(q_new["by_domain"].items(), key=lambda kv: -kv[1]["pct"]):
         print(f"  {dom:18} {v['pct']:6.2f}%  n={v['count']}")
     if args.report:
-        write_markdown(base, args.report)
+        save_markdown(markdown, args.report)
         print(f"Raport: {args.report}")
     return 0
 
@@ -1142,16 +1067,17 @@ def cmd_merge(args) -> int:
         # line 1 column 1") i kod wyjścia 1 — bez wskazania, KTÓRY to plik.
         # Przy scalaniu kilku przebiegów to zgadywanka.
         try:
-            with open(path, "r", encoding="utf-8") as fh:
-                data = json.load(fh)
-        except (OSError, UnicodeDecodeError) as exc:
-            print(f"BŁĄD: nie mogę odczytać {path}: {type(exc).__name__}: {exc}")
-            return 2
-        except json.JSONDecodeError as exc:
-            print(f"BŁĄD: {path} nie jest poprawnym JSON-em: {exc}")
+            data = _wczytaj_json(path)
+        except ValueError as exc:
+            print(f"BŁĄD: {exc}")
             return 2
         if not isinstance(data, dict):
             print(f"BŁĄD: {path} zawiera {type(data).__name__}, oczekiwano obiektu z 'models'")
+            return 2
+        try:
+            _sprawdz_kontenery_merge(data, path)
+        except ValueError as exc:
+            print(f"BŁĄD: {exc}")
             return 2
         migawki.append(tozsamosc_pliku(path, data))
         # Metadane zbieramy ze WSZYSTKICH plików (wada #39). Wcześniej było
@@ -1190,8 +1116,8 @@ def cmd_merge(args) -> int:
 
     # ── #89 (P1): MERGE FAIL-CLOSED ──
     # #86 zablokował `resume`; `merge` wciąż składał tabelę z dowolnych plików
-    # `quality`. Teraz odmawiamy, gdy nie da się UDOWODNIĆ wspólnego planu,
-    # gradera, schematu i ustawień. Brama stoi PRZED zapisem: odmowa nie
+    # `quality`. Teraz kontrolujemy deklaracje planu, gradera, schematu i
+    # ustawień; ich zgodność nie dowodzi pochodzenia. Odmowa przed zapisem nie
     # zostawia ani `scalony.md`, ani `scalony.json`.
     try:
         tozsamosc = sprawdz_tozsamosc_merge(
@@ -1207,6 +1133,12 @@ def cmd_merge(args) -> int:
               f"({tozsamosc['status']}) — wynik jest zestawieniem historycznych artefaktów.")
 
     out_md = args.out or os.path.join("results", "scalony.md")
+    try:
+        wyjscia = [out_md] + ([args.json_out] if args.json_out else [])
+        _sprawdz_niekolidujace_sciezki([*args.json_files, *wyjscia], first_output=len(args.json_files))
+    except ValueError as exc:
+        print(f"BŁĄD: {exc}")
+        return 2
     # Zakres czasu i warunki: jeśli pliki się różnią, wynik NIE jest jednolitym
     # przebiegiem — raport musi to pokazać, a nie podstawić wartości z pliku #1.
     meta_scalona = _scal_metadane(metadane, meta or {})
@@ -1225,9 +1157,19 @@ def cmd_merge(args) -> int:
          if isinstance(m.get("schema_version"), int)] + [_SV])
     # Ten sam problem co w `resume`: `meta` idzie z pierwszego pliku.
     _odswiez_wersje_zestawu(results, list(args.json_files))
+    pair = getattr(args, "compare_pair", None)
+    if pair:
+        from .v3.reporter import comparison_report
+        probe = comparison_report(results, pair=tuple(pair))
+        if not probe.get("dostepne"):
+            print(f"BŁĄD porównania: {probe.get('powod')}")
+            return 2
     if args.json_out:
         save_json(results, args.json_out)
-    write_markdown(results, out_md)
+    if pair:
+        write_markdown(results, out_md, comparison_pair=tuple(pair), comparison_precomputed=probe)
+    else:
+        write_markdown(results, out_md)
     if uzupelnionych:
         print(f"Scalono {len(merged)} wpisów modeli ({uzupelnionych} warstw uzupełnionych "
               f"z późniejszych plików) -> {out_md}")

@@ -1,3 +1,20 @@
+# === TASK-SPEC-V3 BEGIN (kolejnosc 3->1->2) ===
+# interface_version=task-spec-v3
+# key=java-v-usuwanie-w-petli
+# verifier_kind=rubric_judge
+# execution_requirement=none
+# capability_group=kod_natywny_dotnet
+# answer_schema={"max_chars":2000,"typ":"string","wynik_pole":"wynik"}
+# answerable=true
+# answerability_status=heuristic_unverified
+# calibration_status=uncalibrated
+# channel_a_schema={"additionalProperties":false,"properties":{"pewnosc":{"type":"number"},"wynik":{"type":"string"}},"required":["wynik","pewnosc"],"type":"object"}
+# self_grade_weight_in_ranking=0.0
+# self_grade_context_requirement=context_cleared
+# forbidden_in_prompt_sha256=e3b0c44298fc1c14
+# leakage_clean=true
+# leakage_shape=tekst
+# === TASK-SPEC-V3 END ===
 """java-v-usuwanie-w-petli — Java: usuwanie z listy w pętli kończy się wyjątkiem
 
 Poziom V (very hard). Plik wygenerowany w podziale P3
@@ -32,7 +49,9 @@ _T: list[Task] = [
                  "albo przejść po KOPII i usuwać z oryginału. Trzeci wariant — indeks w dół od "
                  "końca — też działa, ale wymaga rozumienia przesuwania elementów."
              ),
-             expect="Iterator porównuje licznik modyfikacji; usuwać przez iterator albo removeIf.")
+             expect="""Iterator porównuje licznik modyfikacji; usuwać przez iterator albo removeIf.
+
+Dodatkowo, pojęcia kluczowe w tej odpowiedzi: usuń przez iterator, iterator.remove, iteratora, remove().""")
 ]
 
 

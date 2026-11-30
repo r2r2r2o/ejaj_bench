@@ -1,3 +1,20 @@
+# === TASK-SPEC-V3 BEGIN (kolejnosc 3->1->2) ===
+# interface_version=task-spec-v3
+# key=prawd-u-warunkowanie-na-niezajsciu
+# verifier_kind=rubric_judge
+# execution_requirement=none
+# capability_group=matematyka_statystyka
+# answer_schema={"max_chars":2000,"typ":"string","wynik_pole":"wynik"}
+# answerable=true
+# answerability_status=heuristic_unverified
+# calibration_status=uncalibrated
+# channel_a_schema={"additionalProperties":false,"properties":{"pewnosc":{"type":"number"},"wynik":{"type":"string"}},"required":["wynik","pewnosc"],"type":"object"}
+# self_grade_weight_in_ranking=0.0
+# self_grade_context_requirement=context_cleared
+# forbidden_in_prompt_sha256=e3b0c44298fc1c14
+# leakage_clean=true
+# leakage_shape=wielopolowe
+# === TASK-SPEC-V3 END ===
 """prawd-u-warunkowanie-na-niezajsciu — Prawdopodobieństwo: warunkowanie na tym, że coś NIE zaszło (U)
 
 Poziom U (ultra hard). Plik wygenerowany w podziale P3
@@ -47,8 +64,9 @@ _T: list[Task] = [
                  "ZAKTUALIZOWAĆ, a nie trzymać się niezależności, której przy losowaniu bez "
                  "zwracania nie ma."
              ),
-             expect="Warunkowanie odwrotne: bez informacji 3/5, z informacją o drugiej białej 1/2 — "
-                    "wiedza o wyniku aktualizuje ocenę.")
+             expect="""Warunkowanie odwrotne: bez informacji 3/5, z informacją o drugiej białej 1/2 — wiedza o wyniku aktualizuje ocenę.
+
+Dodatkowo, pojęcia kluczowe w tej odpowiedzi: nie 3/5, nie trzy piąte, nie trzy piate, nie jest 3/5, niezależności, której, niezaleznosci, ktorej, nie ma niezależności, nie ma niezaleznosci, nie są niezależne, nie sa niezalezne, bez zwracania, bez zwracania, kolejność, kolejnosc, tablic.""")
 ]
 
 

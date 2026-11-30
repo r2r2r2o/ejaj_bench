@@ -1,3 +1,20 @@
+# === TASK-SPEC-V3 BEGIN (kolejnosc 3->1->2) ===
+# interface_version=task-spec-v3
+# key=edge-pusty-input
+# verifier_kind=exec
+# execution_requirement=always
+# capability_group=kod_python_dane
+# answer_schema={"max_chars":1800,"typ":"string","wynik_pole":"wynik"}
+# answerable=true
+# answerability_status=heuristic_unverified
+# calibration_status=uncalibrated
+# channel_a_schema={"additionalProperties":false,"properties":{"pewnosc":{"type":"number"},"wynik":{"type":"string"}},"required":["wynik","pewnosc"],"type":"object"}
+# self_grade_weight_in_ranking=0.0
+# self_grade_context_requirement=context_cleared
+# forbidden_in_prompt_sha256=e3b0c44298fc1c14
+# leakage_clean=true
+# leakage_shape=kod
+# === TASK-SPEC-V3 END ===
 """edge-pusty-input — Edge case: puste wejście i typy
 
 Poziom H (hard). Plik wygenerowany w podziale P3
@@ -27,7 +44,12 @@ _test()
     if not nums:
         return None
     return sum(nums) / len(nums)
-""")
+""",
+         expect="""def avg(nums):
+    if not nums:
+        return None
+    return sum(nums) / len(nums)
+""",)
 ]
 
 

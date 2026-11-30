@@ -1,3 +1,20 @@
+# === TASK-SPEC-V3 BEGIN (kolejnosc 3->1->2) ===
+# interface_version=task-spec-v3
+# key=debug-u-dwa-objawy-jedna-przyczyna
+# verifier_kind=rubric_judge
+# execution_requirement=none
+# capability_group=kod_python_dane
+# answer_schema={"max_chars":2000,"typ":"string","wynik_pole":"wynik"}
+# answerable=true
+# answerability_status=heuristic_unverified
+# calibration_status=uncalibrated
+# channel_a_schema={"additionalProperties":false,"properties":{"pewnosc":{"type":"number"},"wynik":{"type":"string"}},"required":["wynik","pewnosc"],"type":"object"}
+# self_grade_weight_in_ranking=0.0
+# self_grade_context_requirement=context_cleared
+# forbidden_in_prompt_sha256=e3b0c44298fc1c14
+# leakage_clean=true
+# leakage_shape=tekst
+# === TASK-SPEC-V3 END ===
 """debug-u-dwa-objawy-jedna-przyczyna — Debug: dwa różne objawy, jedna przyczyna (U)
 
 Poziom U (ultra hard). Plik wygenerowany w podziale P3
@@ -21,7 +38,7 @@ _T: list[Task] = [
                  ['koszt', 'woln', 'wydłuż', 'wydluz', 'spowal'],
                  ['porówn', 'porown', 'diagnost', 'profil', 'plan', 'sprawd'],
              ]),
-             solution=("Na przykład dodany FILTR uprawnień ODRZUCA część WIERSZY przed "
+             expect="""Na przykład dodany FILTR uprawnień ODRZUCA część WIERSZY przed sumowaniem, a jego KOSZTOWNA funkcja wydłuża czas. To hipoteza: porównaj dane wejściowe i filtry przed i po wdrożeniu oraz profil i plan wykonania. Sam brak zwykłego indeksu może spowolnić zapytanie, ale nie powinien zmieniać poprawnego wyniku agregacji.""", solution=("Na przykład dodany FILTR uprawnień ODRZUCA część WIERSZY przed "
                        "sumowaniem, a jego KOSZTOWNA funkcja wydłuża czas. To hipoteza: "
                        "porównaj dane wejściowe i filtry przed i po wdrożeniu oraz profil "
                        "i plan wykonania. Sam brak zwykłego indeksu może spowolnić zapytanie, "

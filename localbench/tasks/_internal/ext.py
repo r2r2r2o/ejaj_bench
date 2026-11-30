@@ -51,6 +51,7 @@ def num(expected: float, tol: float = 1e-6, weight_values: float = 0.7) -> Calla
 
     _ev.kind = "numeric"  # type: ignore[attr-defined]
     _ev.expected = expected  # type: ignore[attr-defined]
+    _ev.tolerance = tol  # type: ignore[attr-defined]  # metadane dla TaskSpec, bez zmiany oceny
     return _ev
 
 
@@ -897,6 +898,7 @@ def has_num(expected: float, tol: float = 1e-9, need_words: list[str] | None = N
         return 1.0, f"poprawnie {expected:g}"
     _ev.kind = "numeric"  # type: ignore[attr-defined]
     _ev.expected = expected  # type: ignore[attr-defined]
+    _ev.tolerance = tol  # type: ignore[attr-defined]  # metadane dla TaskSpec, bez zmiany oceny
     return _ev
 
 
@@ -1069,7 +1071,11 @@ def _parse_number_list(body: str) -> list[list[float]]:
 
 
 def _seq_groups(text: str) -> list[list[list[float]]]:
-    """Wyciąga listy liczb z nawiasów: '[[19,22],[43,50]]' -> [[[19,22],[43,50]]] (warianty)."""
+    """Wyciąga osobne listy wariantów dla wewnętrznych nawiasów.
+
+    Przykład `[[19,22],[43,50]]` daje po jednej grupie dla każdego wiersza,
+    a nie jeden obiekt zachowujący całą strukturę zagnieżdżonej macierzy.
+    """
     bodies = re.findall(r"\[([^\[\]]*)\]", text or "")
     if not bodies:
         bodies = [b for b in re.findall(r"\(([^()]*)\)", text or "")
@@ -1082,10 +1088,13 @@ def _is_row_of_full(_values: list[float]) -> bool:  # placeholder dla czytelnoś
 
 
 def seq(expected: list[list[float]], tol: float = 1e-6):
-    """Ocena macierzy/wektora: struktura [[..],[..]] albo sekwencja liczb na końcu.
+    """Heurystyczna ocena macierzy/wektora przez listy lub liczby w tekście.
 
-    Wzorcowa odpowiedź: ``Wynik: [[19, 22], [43, 50]]``. Znosi formatowanie
-    (spacje, średniki, przecinek dziesiętny, znak minus U+2212), ale nigdy złych wartości.
+    Wzorcowa odpowiedź: ``Wynik: [[19, 22], [43, 50]]``. Dopuszcza wybrane
+    formaty liczb, m.in. przecinek dziesiętny i znak minus U+2212. Jest to
+    heurystyka: nie gwarantuje poprawnej konkluzji ani rozpoznania negacji;
+    poprawna sekwencja w danych lub wcześniejszej próbie może dać punkt, a
+    poprawna końcowa macierz po błędnej próbie może zostać pominięta.
     """
     flat = [v for row in expected for v in row]
     shape = [len(row) for row in expected]
@@ -1112,8 +1121,9 @@ def seq(expected: list[list[float]], tol: float = 1e-6):
             if _matches(cand):
                 return 1.0, f"poprawnie {expected}"
         # odpowiedź mogła podać macierz jako kolejne listy wierszy ([[0,6,-0,7], [-0,2,0,4]])
-        # Bierzemy PIERWSZY komplet wierszy o właściwym kształcie — jeśli jest błędny, odpowiedź
-        # jest błędna (nie akceptujemy macierzy "gdzieś dalej" w wyjaśnieniach).
+        # W tej gałęzi bierzemy PIERWSZY komplet wierszy o właściwym kształcie;
+        # dopasowaną pełną płaską listę mogliśmy jednak zaakceptować wcześniej,
+        # także gdy znajduje się dalej w wyjaśnieniu.
         if rows > 1 and shape[0] == shape[-1]:
             row_lists = [v for variants in groups for v in variants
                          if len(v) == shape[0] and not _is_row_of_full(v)]

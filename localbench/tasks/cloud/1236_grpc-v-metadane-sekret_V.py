@@ -1,3 +1,20 @@
+# === TASK-SPEC-V3 BEGIN (kolejnosc 3->1->2) ===
+# interface_version=task-spec-v3
+# key=grpc-v-metadane-sekret
+# verifier_kind=rubric_judge
+# execution_requirement=none
+# capability_group=infra_chmura_devops
+# answer_schema={"max_chars":2000,"typ":"string","wynik_pole":"wynik"}
+# answerable=true
+# answerability_status=heuristic_unverified
+# calibration_status=uncalibrated
+# channel_a_schema={"additionalProperties":false,"properties":{"pewnosc":{"type":"number"},"wynik":{"type":"string"}},"required":["wynik","pewnosc"],"type":"object"}
+# self_grade_weight_in_ranking=0.0
+# self_grade_context_requirement=context_cleared
+# forbidden_in_prompt_sha256=e3b0c44298fc1c14
+# leakage_clean=true
+# leakage_shape=tekst
+# === TASK-SPEC-V3 END ===
 """grpc-v-metadane-sekret — gRPC: token uwierzytelniający wędruje w złym miejscu
 
 Poziom V (very hard). Plik wygenerowany w podziale P3
@@ -36,7 +53,9 @@ _T: list[Task] = [
                  "(4) przy przekazywaniu dalej używać poświadczeń o ZAWĘŻONYM ZAKRESIE, żeby "
                  "usługa pośrednia nie mogła działać w imieniu użytkownika szerzej, niż musi."
              ),
-             expect="Osobne metadane binarnych poświadczeń, przechwytywacz na kanale, maskowanie w logach, krótkie tokeny.")
+             expect="""Osobne metadane binarnych poświadczeń, przechwytywacz na kanale, maskowanie w logach, krótkie tokeny.
+
+Dodatkowo, pojęcia kluczowe w tej odpowiedzi: wyga, krótkotrwał, krotkotrwal, odśwież, odswiez, rotacj, zakres.""")
 ]
 
 

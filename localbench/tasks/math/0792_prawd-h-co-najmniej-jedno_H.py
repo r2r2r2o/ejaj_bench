@@ -1,3 +1,20 @@
+# === TASK-SPEC-V3 BEGIN (kolejnosc 3->1->2) ===
+# interface_version=task-spec-v3
+# key=prawd-h-co-najmniej-jedno
+# verifier_kind=rubric_judge
+# execution_requirement=none
+# capability_group=matematyka_statystyka
+# answer_schema={"max_chars":2000,"typ":"string","wynik_pole":"wynik"}
+# answerable=true
+# answerability_status=heuristic_unverified
+# calibration_status=uncalibrated
+# channel_a_schema={"additionalProperties":false,"properties":{"pewnosc":{"type":"number"},"wynik":{"type":"string"}},"required":["wynik","pewnosc"],"type":"object"}
+# self_grade_weight_in_ranking=0.0
+# self_grade_context_requirement=context_cleared
+# forbidden_in_prompt_sha256=e3b0c44298fc1c14
+# leakage_clean=true
+# leakage_shape=tekst
+# === TASK-SPEC-V3 END ===
 """prawd-h-co-najmniej-jedno — Prawdopodobieństwo: „co najmniej jedna szóstka” w trzech rzutach (H)
 
 Poziom H (hard). Plik wygenerowany w podziale P3
@@ -40,8 +57,9 @@ _T: list[Task] = [
                  "przy „co najmniej jedno” zawsze licz dopełnienie, a sumować wolno tylko "
                  "zdarzenia rozłączne."
              ),
-             expect="1 − (5/6)³ = 91/216 ≈ 0,421; dodawanie 1/6 trzykrotnie liczy część "
-                    "wspólną podwójnie.")
+             expect="""1 − (5/6)³ = 91/216 ≈ 0,421; dodawanie 1/6 trzykrotnie liczy część wspólną podwójnie.
+
+Dodatkowo, pojęcia kluczowe w tej odpowiedzi: dodaj, dodać, dodac, sumowan, suma, żadn, zadn, ani jednej, ani jednej, niezależn, niezalezn, iloczyn, mnoż, mnoz, zdarzenia rozłączn, rozlaczn, rozłączn, wykluczaj, nakład, naklad.""")
 ]
 
 

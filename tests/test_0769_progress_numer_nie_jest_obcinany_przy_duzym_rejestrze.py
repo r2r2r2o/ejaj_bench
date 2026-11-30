@@ -39,6 +39,6 @@ def test_progress_numer_nie_jest_obcinany_przy_duzym_rejestrze(capsys):
     # komórka szersza niż kolumna jest obcinana, ale NIGDY poniżej pełnego numeru
     szer = PROGRESS_COLUMNS[0][1]
     wiersz = _progress_render([f"{total}/{total} 100%", "V", "x", "y", "+", "1.0%",
-                              "1", "1", "1", "1", "1"])
+                              "1", "1", "1", "1", "1", "—", "—"])
     assert f"{total}/{total} 100%".rjust(szer) in wiersz, wiersz
 

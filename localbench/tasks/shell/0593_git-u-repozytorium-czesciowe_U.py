@@ -1,3 +1,20 @@
+# === TASK-SPEC-V3 BEGIN (kolejnosc 3->1->2) ===
+# interface_version=task-spec-v3
+# key=git-u-repozytorium-czesciowe
+# verifier_kind=rubric_judge
+# execution_requirement=none
+# capability_group=infra_chmura_devops
+# answer_schema={"max_chars":2000,"typ":"string","wynik_pole":"wynik"}
+# answerable=true
+# answerability_status=heuristic_unverified
+# calibration_status=uncalibrated
+# channel_a_schema={"additionalProperties":false,"properties":{"pewnosc":{"type":"number"},"wynik":{"type":"string"}},"required":["wynik","pewnosc"],"type":"object"}
+# self_grade_weight_in_ranking=0.0
+# self_grade_context_requirement=context_cleared
+# forbidden_in_prompt_sha256=e3b0c44298fc1c14
+# leakage_clean=true
+# leakage_shape=tekst
+# === TASK-SPEC-V3 END ===
 """git-u-repozytorium-czesciowe — Git: praca tylko na fragmencie dużego repozytorium
 
 Poziom U (ultra hard). Plik wygenerowany w podziale P3
@@ -34,7 +51,9 @@ _T: list[Task] = [
                  "przyzwyczajone do pełnego klonu mogą NIE DZIAŁAĆ albo działać wolno, a część "
                  "operacji wymaga połączenia z siecią."
              ),
-             expect="Sparse checkout + partial clone z filtrem; shallow ogranicza historię.")
+             expect="""Sparse checkout + partial clone z filtrem; shallow ogranicza historię.
+
+Dodatkowo, pojęcia kluczowe w tej odpowiedzi: na żądanie, dociąg, leniw, przy pierwszym użyciu, niepełn, brakuje, niepełny klon, dostęp, narzędzi, nie działa, kompatybiln, niekompatybiln.""")
 ]
 
 

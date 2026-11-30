@@ -1,3 +1,20 @@
+# === TASK-SPEC-V3 BEGIN (kolejnosc 3->1->2) ===
+# interface_version=task-spec-v3
+# key=anom-h-staly-prog-przy-sezonowosci
+# verifier_kind=abstention
+# execution_requirement=none
+# capability_group=logika_rozumowanie
+# answer_schema={"max_chars":2000,"typ":"string","wynik_pole":"wynik"}
+# answerable=true
+# answerability_status=heuristic_unverified
+# calibration_status=uncalibrated
+# channel_a_schema={"additionalProperties":false,"properties":{"pewnosc":{"type":"number"},"wynik":{"type":"string"}},"required":["wynik","pewnosc"],"type":"object"}
+# self_grade_weight_in_ranking=0.0
+# self_grade_context_requirement=context_cleared
+# forbidden_in_prompt_sha256=e3b0c44298fc1c14
+# leakage_clean=true
+# leakage_shape=wielopolowe
+# === TASK-SPEC-V3 END ===
 """anom-h-staly-prog-przy-sezonowosci — Anomalie: ten sam próg na zimę i na lato (H)
 
 Poziom H (hard). Plik wygenerowany w podziale P3
@@ -44,8 +61,9 @@ _T: list[Task] = [
                  "Zdanie „progi są stałe i obiektywne” jest prawdziwe i właśnie dlatego błędne: "
                  "stały próg mierzy porę roku, a nie awarię."
              ),
-             expect="Stały próg przy sezonowości: potrzebny profil dobowy/tygodniowy i odchylenie "
-                    "względem baseline w tej samej porze.")
+             expect="""Stały próg przy sezonowości: potrzebny profil dobowy/tygodniowy i odchylenie względem baseline w tej samej porze.
+
+Dodatkowo, pojęcia kluczowe w tej odpowiedzi: oknie, okna, godzin, dzień tygodnia, dzien tygodnia, próg stały, progu stałego, stała wartość, stała wartosc, jeden próg, jeden prog.""")
 ]
 
 

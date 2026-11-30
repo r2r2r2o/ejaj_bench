@@ -23,9 +23,16 @@ jednej jawnej linii w tymże pliku, a nie edycji listy prefiksów w conftestcie.
 """
 from __future__ import annotations
 
+import json
+import os
 from pathlib import Path
 
 import pytest
+
+# v3 jest DOMYŚLNIE włączona w produkcji (dwukanałowo + samoocena), ale
+# archiwalne 4713 testów nie może robić 3 dodatkowych wywołań modelu na zadanie.
+# Nowe testy v3 włączają warstwę jawnie przez monkeypatch.setenv(...).
+os.environ.setdefault("LOCALBENCH_V3", "0")
 
 
 def pytest_addoption(parser):
@@ -50,6 +57,50 @@ def audit_artifact(request):
         return path
 
     return locate
+
+
+@pytest.fixture(scope="session")
+def v3_notes_documents(tmp_path_factory):
+    """Syntetyczne dane zgodne kształtem; nie są pomiarem trudności."""
+    from localbench.tasks import TASKS
+    from tools.v3_migracja import ROOT, _moduly
+
+    notes = tmp_path_factory.mktemp("v3-notes")
+    keys = [t.key for t in TASKS]
+    paths = [p.relative_to(ROOT).as_posix() for p in _moduly()]
+    difficulty = {
+        "meta": {"mapowanie": {"progi": [0.17, 0.33, 0.5, 0.67, 0.83]},
+                 "statystyki": {"srednia": 0.39}},
+        "trudnosc_float": dict.fromkeys(keys, 0.39),
+        "tasks": dict.fromkeys(keys, {"trudnosc_float": 0.39, "proponowany_level": 3,
+                                      "proponowana_litera": "M", "przedzial": "[0.33,0.50)"}),
+    }
+    for name, value in (("kolejka.json", {"paths": paths, "count": len(paths)}),
+                        ("ocena_trudnosci.json", difficulty)):
+        (notes / name).write_text(json.dumps(value, ensure_ascii=False, indent=2), encoding="utf-8")
+    (notes / "ocena_trudnosci.csv").write_text("key;trudnosc_float\nfikcyjny;0.39\n", encoding="utf-8")
+    return notes
+
+
+@pytest.fixture
+def v3_notes(monkeypatch, v3_notes_documents):
+    from tools import v3_audyt
+
+    monkeypatch.setattr(v3_audyt, "NOTES", v3_notes_documents)
+
+
+@pytest.fixture
+def symlink_or_skip():
+    def create(link, target):
+        try:
+            link.symlink_to(target)
+        except NotImplementedError:
+            pytest.skip("platforma nie obsługuje symlinków")
+        except OSError as exc:
+            if getattr(exc, "winerror", None) != 1314:
+                raise
+            pytest.skip("bieżące konto Windows nie może tworzyć symlinków")
+    return create
 
 
 def pytest_configure(config):

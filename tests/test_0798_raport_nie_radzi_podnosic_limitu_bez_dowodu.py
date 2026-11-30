@@ -23,7 +23,7 @@ def test_raport_nie_radzi_podnosic_limitu_bez_dowodu():
 
     from localbench import report
 
-    zrodlo = inspect.getsource(report.write_markdown)
+    zrodlo = inspect.getsource(report.render_markdown)  # po refactoringu sekcja 4.0 jest w render_markdown; write_markdown to 3-liniowa nakladka
     # Porównujemy tylko CIAŁO funkcji, bez komentarzy — komentarz może cytować
     # starą radę (i celowo to robi, żeby ostrzec przed powrotem do niej).
     cialo = "\n".join(

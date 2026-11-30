@@ -1,3 +1,20 @@
+# === TASK-SPEC-V3 BEGIN (kolejnosc 3->1->2) ===
+# interface_version=task-spec-v3
+# key=tool-v-kompozycja-uslug
+# verifier_kind=consistency
+# execution_requirement=none
+# capability_group=infra_chmura_devops
+# answer_schema={"max_chars":2000,"typ":"string","wynik_pole":"wynik"}
+# answerable=true
+# answerability_status=heuristic_unverified
+# calibration_status=uncalibrated
+# channel_a_schema={"additionalProperties":false,"properties":{"pewnosc":{"type":"number"},"wynik":{"type":"string"}},"required":["wynik","pewnosc"],"type":"object"}
+# self_grade_weight_in_ranking=0.0
+# self_grade_context_requirement=context_cleared
+# forbidden_in_prompt_sha256=e3b0c44298fc1c14
+# leakage_clean=true
+# leakage_shape=wielopolowe
+# === TASK-SPEC-V3 END ===
 """tool-v-kompozycja-uslug — Narzędzia: usługi widzą się nawzajem albo nie
 
 Poziom V (very hard). Plik wygenerowany w podziale P3
@@ -53,7 +70,7 @@ _T: list[Task] = [
                  "pętla zwrotna w kontenerze nie jest osiągalna z sąsiedniego kontenera. "
                  "Publikowanie portu na hoście nie jest wymagane przy takim połączeniu."
              ),
-             expect="Wspólna sieć Compose i DNS usług; z klienta osobno sprawdź nazwę i port kontenera.")
+             expect="Wspólna sieć Compose i wbudowany DNS rejestrują nazwy usług. Z kontenera klienta sprawdź osobno resolwowanie nazwy (np. getent hosts backend albo nslookup) oraz połączenie na porcie kontenera (np. nc -vz backend 8080). Sprawdź też nasłuch aplikacji na TCP (0.0.0.0) — pętla zwrotna wewnątrz kontenera jest niewidoczna dla innych; publikowanie portów na hoście nie jest potrzebne.")
 ]
 
 

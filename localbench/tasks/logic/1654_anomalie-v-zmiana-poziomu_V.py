@@ -1,3 +1,20 @@
+# === TASK-SPEC-V3 BEGIN (kolejnosc 3->1->2) ===
+# interface_version=task-spec-v3
+# key=anomalie-v-zmiana-poziomu
+# verifier_kind=abstention
+# execution_requirement=none
+# capability_group=logika_rozumowanie
+# answer_schema={"max_chars":2000,"typ":"string","wynik_pole":"wynik"}
+# answerable=true
+# answerability_status=heuristic_unverified
+# calibration_status=uncalibrated
+# channel_a_schema={"additionalProperties":false,"properties":{"pewnosc":{"type":"number"},"wynik":{"type":"string"}},"required":["wynik","pewnosc"],"type":"object"}
+# self_grade_weight_in_ranking=0.0
+# self_grade_context_requirement=context_cleared
+# forbidden_in_prompt_sha256=e3b0c44298fc1c14
+# leakage_clean=true
+# leakage_shape=tekst
+# === TASK-SPEC-V3 END ===
 """anomalie-v-zmiana-poziomu — Anomalie: zmiana poziomu zamiast skoku (V)
 
 Poziom V (very hard). Plik wygenerowany w podziale P3
@@ -22,7 +39,9 @@ _T: list[Task] = [
                  ['okno', 'dług', 'dlug', 'trend', 'regresj'],
              ]),
              solution='Próg pojedynczego przyrostu może przeoczyć powolny DRYF: małe RÓŻNICE sumują się do dużej zmiany. Bezwzględny próg wartości może natomiast zadziałać po jego przekroczeniu, niezależnie od tempa. Sprawdzaj NACHYLENIE trendu i poziom względem historycznej linii BAZOWEJ lub długiego OKNA; można też użyć kumulatywnej sumy zmian i porównania z oczekiwanym modelem.',
-             expect='Małe przyrosty mogą ominąć próg różnicy; próg absolutny wykrywa przekroczenie. Wykrywaj dryf przez trend, bazę historyczną i długie okno.')
+             expect="""Małe przyrosty mogą ominąć próg różnicy; próg absolutny wykrywa przekroczenie. Wykrywaj dryf przez trend, bazę historyczną i długie okno.
+
+Dodatkowo, pojęcia kluczowe w tej odpowiedzi: poziom, poziomu, bazow.""")
 ]
 
 

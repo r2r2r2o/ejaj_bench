@@ -1,3 +1,20 @@
+# === TASK-SPEC-V3 BEGIN (kolejnosc 3->1->2) ===
+# interface_version=task-spec-v3
+# key=dane-pandas-grupowanie
+# verifier_kind=exec
+# execution_requirement=always
+# capability_group=kod_python_dane
+# answer_schema={"max_chars":2000,"typ":"string","wynik_pole":"wynik"}
+# answerable=true
+# answerability_status=heuristic_unverified
+# calibration_status=uncalibrated
+# channel_a_schema={"additionalProperties":false,"properties":{"pewnosc":{"type":"number"},"wynik":{"type":"string"}},"required":["wynik","pewnosc"],"type":"object"}
+# self_grade_weight_in_ranking=0.0
+# self_grade_context_requirement=context_cleared
+# forbidden_in_prompt_sha256=e3b0c44298fc1c14
+# leakage_clean=true
+# leakage_shape=kod
+# === TASK-SPEC-V3 END ===
 """dane-pandas-grupowanie — pandas: sprzedaż per miasto
 
 Poziom E (easy). Plik wygenerowany w podziale P3
@@ -52,7 +69,12 @@ def sales_by_city(df):
     out = out.rename(columns={'sprzedaz': 'total'}).sort_values('total', ascending=False)
     return out.reset_index(drop=True)
 """,
-        expect="Gdańsk 4320, Warszawa 3000, Kraków 1600",
+        expect="""
+def sales_by_city(df):
+    out = df.groupby('miasto', as_index=False)['sprzedaz'].sum()
+    out = out.rename(columns={'sprzedaz': 'total'}).sort_values('total', ascending=False)
+    return out.reset_index(drop=True)
+""",
     )
 ]
 

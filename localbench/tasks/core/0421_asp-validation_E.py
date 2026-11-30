@@ -1,3 +1,20 @@
+# === TASK-SPEC-V3 BEGIN (kolejnosc 3->1->2) ===
+# interface_version=task-spec-v3
+# key=asp-validation
+# verifier_kind=exec
+# execution_requirement=if_cs_compile
+# capability_group=kod_natywny_dotnet
+# answer_schema={"max_chars":2000,"typ":"string","wynik_pole":"wynik"}
+# answerable=true
+# answerability_status=heuristic_unverified
+# calibration_status=uncalibrated
+# channel_a_schema={"additionalProperties":false,"properties":{"pewnosc":{"type":"number"},"wynik":{"type":"string"}},"required":["wynik","pewnosc"],"type":"object"}
+# self_grade_weight_in_ranking=0.0
+# self_grade_context_requirement=context_cleared
+# forbidden_in_prompt_sha256=e3b0c44298fc1c14
+# leakage_clean=true
+# leakage_shape=kod
+# === TASK-SPEC-V3 END ===
 """asp-validation — ASP.NET Core: walidacja modelu
 
 Poziom E (easy). Plik wygenerowany w podziale P3
@@ -45,7 +62,15 @@ public record CreateUserDto(
 // MVC bierze metadata; celowanie we właściwości nie wyegzekwowałoby limitów.
 // [ApiController] automatycznie sprawdza ModelState i zwraca 400 ze szczegółami błędów.
 """,
-        expect="Required/EmailAddress/Range/StringLength + wyjaśnienie 400",
+        expect="""
+public record CreateUserDto(
+    [param: Required, EmailAddress] string Email,
+    [param: Range(18, 120)] int Age,
+    [param: StringLength(50, MinimumLength = 2)] string Name);
+// Atrybuty celują w PARAMETRY — w rekordzie pozycyjnym to z nich
+// MVC bierze metadata; celowanie we właściwości nie wyegzekwowałoby limitów.
+// [ApiController] automatycznie sprawdza ModelState i zwraca 400 ze szczegółami błędów.
+""",
     )
 ]
 

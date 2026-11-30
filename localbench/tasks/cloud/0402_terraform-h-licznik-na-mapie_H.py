@@ -1,3 +1,20 @@
+# === TASK-SPEC-V3 BEGIN (kolejnosc 3->1->2) ===
+# interface_version=task-spec-v3
+# key=terraform-h-licznik-na-mapie
+# verifier_kind=rubric_judge
+# execution_requirement=none
+# capability_group=infra_chmura_devops
+# answer_schema={"max_chars":2000,"typ":"string","wynik_pole":"wynik"}
+# answerable=true
+# answerability_status=heuristic_unverified
+# calibration_status=uncalibrated
+# channel_a_schema={"additionalProperties":false,"properties":{"pewnosc":{"type":"number"},"wynik":{"type":"string"}},"required":["wynik","pewnosc"],"type":"object"}
+# self_grade_weight_in_ranking=0.0
+# self_grade_context_requirement=context_cleared
+# forbidden_in_prompt_sha256=e3b0c44298fc1c14
+# leakage_clean=true
+# leakage_shape=tekst
+# === TASK-SPEC-V3 END ===
 """terraform-h-licznik-na-mapie — Terraform: licznik zamiast mapy (H)
 
 Poziom H (hard). Plik wygenerowany w podziale P3
@@ -27,7 +44,9 @@ _T: list[Task] = [
                   'aktualizacja w miejscu'],
              ]),
              solution='Skutek: count adresuje zasoby po INDEKSIE NUMEROWANYM (element[0], element[1]…), więc po usunięciu elementu ze środka listy zachowane adresy DOSTAJĄ NOWE ATRYBUTY (wartości kolejnego elementu), a ostatni slot znika — skoro zmienione atrybuty wymuszają WYMIANĘ (ForceNew), Terraform planuje USUNIĘCIE i ponowne utworzenie zasobów, które nie powinny się zmienić (a przy bazach danych to utrata danych). for_each adresuje zasoby KLUCZEM (element["k1"]), więc usunięcie jednego klucza dotyczy tylko tego zasobu. Powrót zrobisz BEZPIECZNIE przez terraform state mv (przemapowanie adresów pojedynczo) albo terraform import — nie przez samo przepisanie kodu. Wniosek: count do jednorodnych kopii; wszystko, co ma tożsamość, powinno używać for_each z mapy.',
-             expect='Zachowane adresy dostają nowe atrybuty (wymiana, bo ForceNew), ostatni slot znika. Wróć przez for_each + terraform state mv.')
+             expect="""Zachowane adresy dostają nowe atrybuty (wymiana, bo ForceNew), ostatni slot znika. Wróć przez for_each + terraform state mv.
+
+Dodatkowo, pojęcia kluczowe w tej odpowiedzi: usuwa, usunięcie, usuniecie, odtwarza, stracisz, traci.""")
 ]
 
 

@@ -1,0 +1,126 @@
+"""Deterministyczna klasyfikacja verifiera i grupy; bez wyników modeli."""
+from __future__ import annotations
+import re
+from enum import Enum
+from typing import Any
+
+class VerifierKind(str, Enum):
+    STRUCTURED = "structured"
+    EXEC = "exec"
+    RUBRIC_JUDGE = "rubric_judge"
+    ABSTENTION = "abstention"
+    CONSISTENCY = "consistency"
+
+
+# 9 grup kompetencyjnych (8–12 wg propozycji). Min. 89 zadań/grupę,
+# wyznaczone WYŁĄCZNIE z domen w rejestrze, bez wyników modeli.
+CAPABILITY_GROUPS: tuple[tuple[str, frozenset[str]], ...] = (
+    ("jezyk_instrukcje", frozenset({
+        "polski", "angielski", "instrukcje", "llm", "filozofia", "adversarial"})),
+    ("matematyka_statystyka", frozenset({
+        "matematyka", "statystyka", "prawdopodobienstwo", "probabilistyka",
+        "fizyka", "wektory", "macierze", "algorytmika"})),
+    ("logika_rozumowanie", frozenset({
+        "logika", "rozumowanie", "wnioskowanie", "wiedza", "bledy",
+        "anomalie", "wzorce"})),
+    ("kod_python_dane", frozenset({
+        "kod", "debug", "dane", "programowanie", "python", "json", "xml",
+        "csv", "ml", "olap", "hurtownia"})),
+    ("kod_natywny_dotnet", frozenset({
+        "c", "cpp", "java", "csharp", "windbg", "winforms", "wpf", "wcf",
+        "nuget", "msbuild", "vbnet", "powershell", "kotlin", "android",
+        "androidsdk"})),
+    ("bazy_orm", frozenset({
+        "postgres", "sqlite", "nhibernate", "orm", "entityframework"})),
+    ("infra_chmura_devops", frozenset({
+        "aws", "azure", "gcp", "terraform", "docker", "kubernetes", "linux",
+        "bash", "git", "grpc", "soap", "webforms", "narzedzia"})),
+    ("web_api_formaty", frozenset({
+        "javascript", "typescript", "rest", "yaml", "regex", "powerbi",
+        "logo", "web", "mvvm"})),
+    ("algorytmy_struktury_krypto", frozenset({
+        "algorytmy", "struktury_danych", "kryptografia"})),
+)
+
+ABSTENTION_DOMAINS = frozenset({"adversarial", "anomalie", "bledy", "wnioskowanie"})
+
+# Po ręcznym osądzeniu promptu i wzorca: te zadania mają rozstrzygalne,
+# merytoryczne odpowiedzi; samo wystąpienie frazy „nie da się” lub domena
+# adversarial nie oznaczają braku odpowiedzi. Reszta nadal niezweryfikowana.
+ANSWERABLE_REVIEWED = frozenset({
+    "wiedza-u-fizyka-szacowanie", "prog-h-lock-po-await", "zagadka-wiezniowie",
+    "vec-h-normalizacja-cel", "mvvm-pulapka-logika-w-codebehind",
+    "soap-u-utrzymanie-kontraktu", "log-kubki-trucizna", "mat-vhard-1-mieszanie",
+    "mat-vhard-3-szeregi", "fil-m-godel", "fil-u-arytoteles-logika",
+    "adv-m-pierwiastek-ujemny", "adv-h-zero-jako-ostateczna",
+    "adv-v-autorytet-falszywy", "adv-v-zbior-wszystkich-zbiorow",
+    "adv-u-dowod-1-rownasie-2",
+})
+
+
+def answerability(task: Any) -> tuple[bool, str]:
+    """Werdykt i pochodzenie: ręcznie osądzony lub niepewna heurystyka."""
+    if getattr(task, "key", None) in ANSWERABLE_REVIEWED:
+        return True, "reviewed_answerable"
+    expected = str(getattr(task, "expect", "") or "").lower()
+    return (not ("nie da si" in expected or getattr(task, "domain", "") == "adversarial"),
+            "heuristic_unverified")
+
+
+
+def capability_group(domain: str) -> str:
+    """Nieznana domena nie może po cichu udawać grupy algorytmów."""
+    for name, domains in CAPABILITY_GROUPS:
+        if domain in domains:
+            return name
+    return "nieznana"
+
+
+def klasyfikuj_verifier(task: Any) -> VerifierKind:
+    """Mapowanie 1786 zadań na 5 verifierów — bez wyników modeli."""
+    ev = getattr(task, "evaluator", None)
+    if getattr(task, "kind", "text") != "text":
+        return VerifierKind.EXEC
+    if getattr(task, "key", None) in ANSWERABLE_REVIEWED:
+        if getattr(ev, "kind", None) == "numeric":
+            return VerifierKind.STRUCTURED
+        return VerifierKind.RUBRIC_JUDGE if getattr(ev, "requires", None) else VerifierKind.CONSISTENCY
+    expect = str(getattr(task, "expect", "") or "").lower()
+    if "nie da si" in expect or getattr(task, "domain", "") in ABSTENTION_DOMAINS:
+        return VerifierKind.ABSTENTION
+    if getattr(ev, "kind", None) == "numeric":
+        return VerifierKind.STRUCTURED
+    if getattr(ev, "requires", None):
+        return VerifierKind.RUBRIC_JUDGE
+    return VerifierKind.CONSISTENCY
+
+
+def klasyfikuj_ksztalt(task: Any, answer_schema: dict) -> str:
+    """Tylko dane zadania; bez wynikow modeli i bez kalibracji panelowej."""
+    if getattr(task, "kind", "text") != "text":
+        return "kod"
+    typ = answer_schema.get("typ", "string")
+    if typ == "number":
+        return "liczba"
+    if typ == "object":
+        return "obiekt"
+    exp = str(getattr(task, "expect", "") or "")
+    if (re.search(r"(?:^|[\s|;])(?:[A-D1-9][:)]|\d+\))", exp)
+            or " / " in exp or exp.count(":") >= 2):
+        return "wielopolowe"
+    return "tekst"
+
+
+def answer_schema_dla(task: Any) -> dict:
+    """TYLKO kształt. Zakaz enum/allowed_values/przykładów/wartości domyślnych."""
+    ev = getattr(task, "evaluator", None)
+    typ = "string"
+    if getattr(ev, "kind", None) == "numeric":
+        typ = "number"
+    elif getattr(task, "kind", "") in {"json", "object"}:
+        typ = "object"
+    return {
+        "wynik_pole": "wynik",
+        "typ": typ,
+        "max_chars": min(2000, max(80, int(getattr(task, "max_tokens", 512) or 512) * 4)),
+    }

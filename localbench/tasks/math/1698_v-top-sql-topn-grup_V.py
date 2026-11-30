@@ -1,3 +1,20 @@
+# === TASK-SPEC-V3 BEGIN (kolejnosc 3->1->2) ===
+# interface_version=task-spec-v3
+# key=v-top-sql-topn-grup
+# verifier_kind=exec
+# execution_requirement=always
+# capability_group=bazy_orm
+# answer_schema={"max_chars":2000,"typ":"string","wynik_pole":"wynik"}
+# answerable=true
+# answerability_status=heuristic_unverified
+# calibration_status=uncalibrated
+# channel_a_schema={"additionalProperties":false,"properties":{"pewnosc":{"type":"number"},"wynik":{"type":"string"}},"required":["wynik","pewnosc"],"type":"object"}
+# self_grade_weight_in_ranking=0.0
+# self_grade_context_requirement=context_cleared
+# forbidden_in_prompt_sha256=e3b0c44298fc1c14
+# leakage_clean=true
+# leakage_shape=kod
+# === TASK-SPEC-V3 END ===
 """v-top-sql-topn-grup — SQL: top-2 wynagrodzenia w każdym dziale
 
 Poziom V (very hard). Plik wygenerowany w podziale P3
@@ -24,9 +41,14 @@ _T: list[Task] = [
              ),
              sql_expected=[("HR", 5000.0), ("HR", 4000.0), ("IT", 9000.0), ("IT", 8000.0)],
              tags=["sql"],
-             expect="IT 9000, IT 8000, HR 5000, HR 4000. Klucz: ROW_NUMBER() OVER "
-                    "(PARTITION BY dzial ORDER BY pensja DESC) i filtr <= 2. "
-                    "Bez PARTITION dostaniemy globalny top-2 (9000, 8000), co jest błędem.",
+             expect="""```sql
+SELECT dzial, pensja FROM (
+  SELECT dzial, pensja,
+         ROW_NUMBER() OVER (PARTITION BY dzial ORDER BY pensja DESC) AS rn
+  FROM prac) t
+WHERE rn <= 2
+ORDER BY dzial, pensja DESC
+```""",
              solution="SELECT dzial, pensja FROM (\n"
                       "  SELECT dzial, pensja,\n"
                       "         ROW_NUMBER() OVER (PARTITION BY dzial ORDER BY pensja DESC) AS rn\n"

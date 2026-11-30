@@ -1,3 +1,20 @@
+# === TASK-SPEC-V3 BEGIN (kolejnosc 3->1->2) ===
+# interface_version=task-spec-v3
+# key=prog-u-wspoldzielony-licznik-watki
+# verifier_kind=rubric_judge
+# execution_requirement=none
+# capability_group=kod_python_dane
+# answer_schema={"max_chars":2000,"typ":"string","wynik_pole":"wynik"}
+# answerable=true
+# answerability_status=heuristic_unverified
+# calibration_status=uncalibrated
+# channel_a_schema={"additionalProperties":false,"properties":{"pewnosc":{"type":"number"},"wynik":{"type":"string"}},"required":["wynik","pewnosc"],"type":"object"}
+# self_grade_weight_in_ranking=0.0
+# self_grade_context_requirement=context_cleared
+# forbidden_in_prompt_sha256=e3b0c44298fc1c14
+# leakage_clean=true
+# leakage_shape=tekst
+# === TASK-SPEC-V3 END ===
 """prog-u-wspoldzielony-licznik-watki — Programowanie: 1000 wątków i brakujące 300 zliczeń (U)
 
 Poziom U (ultra hard). Plik wygenerowany w podziale P3
@@ -45,8 +62,9 @@ _T: list[Task] = [
                  "współzawodnictwo o cache. Warto też pamiętać o barierach pamięci i o tym, że "
                  "`volatile` NIE zapewnia atomowości — to najczęstsza błędna „poprawka”."
              ),
-             expect="Odczyt–modyfikacja–zapis nie jest atomowy; przeplot gubi aktualizacje. "
-                    "Mutex (wolniejszy) lub atomic fetch_add (szybszy).")
+             expect="""Odczyt–modyfikacja–zapis nie jest atomowy; przeplot gubi aktualizacje. Mutex (wolniejszy) lub atomic fetch_add (szybszy).
+
+Dodatkowo, pojęcia kluczowe w tej odpowiedzi: zgubion, zgubion, nadpis, utrac, utrac, nie zapisa.""")
 ]
 
 

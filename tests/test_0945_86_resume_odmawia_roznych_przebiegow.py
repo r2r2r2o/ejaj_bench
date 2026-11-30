@@ -52,13 +52,8 @@ def test_86_resume_odmawia_roznych_przebiegow(tmp_path, monkeypatch, capsys):
         tekst = capsys.readouterr().out
         assert "BŁĄD" in tekst, opis
 
-    # Jawna zgoda na historyczny artefakt jest możliwa, ale oznaczona.
-    out = str(tmp_path / "legacy_ok.json")
+    # Nowy kontrakt nie daje obejścia braku planu przez --allow-legacy.
+    out = str(tmp_path / "legacy_odmowa.json")
     assert cli.cmd_resume(_86Args(baza, [przypadki["historyczny patch do nowego wyniku"]],
-                                  out, allow_legacy=True)) == 0
-    scalone = json.load(open(out, encoding="utf-8"))
-    assert scalone["meta"]["run_spec_ids"] == [A]
-    assert scalone["meta"]["schema_version"] == 2
-    assert scalone["models"][0]["quality"]["run_spec_id"] == A, \
-        "resume zgubiło tożsamość przebiegu"
-
+                                  out, allow_legacy=True)) == 2
+    assert not os.path.exists(out)

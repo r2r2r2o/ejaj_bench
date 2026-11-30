@@ -1,3 +1,20 @@
+# === TASK-SPEC-V3 BEGIN (kolejnosc 3->1->2) ===
+# interface_version=task-spec-v3
+# key=dane-sql-join
+# verifier_kind=exec
+# execution_requirement=always
+# capability_group=kod_python_dane
+# answer_schema={"max_chars":2000,"typ":"string","wynik_pole":"wynik"}
+# answerable=true
+# answerability_status=heuristic_unverified
+# calibration_status=uncalibrated
+# channel_a_schema={"additionalProperties":false,"properties":{"pewnosc":{"type":"number"},"wynik":{"type":"string"}},"required":["wynik","pewnosc"],"type":"object"}
+# self_grade_weight_in_ranking=0.0
+# self_grade_context_requirement=context_cleared
+# forbidden_in_prompt_sha256=e3b0c44298fc1c14
+# leakage_clean=true
+# leakage_shape=kod
+# === TASK-SPEC-V3 END ===
 """dane-sql-join — SQL: JOIN i agregacja
 
 Poziom E (easy). Plik wygenerowany w podziale P3
@@ -29,7 +46,10 @@ INSERT INTO zamowienia VALUES
 """,
         sql_expected=[("Ala", 380.0), ("Bob", 120.0)],
         solution="SELECT k.imie, SUM(z.kwota) AS suma\nFROM klienci k JOIN zamowienia z ON z.klient_id = k.id\nGROUP BY k.id, k.imie HAVING COUNT(*) >= 2\nORDER BY suma DESC;",
-        expect="Ala 380, Bob 120",
+        expect="""SELECT k.imie, SUM(z.kwota) AS suma
+FROM klienci k JOIN zamowienia z ON z.klient_id = k.id
+GROUP BY k.id, k.imie HAVING COUNT(*) >= 2
+ORDER BY suma DESC;""",
     )
 ]
 

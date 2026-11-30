@@ -1,3 +1,20 @@
+# === TASK-SPEC-V3 BEGIN (kolejnosc 3->1->2) ===
+# interface_version=task-spec-v3
+# key=nh-h-n-plus-jeden
+# verifier_kind=rubric_judge
+# execution_requirement=none
+# capability_group=bazy_orm
+# answer_schema={"max_chars":2000,"typ":"string","wynik_pole":"wynik"}
+# answerable=true
+# answerability_status=heuristic_unverified
+# calibration_status=uncalibrated
+# channel_a_schema={"additionalProperties":false,"properties":{"pewnosc":{"type":"number"},"wynik":{"type":"string"}},"required":["wynik","pewnosc"],"type":"object"}
+# self_grade_weight_in_ranking=0.0
+# self_grade_context_requirement=context_cleared
+# forbidden_in_prompt_sha256=e3b0c44298fc1c14
+# leakage_clean=true
+# leakage_shape=tekst
+# === TASK-SPEC-V3 END ===
 """nh-h-n-plus-jeden — NHibernate: ekran listy wykonuje setki zapytań
 
 Poziom H (hard). Plik wygenerowany w podziale P3
@@ -34,7 +51,9 @@ _T: list[Task] = [
                  "nie widać w testach na małych danych; a przy stronicowaniu łączenie kolekcji "
                  "może ucinać wyniki — wtedy lepiej użyć dwóch kroków."
              ),
-             expect="Leniste ładowanie daje N+1; zaciąganie przez fetch/join albo partie.")
+             expect="""Leniste ładowanie daje N+1; zaciąganie przez fetch/join albo partie.
+
+Dodatkowo, pojęcia kluczowe w tej odpowiedzi: laz, leniw, lazy, odroczon, przy pierwszym, przy dostępie.""")
 ]
 
 

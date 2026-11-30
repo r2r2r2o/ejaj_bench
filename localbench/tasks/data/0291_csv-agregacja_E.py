@@ -1,3 +1,20 @@
+# === TASK-SPEC-V3 BEGIN (kolejnosc 3->1->2) ===
+# interface_version=task-spec-v3
+# key=csv-agregacja
+# verifier_kind=exec
+# execution_requirement=always
+# capability_group=kod_python_dane
+# answer_schema={"max_chars":2000,"typ":"string","wynik_pole":"wynik"}
+# answerable=true
+# answerability_status=heuristic_unverified
+# calibration_status=uncalibrated
+# channel_a_schema={"additionalProperties":false,"properties":{"pewnosc":{"type":"number"},"wynik":{"type":"string"}},"required":["wynik","pewnosc"],"type":"object"}
+# self_grade_weight_in_ranking=0.0
+# self_grade_context_requirement=context_cleared
+# forbidden_in_prompt_sha256=e3b0c44298fc1c14
+# leakage_clean=true
+# leakage_shape=kod
+# === TASK-SPEC-V3 END ===
 """csv-agregacja — CSV: agregacja i formatowanie
 
 Poziom E (easy). Plik wygenerowany w podziale P3
@@ -51,7 +68,17 @@ def summary(path):
     ordered = sorted(totals.items(), key=lambda kv: kv[1], reverse=True)
     return [f"{region}: {round(total, 2)}" for region, total in ordered]
 """,
-        expect="North: 301.00, South: 75.10, East: 10.00 (równoważne zapisy dziesiętne są dozwolone)",
+        expect="""
+import csv
+
+def summary(path):
+    totals = {}
+    with open(path, newline='', encoding='utf-8') as fh:
+        for row in csv.DictReader(fh, delimiter=';'):
+            totals[row['region']] = totals.get(row['region'], 0.0) + float(row['kwota'])
+    ordered = sorted(totals.items(), key=lambda kv: kv[1], reverse=True)
+    return [f"{region}: {round(total, 2)}" for region, total in ordered]
+""",
     )
 ]
 

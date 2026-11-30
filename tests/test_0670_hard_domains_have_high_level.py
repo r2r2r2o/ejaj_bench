@@ -17,7 +17,7 @@ def test_hard_domains_have_high_level():
 
     wymagania = {
         "logika": (5, 6), "matematyka": (5, 6), "rozumowanie": (5, 6),
-        "wnioskowanie": (4, 5), "dane": (4, 5), "statystyka": (5, 6),
+        "wnioskowanie": (4, 5), "dane": (5, 6), "statystyka": (5, 6),
         "bledy": (4, 5), "anomalie": (4, 5), "wzorce": (5,),
     }
     for domena, poziomy in wymagania.items():

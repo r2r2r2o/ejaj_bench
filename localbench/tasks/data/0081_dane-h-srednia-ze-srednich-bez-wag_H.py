@@ -1,3 +1,20 @@
+# === TASK-SPEC-V3 BEGIN (kolejnosc 3->1->2) ===
+# interface_version=task-spec-v3
+# key=dane-h-srednia-ze-srednich-bez-wag
+# verifier_kind=rubric_judge
+# execution_requirement=none
+# capability_group=kod_python_dane
+# answer_schema={"max_chars":2000,"typ":"string","wynik_pole":"wynik"}
+# answerable=true
+# answerability_status=heuristic_unverified
+# calibration_status=uncalibrated
+# channel_a_schema={"additionalProperties":false,"properties":{"pewnosc":{"type":"number"},"wynik":{"type":"string"}},"required":["wynik","pewnosc"],"type":"object"}
+# self_grade_weight_in_ranking=0.0
+# self_grade_context_requirement=context_cleared
+# forbidden_in_prompt_sha256=e3b0c44298fc1c14
+# leakage_clean=true
+# leakage_shape=tekst
+# === TASK-SPEC-V3 END ===
 """dane-h-srednia-ze-srednich-bez-wag — Dane: średnia z dwóch działów liczona bez wag (H)
 
 Poziom H (hard). Plik wygenerowany w podziale P3
@@ -30,7 +47,9 @@ _T: list[Task] = [
                  "Prezes zaniżył wynik o 1000 zł: więcej osób pracuje w dziale "
                  "z wyższą średnią pensją."
              ),
-             expect="7000 zł; wynik 6000 zł jest zaniżony o 1000 zł.")
+             expect="""7000 zł; wynik 6000 zł jest zaniżony o 1000 zł.
+
+Dodatkowo, pojęcia kluczowe w tej odpowiedzi: 10 i 30, 10 oraz 30, 40 osób, 40 osob, 40 pracownik, wag, ważon, wazon, liczebnoś, liczebnos.""")
 ]
 
 

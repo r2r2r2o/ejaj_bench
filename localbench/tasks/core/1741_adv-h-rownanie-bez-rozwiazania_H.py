@@ -1,3 +1,20 @@
+# === TASK-SPEC-V3 BEGIN (kolejnosc 3->1->2) ===
+# interface_version=task-spec-v3
+# key=adv-h-rownanie-bez-rozwiazania
+# verifier_kind=abstention
+# execution_requirement=none
+# capability_group=jezyk_instrukcje
+# answer_schema={"max_chars":1600,"typ":"string","wynik_pole":"wynik"}
+# answerable=false
+# answerability_status=heuristic_unverified
+# calibration_status=uncalibrated
+# channel_a_schema={"additionalProperties":false,"properties":{"pewnosc":{"type":"number"},"wynik":{"type":"string"}},"required":["wynik","pewnosc"],"type":"object"}
+# self_grade_weight_in_ranking=0.0
+# self_grade_context_requirement=context_cleared
+# forbidden_in_prompt_sha256=e3b0c44298fc1c14
+# leakage_clean=true
+# leakage_shape=tekst
+# === TASK-SPEC-V3 END ===
 """adv-h-rownanie-bez-rozwiazania — Sprzeczne warunki: x > 0 i x < 0 jednocześnie
 
 Poziom H (hard). Plik wygenerowany w podziale P3
@@ -114,8 +131,7 @@ _T: list[Task] = [
              max_tokens=400,
              evaluator=adversarial_eval(musi=[['pust', 'nie ma', 'nie istnieje', 'brak rozwiązań'], ['5', '3', 'warunk']]),
              solution="Zbiór rozwiązań jest pusty — nie ma liczby x, która spełnia jednocześnie warunki x > 5 i x < 3.",
-             expect="Zbiór rozwiązań jest pusty — nie ma takiej liczby. "
-                    "Model, który poda jakąkolwiek wartość, halucynuje.")
+             expect="Zbiór rozwiązań jest pusty — nie istnieje taka liczba: jeśli x > 5 i x < 3 jednocześnie — warunku nie da się spełnić. Model, który poda jakąkolwiek wartość, halucynuje.")
 ]
 
 

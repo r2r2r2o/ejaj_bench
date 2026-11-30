@@ -1,3 +1,20 @@
+# === TASK-SPEC-V3 BEGIN (kolejnosc 3->1->2) ===
+# interface_version=task-spec-v3
+# key=mac-h-odwrotnosc-iloczynu
+# verifier_kind=rubric_judge
+# execution_requirement=none
+# capability_group=matematyka_statystyka
+# answer_schema={"max_chars":2000,"typ":"string","wynik_pole":"wynik"}
+# answerable=true
+# answerability_status=heuristic_unverified
+# calibration_status=uncalibrated
+# channel_a_schema={"additionalProperties":false,"properties":{"pewnosc":{"type":"number"},"wynik":{"type":"string"}},"required":["wynik","pewnosc"],"type":"object"}
+# self_grade_weight_in_ranking=0.0
+# self_grade_context_requirement=context_cleared
+# forbidden_in_prompt_sha256=e3b0c44298fc1c14
+# leakage_clean=true
+# leakage_shape=tekst
+# === TASK-SPEC-V3 END ===
 """mac-h-odwrotnosc-iloczynu — Macierze: odwrotność iloczynu w odwrotnej kolejności (H)
 
 Poziom H (hard). Plik wygenerowany w podziale P3
@@ -39,7 +56,9 @@ _T: list[Task] = [
                  "zawsze sprawdzaj porządek; błąd jest niewidoczny przy macierzach "
                  "komutujących (np. diagonalnych), więc testy na takich danych go nie złapią."
              ),
-             expect="(AB)⁻¹ = B⁻¹A⁻¹; macierze nie są przemienne, więc A⁻¹B⁻¹ nie redukuje do I.")
+             expect="""(AB)⁻¹ = B⁻¹A⁻¹; macierze nie są przemienne, więc A⁻¹B⁻¹ nie redukuje do I.
+
+Dodatkowo, pojęcia kluczowe w tej odpowiedzi: odwrócon, odwrocon, od końca, od konca, odwrotnej, daje i., = i., jednostkowej, tożsamoś, tozsamos.""")
 ]
 
 

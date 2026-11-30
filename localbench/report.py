@@ -9,6 +9,16 @@ from .util import human_ms, now_stamp
 from .sandbox_stamp import sandbox_status_lines
 
 
+# B8: jedyne, jawne nazwy sekcji v3. Wstrzykiwanie jest STRUKTURALNE (add()
+# w miejscu budowy raportu), nie przez wyszukiwanie fragmentu gotowego tekstu:
+# zmiana dowolnego sasiedniego naglowka nie moze wyciac sekcji 1b.
+V3_SEKCJA_1B = "### 1b. Samoocena jakości (osobna warstwa v3)"
+V3_SEKCJA_SAMOOCENA = "#### Samoocena jakości (osobna warstwa v3)"
+V3_SG_NOTE = ("`Samoocena` i `Sam.waż.` są warstwą OSOBNĄ: nie wchodzą do `Jakość`, a ich "
+              "waga w rankingu wynosi 0.0. `Sam.waż.` = 100·Σ(samoocena·√LEVEL_WEIGHT)/Σ√LEVEL_WEIGHT. "
+              "Bramka jest heurystyczna; self-bias to proxy, bez niezależnego cross-grade nie kalibrujemy.")
+
+
 # --------------------------------------------------------------------- terminal
 def _fmt(v: Any, spec: str = "", dash: str = "-") -> str:
     """Formatuje liczbe/tekst do raportu. `None` -> myslnik.
@@ -122,6 +132,17 @@ def _table(headers: list[str], rows: list[list[str]], align: str = "l") -> str:
     return "\n".join(lines)
 
 
+def _liczba_samoocen(q: dict) -> str:
+    """Deklaracja z zapisu, bez odtwarzania jej ze starych liczników."""
+    value = q.get("self_grade_numeric_count")
+    if type(value) is not int or value < 0:
+        return "—"
+    try:
+        return str(value)
+    except ValueError:  # nadmiernie duży int przekracza limit konwersji
+        return "—"
+
+
 def _jakosc_komorka(q: dict) -> str:
     """Kolumna „Jakość” w podsumowaniu konsoli — z jawnym powodem, gdy jej nie ma.
 
@@ -169,6 +190,10 @@ def console_summary(results: dict) -> str:
             return float(v)
         except (TypeError, ValueError):
             return domyslna
+
+    def _sg(q: dict, key: str) -> str:
+        v = q.get(key)
+        return _fmt(v) + "%" if v is not None else "—"
 
     def _klucz(m: dict) -> tuple:
         q = _obiekt(m.get("quality"))
@@ -226,9 +251,12 @@ def console_summary(results: dict) -> str:
                 human_ms(_obiekt(m.get("timings")).get("total_s")) if _obiekt(m.get("timings")).get("total_s")
                 else human_ms(q.get("total_wall_s")),
                 ("BŁĄD: " + errors[0].splitlines()[0][:44]) if errors else "OK",
+                _sg(q, "self_grade_pct"),
+                _sg(q, "self_grade_weighted_pct"),
             ]
         )
-    headers = ["#", "Model", "Jakość", "mini-SWE", "decode t/s", "prefill t/s", "TTFT", "Czas", "Status"]
+    headers = ["#", "Model", "Jakość", "mini-SWE", "decode t/s", "prefill t/s", "TTFT", "Czas", "Status",
+               "Samoocena", "Sam.waż."]
     tabela = _table(headers, rows) if rows else "(brak wyników)"
     if uzyto_jakosci:
         tabela += ("\n≈ decode t/s, prefill t/s i TTFT uzupełnione z pomiarów warstwy jakości "
@@ -237,6 +265,17 @@ def console_summary(results: dict) -> str:
             tabela += (" Prefill odtworzony jako tokeny wejściowe / TTFT — szacunek, "
                        "nie pomiar silnika.")
         tabela += " Pełne pomiary: --layers quality,speed."
+    if any(_obiekt(m.get("quality")).get("self_grade_pct") is not None for m in models):
+        tabela += ("\nSamoocena i Sam.waż. to OSOBNA warstwa v3: waga w rankingu jakości = 0.0; "
+                   "Sam.waż. jest ważona sqrt(LEVEL_WEIGHT[level]).")
+    if any(_obiekt(m.get("quality")).get("self_grade_pct") is not None
+           or _obiekt(m.get("quality")).get("self_grade_weighted_pct") is not None for m in models):
+        liczby = "; ".join(f"#{i}={_liczba_samoocen(_obiekt(m.get('quality')))}"
+                          for i, m in enumerate(ranked, 1))
+        tabela += ("\nLiczba wartości samooceny wg pozycji w tabeli: " + liczby + ". "
+                   "To deklaracja filtra średniej; — oznacza brak poprawnej deklaracji, nie zero. "
+                   "Filtr nie wyklucza self_grade_error; liczba nie dowodzi wykonania, "
+                   "kalibracji ani izolacji.")
     return tabela
 
 
@@ -262,13 +301,11 @@ def _bar(pct: float | None, width: int = 10) -> str:
 
 
 def winner(models: list[dict], key: str, sub: str = "pct") -> dict | None:
-    """Najlepszy model w danej kategorii — ale tylko wśród OCENIONYCH w całości.
+    """Wybór według deklarowanego wyniku, z preferencją pokrycia ≥90%.
 
-    `pct` liczy się wyłącznie z zadań ocenionych, więc model, którego przebieg
-    przerwał się po kilku zadaniach, miałby 100% i zostałby „zwycięzcą”.
-    Model z pokryciem < 90% nie jest porównywalny — pomijamy go. Jeśli żaden
-    nie ma pełnego pokrycia, wracamy do wszystkich (lepszy wynik częściowy
-    niż brak werdyktu), ale ranking i tabela pokazują wtedy pokrycie.
+    Gdy brak takiego kandydata, funkcja wybiera spośród wszystkich z wynikiem,
+    także przy niskim lub nieznanym pokryciu. Próg nie dowodzi kompletności,
+    wspólnych zadań ani porównywalności; wybór nie jest testem przewagi.
     """
     scored = [(m, _obiekt(m.get(key)).get(sub)) for m in models]
     scored = [(m, s) for m, s in scored if s is not None]
@@ -312,15 +349,17 @@ def _tryb_przebiegu(modes: list[dict]) -> str:
         return "sekwencyjnie (1 zadanie naraz)"
     liczby = sorted({int(w) if w else 1 for w in surowe})
     if len(liczby) > 1:
-        return f"**różny między modelami**: {liczby} — tok/s nieporównywalne"
+        return f"**różny między modelami**: {liczby} — tok/s nieporównywalne; przy --jobs >1 brak potwierdzonego erase KV"
     n = liczby[0]
     if n <= 1:
         return "sekwencyjnie (1 zadanie naraz)"
     return (f"równolegle, `--jobs {n}` — tok/s i TTFT to przepustowość, nie czas "
-            f"jednego zapytania")
+            f"jednego zapytania; globalne erase KV pominięte, izolacja server-side niepotwierdzona")
 
 
-def write_markdown(results: dict, out_path: str) -> str:
+def render_markdown(results: dict, *, comparison_pair: tuple[str, str] | None = None,
+                    comparison_precomputed: dict | None = None) -> str:
+    """Zbuduj tekst bez tworzenia plików; nie waliduje całego schematu danych."""
     meta = results.get("meta", {})
     models = results.get("models", [])
     # `meta.host` / `meta.settings` to OBIEKTY w pliku z tego harnessu, ale pliki
@@ -349,7 +388,10 @@ def write_markdown(results: dict, out_path: str) -> str:
     add("# Benchmark lokalnych modeli LLM (llama.cpp / CPU)")
     add("")
     add(f"**Data pomiaru:** {meta.get('started', '?')} → {meta.get('finished', '?')}  ")
-    add(f"**Warstwy:** {', '.join(meta.get('layers', []))}  ")
+    layers = meta.get("layers", [])
+    layers_text = (", ".join(layers) if isinstance(layers, list) and all(isinstance(x, str) for x in layers)
+                   else "nieznane (niepoprawny format w danych)")
+    add(f"**Warstwy:** {layers_text}  ")
     add(f"**Harness:** localbench {meta.get('version', '')}  ")
     # WERSJA ZESTAWU PYTAŃ w raporcie, nie tylko w JSON (B.2k).
     # Bez tego dwa raporty markdown wyglądają identycznie, choć mogą być
@@ -404,7 +446,8 @@ def write_markdown(results: dict, out_path: str) -> str:
         add(f"**Tryb przebiegu:** {tryb}")
     add("")
     add("> Wyniki dotyczą **tej konkretnej maszyny, kwantyzacji i konfiguracji serwera**. "
-        "Liczby tok/s nie są uniwersalne; jakość jest powtarzalna (temperature 0, stały seed).")
+        "Liczby tok/s nie są uniwersalne; nawet temperature 0 i stały seed nie gwarantują powtarzalności. "
+        "Ustawienia tego raportu podano w metodyce, jeśli są dostępne.")
     add("")
 
     # ------------------------------------------------------------ tabela główna
@@ -436,6 +479,47 @@ def write_markdown(results: dict, out_path: str) -> str:
         pokrycie = q.get("coverage_pct")
         niepelny = pokrycie is not None and _liczba(pokrycie, 100.0) < 90.0
         return (1 if niepelny else 0, -_liczba(q.get("pct")), -_liczba(_obiekt(m.get("swe")).get("pct")))
+
+    def _sg_md(q: dict, key: str) -> str:
+        v = q.get(key)
+        return _fmt(v) + "%" if v is not None else "—"
+
+    def _ma_samoocene(models_: list[dict]) -> bool:
+        return any(_obiekt(m.get("quality")).get("self_grade_pct") is not None
+                   or _obiekt(m.get("quality")).get("self_grade_weighted_pct") is not None
+                   for m in models_)
+
+    def _wiersze_samooceny(models_: list[dict]) -> list[str]:
+        """B8: jedna definicja tabeli 1b dla obu miejsc raportu."""
+        wiersze = [
+            "| Model | Średnia samoocena | Liczba wartości | Skumulowana wg skali trudności | Bramka OK | KV cleared | Waga w rankingu |",
+            "|---|---:|---:|---:|---:|---:|---:|",
+        ]
+        for m in models_:
+            q = _obiekt(m.get("quality"))
+            gate = q.get("self_grade_gate_ok_pct")
+            kv = q.get("self_grade_context_cleared_pct")
+            wiersze.append(
+                f"| **{m.get('name') or '?'}** | {_sg_md(q, 'self_grade_pct')} | "
+                f"{_liczba_samoocen(q)} | {_sg_md(q, 'self_grade_weighted_pct')} | "
+                f"{_fmt(gate) + '%' if gate is not None else '—'} | "
+                f"{_fmt(kv) + '%' if kv is not None else '—'} | 0.0 |")
+        wiersze.append("")
+        wiersze.append(
+            "_W obecnym podsumowaniu bramka i KV liczą wyłącznie flagi `true` jako "
+            "pozytywne deklaracje; w mianowniku są wszystkie odpowiedzi, również te "
+            "z brakującymi lub niepoprawnymi flagami. Brak deklaracji nie dowodzi "
+            "faktycznego niepowodzenia, a deklaracja nie jest niezależnym audytem. "
+            "Gotowe liczby mogą pochodzić ze starszych wersji lub innych źródeł._")
+        wiersze.append("")
+        wiersze.append(
+            "_Liczba wartości to deklarowany licznik wartości samooceny przyjętych przez "
+            "filtr średniej w bieżącym podsumowaniu; `—` oznacza brak wiarygodnej "
+            "deklaracji licznika, nie zero. Licznik nie sprawdza `self_grade_error`, "
+            "nie dowodzi udanej samooceny ani kalibracji i nie jest niezależnym audytem. "
+            "Starszy lub zmieniony plik może zawierać niespójne pola._")
+        wiersze.append("")
+        return wiersze
 
     ranked = sorted(models, key=_klucz_md)
     uzyto_jakosci_md = False
@@ -488,11 +572,13 @@ def write_markdown(results: dict, out_path: str) -> str:
                 # zadania oceniono na 33%, wyglądał na w pełni pokryty.
                 ("—" if q.get("coverage_pct") is None
                  else f"{_fmt(q.get('coverage_pct'), '.2f')}%"),
+                _sg_md(q, "self_grade_pct"),
+                _sg_md(q, "self_grade_weighted_pct"),
             ]
         )
     add(_md_table(
         ["#", "Model", "Jakość", "mini-SWE", "decode tok/s", "prefill tok/s", "TTFT", "Czas całkowity",
-         "Start serwera", "Status", "Kod+debug+C#", "PL+EN", "Pokrycie"],
+         "Start serwera", "Status", "Kod+debug+C#", "PL+EN", "Pokrycie", "Samoocena", "Sam.waż."],
         rows,
     ))
     add("")
@@ -505,6 +591,24 @@ def write_markdown(results: dict, out_path: str) -> str:
                 "nie pomiar silnika.")
         add("")
 
+    # v3: raport porównawczy pod cel nadrzędny (Δ + CI + MDE, bez kalibracji).
+    from .v3.reporter import comparison_markdown
+    _cmp = comparison_markdown(results, pair=comparison_pair, precomputed=comparison_precomputed)
+    if _cmp:
+        add(_cmp)
+
+    if _ma_samoocene(models):
+        add(V3_SEKCJA_1B)
+        add("")
+        for _wiersz in _wiersze_samooceny(models):
+            add(_wiersz)
+        add(V3_SG_NOTE)
+        add("")
+        from .v3.calibration_report import calibration_diagnostics_markdown
+        _diag = calibration_diagnostics_markdown(results)
+        if _diag:
+            add(_diag)
+
     # ---------------------------------------------------------------- werdykt
     # Przerwane zadania MUSZĄ być widoczne w werdykcie, nie dopiero w sekcji 4:
     # czytelnik widzi N rekordów przy M zadaniach i musi wiedzieć, że to nie zera.
@@ -513,16 +617,35 @@ def write_markdown(results: dict, out_path: str) -> str:
         przerwane = q.get("aborted_tasks") or 0
         if przerwane:
             klucze = ", ".join(f"`{k}`" for k in (q.get("aborted_keys") or [])[:5])
+            if _obiekt(q.get("coverage_policy")).get("version") == "declared-plan-v1":
+                # Po resume pola mogą opisywać przebieg bazowy, a łatka mogła
+                # już uzupełnić te klucze. Nie oznaczaj ich obecnie jako braków.
+                add(f"> **Historyczne pola przerwania:** `{m.get('name') or '?'}` — "
+                    f"zapisano licznik **{przerwane}**; przykładowe klucze: {klucze or 'brak'}. "
+                    "Pola mogą pochodzić z wcześniejszego wejścia i nie ustalają liczby niewysłanych zadań po scaleniu.")
+                add("")
+                continue
             reszta = przerwane - len(q.get("aborted_keys") or [])
             if reszta > 0:
                 klucze += f" i {reszta} więcej"
             add(f"> **Przerwano przed wysłaniem:** `{m.get('name') or '?'}` — **{przerwane}** zadań "
                 f"nie dotarło do modelu (przebieg zatrzymany po serii błędów serwera). "
                 f"Nie mają oceny, bo nie było czego oceniać — **nie są to zera**. "
-                f"Pierwsze: {klucze}. Procent liczony jest z zadań ocenionych, "
-                f"więc jest porównywalny, ale bazuje na mniejszej próbce.")
+                f"Pierwsze: {klucze}. Procent liczony jest z zadań ocenionych; "
+                f"porównywalność nie wynika z samego tego procentu i wymaga sprawdzenia "
+                f"wspólnych zadań, braków oraz warunków przebiegu.")
             add("")
 
+    for m in models:
+        tasks = _obiekt(m.get("quality")).get("tasks")
+        flagged = [r for r in tasks if isinstance(r, dict) and r.get("channel_b_sse_error_event") is True] if isinstance(tasks, list) else []
+        if flagged:
+            keys = ", ".join(f"`{str(r.get('key') or '?')}`" for r in flagged[:5])
+            add(f"> **Możliwy sygnał SSE:** `{m.get('name') or '?'}` — "
+                f"{len(flagged)} zapisanych odpowiedzi B z polem `error` różnym od null w obiekcie SSE "
+                f"(pierwsze: {keys}). Deklaracja nie dowodzi przyczyny ani pełności strumienia; "
+                "nie zmienia score. Sprawdź logi przed porównaniem.")
+            add("")
     add("## 2. Werdykt")
     add("")
     bullets: list[str] = []
@@ -531,8 +654,10 @@ def write_markdown(results: dict, out_path: str) -> str:
         # `score`/`max` to teraz sumy WAŻONE — dzielenie daje ten sam procent co `pct`.
         # Wcześniej stały tu sumy bez wag, więc wiersz pokazywał dwa różne wyniki
         # (np. 326/1076 = 30,3% obok 27,9%).
-        bullets.append(f"- **Najlepsza jakość ogólna:** `{wq['name']}` — {_fmt(_obiekt(wq.get('quality')).get('pct'))}% "
-                       f"({_fmt(_obiekt(wq.get('quality')).get('score'))}/{_fmt(_obiekt(wq.get('quality')).get('max'))} pkt ważonych)")
+        bullets.append(f"- **Wskazanie opisowe jakości ogólnej:** `{wq['name']}` — {_fmt(_obiekt(wq.get('quality')).get('pct'))}% "
+                       f"({_fmt(_obiekt(wq.get('quality')).get('score'))}/{_fmt(_obiekt(wq.get('quality')).get('max'))} pkt ważonych)"
+                       " — wybór według dostępnych deklaracji, nie dowód porównywalności ani przewagi; "
+                       "przy braku kandydata z pokryciem ≥90% obejmuje również wyniki częściowe lub o nieznanym pokryciu.")
 
     ws = None
     # Wada #47: `max()` dostawał SUROWE wartości. W pliku wynikowym pole bywa
@@ -598,7 +723,8 @@ def write_markdown(results: dict, out_path: str) -> str:
     if speed_models:
         fastest = max(speed_models, key=lambda t: t[1])[0]
         bullets.append(f"- **Najszybszy (decode):** `{fastest['name']}` — "
-                       f"{_fmt(_liczba(fastest['speed']['summary'].get('decode_tps')))} tok/s")
+                       f"{_fmt(_liczba(fastest['speed']['summary'].get('decode_tps')))} tok/s"
+                       " — wybór z dostępnych liczb nie dowodzi porównywalności źródeł ani warunków.")
 
     # najlepszy kompromis: jakosc * szybkosc (znormalizowane)
     if speed_models and any(_obiekt(m.get("quality")).get("pct") is not None for m in models):
@@ -619,113 +745,148 @@ def write_markdown(results: dict, out_path: str) -> str:
             if best_bal is None or bal > best_bal[1]:
                 best_bal = (m, bal)
         if best_bal:
-            bullets.append(f"- **Najlepszy kompromis jakość×szybkość:** `{best_bal[0]['name']}` "
+            bullets.append(f"- **Maksimum opisowe jakość×szybkość:** `{best_bal[0]['name']}` "
                            f"(jakość {_fmt(_obiekt(best_bal[0].get('quality')).get('pct'))}%, "
-                           f"{_fmt((_obiekt(best_bal[0].get('speed')).get('summary') or {}).get('decode_tps'))} tok/s)")
-    # `_liczba` takze tutaj: `max()` po ["45.5", "100.0"] to MAX TEKSTOWY —
-    # "45.5" > "100.0", bo '4' > '1'. Ranking wskazywalby gorszy model jako
-    # najlepszy, a przy mieszance typow rzucal TypeError. Ciszej i grozniej niz
-    # wyjatek: zly werdykt wyglada poprawnie.
-    coding_rank = [(m, _liczba(_obiekt(m.get("quality")).get("coding_pct"))) for m in models
-                   if _obiekt(m.get("quality")).get("coding_tasks")]
-    coding_rank = [(m, v) for m, v in coding_rank if v is not None]
-    if coding_rank:
-        best = max(coding_rank, key=lambda t: t[1])[0]
-        bullets.append(f"- **Najlepszy w kompetencjach programistycznych** (kod, debug, dane, C#): "
-                       f"`{best['name']}` — {_fmt(_obiekt(best.get('quality')).get('coding_pct'))}% z {_obiekt(best.get('quality')).get('coding_tasks')} zadań")
-    lang_rank = [(m, _liczba(_obiekt(m.get("quality")).get("language_pct"))) for m in models
-                 if _obiekt(m.get("quality")).get("language_tasks")]
-    lang_rank = [(m, v) for m, v in lang_rank if v is not None]
-    if lang_rank:
-        best = max(lang_rank, key=lambda t: t[1])[0]
-        bullets.append(f"- **Najlepszy w językach (polski + angielski):** `{best['name']}` — "
-                       f"{_fmt(_obiekt(best.get('quality')).get('language_pct'))}% z {_obiekt(best.get('quality')).get('language_tasks')} zadań")
+                           f"{_fmt((_obiekt(best_bal[0].get('speed')).get('summary') or {}).get('decode_tps'))} tok/s)"
+                           " — wybór z dostępnych liczb nie dowodzi porównywalności źródeł ani warunków.")
+    # V3 zakazuje ogłaszania zwycięzcy grupy bez CI: historyczne
+    # coding_pct/language_pct to inne agregaty niż 9 grup i nie mają CI.
+    # Nie interpretuj przełączenia środowiska jako wymazania protokołu danych.
+    from .v3.config import v3_enabled as _v3_enabled
+    def _v3_w_danych(model: dict) -> bool:
+        q = _obiekt(model.get("quality"))
+        if _obiekt(q.get("v3")).get("two_channel_enabled") is True:
+            return True
+        tasks = q.get("tasks")
+        return isinstance(tasks, list) and any(
+            isinstance(row, dict) and row.get("v3_enabled") is True for row in tasks)
+    _dane_v3 = any(_v3_w_danych(m) for m in models)
+    if _v3_enabled() or _dane_v3:
+        if any(_obiekt(m.get("quality")).get("coding_tasks")
+               or _obiekt(m.get("quality")).get("language_tasks") for m in models):
+            bullets.append("- **Dziedziny:** brak zwycięzcy dla historycznych agregatów "
+                           "kod/języki — nie mają sparowanego CI; porównania grup w sekcji 1a.")
+    else:
+        # `_liczba` takze tutaj: `max()` po ["45.5", "100.0"] to MAX TEKSTOWY —
+        # "45.5" > "100.0", bo '4' > '1'. Ranking wskazywalby gorszy model jako
+        # najlepszy, a przy mieszance typow rzucal TypeError. Ciszej i grozniej niz
+        # wyjatek: zly werdykt wyglada poprawnie.
+        coding_rank = [(m, _liczba(_obiekt(m.get("quality")).get("coding_pct"))) for m in models
+                       if _obiekt(m.get("quality")).get("coding_tasks")]
+        coding_rank = [(m, v) for m, v in coding_rank if v is not None]
+        if coding_rank:
+            best = max(coding_rank, key=lambda t: t[1])[0]
+            bullets.append(f"- **Opisowe maksimum w kompetencjach programistycznych** (kod, debug, dane, C#): "
+                           f"`{best['name']}` — {_fmt(_obiekt(best.get('quality')).get('coding_pct'))}% z {_obiekt(best.get('quality')).get('coding_tasks')} zadań")
+        lang_rank = [(m, _liczba(_obiekt(m.get("quality")).get("language_pct"))) for m in models
+                     if _obiekt(m.get("quality")).get("language_tasks")]
+        lang_rank = [(m, v) for m, v in lang_rank if v is not None]
+        if lang_rank:
+            best = max(lang_rank, key=lambda t: t[1])[0]
+            bullets.append(f"- **Opisowe maksimum w językach (polski + angielski):** `{best['name']}` — "
+                           f"{_fmt(_obiekt(best.get('quality')).get('language_pct'))}% z {_obiekt(best.get('quality')).get('language_tasks')} zadań")
     add("\n".join(bullets) if bullets else "_Brak danych do werdyktu._")
     add("")
 
     # -------------------------------------------------------------- wydajność
-    speed_src = {
-        _obiekt(m.get("speed")).get("throughput_source")
-        for m in models if _obiekt(m.get("speed")).get("prompts")
-    }
     def _zrodlo_klasa(src) -> str:
-        """Do którego z TRZECH źródeł tok/s należy ten przebieg."""
-        s = str(src or "").strip().lower()
-        if not s or s == "brak":
+        """Konserwatywna klasyfikacja deklaracji, nie weryfikacja serwera."""
+        if not isinstance(src, str):
+            return "nieznane"
+        s = src.strip().lower()
+        if s == "brak":
             return "brak"
-        # UWAGA: throughput_source brzmi „serwer (LM Studio /api/v0 stats)”, więc po
-        # `.lower()` jest „lm studio” ZE SPACJĄ — `"lmstudio" in s` było fałszem
-        # i cała gałąź nigdy się nie uruchamiała (sprawdzone pomiarem).
-        if "lm studio" in s or "lmstudio" in s or "/api/v0" in s:
-            return "lmstudio"
-        if "timings" in s:
+        if s == "mieszane":
+            return "mieszane"
+        if s == "serwer (timings)":
             return "timings"
-        return "szacunek"
+        if s == "serwer (lm studio /api/v0 stats)":
+            return "lmstudio"
+        if s in ("szacunek z zegara (tokeny z usage)",
+                 "przybliżenie (liczba fragmentów streamu)"):
+            return "szacunek"
+        return "nieznane"
 
-    klasy = {_zrodlo_klasa(s) for s in speed_src}
-    # „szacowane” tylko wtedy, gdy JAKIKOLWIEK przebieg mierzył zegarem klienta.
-    estimated = "szacunek" in klasy
-    # Wada #50: były DWA stany, a naprawdę są TRZY źródła tok/s:
-    #   * `timings` z llama-server (pomiar silnika),
-    #   * `stats` z natywnego API LM Studio (`/api/v0`) — TEŻ pomiar silnika,
-    #     tylko bez obiektu `timings`,
-    #   * szacunek z zegara klienta (brak obu powyższych).
-    # Wcześniej drugi przypadek wpadał w `estimated` (bo tekst nie zawiera
-    # „timings”), więc raport LM Studio z NATYWNYMI statystykami pisał
-    # „tok/s szacowane — serwer bez natywnych `timings`” i „nie są porównywalne
-    # 1:1”. To zaniżało zaufanie do dokładnego pomiaru. Test
-    # `test_report_marks_estimated_throughput` dalej pilnuje, że PRAWDZIWY
-    # szacunek („szacunek z zegara…”) jest oznaczony.
-    silnik_lmstudio = "lmstudio" in klasy
-    if estimated:
-        add("## 3. Wydajność (tok/s szacowane — serwer bez natywnych `timings`)")
-    elif silnik_lmstudio:
-        add("## 3. Wydajność (pomiary silnika — LM Studio `/api/v0` stats)")
-    elif not any((_obiekt(m.get("speed")).get("prompts")) for m in models):
-        add("## 3. Wydajność (pomiary z warstwy jakości)")
-    elif klasy and klasy.issubset({"brak"}):
-        # `throughput_source == "brak"` = serwer nie podał ANI timings, ANI usage.
-        # Nagłówek „pomiary serwera llama.cpp” był wtedy po prostu nieprawdziwy.
-        add("## 3. Wydajność (brak natywnego źródła tok/s — tylko czasy klienta)")
-    else:
-        add("## 3. Wydajność (pomiary serwera llama.cpp)")
-    add("")
-    ma_speed = any((_obiekt(m.get("speed")).get("prompts")) for m in models)
-    if estimated:
-        add("**Uwaga:** ten serwer nie zwraca natywnych `timings` (np. LM Studio). tok/s są liczone "
-            "z zegara po stronie klienta — nie są porównywalne 1:1 z pomiarami `llama-server`.")
-    elif silnik_lmstudio:
-        add("Wartości pochodzą ze `stats` natywnego API LM Studio (`/api/v0`) — to pomiar SILNIKA "
-            "(tok/s i TTFT liczone przez serwer), a nie szacunek z zegara klienta. Mediana z serii "
-            "powtórzeń po rozgrzewce.")
-    elif ma_speed:
-        add("Wartości pochodzą z obiektu `timings` zwracanego przez `llama-server`, czyli są liczone po stronie "
-            "silnika (bez narzutu HTTP). Każdy wariant to mediana z serii powtórzeń po rozgrzewce.")
-    add("")
+    nazwy_zrodel = {"timings": "timings", "lmstudio": "LM Studio stats",
+                    "szacunek": "szacunek", "brak": "brak",
+                    "mieszane": "mieszane", "nieznane": "nieznane"}
     rows = []
+    metric_rows = []
+    sa_zrodla_metryk = False
+    nazwy_metryk = {"serwer_timings": "timings serwera", "lmstudio_stats": "LM Studio stats",
+                     "lmstudio_usage_ttft": "iloraz usage/TTFT", "szacunek_usage_zegar": "szacunek usage/zegar",
+                     "szacunek_fragmenty_zegar": "szacunek fragmenty/zegar", "mieszane": "mieszane/niepełne"}
+    def _opis_zrodla_metryki(v):
+        return nazwy_metryk.get(v, "nieznane lub brak wartości") if isinstance(v, str) else "nieznane lub brak wartości"
+    klasy = set()
+    stara_deklaracja = False
     for m in models:
         sp = _obiekt(m.get("speed"))
-        if not sp.get("prompts"):
-            continue
-        for prompt_name, data in sp["prompts"].items():
-            rows.append(
-                [
-                    m.get("name") or "?",
-                    prompt_name,
-                    _fmt(data.get("prefill_tps"), ".1f"),
-                    _fmt(data.get("decode_tps"), ".1f"),
-                    _fmt(data.get("decode_tps_p90"), ".1f"),
-                    f"{_fmt(data.get('decode_min'), '.1f')}",
-                    human_ms(data.get("ttft_s")),
-                    _fmt(data.get("cpu_pct_median"), ".0f"),
-                    _fmt(data.get("rss_mb_max"), ".0f"),
-                ]
-            )
+        for prompt_name, value in _obiekt(sp.get("prompts")).items():
+            data = _obiekt(value)
+            nowe = sp.get("throughput_source_scope") == "measured_requests"
+            zrodlo = data.get("throughput_source") if nowe else sp.get("throughput_source")
+            klasa = _zrodlo_klasa(zrodlo)
+            klasy.add(klasa)
+            stara_deklaracja |= not nowe
+            opis = nazwy_zrodel[klasa] + (" (rozgrzewka)" if not nowe else "")
+            sa_zrodla_metryk |= "throughput_metric_sources" in data
+            metryki = _obiekt(data.get("throughput_metric_sources"))
+            metric_rows.append([m.get("name") or "?", prompt_name,
+                                _opis_zrodla_metryki(metryki.get("prefill_tps")),
+                                _opis_zrodla_metryki(metryki.get("decode_tps"))])
+            rows.append([
+                m.get("name") or "?", prompt_name,
+                _fmt(data.get("prefill_tps"), ".1f"), _fmt(data.get("decode_tps"), ".1f"),
+                _fmt(data.get("decode_tps_p90"), ".1f"), _fmt(data.get("decode_min"), ".1f"),
+                human_ms(data.get("ttft_s")), _fmt(data.get("cpu_pct_median"), ".0f"),
+                _fmt(data.get("rss_mb_max"), ".0f"), opis,
+            ])
+
+    if not rows:
+        add("## 3. Wydajność (pomiary z warstwy jakości)")
+    elif len(klasy) > 1 or "mieszane" in klasy:
+        add("## 3. Wydajność (źródła mieszane)")
+    elif klasy == {"szacunek"}:
+        add("## 3. Wydajność (tok/s szacowane — deklarowane źródło)")
+    elif klasy == {"lmstudio"}:
+        add("## 3. Wydajność (deklaracja silnika LM Studio `/api/v0` stats)")
+    elif klasy == {"timings"}:
+        add("## 3. Wydajność (deklaracja timings serwera llama.cpp)")
+    elif klasy == {"brak"}:
+        add("## 3. Wydajność (brak deklarowanego źródła tok/s)")
+    else:
+        add("## 3. Wydajność (źródło nieznane)")
+    add("")
+    bez_prob = [str(m.get("name") or "?") for m in models
+                if not _obiekt(_obiekt(m.get("speed")).get("prompts"))]
+    if bez_prob:
+        add("**Brak szczegółowych wyników speed** dla modeli: " + ", ".join(bez_prob) +
+            ". Może to oznaczać pominiętą lub nieudaną warstwę albo niepełny zapis; "
+            "sam brak tabeli nie rozstrzyga przyczyny.")
+        add("")
     if rows:
+        add("Źródło w tabeli jest ogólną deklaracją klienta dla danego promptu, "
+            "nie oddzielnie dla prefill i decode; nie potwierdza obecności obu metryk "
+            "ani niezależnie danych serwera. W bieżącym kliencie LM Studio `/api/v0` "
+            "prefill jest wyliczany z `usage.prompt_tokens` i `stats.time_to_first_token` "
+            "(TTFT), a nie bezpośrednio podany jako przepustowość. "
+            "Szacunki klienta i pomiary silnika nie są porównywalne 1:1.")
+        if stara_deklaracja:
+            add("**Starszy format:** oznaczenie źródła dotyczy rozgrzewki i nie potwierdza "
+                "źródła mierzonych prób.")
+        add("")
         add(_md_table(
-            ["Model", "Prompt", "prefill tok/s", "decode tok/s", "decode p90", "decode min", "TTFT", "CPU %", "RAM MB"],
-            rows,
+            ["Model", "Prompt", "prefill tok/s", "decode tok/s", "decode p90", "decode min",
+             "TTFT", "CPU %", "RAM MB", "Źródło tok/s"], rows,
         ))
+        if sa_zrodla_metryk:
+            add("")
+            add("**Osobne deklaracje źródeł metryk:** opis całej serii prób, nie źródła "
+                "konkretnego elementu mediany. `mieszane/niepełne` obejmuje również "
+                "częściowo brakujące lub nieznane źródła; brak deklaracji jest nieznany. "
+                "Wpisy nie potwierdzają poprawności wartości ani danych serwera.")
+            add(_md_table(["Model", "Prompt", "Źródło prefill", "Źródło decode"], metric_rows))
         if all(r[7] == "-" for r in rows):
             add("")
             add("_Kolumny CPU/RAM są puste, gdy procesu nie dało się próbkować: na Windows nie ma "
@@ -758,10 +919,10 @@ def write_markdown(results: dict, out_path: str) -> str:
                  "śr. decode tok/s", "śr. TTFT", "czas łączny"],
                 wiersze_tok))
             add("")
-            add("_Warstwa wydajności (`--layers speed`) nie była uruchamiana, więc nie ma median "
-                "z powtórzeń ani pomiaru prefillu po stronie silnika._")
+            add("_Brak szczegółowych wyników warstwy wydajności (`--layers speed`) w tym "
+                "zestawieniu; same pomiary jakości nie są medianami z powtórzeń speed._")
         else:
-            add("_Warstwa wydajności nie była uruchamiana._")
+            add("_Brak szczegółowych wyników warstwy wydajności w danych._")
     add("")
 
     # ------------------------------------------------------------------ jakość
@@ -776,6 +937,23 @@ def write_markdown(results: dict, out_path: str) -> str:
         "hurtownie danych, ML, NuGet. "
         "Ocena częściowa jest możliwa (np. 0.5) przy zadaniach wieloczęściowych.")
     add("")
+    # Niezależnie od obecności kategorii: także niepełne/połączone wyniki
+    # mogą zawierać jawny brak potwierdzenia erase.
+    for m in models:
+        q = _obiekt(m.get("quality"))
+        if q.get("context_isolation_ok") is False:
+            note = q.get("context_reset_note") or "brak szczegółowej informacji o resecie"
+            add(f"> **Izolacja kontekstu:** `{m.get('name') or '?'}` — **brak potwierdzenia "
+                f"pełnego erase dla wszystkich odpowiedzi** ({q.get('context_cleared_tasks', 0)}/"
+                f"{q.get('answered_tasks', 0)} według zapisanych flag). Powód w danych: {note}. "
+                f"Brak potwierdzenia nie dowodzi obecności starego KV, a zapisane flagi "
+                f"nie są niezależnym audytem serwera. Nie jest to dowód porównywalności wyników.")
+            add("")
+        elif q and q.get("context_isolation_ok") is not True:
+            add(f"> **Izolacja kontekstu:** `{m.get('name') or '?'}` — **status nieznany**: "
+                "brak poprawnej flagi logicznej w danych. Brak informacji nie dowodzi "
+                "izolacji ani porównywalności; zapisane flagi nie są niezależnym audytem serwera.")
+            add("")
     if cats:
         header = ["Model", "Razem"] + cats
         rows = []
@@ -847,6 +1025,27 @@ def write_markdown(results: dict, out_path: str) -> str:
                 for m in models:
                     v = (_obiekt(m.get("quality")).get("by_level") or {}).get(str(num))
                     row.append(f"{_fmt(v.get('pct'))}% ({v.get('count')})" if v else "-")
+                rows.append(row)
+            add(_md_table(["Poziom"] + [m.get("name") or "?" for m in models], rows))
+            add("")
+
+        # v3: samoocena jako OSOBNA warstwa, z wagą skali trudności.
+        if _ma_samoocene(models):
+            add(V3_SEKCJA_SAMOOCENA)
+            add("")
+            for _wiersz in _wiersze_samooceny(models):
+                add(_wiersz)
+            from .tasks import LEVELS as _LEVELS_V3
+            add("#### Samoocena według poziomu trudności (B/E/M/H/V/U)")
+            add("")
+            rows = []
+            for num in sorted(_LEVELS_V3):
+                letter, name = _LEVELS_V3[num]
+                row = [f"**{letter}** — {name}"]
+                for m in models:
+                    v = (_obiekt(m.get("quality")).get("by_level") or {}).get(str(num)) or {}
+                    sg = v.get("self_grade_pct")
+                    row.append(f"{_fmt(sg)}%" if sg is not None else "—")
                 rows.append(row)
             add(_md_table(["Poziom"] + [m.get("name") or "?" for m in models], rows))
             add("")
@@ -948,18 +1147,6 @@ def write_markdown(results: dict, out_path: str) -> str:
             add("_Skala trudności: **B** basic, **E** easy, **M** middle, **H** hard, "
                 "**V** very hard, **U** ultra hard. Pełne nazwy i liczebność: sekcja 6._")
             add("")
-        # ostrzeżenie o izolacji kontekstu — bez tego czytelnik założy, że jest czysta
-        for m in models:
-            q = _obiekt(m.get("quality"))
-            if q.get("context_isolation_ok") is False:
-                note = q.get("context_reset_note") or "serwer nie udostępnia czyszczenia KV cache"
-                add(f"> **Izolacja kontekstu:** `{m.get('name') or '?'}` — **nieczysta** "
-                    f"({q.get('context_cleared_tasks', 0)}/{q.get('answered_tasks', 0)} zadań "
-                    f"z potwierdzonym czyszczeniem). Powód: {note}. Każde zadanie idzie jako nowa "
-                    f"rozmowa bez historii, ale KV cache może pozostać — wyniki są porównywalne "
-                    f"między modelami, tylko nie „sterylnie” izolowane.")
-                add("")
-
         # jawna informacja: które dziedziny były WYKONANE, a które oceniane statycznie
         static_doms, exec_doms = set(), set()
         for m in models:
@@ -981,8 +1168,20 @@ def write_markdown(results: dict, out_path: str) -> str:
         for m in models:
             q = _obiekt(m.get("quality"))
             for t in q.get("tasks", []):
-                if t["score"] < 1.0:
-                    rows.append([m.get("name") or "?", t.get("key", "?"), _fmt(t.get("score")),
+                if "score" not in t:
+                    rows.append([m.get("name") or "?", t.get("key", "?"), "brak `score`",
+                                 "Brak pola; sprawdź oryginalne dane."])
+                    continue
+                score = t["score"]
+                # Raport nie imputuje ani nie przelicza score. Scorer może przyjąć
+                # także zapis tekstowy lub zastąpić brak/niepoprawną wartość zerem;
+                # zaznaczamy je zamiast fałszywie twierdzić, że zadanie rozwiązano.
+                if (isinstance(score, bool) or not isinstance(score, (int, float))
+                        or not 0.0 <= score <= 1.0):
+                    rows.append([m.get("name") or "?", t.get("key", "?"), "—",
+                                 "score wymaga sprawdzenia w oryginalnych danych."])
+                elif score < 1.0:
+                    rows.append([m.get("name") or "?", t.get("key", "?"), _fmt(score),
                                  str(t.get("detail", ""))[:120].replace("\n", " ")])
         if rows:
             add(_md_table(["Model", "Zadanie", "Punkty", "Szczegół"], rows))
@@ -1051,12 +1250,77 @@ def write_markdown(results: dict, out_path: str) -> str:
     # ---------------------------------------------------------------- metodyka
     add("## 6. Metodyka i reprodukcja")
     add("")
+    if meta.get("app") == "localbench-autobench":
+        add("**Ustawienia rodzica autobench:** poniższa migawka nie potwierdza "
+            "ustawień poszczególnych dzieci ani wszystkich nadpisań warstw.")
+        add("**Flagi serwera:** `config.server_args` może opisywać planowane flagi, "
+            "a nie faktyczną konfigurację już działającego serwera; przy starcie "
+            "może też pomijać dodatkowe argumenty. Również RunSpec nie jest "
+            "niezależnym potwierdzeniem stanu serwera.")
     add(f"- temperature = {settings.get('temperature')}, seed = {settings.get('seed')}, "
         f"max_tokens (jakość) = {settings.get('max_tokens_quality')}")
     add(f"- budżet mini-SWE: {settings.get('swe_budget_steps')} kroków, limit testów {settings.get('swe_test_timeout_s')} s")
-    add("- pomiary wydajności: mediana z serii po jednej rozgrzewce (pierwsze zapytanie ładuje model i KV cache)")
-    add("- kod z odpowiedzi modelu jest realnie uruchamiany w osobnym procesie; wynik = przejście testów")
-    add("- odpowiedzi modeli są zapisane w pliku JSON obok raportu (pełny audyt, także rozumowanie)")
+    snapshots = [_obiekt(m.get("child_settings_snapshot")) for m in models]
+    if any(s.get("source") == "child.meta.settings" and s.get("scope") == "original_child_only"
+           for s in snapshots):
+        import math
+
+        def _temp(v):
+            try:
+                return str(v) if type(v) in (int, float) and math.isfinite(v) else "—"
+            except OverflowError:
+                return "—"
+
+        dziecko_rows = []
+        for m, snap in zip(models, snapshots):
+            if snap.get("source") != "child.meta.settings" or snap.get("scope") != "original_child_only":
+                dziecko_rows.append([str(m.get("name") or "?"), "—", "—", "brak"])
+                continue
+            vals = _obiekt(snap.get("values"))
+            seed = vals.get("seed")
+            seed_text = ("null" if "seed" in vals and seed is None else
+                         str(seed) if type(seed) is int else "—")
+            complete = snap.get("selected_fields_complete")
+            status = "deklarowana pełna" if complete is True else "częściowa" if complete is False else "nieznana"
+            dziecko_rows.append([str(m.get("name") or "?"), _temp(vals.get("temperature")), seed_text, status])
+        add("")
+        add("**Deklaracje ustawień pierwotnego dziecka:** tylko wybrane pola z jego JSON; "
+            "nie potwierdzają wykonanych żądań ani ustawień później dołączonych warstw i zadań. "
+            "Kompletność dotyczy wyłącznie wybranych pól w obsługiwanych typach, nie ich semantyki.")
+        add(_md_table(["Model", "Temperature", "Seed", "Migawka"], dziecko_rows))
+        add("")
+    options = _obiekt(meta.get("requested_run_options"))
+    child_options = [_obiekt(m.get("child_run_options")) for m in models]
+    def _swe_option(values):
+        if "swe_steps" not in values:
+            return "—"
+        steps = values["swe_steps"]
+        return "null" if steps is None else str(steps) if type(steps) is int else "—"
+    if options.get("scope") == "original_run_only" and "swe_steps" in options:
+        add(f"- Żądany `swe_steps` pierwotnego przebiegu: {_swe_option(options)}.")
+        add("  Ten zapis nie potwierdza wykonania ani parametrów warstw dołączonych później; "
+            "`null` oznacza brak jawnego override, `—` brak poprawnej deklaracji.")
+    if any(o.get("source") == "child.meta.requested_run_options" and o.get("scope") == "original_child_only"
+           for o in child_options):
+        rows = []
+        for m, opt in zip(models, child_options):
+            values = (_obiekt(opt.get("values")) if opt.get("source") == "child.meta.requested_run_options"
+                      and opt.get("scope") == "original_child_only" else {})
+            rows.append([str(m.get("name") or "?"), _swe_option(values)])
+        add("")
+        add("**Żądany `swe_steps` pierwotnego dziecka:** zapis nie potwierdza wykonania "
+            "ani warunków warstw dołączonych później. `null` oznacza brak jawnego override, "
+            "`—` brak poprawnej deklaracji.")
+        add(_md_table(["Model", "Żądany swe_steps"], rows))
+        add("")
+    add("- W bieżącej implementacji `run_all` następuje próba rozgrzewki runnera, "
+        "a potem oddzielna rozgrzewka speed przed mierzonymi seriami; samo `run_speed` "
+        "wykonuje tylko swoją rozgrzewkę. Mediana dotyczy dostępnych prób; zapis "
+        "nie dowodzi stanu cache, załadowania modelu ani historii wcześniejszych żądań serwera.")
+    add("- sposób oceny zależy od zadania: część odpowiedzi jest oceniana statycznie, "
+        "a część zadań używa wykonania lub kompilacji i testów")
+    add("- zapisane odpowiedzi B mogą być ucięte; metadane obcięcia są dostępne w nowych rekordach. "
+        "Sam zapis nie gwarantuje pełnej treści ani pełnego audytu, także rozumowania")
     add("")
     add("Reprodukcja:")
     add("")
@@ -1069,37 +1333,64 @@ def write_markdown(results: dict, out_path: str) -> str:
     # -------------------------------------------------------------- ograniczenia
     add("## 7. Ograniczenia (czytaj przed wyciąganiem wniosków)")
     add("")
-    # Liczba zadan MUSI pochodzic z przebiegu — wpisane na sztywno „16” zostalo
-    # z pierwszej wersji rejestru i trafialo do raportu przy 1786 zadaniach.
-    _n_zadan = max((int(_obiekt(m.get("quality")).get("total_tasks") or 0) for m in models),
-                   default=0)
+    # total_tasks = liczba zapisanych rekordów, niekoniecznie liczba ocenionych,
+    # wybranych ani stan aktualnego rejestru. Cudze pliki bywają uszkodzone.
+    def _liczba_rekordow(v):
+        if type(v) is int:
+            return v if v >= 0 else None
+        if isinstance(v, str) and v.strip().isascii() and v.strip().isdigit():
+            try:
+                return int(v.strip())
+            except ValueError:
+                return None
+        return None
+    liczby = [_liczba_rekordow(_obiekt(m.get("quality")).get("total_tasks")) for m in models]
+    liczby = [n for n in liczby if n is not None]
     try:
         _rejestr = len(__import__("localbench.tasks", fromlist=["TASKS"]).TASKS)
     except Exception:                                  # noqa: BLE001
-        _rejestr = 0
-    if _n_zadan:
-        _dop = (f" (z {_rejestr} w rejestrze — resztę pominięto jako infrastrukturę)"
-                if _rejestr and _n_zadan != _rejestr else "")
-        add(f"- **{_n_zadan} zadań jakościowych{_dop}** to nadal sygnał, nie wyrok — ranking jest "
-            "wiarygodniejszy niż przy kilkunastu zadaniach, ale pojedyncze losowe wahnięcia "
-            "nadal przesuwają wynik.")
+        _rejestr = None
+    if liczby:
+        add(f"- Maksymalna deklarowana liczba zapisanych rekordów `total_tasks` wśród modeli: "
+            f"`{max(liczby)}`. Nie musi być jednakowa dla modeli ani oznaczać liczby "
+            "zadań ocenionych lub planowanych.")
     else:
-        add("- Liczba zadań jakościowych to nadal **sygnał, nie wyrok** — pojedyncze losowe "
-            "wahnięcia mogą przesunąć wynik.")
+        add("- Brak poprawnej deklaracji liczby rekordów `total_tasks`; liczba zadań "
+            "jakościowych jest nieznana.")
+    if _rejestr is not None:
+        add(f"- W **aktualnym rejestrze** jest {_rejestr} zadań; sama różnica względem "
+            "zapisu nie dowodzi pominięć infrastrukturalnych, zakresu wyboru ani "
+            "wersji zestawu użytej do pomiaru.")
+    add("- Wynik jakości jest **sygnałem, nie wyrokiem** — porównaj wspólne zadania, "
+        "pokrycie i warunki; liczba rekordów sama nie dowodzi porównywalności.")
     add("- mini-SWE to 3 małe repo (kilkadziesiąt linii kodu), a nie 113 zadań DeepSWE; trudność jest niższa, "
         "ale format (agent + ukryte testy) jest ten sam.")
     add("- Wyniki tok/s zależą od kwantyzacji, `--threads`, `-ngl`, `--ctx-size` i obciążenia maszyny.")
+    add("- Bieżący klient może przeoczyć zdarzenie SSE z `error` przy HTTP 200; "
+        "pusta lub częściowa odpowiedź może wtedy zostać oceniona. Sprawdź logi serwera "
+        "i podejrzane odpowiedzi; sam raport nie dowodzi, czy taki błąd wystąpił.")
     add("- Modele z trybem rozumowania (thinking) zużywają tokeny na reasoning — porównuj je z włączonym "
         "i wyłączonym trybem osobno, bo inaczej wypadają nieuczciwie w pomiarach czasu.")
-    add("- Pojedynczy przebieg może trafić na pechowy seed przy temperature 0 (szczególnie małe modele). "
-        "Przy ważnych decyzjach powtórz `--layers quality` 2-3 razy.")
+    add("- Przy ważnych decyzjach powtórz `--layers quality` i porównaj warunki oraz zmienność. "
+        "Powtórzenia nie dowodzą niezależności ani poprawności ocen.")
     add("")
 
-    text = "\n".join(lines)
+    return "\n".join(lines)
+
+
+def save_markdown(text: str, out_path: str) -> str:
+    """Zapisz już wyrenderowany raport; zapis nie jest atomowy."""
     os.makedirs(os.path.dirname(os.path.abspath(out_path)), exist_ok=True)
     with open(out_path, "w", encoding="utf-8") as fh:
         fh.write(text)
     return out_path
+
+
+def write_markdown(results: dict, out_path: str, *, comparison_pair: tuple[str, str] | None = None,
+                   comparison_precomputed: dict | None = None) -> str:
+    text = render_markdown(results, comparison_pair=comparison_pair,
+                           comparison_precomputed=comparison_precomputed)
+    return save_markdown(text, out_path)
 
 
 def save_json(results: dict, out_path: str) -> str:

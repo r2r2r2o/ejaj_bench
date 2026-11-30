@@ -1,3 +1,20 @@
+# === TASK-SPEC-V3 BEGIN (kolejnosc 3->1->2) ===
+# interface_version=task-spec-v3
+# key=kt-v-pulapka-leniwy
+# verifier_kind=rubric_judge
+# execution_requirement=none
+# capability_group=kod_natywny_dotnet
+# answer_schema={"max_chars":2000,"typ":"string","wynik_pole":"wynik"}
+# answerable=true
+# answerability_status=heuristic_unverified
+# calibration_status=uncalibrated
+# channel_a_schema={"additionalProperties":false,"properties":{"pewnosc":{"type":"number"},"wynik":{"type":"string"}},"required":["wynik","pewnosc"],"type":"object"}
+# self_grade_weight_in_ranking=0.0
+# self_grade_context_requirement=context_cleared
+# forbidden_in_prompt_sha256=e3b0c44298fc1c14
+# leakage_clean=true
+# leakage_shape=tekst
+# === TASK-SPEC-V3 END ===
 """kt-v-pulapka-leniwy — Kotlin: wartość liczona raz, a zmienia się w czasie
 
 Poziom V (very hard). Plik wygenerowany w podziale P3
@@ -34,7 +51,9 @@ _T: list[Task] = [
                  "dla sytuacji, gdy dostęp jest jednoWĄTKOWY — wtedy trzeba to wiedzieć, bo "
                  "inaczej jest wyścig."
              ),
-             expect="Leniwe liczy raz i zapamiętuje; getter liczy od nowa. Domyślnie synchronizowane.")
+             expect="""Leniwe liczy raz i zapamiętuje; getter liczy od nowa. Domyślnie synchronizowane.
+
+Dodatkowo, pojęcia kluczowe w tej odpowiedzi: wątk, watek, thread, współbieżn, wspolbiezn, synchroniczn.""")
 ]
 
 

@@ -145,6 +145,21 @@ class Task:
     level: int = 0
     lang: str = "pl"
     tags: list[str] = field(default_factory=list)
+    # --- v3: JEDEN deklaratywny kontrakt danych (kolejnosc 3->1->2) ---
+    # Pola wypelniane w register() przez TaskSpec.from_task(); pliki zadań
+    # dostaja jawny komentarz TASK-SPEC-V3 w 45-min blokach migracji.
+    interface_version: str = "task-spec-v3"
+    verifier_kind: str = ""
+    answer_schema: dict = field(default_factory=dict)
+    forbidden_in_prompt: tuple[str, ...] = ()
+    answerable: bool = True
+    capability_group: str = ""
+    calibration_status: str = "uncalibrated"
+    panel_D: float = 0.5
+    discrimination_a: float = 0.0
+    weight_w: float = 1.0
+    penalty_lambda: float = 0.0
+    v3_leakage: dict = field(default_factory=dict)
 
 
 # Skala trudności: litera w logu, nazwa w raporcie.
@@ -319,15 +334,10 @@ def forbidden(words: list[str]) -> Callable[[str, str], tuple[float, str]]:
 # trafienie oczekiwanej liczby w PRZEPISANEJ TREŚCI zadania — i za wynik podany,
 # a następnie ZANEGOWANY („Następna: 42 … Następna: 56” → punkt za 42).
 #
-# Konkluzja to OSTATNIA linia, która w ogóle zawiera liczbę. Linie bez liczb
-# („Gotowe.”, urwany ogon po ucięciu) nie przesuwają okna, więc odpowiedź obcięta
-# przez limit tokenów nie traci punktu za wynik podany wcześniej.
-#
-# Czemu nie „pierwsza + ostatnia linia” (próba z audytu): krótki nagłówek
-# („Rozwiązanie: M = 10.”) przepuszczał wartość, którą model chwilę później
-# odrzucał („Córka ma C = -10 lat”) — czyli wracał ten sam fałszywy pozytyw,
-# tylko innym wejściem. Odpowiedzi referencyjne w rejestrze są jednolinijkowe,
-# więc nagłówek nie był im do niczego potrzebny, a otwierał dziurę.
+# Obecna heurystyka bierze OSTATNIĄ linię z liczbą, a dla wielu takich linii
+# także PIERWSZĄ, jeśli po strip ma co najwyżej HEADLINE_MAX znaków. Linie bez
+# liczb nie przesuwają okna. Krótki nagłówek może zawierać liczbę z danych lub
+# rozumowania, a nie końcowy wynik; reguła nie dowodzi poprawnej konkluzji.
 HEADLINE_MAX = 130          # maks. długość pierwszej linii uznawanej za nagłówek z wynikiem
 CONCLUSION_LINES = 1
 
@@ -656,20 +666,61 @@ def cs_static(required: list[str] | None = None, forbidden: list[str] | None = N
 _REGISTRY: list[Task] = []
 
 
+def _zastosuj_spec_v3(task: Task, source_path: str = "") -> None:
+    """Jeden punkt prawdy o polach v3 dla zadania.
+
+    Wywoływany w register() ORAZ po wszystkich `_internal.attach()`. Te
+    attach() nadpisują `evaluator` w 52 zadaniach — bez drugiego przebiegu
+    mapowanie na centralne verifiery liczyłoby stan sprzed integracji.
+    """
+    from ..v3 import spec as _v3spec
+    spec = _v3spec.TaskSpec.from_task(task, source_path=source_path)
+    # A21: gotowy kontrakt trafia do cache'u; quality nie wylicza go ponownie
+    # dla kazdego przebiegu. Ponowne wywolanie po _internal.attach() nadpisuje
+    # cache, bo verifier mogl sie zmienic.
+    setattr(task, _v3spec.SPEC_CACHE_ATTR, spec)
+    task.interface_version = spec.interface_version
+    task.verifier_kind = spec.verifier_kind.value
+    task.answer_schema = dict(spec.answer_schema)
+    task.forbidden_in_prompt = tuple(spec.forbidden_in_prompt)
+    task.answerable = spec.answerable
+    task.capability_group = spec.capability_group
+    task.calibration_status = spec.calibration_status
+    task.panel_D = spec.panel_D
+    task.discrimination_a = spec.discrimination_a
+    task.weight_w = spec.weight_w
+    task.penalty_lambda = spec.penalty_lambda
+    task.v3_leakage = dict(spec.leakage)
+    if spec.leakage.get("schema_z_enum"):
+        raise ValueError(
+            f"zadanie {task.key!r}: answer_schema zawiera enum/allowed_values — "
+            f"to bezpośrednia podpowiedź odpowiedzi")
+
+
 def register(tasks: list[Task]) -> None:
     for task in tasks:
         # FAIL-CLOSED: po konsolidacji nie ma już z czego wyliczyć poziomu.
         # Zadanie BEZ jawnego `level` nie może wejść do rejestru —
         # inaczej dostałoby wagę neutralną 1.0 i cicho zaniżało ranking.
         try:
-            lvl = int(task.level or 0)
-        except (TypeError, ValueError):
+            raw_level = task.level
+            # Nie obcinamy 1.9 do 1 ani nie traktujemy bool jako poziomu.
+            # Historyczny zapis tekstowy liczb całkowitych pozostaje zgodny.
+            if isinstance(raw_level, bool):
+                raise ValueError("bool nie jest poziomem")
+            lvl = int(raw_level or 0)
+            if not isinstance(raw_level, str) and raw_level != lvl:
+                raise ValueError("poziom musi byc calkowity")
+        except (TypeError, ValueError, OverflowError):
             lvl = 0
         if not 1 <= lvl <= 6:
             raise ValueError(
                 f"zadanie {task.key!r}: brak jawnego `level` w skali 1–6 "
                 f"(B/E/M/H/V/U); jest {task.level!r}. Podaj poziom w definicji zadania.")
         task.level = lvl
+        # v3 (3 -> 1 -> 2): deklaratywny spec MUSI powstać przed dwukanałowym
+        # protokołem i samooceną. To jest kontrakt DANYCH, nie verify() per plik.
+        _zastosuj_spec_v3(task)
         # Etykieta konkluzji zadeklarowana w treści (`Format: `Wynik: <liczba>``)
         # trafia do oceny AUTOMATYCZNIE — i do zadania, i do samego evaluatora.
         # Bez tego 26 zadań wymagało od modelu konkretnej etykiety, a ocena jej
@@ -813,6 +864,11 @@ def _load() -> None:
     # Jawne literalne requires dla zadań liczonych przez test etap28 (ostatnie).
     from ._internal import literal_requires
     literal_requires.attach(_REGISTRY)
+
+    # v3: przelicz spec PO wszystkich attach(), bo czesc z nich podmienia
+    # evaluator. Bez tego 52 zadania mialyby verifier_kind z wczesnej fazy.
+    for _t in _REGISTRY:
+        _zastosuj_spec_v3(_t)
 
     keys = [t.key for t in _REGISTRY]
     duplicates = {k for k in keys if keys.count(k) > 1}

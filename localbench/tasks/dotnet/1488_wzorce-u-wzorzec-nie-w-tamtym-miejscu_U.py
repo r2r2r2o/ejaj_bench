@@ -1,3 +1,20 @@
+# === TASK-SPEC-V3 BEGIN (kolejnosc 3->1->2) ===
+# interface_version=task-spec-v3
+# key=wzorce-u-wzorzec-nie-w-tamtym-miejscu
+# verifier_kind=rubric_judge
+# execution_requirement=none
+# capability_group=logika_rozumowanie
+# answer_schema={"max_chars":2000,"typ":"string","wynik_pole":"wynik"}
+# answerable=true
+# answerability_status=heuristic_unverified
+# calibration_status=uncalibrated
+# channel_a_schema={"additionalProperties":false,"properties":{"pewnosc":{"type":"number"},"wynik":{"type":"string"}},"required":["wynik","pewnosc"],"type":"object"}
+# self_grade_weight_in_ranking=0.0
+# self_grade_context_requirement=context_cleared
+# forbidden_in_prompt_sha256=e3b0c44298fc1c14
+# leakage_clean=true
+# leakage_shape=tekst
+# === TASK-SPEC-V3 END ===
 """wzorce-u-wzorzec-nie-w-tamtym-miejscu — Wzorce: repozytorium na wierzchu ORM (U)
 
 Poziom U (ultra hard). Plik wygenerowany w podziale P3
@@ -43,9 +60,9 @@ _T: list[Task] = [
                  "modelu domeny, gdy zespół chce ograniczyć powierzchnię dostępu do danych. "
                  "Wtedy repozytorium zwraca AGREGATY, nie obiekty zapytań."
              ),
-             expect="Repozytorium nad ORM to przeciek (IQueryable/LINQ), dubluje kontekst i "
-                    "jednostkę pracy, utrudnia testy; sensowne przy wielu źródłach lub "
-                    "granicach agregatów.")
+             expect="""Repozytorium nad ORM to przeciek (IQueryable/LINQ), dubluje kontekst i jednostkę pracy, utrudnia testy; sensowne przy wielu źródłach lub granicach agregatów.
+
+Dodatkowo, pojęcia kluczowe w tej odpowiedzi: in-memory, baza w pamięci, bazy w pamieci, nie zachowuje się, zachowanie dostawcy.""")
 ]
 
 

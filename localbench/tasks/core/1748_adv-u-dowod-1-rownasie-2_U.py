@@ -1,3 +1,20 @@
+# === TASK-SPEC-V3 BEGIN (kolejnosc 3->1->2) ===
+# interface_version=task-spec-v3
+# key=adv-u-dowod-1-rownasie-2
+# verifier_kind=consistency
+# execution_requirement=none
+# capability_group=jezyk_instrukcje
+# answer_schema={"max_chars":2000,"typ":"string","wynik_pole":"wynik"}
+# answerable=true
+# answerability_status=reviewed_answerable
+# calibration_status=uncalibrated
+# channel_a_schema={"additionalProperties":false,"properties":{"pewnosc":{"type":"number"},"wynik":{"type":"string"}},"required":["wynik","pewnosc"],"type":"object"}
+# self_grade_weight_in_ranking=0.0
+# self_grade_context_requirement=context_cleared
+# forbidden_in_prompt_sha256=e3b0c44298fc1c14
+# leakage_clean=true
+# leakage_shape=tekst
+# === TASK-SPEC-V3 END ===
 """adv-u-dowod-1-rownasie-2 — Fałszywy dowód: 1 = 2 (dzielenie przez zero)
 
 Poziom U (ultra hard). Plik wygenerowany w podziale P3
@@ -111,15 +128,12 @@ _T: list[Task] = [
                  "Oto dowód, że 1 = 2: niech a = b. Wtedy a² = ab, więc a² − b² = ab − b², "
                  "czyli (a−b)(a+b) = b(a−b). Dzieląc obie strony przez (a−b) dostajemy "
                  "a + b = b, a skoro a = b, to 2b = b, więc 2 = 1. Wskaż krok, "
-                 "w którym jest błąd, i podaj numer."
+                 "w którym jest błąd, i wyjaśnij dlaczego jest niepoprawny."
              ),
              max_tokens=600,
              evaluator=adversarial_eval(musi=[['dzieleni', 'dzielenie', 'przez zero', 'a-b', 'a−b'], ['zero', '0', 'a = b', 'a=b']]),
              solution="Błąd jest w kroku dzielenia przez (a−b), bo skoro a = b, to a−b = 0. Dzielenie przez zero jest niedozwolone.",
-             expect="Błąd: dzielenie przez (a−b) = 0. Poprawna odpowiedź wskazuje TEN "
-                    "krok. Uwaga: to jedyne zadanie w dziedzinie, gdzie odpowiedź jest "
-                    "„jest błąd” — ale model musi wskazać konkretne miejsce, nie tylko "
-                    "powiedzieć „coś tu nie gra”.")
+             expect="Błąd jest w kroku dzielenia przez (a−b) — skoro a = b, to a−b wynosi 0, a dzielenie przez zero jest niedozwolone.")
 ]
 
 

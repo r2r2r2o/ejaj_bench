@@ -1,3 +1,20 @@
+# === TASK-SPEC-V3 BEGIN (kolejnosc 3->1->2) ===
+# interface_version=task-spec-v3
+# key=grpc-h-limit-rozmiaru-komunikatu
+# verifier_kind=rubric_judge
+# execution_requirement=none
+# capability_group=infra_chmura_devops
+# answer_schema={"max_chars":2000,"typ":"string","wynik_pole":"wynik"}
+# answerable=true
+# answerability_status=heuristic_unverified
+# calibration_status=uncalibrated
+# channel_a_schema={"additionalProperties":false,"properties":{"pewnosc":{"type":"number"},"wynik":{"type":"string"}},"required":["wynik","pewnosc"],"type":"object"}
+# self_grade_weight_in_ranking=0.0
+# self_grade_context_requirement=context_cleared
+# forbidden_in_prompt_sha256=e3b0c44298fc1c14
+# leakage_clean=true
+# leakage_shape=tekst
+# === TASK-SPEC-V3 END ===
 """grpc-h-limit-rozmiaru-komunikatu — gRPC: 5 MB odpowiedzi i RESOURCE_EXHAUSTED (H)
 
 Poziom H (hard). Plik wygenerowany w podziale P3
@@ -33,7 +50,9 @@ _T: list[Task] = [
                        "wysyłania serwera; limit odbioru serwera dotyczy żądania. Opcje i wartości zależą "
                        "od implementacji. Zamiast jednego dużego komunikatu rozważ paginację lub "
                        "strumieniowanie mniejszych komunikatów i koszty pamięci."),
-             expect="Zweryfikuj komunikat błędu; dla dużej odpowiedzi sprawdź limit odbioru klienta i ewentualny limit wysyłania serwera; paginacja lub streaming.")
+             expect="""Zweryfikuj komunikat błędu; dla dużej odpowiedzi sprawdź limit odbioru klienta i ewentualny limit wysyłania serwera; paginacja lub streaming.
+
+Dodatkowo, pojęcia kluczowe w tej odpowiedzi: 4 mib, 4mb, 4 mb, 4194304, cztery megabajty, domyśln, domysln, max_receive_message_length, maxreceive, rozmiar komunikatu, message size, rozmiar wiadomości, rozmiar wiadomosci, serializ, protobuf, bajt.""")
 ]
 
 

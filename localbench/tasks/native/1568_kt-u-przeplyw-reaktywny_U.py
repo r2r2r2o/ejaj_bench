@@ -1,3 +1,20 @@
+# === TASK-SPEC-V3 BEGIN (kolejnosc 3->1->2) ===
+# interface_version=task-spec-v3
+# key=kt-u-przeplyw-reaktywny
+# verifier_kind=rubric_judge
+# execution_requirement=none
+# capability_group=kod_natywny_dotnet
+# answer_schema={"max_chars":2000,"typ":"string","wynik_pole":"wynik"}
+# answerable=true
+# answerability_status=heuristic_unverified
+# calibration_status=uncalibrated
+# channel_a_schema={"additionalProperties":false,"properties":{"pewnosc":{"type":"number"},"wynik":{"type":"string"}},"required":["wynik","pewnosc"],"type":"object"}
+# self_grade_weight_in_ranking=0.0
+# self_grade_context_requirement=context_cleared
+# forbidden_in_prompt_sha256=e3b0c44298fc1c14
+# leakage_clean=true
+# leakage_shape=tekst
+# === TASK-SPEC-V3 END ===
 """kt-u-przeplyw-reaktywny — Kotlin: strumień danych wysyła wartości po zamknięciu ekranu
 
 Poziom U (ultra hard). Plik wygenerowany w podziale P3
@@ -37,7 +54,9 @@ _T: list[Task] = [
                  "zmianę. Praktyka: zbierać w jednym miejscu cyklu życia, nie w konstruktorze i "
                  "nie w metodzie wywoływanej wielokrotnie; stan UI trzymać poza strumieniem."
              ),
-             expect="Zbieranie w zakresie cyklu życia i anulowanie przy zamknięciu; gorący vs zimny, odtwarzanie konfiguracji.")
+             expect="""Zbieranie w zakresie cyklu życia i anulowanie przy zamknięciu; gorący vs zimny, odtwarzanie konfiguracji.
+
+Dodatkowo, pojęcia kluczowe w tej odpowiedzi: pamięc, pamiec, wyciek, trzyma referencj, trzyma ekran, przeciek.""")
 ]
 
 

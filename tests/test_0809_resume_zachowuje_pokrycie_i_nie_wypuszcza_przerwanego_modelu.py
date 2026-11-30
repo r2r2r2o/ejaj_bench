@@ -31,6 +31,7 @@ def test_resume_zachowuje_pokrycie_i_nie_wypuszcza_przerwanego_modelu():
     baza = {"meta": {}, "models": [{
         "name": "m",
         "quality": {
+            "run_spec_id": "synthetic", "planned_keys": [f"t{i}" for i in range(10)],
             "pct": 100.0, "score": 4.0, "max": 4.0,
             "tasks": [rek(f"t{i}", 1.0) for i in range(4)],
             "answered_tasks": 4, "total_tasks": 4,
@@ -64,6 +65,7 @@ def test_resume_zachowuje_pokrycie_i_nie_wypuszcza_przerwanego_modelu():
     # (pierwsza wersja poprawki dawała 10/16 zamiast 10/10).
     baza["models"][0]["quality"]["aborted_keys"] = [f"t{i}" for i in range(4, 10)]
     latka = {"models": [{"name": "m", "quality": {
+        "run_spec_id": "synthetic", "planned_keys": [f"t{i}" for i in range(10)],
         "tasks": [rek(f"t{i}", 1.0 if i < 6 else 0.0) for i in range(4, 10)],
         "answered_tasks": 6, "expected_tasks": 10, "coverage_pct": 60.0,
         "aborted_tasks": 0,

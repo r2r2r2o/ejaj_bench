@@ -19,7 +19,7 @@ REM      Uruchom-Windows.bat --tylko node        tylko Node.js
 REM      Uruchom-Windows.bat --tylko pglite      tylko PostgreSQL
 REM      Uruchom-Windows.bat --sprawdz           tylko pokaz stan, nic nie pobieraj
 REM
-REM  Wymaga: Windows 10/11 x64 oraz Python 3.11+ (ten sam, ktorym uruchamiasz
+REM  Wymaga: Windows 10/11 x64 oraz Python 3.13+ (ten sam, ktorym uruchamiasz
 REM  benchmark). Nie wymaga uprawnien administratora.
 REM ============================================================================
 
@@ -27,17 +27,17 @@ set "ROOT=%~dp0.."
 set "PY="
 
 REM ── znajdz dzialajacy interpreter (pomijamy zaslepke Microsoft Store) ───────
-for %%C in (py python3 python) do (
+for %%C in ("python" "python3" "py -3.13" "py -3") do (
     if not defined PY (
-        %%C -c "import sys" >nul 2>&1
-        if not errorlevel 1 set "PY=%%C"
+        %%~C -c "import sys; sys.exit(sys.version_info < (3, 13))" >nul 2>&1
+        if not errorlevel 1 set "PY=%%~C"
     )
 )
 
 if not defined PY (
     echo.
-    echo BLAD: nie znalazlem dzialajacego Pythona.
-    echo   1^) Zainstaluj Python 3.11+ z https://www.python.org/downloads/windows/
+    echo BLAD: nie znalazlem dzialajacego Pythona 3.13 lub nowszego.
+    echo   1^) Zainstaluj Python 3.13+ z https://www.python.org/downloads/windows/
     echo   2^) Zaznacz "Add python.exe to PATH" podczas instalacji
     echo   3^) Zamknij i otworz terminal ponownie
     echo.
@@ -73,7 +73,7 @@ popd >nul
 
 echo.
 if "%KOD%"=="0" (
-    echo Sprawdz stan powyzej. Diagnostyka benchmarku: py -m localbench sandbox
+    echo Sprawdz stan powyzej. Diagnostyka benchmarku: %PY% -m localbench sandbox
 ) else (
     echo [uwaga] Brakuje narzedzi lub zweryfikowanej izolacji. Szczegoly wyzej.
 )

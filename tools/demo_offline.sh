@@ -7,6 +7,16 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
+PY="${PYTHON:-python3}"
+if ! "$PY" -c 'import sys; sys.exit(sys.version_info < (3, 13))' >/dev/null 2>&1; then
+  if [ -z "${PYTHON:-}" ] && python3.13 -c 'import sys; sys.exit(sys.version_info < (3, 13))' >/dev/null 2>&1; then
+    PY=python3.13
+  else
+    echo "BLAD: wymagany Python 3.13 lub nowszy (ustaw PYTHON na jego sciezke)." >&2
+    exit 1
+  fi
+fi
+
 PIDS=()
 cleanup() {
   for pid in "${PIDS[@]:-}"; do
@@ -16,11 +26,11 @@ cleanup() {
 trap cleanup EXIT
 
 echo "== Startuje mock-serwery =="
-python3 tools/mock_llama.py --port 18080 --name mock-szybki-duzy --skill 0.88 --decode-tps 210 --prefill-tps 1400 &
+"$PY" tools/mock_llama.py --port 18080 --name mock-szybki-duzy --skill 0.88 --decode-tps 210 --prefill-tps 1400 &
 PIDS+=($!)
-python3 tools/mock_llama.py --port 18081 --name mock-sredni --skill 0.72 --decode-tps 95 --prefill-tps 620 &
+"$PY" tools/mock_llama.py --port 18081 --name mock-sredni --skill 0.72 --decode-tps 95 --prefill-tps 620 &
 PIDS+=($!)
-python3 tools/mock_llama.py --port 18082 --name mock-maly-szybki --skill 0.45 --decode-tps 330 --prefill-tps 900 &
+"$PY" tools/mock_llama.py --port 18082 --name mock-maly-szybki --skill 0.45 --decode-tps 330 --prefill-tps 900 &
 PIDS+=($!)
 
 for port in 18080 18081 18082; do
@@ -46,7 +56,7 @@ models:
 EOF
 
 echo "== Benchmark =="
-python3 -m localbench run --models-file models.demo.yaml --output results-demo \
+"$PY" -m localbench run --models-file models.demo.yaml --output results-demo \
   --speed-runs 3 "$@"
 
 echo

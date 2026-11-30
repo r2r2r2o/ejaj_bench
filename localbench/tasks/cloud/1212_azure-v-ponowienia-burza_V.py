@@ -1,3 +1,20 @@
+# === TASK-SPEC-V3 BEGIN (kolejnosc 3->1->2) ===
+# interface_version=task-spec-v3
+# key=azure-v-ponowienia-burza
+# verifier_kind=rubric_judge
+# execution_requirement=none
+# capability_group=infra_chmura_devops
+# answer_schema={"max_chars":2000,"typ":"string","wynik_pole":"wynik"}
+# answerable=true
+# answerability_status=heuristic_unverified
+# calibration_status=uncalibrated
+# channel_a_schema={"additionalProperties":false,"properties":{"pewnosc":{"type":"number"},"wynik":{"type":"string"}},"required":["wynik","pewnosc"],"type":"object"}
+# self_grade_weight_in_ranking=0.0
+# self_grade_context_requirement=context_cleared
+# forbidden_in_prompt_sha256=e3b0c44298fc1c14
+# leakage_clean=true
+# leakage_shape=tekst
+# === TASK-SPEC-V3 END ===
 """azure-v-ponowienia-burza — Azure: ponowienia zalewają usługę po chwilowym spadku
 
 Poziom V (very hard). Plik wygenerowany w podziale P3
@@ -35,7 +52,9 @@ _T: list[Task] = [
                  "odciążający usługę i wyrównujący szczyt. Bez jittera nawet backoff nie "
                  "pomaga, bo klienci zsynchronizują się w kolejnych próbach."
              ),
-             expect="Burza ponowień; backoff z jitterem, limit równoległości, bezpiecznik i kolejka.")
+             expect="""Burza ponowień; backoff z jitterem, limit równoległości, bezpiecznik i kolejka.
+
+Dodatkowo, pojęcia kluczowe w tej odpowiedzi: równolegle, zbieżn, zbiezn, wszystkie naraz, thundering, synchronicz.""")
 ]
 
 

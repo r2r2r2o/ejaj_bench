@@ -18,13 +18,13 @@ class _86Args:
 
 
 def test_86_resume_przyjmuje_dokonczenie_tego_samego_przebiegu(tmp_path, monkeypatch):
-    """Pusty szkielet + checkpoint TEGO SAMEGO przebiegu → dziedziczenie ID."""
+    """Szkielet z jawnym planem i ID + checkpoint → kontynuacja."""
     from localbench import cli
     monkeypatch.setattr(cli, "_odswiez_wersje_zestawu", lambda *a, **k: None)
     A = "c" * 64
     baza = tmp_path / "bench.json"
     baza.write_text(json.dumps({"meta": {}, "models": [
-        {"name": "m", "quality": {}}]}), encoding="utf-8")
+        {"name": "m", "quality": {"run_spec_id": A, "planned_keys": ["k1", "k2"], "tasks": [], "states": {"k1": "pending", "k2": "pending"}}}]}), encoding="utf-8")
     ckpt = tmp_path / "checkpoint.json"
     ckpt.write_text(json.dumps({
         "format": 1, "schema_version": 2, "model": "m", "total": 2,

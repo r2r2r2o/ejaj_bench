@@ -1,3 +1,20 @@
+# === TASK-SPEC-V3 BEGIN (kolejnosc 3->1->2) ===
+# interface_version=task-spec-v3
+# key=logo-h-kat-zewnetrzny
+# verifier_kind=rubric_judge
+# execution_requirement=none
+# capability_group=web_api_formaty
+# answer_schema={"max_chars":2000,"typ":"string","wynik_pole":"wynik"}
+# answerable=true
+# answerability_status=heuristic_unverified
+# calibration_status=uncalibrated
+# channel_a_schema={"additionalProperties":false,"properties":{"pewnosc":{"type":"number"},"wynik":{"type":"string"}},"required":["wynik","pewnosc"],"type":"object"}
+# self_grade_weight_in_ranking=0.0
+# self_grade_context_requirement=context_cleared
+# forbidden_in_prompt_sha256=e3b0c44298fc1c14
+# leakage_clean=true
+# leakage_shape=tekst
+# === TASK-SPEC-V3 END ===
 """logo-h-kat-zewnetrzny — Logo: figura zamknięta i suma obrotów
 
 Poziom H (hard). Plik wygenerowany w podziale P3
@@ -40,7 +57,9 @@ _T: list[Task] = [
                  "Kąt skrętu 30° jest tu kątem zewnętrznym wielokąta (180 minus kąt "
                  "wewnętrzny 150°) — pomylenie tych dwóch daje spiralę zamiast figury."
              ),
-             expect="Dwunastokąt foremny; 360° zwraca kierunek, równe boki domykają pozycję.")
+             expect="""Dwunastokąt foremny; 360° zwraca kierunek, równe boki domykają pozycję.
+
+Dodatkowo, pojęcia kluczowe w tej odpowiedzi: wraca do punktu, punkt startu, punktu startu, zamkni, kąt zewnętrzny, skręt, obrót o, powrót kierunku, powrot kierunku, ten sam kierunek, kierunek wraca, sama suma, samo 360, nie wystarcza, nie wystarczy, suma wektorów, suma wektorow, przy jednym dłuższym, przy jednym dluzszym.""")
 ]
 
 

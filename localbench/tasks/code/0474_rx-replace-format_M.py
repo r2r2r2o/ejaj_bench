@@ -1,3 +1,20 @@
+# === TASK-SPEC-V3 BEGIN (kolejnosc 3->1->2) ===
+# interface_version=task-spec-v3
+# key=rx-replace-format
+# verifier_kind=exec
+# execution_requirement=always
+# capability_group=web_api_formaty
+# answer_schema={"max_chars":1800,"typ":"string","wynik_pole":"wynik"}
+# answerable=true
+# answerability_status=heuristic_unverified
+# calibration_status=uncalibrated
+# channel_a_schema={"additionalProperties":false,"properties":{"pewnosc":{"type":"number"},"wynik":{"type":"string"}},"required":["wynik","pewnosc"],"type":"object"}
+# self_grade_weight_in_ranking=0.0
+# self_grade_context_requirement=context_cleared
+# forbidden_in_prompt_sha256=e3b0c44298fc1c14
+# leakage_clean=true
+# leakage_shape=kod
+# === TASK-SPEC-V3 END ===
 """rx-replace-format — Regex: zamiana formatu daty
 
 Poziom M (middle). Plik wygenerowany w podziale P3
@@ -26,7 +43,8 @@ _test()
 
 def fix_dates(text):
     return re.sub(r'(\\d{2})\\.(\\d{2})\\.(\\d{4})', r'\\3-\\2-\\1', text)
-""")
+""",
+         expect="import re\n\n\ndef fix_dates(text):\n    return re.sub(r'(\\d{2})\\.(\\d{2})\\.(\\d{4})', r'\\3-\\2-\\1', text)\n",)
 ]
 
 

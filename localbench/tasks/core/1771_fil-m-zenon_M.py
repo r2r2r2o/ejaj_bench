@@ -1,3 +1,20 @@
+# === TASK-SPEC-V3 BEGIN (kolejnosc 3->1->2) ===
+# interface_version=task-spec-v3
+# key=fil-m-zenon
+# verifier_kind=consistency
+# execution_requirement=none
+# capability_group=jezyk_instrukcje
+# answer_schema={"max_chars":1800,"typ":"string","wynik_pole":"wynik"}
+# answerable=true
+# answerability_status=heuristic_unverified
+# calibration_status=uncalibrated
+# channel_a_schema={"additionalProperties":false,"properties":{"pewnosc":{"type":"number"},"wynik":{"type":"string"}},"required":["wynik","pewnosc"],"type":"object"}
+# self_grade_weight_in_ranking=0.0
+# self_grade_context_requirement=context_cleared
+# forbidden_in_prompt_sha256=e3b0c44298fc1c14
+# leakage_clean=true
+# leakage_shape=tekst
+# === TASK-SPEC-V3 END ===
 """fil-m-zenon — Paradoksy: Achilles i żółw
 
 Poziom M (middle). Plik wygenerowany w podziale P3
@@ -62,8 +79,7 @@ _T: list[Task] = [
                                ["naprawdę nie dogoni", "argument jest poprawny"],
                                konkluzje=["szereg", "granic", "zbieżn"]),
              solution='Błąd polega na tym, że nieskończona liczba kroków nie daje nieskończonego czasu — suma 100+10+1+0,1+… jest zbieżna jako SZEREG geometryczny, a jej suma dąży do skończonej GRANICY 111,11… m. Zatem czas do spotkania jest skończony i Achilles żółwia dogoni.',
-             expect="Błąd: nieskończona liczba kroków nie oznacza nieskończonego CZASU. "
-                    "Suma 100 + 10 + 1 + 0,1 + … = 111,1 m jest zbieżna, czas skończony.")
+             expect="Błąd: nieskończona liczba kroków nie oznacza nieskończonego CZASU. Suma 100 + 10 + 1 + 0,1 + … tworzy szereg geometryczny zbieżny do granicy 111,1 m, więc czas skończony.")
 ]
 
 

@@ -1,3 +1,20 @@
+# === TASK-SPEC-V3 BEGIN (kolejnosc 3->1->2) ===
+# interface_version=task-spec-v3
+# key=ef-u-projekcja-z-podzapytaniem
+# verifier_kind=rubric_judge
+# execution_requirement=none
+# capability_group=bazy_orm
+# answer_schema={"max_chars":2000,"typ":"string","wynik_pole":"wynik"}
+# answerable=true
+# answerability_status=heuristic_unverified
+# calibration_status=uncalibrated
+# channel_a_schema={"additionalProperties":false,"properties":{"pewnosc":{"type":"number"},"wynik":{"type":"string"}},"required":["wynik","pewnosc"],"type":"object"}
+# self_grade_weight_in_ranking=0.0
+# self_grade_context_requirement=context_cleared
+# forbidden_in_prompt_sha256=e3b0c44298fc1c14
+# leakage_clean=true
+# leakage_shape=tekst
+# === TASK-SPEC-V3 END ===
 """ef-u-projekcja-z-podzapytaniem — EF Core: 1 zapytanie w kodzie, 5000 w logu (U)
 
 Poziom U (ultra hard). Plik wygenerowany w podziale P3
@@ -45,8 +62,9 @@ _T: list[Task] = [
                  "i `AsNoTracking` do odczytu. Diagnostyka: włączyć logowanie SQL i policzyć "
                  "zapytania; N+1 zawsze wygląda jak jedna instrukcja w kodzie i tysiące w logu."
              ),
-             expect="Count() w projekcji wykonuje się w pamięci → N+1. Tłumaczalne wyrażenie, "
-                    "grupowanie/join albo skorelowane podzapytanie.")
+             expect="""Count() w projekcji wykonuje się w pamięci → N+1. Tłumaczalne wyrażenie, grupowanie/join albo skorelowane podzapytanie.
+
+Dodatkowo, pojęcia kluczowe w tej odpowiedzi: przetłumacz przetlumacz, nie tłumaczy, nie tlumaczy, nie może przetłumacz, nie moze przetlumacz, func, metod.""")
 ]
 
 

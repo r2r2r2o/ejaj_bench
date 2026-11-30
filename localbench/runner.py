@@ -15,8 +15,13 @@ from .answers_report import write_csv, write_details
 from .report import console_summary, save_json, write_markdown
 from .speed import run_speed
 from .mini_swe import run_swe
-from .util import latest_enabled, now_stamp
+from .util import latest_enabled, now_stamp, unique_file_components
 from .sandbox_stamp import ensure_sandbox_status
+
+
+def _fmt_speed_postep(value, digits: int) -> str:
+    """Brak pomiaru nie jest zerem; nie waliduje wartości serwera."""
+    return "—" if value is None else f"{value:.{digits}f}"
 
 
 def _zapisz_kopie_latest(outdir: str, results: dict) -> None:
@@ -207,10 +212,12 @@ def _ram_gb_zrodlo() -> tuple[float | None, str]:
 
 
 def _settings_dict(settings: Settings, **ekstra) -> dict:
-    """(#89) Pełny, kanoniczny obraz ustawień — to samo co w RunSpecu.
+    """(#89) Wspólna migawka skalarnych pól obiektu Settings.
 
-    `ekstra` to fakty znane dopiero w `run_all()` (`cs_compile`). Wcześniej
-    `meta.settings` miało 6 pól i kłamało o warunkach pomiaru przez zamilczenie.
+    RunSpec korzysta z tego samego helpera, lecz może przekazać inne
+    nadpisania. Nie są tu uwzględnione wszystkie parametry warstw: np. osobny
+    argument `swe_steps` nie zastępuje `settings.swe_budget_steps` w migawce.
+    `ekstra` zawiera dodatkowe fakty podane przez wywołującego (`cs_compile`).
     """
     from .config import settings_snapshot
     return settings_snapshot(settings, **ekstra)
@@ -253,6 +260,27 @@ def _slug(nazwa: str) -> str:
     return _re.sub(r"[^A-Za-z0-9._-]+", "_", str(nazwa)).strip("_") or "model"
 
 
+def _checkpoint_slugs(names: list[str]) -> list[str]:
+    """Różne nazwy modeli w jednym przebiegu nie współdzielą checkpointu.
+
+    Zachowujemy niekolidujące krótkie slugi; długie skracamy z hashem,
+    a kolejne kolizje dostają sufiks. Rezerwujemy także późniejsze bazowe
+    nazwy. Porównanie bez wielkości liter jest zachowawcze na Windows/macOS.
+    To nie jest rezerwacja pliku ani ochrona przed innymi przebiegami, a limit
+    komponentu nie gwarantuje zgodności z każdym systemem i ścieżką katalogu.
+    """
+    import hashlib
+
+    def compact(name: str) -> str:
+        base = _slug(name)
+        if len(base) <= 160:
+            return base
+        digest = hashlib.sha256(base.encode("ascii")).hexdigest()[:16]
+        return f"{base[:143]}-{digest}"
+
+    return unique_file_components([compact(name) for name in names])
+
+
 def run_all(
     models: list[ModelConfig],
     settings: Settings,
@@ -290,6 +318,10 @@ def run_all(
         },
         "models": [],
     }
+    # Wartość żądana, nie dowód wykonania; None = brak override. Nie
+    # serializujemy nierozpoznanych typów przekazanych przez bezpośrednie API.
+    if swe_steps is None or type(swe_steps) is int:
+        results["meta"]["requested_run_options"] = {"scope": "original_run_only", "swe_steps": swe_steps}
     # (#10) Jawny `sandbox_status` w KAŻDYM pliku wynikowym już od chwili
     # powstania `meta` — checkpoint `latest.json` po przerwaniu też go niesie.
     # Bez tego dwa `bench-*.json` z różnych maszyn (inne jądro, inna izolacja)
@@ -304,6 +336,7 @@ def run_all(
     # (wada #67), żeby checkpoint trafił do TEGO SAMEGO pliku co wynik końcowy.
     os.makedirs(outdir, exist_ok=True)
     stamp = now_stamp()
+    checkpoint_slugs = _checkpoint_slugs([model.name for model in models])
     for idx, model in enumerate(models, 1):
         t0 = time.perf_counter()
         say(f"\n[{idx}/{len(models)}] {model.name}  @ {model.base_url}")
@@ -386,9 +419,9 @@ def run_all(
                 if entry["speed"].get("ok"):
                     s = entry["speed"]["summary"]
                     say(
-                        f"     prefill {s.get('prefill_tps') or 0:.1f} tok/s | "
-                        f"decode {s.get('decode_tps') or 0:.1f} tok/s | "
-                        f"TTFT {s.get('ttft_s') or 0:.2f} s"
+                        f"     prefill {_fmt_speed_postep(s.get('prefill_tps'), 1)} tok/s | "
+                        f"decode {_fmt_speed_postep(s.get('decode_tps'), 1)} tok/s | "
+                        f"TTFT {_fmt_speed_postep(s.get('ttft_s'), 2)} s"
                     )
                 else:
                     entry["errors"].append(f"speed: {entry['speed'].get('error')}")
@@ -417,7 +450,7 @@ def run_all(
                 # (Ctrl+C, PermissionError, brak miejsca) gubiło CAŁĄ warstwę —
                 # przebieg z Windows zostawił `"quality": {}` po 22 ocenionych
                 # zadaniach, bo zapis następował dopiero na końcu.
-                _ckpt = os.path.join(outdir, f"checkpoint-{stamp}-{_slug(model.name)}.json")
+                _ckpt = os.path.join(outdir, f"checkpoint-{stamp}-{checkpoint_slugs[idx - 1]}.json")
                 entry["quality"] = run_quality(
                     client, model, settings, categories=categories, keys=task_keys, cs_compile=cs_compile,
                     max_tokens_cap=getattr(settings, "max_tokens_cap", 2400),
@@ -432,6 +465,12 @@ def run_all(
                 entry["quality"]["checkpoint"] = _ckpt
                 q = entry["quality"]
                 say(f"     {q['score']:.2f}/{q['max']:.2f} pkt ważonych ({q['pct']:.2f}%)")
+                # v3: samoocena jest raportowana OSOBNO i nie zmienia q['pct'].
+                if q.get("self_grade_pct") is not None or q.get("self_grade_weighted_pct") is not None:
+                    sr = q.get("self_grade_pct")
+                    waz = q.get("self_grade_weighted_pct")
+                    say(f"     samoocena (osobna): średnia {sr if sr is not None else '—'}% | "
+                        f"wg skali trudności {waz if waz is not None else '—'}% | waga w rankingu 0.0")
                 # DWA różne zjawiska, dwa różne komunikaty. Wcześniej oba szły
                 # jako „błąd serwera/timeout”, choć przy braku kompilatora model
                 # odpowiedział normalnie, a my nie mieliśmy czym sprawdzić odpowiedzi.

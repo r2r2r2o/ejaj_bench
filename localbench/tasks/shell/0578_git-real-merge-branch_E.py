@@ -1,3 +1,20 @@
+# === TASK-SPEC-V3 BEGIN (kolejnosc 3->1->2) ===
+# interface_version=task-spec-v3
+# key=git-real-merge-branch
+# verifier_kind=consistency
+# execution_requirement=always
+# capability_group=infra_chmura_devops
+# answer_schema={"max_chars":1800,"typ":"string","wynik_pole":"wynik"}
+# answerable=true
+# answerability_status=heuristic_unverified
+# calibration_status=uncalibrated
+# channel_a_schema={"additionalProperties":false,"properties":{"pewnosc":{"type":"number"},"wynik":{"type":"string"}},"required":["wynik","pewnosc"],"type":"object"}
+# self_grade_weight_in_ranking=0.0
+# self_grade_context_requirement=context_cleared
+# forbidden_in_prompt_sha256=e3b0c44298fc1c14
+# leakage_clean=true
+# leakage_shape=wielopolowe
+# === TASK-SPEC-V3 END ===
 """git-real-merge-branch — Git: praca na branchu (realny test)
 
 Poziom E (easy). Plik wygenerowany w podziale P3
@@ -20,7 +37,7 @@ _T: list[Task] = [
                             ["branch:main", "file:f.txt", "commit:feat: f", "cmd:git log --oneline | wc -l::2", 'mustcmd:git show-ref --verify --quiet refs/heads/feature && git merge-base --is-ancestor feature main && test "$(git show feature:f.txt)" = x && test "$(git show HEAD:f.txt)" = x && test "$(git log -1 --format=%s feature)" = "feat: f" && printf VERIFIED::VERIFIED', 'rc:0']),
              solution="git switch -c feature\necho x > f.txt\ngit add f.txt\n"
                       "git commit -m \"feat: f\"\ngit switch main\ngit merge feature",
-         expect="git switch -c feature; ...; git commit -m 'feat: f'; git switch main; git merge feature")
+         expect="git switch -c feature\nprintf 'x\\n' > f.txt\ngit add f.txt\ngit commit -m 'feat: f'\ngit switch main\ngit merge feature\nUwaga: scalenie feature do main; gałąź feature pozostaje.")
 ]
 
 

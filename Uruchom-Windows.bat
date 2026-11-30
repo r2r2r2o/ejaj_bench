@@ -10,17 +10,17 @@ cd /d "%~dp0"
 REM 1. Znajdz dzialajacy interpreter (pomijamy zaslepke Microsoft Store,
 REM    ktora odpowiada na "python" komunikatem "Python was not found")
 set PY=
-for %%C in (py python3 python) do (
+for %%C in ("python" "python3" "py -3.13" "py -3") do (
     if "!PY!"=="" (
-        %%C -c "import sys" >nul 2>&1
-        if !errorlevel! equ 0 set PY=%%C
+        %%~C -c "import sys; sys.exit(sys.version_info < (3, 13))" >nul 2>&1
+        if !errorlevel! equ 0 set "PY=%%~C"
     )
 )
 
 if "!PY!"=="" (
     echo.
-    echo BLAD: nie znalazlem dzialajacego Pythona.
-    echo   1^) Zainstaluj Python 3.10+ z https://www.python.org/downloads/windows/
+    echo BLAD: nie znalazlem dzialajacego Pythona 3.13 lub nowszego.
+    echo   1^) Zainstaluj Python 3.13+ z https://www.python.org/downloads/windows/
     echo   2^) Zaznacz "Add python.exe to PATH" podczas instalacji
     echo   3^) Zamknij i otworz terminal ponownie
     echo.

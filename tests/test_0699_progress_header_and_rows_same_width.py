@@ -24,10 +24,12 @@ def test_progress_header_and_rows_same_width():
 
     # wiersz złożony z komórek o dowolnej długości ma tę samą szerokość
     for cells in (
-        ["1/1", "B", "krótki", "x", "+", "100.00%", "1.0", "1", "1s", "1s", "—"],
+        ["1/1", "B", "krótki", "x", "+", "100.00%", "1.0", "1", "1s", "1s", "—", "80.0%", "83.3%"],
         ["681/681", "U", "bardzo-dlugi-klucz-zadania-ktory-nie-miesci-sie", "dziedzina-dluga",
-         "± 100%", "100.00%", "12345.6", "123456", "59m 59s", "12h 34m", "1h 00m"],
-        ["136/681", "M", "x", "y", "~", "0.00%", "—", "—", "—", "—", "—"],
+         "± 100%", "100.00%", "12345.6", "123456", "59m 59s", "12h 34m", "1h 00m", "—", "—"],
+        ["136/681", "M", "x", "y", "~", "0.00%", "—", "—", "—", "—", "—", "—", "—"],
+        # starsze wywołanie z 11 komórkami: brakujące kolumny v3 dopełnia „—”.
+        ["1/1", "B", "x", "y", "+", "100.00%", "1", "1", "1s", "1s", "—"],
     ):
         assert len(_progress_render(cells)) == oczekiwana, cells
 

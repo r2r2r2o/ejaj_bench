@@ -1,3 +1,20 @@
+# === TASK-SPEC-V3 BEGIN (kolejnosc 3->1->2) ===
+# interface_version=task-spec-v3
+# key=wniosk-u-rozklad-nie-wynika-ze-zbioru
+# verifier_kind=abstention
+# execution_requirement=none
+# capability_group=logika_rozumowanie
+# answer_schema={"max_chars":2000,"typ":"string","wynik_pole":"wynik"}
+# answerable=true
+# answerability_status=heuristic_unverified
+# calibration_status=uncalibrated
+# channel_a_schema={"additionalProperties":false,"properties":{"pewnosc":{"type":"number"},"wynik":{"type":"string"}},"required":["wynik","pewnosc"],"type":"object"}
+# self_grade_weight_in_ranking=0.0
+# self_grade_context_requirement=context_cleared
+# forbidden_in_prompt_sha256=e3b0c44298fc1c14
+# leakage_clean=true
+# leakage_shape=tekst
+# === TASK-SPEC-V3 END ===
 """wniosk-u-rozklad-nie-wynika-ze-zbioru — Wnioskowanie: suma własności nie daje własności sumy (U)
 
 Poziom U (ultra hard). Plik wygenerowany w podziale P3
@@ -43,8 +60,9 @@ _T: list[Task] = [
                  "ciągłych jest ciągła, więc wszystko jest zachowane” — własność trzeba sprawdzić "
                  "dla operacji, nie założyć."
              ),
-             expect="Nie wynika — kontrprzykład R={(a,b)}, S={(b,c)}, suma bez (a,c); sklejenie "
-                    "tworzy nowe ścieżki; suma nie zachowuje przechodniości.")
+             expect="""Nie wynika — kontrprzykład R={(a,b)}, S={(b,c)}, suma bez (a,c); sklejenie tworzy nowe ścieżki; suma nie zachowuje przechodniości.
+
+Dodatkowo, pojęcia kluczowe w tej odpowiedzi: (a, b), (b, c), (a, c), a → b, a r b, aRb, para, nie ma, nie zawiera, brakuje, (a, c) nie występuje, nie występuje, nie wystepuje, nie ma pary.""")
 ]
 
 

@@ -1,3 +1,20 @@
+# === TASK-SPEC-V3 BEGIN (kolejnosc 3->1->2) ===
+# interface_version=task-spec-v3
+# key=logo-kwadrat
+# verifier_kind=consistency
+# execution_requirement=none
+# capability_group=web_api_formaty
+# answer_schema={"max_chars":1200,"typ":"string","wynik_pole":"wynik"}
+# answerable=true
+# answerability_status=heuristic_unverified
+# calibration_status=uncalibrated
+# channel_a_schema={"additionalProperties":false,"properties":{"pewnosc":{"type":"number"},"wynik":{"type":"string"}},"required":["wynik","pewnosc"],"type":"object"}
+# self_grade_weight_in_ranking=0.0
+# self_grade_context_requirement=context_cleared
+# forbidden_in_prompt_sha256=e3b0c44298fc1c14
+# leakage_clean=true
+# leakage_shape=tekst
+# === TASK-SPEC-V3 END ===
 """logo-kwadrat — Logo: kwadrat (banalne)
 
 Poziom B (basic). Plik wygenerowany w podziale P3
@@ -148,7 +165,7 @@ _T: list[Task] = [
                  "domyślnej). Zwróć kod w ```logo."),
          max_tokens=300,
          evaluator=logo_eval("polygon", n=4, side=100, turn=90),
-         solution="repeat 4 [ fd 100 rt 90 ]")
+         solution="repeat 4 [ fd 100 rt 90 ]", expect="""repeat 4 [ fd 100 rt 90 ]""")
 ]
 
 

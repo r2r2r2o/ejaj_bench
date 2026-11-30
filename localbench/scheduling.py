@@ -5,13 +5,13 @@ summaries and progress output" i „gradually extract scheduling/storage/
 presentation ... while preserving working behavior".
 
 Wyodrębniam wyłącznie **przygotowanie planu**: filtry rejestru, `interleave()`
-(kolejność WYSYŁANIA), model ETA i zamrożony `RunSpec` z jawnymi stanami.
-Pętla wykonania (serial/parallel, checkpoint po zadaniu, cancel) zostaje w
-`quality.run_quality()` — to orchestracja, nie planowanie.
+(kolejność zaplanowana), model ETA i płytko zamrożony `RunSpec` z jawnymi
+stanami. Przy równoległości faktyczna kolejność nadania może być inna, a po
+przerwaniu część zadań może wcale nie zostać wysłana. Pętla wykonania
+(serial/parallel, checkpoint po zadaniu, cancel) zostaje w `quality.run_quality()`.
 
-Kod jest przeniesiony bez zmiany logiki. W szczególności `concurrency` MUSI
-być znormalizowane przed wywołaniem, bo wchodzi do `spec_id` (#86): przebieg
-z `--jobs 3` nie jest porównywalny z `--jobs 1`.
+`concurrency` musi być znormalizowane przed wywołaniem, bo wchodzi do
+`spec_id` (#86); różne ustawienia mogą wpływać na warunki porównania.
 """
 from __future__ import annotations
 
@@ -21,13 +21,16 @@ from typing import Any
 
 @dataclass
 class Plan:
-    """Niezmienny w trakcie przebiegu zestaw faktów o tym, CO mierzymy."""
+    """Plan i bieżące stany; pola i zagnieżdżone kontenery są mutowalne."""
     tasks: list
     eta: Any                      # EtaModel
     spec: Any                     # runspec.RunSpec (frozen)
     states: dict[str, str]
     runspec_path: str | None
     total: int
+    # Na końcu, aby zachować dawny pozycyjny konstruktor Plan.
+    # Zwrot funkcji zapisu, nie dowód trwałości ani autentyczności.
+    runspec_zapis_ok: bool | None = None
 
 
 def przygotuj_plan(*, model, settings, categories: list[str] | None,
@@ -38,8 +41,9 @@ def przygotuj_plan(*, model, settings, categories: list[str] | None,
                    runspec_dir: str | None = None) -> Plan:
     """Buduje plan DOKŁADNIE tak, jak dotąd robił to `run_quality()`.
 
-    Kolejność `tasks` to kolejność zapytań do serwera — po filtrach i po
-    `interleave()`, nie kolejność rejestru. `states` startuje z `pending`
+    Kolejność `tasks` to plan po filtrach i ewentualnym `interleave()`;
+    w równoległości faktyczne nadanie może nastąpić inaczej. Nie wszystkie
+    zaplanowane zadania muszą zostać wysłane. `states` startuje z `pending`
     dla każdego zaplanowanego klucza (#86).
     """
     from .plan import EtaModel, interleave
@@ -59,9 +63,9 @@ def przygotuj_plan(*, model, settings, categories: list[str] | None,
         tasks = interleave(tasks, seed=shuffle_seed)
     eta = EtaModel.build(tasks)
 
-    # ── #86: JEDEN zamrożony RunSpec dla całego przebiegu ──
-    # Powstaje z listy PO interleave, więc zawiera dokładną kolejność wysyłania,
-    # dokładne prompty/limity i pełną tożsamość modelu + konfiguracji.
+    # ── #86: JEDEN RunSpec dla całego przebiegu ──
+    # Powstaje z listy PO interleave, utrwala planowaną kolejność i konfigurację.
+    # Płytkie frozen i hash nie dowodzą zgodności późniejszego wykonania z planem.
     spec = build_runspec(
         model=model, settings=settings, tasks=tasks, cs_compile=cs_compile,
         max_tokens_cap=max_tokens_cap, concurrency=concurrency,
@@ -79,10 +83,11 @@ def przygotuj_plan(*, model, settings, categories: list[str] | None,
         runspec_path = runspec_path_in_dir(runspec_dir, spec)
     else:
         runspec_path = None
+    zapis_ok = None
     if runspec_path:
         # Pełny RunSpec (~1,5 MB przy 1786 zadaniach) zapisujemy RAZ, nie po
         # każdym zadaniu — checkpoint niesie tylko `run_spec_id`.
-        save_runspec(spec, runspec_path)
+        zapis_ok = save_runspec(spec, runspec_path) is True
 
     return Plan(tasks=tasks, eta=eta, spec=spec, states=states,
-                runspec_path=runspec_path, total=len(tasks))
+                runspec_path=runspec_path, total=len(tasks), runspec_zapis_ok=zapis_ok)

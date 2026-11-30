@@ -1,3 +1,20 @@
+# === TASK-SPEC-V3 BEGIN (kolejnosc 3->1->2) ===
+# interface_version=task-spec-v3
+# key=u-top-sql-mediana
+# verifier_kind=exec
+# execution_requirement=always
+# capability_group=bazy_orm
+# answer_schema={"max_chars":2000,"typ":"string","wynik_pole":"wynik"}
+# answerable=true
+# answerability_status=heuristic_unverified
+# calibration_status=uncalibrated
+# channel_a_schema={"additionalProperties":false,"properties":{"pewnosc":{"type":"number"},"wynik":{"type":"string"}},"required":["wynik","pewnosc"],"type":"object"}
+# self_grade_weight_in_ranking=0.0
+# self_grade_context_requirement=context_cleared
+# forbidden_in_prompt_sha256=e3b0c44298fc1c14
+# leakage_clean=true
+# leakage_shape=kod
+# === TASK-SPEC-V3 END ===
 """u-top-sql-mediana — SQL: mediana bez funkcji okienkowych (ekstremalne)
 
 Poziom U (ultra hard). Plik wygenerowany w podziale P3
@@ -23,7 +40,9 @@ _T: list[Task] = [
              ),
              sql_expected=[(30.0,)],
              tags=["sql"],
-             expect="30. Mediana to środkowa wartość; dla parzystej liczby wierszy średnia dwóch środkowych.",
+             expect="""```sql
+SELECT AVG(wartosc) FROM (SELECT wartosc FROM pomiar ORDER BY wartosc LIMIT 2 - (SELECT COUNT(*) FROM pomiar) % 2 OFFSET ((SELECT COUNT(*) FROM pomiar) - 1) / 2)
+```""",
              solution="SELECT AVG(wartosc) FROM (SELECT wartosc FROM pomiar ORDER BY wartosc "
                       "LIMIT 2 - (SELECT COUNT(*) FROM pomiar) % 2 "
                       "OFFSET ((SELECT COUNT(*) FROM pomiar) - 1) / 2)")

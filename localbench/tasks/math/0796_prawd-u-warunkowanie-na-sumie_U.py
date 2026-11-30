@@ -1,3 +1,20 @@
+# === TASK-SPEC-V3 BEGIN (kolejnosc 3->1->2) ===
+# interface_version=task-spec-v3
+# key=prawd-u-warunkowanie-na-sumie
+# verifier_kind=consistency
+# execution_requirement=none
+# capability_group=matematyka_statystyka
+# answer_schema={"max_chars":2000,"typ":"string","wynik_pole":"wynik"}
+# answerable=true
+# answerability_status=heuristic_unverified
+# calibration_status=uncalibrated
+# channel_a_schema={"additionalProperties":false,"properties":{"pewnosc":{"type":"number"},"wynik":{"type":"string"}},"required":["wynik","pewnosc"],"type":"object"}
+# self_grade_weight_in_ranking=0.0
+# self_grade_context_requirement=context_cleared
+# forbidden_in_prompt_sha256=e3b0c44298fc1c14
+# leakage_clean=true
+# leakage_shape=wielopolowe
+# === TASK-SPEC-V3 END ===
 """prawd-u-warunkowanie-na-sumie — Prawdopodobieństwo: dwa rzuty i ta sama suma (U)
 
 Poziom U (ultra hard). Plik wygenerowany w podziale P3
@@ -72,8 +89,7 @@ _T: list[Task] = [
                  "nie zmienia — wzór P(A|B) = P(A) zachodzi tylko dla zdarzeń niezależnych, a "
                  "„suma = 8” zależy od obu rzutów naraz."
              ),
-             expect="1/5 (pięć par dających 8), nie 1/6; warunkowanie na sumie wiąże rzuty mimo "
-                    "niezależności.")
+             expect="Prawidłowy wynik: 1/5, nie 1/6. Liczenie: wszystkie pięć par dających sumę 8 — (2,6), (3,5), (4,4), (5,3), (6,2) — to pięć równoprawdopodobnych przypadków; jedna z pięciu par jest korzystna: (3,5). Iloraz prawdopodobieństw (1/36) / (5/36) = 1/5, mimo że rzuty są niezależne — warunkowanie na sumie wiąże je ze sobą.")
 ]
 
 

@@ -1,3 +1,20 @@
+# === TASK-SPEC-V3 BEGIN (kolejnosc 3->1->2) ===
+# interface_version=task-spec-v3
+# key=cpp-unique-ptr
+# verifier_kind=exec
+# execution_requirement=always
+# capability_group=kod_natywny_dotnet
+# answer_schema={"max_chars":1800,"typ":"string","wynik_pole":"wynik"}
+# answerable=true
+# answerability_status=heuristic_unverified
+# calibration_status=uncalibrated
+# channel_a_schema={"additionalProperties":false,"properties":{"pewnosc":{"type":"number"},"wynik":{"type":"string"}},"required":["wynik","pewnosc"],"type":"object"}
+# self_grade_weight_in_ranking=0.0
+# self_grade_context_requirement=context_cleared
+# forbidden_in_prompt_sha256=e3b0c44298fc1c14
+# leakage_clean=true
+# leakage_shape=kod
+# === TASK-SPEC-V3 END ===
 """cpp-unique-ptr — C++: unique_ptr (RAII)
 
 Poziom M (middle). Plik wygenerowany w podziale P3
@@ -26,7 +43,8 @@ _T: list[Task] = [
         auto a = std::make_unique<int>(42);
         std::cout << "Wartosc: " << *a << std::endl;\\\n        std::unique_ptr<int> b = std::move(a);\\\n        std::cout << "Po move: " << *b << std::endl;
         return 0;
-    }''')
+    }''',
+             expect='#include <iostream>\n    #include <memory>\n\n    int main() {\n        auto a = std::make_unique<int>(42);\n        std::cout << "Wartosc: " << *a << std::endl;\\\n        std::unique_ptr<int> b = std::move(a);\\\n        std::cout << "Po move: " << *b << std::endl;\n        return 0;\n    }',)
 ]
 
 

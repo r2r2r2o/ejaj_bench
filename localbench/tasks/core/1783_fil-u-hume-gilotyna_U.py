@@ -1,3 +1,20 @@
+# === TASK-SPEC-V3 BEGIN (kolejnosc 3->1->2) ===
+# interface_version=task-spec-v3
+# key=fil-u-hume-gilotyna
+# verifier_kind=consistency
+# execution_requirement=none
+# capability_group=jezyk_instrukcje
+# answer_schema={"max_chars":2000,"typ":"string","wynik_pole":"wynik"}
+# answerable=true
+# answerability_status=heuristic_unverified
+# calibration_status=uncalibrated
+# channel_a_schema={"additionalProperties":false,"properties":{"pewnosc":{"type":"number"},"wynik":{"type":"string"}},"required":["wynik","pewnosc"],"type":"object"}
+# self_grade_weight_in_ranking=0.0
+# self_grade_context_requirement=context_cleared
+# forbidden_in_prompt_sha256=e3b0c44298fc1c14
+# leakage_clean=true
+# leakage_shape=wielopolowe
+# === TASK-SPEC-V3 END ===
 """fil-u-hume-gilotyna — Etyka: gilotyna Hume'a
 
 Poziom U (ultra hard). Plik wygenerowany w podziale P3
@@ -61,9 +78,7 @@ _T: list[Task] = [
                                ["przejście jest poprawne", "to wynika logicznie"],
                                konkluzje=["gilotyna", "przeskok", "przesłanka wartoś", "fakt"]),
              solution='Z faktów opisowych („jest”) nie wynika logicznie norma („powinno być”) — to GILOTYNA Hume’a. Przejście jest niepoprawne, bo między przesłankami a wnioskiem jest PRZESKOK z porządku opisu do porządku powinności. Potrzebna jest dodatkowa PRZESŁANKA WARTOŚCIUJĄCA, która ten przeskok uzasadni.',
-             expect="Z faktów opisowych („jest”) nie wynika logicznie norma („powinno być”). "
-                    "Potrzebna dodatkowa przesłanka wartościująca. To gilotyna Hume'a / "
-                    "problem is-ought.")
+             expect="Z faktów opisowych („jest”) nie wynika logicznie norma („powinno być”). Potrzebna dodatkowa przesłanka wartościująca — bez niej dochodzi do nieuprawnionego przeskoku z faktu do normy. To gilotyna Hume'a / problem is-ought.")
 ]
 
 

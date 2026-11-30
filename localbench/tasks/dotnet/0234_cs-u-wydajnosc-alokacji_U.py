@@ -1,3 +1,20 @@
+# === TASK-SPEC-V3 BEGIN (kolejnosc 3->1->2) ===
+# interface_version=task-spec-v3
+# key=cs-u-wydajnosc-alokacji
+# verifier_kind=rubric_judge
+# execution_requirement=none
+# capability_group=kod_natywny_dotnet
+# answer_schema={"max_chars":2000,"typ":"string","wynik_pole":"wynik"}
+# answerable=true
+# answerability_status=heuristic_unverified
+# calibration_status=uncalibrated
+# channel_a_schema={"additionalProperties":false,"properties":{"pewnosc":{"type":"number"},"wynik":{"type":"string"}},"required":["wynik","pewnosc"],"type":"object"}
+# self_grade_weight_in_ranking=0.0
+# self_grade_context_requirement=context_cleared
+# forbidden_in_prompt_sha256=e3b0c44298fc1c14
+# leakage_clean=true
+# leakage_shape=tekst
+# === TASK-SPEC-V3 END ===
 """cs-u-wydajnosc-alokacji — C#: GC w pętli na gorącej ścieżce (ultra hard)
 
 Poziom U (ultra hard). Plik wygenerowany w podziale P3
@@ -25,7 +42,9 @@ _T: list[Task] = [
                  ["kompromis", "czytelno", "ryzyk", "ryzyko", "utrzymani", "złożonoś", "zlozonos"],
              ]),
              solution='Najpierw zmierzyć, potem redukować ALokacje: `Span<T>`/`stackalloc` zamiast tablic na małe bufory, `ArrayPool<T>` zamiast `new` w pętli (obiekty są WIELOKROTNIE używane, ale trzeba je zwracać i czyścić), `struct` zamiast klasy dla małych, krótko żyjących wartości. Kolekcje GC małych obiektów to gen0, przeżywalne trafiają do gen1 i gen2 — im mniej alokacji, tym rzadsza kolekcja. Duże bufory (>85 kB) lądują w LOH i prawie nigdy nie są kompaktowane, dlatego pula jest tam szczególnie ważna. Stringi: `StringBuilder`/`string.Create` zamiast KONKATENACJI i interpolacji w pętli. Kompromis: kod staje się mniej CZYTELNY i trudniejszy w UTRZYMANIU, więc optymalizuj tylko na zmierzonych gorących ścieżkach.',
-             expect="Span/ArrayPool/struct, uwaga na LOH (>85 kB), StringBuilder; kompromis = utrzymanie.")
+             expect="""Span/ArrayPool/struct, uwaga na LOH (>85 kB), StringBuilder; kompromis = utrzymanie.
+
+Dodatkowo, pojęcia kluczowe w tej odpowiedzi: gen0, gen1, gen2, pokolen, kolekcj, GC.""")
 ]
 
 

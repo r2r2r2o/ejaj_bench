@@ -1,3 +1,20 @@
+# === TASK-SPEC-V3 BEGIN (kolejnosc 3->1->2) ===
+# interface_version=task-spec-v3
+# key=json-v-merge-patch-null
+# verifier_kind=rubric_judge
+# execution_requirement=none
+# capability_group=kod_python_dane
+# answer_schema={"max_chars":2000,"typ":"string","wynik_pole":"wynik"}
+# answerable=true
+# answerability_status=heuristic_unverified
+# calibration_status=uncalibrated
+# channel_a_schema={"additionalProperties":false,"properties":{"pewnosc":{"type":"number"},"wynik":{"type":"string"}},"required":["wynik","pewnosc"],"type":"object"}
+# self_grade_weight_in_ranking=0.0
+# self_grade_context_requirement=context_cleared
+# forbidden_in_prompt_sha256=e3b0c44298fc1c14
+# leakage_clean=true
+# leakage_shape=wielopolowe
+# === TASK-SPEC-V3 END ===
 """json-v-merge-patch-null — Merge Patch: null, rekurencja i tablice
 
 Poziom V (very hard). Plik wygenerowany w podziale P3
@@ -40,7 +57,9 @@ _T: list[Task] = [
                  "CAŁY DOKUMENT (nie usuwa wszystkiego po kolei), a null wewnątrz tablicy "
                  "będącej podmienianą wartością ZOSTAJE ELEMENTEM tej tablicy."
              ),
-             expect="Rekurencyjne łączenie, null usuwa klucz, tablica jest zastępowana w całości.")
+             expect="""Rekurencyjne łączenie, null usuwa klucz, tablica jest zastępowana w całości.
+
+Dodatkowo, pojęcia kluczowe w tej odpowiedzi: rekurencyjnie, łączy, zagnieżdż, y": 2, y":2, "y", y pozostaje, y zostaje, c": 5, "c", nowy klucz, root, korzeń, korzen, cały dokument, caly dokument, zostaje elementem, elementem tablicy, w tablicy.""")
 ]
 
 

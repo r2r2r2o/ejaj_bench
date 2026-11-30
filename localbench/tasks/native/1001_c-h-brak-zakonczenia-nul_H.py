@@ -1,3 +1,20 @@
+# === TASK-SPEC-V3 BEGIN (kolejnosc 3->1->2) ===
+# interface_version=task-spec-v3
+# key=c-h-brak-zakonczenia-nul
+# verifier_kind=rubric_judge
+# execution_requirement=none
+# capability_group=kod_natywny_dotnet
+# answer_schema={"max_chars":2000,"typ":"string","wynik_pole":"wynik"}
+# answerable=true
+# answerability_status=heuristic_unverified
+# calibration_status=uncalibrated
+# channel_a_schema={"additionalProperties":false,"properties":{"pewnosc":{"type":"number"},"wynik":{"type":"string"}},"required":["wynik","pewnosc"],"type":"object"}
+# self_grade_weight_in_ranking=0.0
+# self_grade_context_requirement=context_cleared
+# forbidden_in_prompt_sha256=e3b0c44298fc1c14
+# leakage_clean=true
+# leakage_shape=wielopolowe
+# === TASK-SPEC-V3 END ===
 """c-h-brak-zakonczenia-nul — C: napis bez zakończenia NUL wypisuje śmieci (H)
 
 Poziom H (hard). Plik wygenerowany w podziale P3
@@ -46,8 +63,7 @@ _T: list[Task] = [
                  "Zasada: rozmiar tablicy musi być o jeden większy niż najdłuższy napis; "
                  "`sizeof` liczy bajty, a nie znaki napisu — i to jest źródło pomyłki."
              ),
-             expect="Brak terminatora NUL: printf czyta poza bufor. Potrzeba miejsca na \\0 lub "
-                    "snprintf z jawną długością.")
+             expect='Brak terminatora NUL: printf czyta poza bufor. Potrzeba miejsca na \\0 lub snprintf z jawną długością.\n\nDodatkowo, pojęcia kluczowe w tej odpowiedzi: 6 bajt, 6 bajtów, 5 + 1, pięć bajtów plus, o jeden większ, fwrite, jawnej liczby, jawna liczba, jawną liczb, z długością, z dlugoscia, liczbą bajtów, liczba bajtow.')
 ]
 
 

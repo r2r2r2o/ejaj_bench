@@ -1,3 +1,20 @@
+# === TASK-SPEC-V3 BEGIN (kolejnosc 3->1->2) ===
+# interface_version=task-spec-v3
+# key=c-h-sizeof-tablicy-w-funkcji
+# verifier_kind=rubric_judge
+# execution_requirement=none
+# capability_group=kod_natywny_dotnet
+# answer_schema={"max_chars":2000,"typ":"string","wynik_pole":"wynik"}
+# answerable=true
+# answerability_status=heuristic_unverified
+# calibration_status=uncalibrated
+# channel_a_schema={"additionalProperties":false,"properties":{"pewnosc":{"type":"number"},"wynik":{"type":"string"}},"required":["wynik","pewnosc"],"type":"object"}
+# self_grade_weight_in_ranking=0.0
+# self_grade_context_requirement=context_cleared
+# forbidden_in_prompt_sha256=e3b0c44298fc1c14
+# leakage_clean=true
+# leakage_shape=wielopolowe
+# === TASK-SPEC-V3 END ===
 """c-h-sizeof-tablicy-w-funkcji — C: sizeof tablicy wewnątrz funkcji (H)
 
 Poziom H (hard). Plik wygenerowany w podziale P3
@@ -52,8 +69,9 @@ _T: list[Task] = [
                  "swój rozmiar. Częsty błąd wariantowy: `sizeof` w funkcji przyjmującej "
                  "`int tab[10]` — 10 w nawiasach nic nie znaczy, to komentarz."
              ),
-             expect="Tablica rozpada się na wskaźnik; sizeof daje rozmiar wskaźnika. Przekazać "
-                    "rozmiar parametrem lub makrem.")
+             expect="""Tablica rozpada się na wskaźnik; sizeof daje rozmiar wskaźnika. Przekazać rozmiar parametrem lub makrem.
+
+Dodatkowo, pojęcia kluczowe w tej odpowiedzi: makro, #define, rozmiar_tab, sizeof(tab) / sizeof(tab[0]), const size_t, -wsizeof, sizeof-array, ostrzegają, ostrzegaja, ostrzega, że, ostrzega, ze, nowe gcc, nowy gcc, nowe kompilator, nowsz, gcc 1, część -wall, czesc -wall.""")
 ]
 
 

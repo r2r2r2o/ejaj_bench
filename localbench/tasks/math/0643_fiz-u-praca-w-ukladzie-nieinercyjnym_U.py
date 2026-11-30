@@ -1,3 +1,20 @@
+# === TASK-SPEC-V3 BEGIN (kolejnosc 3->1->2) ===
+# interface_version=task-spec-v3
+# key=fiz-u-praca-w-ukladzie-nieinercyjnym
+# verifier_kind=rubric_judge
+# execution_requirement=none
+# capability_group=matematyka_statystyka
+# answer_schema={"max_chars":2000,"typ":"string","wynik_pole":"wynik"}
+# answerable=true
+# answerability_status=heuristic_unverified
+# calibration_status=uncalibrated
+# channel_a_schema={"additionalProperties":false,"properties":{"pewnosc":{"type":"number"},"wynik":{"type":"string"}},"required":["wynik","pewnosc"],"type":"object"}
+# self_grade_weight_in_ranking=0.0
+# self_grade_context_requirement=context_cleared
+# forbidden_in_prompt_sha256=e3b0c44298fc1c14
+# leakage_clean=true
+# leakage_shape=wielopolowe
+# === TASK-SPEC-V3 END ===
 """fiz-u-praca-w-ukladzie-nieinercyjnym — Fizyka: praca w układzie, który nie jest inercjalny (U)
 
 Poziom U (ultra hard). Plik wygenerowany w podziale P3
@@ -39,8 +56,9 @@ _T: list[Task] = [
                  "oddziaływaniu. Kąt: `tg θ = a/g`, czyli `θ = ARCTAN(a/g)` — dla `a = g/2` to "
                  "około 26,6°, a dla `a = g` — 45°."
              ),
-             expect="Peron: inercjalny, tylko ciężkość i naciąg; pasażer: siła pozorna/bezwładności "
-                    "i równowaga; kąt arctan(a/g).")
+             expect="""Peron: inercjalny, tylko ciężkość i naciąg; pasażer: siła pozorna/bezwładności i równowaga; kąt arctan(a/g).
+
+Dodatkowo, pojęcia kluczowe w tej odpowiedzi: nitk, napin, napięci, napieci, składow, skladow.""")
 ]
 
 

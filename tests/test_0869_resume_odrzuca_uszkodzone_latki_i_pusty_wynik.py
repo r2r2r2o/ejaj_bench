@@ -33,7 +33,7 @@ def test_resume_odrzuca_uszkodzone_latki_i_pusty_wynik(tmp_path):
         baza_p = tmp_path / "base.json"
         if not baza_p.exists():
             baza_p.write_text(json.dumps(baza or {"meta": {}, "models": [
-                {"name": "baza", "quality": {"tasks": [], "pct": 0}}]}), encoding="utf-8")
+                {"name": "x", "quality": {"run_spec_id": "synthetic", "planned_keys": ["a"], "tasks": [], "pct": 0}}]}), encoding="utf-8")
         p = tmp_path / f"{nazwa}.json"
         p.write_text(json.dumps(zawartosc), encoding="utf-8")
         return subprocess.run([sys.executable, "-m", "localbench", "resume", str(baza_p), str(p),
@@ -43,25 +43,30 @@ def test_resume_odrzuca_uszkodzone_latki_i_pusty_wynik(tmp_path):
     r = _resume(tmp_path, "p1", {"meta": {}, "models": ["string"]})
     assert r.returncode == 2, f"rc={r.returncode}\n{r.stderr[-400:]}"
     assert "Traceback" not in r.stderr, r.stderr[-400:]
-    assert "nie jest obiektem" in r.stdout, r.stdout[:300]
+    assert "wymagany obiekt" in r.stdout, r.stdout[:300]
 
     r = _resume(tmp_path, "p2", {"meta": {}, "models": [{"name": "x", "quality": "nie-slownik"}]})
     assert r.returncode == 2, r.returncode
     assert "Traceback" not in r.stderr, r.stderr[-400:]
-    assert "'quality' nie jest obiektem" in r.stdout, r.stdout[:300]
+    assert "obiekt quality" in r.stdout, r.stdout[:300]
 
-    r = _resume(tmp_path, "p3", {"meta": {}, "models": [{"name": "x", "quality": {"tasks": "tekst"}}]})
+    r = _resume(tmp_path, "p3", {"meta": {}, "models": [{"name": "x", "quality": {"run_spec_id": "synthetic", "planned_keys": ["a"], "tasks": "tekst"}}]})
     assert r.returncode == 2, r.returncode
-    assert "'quality.tasks' ma typ str" in r.stdout, r.stdout[:300]
+    assert "lista quality.tasks" in r.stdout, r.stdout[:300]
 
     # zero zadan po scaleniu: to NIE jest wynik 0,00%
-    r = _resume(tmp_path, "p4", {"meta": {}, "models": [{"name": "x", "quality": {"tasks": [{"bez": 1}]}}]})
+    r = _resume(tmp_path, "p4", {"meta": {}, "models": [{"name": "x", "quality": {"run_spec_id": "synthetic", "planned_keys": ["a"], "tasks": [{"bez": 1}]}}]})
     assert r.returncode == 2, f"rc={r.returncode}, oczekiwano 2\n{r.stdout[-400:]}"
     assert "WYNIK: 0.00%" not in r.stdout, r.stdout[-400:]
-    assert "nie ma ŻADNEGO zadania" in r.stdout, r.stdout[-400:]
+    assert "rekord bez" in r.stdout, r.stdout[-400:]
+
+    # Pusty wynik nie jest wynikiem 0%, także z poprawnymi deklaracjami.
+    r = _resume(tmp_path, "p0", {"models": [{"name": "x", "quality": {"run_spec_id": "synthetic", "planned_keys": ["a"], "tasks": []}}]})
+    assert r.returncode == 2 and "nie ma ŻADNEGO zadania" in r.stdout
 
     # poprawna łatka dalej działa
     r = _resume(tmp_path, "p5", {"meta": {}, "models": [{"name": "x", "quality": {
+        "run_spec_id": "synthetic", "planned_keys": ["a"],
         "tasks": [{"key": "a", "score": 1.0, "level": "B", "domain": "wiedza"}]}}]})
     assert r.returncode == 0, r.stderr[-400:]
     assert "Scalono 1 zadań" in r.stdout, r.stdout[-300:]

@@ -1,3 +1,20 @@
+# === TASK-SPEC-V3 BEGIN (kolejnosc 3->1->2) ===
+# interface_version=task-spec-v3
+# key=pbi-h-kolumna-obliczana
+# verifier_kind=rubric_judge
+# execution_requirement=none
+# capability_group=web_api_formaty
+# answer_schema={"max_chars":2000,"typ":"string","wynik_pole":"wynik"}
+# answerable=true
+# answerability_status=heuristic_unverified
+# calibration_status=uncalibrated
+# channel_a_schema={"additionalProperties":false,"properties":{"pewnosc":{"type":"number"},"wynik":{"type":"string"}},"required":["wynik","pewnosc"],"type":"object"}
+# self_grade_weight_in_ranking=0.0
+# self_grade_context_requirement=context_cleared
+# forbidden_in_prompt_sha256=e3b0c44298fc1c14
+# leakage_clean=true
+# leakage_shape=tekst
+# === TASK-SPEC-V3 END ===
 """pbi-h-kolumna-obliczana — Power BI: kolumna obliczana nie widzi danych z drugiej tabeli
 
 Poziom H (hard). Plik wygenerowany w podziale P3
@@ -40,7 +57,9 @@ _T: list[Task] = [
                  "przy odświeżeniu) albo MIARĄ (dynamiczna, w kontekście filtrów) — zależy, "
                  "czy wynik ma być zamrożony w czasie odświeżenia, czy reagować na filtry."
              ),
-             expect="Kolumna liczy w kontekście wiersza; odszukanie po relacji, a agregacje wymagają miary.")
+             expect="""Kolumna liczy w kontekście wiersza; odszukanie po relacji, a agregacje wymagają miary.
+
+Dodatkowo, pojęcia kluczowe w tej odpowiedzi: wiele-do-jednego, wiele do jednego, many-to-one, many to one, z faktu do wymiaru, z wiersza faktu, kontekst wiersza, poziomie wiersza, bieżąc, biezac, ten sam wiersz, jeden-do-wielu, jeden do wielu, one-to-many, kierunek filt, filtr płynie, filtr plynie, propagacj.""")
 ]
 
 

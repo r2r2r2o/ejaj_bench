@@ -20,6 +20,7 @@ from .answers_report import write_csv, write_details
 from .report import console_summary, save_json, write_markdown
 from .runner import host_info
 from .server_ctl import (
+    BenchManagedArgumentError,
     clean_name,
     default_server_bin,
     derive_params,
@@ -29,19 +30,57 @@ from .server_ctl import (
     run_one_bench,
     start_server,
     stop_server,
+    validate_bench_args,
+    validate_bench_layers,
     wait_healthy,
     write_budget,
 )
-from .util import latest_enabled, now_stamp
+from .util import latest_enabled, now_stamp, unique_file_components
 
 
-def _flatten_args(values: list[str]) -> list[str]:
-    """'--speed-runs 1' jako jeden element listy -> ['--speed-runs', '1']."""
+def _flatten_args(values: list[str], *, preserve_settings: bool = True) -> list[str]:
+    """Rozwijaj grupowane opcje, lecz nie niszcz osobnej ścieżki settings.
+
+    `--settings-file` jako osobna opcja lub `--settings-file=...` zachowuje
+    surową ścieżkę jako jeden argument; jawne cytowanie shlex nadal działa.
+    Pozostałe grupowane argumenty pozostają interpretowane przez shlex.
+    """
+    import re
     import shlex
 
+    def settings_flag(flag: str) -> bool:
+        return preserve_settings and flag.startswith("--s") and "--settings-file".startswith(flag)
+
+    def unquote_one(value: str) -> str:
+        if value.startswith(("'", '"')):
+            try:
+                parts = shlex.split(value)
+            except ValueError:
+                parts = []  # cudzysłów może być rzeczywistym znakiem nazwy
+            if len(parts) == 1:
+                return parts[0]
+        # Bez cytowania nie da się rozróżnić części ścieżki od kolejnej opcji.
+        if re.search(r"\s--[A-Za-z]", value):
+            raise BenchManagedArgumentError(
+                "niejednoznaczna ścieżka --settings-file w --bench-args; "
+                "podaj opcje jako osobne argumenty lub jawnie zacytuj ścieżkę")
+        return value
+
     out: list[str] = []
+    expects_settings = False
     for value in values or []:
-        out.extend(shlex.split(value))
+        if expects_settings and not value.startswith("--"):
+            out.append(unquote_one(value))
+            expects_settings = False
+            continue
+        expects_settings = False
+        flag, sep, arg = value.partition("=")
+        if sep and settings_flag(flag):
+            out.append(flag + "=" + unquote_one(arg))
+            continue
+        parts = shlex.split(value)
+        out.extend(parts)
+        expects_settings = bool(parts and settings_flag(parts[-1]))
     return out
 
 
@@ -55,9 +94,16 @@ def _merge(existing: list[dict], new: dict | None, stub: dict) -> list[dict]:
     out = [m for m in existing if m.get("name") != name]
     if new is None:
         out.append(stub)
+    elif new.get("name") != name:
+        # Nie łącz nazwy innego modelu z konfiguracją modelu z planu.
+        failed = dict(stub)
+        failed["errors"] = [f"benchmark zwrócił inny model: {new.get('name')!r}; oczekiwano {name!r}"]
+        out.append(failed)
     else:
         merged = dict(new)
-        merged.setdefault("config", {}).update(stub.get("config", {}))
+        # Stub podaje wartości zastępcze; pierwszeństwo ma konfiguracja,
+        # którą zapisało dziecko. Nie mutujemy też jego słownika config.
+        merged["config"] = {**stub.get("config", {}), **(new.get("config") or {})}
         merged["attempts"] = stub.get("attempts")
         out.append(merged)
     return out
@@ -106,7 +152,10 @@ def autobench(
     extra_server_args: list[str] | None = None,
 ) -> dict:
     bench_args = _flatten_args(bench_args)
-    extra_server_args = _flatten_args(extra_server_args)
+    # Odmowa przed skanowaniem i uruchomieniem jakiegokolwiek serwera.
+    validate_bench_args(bench_args)
+    validate_bench_layers(layers)
+    extra_server_args = _flatten_args(extra_server_args, preserve_settings=False)
 
     if not os.path.isdir(models_dir):
         raise FileNotFoundError(f"Katalog z modelami nie istnieje: {models_dir}")
@@ -167,6 +216,14 @@ def autobench(
         raise SystemExit(str(exc))
     print(f"\nllama-server: {binary}")
 
+    # YAML istniejącego serwera i YAML startowanego używają różnych wzorów:
+    # model-{slug}.yaml i model-{idx:02d}.yaml. Rezerwujemy wszystkie indeksy,
+    # bo przed przebiegiem nie wiadomo, które serwery będą już uruchomione.
+    # To tylko odróżnienie nazw wewnątrz tej listy, nie rezerwacja plików.
+    numeric_slugs = [f"{i:02d}" for i in range(1, len(plan) + 1)]
+    file_slugs = unique_file_components(
+        numeric_slugs + [_slug(name) for _, name, _ in plan])[len(numeric_slugs):]
+    slug_by_name = {name: slug for (_, name, _), slug in zip(plan, file_slugs)}
     results_dir = os.path.join(outdir, "przebiegi")
     os.makedirs(results_dir, exist_ok=True)
     budget_path = os.path.join(results_dir, "budget.json")
@@ -198,20 +255,32 @@ def autobench(
           if params.reasons:
               print(f"  dlaczego: {'; '.join(params.reasons)}")
 
-          port = free_port(18080)
-          base_url = f"http://127.0.0.1:{port}"
+          # Niepewnej tożsamości nie wolno traktować ani jako dopasowania,
+          # ani jako zgody na uruchomienie drugiego serwera.
+          match = _server_has_model(running_server, model.path) if skip_loaded else False
+          if match is None:
+              error = (f"Nie można ustalić tożsamości modelu na {running_server}; "
+                       "pomijam podłączenie i start serwera dla tego modelu")
+              print(f"  !! {error}")
+              merged_models = _merge(merged_models, None, _stub(name, model, flags_text, error))
+              _save_progress(outdir, started, layers, settings, merged_models)
+              continue
 
           # model juz zaladowany (np. Twoj Qwen na 8080)? — nie zabijaj go, tylko podepnij sie
-          if skip_loaded and _server_has_model(running_server, model.path):
+          if match:
               print(f"  ten model już działa na {running_server} — podpinam się bez restartu")
-              entry = _bench_existing(running_server, name, model, flags_text, layers, outdir, results_dir, bench_args)
+              entry = _bench_existing(running_server, name, model, flags_text, layers, outdir, results_dir, bench_args,
+                                      file_slug=slug_by_name[name])
               merged_models = _merge(
                   merged_models, entry,
-                  _stub(name, model, flags_text, "podpięto do już działającego serwera"),
+                  _stub(name, model, flags_text,
+                        "benchmark nie zwrócił wyników z już działającego serwera"),
               )
               _save_progress(outdir, started, layers, settings, merged_models)
               continue
 
+          port = free_port(18080)
+          base_url = f"http://127.0.0.1:{port}"
           t0 = time.time()
           proc, log_path, cmd = start_server(binary, model.path, port, flags, extra_server_args)
           started_procs.append((proc, port))
@@ -309,10 +378,11 @@ def autobench(
     print(console_summary(results))
 
     # osobne pliku wynikowe per model + plik zbiorczy
-    for entry in merged_models:
+    result_slugs = unique_file_components([_slug(entry['name']) for entry in merged_models])
+    for entry, file_slug in zip(merged_models, result_slugs):
         single = {"meta": results["meta"], "models": [entry]}
         stamp = now_stamp()
-        save_json(single, os.path.join(results_dir, f"{_slug(entry['name'])}-{stamp}.json"))
+        save_json(single, os.path.join(results_dir, f"{file_slug}-{stamp}.json"))
 
     final_json, final_md, final_details, final_csv = _zapisz_wyniki(outdir, results)
     total_s = (results["meta"].get("elapsed_s") or budget.get("total_s") or 0)
@@ -405,7 +475,10 @@ def _scan_running_servers(ports: range | None = None) -> str | None:
 
     for port in ports or range(8080, 8100):
         try:
-            r = requests.get(f"http://127.0.0.1:{port}/props", timeout=0.4)
+            # 3xx także sygnalizuje zajęty endpoint, ale nie podążamy za nim;
+            # weryfikacja /props później traktuje go jako nieustaloną tożsamość.
+            r = requests.get(f"http://127.0.0.1:{port}/props", timeout=0.4,
+                             allow_redirects=False)
             if r.ok:
                 return f"http://127.0.0.1:{port}"
         except Exception:
@@ -413,22 +486,54 @@ def _scan_running_servers(ports: range | None = None) -> str | None:
     return None
 
 
-def _server_has_model(base_url: str | None, model_path: str) -> bool:
+def _server_has_model(base_url: str | None, model_path: str) -> bool | None:
+    """Deklarowana zgodność ścieżki, różne nazwy GGUF lub nieustalone.
+
+    True nie uwierzytelnia serwera ani zawartości pliku; None nie oznacza False.
+    Ścieżki pozostają tekstem, bez rozwiązywania symlinków i obcych mountów.
+    """
+    import ntpath
     import requests
 
     if not base_url:
         return False
     try:
-        props = requests.get(f"{base_url}/props", timeout=2).json()
+        # Nie ufamy przekierowaniu ani statusowi 3xx: requests.ok obejmuje 3xx.
+        response = requests.get(f"{base_url}/props", timeout=2, allow_redirects=False)
+        if not 200 <= response.status_code < 300:
+            return None
+        props = response.json()
     except Exception:
+        return None
+    if not isinstance(props, dict):
+        return None
+    served = props.get("model_path")
+
+    def basename_if_absolute_gguf(path: object) -> str | None:
+        if not isinstance(path, str) or not path or "\x00" in path:
+            return None
+        if not (path.startswith("/") or (ntpath.isabs(path) and ntpath.splitdrive(path)[0])):
+            return None
+        # Odwrotny ukośnik może być nazwą pliku w POSIX; nie normalizujemy go.
+        if path.startswith("/") and "\\" in path:
+            return None
+        basename = path.replace("\\", "/").rsplit("/", 1)[-1]
+        return basename if basename.lower().endswith(".gguf") else None
+
+    served_name = basename_if_absolute_gguf(served)
+    target_name = basename_if_absolute_gguf(model_path)
+    if served_name is None or target_name is None:
+        return None
+    if served == model_path:
+        return True
+    if served_name.casefold() != target_name.casefold():
         return False
-    served = str(props.get("model_path") or "")
-    target = os.path.basename(model_path)
-    return bool(served) and os.path.basename(served.replace("\\", "/")) == target
+    return None
 
 
 def _bench_existing(base_url: str, name: str, model, flags_text: str, layers: list[str],
-                    outdir: str, results_dir: str, bench_args: list[str]) -> dict | None:
+                    outdir: str, results_dir: str, bench_args: list[str], *,
+                    file_slug: str | None = None) -> dict | None:
     """Benchmark na JUZ dzialajacym serwerze (bez start/stop).
 
     `settings` nie jest tu potrzebne — do `run_one_bench` idzie podproces, ktory
@@ -437,7 +542,7 @@ def _bench_existing(base_url: str, name: str, model, flags_text: str, layers: li
     `TypeError` i przerwaniem calego autobench (dotad niewykryte, bo test konczyl
     sie na `dry_run`).
     """
-    models_file = os.path.join(outdir, f"model-{_slug(name)}.yaml")
+    models_file = os.path.join(outdir, f"model-{file_slug if file_slug is not None else _slug(name)}.yaml")
     with open(models_file, "w", encoding="utf-8") as fh:
         fh.write(
             f"models:\n  - name: {_yaml_quote(name)}\n    base_url: {_yaml_quote(base_url)}\n"

@@ -38,7 +38,7 @@ def test_merge_i_resume_nie_wywalaja_tracebacku(tmp_path):
     ok = tmp_path / "ok.json"
     ok.write_text(json.dumps({
         "meta": {"stamp": "t"}, "models": [
-            {"name": "m1", "quality": {"tasks": [
+            {"name": "m1", "quality": {"run_spec_id": "synthetic", "planned_keys": ["a"], "tasks": [
                 {"key": "a", "domain": "math", "level": 1,
                  "score": 1.0, "error": False, "detail": "ok"}]}}]}), encoding="utf-8")
 
@@ -46,7 +46,7 @@ def test_merge_i_resume_nie_wywalaja_tracebacku(tmp_path):
         "pusty.json": "",
         "urwany.json": '{"meta": {',
         "zlemodels.json": json.dumps({"meta": {}, "models": "tekst"}),
-        "bezkel.json": json.dumps({"models": [{"quality": {"tasks": [
+        "bezkel.json": json.dumps({"models": [{"name": "m1", "quality": {"run_spec_id": "synthetic", "planned_keys": ["a"], "tasks": [
             {"domain": "math", "score": 1.0, "error": False}]}}]}),
     }
     for nazwa, tresc in warianty.items():
@@ -63,8 +63,8 @@ def test_merge_i_resume_nie_wywalaja_tracebacku(tmp_path):
         assert "Traceback" not in r.stderr, f"resume+{nazwa}: traceback"
         assert nazwa in r.stdout, f"resume+{nazwa}: komunikat nie wskazuje pliku: {r.stdout!r}"
 
-    # rekord bez `key` nie wywala `resume` — jest pomijany z ostrzeżeniem
+    # rekord bez `key` nie wywala `resume` — nowa polityka odmawia scalenia
     r = _run("resume", str(ok), str(tmp_path / "bezkel.json"), "--out", str(tmp_path / "r2.json"))
     assert "Traceback" not in r.stderr, r.stderr[:300]
-    assert "bez 'key'" in r.stdout, r.stdout[:300]
+    assert r.returncode == 2 and "rekord bez" in r.stdout, r.stdout[:300]
 

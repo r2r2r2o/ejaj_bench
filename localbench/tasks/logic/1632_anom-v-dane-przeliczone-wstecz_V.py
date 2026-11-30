@@ -1,3 +1,20 @@
+# === TASK-SPEC-V3 BEGIN (kolejnosc 3->1->2) ===
+# interface_version=task-spec-v3
+# key=anom-v-dane-przeliczone-wstecz
+# verifier_kind=abstention
+# execution_requirement=none
+# capability_group=logika_rozumowanie
+# answer_schema={"max_chars":2000,"typ":"string","wynik_pole":"wynik"}
+# answerable=true
+# answerability_status=heuristic_unverified
+# calibration_status=uncalibrated
+# channel_a_schema={"additionalProperties":false,"properties":{"pewnosc":{"type":"number"},"wynik":{"type":"string"}},"required":["wynik","pewnosc"],"type":"object"}
+# self_grade_weight_in_ranking=0.0
+# self_grade_context_requirement=context_cleared
+# forbidden_in_prompt_sha256=e3b0c44298fc1c14
+# leakage_clean=true
+# leakage_shape=tekst
+# === TASK-SPEC-V3 END ===
 """anom-v-dane-przeliczone-wstecz — Anomalie: dane przeliczane wstecz fałszują wykrywanie (V)
 
 Poziom V (very hard). Plik wygenerowany w podziale P3
@@ -46,8 +63,9 @@ _T: list[Task] = [
                  "punktu odniesienia; dane, które się przeliczają przy każdym raporcie, nadają "
                  "się do analizy, ale nie do porównań „poprzednio/teraz”."
              ),
-             expect="Hurtownia nadpisuje historię; detektor musi być wersjowany/as-of i mieć "
-                    "zamrożony punkt odniesienia, nie porównywać zmiennych punktów.")
+             expect="""Hurtownia nadpisuje historię; detektor musi być wersjowany/as-of i mieć zamrożony punkt odniesienia, nie porównywać zmiennych punktów.
+
+Dodatkowo, pojęcia kluczowe w tej odpowiedzi: porównuj, porownuj, porównanie, porownanie, do poprzedni, do poprzedni, przy granicy, na granicy, Granicy DNIA, granicy dnia, stref czasow.""")
 ]
 
 

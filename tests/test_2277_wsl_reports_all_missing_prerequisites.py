@@ -20,6 +20,6 @@ def test_wsl_reports_all_missing_prerequisites():
     with patch("tools.uruchom_wsl.subprocess.run", side_effect=commands):
         errors = check_wsl(["wsl.exe", "--exec"], "python3")
     assert len(errors) == 2
-    assert "Python 3.10.12" in errors[0] and "3.11+" in errors[0]
+    assert "Python 3.10.12" in errors[0] and "3.13+" in errors[0]
     assert "--landlock-access" in errors[1] and "--seccomp-filter" in errors[1]
 

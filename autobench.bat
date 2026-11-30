@@ -25,6 +25,17 @@ REM set LLAMA_SERVER=C:\Users\Archilmstudio\llama.cpp\build\bin\Release\llama-se
 set SERVER_ARG=
 if defined LLAMA_SERVER set SERVER_ARG=--llama-server "!LLAMA_SERVER!"
 
-python -m localbench autobench --models-dir "!MODELS_DIR!" !SERVER_ARG! --base-args "!BASE_ARGS!" --layers speed quality swe --output results --bench-args "--speed-runs 3" %*
+set "PY="
+for %%C in ("python" "python3" "py -3.13" "py -3") do (
+    if "!PY!"=="" (
+        %%~C -c "import sys; sys.exit(sys.version_info < (3, 13))" >nul 2>&1
+        if !errorlevel! equ 0 set "PY=%%~C"
+    )
+)
+if "!PY!"=="" (
+    echo BLAD: wymagany Python 3.13 lub nowszy.
+    exit /b 1
+)
+!PY! -m localbench autobench --models-dir "!MODELS_DIR!" !SERVER_ARG! --base-args "!BASE_ARGS!" --layers speed quality swe --output results --bench-args "--speed-runs 3" %*
 
 endlocal

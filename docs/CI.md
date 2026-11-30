@@ -22,6 +22,18 @@ generuje fałszywe alarmy, jest gorsza niż brak bramki. Testy regresji
 (`test_87_gates_sh_jest_poprawny_i_szeregowy`) pilnują, żeby nikt nie dopisał
 `&` do wywołania kroku bramki.
 
+### Równoległość wewnątrz pytest
+
+To osobna decyzja niż współbieżne uruchamianie kroków bramki. Lokalny test
+wybranych, niezależnych plików można uruchomić przez opcjonalne `pytest-xdist`
+z `-n 2 --dist loadfile`, a po lokalnym pomiarze zwiększyć limit np. do 4.
+Nie ustawiaj `-n auto` globalnie. Każdy worker zbiera komplet wskazanych testów, więc
+koszt kolekcji nie dzieli się przez liczbę workerów. Na porównanie trybów
+użyj niezmienionego drzewa, tej samej selekcji i osobnych katalogów tymczasowych;
+porównaj rezultaty konkretnych testów, nie tylko liczbę zielonych.
+Domyślna bramka oraz testy toolchainów i wrażliwe na timeout pozostają
+szeregowe; wynik wybranego podzbioru nie zastępuje pełnej bramki.
+
 ## Co sprawdza
 
 | krok | pełna | `--quick` | oczekiwany wynik |
@@ -31,6 +43,7 @@ generuje fałszywe alarmy, jest gorsza niż brak bramki. Testy regresji
 | `python -m localbench.cli sandbox` | ✔ | ✔ | rc=0; akceptowane frazy: `wszystkie testy izolacji przeszły` albo `ocena wykonawcza ZABLOKOWANA (fail-closed)` |
 | `localbench list --tasks` | ✔ | ✔ | rc=0, >100 linii |
 | `compute_manifest()` vs `manifest/tasks-manifest.json` | ✔ | ✔ | `ZGODNY True` (wymaga: `set_label`, `content_hash`, `rubric_hash`, `task_count`) |
+| `tools/v3_migracja.py --check` i `tools/v3_audyt.py` | ✔ | ✔ | zgodny `manifest/task-spec-v3.json` i kontrole kontraktu TaskSpec, bez `LOCALBENCH_NOTES` |
 | `tools/validate_tasks.py` | ✔ | ✘ | rc=0, `problemy: 0`; `INFRA_POMINIECIA: N` = brak narzędzia (pominięcie, **nie** regresja) |
 | `tools/audit_answers.py` | ✔ | ✘ | **rc=0** + `zaprzeczenie_pct < 5` + `keyword_dump_mean < 0.34`; `infra=N` nie jest awarią |
 
@@ -74,11 +87,45 @@ pytest -m toolchain -q           # 106 testów: C/C++/Java/Kotlin/Node/PGlite/rg
 pytest tests -q                  # WSZYSTKO (domyślna pełna bramka)
 ```
 
-`conftest.py` pozostaje tylko przy rejestracji markerów, opcji
-`--require-audit-artifacts` i fixture'u `audit_artifact`. Regresję pilnuje
+`conftest.py` rejestruje markery, opcję `--require-audit-artifacts` i fixture'y.
+Testy v3 używają kontrolowanych danych tymczasowych; historyczna inspekcja A19
+uruchamia się tylko po dostarczeniu własnego artefaktu. Regresję pilnuje
 `tests/test_p0_markery_sa_jawne.py`. Pełna lista narzędzi systemowych jest
 w README → „Wymagania systemowe"; job `full` instaluje `ripgrep`/`jq` przez
 `apt` oraz PGlite przez `npm ci`.
+
+### Przygotowanie środowiska i interpretacja braków
+
+`python-hcl2` to zależność Pythona wymagana również przez testy nieoznaczone
+`toolchain`: przed testami zainstaluj zależności projektu (`pip install -e .`
+lub `pip install -r requirements.txt`). Sama obecność `rg` w PATH powłoki nie
+wystarcza dla każdej ścieżki: część workerów używa oczyszczonego PATH
+`/usr/local/bin:/usr/bin:/bin`. Dla PGlite potrzebny jest Node oraz katalog
+`tools/pg/node_modules`; po odtworzeniu snapshotu może go nie być. Instalacja
+`(cd tools/pg && npm ci)` korzysta z lockfile i wymaga dostępu do pakietu.
+
+Pomocnicza diagnostyka bez uruchamiania testów, z katalogu repozytorium:
+
+```bash
+python -c 'import hcl2; print("hcl2:", hcl2.__file__)'
+python -c 'from localbench.native_ext import toolchain_status; print(toolchain_status()["postgres"])'
+python -c 'import shutil; from localbench.sandbox import _clean_env; print("rg w domyślnym PATH workera:", shutil.which("rg", path=_clean_env()["PATH"]))'
+python -m localbench sandbox --json
+```
+
+To kontrole wskazówek, nie pełna bramka: wykrycie pliku i wynik sondy nie
+potwierdzają poprawności wszystkich uruchomień. `sandbox` wykonuje sondy
+izolacji, a jej odmowa nie jest zgodą na `LOCALBENCH_UNSAFE_EXEC`. Nie każda
+ścieżka używa tego samego PATH. Ciężkie testy uruchamiaj szeregowo, aby
+ograniczyć pozorne timeouty. Wynik testów oznaczonych `toolchain` nie jest
+wynikiem quick ani full gate.
+
+Uwaga na `tools/sprawdz_toolchainy.sh`: nie jest narzędziem tylko do odczytu.
+Zmienia prawa lokalnego `kotlinc`, może wykonać `npm install` w `tools/pg`,
+tworzy tymczasowe pliki i obecnie kończy się kodem 0 także po wypisaniu błędów.
+Nie należy traktować samego kodu wyjścia jako potwierdzenia gotowości. Skrypt
+Kotlina używa prywatnego katalogu tymczasowego usuwanego przy normalnym wyjściu;
+nagłe zakończenie procesu może pozostawić katalog.
 
 Regresje wykonawcze korzystają z danych w `tests/` (w tym 63 identyfikatorów
 z hashami w `tests/fixtures/replay63-index.json`). Nie potrzebują lokalnych

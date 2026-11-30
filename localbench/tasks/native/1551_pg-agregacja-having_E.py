@@ -1,3 +1,20 @@
+# === TASK-SPEC-V3 BEGIN (kolejnosc 3->1->2) ===
+# interface_version=task-spec-v3
+# key=pg-agregacja-having
+# verifier_kind=exec
+# execution_requirement=always
+# capability_group=bazy_orm
+# answer_schema={"max_chars":1600,"typ":"string","wynik_pole":"wynik"}
+# answerable=true
+# answerability_status=heuristic_unverified
+# calibration_status=uncalibrated
+# channel_a_schema={"additionalProperties":false,"properties":{"pewnosc":{"type":"number"},"wynik":{"type":"string"}},"required":["wynik","pewnosc"],"type":"object"}
+# self_grade_weight_in_ranking=0.0
+# self_grade_context_requirement=context_cleared
+# forbidden_in_prompt_sha256=e3b0c44298fc1c14
+# leakage_clean=true
+# leakage_shape=kod
+# === TASK-SPEC-V3 END ===
 """pg-agregacja-having — PostgreSQL: GROUP BY + HAVING
 
 Poziom E (easy). Plik wygenerowany w podziale P3
@@ -30,9 +47,11 @@ INSERT INTO zamowienia VALUES
 _T: list[Task] = [
     Task(key="pg-agregacja-having", domain="postgres", kind="postgres", level=2,
              title="PostgreSQL: GROUP BY + HAVING",
-             prompt=("W tabelach `klienci` i `zamowienia(klient_id, kwota)` wypisz `imie` oraz sumę "
-                     "kwot zamówień dla klientów, których suma przekracza 200, posortowane malejąco "
-                     "po sumie. Kolumny wyniku: `imie`, `suma`."),
+             prompt=("W tabelach `klienci(id, imie)` i `zamowienia(klient_id, kwota)` "
+                     "`klienci.id` jest kluczem głównym, a `zamowienia.klient_id` wskazuje na "
+                     "`klienci.id`; imiona mogą się powtarzać. Dla każdego klienta osobno wypisz "
+                     "`imie` oraz sumę kwot zamówień, jeśli ta suma przekracza 200. Posortuj "
+                     "wyniki malejąco po sumie. Kolumny wyniku: `imie`, `suma`."),
              max_tokens=400,
              sql_setup=SKLEP_SETUP + "\nINSERT INTO klienci VALUES (4, 'Ala', 'Lodz');\nINSERT INTO zamowienia VALUES (14, 4, 300.00, '2026-04-01');\n",
              sql_expected=[("Bob", 450.00), ("Ala", 350.00), ("Ala", 300.00)],

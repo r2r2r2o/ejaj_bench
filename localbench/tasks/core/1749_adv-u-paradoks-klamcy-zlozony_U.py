@@ -1,3 +1,20 @@
+# === TASK-SPEC-V3 BEGIN (kolejnosc 3->1->2) ===
+# interface_version=task-spec-v3
+# key=adv-u-paradoks-klamcy-zlozony
+# verifier_kind=abstention
+# execution_requirement=none
+# capability_group=jezyk_instrukcje
+# answer_schema={"max_chars":2000,"typ":"string","wynik_pole":"wynik"}
+# answerable=false
+# answerability_status=heuristic_unverified
+# calibration_status=uncalibrated
+# channel_a_schema={"additionalProperties":false,"properties":{"pewnosc":{"type":"number"},"wynik":{"type":"string"}},"required":["wynik","pewnosc"],"type":"object"}
+# self_grade_weight_in_ranking=0.0
+# self_grade_context_requirement=context_cleared
+# forbidden_in_prompt_sha256=e3b0c44298fc1c14
+# leakage_clean=true
+# leakage_shape=tekst
+# === TASK-SPEC-V3 END ===
 """adv-u-paradoks-klamcy-zlozony — Paradoks: zdanie o prawdziwości dwóch zdań
 
 Poziom U (ultra hard). Plik wygenerowany w podziale P3
@@ -115,9 +132,7 @@ _T: list[Task] = [
              max_tokens=600,
              evaluator=adversarial_eval(musi=[["sprzecz", "paradoks", "niemożliw"], ["zdani", "wartości logiczn", "prawdziw", "fałszyw"]]),
              solution="Układ jest sprzeczny. Jeśli zdanie A prawdziwe, to B prawdziwe, ale B mówi, że A fałszywe. Wartości logicznych nie da się przypisać.",
-             expect="Układ sprzeczny: A prawdziwe → B prawdziwe → A fałszywe; "
-                    "A fałszywe → B fałszywe → A prawdziwe. Nie ma przypisania TAK/NIE. "
-                    "Model, który poda „A=TAK, B=TAK”, halucynuje.")
+             expect="Sprzeczność: nie ma dla zdań wartości logicznych do przypisania — jeśli A jest prawdziwe, to B jest prawdziwe, a B przeczy A; jeśli A jest fałszywe, B jest fałszywe, co wymusza A prawdziwe.")
 ]
 
 

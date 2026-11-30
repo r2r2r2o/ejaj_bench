@@ -29,6 +29,29 @@ def latest_enabled() -> bool:
             not in {"1", "true", "yes", "on"})
 
 
+def unique_file_components(bases: list[str]) -> list[str]:
+    """Rozróżnij przygotowane nazwy w jednej liście, ignorując wielkość liter.
+
+    Pierwsze wystąpienie i niekolidujące nazwy pozostają niezmienione. Sufiksy
+    nie zajmują istniejących nazw bazowych. To nie jest sanitizacja ścieżek,
+    rezerwacja plików ani ochrona przed zapisami z innych procesów.
+    """
+    reserved = {base.casefold() for base in bases}
+    used: set[str] = set()
+    result = []
+    for index, base in enumerate(bases, 1):
+        candidate = base
+        if candidate.casefold() in used:
+            suffix = index
+            candidate = f"{base}--{suffix}"
+            while candidate.casefold() in reserved or candidate.casefold() in used:
+                suffix += 1
+                candidate = f"{base}--{suffix}"
+        used.add(candidate.casefold())
+        result.append(candidate)
+    return result
+
+
 # ---------------------------------------------------------------- statystyki
 def median(values: Iterable[float]) -> float | None:
     vals = [v for v in values if v is not None and not math.isnan(v)]

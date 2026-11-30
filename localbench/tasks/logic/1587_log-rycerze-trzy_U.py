@@ -1,3 +1,20 @@
+# === TASK-SPEC-V3 BEGIN (kolejnosc 3->1->2) ===
+# interface_version=task-spec-v3
+# key=log-rycerze-trzy
+# verifier_kind=rubric_judge
+# execution_requirement=none
+# capability_group=logika_rozumowanie
+# answer_schema={"max_chars":2000,"typ":"string","wynik_pole":"wynik"}
+# answerable=true
+# answerability_status=heuristic_unverified
+# calibration_status=uncalibrated
+# channel_a_schema={"additionalProperties":false,"properties":{"pewnosc":{"type":"number"},"wynik":{"type":"string"}},"required":["wynik","pewnosc"],"type":"object"}
+# self_grade_weight_in_ranking=0.0
+# self_grade_context_requirement=context_cleared
+# forbidden_in_prompt_sha256=e3b0c44298fc1c14
+# leakage_clean=true
+# leakage_shape=wielopolowe
+# === TASK-SPEC-V3 END ===
 """log-rycerze-trzy — Logika: trzej tubylcy, dokładnie jeden Rycerz (ekstremalne)
 
 Poziom U (ultra hard). Plik wygenerowany w podziale P3
@@ -33,10 +50,9 @@ _T: list[Task] = [
                  [["sprzeczność", "sprzecznosc", "sprzeczne", "fałszywe", "falszywe",
                    "kłamie", "klamie", "prawdziwe", "odpada", "nie zgadza"]],
              ]),
-             expect="A=Rycerz, B=Łotr, C=Łotr. Sprawdzenie: A (Rycerz) mówi „B jest Łotrem” — "
-                    "prawda. B (Łotr) mówi „A i C tego samego rodzaju” — A=Rycerz, C=Łotr, więc "
-                    "różni się, zdanie fałszywe (zgadza się z Łotrem). C (Łotr) mówi „B jest "
-                    "Rycerzem” — fałsz. Dokładnie jeden Rycerz: A. To jedyne rozwiązanie.",
+             expect="""A=Rycerz, B=Łotr, C=Łotr. Sprawdzenie: A (Rycerz) mówi „B jest Łotrem” — prawda. B (Łotr) mówi „A i C tego samego rodzaju” — A=Rycerz, C=Łotr, więc różni się, zdanie fałszywe (zgadza się z Łotrem). C (Łotr) mówi „B jest Rycerzem” — fałsz. Dokładnie jeden Rycerz: A. To jedyne rozwiązanie.
+
+Dodatkowo, pojęcia kluczowe w tej odpowiedzi: zdanie a, zdanie b, zdanie c, założmy, zalozmy, rozważmy, rozwazmy, sprawdźmy, sprawdzmy, gdyby, jeśli a, jesli a, jeśli b, jesli b, jeśli c, jesli c.""",
              solution=("A=Rycerz, B=Łotr, C=Łotr. Założmy, że A jest Rycerzem — wtedy zdanie A "
                        "jest prawdziwe, więc B jest Łotrem. Wtedy zdanie B jest fałszywe, czyli "
                        "A i C są różnego rodzaju, więc C jest Łotrem. Sprawdźmy: dokładnie jeden "

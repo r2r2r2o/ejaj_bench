@@ -1,3 +1,20 @@
+# === TASK-SPEC-V3 BEGIN (kolejnosc 3->1->2) ===
+# interface_version=task-spec-v3
+# key=c-v-modulo-dla-ujemnych
+# verifier_kind=rubric_judge
+# execution_requirement=none
+# capability_group=kod_natywny_dotnet
+# answer_schema={"max_chars":2000,"typ":"string","wynik_pole":"wynik"}
+# answerable=true
+# answerability_status=heuristic_unverified
+# calibration_status=uncalibrated
+# channel_a_schema={"additionalProperties":false,"properties":{"pewnosc":{"type":"number"},"wynik":{"type":"string"}},"required":["wynik","pewnosc"],"type":"object"}
+# self_grade_weight_in_ranking=0.0
+# self_grade_context_requirement=context_cleared
+# forbidden_in_prompt_sha256=e3b0c44298fc1c14
+# leakage_clean=true
+# leakage_shape=wielopolowe
+# === TASK-SPEC-V3 END ===
 """c-v-modulo-dla-ujemnych — C: modulo liczby ujemnej daje minus (V)
 
 Poziom V (very hard). Plik wygenerowany w podziale P3
@@ -46,9 +63,9 @@ _T: list[Task] = [
                  "wynik jest nieujemny (bo dzielenie zaokrągla w dół), w C/Java/C# ujemny. Kod "
                  "przenoszony między językami psuje się właśnie tutaj."
              ),
-             expect="−7 % 4 = −3 w C (znak dzielnej, obcinanie ku zeru); poprawka: dodać "
-                    "rozmiar tylko gdy r < 0 (bezwarunkowe podwójne modulo przepełnia int), "
-                    "unsigned lub maska przy potędze dwójki.")
+             expect="""−7 % 4 = −3 w C (znak dzielnej, obcinanie ku zeru); poprawka: dodać rozmiar tylko gdy r < 0 (bezwarunkowe podwójne modulo przepełnia int), unsigned lub maska przy potędze dwójki.
+
+Dodatkowo, pojęcia kluczowe w tej odpowiedzi: od −3 do 3, od -3 do 3, zakres, poza tablic.""")
 ]
 
 

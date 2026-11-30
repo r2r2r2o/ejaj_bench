@@ -202,7 +202,15 @@ class Interpreter:
         if low == "repeat":
             times = self._value(env)
             block = self._collect_block()
-            for _ in range(int(times)):
+            count = int(times)  # zachowaj dotychczasową konwersję i jej błędy
+            if not block:
+                # Puste ciało nie zużywa kroków _statement; bez tej ścieżki
+                # dowolnie wiele iteracji omija MAX_STEPS. Zachowaj kontrolę
+                # głębokości, którą pierwsze wejście do bloku by wykonało.
+                if count > 0 and depth + 1 > MAX_DEPTH:
+                    raise LogoError("przekroczono limit rekurencji")
+                return
+            for _ in range(count):
                 self._run_tokens(block, env, depth + 1)
             return
         if low in ("print", "show"):
@@ -284,7 +292,11 @@ class Interpreter:
 
 
 def run_logo(source: str) -> dict:
-    """Uruchamia program Logo; zwraca {ok, error, segments, final, lengths}. Nigdy nie rzuca."""
+    """Uruchamia program Logo, zwracając ok/error i geometrię albo wyjątek.
+
+    Łapie tylko LogoError. Nie gwarantuje braku wyjątków ani tego, że ok=True
+    oznacza skończone współrzędne: nie gwarantuje skończoności geometrii.
+    """
     try:
         turtle = Interpreter(source).run()
     except LogoError as exc:

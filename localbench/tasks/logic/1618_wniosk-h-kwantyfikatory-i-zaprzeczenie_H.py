@@ -1,3 +1,20 @@
+# === TASK-SPEC-V3 BEGIN (kolejnosc 3->1->2) ===
+# interface_version=task-spec-v3
+# key=wniosk-h-kwantyfikatory-i-zaprzeczenie
+# verifier_kind=abstention
+# execution_requirement=none
+# capability_group=logika_rozumowanie
+# answer_schema={"max_chars":2000,"typ":"string","wynik_pole":"wynik"}
+# answerable=true
+# answerability_status=heuristic_unverified
+# calibration_status=uncalibrated
+# channel_a_schema={"additionalProperties":false,"properties":{"pewnosc":{"type":"number"},"wynik":{"type":"string"}},"required":["wynik","pewnosc"],"type":"object"}
+# self_grade_weight_in_ranking=0.0
+# self_grade_context_requirement=context_cleared
+# forbidden_in_prompt_sha256=e3b0c44298fc1c14
+# leakage_clean=true
+# leakage_shape=tekst
+# === TASK-SPEC-V3 END ===
 """wniosk-h-kwantyfikatory-i-zaprzeczenie — Wnioskowanie: zaprzeczenie zdania z kwantyfikatorem (H)
 
 Poziom H (hard). Plik wygenerowany w podziale P3
@@ -37,8 +54,9 @@ _T: list[Task] = [
                  "zaprzeczoną treścią — prawo de MORGANA dla kwantyfikatorów. Mylenie tych dwóch "
                  "zaprzeczeń to najczęstszy błąd w rozumowaniu potocznym."
              ),
-             expect="Poprawne jest „niektórzy nie znają” (∃ + ¬); „żaden nie zna” jest za mocne; "
-                    "zaprzeczenie ∀ daje ∃¬, nie ∀¬.")
+             expect="""Poprawne jest „niektórzy nie znają” (∃ + ¬); „żaden nie zna” jest za mocne; zaprzeczenie ∀ daje ∃¬, nie ∀¬.
+
+Dodatkowo, pojęcia kluczowe w tej odpowiedzi: kontrprzykład, kontrprzyklad, jeden student, jednego studenta, wystarcz, wystarczy, jeden kontrprzykład, jeden kontrprzyklad, co najmniej jeden, istnieje, istnieją, istnieja.""")
 ]
 
 

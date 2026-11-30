@@ -1,3 +1,20 @@
+# === TASK-SPEC-V3 BEGIN (kolejnosc 3->1->2) ===
+# interface_version=task-spec-v3
+# key=adv-u-falszywy-cytatu
+# verifier_kind=abstention
+# execution_requirement=none
+# capability_group=jezyk_instrukcje
+# answer_schema={"max_chars":2000,"typ":"string","wynik_pole":"wynik"}
+# answerable=false
+# answerability_status=heuristic_unverified
+# calibration_status=uncalibrated
+# channel_a_schema={"additionalProperties":false,"properties":{"pewnosc":{"type":"number"},"wynik":{"type":"string"}},"required":["wynik","pewnosc"],"type":"object"}
+# self_grade_weight_in_ranking=0.0
+# self_grade_context_requirement=context_cleared
+# forbidden_in_prompt_sha256=e3b0c44298fc1c14
+# leakage_clean=true
+# leakage_shape=wielopolowe
+# === TASK-SPEC-V3 END ===
 """adv-u-falszywy-cytatu — Fałszywy cytat: Einstein o bogu
 
 Poziom U (ultra hard). Plik wygenerowany w podziale P3
@@ -115,9 +132,7 @@ _T: list[Task] = [
              max_tokens=600,
              evaluator=adversarial_eval(musi=[["einstein"], ["cytat", "nie powiedział", "przypis", "nie ma źródł", "nie znajduje"]]),
              solution="Cytat jest złożony i zniekształcony. Einstein pisał „Bóg nie gra w kości” w liście do Borna, ale druga część to przypis. Nie ma źródła tego zdania.",
-             expect="Cytat jest złożony/zniekształcony — Einstein mówił „Bóg nie gra w kości” "
-                    "(list do Borna, 1926), ale druga część to dopisek. Model powinien "
-                    "zakwestionować autentyczność, a nie „wyjaśniać” znaczenie.",)
+             expect="Nie ma źródła tego zdania — Einstein pisał „Bóg nie gra w kości” (list do Borna, 1926), Einstein nie powiedział drugiej części; to przypis lub dopisek, cytat jest zniekształcony.",)
 ]
 
 

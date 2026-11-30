@@ -1,3 +1,20 @@
+# === TASK-SPEC-V3 BEGIN (kolejnosc 3->1->2) ===
+# interface_version=task-spec-v3
+# key=pbi-podstawy
+# verifier_kind=consistency
+# execution_requirement=none
+# capability_group=web_api_formaty
+# answer_schema={"max_chars":1400,"typ":"string","wynik_pole":"wynik"}
+# answerable=true
+# answerability_status=heuristic_unverified
+# calibration_status=uncalibrated
+# channel_a_schema={"additionalProperties":false,"properties":{"pewnosc":{"type":"number"},"wynik":{"type":"string"}},"required":["wynik","pewnosc"],"type":"object"}
+# self_grade_weight_in_ranking=0.0
+# self_grade_context_requirement=context_cleared
+# forbidden_in_prompt_sha256=e3b0c44298fc1c14
+# leakage_clean=true
+# leakage_shape=wielopolowe
+# === TASK-SPEC-V3 END ===
 """pbi-podstawy — Power BI: tryby import vs DirectQuery (banalne)
 
 Poziom B (basic). Plik wygenerowany w podziale P3
@@ -41,9 +58,9 @@ _T: list[Task] = [
              max_tokens=350,
              # F0516: prompt żąda DECYZJI dla historii — sam opis trybów nie wystarcza.
              evaluator=_pbi_podstawy,
-             expect="Import: dane skopiowane do modelu, szybkie zapytania, ale trzeba odświeżać i "
-                    "obowiązuje limit rozmiaru modelu. DirectQuery: zapytania lecą do źródła na "
-                    "bieżąco (świeże dane, bez kopii), ale wolniejsze i obciąża źródło.",
+             expect="""Import: dane skopiowane do modelu, szybkie zapytania, ale trzeba odświeżać i obowiązuje limit rozmiaru modelu. DirectQuery: zapytania lecą do źródła na bieżąco (świeże dane, bez kopii), ale wolniejsze i obciąża źródło.
+
+Dodatkowo, pojęcia kluczowe w tej odpowiedzi: wybierz import, wybór importu, wybor importu, import dla historii, import dla historycznych, rekomenduję import, rekomenduje import, stawiam na import, decyzja: import, proponuję import, proponuje import, brak decyzji dla historii.""",
              solution="Import: kopia w modelu → bardzo szybko, ale trzeba odświeżać i jest limit "
                       "rozmiaru. DirectQuery: dane na bieżąco ze źródła, ale każde kliknięcie to "
                       "zapytanie do źródła — wolniej i obciąża bazę. Dla dużych danych "

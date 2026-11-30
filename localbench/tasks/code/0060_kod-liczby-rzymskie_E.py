@@ -1,3 +1,20 @@
+# === TASK-SPEC-V3 BEGIN (kolejnosc 3->1->2) ===
+# interface_version=task-spec-v3
+# key=kod-liczby-rzymskie
+# verifier_kind=exec
+# execution_requirement=always
+# capability_group=kod_python_dane
+# answer_schema={"max_chars":2000,"typ":"string","wynik_pole":"wynik"}
+# answerable=true
+# answerability_status=heuristic_unverified
+# calibration_status=uncalibrated
+# channel_a_schema={"additionalProperties":false,"properties":{"pewnosc":{"type":"number"},"wynik":{"type":"string"}},"required":["wynik","pewnosc"],"type":"object"}
+# self_grade_weight_in_ranking=0.0
+# self_grade_context_requirement=context_cleared
+# forbidden_in_prompt_sha256=e3b0c44298fc1c14
+# leakage_clean=true
+# leakage_shape=kod
+# === TASK-SPEC-V3 END ===
 """kod-liczby-rzymskie — Liczby rzymskie w obie strony
 
 Poziom E (easy). Plik wygenerowany w podziale P3
@@ -48,7 +65,25 @@ def from_roman(s):
         total += -v if i + 1 < len(s) and vals[s[i + 1]] > v else v
     return total
 """,
-        expect="MCMXCIV = 1994",
+        expect="""
+VALUES = [('M',1000),('CM',900),('D',500),('CD',400),('C',100),('XC',90),('L',50),('XL',40),('X',10),('IX',9),('V',5),('IV',4),('I',1)]
+
+def to_roman(n):
+    out = ''
+    for sym, val in VALUES:
+        while n >= val:
+            out += sym
+            n -= val
+    return out
+
+def from_roman(s):
+    vals = {'I':1,'V':5,'X':10,'L':50,'C':100,'D':500,'M':1000}
+    total = 0
+    for i, ch in enumerate(s):
+        v = vals[ch]
+        total += -v if i + 1 < len(s) and vals[s[i + 1]] > v else v
+    return total
+""",
     )
 ]
 

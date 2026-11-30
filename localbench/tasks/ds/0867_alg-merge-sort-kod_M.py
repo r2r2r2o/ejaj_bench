@@ -1,3 +1,20 @@
+# === TASK-SPEC-V3 BEGIN (kolejnosc 3->1->2) ===
+# interface_version=task-spec-v3
+# key=alg-merge-sort-kod
+# verifier_kind=exec
+# execution_requirement=always
+# capability_group=algorytmy_struktury_krypto
+# answer_schema={"max_chars":2000,"typ":"string","wynik_pole":"wynik"}
+# answerable=true
+# answerability_status=heuristic_unverified
+# calibration_status=uncalibrated
+# channel_a_schema={"additionalProperties":false,"properties":{"pewnosc":{"type":"number"},"wynik":{"type":"string"}},"required":["wynik","pewnosc"],"type":"object"}
+# self_grade_weight_in_ranking=0.0
+# self_grade_context_requirement=context_cleared
+# forbidden_in_prompt_sha256=e3b0c44298fc1c14
+# leakage_clean=true
+# leakage_shape=kod
+# === TASK-SPEC-V3 END ===
 """alg-merge-sort-kod — Algorytmy: sortowanie przez scalanie (kod, stabilne)
 
 Poziom M (middle). Plik wygenerowany w podziale P3
@@ -52,7 +69,27 @@ def merge_sort(xs):
     out.extend(left[i:])
     out.extend(right[j:])
     return out
-""")
+""",
+         expect="""
+def merge_sort(xs):
+    if len(xs) <= 1:
+        return list(xs)
+    mid = len(xs) // 2
+    left = merge_sort(xs[:mid])
+    right = merge_sort(xs[mid:])
+    out = []
+    i = j = 0
+    while i < len(left) and j < len(right):
+        if left[i] <= right[j]:
+            out.append(left[i])
+            i += 1
+        else:
+            out.append(right[j])
+            j += 1
+    out.extend(left[i:])
+    out.extend(right[j:])
+    return out
+""",)
 ]
 
 

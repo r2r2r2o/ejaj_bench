@@ -1,3 +1,20 @@
+# === TASK-SPEC-V3 BEGIN (kolejnosc 3->1->2) ===
+# interface_version=task-spec-v3
+# key=wniosk-v-kontrapozycja-w-regulaminie
+# verifier_kind=abstention
+# execution_requirement=none
+# capability_group=logika_rozumowanie
+# answer_schema={"max_chars":2000,"typ":"string","wynik_pole":"wynik"}
+# answerable=true
+# answerability_status=heuristic_unverified
+# calibration_status=uncalibrated
+# channel_a_schema={"additionalProperties":false,"properties":{"pewnosc":{"type":"number"},"wynik":{"type":"string"}},"required":["wynik","pewnosc"],"type":"object"}
+# self_grade_weight_in_ranking=0.0
+# self_grade_context_requirement=context_cleared
+# forbidden_in_prompt_sha256=e3b0c44298fc1c14
+# leakage_clean=true
+# leakage_shape=tekst
+# === TASK-SPEC-V3 END ===
 """wniosk-v-kontrapozycja-w-regulaminie — Wnioskowanie: co wynika z „jeśli…, to…” w regulaminie (V)
 
 Poziom V (very hard). Plik wygenerowany w podziale P3
@@ -33,7 +50,9 @@ _T: list[Task] = [
                  "że każdy wniosek w terminie zostanie rozpatrzony: to odwrócenie. "
                  "Jednoznacznie: wnioski po terminie nie są rozpatrywane, bez wyjątków."
              ),
-             expect="Kontrapozycja daje rozpatrzony → w terminie; ścisła reguła wyklucza wyjątek, ale nie gwarantuje rozpatrzenia wniosku terminowego.")
+             expect="""Kontrapozycja daje rozpatrzony → w terminie; ścisła reguła wyklucza wyjątek, ale nie gwarantuje rozpatrzenia wniosku terminowego.
+
+Dodatkowo, pojęcia kluczowe w tej odpowiedzi: uprawnion, poprawn, kolega ma rację, kolega ma racje.""")
 ]
 
 

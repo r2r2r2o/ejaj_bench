@@ -1,3 +1,20 @@
+# === TASK-SPEC-V3 BEGIN (kolejnosc 3->1->2) ===
+# interface_version=task-spec-v3
+# key=docker-u-sekrety-w-obrazie
+# verifier_kind=rubric_judge
+# execution_requirement=none
+# capability_group=infra_chmura_devops
+# answer_schema={"max_chars":2000,"typ":"string","wynik_pole":"wynik"}
+# answerable=true
+# answerability_status=heuristic_unverified
+# calibration_status=uncalibrated
+# channel_a_schema={"additionalProperties":false,"properties":{"pewnosc":{"type":"number"},"wynik":{"type":"string"}},"required":["wynik","pewnosc"],"type":"object"}
+# self_grade_weight_in_ranking=0.0
+# self_grade_context_requirement=context_cleared
+# forbidden_in_prompt_sha256=e3b0c44298fc1c14
+# leakage_clean=true
+# leakage_shape=tekst
+# === TASK-SPEC-V3 END ===
 """docker-u-sekrety-w-obrazie — Docker: sekrety w obrazie (ultra hard)
 
 Poziom U (ultra hard). Plik wygenerowany w podziale P3
@@ -33,7 +50,9 @@ _T: list[Task] = [
                  "w RUNTIME (zmienne środowiskowe z secrets managera) lub Vault/SSM. Nigdy nie "
                  "commitujemy sekretów do GIT-a ani nie wkładamy ich w ARG/ENV."
              ),
-             expect="rm nie usuwa z poprzedniej warstwy; obrócić klucz; BuildKit secret mount + runtime.")
+             expect="""rm nie usuwa z poprzedniej warstwy; obrócić klucz; BuildKit secret mount + runtime.
+
+Dodatkowo, pojęcia kluczowe w tej odpowiedzi: nadpisanie tagu, nowy tag, wypchni, registry, stary obraz, wyciekł, wyciekl, nie commituj, nigdy w repo, git, secrets manager, vault, ssm.""")
 ]
 
 

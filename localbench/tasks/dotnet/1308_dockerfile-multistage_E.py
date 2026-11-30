@@ -1,3 +1,20 @@
+# === TASK-SPEC-V3 BEGIN (kolejnosc 3->1->2) ===
+# interface_version=task-spec-v3
+# key=dockerfile-multistage
+# verifier_kind=rubric_judge
+# execution_requirement=none
+# capability_group=infra_chmura_devops
+# answer_schema={"max_chars":2000,"typ":"string","wynik_pole":"wynik"}
+# answerable=true
+# answerability_status=heuristic_unverified
+# calibration_status=uncalibrated
+# channel_a_schema={"additionalProperties":false,"properties":{"pewnosc":{"type":"number"},"wynik":{"type":"string"}},"required":["wynik","pewnosc"],"type":"object"}
+# self_grade_weight_in_ranking=0.0
+# self_grade_context_requirement=context_cleared
+# forbidden_in_prompt_sha256=e3b0c44298fc1c14
+# leakage_clean=true
+# leakage_shape=wielopolowe
+# === TASK-SPEC-V3 END ===
 """dockerfile-multistage — Dockerfile: build wieloetapowy i mały obraz
 
 Poziom E (easy). Plik wygenerowany w podziale P3
@@ -55,10 +72,7 @@ _T: list[Task] = [
                  ['nie-root', 'mniejsza powierzchnia', 'mniejsze ryzyko', 'bez uprawnień roota'],
                  ['mniejszy obraz', 'mniejszy rozmiar', 'kilkaset mb', 'kilka mb', 'smuklejsz'],
              ])),
-             expect="Etap 1 (`FROM node:20 AS builder`) instaluje zależności i buduje artefakt. "
-                    "Etap 2 (`FROM node:20-slim`) kopiuje tylko wynik przez `COPY --from=builder`. "
-                    "Dzięki temu w obrazie nie ma kompilatorów i dev-dependencji (mniejszy obraz, "
-                    "mniejsza powierzchnia ataku). `USER` uruchamia proces jako nie-root.",
+             expect="FROM node:20 AS builder\nWORKDIR /app\nCOPY package*.json ./\nRUN npm ci && npm run build\n\nFROM node:20-slim\nWORKDIR /app\nCOPY --from=builder /app/dist ./dist\nUSER node\nCMD [\"node\", \"dist/index.js\"]\n\nCOPY --from=builder bierze tylko wynik (bez toolchaina i dev-dependencji): w obrazie nie ma kompilatora. Obraz to niezmienny szablon (read-only) — uruchomiony kontener dostaje zapisywalną warstwę. `USER` node uruchamia proces jako nie-root, więc mniejsza powierzchnia ataku. Slim daje mniejszy obraz i mniejszy rozmiar całości.",
              solution='FROM node:20 AS builder\nWORKDIR /app\nCOPY package*.json ./\nRUN npm ci && npm run build\n\nFROM node:20-slim\nWORKDIR /app\nCOPY --from=builder /app/dist ./dist\nCOPY --from=builder /app/node_modules ./node_modules\nUSER node\nCMD ["node","dist/index.js"]\n\nCOPY --from bierze tylko wynik z etapu budowania: w obrazie nie ma toolchaina, a baza slim daje mniejszy obraz i mniejszy rozmiar calosci. USER node uruchamia jako nie-root, wiec mniejsza powierzchnia ataku. Obraz jest niezmienny i tylko do odczytu, a uruchomienie dokłada warstwe zapisywalna, dlatego obraz jest szablonem, a kontener to uruchomiona kopia.')
 ]
 

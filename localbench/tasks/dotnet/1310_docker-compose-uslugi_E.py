@@ -1,3 +1,20 @@
+# === TASK-SPEC-V3 BEGIN (kolejnosc 3->1->2) ===
+# interface_version=task-spec-v3
+# key=docker-compose-uslugi
+# verifier_kind=rubric_judge
+# execution_requirement=none
+# capability_group=infra_chmura_devops
+# answer_schema={"max_chars":2000,"typ":"string","wynik_pole":"wynik"}
+# answerable=true
+# answerability_status=heuristic_unverified
+# calibration_status=uncalibrated
+# channel_a_schema={"additionalProperties":false,"properties":{"pewnosc":{"type":"number"},"wynik":{"type":"string"}},"required":["wynik","pewnosc"],"type":"object"}
+# self_grade_weight_in_ranking=0.0
+# self_grade_context_requirement=context_cleared
+# forbidden_in_prompt_sha256=e3b0c44298fc1c14
+# leakage_clean=true
+# leakage_shape=wielopolowe
+# === TASK-SPEC-V3 END ===
 """docker-compose-uslugi — docker compose: dwie usługi i sieć
 
 Poziom E (easy). Plik wygenerowany w podziale P3
@@ -111,9 +128,7 @@ _T: list[Task] = [
                  ['service_healthy', 'czeka na zdrowie', 'zdrowie kontenera', 'zależność od stanu'],
                  ['nazwany wolumen', 'named volume', 'zarządzany przez docker', 'zarzadzany przez docker'],
              ])),
-             expect="Usługi w jednej sieci domyślnej rozwiązują się po nazwie serwisu (`db`), więc "
-                    "connection string to `Host=db`. `depends_on: condition: service_healthy` "
-                    "czeka na healthcheck. Wolumen nazwany trzyma dane po `docker compose down`.",
+             expect="services:\n  app:\n    environment:\n      - ConnectionStrings__db=Host=db;Database=app;Username=app\n    depends_on:\n      db:\n        condition: service_healthy\n  db:\n    image: postgres:16\n    env_file: .env\n    volumes:\n      - pgdata:/var/lib/postgresql/data\n    healthcheck:\n      test: [\"CMD-SHELL\", \"pg_isready -U app\"]\n      interval: 5s\nvolumes:\n  pgdata:\nW sieci compose działa wbudowany DNS: nazwa serwisu `db` jest nazwą hosta — nazwa usługi jest nazwą hosta. `depends_on` z warunkiem service_healthy pilnuje zdrowia kontenera zanim aplikacja ruszy. Dane trzyma nazwany wolumen (named volume). Hasło bierze się z pliku `.env` lub POSTGRES_PASSWORD=${POSTGRES_PASSWORD}.",
              solution="services:\n  app:\n    build: .\n    environment:\n      - ConnectionStrings__db=Host=db;Database=app;Username=app\n"
                       "    depends_on:\n      db:\n        condition: service_healthy\n  db:\n    image: postgres:16\n"
                       "    env_file: .env\n    volumes:\n      - pgdata:/var/lib/postgresql/data\n"

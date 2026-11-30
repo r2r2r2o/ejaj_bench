@@ -1,3 +1,20 @@
+# === TASK-SPEC-V3 BEGIN (kolejnosc 3->1->2) ===
+# interface_version=task-spec-v3
+# key=dane-sql-cte
+# verifier_kind=exec
+# execution_requirement=always
+# capability_group=kod_python_dane
+# answer_schema={"max_chars":2000,"typ":"string","wynik_pole":"wynik"}
+# answerable=true
+# answerability_status=heuristic_unverified
+# calibration_status=uncalibrated
+# channel_a_schema={"additionalProperties":false,"properties":{"pewnosc":{"type":"number"},"wynik":{"type":"string"}},"required":["wynik","pewnosc"],"type":"object"}
+# self_grade_weight_in_ranking=0.0
+# self_grade_context_requirement=context_cleared
+# forbidden_in_prompt_sha256=e3b0c44298fc1c14
+# leakage_clean=true
+# leakage_shape=kod
+# === TASK-SPEC-V3 END ===
 """dane-sql-cte — SQL: CTE + okno
 
 Poziom M (middle). Plik wygenerowany w podziale P3
@@ -27,7 +44,12 @@ INSERT INTO zamowienia VALUES
 """,
         sql_expected=[("Ala", "2024-02-01", 250.0), ("Bob", "2024-04-01", 70.0), ("Cyd", "2024-05-01", 500.0)],
         solution="WITH ranked AS (\n  SELECT z.klient_id, z.data, z.kwota,\n         ROW_NUMBER() OVER (PARTITION BY z.klient_id ORDER BY z.kwota DESC) AS rn\n  FROM zamowienia z\n)\nSELECT k.imie, r.data, r.kwota FROM ranked r JOIN klienci k ON k.id = r.klient_id WHERE r.rn = 1;",
-        expect="Ala 250, Bob 70, Cyd 500",
+        expect="""WITH ranked AS (
+  SELECT z.klient_id, z.data, z.kwota,
+         ROW_NUMBER() OVER (PARTITION BY z.klient_id ORDER BY z.kwota DESC) AS rn
+  FROM zamowienia z
+)
+SELECT k.imie, r.data, r.kwota FROM ranked r JOIN klienci k ON k.id = r.klient_id WHERE r.rn = 1;""",
     )
 ]
 

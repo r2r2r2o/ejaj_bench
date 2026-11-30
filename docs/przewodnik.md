@@ -160,9 +160,12 @@ testami pytest i `description`. Ocena: po naprawie agenta testy muszą przechodz
 - Dla LM Studio ≥ 0.3.6 można mierzyć przez natywne `/api/v0/chat/completions`
   (`stats.tokens_per_second`, `stats.time_to_first_token`) i `/api/v0/tokenize` —
   harness wykrywa to raz na klienta, nie per zadanie.
-- Izolacja kontekstu: harness czyści kontekst przed zadaniem (erase + `cache_prompt=false`);
-  dla LM Studio nie ma dowodu, że slot został wyczyszczony (`context_cleared_tasks`
-  w raporcie to pokaże). Porównuj modele mierzące się tą samą ścieżką.
+- Izolacja kontekstu: harness wysyła nowe rozmowy i próbuje resetu, jeśli
+  rozpoznano odpowiednie API. Brak potwierdzenia erase nie dowodzi czystego KV;
+  serwerowa deklaracja też nie jest niezależnym audytem. `cache_prompt=false`
+  jest wysyłane w ścieżce `/v1/chat/completions`, ale nie w natywnym
+  `/api/v0/chat/completions`; także wysłanie parametru nie dowodzi jego obsługi.
+  Identyczna ścieżka modeli sama nie gwarantuje porównywalności.
 
 ## 7. Windows i WSL2
 
@@ -172,8 +175,9 @@ testami pytest i `description`. Ocena: po naprawie agenta testy muszą przechodz
 - **Natywny Windows**: ocena statyczna działa; kod modelu nie jest wykonywany.
   Zadania C/C++ kompilują się tylko do poziomu statycznego/pomijane.
 - **WSL2**: skopiuj repo na linuksowy filesystem (nie `/mnt/c`), użyj
-  `tools/uruchom_wsl.py` jako launchera (kopiuje śledzone pliki, tworzy venv,
-  uruchamia pełną bramkę/przebieg). Wymagany WSL2 z kernelem wspierającym
+  `tools/uruchom_wsl.py` jako launchera (kopiuje bieżącą zawartość śledzonych
+  plików, dopełnia ją o moduły runtime v3 i jego jawne zależności, tworzy venv).
+  Dane sesji i wyniki nie trafiają do migawki źródłowej. Wymagany WSL2 z kernelem wspierającym
   użytkownika-przestrzenie nazw i `setpriv` z Landlock/seccomp — decyduje
   wynik `python -m localbench sandbox`.
 - LM Studio na Windows + WSL2: `127.0.0.1` w WSL to sam Linux; użyj adresu bramy

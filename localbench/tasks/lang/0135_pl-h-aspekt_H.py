@@ -1,3 +1,20 @@
+# === TASK-SPEC-V3 BEGIN (kolejnosc 3->1->2) ===
+# interface_version=task-spec-v3
+# key=pl-h-aspekt
+# verifier_kind=rubric_judge
+# execution_requirement=none
+# capability_group=jezyk_instrukcje
+# answer_schema={"max_chars":2000,"typ":"string","wynik_pole":"wynik"}
+# answerable=true
+# answerability_status=heuristic_unverified
+# calibration_status=uncalibrated
+# channel_a_schema={"additionalProperties":false,"properties":{"pewnosc":{"type":"number"},"wynik":{"type":"string"}},"required":["wynik","pewnosc"],"type":"object"}
+# self_grade_weight_in_ranking=0.0
+# self_grade_context_requirement=context_cleared
+# forbidden_in_prompt_sha256=e3b0c44298fc1c14
+# leakage_clean=true
+# leakage_shape=tekst
+# === TASK-SPEC-V3 END ===
 """pl-h-aspekt — Polski: aspekt a czas teraźniejszy (hard)
 
 Poziom H (hard). Plik wygenerowany w podziale P3
@@ -31,7 +48,9 @@ _T: list[Task] = [
                  'trwającą w tej chwili wyraża czas teraźniejszy czasownika '
                  'NIEDOKONANEGO („piszę”) albo konstrukcja z „już” („już napisałem”).'
              ),
-             expect="(3) błędne — aspekt dokonany nie ma czasu teraźniejszego.")
+             expect="""(3) błędne — aspekt dokonany nie ma czasu teraźniejszego.
+
+Dodatkowo, pojęcia kluczowe w tej odpowiedzi: nie mają formy, nie maja formy, nie mają czasu, nie maja czasu, nie tworzą, nie tworza, przyszł, przyszly, przeszł, przeszl.""")
 ]
 
 

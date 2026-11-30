@@ -1,3 +1,20 @@
+# === TASK-SPEC-V3 BEGIN (kolejnosc 3->1->2) ===
+# interface_version=task-spec-v3
+# key=edge-druga-najwieksza
+# verifier_kind=exec
+# execution_requirement=always
+# capability_group=kod_python_dane
+# answer_schema={"max_chars":2000,"typ":"string","wynik_pole":"wynik"}
+# answerable=true
+# answerability_status=heuristic_unverified
+# calibration_status=uncalibrated
+# channel_a_schema={"additionalProperties":false,"properties":{"pewnosc":{"type":"number"},"wynik":{"type":"string"}},"required":["wynik","pewnosc"],"type":"object"}
+# self_grade_weight_in_ranking=0.0
+# self_grade_context_requirement=context_cleared
+# forbidden_in_prompt_sha256=e3b0c44298fc1c14
+# leakage_clean=true
+# leakage_shape=kod
+# === TASK-SPEC-V3 END ===
 """edge-druga-najwieksza — Edge case: druga największa liczba
 
 Poziom H (hard). Plik wygenerowany w podziale P3
@@ -34,7 +51,16 @@ _test()
         elif x != m1 and (m2 is None or x > m2):
             m2 = x
     return m2
-""")
+""",
+         expect="""def second_max(xs):
+    m1 = m2 = None
+    for x in xs:
+        if m1 is None or x > m1:
+            m1, m2 = x, m1
+        elif x != m1 and (m2 is None or x > m2):
+            m2 = x
+    return m2
+""",)
 ]
 
 

@@ -1,3 +1,20 @@
+# === TASK-SPEC-V3 BEGIN (kolejnosc 3->1->2) ===
+# interface_version=task-spec-v3
+# key=anom-v-odchylenie-jednej-metryki
+# verifier_kind=abstention
+# execution_requirement=none
+# capability_group=logika_rozumowanie
+# answer_schema={"max_chars":2000,"typ":"string","wynik_pole":"wynik"}
+# answerable=true
+# answerability_status=heuristic_unverified
+# calibration_status=uncalibrated
+# channel_a_schema={"additionalProperties":false,"properties":{"pewnosc":{"type":"number"},"wynik":{"type":"string"}},"required":["wynik","pewnosc"],"type":"object"}
+# self_grade_weight_in_ranking=0.0
+# self_grade_context_requirement=context_cleared
+# forbidden_in_prompt_sha256=e3b0c44298fc1c14
+# leakage_clean=true
+# leakage_shape=tekst
+# === TASK-SPEC-V3 END ===
 """anom-v-odchylenie-jednej-metryki — Anomalie: jedna metryka szaleje, reszta milczy (V)
 
 Poziom V (very hard). Plik wygenerowany w podziale P3
@@ -47,8 +64,9 @@ _T: list[Task] = [
                  "dopiero POTWIERDZIĆ, że to szum — wtedy podnosić próg. Podnoszenie progu "
                  "jako pierwszy odruch to trenowanie siebie, żeby nie widzieć problemów."
              ),
-             expect="Sprawdzić mianownik i małą próbę, definicję błędu, natychmiastowe odrzucenia "
-                    "i rozkład po endpointach — dopiero potem próg.")
+             expect="""Sprawdzić mianownik i małą próbę, definicję błędu, natychmiastowe odrzucenia i rozkład po endpointach — dopiero potem próg.
+
+Dodatkowo, pojęcia kluczowe w tej odpowiedzi: próbkowan, probkowan, agregacj, zliczan, licznik, licznik, klient, retry, ponowieni, ponowien, jedno żądanie, jedno zadanie.""")
 ]
 
 

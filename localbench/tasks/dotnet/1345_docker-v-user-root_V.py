@@ -1,3 +1,20 @@
+# === TASK-SPEC-V3 BEGIN (kolejnosc 3->1->2) ===
+# interface_version=task-spec-v3
+# key=docker-v-user-root
+# verifier_kind=rubric_judge
+# execution_requirement=none
+# capability_group=infra_chmura_devops
+# answer_schema={"max_chars":2000,"typ":"string","wynik_pole":"wynik"}
+# answerable=true
+# answerability_status=heuristic_unverified
+# calibration_status=uncalibrated
+# channel_a_schema={"additionalProperties":false,"properties":{"pewnosc":{"type":"number"},"wynik":{"type":"string"}},"required":["wynik","pewnosc"],"type":"object"}
+# self_grade_weight_in_ranking=0.0
+# self_grade_context_requirement=context_cleared
+# forbidden_in_prompt_sha256=e3b0c44298fc1c14
+# leakage_clean=true
+# leakage_shape=tekst
+# === TASK-SPEC-V3 END ===
 """docker-v-user-root — Docker: proces jako root i jego skutki (very hard)
 
 Poziom V (very hard). Plik wygenerowany w podziale P3
@@ -39,7 +56,9 @@ _T: list[Task] = [
                  'uprawnienia jądra (capabilities) mogą być szerokie — dlatego stosuje '
                  'się też `--cap-drop`, `read-only` i user namespaces.'
              ),
-             expect="Katalog roota; chown przed USER; USER zmniejsza szkody, ale nie izoluje od jądra.")
+             expect="""Katalog roota; chown przed USER; USER zmniejsza szkody, ale nie izoluje od jądra.
+
+Dodatkowo, pojęcia kluczowe w tej odpowiedzi: capabilities, cap_add, uprawnienia jądra, uprawnienia jadra, root w kontenerze.""")
 ]
 
 

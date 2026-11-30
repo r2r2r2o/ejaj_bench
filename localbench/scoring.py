@@ -5,6 +5,8 @@ normalizuje `score` i `level`.
 """
 from __future__ import annotations
 
+import math
+
 from .tasks import CODING_DOMAINS, LANGUAGE_DOMAINS
 
 
@@ -17,14 +19,12 @@ PASS_THRESHOLD = 2 / 3
 # więcej niż banalne. Skala wagi 1..4 (B=1, E=1.5, M=2, H=3, V=3.5, U=4), a do
 # wyniku wchodzi PIERWIASTEK wagi — świadoma decyzja, nie liniowość:
 #
-#   * liniowo (w=4 dla U, w=1 dla B) daje stosunek 4:1 na jednym zadaniu, więc
-#     model, który zawali wszystkie U, ale zaliczy B, wychodzi z sensownym
-#     wynikiem — dokładnie odwrotnie niż chcemy mierzyć,
-#   * pierwiastek daje 2:1, ale nadal rośnie z każdym poziomem i utrzymuje
-#     proporcję 4:2.25:1.44:1 między U a B,
-#   * dodatkowo waga NIE może zdominować całości: przy 1097 zadaniach U jest
-#     ~100, więc liniowe 4× dałoby im ~27% wpływu mimo 9% udziału — pierwiastek
-#     daje ~18%, czyli mocniej niż udział, ale bez przewrotu.
+#   * liniowe wagi U:B dają stosunek 4:1; pierwiastkowe dają 2:1.
+#     Dla U/V/H/M/E/B współczynniki to odpowiednio około
+#     2.000/1.871/1.732/1.414/1.225/1.000, nadal rosnące z poziomem.
+#   * Dla fikcyjnego zestawu 100 U i 997 B udział możliwych punktów U wynosi
+#     około 28.63% przy wagach liniowych i 16.71% po pierwiastku. Jest to
+#     przykład zależny od składu zestawu, nie ogólne ograniczenie dominacji.
 #
 LEVEL_WEIGHT = {1: 1.0, 2: 1.5, 3: 2.0, 4: 3.0, 5: 3.5, 6: 4.0}
 
@@ -117,6 +117,92 @@ def weighted_pct(records: list[dict]) -> tuple[float, float, float]:
     punkty = sum(effective_score(r.get("score"), r.get("level")) for r in records)
     mozliwe = sum(weight_factor(r.get("level")) for r in records)
     return (100.0 * punkty / mozliwe if mozliwe else 0.0), punkty, mozliwe
+
+
+# ------------------------------------------------------- v3: OSOBNA samoocena
+# Twarda zasada: te funkcje czytają WYŁĄCZNIE pola `self_grade_*` i nigdy
+# nie mieszają ich z `score`, `pct`, `max` ani z wagą rankingu jakości.
+def self_grade_value(rec: dict) -> float | None:
+    raw = rec.get("self_grade_pct")
+    if isinstance(raw, bool):
+        return None
+    try:
+        v = float(raw)
+    except (TypeError, ValueError, OverflowError):
+        return None
+    if not math.isfinite(v) or not 0.0 <= v <= 100.0:
+        return None
+    return v
+
+
+def self_grade_numeric_count(records: list[dict]) -> int:
+    """Liczba wartości przyjętych przez filtr średniej, nie pomiar jakości."""
+    return sum(not r.get("error") and self_grade_value(r) is not None for r in records)
+
+
+def _self_grade_signed_mean(records: list[dict], field: str) -> float | None:
+    """Średnia diagnostyki różnic w [-1,1], bez booli i niepoprawnych liczb."""
+    values = []
+    for record in records:
+        raw = record.get(field)
+        if isinstance(raw, bool) or not isinstance(raw, (int, float)):
+            continue
+        try:
+            value = float(raw)
+        except (TypeError, ValueError, OverflowError):
+            continue
+        if math.isfinite(value) and -1.0 <= value <= 1.0:
+            values.append(value)
+    return round(sum(values) / len(values), 4) if values else None
+
+
+def self_grade_weighted_pct(records: list[dict]) -> float | None:
+    """Skumulowana samoocena wg skali trudności: 100·Σ(s_i·w_i)/Σw_i.
+
+    `w_i = sqrt(LEVEL_WEIGHT[level])` — ta sama waga co w jakości, ale
+    Licznik to SAMOOCENA, nie `score`. Wynik ma wagę 0 w rankingu.
+    """
+    licznik = 0.0
+    mianownik = 0.0
+    for r in records:
+        if r.get("error"):
+            continue
+        v = self_grade_value(r)
+        if v is None:
+            continue
+        w = weight_factor(r.get("level"))
+        licznik += (v / 100.0) * w
+        mianownik += w
+    return round(100.0 * licznik / mianownik, 2) if mianownik else None
+
+
+def self_grade_mean_pct(records: list[dict]) -> float | None:
+    vals = [self_grade_value(r) for r in records if not r.get("error")]
+    vals = [v for v in vals if v is not None]
+    return round(sum(vals) / len(vals), 2) if vals else None
+
+
+def self_grade_by_level(records: list[dict]) -> dict[str, dict]:
+    """`count`: rekordy bez error; `numeric_count`: przyjęte wartości liczbowe.
+
+    Licznik numeryczny nie dowodzi poprawnego wykonania lub kalibracji;
+    zgodnie z filtrem średniej nie sprawdza `self_grade_error`.
+    """
+    out: dict[str, dict] = {}
+    for r in records:
+        if r.get("error"):
+            continue
+        k = str(_level_of(r))
+        e = out.setdefault(k, {"count": 0, "numeric_count": 0, "pct": None})
+        e["count"] += 1
+        e["numeric_count"] += int(self_grade_value(r) is not None)
+    for k, e in out.items():
+        sub = [r for r in records if not r.get("error") and str(_level_of(r)) == k]
+        e["pct"] = self_grade_weighted_pct(sub)
+        e["mean_pct"] = self_grade_mean_pct(sub)
+    return out
+
+
 def _count_infra(records: list[dict], kind: str) -> int:
     """Ile rekordów to błąd modelu (`llm`) albo pominięcie (`toolchain`).
 
@@ -176,12 +262,21 @@ def summarize(records: list[dict], model_errors: int | None = None,
     for group in (by_domain, by_level):
         for value in group.values():
             value["pct"] = round(100.0 * value["score"] / value["max"], 2) if value["max"] else 0.0
+    # v3: samoocena per poziom — OSOBNA kolumna, bez wpływu na `pct` powyżej.
+    _sg_levels = self_grade_by_level(records)
+    for key, value in by_level.items():
+        sg = _sg_levels.get(key) or {}
+        value["self_grade_pct"] = sg.get("pct")
+        value["self_grade_mean_pct"] = sg.get("mean_pct")
+        value["self_grade_count"] = sg.get("count", 0)
     for value in by_domain.values():
         sc = value.get("static_count", 0)
         value["static"] = sc == value["count"] > 0        # cała domena statyczna
         value["mixed"] = 0 < sc < value["count"]          # część wykonana, część opisowa
     # skala B/E/M/H/V/U: litera + nazwa + kolejność (raport sortuje po numerze)
     from .tasks import LEVELS
+    from .v3.config import v3_status
+    _v3 = v3_status()
 
     for key, value in by_level.items():
         try:
@@ -247,6 +342,25 @@ def summarize(records: list[dict], model_errors: int | None = None,
         # w całym raporcie z jednym miejscem (66.7 vs 66.67 obok siebie w tym samym
         # pliku — mylące przy porównywaniu z archiwum).
         "pct_unweighted": round(100.0 * total_flat / len(answered), 2) if answered else 0.0,
+        # v3 — OSOBNA samoocena jakości. `waga_w_rankingu` jest stale 0.0;
+        # żadne z tych pól nie wchodzi do score/max/pct/by_level[].pct.
+        "self_grade_pct": self_grade_mean_pct(answered),
+        "self_grade_weighted_pct": self_grade_weighted_pct(answered),
+        # To akceptacja wartości numerycznej, a nie dowód udanego self-grade.
+        "self_grade_numeric_count": sum(g["numeric_count"] for g in _sg_levels.values()),
+        "self_grade_weight_in_ranking": 0.0,
+        "self_grade_by_level": _sg_levels,
+        # Tylko jawny bool True jest pozytywną deklaracją; reszta pozostaje
+        # w mianowniku odpowiedzi, lecz nie oznacza dowiedzionej porażki.
+        "self_grade_gate_ok_tasks": sum(1 for r in answered if r.get("self_grade_gate_ok") is True),
+        "self_grade_gate_ok_pct": round(
+            100.0 * sum(1 for r in answered if r.get("self_grade_gate_ok") is True) / len(answered), 2)
+            if answered else None,
+        "self_grade_context_cleared_pct": round(
+            100.0 * sum(1 for r in answered if r.get("self_grade_context_cleared") is True) / len(answered), 2)
+            if answered else None,
+        "self_grade_bias_mean": _self_grade_signed_mean(answered, "self_grade_bias"),
+        "self_grade_calibration_gap_mean": _self_grade_signed_mean(answered, "self_grade_calibration_gap"),
         "score_unweighted": round(total_flat, 3),
         "max_unweighted": float(len(answered)),
         # `model_errors` = wyłącznie błędy modelu/serwera. POMINIĘCIA (brak toolchainu)
@@ -273,9 +387,9 @@ def summarize(records: list[dict], model_errors: int | None = None,
         "planned_tasks": planned,
         "by_domain": by_domain,
         "by_category": by_domain,           # zgodnosc ze starym raportem
-        # izolacja kontekstu: ile zadań faktycznie startowało z czystego stanu
-        "context_cleared_tasks": sum(1 for r in answered if r.get("context_cleared")),
-        "context_isolation_ok": bool(answered) and all(r.get("context_cleared") for r in answered),
+        # Liczniki zapisanych flag, nie niezależna weryfikacja czystości KV.
+        "context_cleared_tasks": sum(1 for r in answered if r.get("context_cleared") is True),
+        "context_isolation_ok": bool(answered) and all(r.get("context_cleared") is True for r in answered),
         "context_reset_note": next((r.get("context_reset_unsupported") for r in answered
                                     if r.get("context_reset_unsupported")), None),
         "coding_pct": coding_pct,
@@ -284,6 +398,9 @@ def summarize(records: list[dict], model_errors: int | None = None,
         "language_tasks": lang_n,
         "tasks": records,
         "by_level": by_level,
+        "v3": _v3,
+        "v3_interface_version": _v3["interface_version"],
+        "v3_protocol": _v3["protocol"],
         "avg_decode_tps": _avg([r.get("decode_tps") for r in answered]),
         # P4: średni prefill z zadań (uzupełnia tabelę, gdy nie ma warstwy speed).
         "avg_prefill_tps": _avg([r.get("prefill_tps") for r in answered]),

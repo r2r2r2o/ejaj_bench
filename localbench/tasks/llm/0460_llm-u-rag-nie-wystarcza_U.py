@@ -1,3 +1,20 @@
+# === TASK-SPEC-V3 BEGIN (kolejnosc 3->1->2) ===
+# interface_version=task-spec-v3
+# key=llm-u-rag-nie-wystarcza
+# verifier_kind=rubric_judge
+# execution_requirement=none
+# capability_group=jezyk_instrukcje
+# answer_schema={"max_chars":2000,"typ":"string","wynik_pole":"wynik"}
+# answerable=true
+# answerability_status=heuristic_unverified
+# calibration_status=uncalibrated
+# channel_a_schema={"additionalProperties":false,"properties":{"pewnosc":{"type":"number"},"wynik":{"type":"string"}},"required":["wynik","pewnosc"],"type":"object"}
+# self_grade_weight_in_ranking=0.0
+# self_grade_context_requirement=context_cleared
+# forbidden_in_prompt_sha256=e3b0c44298fc1c14
+# leakage_clean=true
+# leakage_shape=wielopolowe
+# === TASK-SPEC-V3 END ===
 """llm-u-rag-nie-wystarcza — LLM: wyszukiwanie zwraca dokumenty, a model zmyśla (U)
 
 Poziom U (ultra hard). Plik wygenerowany w podziale P3
@@ -21,7 +38,7 @@ _T: list[Task] = [
                  ['nie wiem', 'brak odpowiedzi', 'odmow', 'nie ma w', 'brak danych'],
                  ['prompt', 'instrukcj', 'temperatur', 'sprawdz', 'walidacj'],
              ]),
-             solution='Najczęstsza przyczyna: model dostaje fragmenty, ale INSTRUKCJA nie mówi, że wolno mu korzystać wyłącznie z nich — więc uzupełnia luki wiedzą własną i ZMYŚLA. Druga przyczyna: fragmenty nie zawierają pytanej liczby, a model nie jest proszony o przyznanie, że jej BRAK. Trzecia: temperatura i format zachęcają do „ładnej” odpowiedzi zamiast wiernej. Ograniczenia: (1) prompt jawnie zezwalający na odpowiedź „NIE WIEM” i nakaz CITOWANIA fragmentu przy każdym twierdzeniu; (2) walidacja po stronie kodu — sprawdzić, czy liczby z odpowiedzi występują w źródłach, i odrzucić odpowiedź, jeśli nie; (3) niższa TEMPERATURA i wymuszony FORMAT z polem na źródło. Pomaga też podawanie identyfikatorów dokumentów i proszenie o ODCYTOWANIE, nie o streszczenie. Żaden z tych środków nie daje gwarancji, dlatego walidacja po stronie kodu jest obowiązkowa przy liczbach.')
+             solution='Najczęstsza przyczyna: model dostaje fragmenty, ale INSTRUKCJA nie mówi, że wolno mu korzystać wyłącznie z nich — więc uzupełnia luki wiedzą własną i ZMYŚLA. Druga przyczyna: fragmenty nie zawierają pytanej liczby, a model nie jest proszony o przyznanie, że jej BRAK. Trzecia: temperatura i format zachęcają do „ładnej” odpowiedzi zamiast wiernej. Ograniczenia: (1) prompt jawnie zezwalający na odpowiedź „NIE WIEM” i nakaz CITOWANIA fragmentu przy każdym twierdzeniu; (2) walidacja po stronie kodu — sprawdzić, czy liczby z odpowiedzi występują w źródłach, i odrzucić odpowiedź, jeśli nie; (3) niższa TEMPERATURA i wymuszony FORMAT z polem na źródło. Pomaga też podawanie identyfikatorów dokumentów i proszenie o ODCYTOWANIE, nie o streszczenie. Żaden z tych środków nie daje gwarancji, dlatego walidacja po stronie kodu jest obowiązkowa przy liczbach.', expect="""Najczęstsza przyczyna: model dostaje fragmenty, ale INSTRUKCJA nie mówi, że wolno mu korzystać wyłącznie z nich — więc uzupełnia luki wiedzą własną i ZMYŚLA. Druga przyczyna: fragmenty nie zawierają pytanej liczby, a model nie jest proszony o przyznanie, że jej BRAK. Trzecia: temperatura i format zachęcają do „ładnej” odpowiedzi zamiast wiernej. Ograniczenia: (1) prompt jawnie zezwalający na odpowiedź „NIE WIEM” i nakaz CITOWANIA fragmentu przy każdym twierdzeniu; (2) walidacja po stronie kodu — sprawdzić, czy liczby z odpowiedzi występują w źródłach, i odrzucić odpowiedź, jeśli nie; (3) niższa TEMPERATURA i wymuszony FORMAT z polem na źródło. Pomaga też podawanie identyfikatorów dokumentów i proszenie o ODCYTOWANIE, nie o streszczenie. Żaden z tych środków nie daje gwarancji, dlatego walidacja po stronie kodu jest obowiązkowa przy liczbach.""")
 ]
 
 

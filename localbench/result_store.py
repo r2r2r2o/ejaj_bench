@@ -4,42 +4,68 @@ Ocena: „quality.py combines grading dispatch, scheduling, persistence,
 summaries and progress output" i „gradually extract scheduling/storage/
 presentation ... while preserving working behavior".
 
-To jest PIERWSZY, najmniej inwazyjny krok: wyodrębniam wyłącznie **zapis**.
-`quality._zapisz_checkpoint` i `runspec.save_runspec` zostają jako aliasy na
-te same funkcje, więc istniejące wywołania, testy i `resume` widzą identyczne
-API i identyczny kształt pliku. Nie zmieniamy ani jednej wartości w JSON-ie.
+Warstwa obejmuje zapis checkpointów i RunSpec. `quality._zapisz_checkpoint`
+jest aliasem `zapisz_checkpoint`; `runspec.save_runspec` przed wywołaniem
+writera dodatkowo materializuje i sprawdza migawkę rdzenia. Kształt JSON dla
+poprawnych danych pozostaje bez zmian.
 
-Wszystkie zapisy są ATOMOWE (`plik.tmp` + `os.replace`) i POŁYKUJĄ `OSError`:
-checkpoint jest wygodą, nie może zamienić udanego przebiegu w porażkę, a
-`resume` czytający urwany JSON byłby gorszy niż brak pliku (wada #67).
+Zapisy używają własnego pliku tymczasowego w tym samym katalogu i `os.replace`;
+`OSError` daje False. Zależnie od systemu plików replace ogranicza ryzyko
+odczytu częściowego pliku; nie gwarantuje fsync, kolejności zwycięskich zapisów
+ani tego, że inny proces nie nadpisze później wyniku.
 """
 from __future__ import annotations
 
 import json
 import os
+import uuid
 from typing import Any
 
 
 def zapisz_json_atomowo(dane: Any, path: str) -> bool:
-    """Zapisuje `dane` jako JSON, atomowo. Zwraca False przy błędzie I/O.
+    """JSON przez osobny plik w tym samym katalogu i `os.replace`.
 
-    Używana przez checkpoint ORAZ pełny RunSpec — wcześniej oba miejsca
-    miały własną kopię tego samego `try/except OSError` (i oba musiały
-    pamiętać o `os.makedirs` oraz sprzątaniu `.tmp`).
+    False oznacza błąd I/O; inne wyjątki propagują. Równoczesne zapisy nie
+    współdzielą pliku tymczasowego, ale ostatni replace wygrywa i sukces nie
+    gwarantuje trwałości, autentyczności ani późniejszego stanu ścieżki.
+    Nowy plik jest tworzony z trybem 0666 podlegającym umask i regułom systemu;
+    replace nie zachowuje uprawnień poprzedniego pliku docelowego.
     """
-    tmp = f"{path}.tmp"
+    tmp = None
+    fd = None
     try:
-        os.makedirs(os.path.dirname(os.path.abspath(path)) or ".", exist_ok=True)
-        with open(tmp, "w", encoding="utf-8") as fh:
+        katalog = os.path.dirname(os.path.abspath(path)) or "."
+        os.makedirs(katalog, exist_ok=True)
+        flags = os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_BINARY", 0)
+        for _ in range(10):
+            candidate = os.path.join(katalog, f".localbench-{uuid.uuid4().hex}.tmp")
+            try:
+                fd = os.open(candidate, flags, 0o666)
+                tmp = candidate
+                break
+            except FileExistsError:
+                continue
+        else:
+            raise FileExistsError("nie udalo sie utworzyc pliku tymczasowego")
+        with os.fdopen(fd, "w", encoding="utf-8") as fh:
+            fd = None
             json.dump(dane, fh, ensure_ascii=False, indent=1, default=str)
         os.replace(tmp, path)
+        tmp = None
         return True
     except OSError:
-        try:
-            os.unlink(tmp)
-        except OSError:
-            pass
         return False
+    finally:
+        if fd is not None:
+            try:
+                os.close(fd)
+            except OSError:
+                pass
+        if tmp is not None:
+            try:
+                os.unlink(tmp)
+            except OSError:
+                pass
 
 
 def wczytaj_json(path: str) -> Any | None:
@@ -67,6 +93,8 @@ def zapisz_checkpoint(path: str, records: list[dict], total: int,
     różnych przebiegów ani zgubić zadań, których jeszcze nie wysłano.
     """
     from .runspec import SCHEMA_VERSION, STANY
+    from .v3.config import v3_status
+    from .scoring import self_grade_mean_pct, self_grade_numeric_count, self_grade_weighted_pct
     dane = {
         "format": 1,
         "schema_version": SCHEMA_VERSION,
@@ -78,6 +106,16 @@ def zapisz_checkpoint(path: str, records: list[dict], total: int,
         "infra_skips": infra_skips,
         "partial_abort": partial_abort,
         "tasks": [{k: v for k, v in r.items() if k != "_pozycja"} for r in records],
+        # v3: checkpoint niesie OSOBNĄ samoocenę i jej wagę 0 w rankingu.
+        "v3": v3_status(),
+        "self_grade": {
+            "mean_pct": self_grade_mean_pct(records),
+            "weighted_pct": self_grade_weighted_pct(records),
+            "numeric_count": self_grade_numeric_count(records),
+            "weight_in_ranking": 0.0,
+            "per_task_field": "self_grade_pct",
+            "cumulative_field": "self_grade_cumulative_pct",
+        },
     }
     # (#10) Checkpoint też jest wynikiem/raportem: niesie jawny status
     # piaskownicy, żeby `resume` mógł rozpoznać łatkę z innej maszyny.

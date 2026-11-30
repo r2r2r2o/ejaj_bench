@@ -14,6 +14,19 @@ class LLMError(RuntimeError):
     pass
 
 
+def context_reset_confirmed(info: Any) -> bool:
+    """Pełna deklaracja erase wszystkich znanych slotów wg pól odpowiedzi.
+
+    Funkcja sprawdza typy i liczniki, nie stan pamięci serwera. /completion
+    cache_prompt=false nie dowodzi usunięcia starego KV, a częściowy sukces
+    nie potwierdza erase slotów, których nie udało się wyczyścić.
+    """
+    if not isinstance(info, dict) or info.get("slots_erase_confirmed") is not True:
+        return False
+    total, erased = info.get("slots_total"), info.get("slots_erased")
+    return (type(total) is int and type(erased) is int and total > 0 and erased == total)
+
+
 @dataclass
 class LLMResponse:
     text: str
@@ -175,7 +188,10 @@ class LLMClient:
         info: dict[str, Any] = {}
         if props:
             info["model_path"] = props.get("model_path") or props.get("model_alias")
-            info["n_ctx"] = props.get("default_generation_settings", {}).get("n_ctx") or props.get("n_ctx")
+            generation = props.get("default_generation_settings")
+            if not isinstance(generation, dict):
+                generation = {}
+            info["n_ctx"] = generation.get("n_ctx") or props.get("n_ctx")
             info["total_slots"] = props.get("total_slots")
             info["build"] = props.get("build_info") or props.get("system_fingerprint")
             info["chat_template"] = bool(props.get("chat_template"))
@@ -233,7 +249,7 @@ class LLMClient:
             "max_tokens": max_tokens,
             "temperature": temperature,
             "stream": stream,
-            # izolacja kontekstu: bez cache'owania promptu i bez "przyklejania" tokenów
+            # Żądanie bez cache; jego obsługa i rzeczywista izolacja zależą od serwera.
             "cache_prompt": bool(cache_prompt),
             "n_keep": 0,
         }
@@ -260,6 +276,9 @@ class LLMClient:
         ttft: float | None = None
         koniec_done = False        # czy serwer przysłał `[DONE]` (patrz wada #46)
         done_flag = False          # `[DONE]` znalezione w treści odpowiedzi nie-streamowej
+        # Tylko diagnostyka obserwowanych obiektów SSE; bez treści i bez
+        # zmiany obsługi odpowiedzi lub klasyfikacji błędów.
+        stream_error_event: bool | None = False if stream else None
 
         try:
             resp = self._session.post(
@@ -349,7 +368,8 @@ class LLMClient:
                     if not raw_line:
                         continue
                     line = raw_line.decode("utf-8", errors="replace") if isinstance(raw_line, bytes) else raw_line
-                    if line.startswith("data:"):
+                    sse_data = line.startswith("data:")
+                    if sse_data:
                         line = line[5:].strip()
                     if not line:
                         continue
@@ -362,6 +382,8 @@ class LLMClient:
                         chunk = json.loads(line)
                     except json.JSONDecodeError:
                         continue
+                    if sse_data and isinstance(chunk, dict) and chunk.get("error") is not None:
+                        stream_error_event = True
                     if chunk.get("timings"):
                         timings = chunk["timings"]
                     if chunk.get("usage"):
@@ -412,14 +434,23 @@ class LLMClient:
                     est["predicted_per_second"] = round((n_out - 1) / (wall - ttft), 2)
                 if usage.get("prompt_tokens") and ttft:
                     est["prompt_per_second"] = round(usage["prompt_tokens"] / ttft, 2)
+        prefill_tps = timings.get("prompt_per_second") or est.get("prompt_per_second")
+        decode_tps = timings.get("predicted_per_second") or est.get("predicted_per_second")
+        estimate_source = "szacunek_fragmenty_zegar" if usage.get("estimated") else "szacunek_usage_zegar"
+        metric_sources = {
+            "prefill_tps": ("serwer_timings" if timings.get("prompt_per_second") else estimate_source)
+                           if prefill_tps is not None else None,
+            "decode_tps": ("serwer_timings" if timings.get("predicted_per_second") else estimate_source)
+                          if decode_tps is not None else None,
+        }
         return LLMResponse(
             text="".join(content_parts),
             reasoning="".join(reasoning_parts),
             finish_reason=finish,
             prompt_tokens=timings.get("prompt_n") or est.get("prompt_n"),
             predicted_tokens=timings.get("predicted_n") or est.get("predicted_n"),
-            prefill_tps=timings.get("prompt_per_second") or est.get("prompt_per_second"),
-            decode_tps=timings.get("predicted_per_second") or est.get("predicted_per_second"),
+            prefill_tps=prefill_tps,
+            decode_tps=decode_tps,
             prefill_s=(timings.get("prompt_ms") or None) and timings["prompt_ms"] / 1000.0,
             decode_s=(timings.get("predicted_ms") or None) and timings["predicted_ms"] / 1000.0,
             wall_s=wall,
@@ -427,6 +458,8 @@ class LLMClient:
             usage=usage,
             raw_meta={
                 "timings": timings,
+                "stream_error_event": stream_error_event,
+                "throughput_metric_sources": metric_sources,
                 "ttft_from": "stream" if ttft is not None else ("timings" if timings else "brak"),
                 "throughput_source": (
                     "serwer (timings)" if timings
@@ -465,31 +498,35 @@ class LLMClient:
         return base
 
     def reset_context(self, timeout_s: float = 10.0) -> dict[str, Any]:
-        """Czyści kontekst po stronie serwera: zabija zapamiętane sloty i KV cache.
+        """Próbuje wyczyścić sloty i zwraca deklarowaną diagnostykę serwera.
 
-        Wywoływane **przed każdym zadaniem**, żeby model zaczynał „od zera":
-        bez historii rozmowy, bez cache'owanych prefiksów, bez resztek poprzedniego promptu.
-
-        llama.cpp udostępnia do tego `/slots/{id}?action=erase`; dodatkowo wysyłamy
-        minimalny request z `cache_prompt: false` do `/completion`, co wymusza ponowne
-        przetworzenie promptu (brak trafień w cache). Zwraca słownik diagnostyczny.
+        Gdy serwer jest rozpoznany jako llama.cpp, próbuje `/slots/{id}?action=erase`
+        i dodatkowego żądania `/completion` z `cache_prompt: false`. Odpowiedź
+        serwera nie jest niezależnym dowodem wymazania pamięci. Historyczne pole
+        `cache_reset` oznacza tylko otrzymanie rozpoznawalnej odpowiedzi na
+        dodatkowe `/completion`, nie potwierdzenie usunięcia KV ani tego, że
+        nowe żądanie nie zmieni cache. W trybie innych serwerów brak deklaracji
+        erase; wybór endpointu i `chat` nie potwierdzają izolacji KV.
         """
-        info: dict[str, Any] = {"slots_erased": 0, "cache_reset": False, "methods": []}
+        info: dict[str, Any] = {"slots_erased": 0, "slots_total": None,
+                                "slots_erase_confirmed": False,
+                                "cache_reset": False, "methods": []}
 
         # Serwer OpenAI-compatible (LM Studio) nie ma ani /slots, ani /props, ani /completion.
         # Pytanie go o nie za każdym zadaniem to 2 x [ERROR] w jego logu i strata ~20 ms.
         # Sprawdzamy RAZ na przebieg i zapamiętujemy wniosek.
         if self._rodzaj_serwera() != "llama.cpp":
             info["unsupported"] = (
-                "serwer OpenAI-compatible (LM Studio): brak /slots i /props, więc nie da się "
-                "skasować KV cache po stronie serwera. Izolacja realizowana po stronie klienta: "
-                "każde zadanie to nowa rozmowa (system+user, bez historii) z cache_prompt=false"
+                "serwer nie został rozpoznany jako llama.cpp: brak potwierdzenia erase KV. "
+                "Nowa rozmowa bez historii nie potwierdza izolacji; wysłanie i obsługa "
+                "cache_prompt zależą od endpointu i serwera."
             )
             return info
 
         props = self.props()
         total = props.get("total_slots")
-        if isinstance(total, int) and total > 0:
+        if type(total) is int and total > 0:
+            info["slots_total"] = total
             for slot_id in range(total):
                 for action in ("erase", "reset"):
                     try:
@@ -497,12 +534,28 @@ class LLMClient:
                             f"{self.base_url}/slots/{slot_id}?action={action}", timeout=timeout_s
                         )
                         if r.ok:
-                            info["slots_erased"] += 1
-                            info["methods"].append(f"/slots/{slot_id}?action={action}")
-                            break
+                            try:
+                                body = r.json()
+                            except (ValueError, TypeError, AttributeError):
+                                body = None
+                            # Dokumentowany kontrakt erase: {id_slot, n_erased}.
+                            # Sam HTTP 200, w tym {error: ...}, nie potwierdza erase.
+                            if (isinstance(body, dict) and not body.get("error")
+                                    and type(body.get("id_slot")) is int
+                                    and body["id_slot"] == slot_id
+                                    and type(body.get("n_erased")) is int
+                                    and body["n_erased"] >= 0):
+                                info["slots_erased"] += 1
+                                info["methods"].append(f"/slots/{slot_id}?action={action}")
+                                break
                     except requests.RequestException:
                         continue
-        # fallback / uzupełnienie: jednorazowy request bez cache'owania promptu.
+        info["slots_erase_confirmed"] = bool(
+            info["slots_total"] and info["slots_erased"] == info["slots_total"])
+        if not info["slots_erase_confirmed"]:
+            info["unsupported"] = "brak potwierdzenia erase wszystkich slotów"
+        # Historyczne uzupełnienie: /completion prosi o brak ponownego użycia
+        # cache, lecz samo nie dowodzi usunięcia KV ani niezmienności cache.
         # UWAGA: LM Studio na nieznane endpointy odpowiada 200 z {"error": ...} — sam
         # status 200 NIE znaczy, że cokolwiek wyczyszczono. Sprawdzamy treść.
         try:
@@ -519,7 +572,7 @@ class LLMClient:
                     pass
                 if isinstance(body, dict) and body.get("error"):
                     info["unsupported"] = str(body["error"])[:200]
-                elif "content" in body or "tokens_predicted" in body or "timings" in body:
+                elif isinstance(body, dict) and ("content" in body or "tokens_predicted" in body or "timings" in body):
                     info["cache_reset"] = True
                     info["methods"].append("/completion cache_prompt=false")
                 else:
@@ -601,6 +654,7 @@ class LLMClient:
         tps = stats.get("tokens_per_second")
         ttft = stats.get("time_to_first_token")
         gen = stats.get("generation_time")
+        prefill_tps = (usage.get("prompt_tokens") / ttft) if (ttft and usage.get("prompt_tokens")) else None
 
         return LLMResponse(
             text=content,
@@ -610,13 +664,17 @@ class LLMClient:
             predicted_tokens=n_out,
             # UWAGA: to są wartości Z SILNIKA, nie szacunek klienta
             decode_tps=tps,
-            prefill_tps=(usage.get("prompt_tokens") / ttft) if (ttft and usage.get("prompt_tokens")) else None,
+            prefill_tps=prefill_tps,
             decode_s=gen,
             wall_s=wall,
             ttft_s=ttft,
             usage={**usage, "source": "lmstudio-v0", "estimated": False},
             raw_meta={
                 "timings": {"source": "lmstudio-api-v0", **stats},
+                "throughput_metric_sources": {
+                    "prefill_tps": "lmstudio_usage_ttft" if prefill_tps is not None else None,
+                    "decode_tps": "lmstudio_stats" if tps is not None else None,
+                },
                 "ttft_from": "lmstudio stats",
                 "throughput_source": "serwer (LM Studio /api/v0 stats)",
                 "tokens_estimated": False,
@@ -716,7 +774,8 @@ class ProcessLoadSampler(threading.Thread):
         self.interval = interval
         self.match = match
         self.samples: list[dict[str, float]] = []
-        self._stop = threading.Event()
+        # Thread w CPython <= 3.12 ma metodę `_stop()`; nie zasłaniaj jej.
+        self._stop_event = threading.Event()
 
     def run(self) -> None:
         import os
@@ -731,7 +790,7 @@ class ProcessLoadSampler(threading.Thread):
             nproc = max(1, len(os.sched_getaffinity(0)))
         except (AttributeError, OSError):
             nproc = max(1, os.cpu_count() or 1)
-        while not self._stop.is_set():
+        while not self._stop_event.is_set():
             try:
                 out = subprocess.run(
                     ["ps", "-eo", "pcpu,pmem,rss,comm"],
@@ -741,6 +800,7 @@ class ProcessLoadSampler(threading.Thread):
                 ).stdout
                 cpu = 0.0
                 rss_mb = 0.0
+                matches = 0
                 for line in out.splitlines()[1:]:
                     parts = line.split(None, 3)
                     if len(parts) != 4:
@@ -748,22 +808,27 @@ class ProcessLoadSampler(threading.Thread):
                     pcpu, pmem, rss, comm = parts
                     if self.match in comm.lower() or "llama" in comm.lower():
                         try:
-                            cpu += float(pcpu)
-                            rss_mb = max(rss_mb, float(rss) / 1024.0)
+                            process_cpu = float(pcpu)
+                            process_rss = float(rss) / 1024.0
                         except ValueError:
                             continue
-                self.samples.append({"cpu_pct": cpu, "rss_mb": rss_mb, "nproc": float(nproc)})
+                        cpu += process_cpu
+                        rss_mb = max(rss_mb, process_rss)
+                        matches += 1
+                # Brak rozpoznanego procesu to brak pomiaru, nie 0% CPU.
+                if matches:
+                    self.samples.append({"cpu_pct": cpu, "rss_mb": rss_mb, "nproc": float(nproc)})
             except Exception:
                 pass
-            self._stop.wait(self.interval)
+            self._stop_event.wait(self.interval)
 
     def stop(self) -> dict[str, float | None]:
-        self._stop.set()
+        self._stop_event.set()
         self.join(timeout=5)
         if not self.samples:
             return {"cpu_pct_median": None, "rss_mb_max": None}
-        cpus = sorted(s["cpu_pct"] for s in self.samples)
+        from statistics import median
         return {
-            "cpu_pct_median": cpus[len(cpus) // 2],
+            "cpu_pct_median": median(s["cpu_pct"] for s in self.samples),
             "rss_mb_max": max(s["rss_mb"] for s in self.samples),
         }

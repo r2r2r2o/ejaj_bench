@@ -1,3 +1,20 @@
+# === TASK-SPEC-V3 BEGIN (kolejnosc 3->1->2) ===
+# interface_version=task-spec-v3
+# key=js-h-petla-zamkniecie
+# verifier_kind=rubric_judge
+# execution_requirement=none
+# capability_group=web_api_formaty
+# answer_schema={"max_chars":2000,"typ":"string","wynik_pole":"wynik"}
+# answerable=true
+# answerability_status=heuristic_unverified
+# calibration_status=uncalibrated
+# channel_a_schema={"additionalProperties":false,"properties":{"pewnosc":{"type":"number"},"wynik":{"type":"string"}},"required":["wynik","pewnosc"],"type":"object"}
+# self_grade_weight_in_ranking=0.0
+# self_grade_context_requirement=context_cleared
+# forbidden_in_prompt_sha256=e3b0c44298fc1c14
+# leakage_clean=true
+# leakage_shape=tekst
+# === TASK-SPEC-V3 END ===
 """js-h-petla-zamkniecie — JavaScript: wszystkie funkcje z pętli widzą tę samą liczbę
 
 Poziom H (hard). Plik wygenerowany w podziale P3
@@ -33,7 +50,9 @@ _T: list[Task] = [
                  "numer jako ARGUMENT funkcji FABRYKUJĄCEJ (albo wywołać natychmiast funkcję "
                  "anonimową). Oba sposoby dają każdemu domknięciu własną wartość."
              ),
-             expect="Jedno wiązanie var dla całej pętli; let daje osobne wiązanie albo kopia przez argument.")
+             expect="""Jedno wiązanie var dla całej pętli; let daje osobne wiązanie albo kopia przez argument.
+
+Dodatkowo, pojęcia kluczowe w tej odpowiedzi: zakres, zasięg, zasieg, scope, domknięc, domkniec, closure.""")
 ]
 
 

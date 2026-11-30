@@ -1,3 +1,20 @@
+# === TASK-SPEC-V3 BEGIN (kolejnosc 3->1->2) ===
+# interface_version=task-spec-v3
+# key=fil-h-eksperyment-myslowy
+# verifier_kind=consistency
+# execution_requirement=none
+# capability_group=jezyk_instrukcje
+# answer_schema={"max_chars":2000,"typ":"string","wynik_pole":"wynik"}
+# answerable=true
+# answerability_status=heuristic_unverified
+# calibration_status=uncalibrated
+# channel_a_schema={"additionalProperties":false,"properties":{"pewnosc":{"type":"number"},"wynik":{"type":"string"}},"required":["wynik","pewnosc"],"type":"object"}
+# self_grade_weight_in_ranking=0.0
+# self_grade_context_requirement=context_cleared
+# forbidden_in_prompt_sha256=e3b0c44298fc1c14
+# leakage_clean=true
+# leakage_shape=wielopolowe
+# === TASK-SPEC-V3 END ===
 """fil-h-eksperyment-myslowy — Etyka formalna: struktura dylematu
 
 Poziom H (hard). Plik wygenerowany w podziale P3
@@ -63,9 +80,7 @@ _T: list[Task] = [
                                ["kant ma rację", "utylitaryzm ma rację"],
                                konkluzje=["deontolog", "instrumentaln", "konsekwencjalizm"]),
              solution='Konflikt: zasada użyteczności (maksymalizacja dobra → przestaw) vs zakaz traktowania człowieka wyłącznie jako narzędzia (→ nie przestawiaj). Różni je KONSEKWENCJALIZM kontra DEONTOLOGIA: pierwsza ocenia skutki, druga same reguły. Zakaz INSTRUMENTALNEGO traktowania jest w drugiej teorii bezwzględny.',
-             expect="Konflikt: zasada użyteczności (maksymalizuj dobro → przestaw) vs "
-                    "zasada człowieczeństwa jako celu (nie instrumentalizuj → nie przestawiaj). "
-                    "Różnica: konsekwencjalizm vs deontologia.")
+             expect="Konflikt: zasada użyteczności (maksymalizuj dobro → przestaw) vs zasada człowieczeństwa jako celu (nie wolno traktować człowieka instrumentalnie → nie przestawiaj). Różnica: konsekwencjalizm vs deontologia — instrumentalne poświęcenie jednej osoby za dobro większości zderza się z zakazem używania jej jako środka.")
 ]
 
 

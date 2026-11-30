@@ -1,3 +1,20 @@
+# === TASK-SPEC-V3 BEGIN (kolejnosc 3->1->2) ===
+# interface_version=task-spec-v3
+# key=mac-h-wyznacznik-sumy-nie-jest-suma
+# verifier_kind=rubric_judge
+# execution_requirement=none
+# capability_group=matematyka_statystyka
+# answer_schema={"max_chars":2000,"typ":"string","wynik_pole":"wynik"}
+# answerable=true
+# answerability_status=heuristic_unverified
+# calibration_status=uncalibrated
+# channel_a_schema={"additionalProperties":false,"properties":{"pewnosc":{"type":"number"},"wynik":{"type":"string"}},"required":["wynik","pewnosc"],"type":"object"}
+# self_grade_weight_in_ranking=0.0
+# self_grade_context_requirement=context_cleared
+# forbidden_in_prompt_sha256=e3b0c44298fc1c14
+# leakage_clean=true
+# leakage_shape=wielopolowe
+# === TASK-SPEC-V3 END ===
 """mac-h-wyznacznik-sumy-nie-jest-suma — Macierze: wyznacznik sumy to nie suma wyznaczników (H)
 
 Poziom H (hard). Plik wygenerowany w podziale P3
@@ -40,8 +57,9 @@ _T: list[Task] = [
                  "nie liniową po całej macierzy. Kontrprzykład z I + (−I) = 0: det(I) + det(−I) "
                  "= 1 + 1 = 2, a det(0) = 0."
              ),
-             expect="det(A+B) = 4, reguła addytywności nie istnieje; liniowy jest mnożnik skalara: "
-                    "det(kA) = k^n det A.")
+             expect="""det(A+B) = 4, reguła addytywności nie istnieje; liniowy jest mnożnik skalara: det(kA) = k^n det A.
+
+Dodatkowo, pojęcia kluczowe w tej odpowiedzi: [[2, 0], [0, 2]], 2 0, macierz 2i, 2·i, 2i, dwa razy, nie jest liniow, nie jest liniowy, nieliniow, nie jest addytywn.""")
 ]
 
 

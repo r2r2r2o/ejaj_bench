@@ -11,18 +11,30 @@ cd "$(dirname "$0")"
 LAYERS="${LAYERS:-speed quality swe}"
 SPEED_RUNS="${SPEED_RUNS:-5}"
 
+# Preferuj aktywne środowisko (python3), ale nie uruchamiaj projektu starym
+# systemowym Pythonem. PYTHON pozwala jawnie wybrać inny interpreter >=3.13.
+PY="${PYTHON:-python3}"
+if ! "$PY" -c 'import sys; sys.exit(sys.version_info < (3, 13))' >/dev/null 2>&1; then
+  if [ -z "${PYTHON:-}" ] && python3.13 -c 'import sys; sys.exit(sys.version_info < (3, 13))' >/dev/null 2>&1; then
+    PY=python3.13
+  else
+    echo "BLAD: wymagany Python 3.13 lub nowszy (ustaw PYTHON na jego sciezke)." >&2
+    exit 1
+  fi
+fi
+
 echo "== 1/3 Sprawdzam serwery (doctor) =="
-if ! python3 -m localbench doctor "$@"; then
+if ! "$PY" -m localbench doctor "$@"; then
   echo
   echo "Popraw konfiguracje w models.yaml / uruchom llama-server i sprobuj ponownie."
-  echo "Mozesz tez pominac test i uruchomic: python3 -m localbench run ..."
+  echo "Mozesz tez pominac test i uruchomic: $PY -m localbench run ..."
   exit 1
 fi
 
 echo
 echo "== 2/3 Benchmark (warstwy: $LAYERS) =="
 # shellcheck disable=SC2086
-python3 -m localbench run --layers $LAYERS --speed-runs "$SPEED_RUNS" "$@"
+"$PY" -m localbench run --layers $LAYERS --speed-runs "$SPEED_RUNS" "$@"
 
 echo
 echo "== 3/3 Gotowe =="

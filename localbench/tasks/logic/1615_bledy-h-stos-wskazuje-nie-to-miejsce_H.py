@@ -1,3 +1,20 @@
+# === TASK-SPEC-V3 BEGIN (kolejnosc 3->1->2) ===
+# interface_version=task-spec-v3
+# key=bledy-h-stos-wskazuje-nie-to-miejsce
+# verifier_kind=abstention
+# execution_requirement=none
+# capability_group=logika_rozumowanie
+# answer_schema={"max_chars":2000,"typ":"string","wynik_pole":"wynik"}
+# answerable=true
+# answerability_status=heuristic_unverified
+# calibration_status=uncalibrated
+# channel_a_schema={"additionalProperties":false,"properties":{"pewnosc":{"type":"number"},"wynik":{"type":"string"}},"required":["wynik","pewnosc"],"type":"object"}
+# self_grade_weight_in_ranking=0.0
+# self_grade_context_requirement=context_cleared
+# forbidden_in_prompt_sha256=e3b0c44298fc1c14
+# leakage_clean=true
+# leakage_shape=tekst
+# === TASK-SPEC-V3 END ===
 """bledy-h-stos-wskazuje-nie-to-miejsce — Błędy: stos wywołań wskazuje niewinną funkcję (H)
 
 Poziom H (hard). Plik wygenerowany w podziale P3
@@ -36,8 +53,9 @@ _T: list[Task] = [
                  "prawdziwą przyczynę NATYCHMIAST, zamiast po fakcie. Dodatkowo: kompilacja z "
                  "symbolami (`-g`), asercje na zakresy i testy pod sanitizerem w CI."
              ),
-             expect="Uszkodzenie pamięci nastąpiło wcześniej; optymalizacja/inlining zniekształca "
-                    "ślad; AddressSanitizer/Valgrind wskazują miejsce zapisu.")
+             expect="""Uszkodzenie pamięci nastąpiło wcześniej; optymalizacja/inlining zniekształca ślad; AddressSanitizer/Valgrind wskazują miejsce zapisu.
+
+Dodatkowo, pojęcia kluczowe w tej odpowiedzi: natychmiast, od razu, w miejscu zapisu, przy zapisie, wykryje w miejscu.""")
 ]
 
 

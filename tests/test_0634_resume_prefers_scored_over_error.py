@@ -27,6 +27,8 @@ def test_resume_prefers_scored_over_error(tmp_path):
             {"key": "x", "domain": "git", "level": 6, "score": 0.5},
         ]
     }
+    for q in (base_q, patch_q):
+        q.update({"run_spec_id": "synthetic", "planned_keys": ["x", "y"]})
     base = {"meta": {}, "models": [{"name": "m", "quality": base_q}]}
     patch = {"meta": {}, "models": [{"name": "m", "quality": patch_q}]}
     b = tmp_path / "base.json"

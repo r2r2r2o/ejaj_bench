@@ -1,3 +1,20 @@
+# === TASK-SPEC-V3 BEGIN (kolejnosc 3->1->2) ===
+# interface_version=task-spec-v3
+# key=csv-u-przyrost-wierszy
+# verifier_kind=rubric_judge
+# execution_requirement=none
+# capability_group=kod_python_dane
+# answer_schema={"max_chars":2000,"typ":"string","wynik_pole":"wynik"}
+# answerable=true
+# answerability_status=heuristic_unverified
+# calibration_status=uncalibrated
+# channel_a_schema={"additionalProperties":false,"properties":{"pewnosc":{"type":"number"},"wynik":{"type":"string"}},"required":["wynik","pewnosc"],"type":"object"}
+# self_grade_weight_in_ranking=0.0
+# self_grade_context_requirement=context_cleared
+# forbidden_in_prompt_sha256=e3b0c44298fc1c14
+# leakage_clean=true
+# leakage_shape=wielopolowe
+# === TASK-SPEC-V3 END ===
 """csv-u-przyrost-wierszy — CSV: import dubluje wiersze przy każdym uruchomieniu (U)
 
 Poziom U (ultra hard). Plik wygenerowany w podziale P3
@@ -25,7 +42,7 @@ _T: list[Task] = [
                  ['idempotent', 'powtórzone uruchomienie', 'powtorzone uruchomienie'],
                  ['ograniczeni', 'unique', 'klucz obcy', 'wymusić go'],
              ]),
-             solution='Import wstawia (insert) bezwarunkowo, więc każde uruchomienie dokłada cały plik. Wykrycie duplikatów: porównać liczbę wierszy z liczbą unikalnych KLUCZY, a nie z liczbą rekordów. Projekt importu: (1) zdefiniować KLUCZ biznesowy (albo kilka kolumn) i wymusić go ograniczeniem w tabeli; (2) używać UPSERT/MERGE, który wstawia nowe i AKTUALIZUJE istniejące; (3) przy dużych plikach porównywać HASH albo DATĘ MODYFIKACJI, żeby przetwarzać tylko zmienione wiersze; (4) zapisywać znacznik ostatniego udanego importu. Dodatkowo: import powinien być idempotentny — powtórzone uruchomienie nie może zmienić wyniku.')
+             solution='Import wstawia (insert) bezwarunkowo, więc każde uruchomienie dokłada cały plik. Wykrycie duplikatów: porównać liczbę wierszy z liczbą unikalnych KLUCZY, a nie z liczbą rekordów. Projekt importu: (1) zdefiniować KLUCZ biznesowy (albo kilka kolumn) i wymusić go ograniczeniem w tabeli; (2) używać UPSERT/MERGE, który wstawia nowe i AKTUALIZUJE istniejące; (3) przy dużych plikach porównywać HASH albo DATĘ MODYFIKACJI, żeby przetwarzać tylko zmienione wiersze; (4) zapisywać znacznik ostatniego udanego importu. Dodatkowo: import powinien być idempotentny — powtórzone uruchomienie nie może zmienić wyniku.', expect="""Import wstawia (insert) bezwarunkowo, więc każde uruchomienie dokłada cały plik. Wykrycie duplikatów: porównać liczbę wierszy z liczbą unikalnych KLUCZY, a nie z liczbą rekordów. Projekt importu: (1) zdefiniować KLUCZ biznesowy (albo kilka kolumn) i wymusić go ograniczeniem w tabeli; (2) używać UPSERT/MERGE, który wstawia nowe i AKTUALIZUJE istniejące; (3) przy dużych plikach porównywać HASH albo DATĘ MODYFIKACJI, żeby przetwarzać tylko zmienione wiersze; (4) zapisywać znacznik ostatniego udanego importu. Dodatkowo: import powinien być idempotentny — powtórzone uruchomienie nie może zmienić wyniku.""")
 ]
 
 

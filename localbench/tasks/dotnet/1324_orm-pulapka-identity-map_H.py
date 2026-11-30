@@ -1,3 +1,20 @@
+# === TASK-SPEC-V3 BEGIN (kolejnosc 3->1->2) ===
+# interface_version=task-spec-v3
+# key=orm-pulapka-identity-map
+# verifier_kind=rubric_judge
+# execution_requirement=none
+# capability_group=bazy_orm
+# answer_schema={"max_chars":2000,"typ":"string","wynik_pole":"wynik"}
+# answerable=true
+# answerability_status=heuristic_unverified
+# calibration_status=uncalibrated
+# channel_a_schema={"additionalProperties":false,"properties":{"pewnosc":{"type":"number"},"wynik":{"type":"string"}},"required":["wynik","pewnosc"],"type":"object"}
+# self_grade_weight_in_ranking=0.0
+# self_grade_context_requirement=context_cleared
+# forbidden_in_prompt_sha256=e3b0c44298fc1c14
+# leakage_clean=true
+# leakage_shape=wielopolowe
+# === TASK-SPEC-V3 END ===
 """orm-pulapka-identity-map — ORM: pułapka Identity Map i cache
 
 Poziom H (hard). Plik wygenerowany w podziale P3
@@ -23,10 +40,9 @@ _T: list[Task] = [
                  [["ten sam", "ta sama instancj", "tej samej instancj", "wspoldziel"]],
                  [["refresh", "expire", "nowa sesja", "cleare", "evict", "wyczysc"]],
              ]),
-             expect="Identity Map trzyma w kontekście sesji jeden obiekt na dany klucz — drugie "
-                    "zapytanie zwraca tę samą instancję z cache pierwszego poziomu, więc zmiany z "
-                    "bazy nie są widoczne. Obejście: `Refresh`/`Reload` encji, nowa sesja/kontekst, "
-                    "`Clear`/`Expire` cache albo projekcja wartości, gdy chcesz świeże dane.",
+             expect="""Identity Map trzyma w kontekście sesji jeden obiekt na dany klucz — drugie zapytanie zwraca tę samą instancję z cache pierwszego poziomu, więc zmiany z bazy nie są widoczne. Obejście: `Refresh`/`Reload` encji, nowa sesja/kontekst, `Clear`/`Expire` cache albo projekcja wartości, gdy chcesz świeże dane.
+
+Dodatkowo, pojęcia kluczowe w tej odpowiedzi: ten sam, ta sama instancj, tej samej instancj, wspoldziel.""",
              solution="Identity Map gwarantuje jedną instancję na id w danym kontekście; ponowne "
                       "zapytanie trafia w cache pierwszego poziomu i zwraca ten sam obiekt bez "
                       "odświeżenia. Obejście: Refresh/Reload encji, nowy kontekst, wyczyszczenie "

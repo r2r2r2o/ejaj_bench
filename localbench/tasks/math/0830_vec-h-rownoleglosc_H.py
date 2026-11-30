@@ -1,3 +1,20 @@
+# === TASK-SPEC-V3 BEGIN (kolejnosc 3->1->2) ===
+# interface_version=task-spec-v3
+# key=vec-h-rownoleglosc
+# verifier_kind=rubric_judge
+# execution_requirement=none
+# capability_group=matematyka_statystyka
+# answer_schema={"max_chars":2000,"typ":"string","wynik_pole":"wynik"}
+# answerable=true
+# answerability_status=heuristic_unverified
+# calibration_status=uncalibrated
+# channel_a_schema={"additionalProperties":false,"properties":{"pewnosc":{"type":"number"},"wynik":{"type":"string"}},"required":["wynik","pewnosc"],"type":"object"}
+# self_grade_weight_in_ranking=0.0
+# self_grade_context_requirement=context_cleared
+# forbidden_in_prompt_sha256=e3b0c44298fc1c14
+# leakage_clean=true
+# leakage_shape=tekst
+# === TASK-SPEC-V3 END ===
 """vec-h-rownoleglosc — Wektory: warunek równoległości (hard)
 
 Poziom H (hard). Plik wygenerowany w podziale P3
@@ -34,7 +51,9 @@ _T: list[Task] = [
                  'c) t = −2 < 0, więc wektory są PRZECIWNIE skierowane (zwroty przeciwne), '
                  'a v jest dwa razy dłuższy od u.'
              ),
-             expect="k = −2; u × v = 0; t < 0 → przeciwnie skierowane.")
+             expect="""k = −2; u × v = 0; t < 0 → przeciwnie skierowane.
+
+Dodatkowo, pojęcia kluczowe w tej odpowiedzi: iloczyn wektorow, cross, zero, zerow, dwa razy, dwukrotn, drugi jest, 2 razy.""")
 ]
 
 

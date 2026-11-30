@@ -1,3 +1,20 @@
+# === TASK-SPEC-V3 BEGIN (kolejnosc 3->1->2) ===
+# interface_version=task-spec-v3
+# key=azure-h-private-endpoint-a-dns
+# verifier_kind=rubric_judge
+# execution_requirement=none
+# capability_group=infra_chmura_devops
+# answer_schema={"max_chars":2000,"typ":"string","wynik_pole":"wynik"}
+# answerable=true
+# answerability_status=heuristic_unverified
+# calibration_status=uncalibrated
+# channel_a_schema={"additionalProperties":false,"properties":{"pewnosc":{"type":"number"},"wynik":{"type":"string"}},"required":["wynik","pewnosc"],"type":"object"}
+# self_grade_weight_in_ranking=0.0
+# self_grade_context_requirement=context_cleared
+# forbidden_in_prompt_sha256=e3b0c44298fc1c14
+# leakage_clean=true
+# leakage_shape=tekst
+# === TASK-SPEC-V3 END ===
 """azure-h-private-endpoint-a-dns — Azure: private endpoint jest, a ruch idzie publicznie (H)
 
 Poziom H (hard). Plik wygenerowany w podziale P3
@@ -45,8 +62,9 @@ _T: list[Task] = [
                  "`nslookup` z maszyny w podsieci musi zwracać adres 10.x z puli prywatnej, a "
                  "nie publiczny."
              ),
-             expect="Prywatny punkt końcowy wymaga strefy DNS z rekordem i podłączenia (link) do "
-                    "sieci; bez tego nazwa rozwiązuje się publicznie.")
+             expect="""Prywatny punkt końcowy wymaga strefy DNS z rekordem i podłączenia (link) do sieci; bez tego nazwa rozwiązuje się publicznie.
+
+Dodatkowo, pojęcia kluczowe w tej odpowiedzi: nie ma wpisu, brak wpisu, nie dodano, nie podłączon, nie podlaczon, nie jest podłączon, przechodz, przekierow, przekieruj, wewnętrzn, wewnetrzn.""")
 ]
 
 

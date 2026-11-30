@@ -1,3 +1,20 @@
+# === TASK-SPEC-V3 BEGIN (kolejnosc 3->1->2) ===
+# interface_version=task-spec-v3
+# key=py-pulapka-plytka-kopia
+# verifier_kind=exec
+# execution_requirement=always
+# capability_group=kod_python_dane
+# answer_schema={"max_chars":1600,"typ":"string","wynik_pole":"wynik"}
+# answerable=true
+# answerability_status=heuristic_unverified
+# calibration_status=uncalibrated
+# channel_a_schema={"additionalProperties":false,"properties":{"pewnosc":{"type":"number"},"wynik":{"type":"string"}},"required":["wynik","pewnosc"],"type":"object"}
+# self_grade_weight_in_ranking=0.0
+# self_grade_context_requirement=context_cleared
+# forbidden_in_prompt_sha256=e3b0c44298fc1c14
+# leakage_clean=true
+# leakage_shape=kod
+# === TASK-SPEC-V3 END ===
 """py-pulapka-plytka-kopia — Pułapka Python: płytka kopia
 
 Poziom H (hard). Plik wygenerowany w podziale P3
@@ -29,7 +46,9 @@ assert wynik == [[1, 2], [3, 4]]
 assert list(chowane) == [[1, 2], [3, 4]]
 print("PASS")''',
              solution='''def gleboka(macierz):
-    return [list(wiersz) for wiersz in macierz]''')
+    return [list(wiersz) for wiersz in macierz]''',
+             expect="""def gleboka(macierz):
+    return [list(wiersz) for wiersz in macierz]""",)
 ]
 
 

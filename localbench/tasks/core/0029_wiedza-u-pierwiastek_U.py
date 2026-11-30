@@ -1,3 +1,20 @@
+# === TASK-SPEC-V3 BEGIN (kolejnosc 3->1->2) ===
+# interface_version=task-spec-v3
+# key=wiedza-u-pierwiastek
+# verifier_kind=consistency
+# execution_requirement=none
+# capability_group=logika_rozumowanie
+# answer_schema={"max_chars":2000,"typ":"string","wynik_pole":"wynik"}
+# answerable=true
+# answerability_status=heuristic_unverified
+# calibration_status=uncalibrated
+# channel_a_schema={"additionalProperties":false,"properties":{"pewnosc":{"type":"number"},"wynik":{"type":"string"}},"required":["wynik","pewnosc"],"type":"object"}
+# self_grade_weight_in_ranking=0.0
+# self_grade_context_requirement=context_cleared
+# forbidden_in_prompt_sha256=e3b0c44298fc1c14
+# leakage_clean=true
+# leakage_shape=tekst
+# === TASK-SPEC-V3 END ===
 """wiedza-u-pierwiastek — Wiedza: liczby, które trzeba policzyć (ultra hard)
 
 Poziom U (ultra hard). Plik wygenerowany w podziale P3
@@ -36,7 +53,7 @@ _T: list[Task] = [
                  'dziesiętne (k, M, G) są „prawie” potęgami dwójki, a różnica rośnie '
                  'z każdym krokiem (dla Gi różnica to już 7%): stąd rozdzielenie KiB i kB.'
              ),
-             expect="3,2×10^7 s; 2×; 1024/1048576/1073741824; 2^10≈10^3 → dwa systemy przedrostków.")
+             expect="a) 3,2×10^7; b) 2 razy; c) 2^10=1024, 2^20=1048576, 2^30=1073741824; d) 1024 ≈ 10^3 — różnica system binarny i dziesiętny (Kib, KiB).")
 ]
 
 

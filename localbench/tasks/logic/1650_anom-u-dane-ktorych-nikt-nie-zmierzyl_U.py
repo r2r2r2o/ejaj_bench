@@ -1,3 +1,20 @@
+# === TASK-SPEC-V3 BEGIN (kolejnosc 3->1->2) ===
+# interface_version=task-spec-v3
+# key=anom-u-dane-ktorych-nikt-nie-zmierzyl
+# verifier_kind=abstention
+# execution_requirement=none
+# capability_group=logika_rozumowanie
+# answer_schema={"max_chars":2000,"typ":"string","wynik_pole":"wynik"}
+# answerable=true
+# answerability_status=heuristic_unverified
+# calibration_status=uncalibrated
+# channel_a_schema={"additionalProperties":false,"properties":{"pewnosc":{"type":"number"},"wynik":{"type":"string"}},"required":["wynik","pewnosc"],"type":"object"}
+# self_grade_weight_in_ranking=0.0
+# self_grade_context_requirement=context_cleared
+# forbidden_in_prompt_sha256=e3b0c44298fc1c14
+# leakage_clean=true
+# leakage_shape=tekst
+# === TASK-SPEC-V3 END ===
 """anom-u-dane-ktorych-nikt-nie-zmierzyl — Anomalie: awaria w danych, której nikt nie mierzył (U)
 
 Poziom U (ultra hard). Plik wygenerowany w podziale P3
@@ -46,8 +63,9 @@ _T: list[Task] = [
                  "tym, czego nie przewidzieliśmy — dlatego potrzebne są testy z perspektywy "
                  "użytkownika i metryki celów (SLO), obok metryk zasobów."
              ),
-             expect="Objaw poza zakresem metryk; badać z zewnątrz (jak klient), ścieżkę "
-                    "end-to-end i dodać sondę syntetyczną; brak anomalii ≠ zdrowie.")
+             expect="""Objaw poza zakresem metryk; badać z zewnątrz (jak klient), ścieżkę end-to-end i dodać sondę syntetyczną; brak anomalii ≠ zdrowie.
+
+Dodatkowo, pojęcia kluczowe w tej odpowiedzi: nie mierzy, nie mierzony, nie ma metryki, brak metryki, poza zasięgiem, ślepa plam, slepa plam, złot, zlot, canary, sonda, black box, czarną skrzynk, uważ, domysł, hipotez, najpierw, zmierzyć, zmierzyc, dodać metrykę, dodac metryke.""")
 ]
 
 

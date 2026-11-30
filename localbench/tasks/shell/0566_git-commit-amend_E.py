@@ -1,3 +1,20 @@
+# === TASK-SPEC-V3 BEGIN (kolejnosc 3->1->2) ===
+# interface_version=task-spec-v3
+# key=git-commit-amend
+# verifier_kind=consistency
+# execution_requirement=always
+# capability_group=infra_chmura_devops
+# answer_schema={"max_chars":1600,"typ":"string","wynik_pole":"wynik"}
+# answerable=true
+# answerability_status=heuristic_unverified
+# calibration_status=uncalibrated
+# channel_a_schema={"additionalProperties":false,"properties":{"pewnosc":{"type":"number"},"wynik":{"type":"string"}},"required":["wynik","pewnosc"],"type":"object"}
+# self_grade_weight_in_ranking=0.0
+# self_grade_context_requirement=context_cleared
+# forbidden_in_prompt_sha256=e3b0c44298fc1c14
+# leakage_clean=true
+# leakage_shape=wielopolowe
+# === TASK-SPEC-V3 END ===
 """git-commit-amend — Git: poprawka ostatniego commita
 
 Poziom E (easy). Plik wygenerowany w podziale P3
@@ -26,7 +43,7 @@ _T: list[Task] = [
                             ["git add b.txt && git commit --amend -m 'feat: dodaj b'"],
                             ["commit:feat: dodaj b", "file:b.txt", "cmd:git log --oneline | wc -l::2", 'mustcmd:git cat-file -e HEAD:b.txt && test "$(git show HEAD:b.txt)" = b && test "$(git show HEAD:x.txt)" = x && printf VERIFIED::VERIFIED', 'rc:0']),
          solution="git add b.txt\ngit commit --amend -m \"feat: dodaj b\"",
-         expect="git add b.txt && git commit --amend -m 'feat: dodaj b' — poprawia ostatni commit (2 commity razem, nie 3).")
+         expect="git add b.txt && git commit --amend -m 'feat: dodaj b'\nUwaga: poprawia ostatni commit (dołącza b.txt), więc łączna liczba commitów to 2, nie 3.")
 ]
 
 

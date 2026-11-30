@@ -37,9 +37,11 @@ def test_fake_200_does_not_count_as_context_reset():
     info = c.reset_context()
     assert info["cache_reset"] is False          # 200 nie wystarcza
     assert info["slots_erased"] == 0
-    # komunikat ma mówić WPROST, że serwer tego nie udostępnia — nie może milczeć
+    # Fikcyjna odpowiedź nie pozwala ustalić możliwości serwera; wymagamy
+    # informacji o braku potwierdzenia, a nie kategorycznego wniosku o API.
     powod = (info.get("unsupported") or "").lower()
-    assert "brak /slots" in powod or "nie da się skasować" in powod, powod
+    assert "brak potwierdzenia erase" in powod, powod
+    assert info["slots_erase_confirmed"] is False
     assert c.props() == {}                        # śmieciowy JSON nie jest propsami
     assert c.has_native_timings is False
 

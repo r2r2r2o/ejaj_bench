@@ -28,6 +28,8 @@ from typing import Any
 
 import requests
 
+from .config import LAYERS
+
 # ---------------------------------------------------------------- metadane GGUF
 GGUF_MAGIC = b"GGUF"
 
@@ -492,22 +494,127 @@ def write_budget(path: str, budget: dict[str, Any]) -> None:
         json.dump(budget, fh, ensure_ascii=False, indent=2)
 
 
+class BenchManagedArgumentError(ValueError):
+    """Niepoprawne argumenty zarządzane przez autobench."""
+
+
+def validate_bench_layers(layers: list[str]) -> None:
+    """Nie interpretuj elementów warstw z API jako opcji procesu dziecka."""
+    if (not isinstance(layers, (list, tuple)) or not layers
+            or any(not isinstance(layer, str) or layer not in LAYERS for layer in layers)):
+        raise BenchManagedArgumentError("warstwy muszą być niepustą listą: speed, quality, swe")
+
+
+def validate_bench_args(extra_args: list[str]) -> None:
+    """Nie dopuszczaj opcji zarządzanych ani ich skrótów argparse."""
+    for arg in extra_args:
+        flag = arg.partition("=")[0]
+        if flag.startswith("--o") and "--output".startswith(flag):
+            raise BenchManagedArgumentError(
+                "--output nie może znajdować się w --bench-args; "
+                "ustaw katalog wyników opcją --output autobench")
+        if flag.startswith("--m") and "--models-file".startswith(flag):
+            raise BenchManagedArgumentError(
+                "--models-file nie może znajdować się w --bench-args; "
+                "autobench wybiera model z katalogu modeli")
+        if flag.startswith("--l") and "--layers".startswith(flag):
+            raise BenchManagedArgumentError(
+                "--layers nie może znajdować się w --bench-args; "
+                "wybierz warstwy opcją --layers autobench")
+
+
+# Jawna lista: tylko pola liczbowe/bool Settings. Nie kopiujemy ścieżek ani
+# nieznanych pól z dokumentu dziecka do zbiorczego wyniku.
+_CHILD_INT_SETTINGS = frozenset({
+    "timeout_s", "seed", "max_tokens_quality", "answer_chars", "concurrency",
+    "shuffle_seed", "swe_budget_steps", "swe_test_timeout_s", "max_tokens_cap",
+    "sandbox_timeout_s", "sandbox_memory_mb",
+})
+_CHILD_BOOL_SETTINGS = frozenset({"shuffle", "reset_context_per_task", "continue_on_errors"})
+_CHILD_NULLABLE = frozenset({"seed", "shuffle_seed"})
+_CHILD_ALLOWED = _CHILD_INT_SETTINGS | _CHILD_BOOL_SETTINGS | {"temperature"}
+
+
+def _child_settings_snapshot(meta: object) -> dict[str, Any] | None:
+    """Wybrane deklaracje z meta dziecka; nie są dowodem wykonanych żądań."""
+    import math
+
+    if not isinstance(meta, dict) or not isinstance(meta.get("settings"), dict):
+        return None
+    settings = meta["settings"]
+    values = {}
+    for key in sorted(_CHILD_ALLOWED):
+        if key not in settings:
+            continue
+        value = settings[key]
+        if key in _CHILD_BOOL_SETTINGS:
+            valid = type(value) is bool
+        elif key in _CHILD_INT_SETTINGS:
+            valid = type(value) is int or (value is None and key in _CHILD_NULLABLE)
+        else:
+            try:
+                valid = type(value) in (int, float) and math.isfinite(value)
+            except OverflowError:
+                valid = False
+        if valid:
+            values[key] = value
+    return {"source": "child.meta.settings", "scope": "original_child_only",
+            "selected_fields_complete": len(values) == len(_CHILD_ALLOWED), "values": values}
+
+
 def run_one_bench(models_file: str, outdir: str, layers: list[str], extra_args: list[str]) -> dict[str, Any] | None:
-    """Wywoluje localbench w podprocesie (izolacja pamieci i awarii) i zwraca wynik JSON."""
-    before = set(os.listdir(outdir)) if os.path.isdir(outdir) else set()
+    """Uruchom dziecko w osobnym trwałym katalogu i odczytaj jego jeden wynik.
+
+    Katalog zachowujemy także po przerwaniu lub błędzie, aby nie usuwać
+    checkpointów. To nie jest ochrona przed nieufnym katalogiem wyników.
+    """
+    validate_bench_args(extra_args)
+    validate_bench_layers(layers)
+    models_file = os.path.abspath(models_file)
+    parent = os.path.abspath(outdir)
+    os.makedirs(parent, exist_ok=True)
+    child_dir = tempfile.mkdtemp(prefix="podproces-", dir=parent)
     cmd = [sys.executable, "-u", "-m", "localbench", "run",
-           "--models-file", models_file, "--output", outdir, "--layers", *layers, *extra_args]
+           "--models-file", models_file, "--output", child_dir, "--layers", *layers, *extra_args]
     project_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     env = {**os.environ, "PYTHONPATH": project_root, "PYTHONIOENCODING": "utf-8"}
+    # Także po Ctrl+C katalog z częściowymi plikami pozostaje do ręcznego odczytu.
+    print(f"  pliki podprocesu: {child_dir}", flush=True)
     # Dziedzicz wyjście: postęp i diagnostyka mają być widoczne także podczas autobench.
     sys.stdout.flush()
     proc = subprocess.run(cmd, cwd=project_root, env=env)
     if proc.returncode != 0:
         return None
-    new = sorted(set(os.listdir(outdir)) - before) if os.path.isdir(outdir) else []
-    bench_files = [f for f in new if f.startswith("bench-") and f.endswith(".json")]
-    if not bench_files:
+    bench_files = [f for f in os.listdir(child_dir) if f.startswith("bench-") and f.endswith(".json")]
+    if len(bench_files) != 1:
         return None
-    with open(os.path.join(outdir, bench_files[-1]), "r", encoding="utf-8") as fh:
-        data = json.load(fh)
-    return data.get("models", [None])[0]
+    result_path = os.path.join(child_dir, bench_files[0])
+    try:
+        with open(result_path, "r", encoding="utf-8") as fh:
+            data = json.load(fh)
+    except (OSError, UnicodeError, json.JSONDecodeError) as exc:
+        print(f"  !! nie można odczytać wyniku podprocesu ({type(exc).__name__}): {result_path}")
+        return None
+    models = data.get("models") if isinstance(data, dict) else None
+    if (not isinstance(models, list) or len(models) != 1 or not isinstance(models[0], dict)
+            or not isinstance(models[0].get("name"), str) or not models[0]["name"].strip()):
+        print(f"  !! wynik podprocesu nie zawiera jednego nazwanego modelu: {result_path}")
+        return None
+    entry = dict(models[0])
+    # Nazwa zarezerwowana dla danych odczytanych z meta, nie od samego modelu.
+    entry.pop("child_settings_snapshot", None)
+    entry.pop("child_run_options", None)
+    child_meta = data.get("meta")
+    child_settings = _child_settings_snapshot(child_meta)
+    if child_settings is not None:
+        entry["child_settings_snapshot"] = child_settings
+    options = child_meta.get("requested_run_options") if isinstance(child_meta, dict) else None
+    if (isinstance(options, dict) and options.get("scope") == "original_run_only"
+            and "swe_steps" in options):
+        steps = options["swe_steps"]
+        if steps is None or type(steps) is int:
+            entry["child_run_options"] = {
+                "source": "child.meta.requested_run_options", "scope": "original_child_only",
+                "values": {"swe_steps": steps},
+            }
+    return entry

@@ -84,14 +84,13 @@ def test_przerwany_przebieg_zachowuje_ocenione_zadania():
 
     tmp = tempfile.mkdtemp()
     base = os.path.join(tmp, "bench.json")
-    json.dump({"meta": {}, "models": [{"name": "mistral-7b", "quality": {}}]},
+    json.dump({"meta": {}, "models": [{"name": "mistral-7b", "quality": {
+        "run_spec_id": dane["run_spec_id"], "planned_keys": dane["planned_keys"], "tasks": []}}]},
               open(base, "w", encoding="utf-8"))
-    args = type("A", (), {"base": base, "patch": [ckpt],
+    args = type("A", (), {"base": base, "patch": [ckpt], "report": None,
                           "out": os.path.join(tmp, "out.json")})()
-    try:
-        cmd_resume(args)
-    except AttributeError:
-        pass                          # dalej używa pól CLI, których tu nie ma
+    assert cmd_resume(args) == 0
     scalone = json.load(open(args.out, encoding="utf-8"))
-    assert len(scalone["models"][0]["quality"]["tasks"]) == 2, scalone
+    q = scalone["models"][0]["quality"]
+    assert len(q["tasks"]) == 2 and q["coverage_pct"] == 10.0, scalone
 

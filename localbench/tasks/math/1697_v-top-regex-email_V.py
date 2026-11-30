@@ -1,3 +1,20 @@
+# === TASK-SPEC-V3 BEGIN (kolejnosc 3->1->2) ===
+# interface_version=task-spec-v3
+# key=v-top-regex-email
+# verifier_kind=exec
+# execution_requirement=always
+# capability_group=web_api_formaty
+# answer_schema={"max_chars":2000,"typ":"string","wynik_pole":"wynik"}
+# answerable=true
+# answerability_status=heuristic_unverified
+# calibration_status=uncalibrated
+# channel_a_schema={"additionalProperties":false,"properties":{"pewnosc":{"type":"number"},"wynik":{"type":"string"}},"required":["wynik","pewnosc"],"type":"object"}
+# self_grade_weight_in_ranking=0.0
+# self_grade_context_requirement=context_cleared
+# forbidden_in_prompt_sha256=e3b0c44298fc1c14
+# leakage_clean=true
+# leakage_shape=kod
+# === TASK-SPEC-V3 END ===
 """v-top-regex-email — Regex: walidacja adresu e-mail
 
 Poziom V (very hard). Plik wygenerowany w podziale P3
@@ -33,8 +50,14 @@ def _test():
 _test()
 """,
              tags=["code"],
-             expect="True / False / False. Podwójna małpa i domena bez kropki muszą zostać "
-                    "odrzucone. Częsty błąd: wzorzec dopuszczający `@@` lub TLD jednoliterowe.",
+             expect=r"""```python
+import re
+RX = re.compile(r'^[\w.\-]+@[\w\-]+(\.[\w\-]+)*\.[A-Za-z]{2,}$')
+def ok(m):
+    return bool(RX.match(m))
+for m in ['jan.kowalski@example.com', 'zly@@example.com', 'a@b']:
+    print(ok(m))
+```""",
              solution=(
 "import re\n"
                       "RX = re.compile(r'^[\\w.\\-]+@[\\w\\-]+(\\.[\\w\\-]+)*\\.[A-Za-z]{2,}$')\n"

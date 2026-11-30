@@ -1,3 +1,20 @@
+# === TASK-SPEC-V3 BEGIN (kolejnosc 3->1->2) ===
+# interface_version=task-spec-v3
+# key=logo-u-rozeta
+# verifier_kind=rubric_judge
+# execution_requirement=none
+# capability_group=web_api_formaty
+# answer_schema={"max_chars":2000,"typ":"string","wynik_pole":"wynik"}
+# answerable=true
+# answerability_status=heuristic_unverified
+# calibration_status=uncalibrated
+# channel_a_schema={"additionalProperties":false,"properties":{"pewnosc":{"type":"number"},"wynik":{"type":"string"}},"required":["wynik","pewnosc"],"type":"object"}
+# self_grade_weight_in_ranking=0.0
+# self_grade_context_requirement=context_cleared
+# forbidden_in_prompt_sha256=e3b0c44298fc1c14
+# leakage_clean=true
+# leakage_shape=wielopolowe
+# === TASK-SPEC-V3 END ===
 """logo-u-rozeta — Logo: rozeta z obróconych figur
 
 Poziom U (ultra hard). Plik wygenerowany w podziale P3
@@ -35,7 +52,9 @@ _T: list[Task] = [
                  "; Wzór obraca się WOKÓŁ ŚRODKA, bo po narysowaniu trójkąta żółw odsuwa się od\n"
                  "; punktu centralnego, a potem obraca o kąt 30 i rysuje kolejny."
              ),
-             expect="repeat 12, wewnętrzny trójkąt, skręt 30 stopni.")
+             expect="""repeat 12, wewnętrzny trójkąt, skręt 30 stopni.
+
+Dodatkowo, pojęcia kluczowe w tej odpowiedzi: rt 30, 360 / 12, pu fd, pd fd, pu fd 60, pd, penup, pendown, pióro do góry, pioro do gory, środk, wokół.""")
 ]
 
 

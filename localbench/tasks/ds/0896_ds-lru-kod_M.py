@@ -1,3 +1,20 @@
+# === TASK-SPEC-V3 BEGIN (kolejnosc 3->1->2) ===
+# interface_version=task-spec-v3
+# key=ds-lru-kod
+# verifier_kind=exec
+# execution_requirement=always
+# capability_group=algorytmy_struktury_krypto
+# answer_schema={"max_chars":2000,"typ":"string","wynik_pole":"wynik"}
+# answerable=true
+# answerability_status=heuristic_unverified
+# calibration_status=uncalibrated
+# channel_a_schema={"additionalProperties":false,"properties":{"pewnosc":{"type":"number"},"wynik":{"type":"string"}},"required":["wynik","pewnosc"],"type":"object"}
+# self_grade_weight_in_ranking=0.0
+# self_grade_context_requirement=context_cleared
+# forbidden_in_prompt_sha256=e3b0c44298fc1c14
+# leakage_clean=true
+# leakage_shape=kod
+# === TASK-SPEC-V3 END ===
 """ds-lru-kod — Struktury: cache LRU z wygasaniem (kod)
 
 Poziom M (middle). Plik wygenerowany w podziale P3
@@ -94,7 +111,43 @@ class TTLCache:
         self.data[key] = (value, czas)  # nadpisanie odswieza czas zapisu
         if len(self.data) > self.capacity:
             self.data.popitem(last=False)
-""")
+""",
+         expect="""from collections import OrderedDict
+
+
+class TTLCache:
+    def __init__(self, capacity, ttl):
+        self.capacity = capacity
+        self.ttl = ttl
+        self.data = OrderedDict()      # klucz -> (wartosc, czas_zapisu)
+
+    def _wygasly(self, czas_zapisu, teraz):
+        return teraz - czas_zapisu > self.ttl
+
+    def _usun_wygasle(self, teraz):
+        # wpisy wygasle nie moga zajmowac miejsca w pojemnosci
+        martwe = [k for k, (v, t) in self.data.items() if self._wygasly(t, teraz)]
+        for k in martwe:
+            del self.data[k]
+
+    def get(self, key, czas):
+        if key not in self.data:
+            return -1
+        wartosc, zapis = self.data[key]
+        if self._wygasly(zapis, czas):
+            del self.data[key]
+            return -1
+        self.data.move_to_end(key)     # uzycie odswieza pozycje LRU
+        return wartosc
+
+    def put(self, key, value, czas):
+        self._usun_wygasle(czas)
+        if key in self.data:
+            self.data.move_to_end(key)
+        self.data[key] = (value, czas)  # nadpisanie odswieza czas zapisu
+        if len(self.data) > self.capacity:
+            self.data.popitem(last=False)
+""",)
 ]
 
 

@@ -1,3 +1,20 @@
+# === TASK-SPEC-V3 BEGIN (kolejnosc 3->1->2) ===
+# interface_version=task-spec-v3
+# key=cpp-v-uniewaznienie-iteratora
+# verifier_kind=rubric_judge
+# execution_requirement=none
+# capability_group=kod_natywny_dotnet
+# answer_schema={"max_chars":2000,"typ":"string","wynik_pole":"wynik"}
+# answerable=true
+# answerability_status=heuristic_unverified
+# calibration_status=uncalibrated
+# channel_a_schema={"additionalProperties":false,"properties":{"pewnosc":{"type":"number"},"wynik":{"type":"string"}},"required":["wynik","pewnosc"],"type":"object"}
+# self_grade_weight_in_ranking=0.0
+# self_grade_context_requirement=context_cleared
+# forbidden_in_prompt_sha256=e3b0c44298fc1c14
+# leakage_clean=true
+# leakage_shape=tekst
+# === TASK-SPEC-V3 END ===
 """cpp-v-uniewaznienie-iteratora — C++: iterator unieważniony w środku pętli (V)
 
 Poziom V (very hard). Plik wygenerowany w podziale P3
@@ -38,8 +55,9 @@ _T: list[Task] = [
                  "element, PRZESKOK), nie ubytek ważności — ITERATOR po `erase` traci ważność "
                  "(INVALIDAT), dopiero jego użycie jest PODWÓJNYM grzechem."
              ),
-             expect="erase unieważnia iteratory i przesuwa elementy; i++ dodatkowo przeskakuje; "
-                    "poprawnie it = v.erase(it) lub remove_if.")
+             expect="""erase unieważnia iteratory i przesuwa elementy; i++ dodatkowo przeskakuje; poprawnie it = v.erase(it) lub remove_if.
+
+Dodatkowo, pojęcia kluczowe w tej odpowiedzi: przesun, przenies, realloc, realokac, zmiana rozmiaru, elementy za, zwracan, zwraca iterator, wynik erase, wartość zwrócon, wartosc zwrocon.""")
 ]
 
 

@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import os
+import math
 import dataclasses
 from dataclasses import dataclass, field
 from typing import Any
@@ -10,6 +11,7 @@ import yaml
 
 
 DEFAULT_MODELS_PATH = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "models.yaml")
+LAYERS = ("speed", "quality", "swe")
 
 
 @dataclass
@@ -54,7 +56,8 @@ class Settings:
     results_dir: str = "results"
     swe_budget_steps: int = 12
     swe_test_timeout_s: int = 120
-    # izolacja kontekstu: każde zadanie zaczyna się od zera (bez historii i cache promptu)
+    # Próba resetu przed kanałem B (poza trybem równoległym); nie dowodzi
+    # izolacji KV. False nie wyłącza prób resetu kanału A i samooceny v3.
     reset_context_per_task: bool = True
     continue_on_errors: bool = False
     # TWARDY sufit na `max_tokens` pojedynczego zadania. Musi być >= najwyższego
@@ -71,7 +74,12 @@ class Settings:
 
 
 def settings_snapshot(settings, **ekstra) -> dict[str, Any]:
-    """(#89, P1) JEDYNY, PEŁNY obraz EFEKTYWNYCH ustawień przebiegu.
+    """(#89, P1) Wspólny obraz skalarnych pól przekazanego obiektu ustawień.
+
+    To nie jest dowód wszystkich efektywnych parametrów pomiaru. Niezależne
+    nadpisania warstw mogą nie występować w `settings`, a `autobench` zapisuje
+    tu obiekt rodzica, który może różnić się od ustawień podprocesów. Pola
+    nieskalarne i `models` są pomijane, także celowo ze względu na sekrety.
 
     Ocena zewnętrzna, P1: „Introduce one immutable effective RunSpec ... model/
     config identity, exact submitted prompts and limits ... Preserve source
@@ -111,6 +119,24 @@ def settings_snapshot(settings, **ekstra) -> dict[str, Any]:
     policy = exec_policy()
     out["execution_mode"] = policy["mode"]
     out["unsafe_override"] = bool(policy["unsafe_override"])
+    # v3: protokół dwukanałowy i brak kalibracji MUSZĄ wejść do spec_id.
+    # Bez tego przebieg P0 i P1 miałyby identyczny zamrożony plan.
+    from .v3.config import v3_status
+    st = v3_status()
+    out["v3_protocol"] = st["protocol"]
+    out["v3_interface_version"] = st["interface_version"]
+    out["v3_calibration_status"] = st["calibration_status"]
+    out["v3_self_grade_protocol"] = "masked-v2"
+    # A7: te progi są założeniami; muszą być odtwarzalne wraz z RunSpec.
+    from .v3.calibration import gate_thresholds_snapshot
+    for name, value in gate_thresholds_snapshot().items():
+        out[f"v3_gate_{name}"] = value
+    # A10: ta polityka opisuje zamiar, nie potwierdza rzeczywistego erase.
+    concurrency = max(1, int(out.get("concurrency") or 1))
+    out["v3_parallel_policy"] = (
+        "v3_disabled" if not st["two_channel_enabled"] else
+        "client_only_no_global_reset" if concurrency > 1 else
+        "attempt_server_reset_not_guaranteed")
     return dict(sorted(out.items()))
 
 
@@ -118,11 +144,22 @@ class ConfigError(ValueError):
     pass
 
 
+def _wczytaj_yaml(path: str):
+    try:
+        with open(path, "r", encoding="utf-8") as fh:
+            return yaml.safe_load(fh)
+    except (OSError, UnicodeError, yaml.YAMLError) as exc:
+        raise ConfigError(f"{path}: nie mogę wczytać YAML: {exc}") from exc
+
+
 def load_models(path: str = DEFAULT_MODELS_PATH) -> list[ModelConfig]:
     if not os.path.exists(path):
         raise ConfigError(f"Nie znaleziono pliku z modelami: {path}")
-    with open(path, "r", encoding="utf-8") as fh:
-        raw = yaml.safe_load(fh) or {}
+    raw = _wczytaj_yaml(path)
+    if raw is None:
+        raw = {}
+    if not isinstance(raw, dict):
+        raise ConfigError(f"{path}: plik modeli ma być mapą z listą 'models', jest {type(raw).__name__}")
     entries = raw.get("models") or []
     if not isinstance(entries, list) or not entries:
         raise ConfigError("W pliku models.yaml brak listy 'models:' z co najmniej jednym modelem.")
@@ -177,7 +214,7 @@ def load_models(path: str = DEFAULT_MODELS_PATH) -> list[ModelConfig]:
 
 # Pola liczbowe `Settings` i ich typ — z tolerancja na zapis tekstowy,
 # bo YAML wczytuje `timeout_s: 900` jako int, ale `timeout_s: "900"` jako STRING.
-_INT_POLA = ("timeout_s", "seed", "max_tokens_quality", "answer_chars", "concurrency",
+_INT_POLA = ("timeout_s", "seed", "shuffle_seed", "max_tokens_quality", "answer_chars", "concurrency",
              "swe_budget_steps", "swe_test_timeout_s", "max_tokens_cap",
              "sandbox_timeout_s", "sandbox_memory_mb")
 _FLOAT_POLA = ("temperature",)
@@ -202,15 +239,24 @@ def _koercja(klucz: str, wartosc, zrodlo: str):
         if klucz in _DOPUSZCZA_NONE:
             return None
         raise ConfigError(f"{zrodlo}: '{klucz}' nie moze byc puste")
+    if klucz in ("shuffle", "reset_context_per_task", "continue_on_errors"):
+        if type(wartosc) is not bool:
+            raise ConfigError(f"{zrodlo}: '{klucz}' wymaga true/false, jest {wartosc!r}")
+        return wartosc
     if klucz in _INT_POLA or klucz in _FLOAT_POLA:
         if isinstance(wartosc, bool):        # bool jest podtypem int — lapiemy wprost
             raise ConfigError(f"{zrodlo}: '{klucz}' ma byc liczba, jest {wartosc!r}")
+        if (klucz in _INT_POLA and isinstance(wartosc, float)
+                and (not math.isfinite(wartosc) or not wartosc.is_integer())):
+            raise ConfigError(f"{zrodlo}: '{klucz}' ma byc liczba całkowita, jest {wartosc!r}")
         try:
             wynik = int(wartosc) if klucz in _INT_POLA else float(wartosc)
-        except (TypeError, ValueError):
+        except (TypeError, ValueError, OverflowError):
             oczekiwany = "całkowita" if klucz in _INT_POLA else "liczba"
             raise ConfigError(f"{zrodlo}: '{klucz}' ma byc liczba {oczekiwany}, "
                               f"jest {wartosc!r}") from None
+        if isinstance(wynik, float) and not math.isfinite(wynik):
+            raise ConfigError(f"{zrodlo}: '{klucz}' wymaga skonczonej liczby, jest {wartosc!r}")
         if klucz in _MINIMA and wynik < _MINIMA[klucz]:
             raise ConfigError(f"{zrodlo}: '{klucz}' musi byc >= {_MINIMA[klucz]}, "
                               f"jest {wynik}")
@@ -224,31 +270,36 @@ def load_settings(path: str | None = None) -> Settings:
     """Settings z opcjonalnego pliku YAML + zmienne srodowiskowe."""
     settings = Settings()
     if path and os.path.exists(path):
-        with open(path, "r", encoding="utf-8") as fh:
-            raw = yaml.safe_load(fh) or {}
+        raw = _wczytaj_yaml(path)
+        # Pusty dokument/null zachowuje dawne znaczenie, ale pozostałe
+        # falsy wartości (false, 0, '', []) nie są mapą ustawień.
+        if raw is None:
+            raw = {}
         if not isinstance(raw, dict):
             raise ConfigError(f"{path}: plik ustawien ma byc mapa klucz: wartosc, "
                               f"jest {type(raw).__name__}")
+        pola_settings = {pole.name for pole in dataclasses.fields(Settings)}
         for key, value in raw.items():
-            # `None` w YAML to `klucz:` bez wartosci. Dla wiekszosci pol to blad
-            # (uzytkownik chcial ustawic, a nie ustawil); wyjatki — `seed`
-            # i `shuffle_seed` — maja `None` jako sensowna wartosc.
-            if hasattr(settings, key):
+            if not isinstance(key, str):
+                raise ConfigError(f"{path}: klucz ustawienia musi być tekstem, jest {type(key).__name__}")
+            if key.startswith("__"):
+                raise ConfigError(f"{path}: niedozwolony zarezerwowany klucz ustawień {key!r}")
+            # Nie nadpisuj atrybutów innych niż zadeklarowane pola dataclass.
+            # Nieznane tekstowe klucze nadal pomijamy dla zgodności.
+            if key in pola_settings:
                 setattr(settings, key, _koercja(key, value, path))
     env_map = {
-        "BENCH_TIMEOUT": ("timeout_s", int),
-        "BENCH_TEMPERATURE": ("temperature", float),
-        "BENCH_SEED": ("seed", int),
-        "BENCH_MAX_TOKENS": ("max_tokens_quality", int),
-        "BENCH_ANSWER_CHARS": ("answer_chars", int),
-        "BENCH_RESULTS_DIR": ("results_dir", str),
-        "BENCH_SWE_STEPS": ("swe_budget_steps", int),
-        "BENCH_SWE_TEST_TIMEOUT": ("swe_test_timeout_s", int),
+        "BENCH_TIMEOUT": "timeout_s",
+        "BENCH_TEMPERATURE": "temperature",
+        "BENCH_SEED": "seed",
+        "BENCH_MAX_TOKENS": "max_tokens_quality",
+        "BENCH_ANSWER_CHARS": "answer_chars",
+        "BENCH_RESULTS_DIR": "results_dir",
+        "BENCH_SWE_STEPS": "swe_budget_steps",
+        "BENCH_SWE_TEST_TIMEOUT": "swe_test_timeout_s",
     }
-    for env_name, (attr, cast) in env_map.items():
+    for env_name, attr in env_map.items():
         if os.environ.get(env_name):
-            try:
-                setattr(settings, attr, cast(os.environ[env_name]))
-            except ValueError:
-                raise ConfigError(f"Zmienna {env_name} ma niepoprawna wartosc: {os.environ[env_name]!r}")
+            # Te same ograniczenia co w YAML, a nie sama konwersja typu.
+            setattr(settings, attr, _koercja(attr, os.environ[env_name], env_name))
     return settings

@@ -8,10 +8,12 @@ from __future__ import annotations
 
 import csv
 import io
+import json
 import os
 import re
 from typing import Any
 
+from .result_reader import _liczba_sygnalow_sse
 from .sandbox_stamp import sandbox_status_lines, status_id
 
 
@@ -116,6 +118,20 @@ def build_rows(results: dict) -> list[dict]:
                 "finish_reason": rec.get("finish_reason", ""),
                 "tokens_out": rec.get("tokens_out"),
                 "wall_s": rec.get("wall_s"),
+                # v3: samoocena jest OSOBNA — nie zmienia `score` powyżej.
+                "self_grade_pct": rec.get("self_grade_pct"),
+                "self_grade_weighted_pct": rec.get("self_grade_cumulative_pct"),
+                "self_grade_gate_ok": rec.get("self_grade_gate_ok"),
+                "self_grade_context_cleared": rec.get("self_grade_context_cleared"),
+                "self_grade_bias": rec.get("self_grade_bias"),
+                "channel_a_consistency": rec.get("channel_a_consistency"),
+                "channel_a_answer": rec.get("channel_a_answer", ""),
+                # Diagnostyka obcinania nie uczestniczy w ocenie ani rankingu.
+                "self_grade_cross_pct": rec.get("self_grade_cross_pct"),
+                "self_grade_input_truncated": rec.get("self_grade_input_truncated"),
+                "self_grade_raw_truncated": rec.get("self_grade_raw_truncated"),
+                "channel_a_input_b_truncated": rec.get("channel_a_input_b_truncated"),
+                "channel_a_answer_truncated": rec.get("channel_a_answer_truncated"),
             })
         _swe = model.get("swe") or {}
         if not isinstance(_swe, dict):
@@ -145,34 +161,38 @@ def build_rows(results: dict) -> list[dict]:
                 "finish_reason": "finished" if repo.get("finished") else "budget",
                 "tokens_out": repo.get("tokens_out"),
                 "wall_s": repo.get("wall_s"),
+                "self_grade_pct": None,
+                "self_grade_weighted_pct": None,
+                "self_grade_gate_ok": None,
+                "self_grade_context_cleared": None,
+                "self_grade_bias": None,
+                "channel_a_consistency": None,
+                "channel_a_answer": "",
             })
     return rows
 
 
-# Znaki, od których Excel/LibreOffice zaczyna traktować komórkę jak FORMUŁĘ.
-# `=` oczywiście, ale też `+`, `-`, `@` (w nowszych wersjach) oraz tab/CR na starcie.
-_CSV_FORMULA_PREFIX = ("=", "+", "-", "@", "\t", "\r", "\ufeff")
+# Znaki podejrzane dla formuł w różnych aplikacjach i lokalizacjach.
+# Ochrona jest ograniczona: zachowanie zależy od importu i zapisu w arkuszu.
+_CSV_FORMULA_PREFIX = ("=", "+", "-", "@", "＝", "＋", "－", "＠", "\t", "\r", "\ufeff")
 
 
 def _bezpieczna_komorka(v):
-    """Wartość komórki CSV, która NIE wykona się jako formuła (wada #56).
+    """Ogranicza ryzyko formuł w tekście CSV, NIE gwarantuje bezpieczeństwa.
 
-    CSV z odpowiedziami modeli jest przeznaczony „do Excela / pandas”, a treść
-    odpowiedzi pochodzi z MODELU — czyli z zewnątrz. Zmierzone: odpowiedź
-    `=HYPERLINK("http://evil","klik")` lądowała w komórce dosłownie; po otwarciu
-    pliku Excel wykonywał formułę (link, `cmd|…`, `+1+1`). To klasyczny CSV
-    injection: plik wygląda niewinnie, a wykonuje treść dostarczoną przez model.
-    Poprzedzamy apostrofem (standard OWASP); tylko dla wartości, które realnie
-    zaczynają się od znaku formuły — liczb i zwykłego tekstu nie ruszamy.
+    Treści mogą pochodzić z modelu. Apostrof przed podejrzanym tekstem jest
+    częścią danych i może zostać usunięty przez arkusz po zapisie/ponownym
+    otwarciu. Importery i lokalizacje różnią się; pełne bezpieczeństwo wymaga
+    polityki i testów docelowego arkusza. Separator i cytowanie obsługuje
+    csv.DictWriter, nie ta funkcja. Zwykłe liczby ASCII pozostają bez zmian.
     """
     if not isinstance(v, str):
         return v
     text = v.replace("\n", " ⏎ ")
-    if text.startswith(_CSV_FORMULA_PREFIX):
-        # SAMA LICZBA to nie formuła. „-2” i „+3” to normalne odpowiedzi modelu
-        # (a arkusz i tak pokaże je jako liczbę); apostrof zmieniłby je w TEKST,
-        # czyli zepsuł dane w pliku, który ma być „do Excela / pandas”.
-        if re.fullmatch(r"[+-]?\d+(?:[.,]\d+)?", text.strip()):
+    if text.lstrip(" ").startswith(_CSV_FORMULA_PREFIX):
+        # Same liczby ASCII z plusem/minusem zachowują kompatybilność analityczną.
+        # Unicode lookalikes nie są automatycznie uznawane za liczby bezpieczne.
+        if re.fullmatch(r"[+-]?[0-9]+(?:[.,][0-9]+)?", text.strip(" ")):
             return text
         return "'" + text
     return text
@@ -190,15 +210,35 @@ def write_csv(results: dict, path: str) -> str:
             fh,
             fieldnames=["model", "domain", "test", "title", "level", "score", "verdict",
                         "answer", "reference", "detail", "finish_reason", "tokens_out", "wall_s",
-                        "sandbox_status"],
+                        "self_grade_pct", "self_grade_weighted_pct", "self_grade_gate_ok",
+                        "self_grade_context_cleared", "self_grade_bias",
+                        "channel_a_consistency", "channel_a_answer", "sandbox_status",
+                        "self_grade_cross_pct", "self_grade_input_truncated", "self_grade_raw_truncated",
+                        "channel_a_input_b_truncated", "channel_a_answer_truncated"],
             delimiter=";",
         )
         writer.writeheader()
         for row in rows:
             dane = {k: _bezpieczna_komorka(v) for k, v in row.items()}
+            obciecia = row.get("self_grade_input_truncated")
+            if isinstance(obciecia, dict):
+                try:
+                    dane["self_grade_input_truncated"] = json.dumps(obciecia, ensure_ascii=False)
+                except (TypeError, ValueError, OverflowError):
+                    # Uszkodzone/stare wejście nie może położyć całego eksportu.
+                    dane["self_grade_input_truncated"] = _bezpieczna_komorka(str(obciecia))
             dane["sandbox_status"] = _bezpieczna_komorka(sbx)
             writer.writerow(dane)
     return path
+
+
+def _liczba_podejrzanych_score(results: dict) -> int:
+    """Sygnał ograniczony do quality bez truthy error; nie jest walidacją."""
+    from .v3.score_audit import audit_score_quality
+
+    counts = audit_score_quality(results)["score"]["bez_sygnalu_bledu"]
+    akceptowane = {"liczba_w_zakresie", "tekst_float_w_zakresie"}
+    return sum(count for category, count in counts.items() if category not in akceptowane)
 
 
 def write_details(results: dict, path: str, max_answer_chars: int = 1200,
@@ -218,6 +258,21 @@ def write_details(results: dict, path: str, max_answer_chars: int = 1200,
     # (#10) Raport szczegółowy to też raport — jawny `sandbox_status` w nagłówku.
     for linia in sandbox_status_lines(meta):
         add(linia)
+    podejrzane_score = _liczba_podejrzanych_score(results)
+    if podejrzane_score:
+        add(f"> **Uwaga:** podejrzany score lub jego brak wykryto w {podejrzane_score} zapisanych "
+            "rekordach quality bez sygnału błędu według ograniczonej diagnostyki. Brak sygnału "
+            "nie potwierdza poprawności. Sprawdź oryginał; w repozytorium dostępne jest "
+            "tools/audyt_score_wynikow.py (nie jest częścią wheel). CSV nie zawiera "
+            "tej uwagi, a score i werdykty nie zostały zmienione.")
+    sygnaly_sse = _liczba_sygnalow_sse(results)
+    if sygnaly_sse:
+        add(f"> **Możliwy sygnał SSE:** {sygnaly_sse} zapisanych rekordów odpowiedzi B. "
+            "Sygnał nie dowodzi przyczyny ani kompletności strumienia i nie zmienia score; "
+            "sprawdź JSON, raport zbiorczy oraz logi serwera.")
+        if only_wrong:
+            add("> Filtr błędnych odpowiedzi może ukryć szczegóły rekordów z sygnałem, "
+                "które zostały ocenione jako poprawne.")
     add("")
     add("Legenda: ✅ poprawna · 🟡 częściowa (punktacja częściowa) · ❌ błędna. "
         "Dla każdego testu podano odpowiedź modelu i odpowiedź wzorcową.")
@@ -256,6 +311,33 @@ def write_details(results: dict, path: str, max_answer_chars: int = 1200,
             add("|---|---|---|")
             for row in subset:
                 answer = _fmt_answer(row["answer"], max_answer_chars).replace("|", "\\|").replace("\n", "<br>")
+                # v3: dane samooceny muszą być widoczne także w raporcie końcowym.
+                sg = row.get("self_grade_pct")
+                sgc = row.get("self_grade_weighted_pct")
+                if sg is not None or sgc is not None:
+                    sg_txt = f"{_liczba(sg):.1f}%" if sg is not None else "—"
+                    sgc_txt = f"{_liczba(sgc):.1f}%" if sgc is not None else "—"
+                    gate = ("OK" if row.get("self_grade_gate_ok") is True
+                            else "bramka: nie" if row.get("self_grade_gate_ok") is False else "?")
+                    # Kreski są wewnątrz komórki tabeli GFM, więc muszą być
+                    # escapowane także wewnątrz HTML <sub>; inaczej ucinają tekst.
+                    answer += (f"<br><sub>Samoocena: {sg_txt} \\| skumulowana wg poziomów: {sgc_txt} "
+                               f"\\| {gate} \\| waga w rankingu 0.0</sub>")
+                obciecia = []
+                fields = row.get("self_grade_input_truncated")
+                if isinstance(fields, dict):
+                    obciecia.extend("samoocena: " + label for key, label in
+                                   (("zadanie", "zadanie"), ("wlasna", "odpowiedź B"),
+                                    ("wzorzec", "wzorzec"), ("kontrola", "kontrola"))
+                                   if fields.get(key) is True)
+                if row.get("self_grade_raw_truncated") is True:
+                    obciecia.append("zapis surowej samooceny (parser widział całość)")
+                if row.get("channel_a_input_b_truncated") is True:
+                    obciecia.append("wejście B do kanału A")
+                if row.get("channel_a_answer_truncated") is True:
+                    obciecia.append("zapis odpowiedzi A")
+                if obciecia:
+                    answer += "<br><sub>Obcięto: " + ", ".join(obciecia) + "</sub>"
                 add(f"| **{row['model']}** | {row['verdict']} | {answer} |")
             add("")
             reference = subset[0]["reference"] if subset else ""

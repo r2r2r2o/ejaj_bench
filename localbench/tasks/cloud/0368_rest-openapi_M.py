@@ -1,3 +1,20 @@
+# === TASK-SPEC-V3 BEGIN (kolejnosc 3->1->2) ===
+# interface_version=task-spec-v3
+# key=rest-openapi
+# verifier_kind=consistency
+# execution_requirement=none
+# capability_group=web_api_formaty
+# answer_schema={"max_chars":2000,"typ":"string","wynik_pole":"wynik"}
+# answerable=true
+# answerability_status=heuristic_unverified
+# calibration_status=uncalibrated
+# channel_a_schema={"additionalProperties":false,"properties":{"pewnosc":{"type":"number"},"wynik":{"type":"string"}},"required":["wynik","pewnosc"],"type":"object"}
+# self_grade_weight_in_ranking=0.0
+# self_grade_context_requirement=context_cleared
+# forbidden_in_prompt_sha256=e3b0c44298fc1c14
+# leakage_clean=true
+# leakage_shape=wielopolowe
+# === TASK-SPEC-V3 END ===
 """rest-openapi — REST: specyfikacja OpenAPI 3.1
 
 Poziom M (middle). Plik wygenerowany w podziale P3
@@ -96,6 +113,50 @@ _T: list[Task] = [
         max_tokens=1200,
         evaluator=lambda text, _r=(""): _openapi(text),
         solution="""openapi: 3.1.0
+info:
+  title: Tasks API
+  version: 1.0.0
+paths:
+  /tasks:
+    get:
+      parameters:
+        - name: status
+          in: query
+          schema: {type: string, enum: [open, done]}
+      responses:
+        '200': {description: OK}
+    post:
+      requestBody:
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/Task'}
+      responses:
+        '201':
+          description: Created
+          headers:
+            Location:
+              description: URL utworzonego zadania
+              schema: {type: string}
+  /tasks/{id}:
+    patch:
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: {type: integer}
+      responses:
+        '200': {description: OK}
+        '404': {description: Not found}
+components:
+  schemas:
+    Task:
+      type: object
+      properties:
+        id: {type: integer}
+        title: {type: string}
+        status: {type: string, enum: [open, done]}
+      required: [id, title, status]
+""", expect="""openapi: 3.1.0
 info:
   title: Tasks API
   version: 1.0.0

@@ -1,3 +1,20 @@
+# === TASK-SPEC-V3 BEGIN (kolejnosc 3->1->2) ===
+# interface_version=task-spec-v3
+# key=tf-s3-bucket
+# verifier_kind=exec
+# execution_requirement=always
+# capability_group=infra_chmura_devops
+# answer_schema={"max_chars":2000,"typ":"string","wynik_pole":"wynik"}
+# answerable=true
+# answerability_status=heuristic_unverified
+# calibration_status=uncalibrated
+# channel_a_schema={"additionalProperties":false,"properties":{"pewnosc":{"type":"number"},"wynik":{"type":"string"}},"required":["wynik","pewnosc"],"type":"object"}
+# self_grade_weight_in_ranking=0.0
+# self_grade_context_requirement=context_cleared
+# forbidden_in_prompt_sha256=e3b0c44298fc1c14
+# leakage_clean=true
+# leakage_shape=kod
+# === TASK-SPEC-V3 END ===
 """tf-s3-bucket — Terraform: bucket S3 z wersjonowaniem
 
 Poziom E (easy). Plik wygenerowany w podziale P3
@@ -84,7 +101,7 @@ output "bucket_id" {
   value = aws_s3_bucket.reports.id
 }
 """,
-        expect="aws_s3_bucket + versioning + SSE + variable + output",
+        expect="resource \"aws_s3_bucket\" (bucket = var.bucket_name) + aws_s3_bucket_versioning: versioning_configuration { status = \"Enabled\" } + server_side_encryption_configuration (AES256) + variable \"bucket_name\" + output \"bucket_id\"",
     )
 ]
 

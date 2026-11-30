@@ -1,3 +1,20 @@
+# === TASK-SPEC-V3 BEGIN (kolejnosc 3->1->2) ===
+# interface_version=task-spec-v3
+# key=pbi-u-model-dla-wielu-odbiorcow
+# verifier_kind=rubric_judge
+# execution_requirement=none
+# capability_group=web_api_formaty
+# answer_schema={"max_chars":2000,"typ":"string","wynik_pole":"wynik"}
+# answerable=true
+# answerability_status=heuristic_unverified
+# calibration_status=uncalibrated
+# channel_a_schema={"additionalProperties":false,"properties":{"pewnosc":{"type":"number"},"wynik":{"type":"string"}},"required":["wynik","pewnosc"],"type":"object"}
+# self_grade_weight_in_ranking=0.0
+# self_grade_context_requirement=context_cleared
+# forbidden_in_prompt_sha256=e3b0c44298fc1c14
+# leakage_clean=true
+# leakage_shape=wielopolowe
+# === TASK-SPEC-V3 END ===
 """pbi-u-model-dla-wielu-odbiorcow — Power BI: dziesięć raportów z osobnymi modelami tych samych danych
 
 Poziom U (ultra hard). Plik wygenerowany w podziale P3
@@ -40,7 +57,9 @@ _T: list[Task] = [
                  "jedno. Wniosek: technika jest łatwiejsza niż uzgodnienie definicji; sukces "
                  "zależy od procesu i właściciela, nie od narzędzia."
              ),
-             expect="Wspólna warstwa danych i miar ze słownikiem definicji; trudne: elastyczność, tempo zmian, uzgodnienie definicji.")
+             expect="""Wspólna warstwa danych i miar ze słownikiem definicji; trudne: elastyczność, tempo zmian, uzgodnienie definicji.
+
+Dodatkowo, pojęcia kluczowe w tej odpowiedzi: właściciel, wlasciciel, odpowiedzialn, zarzadzan, zarządzan, zespół, zespol, proces.""")
 ]
 
 

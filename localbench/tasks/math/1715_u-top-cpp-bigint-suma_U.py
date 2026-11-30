@@ -1,3 +1,20 @@
+# === TASK-SPEC-V3 BEGIN (kolejnosc 3->1->2) ===
+# interface_version=task-spec-v3
+# key=u-top-cpp-bigint-suma
+# verifier_kind=exec
+# execution_requirement=always
+# capability_group=kod_natywny_dotnet
+# answer_schema={"max_chars":2000,"typ":"string","wynik_pole":"wynik"}
+# answerable=true
+# answerability_status=heuristic_unverified
+# calibration_status=uncalibrated
+# channel_a_schema={"additionalProperties":false,"properties":{"pewnosc":{"type":"number"},"wynik":{"type":"string"}},"required":["wynik","pewnosc"],"type":"object"}
+# self_grade_weight_in_ranking=0.0
+# self_grade_context_requirement=context_cleared
+# forbidden_in_prompt_sha256=e3b0c44298fc1c14
+# leakage_clean=true
+# leakage_shape=kod
+# === TASK-SPEC-V3 END ===
 """u-top-cpp-bigint-suma — C++: suma cyfr 2^1000 bez bibliotek
 
 Poziom U (ultra hard). Plik wygenerowany w podziale P3
@@ -23,8 +40,20 @@ _T: list[Task] = [
              # F0527: ręczna arytmetyka (pętla), nie literał ani biblioteka bigint.
              require_in_code=["for", "while"],
              forbid_in_code=["1366", "boost", "cpp_int", "multiprecision"],
-             expect="1366. To zadanie na ręczną arytmetykę bigint: tablica cyfr, 1000 razy "
-                    "mnożenie przez 2 z przeniesieniem. `long long` przepełni się (~19 cyfr).",
+             expect="""```cpp
+#include <iostream>
+#include <vector>
+int main() {
+    std::vector<int> cyfry{1};
+    for (int i = 0; i < 1000; i++) {
+        int carry = 0;
+        for (auto &d : cyfry) { int v = d * 2 + carry; d = v % 10; carry = v / 10; }
+        if (carry) cyfry.push_back(carry);
+    }
+    int s = 0; for (int d : cyfry) s += d;
+    std::cout << s << std::endl;
+}
+```""",
              solution=(
 "#include <iostream>\n#include <vector>\n"
                       "int main() {\n"

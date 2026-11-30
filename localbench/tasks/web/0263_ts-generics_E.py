@@ -1,3 +1,20 @@
+# === TASK-SPEC-V3 BEGIN (kolejnosc 3->1->2) ===
+# interface_version=task-spec-v3
+# key=ts-generics
+# verifier_kind=exec
+# execution_requirement=always
+# capability_group=web_api_formaty
+# answer_schema={"max_chars":2000,"typ":"string","wynik_pole":"wynik"}
+# answerable=true
+# answerability_status=heuristic_unverified
+# calibration_status=uncalibrated
+# channel_a_schema={"additionalProperties":false,"properties":{"pewnosc":{"type":"number"},"wynik":{"type":"string"}},"required":["wynik","pewnosc"],"type":"object"}
+# self_grade_weight_in_ranking=0.0
+# self_grade_context_requirement=context_cleared
+# forbidden_in_prompt_sha256=e3b0c44298fc1c14
+# leakage_clean=true
+# leakage_shape=kod
+# === TASK-SPEC-V3 END ===
 """ts-generics — Generics: funkcja grupująca
 
 Poziom E (easy). Plik wygenerowany w podziale P3
@@ -33,7 +50,16 @@ export function groupBy<T, K extends keyof T>(items: T[], key: K): Record<string
   return out;
 }
 """,
-        expect="function groupBy<T, K extends keyof T>: Record<string, T[]>",
+        expect="""
+export function groupBy<T, K extends keyof T>(items: T[], key: K): Record<string, T[]> {
+  const out: Record<string, T[]> = {};
+  for (const item of items) {
+    const k = String(item[key]);
+    (out[k] ??= []).push(item);
+  }
+  return out;
+}
+""",
     )
 ]
 

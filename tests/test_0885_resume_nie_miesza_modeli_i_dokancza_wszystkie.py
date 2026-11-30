@@ -50,6 +50,10 @@ def test_resume_nie_miesza_modeli_i_dokancza_wszystkie(tmp_path):
     obca = {"meta": {}, "models": [
         {"name": "nieznany", "quality": {"tasks": [_zadanie(1.0)]}}]}
 
+    for d in (baza, latka, obca):
+        for m in d["models"]:
+            m["quality"].update({"run_spec_id": "id-" + m["name"], "planned_keys": ["t1"]})
+
     def _plik(nazwa, dane):
         p = tmp_path / f"{nazwa}.json"
         p.write_text(json.dumps(dane), encoding="utf-8")
@@ -61,7 +65,7 @@ def test_resume_nie_miesza_modeli_i_dokancza_wszystkie(tmp_path):
         out = tmp_path / "out.json"
         r = subprocess.run([sys.executable, "-m", "localbench", "resume", str(b), *map(str, latki),
                             "--out", str(out)], capture_output=True, text=True, cwd=root)
-        return r, (json.loads(out.read_text(encoding="utf-8")) if out.exists() else None)
+        return r, (json.loads(out.read_text(encoding="utf-8")) if r.returncode == 0 and out.exists() else None)
 
     # 1) łatka qwena NIE może podnieść wyniku bielika
     r, dane = _resume(_plik("latka", latka))
@@ -75,10 +79,9 @@ def test_resume_nie_miesza_modeli_i_dokancza_wszystkie(tmp_path):
     assert qwen["tasks"][0]["score"] == 1.0, "łatka nie dotarła do modelu, którego dotyczyła"
     assert qwen.get("pct") == 100.0, f"qwen {qwen.get('pct')}%"
 
-    # 2) łatka obcego modelu: pominięta z ostrzeżeniem, nie zmienia niczyjego wyniku
+    # 2) obca łatka powoduje odmowę przed zapisem — również istniejącego wyjścia.
+    (tmp_path / "out.json").write_text("sentinel", encoding="utf-8")
     r, dane = _resume(_plik("obca", obca))
-    assert r.returncode == 0, r.stderr[-400:]
-    assert "nie występuje w" in r.stdout, r.stdout[:400]
-    modele = {m["name"]: m for m in dane["models"]}
-    assert modele["bielik"]["quality"]["tasks"][0]["score"] == 0.0
+    assert r.returncode == 2 and "nie występuje w bazie" in r.stdout
+    assert (tmp_path / "out.json").read_text(encoding="utf-8") == "sentinel"
 

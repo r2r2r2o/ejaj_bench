@@ -1,3 +1,20 @@
+# === TASK-SPEC-V3 BEGIN (kolejnosc 3->1->2) ===
+# interface_version=task-spec-v3
+# key=js-flatten
+# verifier_kind=consistency
+# execution_requirement=always
+# capability_group=web_api_formaty
+# answer_schema={"max_chars":2000,"typ":"string","wynik_pole":"wynik"}
+# answerable=true
+# answerability_status=heuristic_unverified
+# calibration_status=uncalibrated
+# channel_a_schema={"additionalProperties":false,"properties":{"pewnosc":{"type":"number"},"wynik":{"type":"string"}},"required":["wynik","pewnosc"],"type":"object"}
+# self_grade_weight_in_ranking=0.0
+# self_grade_context_requirement=context_cleared
+# forbidden_in_prompt_sha256=e3b0c44298fc1c14
+# leakage_clean=true
+# leakage_shape=wielopolowe
+# === TASK-SPEC-V3 END ===
 """js-flatten — JS: własna rekurencja — flatten
 
 Poziom M (middle). Plik wygenerowany w podziale P3
@@ -26,7 +43,7 @@ const r0 = flatten([1,[2]], 0);
 if (JSON.stringify(r0) !== JSON.stringify([1,[2]])) throw new Error('depth0: '+JSON.stringify(r0));
 console.log('PASS');
 """, export_names=('flatten',)),
-         expect="arr.flat(depth) lub rekurencyjna implementacja z Array.isArray")
+         expect="```js\nexport function flatten(arr, depth = 1) {\n  const out = [];\n  for (const el of arr) {\n    if (Array.isArray(el) && depth > 0) {\n      out.push(...flatten(el, depth - 1));\n    } else {\n      out.push(el);\n    }\n  }\n  return out;\n}\n```")
 ]
 
 

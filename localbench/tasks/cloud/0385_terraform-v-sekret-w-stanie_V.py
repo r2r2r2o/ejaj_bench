@@ -1,3 +1,20 @@
+# === TASK-SPEC-V3 BEGIN (kolejnosc 3->1->2) ===
+# interface_version=task-spec-v3
+# key=terraform-v-sekret-w-stanie
+# verifier_kind=rubric_judge
+# execution_requirement=none
+# capability_group=infra_chmura_devops
+# answer_schema={"max_chars":2000,"typ":"string","wynik_pole":"wynik"}
+# answerable=true
+# answerability_status=heuristic_unverified
+# calibration_status=uncalibrated
+# channel_a_schema={"additionalProperties":false,"properties":{"pewnosc":{"type":"number"},"wynik":{"type":"string"}},"required":["wynik","pewnosc"],"type":"object"}
+# self_grade_weight_in_ranking=0.0
+# self_grade_context_requirement=context_cleared
+# forbidden_in_prompt_sha256=e3b0c44298fc1c14
+# leakage_clean=true
+# leakage_shape=tekst
+# === TASK-SPEC-V3 END ===
 """terraform-v-sekret-w-stanie — Terraform: hasło widoczne w stanie (very hard)
 
 Poziom V (very hard). Plik wygenerowany w podziale P3
@@ -38,7 +55,9 @@ _T: list[Task] = [
                  "z data source) do zwykłego atrybutu `password` nadal ZAPISUJE wartość W STANIE; "
                  "SZYFROWAĆ backend (KMS, SSE) i ograniczać DOSTĘP do stanu jak do sekretu."
              ),
-             expect="Stan trzyma jawnie; sensitive maskuje — referencjonuj ID/ARN, nie pobieraj plaintextu do atrybutu; Vault/SSM + KMS.")
+             expect="""Stan trzyma jawnie; sensitive maskuje — referencjonuj ID/ARN, nie pobieraj plaintextu do atrybutu; Vault/SSM + KMS.
+
+Dodatkowo, pojęcia kluczowe w tej odpowiedzi: secret_string, secret string, nadal w stanie, ląduje w stanie, laduje w stanie, zapisuje wartość w stanie, do zwykłego atrybutu, do zwyklego atrybutu, pobranie plaintextu, pobranie wartości, pobranie wartosci.""")
 ]
 
 

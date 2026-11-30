@@ -1,3 +1,20 @@
+# === TASK-SPEC-V3 BEGIN (kolejnosc 3->1->2) ===
+# interface_version=task-spec-v3
+# key=u-top-python-hanoi
+# verifier_kind=exec
+# execution_requirement=always
+# capability_group=matematyka_statystyka
+# answer_schema={"max_chars":2000,"typ":"string","wynik_pole":"wynik"}
+# answerable=true
+# answerability_status=heuristic_unverified
+# calibration_status=uncalibrated
+# channel_a_schema={"additionalProperties":false,"properties":{"pewnosc":{"type":"number"},"wynik":{"type":"string"}},"required":["wynik","pewnosc"],"type":"object"}
+# self_grade_weight_in_ranking=0.0
+# self_grade_context_requirement=context_cleared
+# forbidden_in_prompt_sha256=e3b0c44298fc1c14
+# leakage_clean=true
+# leakage_shape=kod
+# === TASK-SPEC-V3 END ===
 """u-top-python-hanoi — Algorytmika: Hanoi — liczba ruchów dla n krążków
 
 Poziom U (ultra hard). Plik wygenerowany w podziale P3
@@ -20,8 +37,13 @@ _T: list[Task] = [
              test_code='\nassert hanoi(0) == 0\nassert hanoi(2) == 3\nassert hanoi(5) == 31\nassert hanoi(1) == 1\nassert hanoi(10) == 1023\nassert hanoi(64) == 18446744073709551615\n',
              expected_stdout=["1", "1023", "18446744073709551615"],
              tags=["code"],
-             expect="1, 1023, 18446744073709551615 = 2^n − 1. Wersja z `2**n - 1` jest poprawna; "
-                    "`2.0**64` da float i złą końcówkę. Dokładnie o to chodzi w tym zadaniu.",
+             expect="""```python
+def hanoi(n):
+    return 2 ** n - 1
+print(hanoi(1))
+print(hanoi(10))
+print(hanoi(64))
+```""",
              solution=(
 "def hanoi(n):\n"
                       "    return 2 ** n - 1\n"

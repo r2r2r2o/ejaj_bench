@@ -39,7 +39,7 @@ def test_raport_nie_pada_na_ujemnym_decode_tps():
     # strona WADY: ujemny pomiar nie może wywalać raportu
     tresc = raport(baza + [{"name": "ujemny", "quality": {"pct": 99.0},
                             "speed": {"summary": {"decode_tps": -5.0}}}])
-    assert "Najlepszy kompromis" in tresc
+    assert "Maksimum opisowe jakość×szybkość" in tresc
     # model z ujemnym pomiarem nie może być „najszybszy”
     assert "`ujemny`" not in tresc.split("Najszybszy")[1].splitlines()[0]
 
@@ -47,5 +47,5 @@ def test_raport_nie_pada_na_ujemnym_decode_tps():
     # (wcześniej: dzielenie przez 0 albo liczba zespolona)
     tresc0 = raport([{"name": "z1", "quality": {"pct": 99.0}, "speed": {"summary": {"decode_tps": 0}}},
                      {"name": "z2", "quality": {"pct": 50.0}, "speed": {"summary": {"decode_tps": 0}}}])
-    assert "Najlepszy kompromis" not in tresc0
+    assert "Maksimum opisowe jakość×szybkość" not in tresc0
 

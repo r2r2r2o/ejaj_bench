@@ -1,3 +1,20 @@
+# === TASK-SPEC-V3 BEGIN (kolejnosc 3->1->2) ===
+# interface_version=task-spec-v3
+# key=terraform-v-depends-on
+# verifier_kind=rubric_judge
+# execution_requirement=none
+# capability_group=infra_chmura_devops
+# answer_schema={"max_chars":2000,"typ":"string","wynik_pole":"wynik"}
+# answerable=true
+# answerability_status=heuristic_unverified
+# calibration_status=uncalibrated
+# channel_a_schema={"additionalProperties":false,"properties":{"pewnosc":{"type":"number"},"wynik":{"type":"string"}},"required":["wynik","pewnosc"],"type":"object"}
+# self_grade_weight_in_ranking=0.0
+# self_grade_context_requirement=context_cleared
+# forbidden_in_prompt_sha256=e3b0c44298fc1c14
+# leakage_clean=true
+# leakage_shape=tekst
+# === TASK-SPEC-V3 END ===
 """terraform-v-depends-on — Terraform: zależność, której nie widać (V)
 
 Poziom V (very hard). Plik wygenerowany w podziale P3
@@ -54,7 +71,9 @@ _T: list[Task] = [
                   'zwykły tekst', 'zwykly tekst'],
              ])),
              solution='Interpolacja `${zasób.atrybut}` — także w heredocu — jest ODNIESIENIEM i Terraform widzi zależność NIEJAWNĄ: kolejność wynika z grafu, a szablon tekstowy sam w sobie niczego nie ukrywa. Zależność znika dopiero, gdy identyfikator jest WKLĘJONY JAKO LITERAŁ albo pochodzi spoza konfiguracji — wtedy (i tylko wtedy) kolejność wymusza JAWNE `depends_on`. Różnica: niejawna jest precyzyjniejsza i sama się aktualizuje, jawna to deklaracja „poczekaj na ten zasób”, bez przekazywania wartości. Zasada: najpierw zamień literał na BEZPOŚREDNIE odwołanie, `depends_on` traktuj jako ostateczność (i pamiętaj, że nie leczy opóźnień propagacji w chmurze).',
-             expect='Interpolacja ${...} (także w heredocu) jest widoczna dla grafu; depends_on tylko gdy identyfikator jest literałem albo spoza konfiguracji.')
+             expect="""Interpolacja ${...} (także w heredocu) jest widoczna dla grafu; depends_on tylko gdy identyfikator jest literałem albo spoza konfiguracji.
+
+Dodatkowo, pojęcia kluczowe w tej odpowiedzi: niejawn, implicit, wynika z grafu, graf zależności, widzi zależność, jawn, explicit, wymusz, poczekaj na ten zasób, deklaracja, bez przekazywania wartości.""")
 ]
 
 

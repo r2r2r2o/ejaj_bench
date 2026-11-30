@@ -345,8 +345,8 @@ def main() -> int:
     ap.add_argument("--tylko", choices=["mingw", "node", "pglite", "java", "kotlin", "python"],
                     help="przygotuj wskazane narzędzie i jego bezpośrednie zależności")
     args = ap.parse_args()
-    if sys.version_info < (3, 11):
-        ap.error("projekt wymaga Pythona 3.11 lub nowszego")
+    if sys.version_info < (3, 13):
+        ap.error("projekt wymaga Pythona 3.13 lub nowszego")
 
     _log("Stan narzędzi przed:")
     przed = stan()
