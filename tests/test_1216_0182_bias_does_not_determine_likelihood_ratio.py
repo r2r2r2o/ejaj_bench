@@ -9,9 +9,9 @@ from localbench.tasks import get_task
 
 def test_0182_bias_does_not_determine_likelihood_ratio():
     import json
-    from pathlib import Path
+    from fixture_paths import FIXTURES
     task = get_task('wniosk-h-swiadomy-blad')
-    old = json.loads((Path(__file__).parent / 'shard04_reference_cases.json').read_text())[task.key]
+    old = json.loads((FIXTURES / 'shard04_reference_cases.json').read_text())[task.key]
     answer = ('Nie da się tego rozstrzygnąć z samych danych. Jednostronny błąd nie oznacza '
               'zerowej informacji. Przykład: wśród 500 niewinnych wszyscy są wskazywani jako '
               'niewinni, a wśród 500 winnych tylko 50 jest błędnie wskazywanych jako niewinni; '

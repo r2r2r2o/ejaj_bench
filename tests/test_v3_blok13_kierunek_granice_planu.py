@@ -4,7 +4,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from localbench.v3.complete_plan_audit import declared_plan_bounds
+from tools.audits.complete_plan_audit import declared_plan_bounds
 
 
 def fixture():

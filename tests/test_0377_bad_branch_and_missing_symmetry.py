@@ -5,13 +5,13 @@ Kod przepisany verbatim; współdzielone helpery/stałe modułu zostały skopiow
 
 from localbench.quality import _evaluate
 from localbench.tasks import get_task
-from pathlib import Path
+from fixture_paths import FIXTURES
 import json
 
 KEY='rozum-h-trzy-pudelka-etykiety'
 
 
-answers=json.loads((Path(__file__).parent/'f0244_logic_original_answers.json').read_text())
+answers=json.loads((FIXTURES/'f0244_logic_original_answers.json').read_text())
 
 
 def test_bad_branch_and_missing_symmetry():

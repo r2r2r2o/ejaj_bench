@@ -5,7 +5,7 @@ Nie zmienia danych, rankingu ani produkcyjnego seedu reportera.
 """
 from __future__ import annotations
 
-from .reporter import _delta_ci, _records_with_diagnostics
+from localbench.v3.reporter import _delta_ci, _records_with_diagnostics
 
 _MAX_DRAWS = 2_000_000
 _MAX_PAIRS = 4000

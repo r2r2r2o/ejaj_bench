@@ -7,7 +7,7 @@ from __future__ import annotations
 
 from collections import Counter
 from typing import Any
-from localbench.v3.runspec_pair_audit import audit_runspec_pair
+from .runspec_pair_audit import audit_runspec_pair
 
 _NOTE = ("Zgodność deklaracji nie dowodzi pochodzenia, autentyczności ani wykonania; "
          "nie waliduje score, states, pozostałych pól rekordu ani całego schematu. "

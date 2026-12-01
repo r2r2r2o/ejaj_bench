@@ -23,7 +23,7 @@ RUN_ID = re.compile(r"\d{8}T\d{6}Z-[0-9a-f]{12}")
 PGLITE_HELPER = "tools/pg/plan_polynomial.mjs"
 V3_RUNTIME_EXTRAS = (
     "localbench/cli_types.py", "localbench/quality_deps.py", "localbench/result_reader.py",
-    "localbench/resume_coverage.py", "manifest/task-spec-v3.json",
+    "localbench/resume_coverage.py", "localbench/score_audit.py", "manifest/task-spec-v3.json",
 )
 DEFAULT_VENV = ".venvs/localbench"
 # Tak jak _tool() workera: szukamy systemowego setpriv, nie pliku z kopiowanego repo.

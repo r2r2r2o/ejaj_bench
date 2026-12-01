@@ -15,7 +15,7 @@ from pathlib import Path
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from localbench.v3.order_audit import audit_order  # noqa: E402
+from tools.audits.order_audit import audit_order  # noqa: E402
 
 MAX_BYTES = 20 * 1024 * 1024
 _NOTE = "Brak danych lub bledny plik nie dowodzi rownowagi, jakosci ani kalibracji."

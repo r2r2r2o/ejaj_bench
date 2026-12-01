@@ -29,6 +29,8 @@ from pathlib import Path
 
 import pytest
 
+from fixture_paths import TEST_DATA
+
 # v3 jest DOMYŚLNIE włączona w produkcji (dwukanałowo + samoocena), ale
 # archiwalne 4713 testów nie może robić 3 dodatkowych wywołań modelu na zadanie.
 # Nowe testy v3 włączają warstwę jawnie przez monkeypatch.setenv(...).
@@ -44,7 +46,7 @@ def pytest_addoption(parser):
 
 @pytest.fixture
 def audit_artifact(request):
-    """Archiwalne artefakty są opcjonalne; fixture'y regresji są w tests/."""
+    """Archiwalne artefakty są opcjonalne; dane regresji są w JSONdata/."""
     directory = Path(__file__).resolve().parents[1] / 'docs' / 'audyty'
 
     def locate(name):
@@ -57,6 +59,13 @@ def audit_artifact(request):
         return path
 
     return locate
+
+
+@pytest.fixture(scope="session")
+def old_review_answers():
+    """Dawne wzorce odpowiedzi używane jako negatywne przypadki regresji."""
+    source = TEST_DATA / 'przed_integracja_wzorce.json'
+    return json.loads(source.read_text(encoding='utf-8'))
 
 
 @pytest.fixture(scope="session")

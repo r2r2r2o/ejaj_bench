@@ -7,10 +7,10 @@ from localbench.scoring import PASS_THRESHOLD
 from localbench.quality import _evaluate
 from localbench.tasks import get_task
 import pytest
-from pathlib import Path
+from fixture_paths import FIXTURES
 import json
 
-CASES=json.loads((Path(__file__).parent/'f0017_numeric_targets.json').read_text())
+CASES=json.loads((FIXTURES/'f0017_numeric_targets.json').read_text())
 
 
 FORMS=[

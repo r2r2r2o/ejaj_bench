@@ -3,7 +3,7 @@
 Kod przepisany verbatim; współdzielone helpery/stałe modułu zostały skopiowane.
 """
 
-from pathlib import Path
+from fixture_paths import FIXTURES
 from localbench.quality import _evaluate
 from localbench.tasks import get_task
 import json
@@ -14,7 +14,7 @@ pytestmark=pytest.mark.skipif(not shutil.which('dotnet'),reason='brak .NET SDK w
 
 
 def test_exact_report_odd_code_real_dotnet():
-    rows=json.loads((Path(__file__).parent/'f0010_f0013_exact_original.json').read_text())
+    rows=json.loads((FIXTURES/'f0010_f0013_exact_original.json').read_text())
     code=next(x['answer'] for x in rows if x['finding']=='F0010')
     assert _evaluate(get_task('cs-linq'),code,cs_compile=True)[0]==0
 

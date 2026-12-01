@@ -9,9 +9,9 @@ from localbench.tasks import get_task
 
 def test_0161_dijkstra_mixed_hashable_labels_at_ties():
     import json
-    from pathlib import Path
+    from fixture_paths import FIXTURES
     task = get_task('alg-dijkstra-kod')
-    old = json.loads((Path(__file__).parent / 'shard04_reference_cases.json').read_text())[task.key]
+    old = json.loads((FIXTURES / 'shard04_reference_cases.json').read_text())[task.key]
     assert _evaluate(task, '```python\n' + task.solution + '\n```')[0] == 1
     assert _evaluate(task, '```python\n' + old + '\n```')[0] == 0
 

@@ -9,6 +9,8 @@ from localbench.tasks import get_tasks
 import os
 import sys
 
+from fixture_paths import TEST_DATA
+
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 
@@ -25,22 +27,16 @@ def test_smiec_nie_przepycha_wielu_zadan_przez_prog():
     na to, że „Odpowiedź niepełna." daje różne oceny w różnych zadaniach.
     """
     import json as _json
-    import os as _os
-
     from localbench.quality import PASS_THRESHOLD, _evaluate
     from localbench.tasks import get_tasks
 
     # Fixture w repo, nie plik z `uploads/` — test nie może zależeć od tego,
     # czy ktoś zachował archiwalny przebieg. To realne odpowiedzi modelu,
     # przycięte do pól potrzebnych do pomiaru (key, level, answer).
-    sciezka = os.path.join(os.path.dirname(os.path.abspath(__file__)),
-                           "fixtures", "odpowiedzi-proba.json")
-    if not _os.path.exists(sciezka):
-        import pytest as _pytest
-        _pytest.skip("brak fixtures/odpowiedzi-proba.json")
+    sciezka = TEST_DATA / 'odpowiedzi-proba.json'
 
     rej = {t.key: t for t in get_tasks()}
-    with open(sciezka, encoding="utf-8") as fh:
+    with sciezka.open(encoding="utf-8") as fh:
         dane = _json.load(fh)
     rekordy = dane["tasks"]
 

@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 
 from localbench import cli
-from localbench.v3.score_audit import audit_score_quality
+from localbench.score_audit import audit_score_quality
 
 
 def test_stary_audyt_wykrywa_brak_score_a_resume_go_odrzuca(tmp_path, monkeypatch, capsys):

@@ -8,13 +8,13 @@ from localbench.tasks import get_task
 from localbench.native_ext import pg_runner_path
 import pytest
 import shutil
-from pathlib import Path
+from fixture_paths import FIXTURES
 import json
 
 pytestmark=pytest.mark.skipif(not shutil.which('node') or not pg_runner_path(), reason='PGlite/Node nie zainstalowany')
 
 
-cases=json.loads((Path(__file__).parent/'f0194_f0196_original_answers.json').read_text())
+cases=json.loads((FIXTURES/'f0194_f0196_original_answers.json').read_text())
 
 
 @pytest.mark.parametrize('case',cases,ids=lambda c:c['finding']+'-'+c['label'])

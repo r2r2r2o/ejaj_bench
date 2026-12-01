@@ -2,7 +2,7 @@
 import copy,json,subprocess,sys
 from pathlib import Path
 import pytest
-from localbench.v3.resume_collision_audit import audit_resume_collisions
+from tools.audits.resume_collision_audit import audit_resume_collisions
 
 
 def doc(rows,name='model'):

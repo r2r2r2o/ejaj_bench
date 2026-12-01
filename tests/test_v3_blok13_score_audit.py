@@ -6,7 +6,7 @@ from copy import deepcopy
 from pathlib import Path
 import pytest
 
-from localbench.v3.score_audit import audit_score_quality
+from localbench.score_audit import audit_score_quality
 
 
 def doc(rows):

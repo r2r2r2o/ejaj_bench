@@ -5,10 +5,10 @@ Kod przepisany verbatim; współdzielone helpery/stałe modułu zostały skopiow
 
 from localbench.quality import _evaluate
 from localbench.tasks import get_task
-from pathlib import Path
+from fixture_paths import FIXTURES
 import json
 
-cases=json.loads((Path(__file__).parent/'f0019_f0112_f0114_f0136.json').read_text())
+cases=json.loads((FIXTURES/'f0019_f0112_f0114_f0136.json').read_text())
 
 
 def test_percentage_point_binding():

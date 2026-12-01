@@ -7,6 +7,7 @@ import subprocess
 import pytest
 import shutil
 from pathlib import Path
+from fixture_paths import FIXTURES
 import tempfile
 import os
 import json
@@ -56,7 +57,7 @@ def connect(database):
 
 
 def source_sql(finding,case):
-    cases=json.loads((Path(__file__).parent/'f0194_f0196_original_answers.json').read_text())
+    cases=json.loads((FIXTURES/'f0194_f0196_original_answers.json').read_text())
     answer=next(row['answer'] for row in cases if row['finding']==finding and row['label']==case)
     assert answer.startswith('```sql\n') and answer.endswith('\n```')
     return answer[len('```sql\n'):-len('\n```')]

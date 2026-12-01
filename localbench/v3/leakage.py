@@ -26,7 +26,7 @@ def _usun_dane_wejsciowe(prompt: str) -> str:
 
 
 # A19: JAWNE deklaracje tokenow odpowiedzi, osadzone pojedynczo podczas
-# inspekcji 65 zadan flagowanych (zob. implementacja_v3/A19_INSPEKCJA_LEAKAGE.md).
+# inspekcji 65 zadan flagowanych (notatka A19_INSPEKCJA_LEAKAGE.md w archiwum v3).
 # Swiadomie NIE wyprowadzamy ich z `expect`: dla wiekszosci taskow jest to
 # rubryka/etykieta formatu, a nie odpowiedz. Puste wjscie = brak deklaracji,
 # co jest stanem jawnym (zadeklarowanych_tokenow=0), nie "sonda wylaczona".

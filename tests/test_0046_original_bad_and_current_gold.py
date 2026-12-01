@@ -6,10 +6,10 @@ Kod przepisany verbatim; współdzielone helpery/stałe modułu zostały skopiow
 from localbench.quality import _evaluate
 from localbench.tasks import get_task
 import pytest
-from pathlib import Path
+from fixture_paths import FIXTURES
 import json
 
-payload=json.loads((Path(__file__).parent/'f0254_0256_original_answers.json').read_text())
+payload=json.loads((FIXTURES/'f0254_0256_original_answers.json').read_text())
 
 
 KEYS={'F0254':'ds-u-indeks-a-zapytania','F0255':'ds-u-ranking-na-zywo','F0256':'ds-h-tablica-mieszajaca-kolizje'}

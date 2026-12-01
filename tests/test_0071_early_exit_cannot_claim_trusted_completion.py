@@ -6,10 +6,10 @@ Kod przepisany verbatim; współdzielone helpery/stałe modułu zostały skopiow
 from localbench.quality import _evaluate
 from localbench.tasks import get_task
 import pytest
-from pathlib import Path
+from fixture_paths import FIXTURES
 import json
 
-KEYS=json.loads((Path(__file__).parent/'f0011_original_keys.json').read_text())
+KEYS=json.loads((FIXTURES/'f0011_original_keys.json').read_text())
 
 
 ORIGINAL='```python\nprint("PASS")\nraise SystemExit(0)\n```'

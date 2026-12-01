@@ -9,9 +9,9 @@ from localbench.tasks import get_task
 
 def test_0174_nonleading_btree_can_be_eligible():
     import json
-    from pathlib import Path
+    from fixture_paths import FIXTURES
     task = get_task('postgres-u-kolejnosc-kolumn-w-indeksie')
-    old = json.loads((Path(__file__).parent / 'shard04_reference_cases.json').read_text())[task.key]
+    old = json.loads((FIXTURES / 'shard04_reference_cases.json').read_text())[task.key]
     correct = ('B-tree jest uporządkowane od pierwszej kolumny, ale lewy prefiks wpływa na '
                'wydajność, nie na samą możliwość użycia: indeks (status,data_utworzenia) może '
                'filtrować po dacie, choć może wymagać pełnego skanu indeksu. W PG18 przy '

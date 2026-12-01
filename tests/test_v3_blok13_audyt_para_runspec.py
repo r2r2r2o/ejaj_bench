@@ -3,7 +3,7 @@ from copy import deepcopy
 import hashlib,json,subprocess,sys
 from pathlib import Path
 import pytest
-from localbench.v3.runspec_pair_audit import audit_runspec_pair
+from tools.audits.runspec_pair_audit import audit_runspec_pair
 from localbench import runspec
 from localbench.config import ModelConfig,Settings
 from localbench.tasks import get_task

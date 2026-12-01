@@ -8,7 +8,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from localbench.v3.resume_path_audit import audit_resume_paths  # noqa: E402
+from tools.audits.resume_path_audit import audit_resume_paths  # noqa: E402
 
 
 def main() -> int:

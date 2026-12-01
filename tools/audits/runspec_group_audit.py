@@ -6,7 +6,7 @@ from __future__ import annotations
 from typing import Any
 from localbench.tasks import get_task
 from localbench.v3.classification import CAPABILITY_GROUPS, capability_group
-from localbench.v3.runspec_pair_audit import audit_runspec_pair
+from .runspec_pair_audit import audit_runspec_pair
 
 _NOTE = ("Porównanie deklaracji z rejestrem tego procesu nie dowodzi rzeczywistego "
          "wykonania, autentyczności ani pochodzenia jakiegokolwiek wyniku. "

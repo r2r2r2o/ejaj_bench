@@ -5,7 +5,7 @@ import sys
 from pathlib import Path
 
 import pytest
-from localbench.v3.level_audit import audit_level_quality
+from tools.audits.level_audit import audit_level_quality
 
 CLI=Path(__file__).resolve().parents[1]/'tools'/'audyt_poziom_wynikow.py'
 

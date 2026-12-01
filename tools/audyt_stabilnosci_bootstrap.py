@@ -9,7 +9,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from localbench.v3.bootstrap_stability_audit import audit_bootstrap_stability  # noqa: E402
+from tools.audits.bootstrap_stability_audit import audit_bootstrap_stability  # noqa: E402
 
 _LIMIT = 20 * 1024 * 1024
 

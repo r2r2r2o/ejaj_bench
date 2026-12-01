@@ -8,7 +8,7 @@ from pathlib import Path
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from localbench.v3.coverage_counter_audit import audit_coverage_counters  # noqa: E402
+from tools.audits.coverage_counter_audit import audit_coverage_counters  # noqa: E402
 from tools.audyt_para_runspec import _load  # noqa: E402
 
 

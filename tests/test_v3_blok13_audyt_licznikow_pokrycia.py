@@ -6,7 +6,7 @@ import subprocess
 import sys
 
 import pytest
-from localbench.v3.coverage_counter_audit import audit_coverage_counters
+from tools.audits.coverage_counter_audit import audit_coverage_counters
 
 
 @pytest.fixture(autouse=True)

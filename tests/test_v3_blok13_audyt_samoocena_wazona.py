@@ -1,7 +1,7 @@
 """B146: audyt średniej ważonej, bez potwierdzenia prawidłowości poziomów."""
 import copy,pytest
 from localbench.scoring import summarize
-from localbench.v3.self_grade_summary_audit import audit_self_grade_summary
+from tools.audits.self_grade_summary_audit import audit_self_grade_summary
 
 
 def make():

@@ -7,7 +7,7 @@ import pytest
 from localbench import runspec
 from localbench.config import ModelConfig,Settings
 from localbench.tasks import get_task
-from localbench.v3 import runspec_group_audit as audit
+from tools.audits import runspec_group_audit as audit
 
 CLI=Path(__file__).resolve().parents[1]/'tools'/'audyt_grup_runspec.py'
 CORE=('schema_version','app_version','scoring','model','settings','planned_keys','prompts')

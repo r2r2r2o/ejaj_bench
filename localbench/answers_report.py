@@ -234,7 +234,7 @@ def write_csv(results: dict, path: str) -> str:
 
 def _liczba_podejrzanych_score(results: dict) -> int:
     """Sygnał ograniczony do quality bez truthy error; nie jest walidacją."""
-    from .v3.score_audit import audit_score_quality
+    from .score_audit import audit_score_quality
 
     counts = audit_score_quality(results)["score"]["bez_sygnalu_bledu"]
     akceptowane = {"liczba_w_zakresie", "tekst_float_w_zakresie"}

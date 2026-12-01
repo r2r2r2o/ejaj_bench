@@ -6,10 +6,10 @@ Kod przepisany verbatim; współdzielone helpery/stałe modułu zostały skopiow
 from localbench.quality import _evaluate
 from localbench.tasks import get_task
 import pytest
-from pathlib import Path
+from fixture_paths import FIXTURES
 import json
 
-answers=json.loads((Path(__file__).parent/'f0214_original_answers.json').read_text())
+answers=json.loads((FIXTURES/'f0214_original_answers.json').read_text())
 
 
 @pytest.mark.parametrize('key',['tool-umask','tool-git-bisect'])

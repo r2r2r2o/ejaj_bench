@@ -9,9 +9,9 @@ from localbench.tasks import get_task
 
 def test_0198_no_universal_first_match_wins():
     import json
-    from pathlib import Path
+    from fixture_paths import FIXTURES
     task = get_task('wniosk-u-kolejnosc-regul')
-    old = json.loads((Path(__file__).parent / 'shard04_reference_cases.json').read_text())[task.key]
+    old = json.loads((FIXTURES / 'shard04_reference_cases.json').read_text())[task.key]
     answer = ('Z samego opisu nie wynika, jaki silnik ani jaka strategia rozstrzyga konflikt. '
               'Reguły, których warunki są spełnione, mogą trafić do agendy; jej polityka ustala '
               'kolejność wykonania. W zależności od semantyki może zostać wybrana jedna reguła '

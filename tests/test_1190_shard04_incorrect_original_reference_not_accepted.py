@@ -15,8 +15,8 @@ import pytest
 ])
 def test_shard04_incorrect_original_reference_not_accepted(key):
     import json
-    from pathlib import Path
-    originals = json.loads((Path(__file__).parent / 'shard04_reference_cases.json').read_text(encoding='utf-8'))
+    from fixture_paths import FIXTURES
+    originals = json.loads((FIXTURES / 'shard04_reference_cases.json').read_text(encoding='utf-8'))
     task = get_task(key)
     assert _evaluate(task, originals[key])[0] < 2/3
     assert _evaluate(task, task.solution)[0] == 1

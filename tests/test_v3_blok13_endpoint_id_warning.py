@@ -5,7 +5,7 @@ from pathlib import Path
 from localbench import runspec
 from localbench.config import ModelConfig, Settings
 from localbench.tasks import get_task
-from localbench.v3.runspec_pair_audit import audit_runspec_pair
+from tools.audits.runspec_pair_audit import audit_runspec_pair
 
 
 def _warn_mentions_endpoint_and_detection(text):

@@ -76,7 +76,8 @@ def test_wejscia_w_main_obejmuja_manifest_i_moduly(tmp_path,monkeypatch,capsys):
     domain,name=_modules.MODULES[0].split('.',1)
     assert v3_audyt.ROOT/'localbench'/'tasks'/domain/(name+'.py') in protected
     assert v3_audyt.NOTES/'ocena_trudnosci.csv' in protected
-    assert len(protected)==len(_modules.MODULES)+5
+    assert v3_audyt.DIFFICULTY_DATA in protected
+    assert len(protected)==len(_modules.MODULES)+6
     capsys.readouterr()
 
 

@@ -6,10 +6,10 @@ Kod przepisany verbatim; współdzielone helpery/stałe modułu zostały skopiow
 from localbench.quality import _evaluate
 from localbench.tasks import get_task
 import pytest
-from pathlib import Path
+from fixture_paths import FIXTURES
 import json
 
-cases=json.loads((Path(__file__).parent/'f0186_original_answers.json').read_text())
+cases=json.loads((FIXTURES/'f0186_original_answers.json').read_text())
 
 
 @pytest.mark.parametrize('case',cases,ids=lambda c:c['key']+'-'+c['label'])

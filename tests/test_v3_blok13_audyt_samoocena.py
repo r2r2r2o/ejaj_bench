@@ -2,7 +2,7 @@
 import copy,json,subprocess,sys
 from pathlib import Path
 import pytest
-from localbench.v3.self_grade_summary_audit import audit_self_grade_summary
+from tools.audits.self_grade_summary_audit import audit_self_grade_summary
 from localbench.scoring import summarize
 
 

@@ -2,6 +2,9 @@
 
 `tools/` nie jest pakietem dystrybuowanym (`pyproject.toml`: `include = ["localbench*"]`).
 Testy importują z niego wybrane moduły, dlatego `tools/__init__.py` istnieje jawnie.
+Skrypty `audyt_*.py` zachowują swoje ścieżki CLI. Ich implementacje diagnostyczne
+przeniesione z `localbench/v3/` są w `tools/audits/`; wspólna diagnostyka score
+pozostaje w `localbench/score_audit.py`, bo używa jej też raport odpowiedzi.
 
 ## A. Bramki — wołane przez `tools/gates.sh` i CI
 
@@ -30,13 +33,15 @@ Brak narzędzia w `validate_tasks.py` jest analogicznie raportowany jako
 * `validate_tasks.py` — `reference_answer`
 * `tasks_version.py`
 * `uruchom_wsl.py` — `select_wsl_python`, `check_wsl`, `plan_args`
+* `v3_audyt.py` — bramka kontraktu TaskSpec; opcjonalne `--difficulty` sprawdza
+  [wersjonowaną analizę trudności](../JSONdata/audit_data/ocena_trudnosci.json). Dane nie są
+  częścią pakietu ani wejściem scorera; bramka uruchamia audyt bez nich.
 
 ## C. Zadania — dopisywanie i wersjonowanie
 
-`tools/tasks_version.py` nie jest duplikatem logiki — to cienka otoczka CLI
-importująca `localbench.tasks_version` (CONTENT/RUBRIC/SET). Nowe zadania dodaje
-się wprost w `localbench/tasks/<kategoria>/<moduł>.py` (mapa: docs/przewodnik.md §9; nowy moduł dopisujesz do jawnej listy importów w `localbench/tasks/__init__.py::_load()`); po zmianie zadań trzeba odpalić
-bramek (patrz `docs/CI.md`) i zregenerować manifest.
+`tools/tasks_version.py` jest interfejsem CLI dla `localbench.tasks_version`
+(CONTENT/RUBRIC/SET). Rejestrację zadań, regenerację manifestów i weryfikację
+opisuje [Rozwój i weryfikacja](../README.md#rozwój-i-weryfikacja).
 
 ## D. Środowisko / mock-serwery / uruchamianie
 

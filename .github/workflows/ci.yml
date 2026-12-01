@@ -143,8 +143,8 @@ jobs:
       - name: Narzędzia systemowe (ripgrep, jq)
         # (#P0 2026-11-26) Są na obrazie ubuntu-latest, ale poleganie na tym
         # było nieudokumentowane: `cli-grep-ripgrep` i `jq` odpala się w
-        # workerze. Deklarujemy je wprost (pełna lista: README „Wymagania
-        # systemowe"). Brak któregokolwiek = INFRASTRUKTURA, nie czerwona bramka.
+        # workerze. Deklarujemy je wprost (README „Narzędzia systemowe”).
+        # Brak któregokolwiek = INFRASTRUKTURA, nie czerwona bramka.
         run: sudo apt-get update -qq && sudo apt-get install -y -qq ripgrep jq
       - name: Polityka izolacji hosta (#90)
         run: |
@@ -165,7 +165,7 @@ jobs:
         # (zaprzeczenie ~94%, keyword-dump ~0.99). To nie regresja CI, lecz
         # sygnał, że wyników `quality` nie wolno używać do rankingu modeli.
         # Job `quick` i `packaging` są zielone; `full` zacznie przechodzić
-        # dopiero po wymianie ewaluatorów frazowych (README „Znane ograniczenia").
+        # dopiero po wymianie ewaluatorów frazowych (README „Ograniczenia ewaluatorów”).
         env:
           GATES_KEEP_LOGS: "1"
         run: |

@@ -5,10 +5,10 @@ Kod przepisany verbatim; współdzielone helpery/stałe modułu zostały skopiow
 
 from localbench.quality import _evaluate
 from localbench.tasks import get_task
-from pathlib import Path
+from fixture_paths import FIXTURES
 import json
 
-original=json.loads((Path(__file__).parent/'f0139_original_answer.json').read_text())
+original=json.loads((FIXTURES/'f0139_original_answer.json').read_text())
 
 
 def test_original_reference_and_prompt():

@@ -6,7 +6,7 @@ import pytest
 from localbench import runspec
 from localbench.config import ModelConfig,Settings
 from localbench.tasks import get_task
-from localbench.v3.runspec_result_audit import audit_runspec_result
+from tools.audits.runspec_result_audit import audit_runspec_result
 
 CLI=Path(__file__).resolve().parents[1]/'tools'/'audyt_runspec_wynik.py'
 CORE=('schema_version','app_version','scoring','model','settings','planned_keys','prompts')

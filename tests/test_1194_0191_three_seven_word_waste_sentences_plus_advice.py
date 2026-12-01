@@ -11,9 +11,9 @@ from localbench.tasks import get_task
 def test_0191_three_seven_word_waste_sentences_plus_advice():
     import json
     import re
-    from pathlib import Path
+    from fixture_paths import FIXTURES
     task = get_task('instr-v-stala-dlugosc')
-    old = json.loads((Path(__file__).parent / 'shard04_reference_cases.json').read_text())[task.key]
+    old = json.loads((FIXTURES / 'shard04_reference_cases.json').read_text())[task.key]
     target, advice = task.solution.split('\n\n', 1)
     assert [len(re.findall(r'[^\W\d_]+', line)) for line in target.splitlines()] == [7, 7, 7]
     assert _evaluate(task, task.solution)[0] == 1

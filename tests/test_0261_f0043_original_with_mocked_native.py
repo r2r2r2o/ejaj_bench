@@ -6,10 +6,10 @@ Kod przepisany verbatim; współdzielone helpery/stałe modułu zostały skopiow
 from localbench.quality import _evaluate
 from localbench.tasks import get_task
 from localbench import native_ext
-from pathlib import Path
+from fixture_paths import FIXTURES
 import json
 
-CASES={x['finding']:x for x in json.loads((Path(__file__).parent/'f0043_f0045_original.json').read_text())}
+CASES={x['finding']:x for x in json.loads((FIXTURES/'f0043_f0045_original.json').read_text())}
 
 
 def test_f0043_original_with_mocked_native(monkeypatch):

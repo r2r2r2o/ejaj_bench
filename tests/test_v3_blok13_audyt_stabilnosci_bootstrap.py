@@ -2,7 +2,7 @@
 import copy,json,subprocess,sys
 from pathlib import Path
 import pytest
-from localbench.v3.bootstrap_stability_audit import audit_bootstrap_stability
+from tools.audits.bootstrap_stability_audit import audit_bootstrap_stability
 from localbench.v3 import reporter
 
 ROOT=Path(__file__).resolve().parents[1]

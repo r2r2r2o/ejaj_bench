@@ -10,7 +10,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from localbench.v3.runspec_result_audit import audit_runspec_result  # noqa: E402
+from tools.audits.runspec_result_audit import audit_runspec_result  # noqa: E402
 from tools.audyt_para_runspec import _load  # noqa: E402
 
 

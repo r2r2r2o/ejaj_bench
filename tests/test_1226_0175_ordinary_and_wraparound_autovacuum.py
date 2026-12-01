@@ -9,9 +9,9 @@ from localbench.tasks import get_task
 
 def test_0175_ordinary_and_wraparound_autovacuum():
     import json
-    from pathlib import Path
+    from fixture_paths import FIXTURES
     task = get_task('postgres-h-autovacuum-blokada')
-    old = json.loads((Path(__file__).parent / 'shard04_reference_cases.json').read_text())[task.key]
+    old = json.loads((FIXTURES / 'shard04_reference_cases.json').read_text())[task.key]
     answer = ('ALTER TABLE wymagające ACCESS EXCLUSIVE czeka na konfliktującą blokadę. '
               'Sprawdź pg_blocking_pids(), pg_stat_activity i pg_locks; przyczyną może być '
               'długa transakcja lub ręczny VACUUM. Zwykły autovacuum jest automatycznie '

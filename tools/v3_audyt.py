@@ -18,8 +18,10 @@ niezaufanych zrodel. Sprawdza wybrane niezmienniki z
   7. domyslna produkcja `LOCALBENCH_V3=1`.
 
 Domyślnie: kontrole repozytorium i raport na stdout, bez zapisu.
-`--output PLIK` zapisuje też JSON. `--notes KATALOG` (lub LOCALBENCH_NOTES)
-rozszerza audyt o kolejkę i oceny historyczne; bez tych danych punkt 4 nie jest badany.
+`--output PLIK` zapisuje też JSON. `--difficulty [PLIK]` włącza punkt 4,
+sprawdzając wersję zestawu; bez ścieżki używa danych z repozytorium.
+`--notes KATALOG` (lub LOCALBENCH_NOTES) obsługuje dane historyczne i ich
+kolejkę, jeśli ją dostarczono.
 """
 from __future__ import annotations
 
@@ -39,6 +41,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 NOTES = Path(raw_notes) if (raw_notes := os.environ.get("LOCALBENCH_NOTES")) else None
+DIFFICULTY_DATA = ROOT / "JSONdata" / "audit_data" / "ocena_trudnosci.json"
 
 from localbench.tasks import TASKS  # noqa: E402
 from localbench.scoring import LEVEL_WEIGHT, summarize  # noqa: E402
@@ -113,15 +116,26 @@ def _wyjscie_koliduje(wyjscie: Path, wejscia: list[Path]) -> bool:
     return False
 
 
-def main(output: Path | None = None, block: int = 6, *, notes: Path | None = None) -> int:
+def main(output: Path | None = None, block: int = 6, *, notes: Path | None = None,
+         difficulty: Path | None = None) -> int:
     from localbench.tasks import _modules
-    notes = notes if notes is not None else NOTES
+    if notes is not None and difficulty is not None:
+        print("Nie łącz --notes z --difficulty.", file=sys.stderr)
+        return 2
+    wersjonowana_trudnosc = difficulty is not None
+    if not wersjonowana_trudnosc:
+        notes = notes if notes is not None else NOTES
+        if notes is not None:
+            difficulty = notes / "ocena_trudnosci.json"
     # CSV jest kopią danych trudności, choć ten audyt jej nie odczytuje.
     chronione_wejscia = [ROOT / "manifest" / name for name in
                          ("task-spec-v3.json", "tasks-manifest.json")]
+    chronione_wejscia.append(DIFFICULTY_DATA)
+    if difficulty is not None and difficulty != DIFFICULTY_DATA:
+        chronione_wejscia.append(difficulty)
     if notes is not None:
         chronione_wejscia.extend(notes / name for name in
-                                ("kolejka.json", "ocena_trudnosci.json", "ocena_trudnosci.csv"))
+                                ("kolejka.json", "ocena_trudnosci.csv"))
     chronione_wejscia.extend(ROOT / "localbench" / "tasks" / domain / f"{name}.py"
                             for domain, name in (module.split(".", 1) for module in _modules.MODULES))
     if output is not None and _wyjscie_koliduje(output, chronione_wejscia):
@@ -157,6 +171,9 @@ def main(output: Path | None = None, block: int = 6, *, notes: Path | None = Non
             sciezki = [ROOT / p for p in kolejka["paths"]]
             if type(kolejka.get("count")) is not int or kolejka["count"] != len(sciezki):
                 bledy.append("deklarowana liczba kolejki nie zgadza sie z lista")
+        except FileNotFoundError:
+            # Bez historycznej kolejki źródłem listy jest bieżący rejestr.
+            pass
         except (OSError, ValueError, TypeError, RecursionError):
             sciezki = []
             bledy.append("nieczytelna kolejka lub niepoprawny JSON")
@@ -361,26 +378,41 @@ def main(output: Path | None = None, block: int = 6, *, notes: Path | None = Non
                 bledy.append(f"{name}: liczebnosci nie odpowiadaja rejestrowi")
     dodaj(_raport("manifest_i_spec_per_task", True, 0 if blad_manifestu else len(TASKS), bledy, licznosci))
 
-    if notes is not None:
-        dodaj(_audyt_trudnosci(notes))
+    if difficulty is not None:
+        dodaj(_audyt_trudnosci(difficulty, wymagaj_wersji=wersjonowana_trudnosc))
     return _finalizuj(raport, ms, output, chronione_wejscia)
 
 
-def _audyt_trudnosci(notes: Path) -> dict:
+def _audyt_trudnosci(path: Path, *, wymagaj_wersji: bool) -> dict:
     try:
-        dane = _scisly_json((notes / "ocena_trudnosci.json").read_text(encoding="utf-8"))
+        dane = _scisly_json(path.read_text(encoding="utf-8"))
+        if not isinstance(dane, dict) or not isinstance(dane.get("meta"), dict):
+            raise ValueError("niepoprawny ksztalt trudnosci")
         flo = dane["trudnosc_float"]
-        progi = dane["meta"]["mapowanie"]["progi"]
-        srednia = dane["meta"]["statystyki"]["srednia"]
+        meta = dane["meta"]
+        progi = meta["mapowanie"]["progi"]
+        srednia = meta["statystyki"]["srednia"]
         if not isinstance(flo, dict):
             raise ValueError("niepoprawny ksztalt trudnosci")
-        blad_trudnosci = False
     except (OSError, ValueError, TypeError, KeyError, RecursionError):
-        flo, progi, srednia = {}, None, None
-        blad_trudnosci = True
-    bledy = ["niepoprawny JSON lub ksztalt trudnosci"] if blad_trudnosci else []
+        return _raport("trudnosc_float_B_do_U", False, 0, ["niepoprawny JSON lub ksztalt trudnosci"],
+                       {"litery": [], "progi": None, "srednia": None})
+    bledy = []
+    if wymagaj_wersji or "tasks_set_label" in meta:
+        try:
+            manifest = _scisly_json((ROOT / "manifest/tasks-manifest.json").read_text(encoding="utf-8"))
+            if not isinstance(manifest, dict):
+                raise ValueError("niepoprawny manifest zestawu")
+            oczekiwany = manifest["set_label"]
+            if not isinstance(oczekiwany, str) or not re.fullmatch(r"ts-[0-9a-f]{12}", oczekiwany):
+                raise ValueError("niepoprawny set_label manifestu")
+        except (OSError, ValueError, TypeError, KeyError, RecursionError):
+            bledy.append("tasks_set_label: nieczytelna wersja zestawu w manifeście")
+        else:
+            if meta.get("tasks_set_label") != oczekiwany:
+                bledy.append("tasks_set_label: brak lub niezgodność z manifestem zestawu")
     klucze = {t.key for t in TASKS}
-    if not blad_trudnosci and set(flo) != klucze:
+    if set(flo) != klucze:
         bledy.append(f"klucze trudnosci: {len(set(flo) ^ klucze)} roznicy")
     poprawne_wartosci = []
     for k, v in flo.items():
@@ -396,41 +428,40 @@ def _audyt_trudnosci(notes: Path) -> dict:
     stale_progi = (0.17, 0.33, 0.5, 0.67, 0.83)
     przedzialy = ("[0.00,0.17)", "[0.17,0.33)", "[0.33,0.50)",
                   "[0.50,0.67)", "[0.67,0.83)", "[0.83,1.00]")
-    if not blad_trudnosci:
-        rekordy_trudnosci = dane.get("tasks")
-        if not isinstance(rekordy_trudnosci, dict):
-            bledy.append("niepoprawny slownik szczegolow trudnosci")
-        else:
-            if set(rekordy_trudnosci) != set(flo):
-                bledy.append("klucze szczegolow trudnosci nie odpowiadaja mapie")
-            for k, v in flo.items():
-                rekord = rekordy_trudnosci.get(k)
-                if not isinstance(rekord, dict):
-                    bledy.append(f"{k}: brak lub niepoprawny rekord trudnosci")
-                    continue
-                if (type(v) not in (int, float)
-                        or (type(v) is float and not math.isfinite(v))
-                        or not 0 <= v <= 1):
-                    continue
-                i = bisect_right(stale_progi, v)
-                rec_value = rekord.get("trudnosc_float")
-                if type(rec_value) not in (int, float) or rec_value != v:
-                    bledy.append(f"{k}: rozjazd wartosci rekordu trudnosci")
-                if (type(rekord.get("proponowany_level")) is not int
-                        or rekord["proponowany_level"] != i + 1
-                        or rekord.get("proponowana_litera") != "BEMHVU"[i]
-                        or rekord.get("przedzial") != przedzialy[i]):
-                    bledy.append(f"{k}: rozjazd przedzialu lub poziomu")
+    rekordy_trudnosci = dane.get("tasks")
+    if not isinstance(rekordy_trudnosci, dict):
+        bledy.append("niepoprawny slownik szczegolow trudnosci")
+    else:
+        if set(rekordy_trudnosci) != set(flo):
+            bledy.append("klucze szczegolow trudnosci nie odpowiadaja mapie")
+        for k, v in flo.items():
+            rekord = rekordy_trudnosci.get(k)
+            if not isinstance(rekord, dict):
+                bledy.append(f"{k}: brak lub niepoprawny rekord trudnosci")
+                continue
+            if (type(v) not in (int, float)
+                    or (type(v) is float and not math.isfinite(v))
+                    or not 0 <= v <= 1):
+                continue
+            i = bisect_right(stale_progi, v)
+            rec_value = rekord.get("trudnosc_float")
+            if type(rec_value) not in (int, float) or rec_value != v:
+                bledy.append(f"{k}: rozjazd wartosci rekordu trudnosci")
+            if (type(rekord.get("proponowany_level")) is not int
+                    or rekord["proponowany_level"] != i + 1
+                    or rekord.get("proponowana_litera") != "BEMHVU"[i]
+                    or rekord.get("przedzial") != przedzialy[i]):
+                bledy.append(f"{k}: rozjazd przedzialu lub poziomu")
     litery = {"BEMHVU"[bisect_right(stale_progi, v)] for v in poprawne_wartosci}
-    progi_ok = not blad_trudnosci and _rowne_json(progi, list(stale_progi))
-    if not blad_trudnosci and not progi_ok:
+    progi_ok = _rowne_json(progi, list(stale_progi))
+    if not progi_ok:
         bledy.append("progi: niepoprawny typ lub wartosci")
-    srednia_ok = (not blad_trudnosci and type(srednia) in (int, float)
+    srednia_ok = (type(srednia) in (int, float)
                   and (type(srednia) is int or math.isfinite(srednia))
                   and 0 <= srednia <= 1)
     if srednia_ok and len(poprawne_wartosci) == len(flo) and flo:
         srednia_ok = srednia == round(sum(poprawne_wartosci) / len(flo), 3)
-    if not blad_trudnosci and not srednia_ok:
+    if not srednia_ok:
         bledy.append("srednia: niepoprawny typ, zakres lub wartosc")
     return _raport("trudnosc_float_B_do_U", True, len(flo), bledy,
                    {"litery": sorted(litery), "progi": progi if progi_ok else None,
@@ -529,7 +560,10 @@ def _finalizuj(raport, ms, output, chronione_wejscia) -> int:
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Audyt niezmienników TaskSpec v3")
     parser.add_argument("--output", type=Path, help="opcjonalny plik JSON")
-    parser.add_argument("--notes", type=Path, help="opcjonalny katalog historycznych danych, tylko JSON")
+    dane = parser.add_mutually_exclusive_group()
+    dane.add_argument("--notes", type=Path, help="opcjonalny katalog historycznych danych, tylko JSON")
+    dane.add_argument("--difficulty", type=Path, nargs="?", const=DIFFICULTY_DATA, metavar="PLIK",
+                      help="audyt wersjonowanych ocen trudności; bez PLIK używa danych z repozytorium")
     parser.add_argument("--block", type=int, default=6)
     args = parser.parse_args()
-    raise SystemExit(main(output=args.output, block=args.block, notes=args.notes))
+    raise SystemExit(main(output=args.output, block=args.block, notes=args.notes, difficulty=args.difficulty))

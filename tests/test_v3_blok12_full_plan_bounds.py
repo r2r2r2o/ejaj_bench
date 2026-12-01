@@ -9,7 +9,7 @@ from fractions import Fraction
 from pathlib import Path
 import pytest
 
-from localbench.v3.complete_plan_audit import declared_plan_bounds
+from tools.audits.complete_plan_audit import declared_plan_bounds
 from localbench.scoring import weight_factor
 
 

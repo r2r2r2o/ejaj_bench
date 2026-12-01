@@ -10,9 +10,9 @@ from localbench.tasks import get_task
 def test_0193_rounding_is_not_zero_padding():
     import json
     from decimal import Decimal, ROUND_HALF_UP
-    from pathlib import Path
+    from fixture_paths import FIXTURES
     task = get_task('instr-u-format-liczbowy')
-    old = json.loads((Path(__file__).parent / 'shard04_reference_cases.json').read_text())[task.key]
+    old = json.loads((FIXTURES / 'shard04_reference_cases.json').read_text())[task.key]
     assert (Decimal(10) / 3).quantize(Decimal('.01'), rounding=ROUND_HALF_UP) == Decimal('3.33')
     assert Decimal('3.30') != Decimal('3.33')
     assert _evaluate(task, task.solution)[0] == 1

@@ -5,10 +5,10 @@ Kod przepisany verbatim; współdzielone helpery/stałe modułu zostały skopiow
 
 from localbench.quality import _evaluate
 from localbench.tasks import get_task
-from pathlib import Path
+from fixture_paths import FIXTURES
 import json
 
-bad=json.loads((Path(__file__).parent/'f0214_original_answers.json').read_text())
+bad=json.loads((FIXTURES/'f0214_original_answers.json').read_text())
 
 
 def test_kubectl_targets_and_alternative_flags():

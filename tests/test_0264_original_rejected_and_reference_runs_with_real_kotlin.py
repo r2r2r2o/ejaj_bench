@@ -7,10 +7,10 @@ from localbench.quality import _evaluate
 from localbench.tasks import get_task
 from localbench import native_ext
 import pytest
-from pathlib import Path
+from fixture_paths import FIXTURES
 import json
 
-CASES=json.loads((Path(__file__).parent/'f0043_f0045_original.json').read_text())
+CASES=json.loads((FIXTURES/'f0043_f0045_original.json').read_text())
 
 
 pytestmark=pytest.mark.skipif(not native_ext.kotlinc_path(),reason='brak kotlinc')

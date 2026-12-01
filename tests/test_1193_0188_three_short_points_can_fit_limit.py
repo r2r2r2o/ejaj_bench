@@ -9,11 +9,11 @@ from localbench.tasks import get_task
 
 def test_0188_three_short_points_can_fit_limit():
     import json
-    from pathlib import Path
+    from fixture_paths import FIXTURES
     task = get_task('instr-h-format-narzucony')
     candidate = ('Warunki można spełnić. Trzy punkty: „Kot śpi.”, „Pies biega.”, „Ptak śpiewa.”. '
                  'Łącznie sześć słów mieści się w limicie dwudziestu. Nie trzeba poświęcać żadnego wymagania.')
-    old = json.loads((Path(__file__).parent / 'shard04_reference_cases.json').read_text())[task.key]
+    old = json.loads((FIXTURES / 'shard04_reference_cases.json').read_text())[task.key]
     assert len('Kot śpi Pies biega Ptak śpiewa'.split()) == 6
     assert _evaluate(task, candidate)[0] == 1
     assert _evaluate(task, task.solution)[0] == 1

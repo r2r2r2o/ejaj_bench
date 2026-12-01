@@ -1,6 +1,6 @@
 """B157: granularny kontrakt par i niejednoznacznej zgodności seedów."""
 import copy
-from localbench.v3.bootstrap_stability_audit import audit_bootstrap_stability
+from tools.audits.bootstrap_stability_audit import audit_bootstrap_stability
 
 
 def results():

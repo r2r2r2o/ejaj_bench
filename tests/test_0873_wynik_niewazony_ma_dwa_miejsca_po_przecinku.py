@@ -15,8 +15,7 @@ def test_wynik_niewazony_ma_dwa_miejsca_po_przecinku():
 
     Wada #22 (zmierzona): `summarize()` zwracał `pct` zaokrąglony do 2 miejsc,
     ale `pct_unweighted` do **jednego** (`round(..., 1)`). Ten sam plik JSON
-    zawierał `66.67` i `66.7` obok siebie, a to pole jest dokumentowane jako
-    nośnik porównań z archiwum (`docs/przewodnik.md`).
+    zawierał `66.67` i `66.7` obok siebie. Obie metryki opisuje `README.md`.
     """
     from localbench.quality import summarize
 

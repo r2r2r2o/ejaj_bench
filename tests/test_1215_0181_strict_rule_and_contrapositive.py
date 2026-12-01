@@ -9,9 +9,9 @@ from localbench.tasks import get_task
 
 def test_0181_strict_rule_and_contrapositive():
     import json
-    from pathlib import Path
+    from fixture_paths import FIXTURES
     task = get_task('wniosk-v-kontrapozycja-w-regulaminie')
-    old = json.loads((Path(__file__).parent / 'shard04_reference_cases.json').read_text())[task.key]
+    old = json.loads((FIXTURES / 'shard04_reference_cases.json').read_text())[task.key]
     for late in (False, True):
         for reviewed in (False, True):
             rule = not late or not reviewed

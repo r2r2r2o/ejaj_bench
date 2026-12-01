@@ -6,10 +6,10 @@ Kod przepisany verbatim; współdzielone helpery/stałe modułu zostały skopiow
 from localbench.quality import _evaluate
 from localbench.tasks import get_task
 import pytest
-from pathlib import Path
+from fixture_paths import FIXTURES
 import json
 
-cases = json.loads((Path(__file__).parent/'counterexamples_f0250_0253.json').read_text())
+cases = json.loads((FIXTURES/'counterexamples_f0250_0253.json').read_text())
 
 
 cases = [f for f in cases if f['id'] in ('F0251','F0253')]

@@ -7,10 +7,7 @@ REM  Uruchom-Windows.bat — przygotowuje narzedzia i sprawdza izolacje benchmar
 REM
 REM  Ten plik jest CIEKA OTOCZKA. Cala logika pobierania jest w Pythonie:
 REM      tools\przygotuj_narzedzia.py
-REM  Powod: tam da sie ja PRZETESTOWAC (pytest). Wczesniej istnialy DWIE niezalezne
-REM  implementacje i wersja .bat miala cztery bledy naraz (podwojne pobieranie
-REM  260 MB, zepsuty potok do PowerShell, adres Node.js z pusta wersja -> 404
-REM  oraz "^&^&" rozwijane przez cmd). Opis: docs/przewodnik.md, sekcja 12.6.
+REM  Wymagania i narzedzia systemowe: README.md, sekcja Bezpieczenstwo i izolacja.
 REM
 REM  Uzycie:
 REM      Uruchom-Windows.bat                     przygotuj wszystkie dostepne narzedzia

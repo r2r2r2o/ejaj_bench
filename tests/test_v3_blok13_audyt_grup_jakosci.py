@@ -7,7 +7,7 @@ import sys
 
 import pytest
 from localbench.scoring import summarize
-from localbench.v3.quality_groups_audit import audit_quality_groups
+from tools.audits.quality_groups_audit import audit_quality_groups
 
 
 def rec(score=.5, level=2, domain='PRIVATE_DOMAIN', error=False):

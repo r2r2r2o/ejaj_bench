@@ -6,10 +6,10 @@ Kod przepisany verbatim; współdzielone helpery/stałe modułu zostały skopiow
 from localbench.quality import _evaluate
 from localbench.tasks import get_task
 import pytest
-from pathlib import Path
+from fixture_paths import FIXTURES
 import json
 
-CASES=json.loads((Path(__file__).parent/'f0213_f0239_original.json').read_text())
+CASES=json.loads((FIXTURES/'f0213_f0239_original.json').read_text())
 
 
 BAD=('root-no-', 'missing-', 'proto-wrong-', 'reference-', 'wrong-')

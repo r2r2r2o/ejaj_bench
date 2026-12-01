@@ -3,7 +3,7 @@
 Kod przepisany verbatim; współdzielone helpery/stałe modułu zostały skopiowane.
 """
 
-from pathlib import Path
+from fixture_paths import FIXTURES
 from localbench.quality import _evaluate
 from localbench.tasks import get_task
 import json
@@ -13,7 +13,7 @@ cases=[]
 
 
 for fid in ('f0126','f0128','f0142'):
- for case in json.loads((Path(__file__).parent/(fid+'_original_answers.json')).read_text()):
+ for case in json.loads((FIXTURES/(fid+'_original_answers.json')).read_text()):
   case['finding']=fid
   cases.append(case)
 

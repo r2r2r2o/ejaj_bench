@@ -2,7 +2,7 @@
 import json,os,subprocess,sys
 from pathlib import Path
 import pytest
-from localbench.v3.self_grade_summary_audit import audit_self_grade_summary
+from tools.audits.self_grade_summary_audit import audit_self_grade_summary
 
 
 def test_nieporownywalne_gdy_rekord_nieobiektowy():

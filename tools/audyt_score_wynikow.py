@@ -13,7 +13,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from localbench.v3.score_audit import audit_score_quality  # noqa: E402
+from localbench.score_audit import audit_score_quality  # noqa: E402
 
 MAX_BYTES = 20 * 1024 * 1024
 

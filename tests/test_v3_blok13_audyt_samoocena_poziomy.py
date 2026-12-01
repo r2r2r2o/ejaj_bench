@@ -3,7 +3,7 @@ import copy,json,subprocess,sys
 from pathlib import Path
 import pytest
 from localbench.scoring import summarize
-from localbench.v3.self_grade_levels_audit import audit_self_grade_levels
+from tools.audits.self_grade_levels_audit import audit_self_grade_levels
 ROOT=Path(__file__).resolve().parents[1]
 
 

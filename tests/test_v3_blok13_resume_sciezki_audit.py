@@ -2,7 +2,7 @@
 import json,os,subprocess,sys
 from pathlib import Path
 import pytest
-from localbench.v3.resume_path_audit import audit_resume_paths
+from tools.audits.resume_path_audit import audit_resume_paths
 
 
 def setup_paths(tmp_path):

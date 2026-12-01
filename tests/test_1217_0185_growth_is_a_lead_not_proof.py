@@ -9,9 +9,9 @@ from localbench.tasks import get_task
 
 def test_0185_growth_is_a_lead_not_proof():
     import json
-    from pathlib import Path
+    from fixture_paths import FIXTURES
     task = get_task('windbg-u-heap-nie-usunieta')
-    old = json.loads((Path(__file__).parent / 'shard04_reference_cases.json').read_text())[task.key]
+    old = json.loads((FIXTURES / 'shard04_reference_cases.json').read_text())[task.key]
     cache = [bytes(64) for _ in range(4)]
     assert sum(map(len, cache)) == 256
     cache.clear()

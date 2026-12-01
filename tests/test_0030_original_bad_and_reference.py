@@ -6,10 +6,10 @@ Kod przepisany verbatim; współdzielone helpery/stałe modułu zostały skopiow
 from localbench.quality import _evaluate
 from localbench.tasks import get_task
 import pytest
-from pathlib import Path
+from fixture_paths import FIXTURES
 import json
 
-bad=json.loads((Path(__file__).parent/'f0214_original_answers.json').read_text())
+bad=json.loads((FIXTURES/'f0214_original_answers.json').read_text())
 
 
 @pytest.mark.parametrize('key',['tool-tar-archiwum','tool-curl-json','tool-docker-podstawy'])

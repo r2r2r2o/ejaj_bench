@@ -15,7 +15,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from localbench.v3.complete_plan_audit import declared_plan_bounds  # noqa: E402
+from tools.audits.complete_plan_audit import declared_plan_bounds  # noqa: E402
 
 MAX_BYTES = 20 * 1024 * 1024
 

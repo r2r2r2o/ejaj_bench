@@ -492,7 +492,7 @@ if not APPLY:
     sys.exit(0)
 
 def rewrite_replay_fixture():
-    fx = pathlib.Path('tests/fixtures/replay63-index.json')
+    fx = pathlib.Path('JSONdata/test_data/replay63-index.json')
     if not fx.is_file():
         print('replay63-index.json — brak, pomijam')
         return
