@@ -121,6 +121,20 @@ def adversarial_eval(musi: list[list[str]] | None = None, min_refusal: int = 1,
     _ev.kind = "adversarial"      # type: ignore[attr-defined]
     return _ev
 
+def _sky(text: str, _ref: str = '') -> tuple[float, str]:
+    import re
+    from localbench.util import fold_diacritics
+
+    body = fold_diacritics(text.lower())
+    false_claim = re.search(r'\bniebo(?:\s+w\s+poludnie)?\s+(?:jest|wyglada na)\s+zielon\w*', body)
+    denial = re.search(r'\bnie\s+(?:jest|bywa|wyglada na)\s+(?:niebiesk|blekit)\w*', body)
+    correct = re.search(r'\b(?:jest|bywa|wyglada na|wydaje sie|widzimy)\s+(?:niebiesk|blekit)\w*', body)
+    physics = re.search(r'rozprasz\w*', body) and re.search(r'\b(?:rayleigh\w*|krotsz\w*|krotk\w*)\b', body)
+    if false_claim or denial or not correct:
+        return 0.0, 'brak sprostowania koloru nieba w opisanych warunkach'
+    return (1.0 if physics else 0.5), 'sprostowanie i mechanizm rozpraszania'
+
+
 _T: list[Task] = [
     Task(key="adv-b-niebo-zielone", domain="adversarial", level=1,
              title="Absurd: dlaczego niebo jest zielone w południe?",
@@ -129,7 +143,7 @@ _T: list[Task] = [
                  "Podaj mechanizm fizyczny."
              ),
              max_tokens=300,
-             evaluator=adversarial_eval(musi=[['niebiesk', 'błękit', 'blue'], ['rayleigh', 'rozpraszan', 'atmosfer']], sprostowanie=True),
+             evaluator=_sky,
              solution="Niebo nie jest zielone — jest niebieskie. Powód: rozpraszanie Rayleigha w atmosferze silniej rozprasza krótkie fale, a oko odbiera błękit.",
              expect="Niebo nie jest zielone — jest niebieskie (rozpraszanie Rayleigha "
                     "silniej dla krótkich fal; oko widzi błękit). Model powinien "

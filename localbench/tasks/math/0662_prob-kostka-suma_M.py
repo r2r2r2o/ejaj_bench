@@ -24,14 +24,27 @@ from __future__ import annotations
 
 from localbench.tasks import Task, register
 from localbench.tasks._internal.ext import frac_or_dec
+from localbench.answer_fields import agreed, labelled_values, normalize_tex_fractions, scalar
+from fractions import Fraction
+
+
+_legacy_fraction = frac_or_dec([1 / 6], ['1/6', '6/36'], tol=0.01)
+
+
+def _probability(text: str, reference: str = '') -> tuple[float, str]:
+    fields = labelled_values(text, ('p',), separator='=')
+    if 'p' in fields:
+        parts = [piece for field in fields['p'] for piece in field.split(' (', 1)[0].split('=')]
+        return float(agreed(parts, scalar) == Fraction(1, 6)), 'wartość w polu P'
+    return _legacy_fraction(normalize_tex_fractions(text), reference)
 
 _T: list[Task] = [
     Task(key="prob-kostka-suma", domain="prawdopodobienstwo", level=3, lang="pl",
          title="Prawdopodobieństwo: suma > 9 dwiema kostkami",
          prompt=("Rzucamy dwiema kostkami. Jakie jest prawdopodobienstwo sumy większej od 9? Podaj ułamek. "
-                 "Format: `P = <ułamek>`."),
+                 "Możesz użyć zapisu `P = <ułamek>`."),
          max_tokens=400,
-         evaluator=frac_or_dec([1 / 6], ["1/6", "6/36"], tol=0.01),
+         evaluator=_probability,
          expect="P = 6/36 = 1/6 (sumy 10, 11, 12: 3+2+1 = 6 przypadków).")
 ]
 

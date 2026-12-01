@@ -363,9 +363,24 @@ def js_eval(prompt_check: str, test_js: str, *, export_names: tuple[str, ...] = 
             if _odmowa:
                 raise ToolchainMissing(_odmowa["output"])
             try:
-                proc = worker_run([node, "test.mjs"], cwd=tmp, timeout=25,
-                                  readonly=(os.path.dirname(os.path.realpath(node)),),
-                                  env=_clean_env(), **_limits_kwargs(1024))
+                node = os.path.realpath(node)
+                def run_node(*args, cwd=tmp):
+                    return worker_run([node, *args], cwd=cwd, timeout=25,
+                                      readonly=(os.path.dirname(node),),
+                                      env=_clean_env(), **_limits_kwargs(1024))
+
+                proc = run_node("test.mjs")
+                if proc.returncode != 0:
+                    # Check in a clean fixture directory: the candidate cannot
+                    # make its own program's diagnostic an infrastructure error.
+                    with tempfile.TemporaryDirectory(prefix="lb-js-control-") as control_dir:
+                        try:
+                            probe = run_node("--input-type=module", "-e", "console.log(42)", cwd=control_dir)
+                        except subprocess.TimeoutExpired as exc:
+                            raise ToolchainMissing("Node: przekroczono limit zaufanej próby startu") from exc
+                    if probe.returncode != 0 or (probe.stdout or '').strip() != '42':
+                        raise ToolchainMissing("Node nie przeszedł próby uruchomienia: "
+                                               + (probe.stderr or probe.stdout or '').strip()[:500])
             except subprocess.TimeoutExpired:
                 return 0.0, "TIMEOUT node"
             except (WorkerUnavailable, OSError) as exc:
@@ -376,7 +391,7 @@ def js_eval(prompt_check: str, test_js: str, *, export_names: tuple[str, ...] = 
             passed = (('PASS ' + marker) in (proc.stdout or '').splitlines()) if marked else ('PASS' in out)
             if passed and proc.returncode == 0:
                 return 1.0, "testy node: PASS"
-            return 0.0, "testy node: " + out.strip().splitlines()[-1][:300] if out.strip() else "brak wyjścia"
+            return 0.0, "testy node: " + out.strip()[:500] if out.strip() else "brak wyjścia"
 
     _ev.requires_exec = True  # type: ignore[attr-defined]
     return _ev

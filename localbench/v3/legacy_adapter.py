@@ -23,7 +23,7 @@ class LegacyEvaluatorAdapter:
         scoringiem B, a nie diagnostycznym werdyktem verifiera A.
         """
         if task is None or self._evaluate is None:
-            raise LLMError("INFRASTRUKTURA: brak taska lub konfiguracji evaluatora B")
+            raise LLMError("brak taska lub konfiguracji evaluatora B")
         return self._evaluate(task, answer)
 
     def verify_task(self, task: Any, answer: str) -> Verdict:

@@ -51,6 +51,8 @@ def _verdict(score: float, record: dict | None = None) -> str:
     werdykt mówi o środowisku, a nie o modelu.
     """
     if record:
+        if record.get("grade_status") == "grader_error":
+            return "⚠️ błąd gradera (nie oceniano)"
         detail = str(record.get("detail") or "")
         if detail.startswith("POMINIĘTO") or "INFRASTRUKTURA" in detail[:80]:
             return "⏭️ pominięta (brak narzędzi)"
@@ -110,7 +112,8 @@ def build_rows(results: dict) -> list[dict]:
                 "test": rec["key"],
                 "title": rec.get("title", ""),
                 "level": rec.get("level", task.level if task else ""),
-                "score": _liczba(rec.get("score")),
+                "score": (None if rec.get("grade_status") in ("unassessed_infrastructure", "grader_error")
+                          else _liczba(rec.get("score"))),
                 "verdict": _verdict(_liczba(rec.get("score")), rec),
                 "answer": rec.get("answer", ""),
                 "reference": _reference(task) if task else "",
@@ -375,7 +378,7 @@ def write_details(results: dict, path: str, max_answer_chars: int = 1200,
                 # „0.00” wygląda identycznie jak realnie oblane zadanie.
                 cells.append("—")
             else:
-                cells.append(f"{match['score']:.2f}")
+                cells.append(f"{match['score']:.2f}" if match['score'] is not None else "—")
         add(f"| `{test}` | " + " | ".join(cells) + " |")
     add("")
 

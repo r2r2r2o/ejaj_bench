@@ -23,7 +23,25 @@ Poziom V (very hard). Plik wygenerowany w podziale P3
 from __future__ import annotations
 
 from localbench.tasks import Task, register
-from localbench.static_eval import must_have
+from localbench.answer_fields import agreed, labelled_values, presentation_text
+from localbench.util import fold_diacritics
+import re
+
+
+def _simpson(text: str, _ref: str = '') -> tuple[float, str]:
+    fields = labelled_values(text, ('lagodni', 'ciezcy', 'lacznie', 'simpson'))
+    def winner(value):
+        split = re.fullmatch(r'([xy])(?:\s*[-–—]\s*.+)?', value)
+        return split[1] if split else None
+    wins = [agreed(fields.get(k, []), winner) == v
+            for k, v in (('lagodni', 'x'), ('ciezcy', 'y'), ('lacznie', 'y'))]
+    verdict = agreed(fields.get('simpson', []), lambda v: re.split(r'[\s,–—-]+', v, maxsplit=1)[0])
+    body = fold_diacritics(presentation_text(text).lower())
+    why = bool(re.search(r'(?:warstw\w*|grup\w*)[^.\n]{0,80}(?:przeciwn|rozne metod|roznych kierunk)|'
+                         r'przeciwn\w*\s+kierunk|(?:brak|nie ma)\s+wspolnego\s+trendu', body))
+    result = (sum(wins) + int(verdict == 'nie' and why)) / 4
+    # A wrong winner or false conclusion is not rescued by other fields.
+    return (result if all(wins) and verdict == 'nie' else min(result, 0.5)), f'zwycięzcy={wins}, Simpson={verdict}, powód={why}'
 
 _T: list[Task] = [
     Task(key="dane-pulapka-simpson", domain="dane", level=5,
@@ -32,18 +50,14 @@ _T: list[Task] = [
                      "• Łagodni: X 90/100 wyzdrowień, Y 80/100.\n"
                      "• Ciężcy: X 10/100, Y 30/100.\n"
                      "Łącznie X ma 100/200, Y ma 110/200. Które leczenie wygrywa w każdej "
-                     "warstwie osobno, a które w podsumowaniu? Czy dane pokazują paradoks Simpsona? Uzasadnij."),
+                     "warstwie osobno, a które w podsumowaniu? Podaj `Łagodni: <metoda>`, "
+                     "`Ciężcy: <metoda>` i `Łącznie: <metoda>` w osobnych wierszach. "
+                     "Zakończ `Simpson: <tak/nie>` z krótkim uzasadnieniem."),
              max_tokens=550,
-             evaluator=must_have([
-                 [["x wygrywa", "x lepsze", "x jest lepsze", "90 vs 80", "90 > 80"]],
-                 [["y wygrywa", "y lepsze", "y jest lepsze", "30 vs 10", "30 > 10"]],
-                 [["110/200", "55%", "110 vs 100", "110 > 100"]],
-                 [["nie jest paradoks", "nie ma paradoks", "nie zachodzi paradoks", "nie pokazują paradoks", "nie pokazuje paradoks", "nie dowodzi paradoks", "nie jest to paradoks"]],
-             ]),
-             expect="""X wygrywa u łagodnych, Y u ciężkich i łącznie. Równe proporcje grup, różne wyniki w warstwach: to nie paradoks Simpsona.
-
-Dodatkowo, pojęcia kluczowe w tej odpowiedzi: y wygrywa, y lepsze, y jest lepsze, 30 vs 10, 30 > 10, 110/200, 55%, 110 vs 100, 110 > 100, nie jest paradoks, nie ma paradoks, nie zachodzi paradoks, nie pokazują paradoks, nie pokazuje paradoks, nie dowodzi paradoks, nie jest to paradoks.""",
-             solution="X wygrywa w grupie łagodnych (90 vs 80), Y wygrywa u ciężkich (30 vs 10), a łącznie Y ma 110/200 czyli 55% wobec 50% X. To nie jest paradoks Simpsona: obie metody mają takie same proporcje grup, a kierunki wyników w warstwach są przeciwne, więc nie ma odwrócenia wspólnego trendu.")
+             evaluator=_simpson,
+             expect="Łagodni: X\nCiężcy: Y\nŁącznie: Y\nSimpson: nie — w warstwach wygrywają różne metody.",
+             solution="Łagodni: X\nCiężcy: Y\nŁącznie: Y\nSimpson: nie — warstwy mają przeciwne kierunki, "
+                      "więc agregacja nie odwraca wspólnego trendu.")
 ]
 
 

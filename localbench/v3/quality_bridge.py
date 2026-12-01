@@ -30,5 +30,5 @@ def evaluate_response_b(task, answer: str, *, cs_compile: bool = False) -> tuple
         spec = spec_dla_taska(task)
         verifier = quality_verifiers(cs_compile=cs_compile)[spec.verifier_kind]
     except (AttributeError, KeyError, TypeError, ValueError) as exc:
-        raise LLMError(f"INFRASTRUKTURA: brak dyspozycji verifiera B: {exc}") from exc
+        raise LLMError(f"brak dyspozycji verifiera B: {exc}") from exc
     return verifier.evaluate_response_b(spec, answer)

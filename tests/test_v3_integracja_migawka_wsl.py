@@ -10,6 +10,7 @@ def test_source_files_wsl_dobiera_kod_v3_bez_artefaktow(tmp_path):
         'localbench/cli_types.py', 'localbench/quality_deps.py',
         'localbench/result_reader.py', 'localbench/resume_coverage.py',
         'localbench/score_audit.py',
+        'localbench/answer_fields.py', 'localbench/grader_preflight.py',
         'manifest/task-spec-v3.json',
     )
     artifacts = ('implementacja_v3/kolejka.json', 'results/wsl/bench-synthetic.json',

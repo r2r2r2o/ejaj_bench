@@ -29,7 +29,7 @@ _T: list[Task] = [
     Task(key="webforms-pulapka-isenpostback", domain="webforms", kind="text", level=4,
              tags=["statyczna", "edge"],
              title="WebForms: pułapka IsPostBack w Page_Load",
-             prompt=("Programista wypełnia listę rozwijaną na stronie w każdym odświeżeniu "
+             prompt=("W aplikacji ASP.NET Web Forms programista wypełnia listę rozwijaną na stronie w każdym odświeżeniu "
                      "strony, bez rozróżnienia pierwszego wejścia od odpowiedzi zwrotnej. Co się "
                      "stanie z wyborem użytkownika i jak to naprawić? Nazwij właściwość strony, "
                      "której należy użyć w warunku."),

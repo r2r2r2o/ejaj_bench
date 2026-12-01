@@ -63,6 +63,19 @@ def java_tools() -> tuple[str | None, str | None]:
     return _which("java"), _which("javac")
 
 
+def java_runtime_files(java: str | None) -> tuple[str, ...]:
+    """Distro JDKs may link their public security policy outside the JDK tree."""
+    if not java or os.name != "posix":
+        return ()
+    home = os.path.dirname(os.path.dirname(os.path.realpath(java)))
+    config = os.path.join(home, "conf", "security", "java.security")
+    target = os.path.realpath(config)
+    # Expose only this public policy file, never its parent configuration tree.
+    if re.fullmatch(r"/etc/java-\d+-openjdk/security/java\.security", target) and os.path.isfile(target):
+        return (target,)
+    return ()
+
+
 # ── kompilatory C/C++ ────────────────────────────────────────────────────────
 # Kolejność ma znaczenie: najpierw kompilator WSPÓLNY dla Windows i Linuksa,
 # czyli GCC. Na Linuksie to zwykłe `gcc`/`g++`; na Windowsie **MinGW-w64**, który
@@ -246,12 +259,10 @@ def _run_native_impl(lang: str, code: str, stdin_data: str | None = None,
             if run.get("blocked"):
                 raise ToolchainMissing(run["output"])
             if _brakuje_dll(run["output"]):
-                return {"passed": False, "stage": "uruchomienie",
-                        "output": ("BRAK BIBLIOTEK URUCHOMIENIOWYCH MinGW ("
-                                   + _brakuje_dll(run["output"]) + "). "
-                                   "To problem ŚRODOWISKA, nie modelu — uruchom "
-                                   "`python tools\\przygotuj_narzedzia.py` albo dodaj "
-                                   "`tools\\mingw64\\bin` do PATH.\n" + run["output"])}
+                # Windows STATUS_DLL_NOT_FOUND comes from the loader, unlike a
+                # missing-library message printed by the submitted program.
+                if run["returncode"] & 0xFFFFFFFF == 0xC0000135:
+                    raise ToolchainMissing("brak bibliotek uruchomieniowych MinGW: " + run["output"])
             # Wada #64: `returncode` NIE trafiał do wyniku, więc `wynik_ok()`
             # (i każdy inny konsument) nie miał czego sprawdzić — zostawało
             # `passed`. Dla języka z `test_code` to wystarcza, ale przy
@@ -350,6 +361,8 @@ def _run(cmd: list[str], cwd: str, timeout_s: int, memory_mb: int | None,
         if candidate and os.path.isabs(candidate) and os.path.exists(candidate):
             path = os.path.realpath(candidate)
             java = os.path.basename(path) in ("java", "javac")
+            if java:
+                readonly.extend(java_runtime_files(path))
             path = path if os.path.isdir(path) else os.path.dirname(path)
             if java and os.path.basename(path) == "bin" and path != "/usr/bin":
                 path = os.path.dirname(path)  # JVM potrzebuje też lib/, conf/ i modules

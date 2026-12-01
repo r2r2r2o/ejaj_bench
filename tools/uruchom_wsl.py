@@ -24,6 +24,7 @@ PGLITE_HELPER = "tools/pg/plan_polynomial.mjs"
 V3_RUNTIME_EXTRAS = (
     "localbench/cli_types.py", "localbench/quality_deps.py", "localbench/result_reader.py",
     "localbench/resume_coverage.py", "localbench/score_audit.py", "manifest/task-spec-v3.json",
+    "localbench/answer_fields.py", "localbench/grader_preflight.py",
 )
 DEFAULT_VENV = ".venvs/localbench"
 # Tak jak _tool() workera: szukamy systemowego setpriv, nie pliku z kopiowanego repo.

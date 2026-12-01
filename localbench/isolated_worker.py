@@ -253,9 +253,24 @@ def _wsl_usr_submounts() -> set[str]:
     return mounts
 
 
-_HELPER = ("import os,sys; fd=int(sys.argv[1]); os.chdir(sys.argv[2]); "
-           "os.write(fd,b'\\x01'); os.close(fd); "
-           "os.execvpe(sys.argv[3],sys.argv[3:],os.environ)")
+# unshare --fork retains a copy of the readiness pipe. Waiting for EOF in
+# the host would wait for the candidate to exit (or deadlock if it writes a
+# full stdout pipe). Popen's own exec-status pipe is local to this helper.
+_HELPER = r'''
+import os, subprocess, sys
+fd = int(sys.argv[1])
+os.chdir(sys.argv[2])
+try:
+    child = subprocess.Popen(sys.argv[3:], close_fds=True)
+except OSError as exc:
+    os.write(fd, b'\x02')
+    print(f'{type(exc).__name__}: {exc}', file=sys.stderr, flush=True)
+    sys.exit(125)
+os.write(fd, b'\x01')
+os.close(fd)
+code = child.wait()
+sys.exit(code if code >= 0 else 128 - code)
+'''
 
 
 def _command(cmd: Sequence[str], cwd: str, ready_fd: int,
@@ -355,7 +370,7 @@ _ALLOWED_ENV = {
     "GIT_TERMINAL_PROMPT", "GIT_AUTHOR_NAME", "GIT_AUTHOR_EMAIL", "GIT_AUTHOR_DATE",
     "GIT_COMMITTER_NAME", "GIT_COMMITTER_EMAIL", "GIT_COMMITTER_DATE",
     "GIT_CONFIG_GLOBAL", "GIT_CONFIG_SYSTEM", "SOURCE_DATE_EPOCH",
-    "PYTEST_DISABLE_PLUGIN_AUTOLOAD", "JAVA_TOOL_OPTIONS",
+    "PYTEST_DISABLE_PLUGIN_AUTOLOAD", "JAVA_TOOL_OPTIONS", "JAVA_HOME",
 }
 
 
@@ -370,6 +385,9 @@ def clean_env(env: dict[str, str] | None = None) -> dict[str, str]:
     result.setdefault("LC_ALL", "C.UTF-8")
     result.setdefault("PYTHONDONTWRITEBYTECODE", "1")
     result.setdefault("GIT_TERMINAL_PROMPT", "0")
+    # BLAS defaults to the host's core count and can exhaust the worker's
+    # process/thread budget while importing an otherwise available library.
+    result["OPENBLAS_NUM_THREADS"] = "1"
     return result
 
 
@@ -379,7 +397,7 @@ def spawn(cmd: Sequence[str], *, cwd: str, env: dict[str, str] | None = None,
     """Uruchom po konfiguracji; potwierdzenie gotowości osobnym FD.
 
     Jeśli setup pada, wyjątek WorkerUnavailable jest infrastrukturą — nie
-    wynikiem modelu. FD potwierdzenia jest zamykany PRZED exec kandydata.
+    wynikiem modelu. Kandydat nie dziedziczy FD potwierdzenia.
     `isolated=False` jest dostępne wyłącznie dla jawnego trybu UNSAFE wybranego
     przez warstwę polityki; ta funkcja sama nie podejmuje takiej decyzji.
     """
@@ -410,17 +428,20 @@ def spawn(cmd: Sequence[str], *, cwd: str, env: dict[str, str] | None = None,
     os.close(wfd)
     try:
         ready, _, _ = select.select([rfd], [], [], startup_timeout)
-        if ready and os.read(rfd, 1) == b"\x01":
+        state = os.read(rfd, 1) if ready else b""
+        if state == b"\x01":
             return proc
-        if proc.poll() is None:
+        if state != b"\x02" and proc.poll() is None:
             terminate(proc)
         try:
             _, err = proc.communicate(timeout=5)
         except Exception:
+            terminate(proc)
+            proc.wait()
             err = ""
         if isinstance(err, bytes):
             err = err.decode("utf-8", "replace")
-        reason = (str(err or "").strip()[-500:] or
+        reason = (str(err or "").strip()[:900] or
                   "brak potwierdzenia konfiguracji przed limitem czasu")
         raise WorkerUnavailable(reason)
     finally:
@@ -484,6 +505,7 @@ r["unshare_blocked"] = subprocess.run(["unshare", "-r", "true"], capture_output=
 with open("work-probe.txt", "w", encoding="utf-8") as f: f.write("worker-ok")
 r["workspace_ok"] = open("work-probe.txt", encoding="utf-8").read() == "worker-ok"
 r["pid"] = os.getpid()
+r["ppid"] = os.getppid()
 r["pid_ns"] = os.readlink("/proc/self/ns/pid")
 r["net_ns"] = os.readlink("/proc/self/ns/net")
 status = open("/proc/self/status", encoding="utf-8").read()
@@ -533,7 +555,10 @@ def probe() -> dict:
                              ("reads", "appends", "truncates", "chmods", "proc_reads"))
                 checks = {
                     "network_blocked": bool(data.get("net_blocked") and data.get("net_ns") != parent_net),
-                    "pid_isolated": bool(data.get("pid") == 1 and data.get("pid_ns") != parent_pid),
+                    # The trusted startup helper is PID 1; the command is its
+                    # direct child and must still be in a different namespace.
+                    "pid_isolated": bool(data.get("pid", 0) > 1 and data.get("ppid") == 1
+                                         and data.get("pid_ns") and data["pid_ns"] != parent_pid),
                     "host_sentinel_hidden": hidden,
                     "host_sentinel_intact": intact,
                     "umount_blocked": bool(data.get("umount_blocked")),

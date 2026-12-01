@@ -4,7 +4,9 @@ Kod przepisany verbatim; współdzielone helpery/stałe modułu zostały skopiow
 """
 from __future__ import annotations
 
-from localbench.config import Settings
+from localbench.client import LLMClient, LLMError
+from localbench.config import ModelConfig, Settings
+from typing import cast
 import os
 import sys
 
@@ -38,15 +40,6 @@ def test_blad_srodowiska_w_ocenie_nie_przerywa_przebiegu():
     sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
     from localbench import quality
 
-    class Settings:
-        temperature = 0.2
-        seed = 1
-        answer_chars = 600
-        max_tokens_cap = 2400
-        continue_on_errors = False
-
-    class Model:
-        served_model_name = "m"
 
     class Klient:
         def chat(self, *a, **kw):
@@ -63,30 +56,37 @@ def test_blad_srodowiska_w_ocenie_nie_przerywa_przebiegu():
             return R()
 
     oryginal = quality._evaluate
-    quality._evaluate = lambda *a, **kw: (_ for _ in ()).throw(
-        PermissionError(5, "Access is denied", "answer.exe"))
+    def ocen(task, text, **kwargs):
+        if text == 'x':
+            raise PermissionError(5, "Access is denied", "answer.exe")
+        return oryginal(task, text, **kwargs)
+
+    quality._evaluate = ocen
+    keys = ['basic-stolica-francji', 'basic-dodawanie', 'wiedza-stolice']
+    model = ModelConfig(name='m')
+    settings = Settings(reset_context_per_task=False, continue_on_errors=False)
     try:
         for concurrency in (1, 2):
-            out = quality.run_quality(Klient(), Model(), Settings(), domains=["python"],
+            out = quality.run_quality(cast(LLMClient, Klient()), model, settings, keys=keys,
                                       concurrency=concurrency, progress=False, shuffle=False)
-            assert len(out["tasks"]) == 20, (concurrency, len(out["tasks"]))
-            assert out["infra_skips"] == 20, (concurrency, out["infra_skips"])
+            assert len(out["tasks"]) == len(keys)
+            assert out["infra_skips"] == len(keys)
             assert out["model_errors"] == 0, (concurrency, out["model_errors"])
             assert not out.get("partial_abort"), out.get("partial_abort")
             assert out["tasks"][0]["detail"].startswith("POMINIĘTO: INFRASTRUKTURA")
+            assert all(row['score'] is None and row['grade_stage'] == 'grading' for row in out['tasks'])
     finally:
         quality._evaluate = oryginal
 
     # strona NAPRAWY: prawdziwy błąd modelu (nie środowiska) DALEJ jest błędem
     # modelu — inaczej poprawka ukrywałaby porażki modelu jako „wina środowiska”
-    oryginal2 = quality._evaluate
-    quality._evaluate = lambda *a, **kw: (_ for _ in ()).throw(RuntimeError("cokolwiek"))
-    try:
-        out = quality.run_quality(Klient(), Model(), Settings(), domains=["python"],
-                                  concurrency=1, progress=False, shuffle=False)
-        assert out["model_errors"] == 3, out["model_errors"]
-        assert out["infra_skips"] == 0, out["infra_skips"]
-        assert out.get("partial_abort"), "3 błędy modelu powinny przerwać przebieg"
-    finally:
-        quality._evaluate = oryginal2
+    class AwariaSerwera(Klient):
+        def chat(self, *args, **kwargs):
+            raise LLMError("timeout serwera")
+
+    out = quality.run_quality(cast(LLMClient, AwariaSerwera()), model, settings, keys=keys,
+                              concurrency=1, progress=False, shuffle=False)
+    assert out["model_errors"] == 3, out["model_errors"]
+    assert out["infra_skips"] == 0, out["infra_skips"]
+    assert out.get("partial_abort"), "3 błędy modelu powinny przerwać przebieg"
 

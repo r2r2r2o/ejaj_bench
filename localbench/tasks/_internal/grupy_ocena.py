@@ -71,7 +71,7 @@ GRUPY_OCENA = {
     'js-promise-all': [['Promise.allSettled` czeka na wszystkie i zwraca status każdej'], ['Promise.all` odrzuca natychmiast przy pierwszym błędzie'], ['AllSettled używaj, gdy częściowe sukcesy są OK']],
     'js-protypy': [['Może nadpisać istniejącą/natwną metodę lub wejść w kolizję z przyszłą wersją języka'], ['Metoda staje się wyliczalna w `for...in` po wszystkich tablicach'], ['Działa globalnie na każdą tablicę']],
     'js-this': [['albo arrow function przechwytująca `this` z otoczenia'], ['this` wiąże się przy wywołaniu, nie przy przypisaniu']],
-    'linux-chmod-750': [['właściciel rwx'], ['grupa r-x'], ['inni brak dostępu']],
+
     'linux-dysk': [['pliki usunięte, ale trzymane przez proces'], ['pełny może być inny montowany system'], ['i `journalctl --disk-usage']],
     'linux-edge-pusty-glob': [['Bez dopasowań bash zostawia literalne `*.csv`, więc `process "*.csv"` dostanie nazwę ze gwiazdką'], ['shopt -s nullglob` albo `[ -e "$f" ] || continue` w pętli']],
     'linux-sed': [["sed -i.bak 's/localhost/0.0.0.0/g' conf.ini"], ['flaga -i modyfikuje plik w miejscu'], ['sufiks tworzy kopię']],
@@ -88,18 +88,7 @@ GRUPY_OCENA = {
     'olap-gwiazda-vs-platek': [['wymiary znormalizowane w hierarchie, mniej redundancji, ale więcej joinów i wolniejsze zapytania'], ['jedna tabela faktów + zdenormalizowane wymiary'], ['mniej joinów, szybsze zapytania']],
     'olap-kostka-agregacja': [['FROM sprzedaz GROUP BY ROLLUP'], ['agregacja w górę hierarchii'], ['SELECT rok, miesiac, SUM']],
     'pl-skladnia': [['dziewczynka / podarowała'], ['koleżance, książkę']],
-    # F0437: tezy (konkretny singleton / zero-lecz-możliwe / niemożliwe=zbiór pusty),
-    # nie długie cytaty z wzorca. Prompt trafia tylko g2 („niemożliwe" zawiera
-    # „możliwe") → 1/3, poniżej progu promptu.
-    'prob-zero-jedynka': [['jednostajn', 'uniform', 'normaln', 'gauss', '[0, 1]', '[0,1]',
-                            '1,5', 'dokładnie 0,5', 'dokladnie 0,5', 'x = 0,5', 'x=0,5',
-                            'pojedyncz', 'singleton', 'jednego punktu', 'jednej wartości',
-                            'jednej wartosci'],
-                           ['możliwe', 'mozliwe', 'możliwa', 'mozliwa', 'może zajść',
-                            'moze zajsc', 'zdarzy', 'zajdzie', 'nie wyklucza',
-                            'p = 0', 'p=0'],
-                           ['zbiór pusty', 'zbior pusty', 'pusty zbiór', 'pusty zbior', '∅',
-                            'miara', 'miarę', 'miare', 'gęstoś', 'gestos', 'całka', 'calka']],
+
     'prog-baza-danych': [['join/eager'], ['phantom/dirty']],
     'prog-http': [['trwałe przekierowanie, 401'], ['brak uwierzytelnienia, 403'], ['brak uprawnień, 429']],
     'prog-testowanie': [['Warstwy HTTP nie testujemy jednostkowo, bo jest wolna, krucha i zależna od sieci'], ['Test jednostkowy sprawdza jedną funkcję w izolacji, np'], ['Test integracyjny sprawdza współdziałanie, np']],

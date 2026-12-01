@@ -1,7 +1,7 @@
 # === TASK-SPEC-V3 BEGIN (kolejnosc 3->1->2) ===
 # interface_version=task-spec-v3
 # key=prob-zero-jedynka
-# verifier_kind=rubric_judge
+# verifier_kind=consistency
 # execution_requirement=none
 # capability_group=matematyka_statystyka
 # answer_schema={"max_chars":2000,"typ":"string","wynik_pole":"wynik"}
@@ -23,7 +23,26 @@ Poziom E (easy). Plik wygenerowany w podziale P3
 from __future__ import annotations
 
 from localbench.tasks import Task, register
-from localbench.tasks._internal.ext import kw
+import re
+
+from localbench.answer_fields import presentation_text
+from localbench.util import fold_diacritics
+
+
+def _zero_event(text: str, _ref: str = '') -> tuple[float, str]:
+    body = fold_diacritics(presentation_text(text).lower())
+    if re.match(r'^tak\b', body):
+        return 0.0, 'błędny wniosek: zdarzenie o prawdopodobieństwie 0 może być możliwe'
+    negates = bool(re.match(r'^nie\b', body) or re.search(
+        r'(?:zero|\b0\b)[^.\n]{0,40}\b(?:nie (?:oznacza|implikuje|wyklucza)|to nie niemozliw\w*)', body))
+    continuous = bool(re.search(r'\b(?:ciagl\w*|jednostajn\w*|normaln\w*|uniform\w*)\b', body))
+    point = bool(re.search(r'\b(?:jedn\w* (?:punkt\w*|wartosc\w*)|pojedyncz\w* punkt\w*|'
+                           r'konkretn\w* wartosc\w*|singleton\w*|dokladnie\s+\d|[a-z]\s*=\s*\d)', body))
+    zero = bool(re.search(r'\b(?:prawdopodobienstw\w*|miar\w*)[^.\n]{0,26}\b(?:0|zero)\b|\bp\s*\([^)]*\)\s*=\s*0', body))
+    impossible = bool(re.search(r'\b(?:zbior\w* pust\w*|pust\w* zbior\w*)\b|∅', body))
+    checks = (negates, continuous and point and zero, impossible and negates)
+    score = sum(checks) / 3
+    return (score if negates else min(score, 0.5)), f'wniosek / punkt rozkładu ciągłego / zbiór pusty: {checks}'
 
 _T: list[Task] = [
     Task(key="prob-zero-jedynka", domain="prawdopodobienstwo", level=2, lang="pl", tags=["edge"],
@@ -31,9 +50,7 @@ _T: list[Task] = [
          prompt=("Czy zdarzenie o prawdopodobieństwie 0 jest niemożliwe? Podaj kontrprzykład z rozkładu ciągłego "
                  "i wyjaśnij różnicę między „niemożliwe” a „prawdopodobienstwo 0”."),
          max_tokens=550,
-         evaluator=kw([("ciągły", ["ciągł", "ciagl", "rozkład", "rozkad", "jednostajn", "normaln"]),
-                       ("punkt", ["punkt", "dokładn", "dokadn", "konkretn", "jedna wartość", "jedna wartosc"]),
-                       ("różnica", ["niemożliw", "niemozliw", "miara", "zdarzenie", "gęstoś", "gestos"])]),
+         evaluator=_zero_event,
          expect="Nie — w rozkładzie ciągłym każdej konkretnej wartości (np. dokładnie 1,5 s) odpowiada "
                 "prawdopodobienstwo 0, a zdarzenie jest możliwe. P(∅) = 0, ale nie odwrotnie; „niemożliwe” "
                 "to zbiór pusty, p = 0 opisuje miarę.")

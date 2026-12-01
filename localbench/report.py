@@ -162,9 +162,12 @@ def _jakosc_komorka(q: dict) -> str:
     if (q.get("max") or 0) > 0 and q.get("pct") is not None:
         return _fmt(q.get("pct")) + "%"
     pominiete = _l(q.get("infra_skips"))
+    bledy_gradera = _l(q.get("grader_errors"))
     bez_odp = _l(q.get("model_errors")) or _l(q.get("errors_count"))
     if pominiete:
         return f"n/d ({pominiete} pominięte)"
+    if bledy_gradera:
+        return f"n/d ({bledy_gradera} błędy gradera)"
     if bez_odp:
         return f"n/d ({bez_odp} bez odpowiedzi)"
     return "-"

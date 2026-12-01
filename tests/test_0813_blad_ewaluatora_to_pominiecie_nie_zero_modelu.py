@@ -22,10 +22,11 @@ def test_blad_ewaluatora_to_pominiecie_nie_zero_modelu():
     on Windows platforms` (błąd `sandbox._limits_kwargs`, naprawiony później).
     11 zadań × waga = 0,23% i 0,39% wyniku policzone jako porażka modelu.
 
-    Teraz zadanie jest POMIJANE (`error=True`, `_infra="toolchain"`)
-    i nie wchodzi do mianownika — tak samo jak brak kompilatora.
+    Awaria wewnątrz rubryki nie wchodzi do mianownika, ale nie jest też
+    klasyfikowana jako brak kompilatora na podstawie samego komunikatu.
     """
     from localbench.quality import LLMError, _evaluate
+    from localbench.infra import is_infra_error
     from localbench.tasks import Task
 
     def psujacy(text, ref=""):
@@ -37,7 +38,8 @@ def test_blad_ewaluatora_to_pominiecie_nie_zero_modelu():
     try:
         _evaluate(zad, "git tag -a v1.0 -m 'wydanie'")
     except LLMError as exc:
-        assert "INFRASTRUKTURA" in str(exc), "brak znacznika pominięcia"
+        assert not is_infra_error(exc)
+        assert "błąd ewaluatora" in str(exc)
         assert "preexec_fn" in str(exc), "zgubiony powód"
     else:
         raise AssertionError("błąd ewaluatora został połknięty jako ocena modelu")

@@ -23,6 +23,7 @@ Poziom E (easy). Plik wygenerowany w podziale P3
 from __future__ import annotations
 
 from localbench.tasks import Task, register
+from localbench.util import fold_diacritics
 import re
 
 def _eval_markdown_table(text: str) -> tuple[float, str]:
@@ -44,7 +45,14 @@ def _eval_markdown_table(text: str) -> tuple[float, str]:
     names = [r[0].casefold() for r in rows[2:]]
     if sorted(names) != ['docker', 'git', 'pytest'] or any(not r[1] for r in rows[2:]):
         return 0.0, "wymagane wiersze git, docker i pytest z zastosowaniami"
-    return 1.0, "wymiary i nazwy wierszy poprawne"
+    uses = {
+        'git': r'\b(?:wersjon\w*|kontrol\w*\s+wersj\w*|sledz\w*\s+zmian\w*|histori\w*\s+zmian\w*)\b',
+        'docker': r'\b(?:kontener\w*|obrazy\s+kontener\w*)\b',
+        'pytest': r'\btest(?:y|ow|ami|owan\w*|ujemy)\b',
+    }
+    valid_uses = sum(bool(re.search(uses[name], fold_diacritics(row[1].casefold())))
+                     for name, row in zip(names, rows[2:]))
+    return (1 + valid_uses) / 4, f'format poprawny; poprawne zastosowania: {valid_uses}/3'
 
 _T: list[Task] = [
     Task(
@@ -52,7 +60,8 @@ _T: list[Task] = [
         title="Ścisły format markdown",
         prompt=(
             "Zwróć markdownową tabelę z dokładnie 2 kolumnami: `Narzędzie` i `Zastosowanie`, "
-            "z 3 wierszami danych: git, docker, pytest. Bez tekstu poza tabelą."
+            "z 3 wierszami danych: git, docker, pytest. Wpisz po jednym poprawnym, typowym "
+            "zastosowaniu każdego narzędzia. Bez tekstu poza tabelą."
         ),
         max_tokens=250,
         evaluator=lambda text, _r=(""): _eval_markdown_table(text),

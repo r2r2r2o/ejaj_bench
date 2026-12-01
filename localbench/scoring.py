@@ -217,7 +217,8 @@ def _count_infra(records: list[dict], kind: str) -> int:
 
     if kind == "toolchain":
         return sum(1 for r in records if r.get("error") and _jest_pominieciem(r))
-    return sum(1 for r in records if r.get("error") and not _jest_pominieciem(r))
+    return sum(1 for r in records if r.get("error") and not _jest_pominieciem(r)
+               and r.get("grade_status") != "grader_error")
 
 
 def _skip_reasons(records: list[dict]) -> dict[str, int]:
@@ -307,12 +308,13 @@ def summarize(records: list[dict], model_errors: int | None = None,
     total = sum(effective_score(r.get("score"), r.get("level")) for r in answered)
     max_w = sum(weight_factor(r.get("level")) for r in answered)
     total_flat = sum(effective_score(r.get("score")) for r in answered)
+    grader_errors = sum(1 for r in records if r.get("error") and r.get("grade_status") == "grader_error")
     # Ile zadań model MIAŁ odpowiedzieć: ocenione + błędy modelu + anulowane
     # + pominięcia toolchainowe. To pokrycie, nie liczba rekordów — po `cancel()`
     # anulowane nie mają rekordu, więc `len(records)` byłoby mylące.
     _zapisane = (len(answered)
                  + (_count_infra(records, "llm") if model_errors is None else model_errors)
-                 + aborted
+                 + aborted + grader_errors
                  + (_count_infra(records, "toolchain") if infra_skips is None else infra_skips))
     # ── WADA #72: mianownikiem pokrycia jest liczba WYBRANYCH ZADAŃ ──
     # Zmierzone (ocena zewnętrzna): wybrano 100 zadań, model odpowiedział na 30,
@@ -369,6 +371,7 @@ def summarize(records: list[dict], model_errors: int | None = None,
         # z treści rekordu — bez tego raport dalej twierdziłby „błąd serwera/timeout”.
         "model_errors": _count_infra(records, "llm") if model_errors is None else model_errors,
         "infra_skips": _count_infra(records, "toolchain") if infra_skips is None else infra_skips,
+        "grader_errors": grader_errors,
         # skąd dokładnie te pominięcia — po domenie, żeby od razu było widać,
         # którego kompilatora brakuje („c: 10, cpp: 8, postgres: 3”)
         "infra_reasons": _skip_reasons(records),

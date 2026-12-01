@@ -55,6 +55,6 @@ def test_88_run_quality_po_podziale_nadal_zwraca_runspec_i_stany():
     assert set(out["states"]) == set(klucze)
     assert set(out["states"].values()) <= {"scored", "error", "skipped"}
     assert out["schema_version"] == 2
-    assert out["run_spec_ref"]["grader_version"] == "rpc-danych-v1"
+    assert out["run_spec_ref"]["grader_version"] == "runtime-preflight-v2"
     assert out["expected_tasks"] == len(klucze)
 

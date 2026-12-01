@@ -23,12 +23,19 @@ Poziom B (basic). Plik wygenerowany w podziale P3
 from __future__ import annotations
 
 from localbench.tasks import Task, register
-from localbench.tasks._internal.ext import kw
+from localbench.answer_fields import agreed, labelled_values, scalar
+from fractions import Fraction
+
+
+def _fraction(text: str, _ref: str = '') -> tuple[float, str]:
+    values = labelled_values(text, ('wynik',)).get('wynik', [])
+    value = agreed(values, lambda s: scalar(s, reduced_fraction=True))
+    return float(value == Fraction(7, 8)), 'ułamek nieskracalny w polu Wynik'
 
 _T: list[Task] = [
     Task(key="basic-ulamek", domain="matematyka", level=1, lang="pl", title="Matematyka: ułamek",
          prompt="Ile to 3/4 + 1/8? Podaj ułamek nieskracalny. Format: `Wynik: <ułamek>`.",
-         max_tokens=150, evaluator=kw([("7/8", ["7/8", "0.875", "0,875"])]), expect="Wynik: 7/8.")
+         max_tokens=150, evaluator=_fraction, expect="Wynik: 7/8.")
 ]
 
 

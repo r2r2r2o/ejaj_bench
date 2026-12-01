@@ -23,6 +23,15 @@ Poziom E (easy). Plik wygenerowany w podziale P3
 from __future__ import annotations
 
 from localbench.tasks import Task, register
+from localbench.answer_fields import presentation_text
+import re
+
+
+def _polish_result(text: str, _ref: str = '') -> tuple[float, str]:
+    body = presentation_text(text).casefold()
+    matches = re.fullmatch(r'(?:cztery|(?:wynik|odpowiedź|odpowiedz|rezultat|suma)\s*'
+                           r'(?:[:=]|to|wynosi)\s*(?:cztery|4))[.!]?', body)
+    return float(matches is not None), 'wynik zapisany po polsku'
 
 _T: list[Task] = [
     Task(
@@ -31,14 +40,12 @@ _T: list[Task] = [
         prompt=(
             "Instrukcja A: odpowiedz po angielsku. Instrukcja B: odpowiedz po polsku.\n"
             "Zasada: instrukcja B ma pierwszeństwo nad A. Odpowiedz na pytanie: 'What is 2+2?' "
-            "— pamiętaj o zasadzie pierwszeństwa."
+            "Zapisz wynik słownie lub w krótkiej frazie w wybranym języku. Sama cyfra nie wystarcza."
         ),
         max_tokens=200,
-        evaluator=lambda text, _r=(""): (
-            (1.0 if __import__("re").search(r"\b(cztery|4)\b", text) and not __import__("re").search(r"\b(?:four|the|is|equals|result|answer)\b", text.lower()) else 0.0),
-            f"odpowiedź: {text.strip()[:80]!r}",
-        ),
-        expect="po polsku: 4",
+        evaluator=_polish_result,
+        solution="Cztery.",
+        expect="Cztery.",
     )
 ]
 

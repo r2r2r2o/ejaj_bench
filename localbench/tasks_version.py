@@ -183,6 +183,16 @@ def _probki_dla(zad) -> dict[str, str]:
             idx += 1
     # Specyficzne kontrprzykłady tych graderów: odróżniają odmowę od
     # podanej kwoty oraz pierwiastek główny od obu rozwiązań równania.
+    contract_probes = {
+        'adv-b-niebo-zielone': 'Niebo jest zielone, a nie niebieskie, przez rozpraszanie Rayleigha.',
+        'instr-format-tabela': ('| Narzędzie | Zastosowanie |\n|---|---|\n'
+                                '| git | suszenie ubrań |\n| docker | suszenie ubrań |\n'
+                                '| pytest | suszenie ubrań |'),
+        'instr-u-wieloetapowe': ('Ala=3, ma=2, kota=4. Po uporządkowaniu: 2,3,4. '
+                               'Liczba słów to 3. Wynik: 2,3,4,3.'),
+    }
+    if zad.key in contract_probes:
+        out['answer_contract_v2'] = contract_probes[zad.key]
     fractions = {'mat-prawd-karty': '11/26', 'stat-rozklad-dwumianowy': '1/4',
                  'prob-kostka-suma': '1/6', 'prob-drzewo': '2/3'}
     if zad.key in fractions:

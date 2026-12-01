@@ -72,7 +72,7 @@ def test_86_runspec_przechowuje_dokladne_prompty_i_limity_z_zapytania():
     ref = out["run_spec_ref"]
     assert ref["run_spec_id"] == out["run_spec_id"]
     assert ref["planned_count"] == len(klucze)
-    assert ref["grader_version"] == "rpc-danych-v1"
+    assert ref["grader_version"] == "runtime-preflight-v2"
     assert ref["tasks_set_label"]
 
     # Sprawdź zapisany plik RunSpecu przez checkpoint (produkcyjna ścieżka).

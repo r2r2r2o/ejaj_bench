@@ -19,7 +19,7 @@ import shutil
 import subprocess
 import tempfile
 
-from .native import java_tools
+from .native import java_runtime_files, java_tools
 from .util import truncate
 
 MAX_OUTPUT = 2000
@@ -97,6 +97,7 @@ def _run(cmd: list[str], cwd: str, timeout_s: int, stdin_data: str | None = None
     ro = list(readonly)
     if os.name == "posix" and cmd and os.path.isabs(cmd[0]) and os.path.exists(cmd[0]):
         executable = os.path.realpath(cmd[0])
+        cmd = [executable, *cmd[1:]]
         directory = os.path.dirname(executable)
         if os.path.basename(directory) == "bin" and directory != "/usr/bin":
             directory = os.path.dirname(directory)
@@ -223,7 +224,8 @@ def _run_kotlin_impl(code: str, timeout_s: int = 40, main_class: str | None = No
         java_home = os.path.dirname(java_bin) if os.path.basename(java_bin) == "bin" else None
         comp = _run([ktc, src, "-include-runtime", "-d", jar, "-nowarn"],
                     cwd=tmp, timeout_s=max(timeout_s, 180), memory_mb=None,
-                    readonly=(java_home,) if java_home and java_home != "/usr" else (),
+                    readonly=((java_home, *java_runtime_files(java))
+                              if java_home and java_home != "/usr" else ()),
                     extra_env={"JAVA_HOME": java_home} if java_home else None)
         if comp.get("blocked"):
             raise ToolchainMissing(comp["output"])
@@ -233,7 +235,8 @@ def _run_kotlin_impl(code: str, timeout_s: int = 40, main_class: str | None = No
         # JVM rezerwuje dużo pamięci wirtualnej — jak przy Javie, nie limitujemy RLIMIT_AS
         entry = ["-cp", jar, main_class] if main_class else ["-jar", jar]
         run = _run([java, "-XX:+UseSerialGC", "-Xmx256m", *entry],
-                   cwd=tmp, timeout_s=timeout_s, memory_mb=None)
+                   cwd=tmp, timeout_s=timeout_s, memory_mb=None,
+                   readonly=java_runtime_files(java))
         if run.get("blocked"):
             raise ToolchainMissing(run["output"])
         return {"passed": run["returncode"] == 0, "stage": "uruchomienie",

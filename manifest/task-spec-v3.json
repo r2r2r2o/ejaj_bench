@@ -26,8 +26,8 @@
     "kod": 151,
     "liczba": 52,
     "obiekt": 0,
-    "tekst": 1150,
-    "wielopolowe": 433
+    "tekst": 1151,
+    "wielopolowe": 432
   },
   "leakage_signature_flagged": 0,
   "panel_frozen_hash": "uncalibrated",
@@ -13514,7 +13514,7 @@
       "discrimination_a": 0.0,
       "domain": "dane",
       "execution_requirement": "none",
-      "expected_sha256": "8fc39e8aec15c03d",
+      "expected_sha256": "062a17c405045361",
       "forbidden_in_prompt_sha256": "e3b0c44298fc1c14",
       "interface_version": "task-spec-v3",
       "key": "dane-pulapka-simpson",
@@ -24006,7 +24006,7 @@
       "panel_D": 0.5,
       "penalty_lambda": 0.0,
       "source_path": "localbench/tasks/cloud/1176_hurtownia-partycjonowanie_M.py",
-      "verifier_kind": "rubric_judge",
+      "verifier_kind": "consistency",
       "weight_w": 1.4142135623730951
     },
     "hurtownia-u-data-a-strefa": {
@@ -24688,7 +24688,7 @@
       "discrimination_a": 0.0,
       "domain": "instrukcje",
       "execution_requirement": "none",
-      "expected_sha256": "e2bcf0c6cdcec0a4",
+      "expected_sha256": "4d1171eb5c06244b",
       "forbidden_in_prompt_sha256": "e3b0c44298fc1c14",
       "interface_version": "task-spec-v3",
       "key": "instr-priorytet",
@@ -24799,7 +24799,7 @@
       "discrimination_a": 0.0,
       "domain": "instrukcje",
       "execution_requirement": "none",
-      "expected_sha256": "51c9ad0facd401da",
+      "expected_sha256": "547e4d0941716c8f",
       "forbidden_in_prompt_sha256": "e3b0c44298fc1c14",
       "interface_version": "task-spec-v3",
       "key": "instr-u-lancuch-przeksztalcen",
@@ -24820,7 +24820,7 @@
       "panel_D": 0.5,
       "penalty_lambda": 0.0,
       "source_path": "localbench/tasks/core/0041_instr-u-lancuch-przeksztalcen_U.py",
-      "verifier_kind": "rubric_judge",
+      "verifier_kind": "consistency",
       "weight_w": 2.0
     },
     "instr-u-wieloetapowe": {
@@ -30259,7 +30259,7 @@
       "panel_D": 0.5,
       "penalty_lambda": 0.0,
       "source_path": "localbench/tasks/shell/0923_linux-chmod-750_E.py",
-      "verifier_kind": "rubric_judge",
+      "verifier_kind": "consistency",
       "weight_w": 1.224744871391589
     },
     "linux-cron": {
@@ -46539,7 +46539,7 @@
       "panel_D": 0.5,
       "penalty_lambda": 0.0,
       "source_path": "localbench/tasks/math/0665_prob-zero-jedynka_E.py",
-      "verifier_kind": "rubric_judge",
+      "verifier_kind": "consistency",
       "weight_w": 1.224744871391589
     },
     "probabilistyka-h-powrot-do-poczatku": {
@@ -47686,7 +47686,7 @@
       "panel_D": 0.5,
       "penalty_lambda": 0.0,
       "source_path": "localbench/tasks/dotnet/1103_ps-h-pipelina-obiekty_H.py",
-      "verifier_kind": "rubric_judge",
+      "verifier_kind": "consistency",
       "weight_w": 1.7320508075688772
     },
     "ps-h-sciezka-wiele-elementow": {
@@ -49182,13 +49182,13 @@
       "discrimination_a": 0.0,
       "domain": "rest",
       "execution_requirement": "none",
-      "expected_sha256": "21654ea4db79156a",
+      "expected_sha256": "04249ff0533446b0",
       "forbidden_in_prompt_sha256": "e3b0c44298fc1c14",
       "interface_version": "task-spec-v3",
       "key": "rest-h-idempotencja",
       "leakage": {
         "czysty": true,
-        "ksztalt": "wielopolowe",
+        "ksztalt": "tekst",
         "prompt_zawiera_expected": false,
         "przecieki_count": 0,
         "przecieki_sha256": "e3b0c44298fc1c14",
@@ -49198,12 +49198,12 @@
         "zadeklarowanych_tokenow": 0,
         "zasada": "jawna deklaracja (slowna + liczbowa wg ksztaltu) + podpis odpowiedzi wg ksztaltu + answer_schema tylko ksztalt + zakaz doslownego wzorca"
       },
-      "leakage_shape": "wielopolowe",
+      "leakage_shape": "tekst",
       "level": 4,
       "panel_D": 0.5,
       "penalty_lambda": 0.0,
       "source_path": "localbench/tasks/cloud/0377_rest-h-idempotencja_H.py",
-      "verifier_kind": "rubric_judge",
+      "verifier_kind": "consistency",
       "weight_w": 1.7320508075688772
     },
     "rest-h-idempotencja-patch": {
@@ -53791,7 +53791,7 @@
       "panel_D": 0.5,
       "penalty_lambda": 0.0,
       "source_path": "localbench/tasks/math/1679_stat-vhard-1-berkeley_U.py",
-      "verifier_kind": "rubric_judge",
+      "verifier_kind": "consistency",
       "weight_w": 2.0
     },
     "stat-vhard-2-pulapka-kowariancji": {
@@ -66118,9 +66118,9 @@
   },
   "verifier_kinds": {
     "abstention": 76,
-    "consistency": 524,
+    "consistency": 531,
     "exec": 151,
-    "rubric_judge": 983,
+    "rubric_judge": 976,
     "structured": 52
   }
 }

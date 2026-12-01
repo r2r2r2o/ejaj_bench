@@ -434,17 +434,7 @@ def run_all(
                 policy = exec_policy()
                 if policy["mode"] == "refused":
                     say(f"  ! {policy['reason']} Zadania wykonawcze nie wejdą do mianownika.")
-                try:
-                    from .quality import preflight_skips
-
-                    braki = preflight_skips()
-                    if braki:
-                        razem = sum(len(v) for v in braki.values())
-                        opis = ", ".join(f"{lang}: {len(v)}" for lang, v in sorted(braki.items()))
-                        say(f"  ! {razem} zadań będzie POMINIĘTYCH — brak narzędzi ({opis}). "
-                            f"To nie wina modelu; zadania nie wejdą do mianownika.")
-                except Exception:
-                    pass
+                # run_quality wykonuje próby dla tras wybranych w planie.
                 say("  → jakość (zadania z rejestru)...")
                 # Wada #67: checkpoint po każdym zadaniu. Bez tego przerwanie
                 # (Ctrl+C, PermissionError, brak miejsca) gubiło CAŁĄ warstwę —
@@ -483,6 +473,8 @@ def run_all(
                     say(f"     uwaga: {q['infra_skips']} zadań POMINIĘTYCH — środowisko nie mogło "
                         f"sprawdzić odpowiedzi{(' (' + opis + ')') if opis else ''} — to nie wina modelu; "
                         f"nie wliczone do mianownika")
+                if q.get("grader_errors"):
+                    say(f"     uwaga: {q['grader_errors']} zadań nieocenionych (błąd gradera)")
                 code = (f"{q['coding_pct']:.2f}% ({q['coding_tasks']} zad.)"
                         if q.get("coding_tasks") else "brak zadań w tym przebiegu")
                 lang = (f"{q['language_pct']:.2f}% ({q['language_tasks']} zad.)"
@@ -490,7 +482,7 @@ def run_all(
                 say(f"     kod/debug/dane/programowanie/C#: {code} | polski+angielski: {lang}")
                 if verbose:
                     for t in q["tasks"]:
-                        mark = "OK " if t["score"] >= 1 else f"{t['score']:.1f}"
+                        mark = " — " if t.get("error") else "OK " if t["score"] >= 1 else f"{t['score']:.1f}"
                         say(f"       [{mark}] {t['domain']:<12} {t['key']:<26} {t['detail'][:80]}")
 
             if "swe" in layers and not model.skip_swe:

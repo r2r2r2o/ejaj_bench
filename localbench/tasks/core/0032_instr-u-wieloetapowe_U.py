@@ -23,16 +23,27 @@ Poziom U (ultra hard). Plik wygenerowany w podziale P3
 from __future__ import annotations
 
 from localbench.tasks import Task, register
+from localbench.answer_fields import labelled_values
 from localbench.util import fold_diacritics
 import re
 
 def _wieloetapowe(text: str, _reference: str = '') -> tuple[float, str]:
     """Końcowy format i krótki opis trzech etapów; heurystyka językowa."""
-    import re
-    from localbench.util import fold_diacritics
     body = fold_diacritics((text or '').lower())
-    result = bool(re.search(r'(?<![\d,])2,3,4,3(?![\d,])', body))
-    lengths = bool(re.search(r'3\s*,\s*2\s*,\s*4', body))
+    values = labelled_values(text, ('wynik', 'wynik koncowy'))
+    results = values.get('wynik', []) + values.get('wynik koncowy', [])
+    # A concise result can also be the only comma-delimited list on its final line.
+    if not results:
+        final_line = body.rstrip().rsplit('\n', 1)[-1].strip('`. ')
+        results = [final_line] if re.fullmatch(r'\d+(?:,\d+)+', final_line) else []
+    result = bool(results) and all(v == '2,3,4,3' for v in results)
+    assigned = {word: re.findall(rf'\b{word}["”»]?\s*(?:=|:|ma)\s*(\d+)\b', body)
+                for word in ('ala', 'ma', 'kota')}
+    if any(assigned.values()):
+        lengths = all(assigned[word] and all(v == value for v in assigned[word])
+                      for word, value in (('ala', '3'), ('ma', '2'), ('kota', '4')))
+    else:
+        lengths = bool(re.search(r'3\s*,\s*2\s*,\s*4', body))
     sorted_values = bool(re.search(r'2\s*,\s*3\s*,\s*4', body)) and bool(re.search(r'rosnac|sortow|uporzadkow|ul[oó]z', body))
     count = bool(re.search(r'(?:liczb\w*\s+slow|slow\s+(?:jest|to)|slowa?\s+w\s+zdaniu)[^.!?\n]{0,40}\b(?:3|trzy)\b', body))
     good = result and lengths and sorted_values and count

@@ -104,6 +104,7 @@ def zapisz_checkpoint(path: str, records: list[dict], total: int,
         "zapisano": len(records),
         "model_errors": model_errors,
         "infra_skips": infra_skips,
+        "grader_errors": sum(r.get("grade_status") == "grader_error" for r in records),
         "partial_abort": partial_abort,
         "tasks": [{k: v for k, v in r.items() if k != "_pozycja"} for r in records],
         # v3: checkpoint niesie OSOBNĄ samoocenę i jej wagę 0 w rankingu.

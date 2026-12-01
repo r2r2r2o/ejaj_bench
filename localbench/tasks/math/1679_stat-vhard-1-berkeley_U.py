@@ -1,7 +1,7 @@
 # === TASK-SPEC-V3 BEGIN (kolejnosc 3->1->2) ===
 # interface_version=task-spec-v3
 # key=stat-vhard-1-berkeley
-# verifier_kind=rubric_judge
+# verifier_kind=consistency
 # execution_requirement=none
 # capability_group=matematyka_statystyka
 # answer_schema={"max_chars":2000,"typ":"string","wynik_pole":"wynik"}
@@ -23,7 +23,50 @@ Poziom U (ultra hard). Plik wygenerowany w podziale P3
 from __future__ import annotations
 
 from localbench.tasks import Task, register
-from localbench.static_eval import must_have
+from fractions import Fraction
+import re
+
+from localbench.answer_fields import presentation_text, scalar
+from localbench.util import fold_diacritics
+
+
+_SECTION = re.compile(r'(?<!\w)(?:(?:na\s+|kierunek\s+)?([ab])\s*:|(lacznie)\b\s*:?)')
+_RATE = r'\d+\s*/\s*\d+|\d+(?:[.,]\d+)?\s*%'
+_REFERENCE = ('A: mężczyźni 60%, kobiety 50% — A faworyzuje mężczyzn.\n'
+              'B: mężczyźni 10%, kobiety 40% — B faworyzuje kobiety.\n'
+              'Łącznie: mężczyźni 13/30, kobiety 65/150 — remis.\n'
+              'To nie jest odwrócenie Simpsona: warstwy idą w przeciwnych kierunkach, '
+              'a łączny wynik daje remis.')
+
+
+def _berkeley(text: str, _ref: str = '') -> tuple[float, str]:
+    body = fold_diacritics(presentation_text(text).lower())
+    sections = list(_SECTION.finditer(body))
+    values = {key: ([], []) for key in ('a', 'b', 'lacznie')}
+    summary = []
+    for i, marker in enumerate(sections):
+        key = marker[1] or marker[2]
+        segment = body[marker.end():sections[i + 1].start() if i + 1 < len(sections) else len(body)]
+        for sex, bucket in zip((r'mezczyzn\w*', r'kobiet\w*'), values[key]):
+            bucket.extend(scalar(m) for m in re.findall(rf'\b{sex}\s*[:=]?\s*({_RATE})', segment))
+        if key == 'lacznie' and not any(values[key]):
+            summary.extend(scalar(m) for m in re.findall(_RATE, segment))
+
+    def correct(bucket, target, tolerance: int | Fraction = 0):
+        return bool(bucket) and all(v is not None and abs(v - target) <= tolerance for v in bucket)
+
+    a = all(correct(v, p) for v, p in zip(values['a'], (Fraction(3, 5), Fraction(1, 2))))
+    b = all(correct(v, p) for v, p in zip(values['b'], (Fraction(1, 10), Fraction(2, 5))))
+    total, tolerance = Fraction(13, 30), Fraction(1, 2000)
+    both = all(correct(v, total, tolerance) for v in values['lacznie'])
+    both |= not any(values['lacznie']) and len(summary) == 2 and correct(summary, total, tolerance)
+    reason = bool(re.search(r'przeciwn\w*\s+kierunk', body) and re.search(
+        r'\b(?:nie (?:jest|ma|odwraca|zachodzi)|brak)\b[^.\n]{0,40}\bodwroc\w*', body))
+    if not both and not reason:
+        return 0.0, 'brak wyniku łącznego i wniosku, same dane wejściowe nie wystarczą'
+    wrong = re.search(r'\b(?:a (?:faworyzuje|sprzyja) kobiet|b (?:faworyzuje|sprzyja) mezczyzn)', body)
+    score = sum((a, b, both, reason)) / 4
+    return (score if a and b and both and reason and not wrong else min(score, 0.5)), f'A={a}, B={b}, łącznie={both}, odwrócenie={reason and not wrong}'
 
 _T: list[Task] = [
     Task(key="stat-vhard-1-berkeley", domain="statystyka", level=6,
@@ -32,35 +75,21 @@ _T: list[Task] = [
              prompt=("Przyjęcia na dwa kierunki:\n"
                      "• Kierunek A: mężczyźni 60/100, kobiety 25/50.\n"
                      "• Kierunek B: mężczyźni 5/50, kobiety 40/100.\n"
-                     "Łącznie: mężczyźni 65/150 (43,3%), kobiety 65/150 (43,3%). "
+                     "Dla każdej płci jest łącznie 150 zgłoszeń. "
                      "Policz odsetki przyjęć dla obu płci na każdym kierunku i porównaj z wynikiem "
                      "łącznym. Który kierunek faworyzuje kobiety, a który mężczyzn? Sprawdź na "
                      "liczbach, czy wynik łączny rzeczywiście ODWRACA kierunek zależności między "
-                     "płcią a przyjęciem, i nazwij to, co pokazują te liczby."),
+                     "płcią a przyjęciem, i nazwij to, co pokazują te liczby. Wyniki zapisz w "
+                     "wierszach `A: mężczyźni <odsetek>, kobiety <odsetek>`, `B: ...`, "
+                     "`Łącznie: ...`. Użyj procentów lub ułamków i dodaj uzasadnienie."),
              max_tokens=600,
-             # F0444: warstwy idą w PRZECIWNYCH kierunkach (A→M 60/50, B→K 40/10),
-             # a łącznie jest remis 43,3:43,3 — nie ma klasycznego odwrócenia Simpsona
-             # (to wymagałoby jednego kierunku w warstwach i przeciwnego łącznie).
-             evaluator=must_have([
-                 # UWAGA: gołe "a" łapało każdą literę — wymagamy nazwy kierunku/wniosku
-                 [["60%", "50%", "0,6", "0,5", "0.6", "0.5",
-                   "kierunek a faworyzuje mezczyzn",
-                   "a faworyzuje mezczyzn", "na a mezczyzni", "w a mezczyzni"]],
-                 [["40%", "10%", "0,4", "0,1", "0.4", "0.1",
-                   "kierunek b faworyzuje kobiet",
-                   "b faworyzuje kobiet", "na b kobiety", "w b kobiety"]],
-                 [["13/30", "remis", "równe", "rowne", "takie same",
-                   "nie odwraca", "nie ma odwrócenia", "nie ma odwrocenia",
-                   "brak odwrócenia", "brak odwrocenia", "nie jest klasyczn",
-                   "przeciwne kierunki", "przeciwnych kierunkach", "agregacj",
-                   "simpson"]],
-             ]),
+             evaluator=_berkeley,
              expect="Kierunek A faworyzuje mężczyzn (60/100 = 60% vs 25/50 = 50%), kierunek B "
                     "faworyzuje kobiety (40/100 = 40% vs 5/50 = 10%). Łącznie obie płcie mają "
                     "dokładnie 43,3% (65/150, remis), bo kobiety częściej aplikowały na "
                     "trudniejszy kierunek. To NIE jest klasyczne odwrócenie Simpsona: warstwy "
                     "idą w przeciwnych kierunkach, a agregacja daje remis, nie odwrócenie.",
-             solution='KIERUNEK A FAWORYZUJE MĘŻCZYZN: przyjęto 60% mężczyzn (60/100) i 50% kobiet (25/50). KIERUNEK B FAWORYZUJE KOBIETY: przyjęto 40% kobiet (40/100) i tylko 10% mężczyzn (5/50). Łącznie obie płcie mają 43,3% (65/150 = 13/30, REMIS), bo kobiety składały się głównie na trudniejszy kierunek B, a mężczyźni na A. To NIE JEST klasyczne odwrócenie Simpsona: warstwy idą w PRZECIWNYCH KIERUNKACH, więc wynik łączny niczego nie odwraca — agregacja zmienia obraz (remis zamiast różnic), ale odwrócenie wymagałoby jednego kierunku w warstwach i przeciwnego łącznie.')
+             solution=_REFERENCE)
 ]
 
 

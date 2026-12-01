@@ -1,7 +1,7 @@
 # === TASK-SPEC-V3 BEGIN (kolejnosc 3->1->2) ===
 # interface_version=task-spec-v3
 # key=instr-u-lancuch-przeksztalcen
-# verifier_kind=rubric_judge
+# verifier_kind=consistency
 # execution_requirement=none
 # capability_group=jezyk_instrukcje
 # answer_schema={"max_chars":2000,"typ":"string","wynik_pole":"wynik"}
@@ -23,33 +23,36 @@ Poziom U (ultra hard). Plik wygenerowany w podziale P3
 from __future__ import annotations
 
 from localbench.tasks import Task, register
-from localbench.static_eval import must_have
+import re
+
+from localbench.answer_fields import presentation_text
+from localbench.util import fold_diacritics
+
+
+_REFERENCE = ('Po usunięciu A i O zostaje PRGRMWNIE. Odwrócenie daje EINWMRGRP. '
+              'Pierwsza litera to E, ostatnia litera to P.')
+
+
+def _chain(text: str, _ref: str = '') -> tuple[float, str]:
+    body = fold_diacritics(presentation_text(text).lower())
+    reduced = re.search(r'\bprgrmwnie\b', body)
+    reversed_ = re.search(r'\beinwmrgrp\b', body)
+    ordered = bool(reduced and reversed_ and reduced.start() < reversed_.start())
+    first = bool(re.search(r'\b(?:pierwsza(?: litera)?\s*(?:to|[:=])|(?:zaczyna sie|na poczatku)\s*(?:na)?)\s*e\b', body))
+    last = bool(re.search(r'\b(?:ostatnia(?: litera)?\s*(?:to|[:=])|(?:konczy sie|na koncu)\s*(?:na)?)\s*p\b', body))
+    return sum((ordered, first, last)) / 3 if ordered else min((first + last) / 3, 0.5), f'etapy={ordered}, pierwsza={first}, ostatnia={last}'
 
 _T: list[Task] = [
     Task(key="instr-u-lancuch-przeksztalcen", domain="instrukcje", level=6, tags=["statyczna"],
              title="Instrukcje: łańcuch przekształceń tekstu (ultra hard)",
              prompt=(
                  "Weź słowo PROGRAMOWANIE. Usuń wszystkie litery A i O. Odwróć wynik. Podaj "
-                 "pierwszą i ostatnią literę. Wykonaj krok po kroku."
+                 "pierwszą i ostatnią literę. Pokaż ciąg po usunięciu liter oraz ciąg po odwróceniu."
              ),
              max_tokens=700,
-             evaluator=must_have([
-                 ['prgrmwnie', 'po usunieciu', 'bez a i o', 'usuwa a i o'],
-                 ['einwmrgrp', 'odwrocony', 'odwrocenie', 'reverse'],
-                 ['pierwsza litera to e', 'zaczyna sie na e', 'na poczatku e'],
-                 ['ostatnia litera to p', 'konczy sie na p', 'na koncu p'],
-                 ['najczestszy blad', 'odwrocenie przed', 'pominiecie przeksztalcenia'],
-             ]),
-             solution=(
-                 "Krok pierwszy: słowo PROGRAMOWANIE. Krok drugi: po USUNIĘCIU liter A i O "
-                 "zostaje „PRGRMWNIE” (P-R-G-R-M-W-N-I-E, bez A i O). Krok trzeci: ODWRÓCENIE "
-                 "daje „EINWMRGRP”. Krok czwarty: PIERWSZA litera to E (odwrócenie sprawia, że "
-                 "dawne ostatnie E staje się pierwsze), a ostatnia litera to P. Najczęstszy błąd: "
-                 "odwrócenie przed usunięciem albo pominięcie jednego z przekształceń."
-             ),
-             expect="""PROGRAMOWANIE → PRGRMWNIE → EINWMRGRP → pierwsza E, ostatnia P.
-
-Dodatkowo, pojęcia kluczowe w tej odpowiedzi: pierwsza litera to e, zaczyna sie na e, na poczatku e, ostatnia litera to p, konczy sie na p, na koncu p, najczestszy blad, odwrocenie przed, pominiecie przeksztalcenia.""")
+             evaluator=_chain,
+             solution=_REFERENCE,
+             expect=_REFERENCE)
 ]
 
 

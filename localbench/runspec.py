@@ -47,7 +47,7 @@ import os
 from typing import Any
 
 SCHEMA_VERSION = 2
-GRADER_VERSION = "rpc-danych-v1"       # zgodne z tasks_version.sygnatura_zadania
+GRADER_VERSION = "runtime-preflight-v2"  # RPC i pozostałe rubryki wersjonuje tasks_version
 STANY = ("pending", "running", "scored", "error", "skipped")
 
 

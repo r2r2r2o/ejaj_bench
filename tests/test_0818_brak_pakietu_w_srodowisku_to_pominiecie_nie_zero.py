@@ -13,7 +13,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 
-def test_brak_pakietu_w_srodowisku_to_pominiecie_nie_zero():
+def test_brak_pakietu_w_srodowisku_to_pominiecie_nie_zero(monkeypatch):
     """Brak pakietu wymaganego przez zadanie to wina środowiska, nie modelu.
 
     Zmierzone w `bench-20261112-123120`: 3 zadania `dane-pandas-*` dostały 0,
@@ -36,6 +36,10 @@ def test_brak_pakietu_w_srodowisku_to_pominiecie_nie_zero():
     # 2) cała ścieżka: brak pandas -> LLMError (pominięte), nie 0.0
     zad = [t for t in get_tasks() if t.key == "dane-pandas-sprzedaz"][0]
     import localbench.quality as q
+    from localbench import sandbox
+
+    # Obie próby podstawiają _run_python; nie uruchamiamy kodu na hoście.
+    monkeypatch.setattr(sandbox, 'require_host_isolation', lambda: None)
 
     oryginal = q._run_python
     q._run_python = lambda *a, **k: {

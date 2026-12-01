@@ -17,6 +17,13 @@ from __future__ import annotations
 
 from .client import LLMError
 
+
+class GradingInfrastructure(LLMError):
+    """The grading environment, not the model or the rubric, failed."""
+
+    def __init__(self, reason: str):
+        super().__init__('INFRASTRUKTURA: ' + reason)
+
 # Fragmenty komunikatów, które oznaczają WINĘ ŚRODOWISKA, a nie błąd kodu
 # oceniającego ani złą odpowiedź modelu. Świadomie wąskie: samo
 # `INFRASTRUKTURA: błąd ewaluatora: KeyError: ...` to REGRESJA, nie pominięcie.
@@ -38,7 +45,7 @@ def is_infra_error(exc: BaseException) -> bool:
     """
     # `preexec_fn is not supported on Windows` i podobne też są winą środowiska,
     # ale w `_evaluate` są już opakowane w LLMError z prefiksem INFRASTRUKTURA.
-    if type(exc).__name__ == "ToolchainMissing":
+    if isinstance(exc, GradingInfrastructure) or type(exc).__name__ == "ToolchainMissing":
         return True
     if not isinstance(exc, LLMError):
         return False

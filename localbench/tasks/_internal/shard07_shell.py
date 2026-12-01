@@ -16,9 +16,13 @@ def _extract_script(text: str) -> str:
 def _run_bash(script: str, data_files: dict[str, str], checks: list[tuple[str, str]],
               timeout_s: int = 30) -> tuple[float, str]:
     """Uruchamia skrypt bash w piaskownicy (allowlista poleceń, tmpdir, bez sieci)."""
+    from localbench.infra import GradingInfrastructure
     from localbench.sandbox import run_bash_sandboxed
 
-    return run_bash_sandboxed(script, data_files, checks, timeout_s=timeout_s)
+    score, detail = run_bash_sandboxed(script, data_files, checks, timeout_s=timeout_s)
+    if detail.startswith('POMINIĘTO: INFRASTRUKTURA'):
+        raise GradingInfrastructure(detail)
+    return score, detail
 
 
 def _script(text):

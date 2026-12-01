@@ -23,7 +23,24 @@ Poziom H (hard). Plik wygenerowany w podziale P3
 from __future__ import annotations
 
 from localbench.tasks import Task, register
-from localbench.static_eval import must_have
+import re
+
+
+def _namespace_claims(text: str, _ref: str = '') -> tuple[float, str]:
+    from localbench.static_eval import _norm
+    body = _norm(text)
+    yes = bool(re.match(r'tak\b', body) or re.search(r'(?:oba|elementy)\b[^.]{0,80}(?:tej samej przestrzeni|wspoln\w*\s+uri)', body))
+    common = bool(re.search(r'\burn:x\b', body) and re.search(r'(?:wspoln|ten sam|tego samego|ta sama|obu|oba|obie)', body))
+    alias = bool(re.search(r'alias|tylko (?:skrot|etykiet)|(?:prefiks|skrot)\w*[^.]{0,56}'
+                           r'(?:nie zmieni|nie ma znaczenia|nie decyduje|lokaln\w*|dowoln\w*)', body))
+    identity = bool(re.search(r'rozwini\w*\s+nazw\w*|tozsamosc\w*|uri\s+decyduje|'
+                              r'decyduje\s+(?:o\s+)?uri|nie (?:prefiks|przez prefiks)', body))
+    flags = (yes, common, alias, identity and common)
+    return sum(flags) / 4, f'werdykt / wspólne URI / rola prefiksu / tożsamość: {flags}'
+
+
+_CLAIM_HINTS = [['tak', 'oba'], ['urn:x'], ['alias', 'lokaln', 'skrót'],
+                ['tożsamośc', 'uri decyduje', 'rozwinięta nazwa']]
 
 def _xml_ns_eval(baza) -> "callable":
     """Bramka FAŁSZYWEGO POZYTYWU dla `xml-h-namespaces`.
@@ -48,14 +65,14 @@ def _xml_ns_eval(baza) -> "callable":
             "nie naleza do tej samej", "sa w roznych przestrzeniach",
             "sa w innych przestrzeniach", "rozne przestrzenie nazw",
         ]
-        if any(s in body for s in sprzeczne):
+        if re.match(r'^nie\b', body) or any(s in body for s in sprzeczne):
             return 0.0, "odpowiedź twierdzi, że NIE są w tej samej przestrzeni (błędna)"
         return baza(text, _r)
 
     # Opakowanie MUSI przepisać `requires`: inwentaryzacja trudności
     # (`test_etap28_liczba_grup_rosnie_z_poziomem`) czyta listę grup
     # z ewaluatora, żeby sprawdzić, że H/V/U różnią się liczbą wymagań.
-    _ev.requires = getattr(baza, "requires", None)  # type: ignore[attr-defined]
+    _ev.requires = _CLAIM_HINTS  # type: ignore[attr-defined]
     return _ev
 
 _T: list[Task] = [
@@ -67,26 +84,7 @@ _T: list[Task] = [
                  "Uzasadnij i wyjaśnij rolę prefiksu."
              ),
              max_tokens=500,
-             evaluator=_xml_ns_eval(must_have([
-                 # B.2r (domknięcie B.5): grupa była synonimem PRZEPISANYM Z PYTAŃIA
-                 # („tej samej przestrzeni") i trafiała w PRZECZENIU — odpowiedź
-                 # „nie znajdują się w tej samej przestrzeni nazw" dostawała punkt
-                 # (detektory B4 i B5). Teraz punkt daje TWIERDZENIE, że są w tej
-                 # samej przestrzeni; zaprzeczenie celowo nie ma wariantu.
-                 ["sa w tej samej przestrzeni", "sa w tej samej", "naleza do tej samej",
-                  "tej samej przestrzeni nazw", "oba w przestrzeni urn:x",
-                  "w tej samej przestrzeni nazw", "sa w przestrzeni nazw",
-                  "naleza do przestrzeni nazw", "oba sa w przestrzeni",
-                  "tak, oba", "tak - oba"],
-                 # …ale sama deklaracja to za mało: musi być powód (URI, nie prefiks).
-                 ["decyduje uri", "uri decyduje", "identyfikator decyduje", "nie prefiks",
-                  "uri jest", "uri to", "identyfikuje przestrzen", "tozsamosci elementu"],
-                 # Prefiks to ALIAS — inaczej niż w odpowiedzi 045256 („mają różne
-                 # prefiksy, więc są w różnych przestrzeniach"), która jest błędna.
-                 ["alias", "nazwa lokalna", "tylko skrót", "tylko skrot", "tylko etykiet"],
-                 ["nie ma znaczenia dla tożsamości", "nieistotn", "dowolna nazwa",
-                  "dowolny prefiks", "nazwa prefiksu nie"],
-             ])),
+             evaluator=_xml_ns_eval(_namespace_claims),
              solution=(
                  'TAK — oba są w przestrzeni nazw `urn:x`, bo to URI decyduje o '
                  'przynależności, a nie prefiks. `a` i `b` to tylko aliasy; ten sam URI '

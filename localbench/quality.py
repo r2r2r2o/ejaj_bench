@@ -21,6 +21,7 @@ import time
 
 from .client import LLMClient, LLMError, context_reset_confirmed
 from .config import ModelConfig, Settings
+from .infra import GradingInfrastructure, is_infra_error
 from .plan import EtaModel, interleave, task_cost
 from .tasks import (CODING_DOMAINS, LANGUAGE_DOMAINS, Task, build_user_prompt,
                      get_task, get_tasks)
@@ -56,7 +57,8 @@ def _run_cs(code: str, timeout_s: int = 120) -> dict:
                 "blocked": True, "isolated": False, "safe": False}
     dotnet = shutil.which("dotnet")
     if not dotnet:
-        return {"passed": False, "output": "brak `dotnet` w PATH — pomiń lub użyj oceny statycznej"}
+        return {"passed": False, "blocked": True,
+                "output": "brak `dotnet` w PATH — pomiń lub użyj oceny statycznej"}
     with tempfile.TemporaryDirectory(prefix="localbench-cs-") as tmp:
         with open(os.path.join(tmp, "answer.cs"), "w", encoding="utf-8") as fh:
             fh.write(code)
@@ -217,8 +219,8 @@ def _ocen_blok_python(task: Task, code: str) -> tuple[float, str]:
                for n in ast.walk(tree)):
             return 0.0, "wynik 1366 zapisany na sztywno"
     result = _run_python(code, task.test_code, task.data_files)
-    if result.get("blocked") or "POMINIĘTO: INFRASTRUKTURA" in result.get("output", ""):
-        raise LLMError("INFRASTRUKTURA: " + result.get("output", "worker nie wystartował"))
+    if result.get("blocked"):
+        raise GradingInfrastructure(result.get("output", "worker nie wystartował"))
     # BRAK PAKIETU W ŚRODOWISKU TO NIE ZŁA ODPOWIEDŹ.
     # Zmierzone: 3 zadania `dane-pandas-*` w przebiegu 20261112-123120 — kod
     # modelu był poprawny (`import pandas as pd` wprost wymagane przez prompt
@@ -244,8 +246,8 @@ def _ocen_blok_python(task: Task, code: str) -> tuple[float, str]:
         # RPC zwraca raport asercji, nie stdout uruchomionego modułu.
         # Odrębny przebieg sprawdza wyjście, bez traktowania jego treści jako PASS.
         stdout_result = _run_python(code, None, task.data_files) if task.test_code else result
-        if stdout_result.get("blocked") or "POMINIĘTO: INFRASTRUKTURA" in stdout_result.get("output", ""):
-            raise LLMError("INFRASTRUKTURA: " + stdout_result.get("output", "worker nie wystartował"))
+        if stdout_result.get("blocked"):
+            raise GradingInfrastructure(stdout_result.get("output", "worker nie wystartował"))
         brak_stdout = _brak_zaleznosci(stdout_result.get("output", ""))
         if brak_stdout:
             raise LLMError(f"INFRASTRUKTURA: brak pakietu '{brak_stdout}' w środowisku")
@@ -345,7 +347,7 @@ def _evaluate(task: Task, text: str, cs_compile: bool = False) -> tuple[float, s
                                   required_types=task.pg_required_types,
                                   require_series=task.pg_require_series)
         except ExtMissing as exc:
-            raise LLMError(f"INFRASTRUKTURA: {exc}") from exc
+            raise GradingInfrastructure(str(exc)) from exc
         return (1.0 if result["passed"] else 0.0), result["output"][:600]
 
     if task.kind == "kotlin":
@@ -359,7 +361,7 @@ def _evaluate(task: Task, text: str, cs_compile: bool = False) -> tuple[float, s
         try:
             return evaluate_kotlin(task, code)
         except ExtMissing as exc:
-            raise LLMError(f"INFRASTRUKTURA: {exc}") from exc
+            raise GradingInfrastructure(str(exc)) from exc
 
     if task.kind == "cs":
         static_score, static_detail = (task.evaluator(text, "") if task.evaluator else (0.0, "brak evaluatora"))
@@ -405,7 +407,7 @@ def _evaluate(task: Task, text: str, cs_compile: bool = False) -> tuple[float, s
         try:
             result = run_native(task.kind, code, timeout_s=20)
         except ToolchainMissing as exc:
-            raise LLMError(f"INFRASTRUKTURA: {exc}") from exc
+            raise GradingInfrastructure(str(exc)) from exc
         ok, detail = check_stdout(result, task.expected_stdout or [], unordered=task.stdout_unordered)
         return (1.0 if ok else 0.0), detail
 
@@ -431,10 +433,12 @@ def _evaluate(task: Task, text: str, cs_compile: bool = False) -> tuple[float, s
             raise LLMError("INFRASTRUKTURA: " + _odmowa["output"])
         try:
             score, detail = task.evaluator(text, "")
-        except _ToolchainMissing as exc:
+        except (_ToolchainMissing, OSError, ImportError) as exc:
             # brak narzędzia (node/git/kotlinc) to wina ŚRODOWISKA, nie modelu —
             # zadanie ma trafić do „pominiętych”, a nie do porażek z zerem.
-            raise LLMError(f"INFRASTRUKTURA: {exc}") from exc
+            raise GradingInfrastructure(str(exc)) from exc
+        except GradingInfrastructure:
+            raise
         except Exception as exc:
             # BŁĄD EWALUATORA TO NIE ZERO MODELU.
             # Wcześniej zwracaliśmy tu `0.0, "blad evaluatora: ..."`, co znaczyło:
@@ -453,10 +457,10 @@ def _evaluate(task: Task, text: str, cs_compile: bool = False) -> tuple[float, s
             # „(”×900 w `basic-regex-cyfry` dawało POMINIĘTE zamiast 0,00.
             if isinstance(exc, (RecursionError, MemoryError)):
                 return 0.0, f"odpowiedź wyczerpała zasoby ewaluatora: {type(exc).__name__}"
-            raise LLMError(f"INFRASTRUKTURA: błąd ewaluatora: {type(exc).__name__}: {exc}") from exc
+            raise LLMError(f"błąd ewaluatora: {type(exc).__name__}: {exc}") from exc
 
-        if "POMINIĘTO: INFRASTRUKTURA" in str(detail):
-            raise LLMError("INFRASTRUKTURA: " + str(detail))
+        if str(detail).startswith("POMINIĘTO: INFRASTRUKTURA"):
+            raise GradingInfrastructure(str(detail))
         return score, detail
     return 0.0, "brak evaluatora"
 
@@ -616,15 +620,16 @@ def _run_one_task(client: LLMClient, model, settings, task, *,
     try:
         from .v3.quality_bridge import evaluate_response_b as _evaluate_b
         score, detail = (_evaluate_b if _v3_policy.enabled else _evaluate)(task, resp.text, cs_compile=cs_compile)
-    except LLMError as exc:
-        if "INFRASTRUKTURA" in str(exc):
-            # brak kompilatora = wina środowiska, nie modelu. Model ODPOWIEDZIAŁ,
-            # więc zachowujemy tokeny, tok/s i czas — inaczej wiersz miał same „—”.
-            return {**wspolne, **metryki, "score": 0.0,
-                    "detail": f"POMINIĘTO: {exc}", "error": True, "_infra": "toolchain"}
-        raise
+        score = float(score)
+        if not 0 <= score <= 1:
+            raise ValueError(f"score poza zakresem: {score!r}")
+    except Exception as exc:
+        kind = "toolchain" if is_infra_error(exc) or isinstance(exc, _INFRA_EXCEPTIONS) else "grader"
+        return {**wspolne, **metryki, **_unassessed(kind, "grading", f"{type(exc).__name__}: {exc}"),
+                "generation_attempted": True}
 
-    return {**wspolne, **metryki, "score": round(float(score), 3), "detail": detail,
+    return {**wspolne, **metryki, "score": round(score, 3), "detail": detail,
+            "grade_status": "scored", "generation_attempted": True,
             "reasoning_chars": len(resp.reasoning or ""),
             "static_eval": "statyczna" in (task.tags or [])}
 
@@ -668,6 +673,15 @@ _INFRA_EXCEPTIONS = (PermissionError, OSError, MemoryError)
 # `run_quality()`, testy i `resume` widzą identyczne API. To jest alias, nie
 # kopia: jedna implementacja zapisu atomsowego dla checkpointu i RunSpecu.
 from .result_store import zapisz_checkpoint as _zapisz_checkpoint
+
+
+def _unassessed(kind: str, stage: str, reason: str) -> dict:
+    infra = kind == "toolchain"
+    return {
+        "score": None, "error": True, "_infra": kind, "grade_stage": stage,
+        "grade_status": "unassessed_infrastructure" if infra else "grader_error",
+        "detail": ("POMINIĘTO: INFRASTRUKTURA: " if infra else "BŁĄD GRADERA: ") + reason[:900],
+    }
 
 
 def _rekord_awarii(task, exc: BaseException) -> dict:
@@ -752,6 +766,10 @@ def run_quality(
     # i przez `meta` do raportów. Sonda jest cache'owana — liczymy raz.
     from .sandbox_stamp import sandbox_stamp
     _sandbox = sandbox_stamp()
+    from .grader_preflight import unavailable_tasks
+    unavailable = unavailable_tasks(tasks, cs_compile=cs_compile)
+    if progress and unavailable:
+        print(f"  ! Próby gradera: {len(unavailable)}/{total} zadań nie będzie ocenionych.")
 
     # Stan WYKONANIA (nie planu) zostaje w orchestratorze — te liczniki są
     # mutowane po każdym zadaniu i nie mogą wejść do zamrożonego RunSpecu.
@@ -824,6 +842,14 @@ def run_quality(
             _progress_line(index, total, task, records, t_start, csum_sq, last=rec,
                            eta_model=eta)
 
+    def _wykonaj(task, **kwargs):
+        if task.key in unavailable:
+            kind, reason = unavailable[task.key]
+            return {**_rekord_awarii(task, RuntimeError(reason)),
+                    **_unassessed(kind, "preflight", reason), "generation_attempted": False}
+        return _run_one_task(client, model, settings, task,
+                             cs_compile=cs_compile, max_tokens_cap=max_tokens_cap, **kwargs)
+
     try:
         if concurrency == 1:
             for index, task in enumerate(tasks, 1):
@@ -835,8 +861,7 @@ def run_quality(
                 # był w try, więc ten sam błąd dawał rekord. Serial jest domyślny,
                 # więc najczęstsza konfiguracja była najsłabiej chroniona.
                 try:
-                    rec = _run_one_task(client, model, settings, task,
-                                        cs_compile=cs_compile, max_tokens_cap=max_tokens_cap)
+                    rec = _wykonaj(task)
                 except Exception as exc:          # noqa: BLE001 — nie zabijamy przebiegu
                     rec = _rekord_awarii(task, exc)
                 if rec.get("_infra") == "llm":
@@ -875,9 +900,7 @@ def run_quality(
                 def _uruchom(t):
                     with _zapis_lock:
                         states[t.key] = "running"
-                    return _run_one_task(client, model, settings, t,
-                                         cs_compile=cs_compile, max_tokens_cap=max_tokens_cap,
-                                         concurrency=concurrency)
+                    return _wykonaj(t, concurrency=concurrency)
 
                 przyszle = {pula.submit(_uruchom, task): (i, task)
                             for i, task in enumerate(tasks, 1)}
