@@ -22,12 +22,40 @@ Poziom E (easy). Plik wygenerowany w podziale P3
 """
 from __future__ import annotations
 
-from localbench.tasks import Task, register
-from localbench.util import fold_diacritics
 import re
 
+from localbench.tasks import Task, register
+from localbench.util import fold_diacritics
+
+
+_USES = {
+    'git': r'wersjon\w*|kontrol\w*\s+wersj\w*|sledz\w*\s+zmian\w*|'
+           r'histori\w*\s+(?:zmian|projektu|kodu|commitow)|scal\w*\s+galezi\w*',
+    'docker': r'kontener\w*|(?:budow\w*|tworz\w*|publik\w*)\s+obraz\w*'
+              r'(?:\s+(?:oci|docker\w*|bazow\w*|aplikacj\w*|z\s+dockerfile\w*)|\s*\Z)|'
+              r'izolowan\w*\s+srodowisk\w*|pakow\w*\s+aplikacj\w*\s+do\s+obraz\w*',
+    'pytest': r'test(?:y|ow|ami|owan\w*|ujemy)|(?:przypadk\w*|scenariusz\w*)\s+testow\w*',
+}
+_DENIES_USE = re.compile(
+    r'\bnie\s+(?:do|sluzy|nadaje\s+sie|pozwala|umozliwia|potrafi|moze|da\s+sie|'
+    r'uruchamia\w*|wykonuje\w*|obsluguje\w*|sledzi\w*|tworzy\w*|buduje\w*|'
+    r'jest\s+(?:narzedziem|uzywan\w*|przeznaczon\w*))\b'
+)
+_DENIES_REFERENCED_USE = re.compile(
+    r'\bnie\s+(?:moze|potrafi|umie)\s+(?:ich|tego)\s+'
+    r'(?:uruchamiac|wykonywac|tworzyc|budowac|sledzic|wersjonowac)\b'
+)
+
+
+def _valid_use(name: str, cell: str) -> bool:
+    text = fold_diacritics(cell.casefold()).replace('`', '').replace('**', '')
+    claims = re.split(r'[,;.!?—]|\b(?:ale|lecz|natomiast|tylko\s+do)\b', text)
+    matching = [claim for claim in claims if re.search(rf'\b(?:{_USES[name]})\b', claim)]
+    return (bool(matching) and not any(_DENIES_USE.search(claim) for claim in matching)
+            and not _DENIES_REFERENCED_USE.search(text))
+
+
 def _eval_markdown_table(text: str) -> tuple[float, str]:
-    import re
     lines = [line.strip() for line in (text or '').strip().splitlines() if line.strip()]
     if len(lines) != 5:
         return 0.0, "wymagany nagłówek, separator i dokładnie trzy wiersze"
@@ -45,14 +73,10 @@ def _eval_markdown_table(text: str) -> tuple[float, str]:
     names = [r[0].casefold() for r in rows[2:]]
     if sorted(names) != ['docker', 'git', 'pytest'] or any(not r[1] for r in rows[2:]):
         return 0.0, "wymagane wiersze git, docker i pytest z zastosowaniami"
-    uses = {
-        'git': r'\b(?:wersjon\w*|kontrol\w*\s+wersj\w*|sledz\w*\s+zmian\w*|histori\w*\s+zmian\w*)\b',
-        'docker': r'\b(?:kontener\w*|obrazy\s+kontener\w*)\b',
-        'pytest': r'\btest(?:y|ow|ami|owan\w*|ujemy)\b',
-    }
-    valid_uses = sum(bool(re.search(uses[name], fold_diacritics(row[1].casefold())))
-                     for name, row in zip(names, rows[2:]))
-    return (1 + valid_uses) / 4, f'format poprawny; poprawne zastosowania: {valid_uses}/3'
+    valid_uses = sum(_valid_use(name, row[1]) for name, row in zip(names, rows[2:]))
+    return (1.0 if valid_uses == 3 else (1 + valid_uses) / 5), (
+        f'format poprawny; poprawne zastosowania: {valid_uses}/3'
+    )
 
 _T: list[Task] = [
     Task(

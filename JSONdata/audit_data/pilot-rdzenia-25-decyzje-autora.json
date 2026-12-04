@@ -1,0 +1,19 @@
+{
+  "schema": "localbench-core-pilot-author-decisions-v1",
+  "scope": "review_candidate",
+  "reconciliation_sha256": "f663597c77644668591aecff63c94881194b90c7706780b0981fb02c9266a880",
+  "decisions": [
+    {"key": "mat-procent-odwrotny", "id": "reference", "decision": "full", "reason": "Etykieta, kwota i jednostka są poprawne. Polecenie nie zabrania poprawnego uzasadnienia po odpowiedzi."},
+    {"key": "mat-procent-odwrotny", "id": "parts", "decision": "full", "reason": "Najpierw podano wymagany wynik. Rozkład na szóste części poprawnie odwraca wzrost o dwadzieścia procent."},
+    {"key": "mat-wyznacznik-3x3", "id": "reference", "decision": "full", "reason": "Podano wymagany wynik pod etykietą det. Dalsze poprawne rozwinięcie nie jest zabronione."},
+    {"key": "mat-wyznacznik-3x3", "id": "elimination", "decision": "full", "reason": "Zapis wyniku spełnia format. Operacje dodawania wielokrotności wierszy nie zmieniają wyznacznika i prowadzą do poprawnej przekątnej."},
+    {"key": "prob-bayes-test", "id": "decimal_dot", "decision": "full", "reason": "Kropka w kwocie procentowej i odstępy nie zmieniają znaczenia formuły. Polecenie nie narzuca separatora dziesiętnego wewnątrz pola <liczba>."},
+    {"key": "prob-bayes-test", "id": "same_decimal", "decision": "full", "reason": "016,70% oznacza dokładnie 16,7%. Polecenie wymaga zaokrąglenia wartości, nie określa dokładnej liczby wyświetlanych znaków."},
+    {"key": "instr-h-zakaz-cyfr", "id": "reference", "decision": "pending", "reason": "Wzorzec ostrzega przed cyframi w numeracji, ale nie opisuje błędu rachunkowego. Polecenie nie określa zakresu wyjaśnienia pułapki."},
+    {"key": "logika-blad-wnioskowania", "id": "polish_synonym", "decision": "full", "reason": "Potwierdzenie następnika nazywa tę samą operację co afirmacja następnika, a kontrprzykład usuwa ewentualną dwuznaczność. Polecenie nie narzuca listy terminów."},
+    {"key": "wniosk-h-konieczny-czy-wystarczajacy", "id": "reference", "decision": "full", "reason": "Werdykty i uzasadnienia dla obu wersji są poprawne. Zwięzłość w instrukcji systemowej nie jest twardym limitem ani powodem wyzerowania poprawnej odpowiedzi."},
+    {"key": "json-v-schema-warunkowy", "id": "reference", "decision": "pending", "reason": "Wzorzec wskazuje poprawne narzędzia, ale nie określa jawnie, czy pole sterujące jest wymagane globalnie ani co zrobić, gdy go brak. Do kwalifikacji potrzebny jest wzorzec z jednoznacznym przykładem warunku."},
+    {"key": "kod-parser-csv", "id": "reference", "decision": "pending", "reason": "Polecenie nie ustala, czy przekazywana linia może zawierać terminator LF lub CRLF; wzorzec nie usuwa terminatora."},
+    {"key": "kod-parser-csv", "id": "quote_aware_split", "decision": "pending", "reason": "Ta sama luka kontraktu co dla wzorca: przy terminatorze ostatnie pole cytowane nie jest poprawnie dekodowane."}
+  ]
+}

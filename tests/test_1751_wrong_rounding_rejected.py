@@ -22,7 +22,18 @@ KEY = 'prob-bayes-test'
     'Odpowiedź: 1/6',
     'Odpowiedź: nie 16,7%',
     '16,7',
+    'Odpowiedź: 16,7%',
+    'P(chora|+) = 16,7',
+    'P(chora|+) = 16,65%',
+    'P(chora|+) = 16,66%',
+    'P(chora|+) = 0016.7001%',
+    'P(chora|+) = 16,74%',
+    'P(+|chora) = 16,7%',
+    'P(chora|+) = 99%; czułość wynosi 16,7%',
+    'P(chora|+) = 16,7%\nP(chora|+) = 99%',
 ])
 def test_wrong_rounding_rejected(answer):
-    assert _evaluate(get_task(KEY), answer)[0] == 0.0
+    task = get_task(KEY)
+    assert task is not None
+    assert _evaluate(task, answer)[0] == 0.0
 

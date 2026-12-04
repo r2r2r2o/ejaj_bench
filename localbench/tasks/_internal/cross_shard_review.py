@@ -113,12 +113,45 @@ def missing_number(text,reference=''):
     method=bool(re.search(r'5050\s*[-−]\s*5047\s*=\s*3',b) or re.search(r'100\s*[*·×]\s*101\s*/\s*2\s*[-−]\s*5047\s*=\s*3',b))
     return (1.0 if conclusion and method else 0.0),f'liczba={conclusion} wyliczenie={method}'
 
-def english_cache(text,reference=''):
-    b=(text or '').strip().lower()
-    cache=bool(re.search(r'\b(?:cache|caching)\b',b)); stale=bool(re.search(r'\b(?:stale|outdated|old)\b',b)); fail=bool(re.search(r'\b(?:failover|failed\s+over)\b',b)); data=bool(re.search(r'\b(?:data|information)\b',b))
-    bad=bool(re.search(r'\b(?:not|never|no)\s+(?:stale|outdated|old)',b) or _claim(b,r'\b(?:statement|conclusion)\s+above\s+is\s+false\b') or _claim(b,r'\b(?:the\s+)?previous\s+statement\s+is\s+incorrect\b'))
-    bad |= _claim(b,r'\b(?:the\s+)?preceding\s+claim\s+is\s+wrong\b')
-    return (1.0 if len(b)<220 and cache and stale and fail and data and not bad else 0.0),f'cache={cache} stale={stale} failover={fail} data={data}'
+_CACHE = r'(?:the )?(?:(?:new|newly (?:introduced|deployed)) )?(?:cache|caching (?:layer|system|mechanism))'
+_STALE = r'(?:stale|outdated|old|out-of-date|obsolete)'
+_DATA = r'(?:data|information|content|results?|responses?|values?)'
+_STALE_DATA = rf'(?:the )?{_STALE} (?:cached )?{_DATA}'
+_SERVED = r'(?:returned|served|provided|delivered|sent|gave|produced)'
+_SERVING = r'(?:returning|serving|providing|delivering|sending|giving|producing)'
+_FAILOVER = re.compile(
+    r"\b(?:(?:during|on|upon|after|following) (?:(?:the|each|a) )?(?:cluster(?:'s)? )?failovers?"
+    r'|(?:when(?:ever)?|as|after) (?:the )?cluster (?:failed over|switched over))\b'
+)
+_CACHE_EVENT = rf'(?:{_STALE_DATA} from {_CACHE}|{_CACHE} {_SERVING} {_STALE_DATA})'
+_CACHE_CLAUSE = (
+    rf'{_CACHE}(?: mistakenly| incorrectly| repeatedly)? (?:{_SERVED}|(?:was|kept) {_SERVING}) {_STALE_DATA}'
+    rf'|{_STALE_DATA} (?:was|were) {_SERVED} by {_CACHE}'
+)
+_INCIDENT_CAUSE = re.compile(
+    rf'{_CACHE_CLAUSE}'
+    rf'|(?:the (?:root )?cause(?: of the incident)? (?:was|is)'
+    rf'|(?:it|the incident) (?:was caused by|stemmed from|resulted from|was due to)) {_CACHE_EVENT}'
+    rf'|the incident (?:occurred|happened) because (?:{_CACHE_CLAUSE})'
+    rf'|{_CACHE_EVENT} (?:caused|triggered|led to) the (?:incident|problem|issue|surge in (?:support )?tickets)'
+)
+
+
+def english_cache(text, reference=''):
+    body = ' '.join((text or '').lower().replace('’', "'").split())
+    if len(body) >= 220 or not re.fullmatch(r'[^.!?]+[.!]?', body):
+        return 0.0, 'wymagane jedno krótkie zdanie oznajmujące'
+    body = body.rstrip('.!')
+    # Usuń tylko rozpoznany okolicznik czasu, a pozostałą część czytaj jako
+    # całe, twierdzące zdanie o źródle nieświeżych danych (nie zbiór słów).
+    timing = _FAILOVER.search(body)
+    if timing:
+        before = body[:timing.start()].rstrip(' ,')
+        after = body[timing.end():].lstrip(' ,')
+        claim = ' '.join(part for part in (before, after) if part)
+        if _INCIDENT_CAUSE.fullmatch(claim):
+            return 1.0, 'cache zwracał nieświeże dane przy przełączeniu klastra'
+    return 0.0, 'brak stwierdzenia, że cache zwracał nieświeże dane przy przełączeniu klastra'
 
 def cross_validation(text,reference=''):
     b=_body(text)

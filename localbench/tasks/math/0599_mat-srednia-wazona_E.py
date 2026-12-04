@@ -22,16 +22,14 @@ Poziom E (easy). Plik wygenerowany w podziale P3
 """
 from __future__ import annotations
 
+from fractions import Fraction
+
+from localbench.answer_fields import single_labelled_scalar
 from localbench.tasks import Task, register
-import re
 
 def _weighted(text: str) -> tuple[float, str]:
-    body = text or ""
-    m = re.search(r"(?:średnia|srednia)\s*[:=]\s*([+-]?\d+(?:[.,]\d+)?)", body, re.I)
-    if not m:
-        m = re.search(r"(?<![\d.,])([+-]?\d+(?:[.,]\d+)?)", body)
-    value = float(m.group(1).replace(",", ".")) if m else None
-    return (1.0, "4,30") if value == 4.3 else (0.0, "oczekiwano 4,30")
+    value = single_labelled_scalar(text, r'(?:średnia|srednia)[ \t]*:', decimal_places=2)
+    return float(value == Fraction(43, 10)), 'oczekiwano Średnia: 4,30 (dwa miejsca)'
 
 _T: list[Task] = [
     Task(key="mat-srednia-wazona", domain="matematyka", level=2, lang="pl", title="Matematyka: średnia ważona",

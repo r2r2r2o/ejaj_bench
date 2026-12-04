@@ -21,7 +21,6 @@ m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)
  ('stack_queue','Stos to LIFO i undo, kolejka to FIFO i druk.','Nie jest prawdą, że obie powyższe definicje są fałszywe.'),
  ('power','Pierwszy ma moc 5 razy większą, praca jest ta sama.','Nie jest prawdą, że moc drugiego silnika jest pięciokrotnie większa.'),
  ('cross_validation','Podział k fold, trening i walidacja, średnia, przyszłość, chronologicznie.','Nie jest prawdą, że trenowanie na danych walidacyjnych jest poprawne.'),
- ('english_cache','Cache data is stale after failover.','It is not true that the previous statement is incorrect.'),
 ])
 def test_disclaiming_the_bad_claim_is_not_a_bad_claim(function,good,correction):
     f=getattr(m,function); answer=good+' '+correction

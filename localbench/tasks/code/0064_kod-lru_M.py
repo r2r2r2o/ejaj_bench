@@ -38,6 +38,7 @@ _T: list[Task] = [
         # tokenow i urwal kod w polowie `put()` (implementacja liste na wezlach).
         # Prompt zabrania wyjasnien, wiec caly budzet idzie na kod — 2400 to sufit.
         max_tokens=2400, kind="code",
+        python_require_single_block=True,
         test_code="""
 def _test():
     c = LRUCache(2)
@@ -49,6 +50,10 @@ def _test():
     c.put(4, 4)                 # usunie 1
     assert c.get(1) == -1
     c2 = LRUCache(1); c2.put(1, 1); assert c2.get(1) == 1
+    c3 = LRUCache(2)
+    c3.put('first', 10); c3.put('second', 20)
+    c3.put('first', 30); c3.put('third', 40)
+    assert c3.get('second') == -1 and c3.get('first') == 30
     print('PASS')
 
 _test()

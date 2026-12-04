@@ -22,15 +22,15 @@ _POP_FIZZ = """def fizzbuzz(n):
 def test_85_asercje_wykonuja_sie_w_procesie_gradera():
     """Dowód, że `test_code` NIE jest wykonywany w dziecku.
 
-    W dziecku nie ma zaimportowanego pakietu `localbench`. Jeśli asercja
-    widzi go w `sys.modules`, biegnie w rodzicu. Gdyby ktoś cofnął #85,
-    ten test natychmiast padnie.
+    Asercje muszą działać w zaufanym graderze RPC, ale nie w wielowątkowym
+    orkiestratorze i nie w procesie kandydata.
     """
     from localbench.sandbox import run_python_sandboxed
     from localbench.rpc_grader import _WORKER_SRC
 
-    testy = ("import sys\n"
-             "assert 'localbench.quality' in sys.modules, 'asercje w dziecku!'\n"
+    testy = ("import os, sys\n"
+             f"assert os.getpid() != {os.getpid()}, 'asercje w orkiestratorze!'\n"
+             "assert 'localbench.rpc_grader' in sys.modules, 'asercje w dziecku!'\n"
              "assert fizzbuzz(1) == ['1']\n")
     r = run_python_sandboxed(_POP_FIZZ, testy, None, timeout_s=20)
     assert r["passed"] is True, r

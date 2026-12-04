@@ -23,16 +23,16 @@ Poziom B (basic). Plik wygenerowany w podziale P3
 from __future__ import annotations
 
 from localbench.tasks import Task, register
-import re
+from localbench.tasks._internal.english_review import numbered_english_words
 
 EN_SYSTEM = "You are a precise English-language assistant. Answer only what is asked, in English."
 
-def _eval_articles(text: str) -> tuple[float, str]:
-    body = (text or "").lower()
-    g1 = bool(re.search(r"1\)\s*an\b", body))
-    g2 = bool(re.search(r"2\)\s*the\b", body))
-    g3 = bool(re.search(r"3\)\s*an\b", body))
-    return (g1 + g2 + g3) / 3, f"1={g1}, 2={g2}, 3={g3}"
+def _eval_articles(text: str, _ref: str = '') -> tuple[float, str]:
+    fields = numbered_english_words(text, 3)
+    if not fields:
+        return 0.0, 'wymagany jeden wybór przedimka na pozycję'
+    hits = sum(a == b for a, b in zip(fields, ('an', 'the', 'an'), strict=True))
+    return (1.0 if hits == 3 else min(hits / 3, 0.5)), f'poprawne przedimki: {hits}/3'
 
 _T: list[Task] = [
     Task(
@@ -44,7 +44,7 @@ _T: list[Task] = [
             "Format: `1) ..., 2) ..., 3) ...`."
         ),
         max_tokens=150,
-        evaluator=lambda text, _r=(""): _eval_articles(text),
+        evaluator=_eval_articles,
         expect="1) an, 2) The, 3) an",
     )
 ]

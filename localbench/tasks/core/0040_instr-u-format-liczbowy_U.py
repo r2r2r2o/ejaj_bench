@@ -22,8 +22,31 @@ Poziom U (ultra hard). Plik wygenerowany w podziale P3
 """
 from __future__ import annotations
 
+import re
+
+from localbench.answer_fields import presentation_text
 from localbench.tasks import Task, register
-from localbench.static_eval import must_have, reject_specific_claim
+from localbench.util import fold_diacritics
+
+
+_RESULT = re.compile(r'(?:^\s*|\bwynik(?:\s+to)?\s*:?\s*)(\d+[.,][ \t]*\d+)(?![\d.,]\d)', re.M)
+
+
+def _rounded_result(text: str, _ref: str = '') -> tuple[float, str]:
+    body = fold_diacritics(presentation_text(text)).lower()
+    values = _RESULT.findall(body)
+    if not values or any(value != '3,33' for value in values):
+        return 0.0, 'wymagany wynik 3,33 z przecinkiem i bez spacji'
+    rounding = re.search(r'\b(?:trzeci\w* (?:cyfr\w*|miejsc\w*)|po dwoch cyfrach\b[^.\n]{0,40}\bkolejna)\b', body)
+    pitfall = re.search(r'\b(?:kropk\w*|separator\w*|przecin\w*|spacj\w*|jedno miejsce|dopis\w* zero)\b', body)
+    wrong = re.search(
+        r'\b(?<!nie )zaokragl\w* (?:wynik )?w gore\b'
+        r'|\btrzeci\w* cyfra (?:to|jest) (?:[0124-9]|zero|jeden|dwa|cztery|piec|szesc|siedem|osiem|dziewiec)\b',
+        body,
+    )
+    if rounding and pitfall and not wrong:
+        return 1.0, 'wynik i wyjaśnienie zaokrąglenia oraz formatu'
+    return 0.5, 'poprawny wynik bez omówienia zaokrąglenia i pułapek zapisu'
 
 _T: list[Task] = [
     Task(key="instr-u-format-liczbowy", domain="instrukcje", level=6, tags=["statyczna"],
@@ -33,13 +56,7 @@ _T: list[Task] = [
                  "z przecinkiem jako separatorem i bez spacji”. Wykonaj i omów pułapki."
              ),
              max_tokens=700,
-             evaluator=reject_specific_claim(must_have([
-                 ['trzy i trzydziesci trzy setne', '3,33', 'trzydzieści trzy setne', 'trzydziesci trzy setne'],
-                 ['trzecie miejsce', 'trzecia cyfra', 'zaokraglenie w dol', 'zaokrąglenie w dół'],
-                 ['przecinek', 'konwencja polska', 'separator dziesietny'],
-                 ['okresow', 'nieskonczon', '0,3333', 'ulamek dziesietny'],
-                 ['bez spacji', 'spacja przy tysiacach', 'nie wstawiac spacji'],
-             ]), [r'zapis 3,3 jest bledem.{0,15}trzeba dopisac zero']),
+             evaluator=_rounded_result,
              solution=(
                  "10/3 to 3,3333… (ułamek dziesiętny okresowy); trzecie miejsce to 3, "
                  "więc po zaokrągleniu do dwóch miejsc wynik to 3,33. Separator to przecinek; "

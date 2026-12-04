@@ -11,10 +11,11 @@ nie da się ukryć sekretu przed kodem z dostępem do ``gc``/ramek.
 Ocena zewnętrzna: *„Use a trusted grader outside candidate import/control
 paths and independently validate complete expected test results."*
 
-Architektura (dwa procesy, JEDEN kierunek zaufania)
+Architektura (osobne procesy, JEDEN kierunek zaufania)
 ---------------------------------------------------
-* **Rodzic (grader, ufny)** trzyma ``test_code``, licznik asercji i werdykt.
-  Wykonuje asercje WE WŁASNYM procesie. Nie importuje kodu kandydata.
+* **Grader (ufny)** trzyma ``test_code``, licznik asercji i werdykt. Wykonuje
+  asercje w osobnym procesie, bez zmieniania CWD i importów orkiestratora.
+  Orkiestrator uruchamia i sprząta workera oraz przekazuje żądania JSON.
 * **Dziecko (kandydat, nieufne)** importuje ``kod/solucja.py`` i odpowiada na
   zapytania o DANE: ``snapshot`` przestrzeni nazw, ``call``, ``get``, ``item``.
   Nie ma w nim asercji gradera, klucza, licznika ani werdyktu. Gdy zadanie
@@ -320,7 +321,7 @@ class _RpcError(Exception):
 
 
 class _Session:
-    def __init__(self, proc: subprocess.Popen, answers: queue.Queue, stderr: list,
+    def __init__(self, proc: subprocess.Popen | None, answers: queue.Queue, stderr: list,
                  timeout_s: float, deadline: float):
         self.proc, self.answers, self.stderr = proc, answers, stderr
         self.timeout_s, self.deadline = timeout_s, deadline
@@ -329,6 +330,7 @@ class _Session:
         self._obj_cache: dict[int, _ObjectProxy] = {}
         self._seq = 0
         self.snapshots: dict[str, Any] = {}
+        self.writer = _DeadlineWriter(proc.stdin) if proc is not None else None
 
     # -- odpowiedzi ------------------------------------------------------
     def _response(self, rid: int) -> dict:
@@ -343,16 +345,20 @@ class _Session:
             raise _RpcError("odpowiedź z obcym id — naruszenie protokołu")
         return msg
 
+    def _exchange(self, req: dict) -> dict:
+        assert self.writer is not None
+        try:
+            self.writer.send(req, self.deadline)
+        except TimeoutError as exc:
+            raise _RpcError(f"TIMEOUT po {self.timeout_s}s (zapis RPC)") from exc
+        except (BrokenPipeError, OSError, ValueError) as exc:
+            raise _RpcError(f"dziecko nie przyjęło żądania: {exc}")
+        return self._response(req["id"])
+
     def _request(self, op: str, **payload) -> Any:
         self._seq += 1
         rid = self._seq * 1000 + secrets.randbelow(1000)
-        req = {"id": rid, "op": op, **payload}
-        try:
-            self.proc.stdin.write(json.dumps(req, ensure_ascii=False, allow_nan=False) + "\n")
-            self.proc.stdin.flush()
-        except (BrokenPipeError, OSError, ValueError) as exc:
-            raise _RpcError(f"dziecko nie przyjęło żądania: {exc}")
-        msg = self._response(rid)
+        msg = self._exchange({"id": rid, "op": op, **payload})
         if not msg.get("ok"):
             err = msg.get("err") or {"t": "exc", "v": {"name": "RuntimeError", "bases": [],
                                                        "msg": "błąd w dziecku"}}
@@ -407,10 +413,9 @@ class _Session:
         return self._request(op, target=target, **payload)
 
     def quit(self) -> None:
+        assert self.writer is not None
         try:
-            self.proc.stdin.write(json.dumps({"op": "quit"}) + "\n")
-            self.proc.stdin.flush()
-            self.proc.stdin.close()
+            self.writer.send({"op": "quit"}, min(self.deadline, time.monotonic() + 1))
         except (OSError, ValueError):
             pass
 
@@ -861,6 +866,131 @@ def _wykonaj_testy_w_rodzicu(test_code: str, session: "_Session",
             sys.modules["solucja"] = stary
 
 
+class _GraderProcessError(RuntimeError):
+    """The trusted test process, not the candidate, failed to complete."""
+
+
+def _send_json(stream, obj) -> None:
+    stream.write(json.dumps(obj, ensure_ascii=True, allow_nan=False) + "\n")
+    stream.flush()
+
+
+class _DeadlineWriter:
+    """One writer per pipe; kill/reap its peer before joining on shutdown."""
+
+    def __init__(self, stream):
+        self.stream = stream
+        self.pending = queue.SimpleQueue()
+        self.written = queue.SimpleQueue()
+        self.thread = threading.Thread(target=self._run, daemon=True)
+
+    def _run(self):
+        while (item := self.pending.get()) is not None:
+            try:
+                _send_json(self.stream, item)
+            except Exception as exc:
+                self.written.put(exc)
+            else:
+                self.written.put(None)
+
+    def send(self, obj, deadline):
+        if deadline <= time.monotonic():
+            raise TimeoutError("zapis RPC")
+        if self.thread.ident is None:
+            self.thread.start()
+        self.pending.put(obj)
+        try:
+            error = self.written.get(timeout=max(0, deadline - time.monotonic()))
+        except queue.Empty as exc:
+            raise TimeoutError("zapis RPC") from exc
+        if error is not None:
+            raise error
+
+    def close(self):
+        if self.thread.ident is not None:
+            self.pending.put(None)
+            self.thread.join()
+
+
+def _grader_main() -> None:
+    """Trusted subprocess; candidate data arrives only as validated RPC replies."""
+    start = json.loads(sys.stdin.readline())
+    # Keep protocol on a private fd; even native test dependencies must not
+    # put their incidental stdout on the control stream.
+    with os.fdopen(os.dup(sys.stdout.fileno()), "w", encoding="utf-8") as control:
+        with open(os.devnull, "wb") as null:
+            os.dup2(null.fileno(), sys.stdout.fileno())
+
+        class _GraderSession(_Session):
+            def _exchange(self, req: dict) -> dict:
+                _send_json(control, {"request": req})
+                reply = json.loads(sys.stdin.readline())
+                if reply.get("id") != req["id"]:
+                    raise _RpcError("odpowiedź z obcym id — naruszenie protokołu")
+                return reply
+
+        session = _GraderSession(None, queue.Queue(), [], 0, 0)
+        session.snapshot()
+        count, detail = _wykonaj_testy_w_rodzicu(start["tests"], session, start["files"], os.getcwd())
+        _send_json(control, {"assertions": count, "detail": detail})
+
+
+def _grade_in_controller(test_code, session, data_files, tmp) -> tuple[int, str]:
+    from .isolated_worker import clean_env
+
+    # -I avoids ambient PYTHONPATH. Import only our own trusted checkout/package.
+    package_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    bootstrap = ("import sys; sys.path.insert(0, sys.argv[1]); "
+                 "from localbench.rpc_grader import _grader_main; _grader_main()")
+    replies: queue.Queue[str | None] = queue.Queue()
+    with tempfile.TemporaryFile() as err:
+        try:
+            controller = subprocess.Popen([sys.executable, "-I", "-B", "-c", bootstrap, package_root],
+                                          cwd=tmp, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                                          stderr=err, text=True, encoding="utf-8", env=clean_env())
+        except OSError as exc:
+            raise _GraderProcessError(str(exc)) from exc
+        stdout, stdin = controller.stdout, controller.stdin
+        assert stdout is not None and stdin is not None
+        writer = _DeadlineWriter(stdin)
+
+        def _read() -> None:
+            try:
+                for line in stdout:
+                    replies.put(line)
+            finally:
+                replies.put(None)
+
+        reader = threading.Thread(target=_read, daemon=True)
+        try:
+            reader.start()
+            writer.send({"tests": test_code, "files": data_files}, session.deadline)
+            while True:
+                line = replies.get(timeout=max(0, session.deadline - time.monotonic()))
+                if line is None:
+                    err.seek(0)
+                    detail = err.read(600).decode("utf-8", "replace").strip()
+                    raise _GraderProcessError(detail or "brak wyniku procesu testów RPC")
+                msg = json.loads(line)
+                if "request" in msg:
+                    writer.send(session._exchange(msg["request"]), session.deadline)
+                else:
+                    return msg["assertions"], msg["detail"]
+        except (queue.Empty, TimeoutError) as exc:
+            raise _GraderProcessError("TIMEOUT procesu testów RPC") from exc
+        except (OSError, ValueError, KeyError) as exc:
+            raise _GraderProcessError(str(exc)) from exc
+        finally:
+            if controller.poll() is None:
+                controller.kill()
+            controller.wait()
+            writer.close()
+            if reader.ident is not None:
+                reader.join()
+            stdin.close()
+            stdout.close()
+
+
 def run_rpc(code: str, test_code: str, data_files: dict[str, str] | None,
             timeout_s: int, memory_mb: int,
             framed, limits_kwargs, clean_env, python_exe: str) -> dict:
@@ -869,7 +999,6 @@ def run_rpc(code: str, test_code: str, data_files: dict[str, str] | None,
 
     data_files = data_files or {}
     solver_src = code + "\n"
-    deadline = time.monotonic() + timeout_s
 
     # (#90) Jedna polityka izolacji: bezposredni import run_rpc nie moze
     # obejsc bramy z sandbox.run_python_sandboxed().
@@ -907,6 +1036,7 @@ def run_rpc(code: str, test_code: str, data_files: dict[str, str] | None,
             return {"passed": False, "output": f"POMINIĘTO: INFRASTRUKTURA: {exc}",
                     "safe": False, "isolated": False, "blocked": True, "returncode": None}
 
+        deadline = time.monotonic() + timeout_s  # Admission and setup are not candidate time.
         answers: queue.Queue = queue.Queue()
         err_lines: list[str] = []
 
@@ -941,59 +1071,69 @@ def run_rpc(code: str, test_code: str, data_files: dict[str, str] | None,
 
         t1 = threading.Thread(target=_czytaj_odpowiedzi, daemon=True)
         t2 = threading.Thread(target=_czytaj_stderr, daemon=True)
-        t1.start(); t2.start()
-
         session = _Session(proc, answers, err_lines, float(timeout_s), deadline)
+        finished = False
 
-        def _zamknij_stdin():
-            # Dziecko, które zrobiło os._exit, zostawia pipe zamknięty; GC
-            # TextIOWrapper próbuje flushować i drukuje ignorowany
-            # BrokenPipeError. Zamknięcie jawne (z wyciszeniem) czyści stderr.
-            try:
-                proc.stdin.close()
-            except (OSError, ValueError, BrokenPipeError):
-                pass
+        def finish():
+            nonlocal finished
+            if finished:
+                return
+            if proc.returncode is None:
+                terminate(proc)
+                proc.wait()
+            if session.writer is not None:
+                session.writer.close()
+            for thread in (t1, t2):
+                if thread.ident is not None:
+                    thread.join()
+            for stream in (proc.stdin, proc.stdout, proc.stderr):
+                if stream is not None:
+                    try:
+                        stream.close()
+                    except (OSError, ValueError):
+                        pass
+            finished = True
 
         def _fail(powod: str) -> dict:
-            session.quit()
-            _zamknij_stdin()
-            try:
-                proc.wait(timeout=2)
-            except subprocess.TimeoutExpired:
-                terminate(proc); proc.wait()
+            finish()
             log = "\n".join(err_lines[-8:])[:600]
             return _stamp_policy({"passed": False,
                     "output": (powod + ("\n" + log if log else ""))[:900],
                     "safe": True, "returncode": proc.returncode})
 
-        # 1) hello — dziecko zaimportowało (albo nie) kod kandydata.
-        left = deadline - time.monotonic()
         try:
-            hello = answers.get(timeout=max(0.1, left))
-        except queue.Empty:
-            return _fail(f"TIMEOUT po {timeout_s}s (brak startu workera)")
-        if hello.get("eof") or not hello.get("hello"):
-            return _fail("BLAD: worker nie wystartował / naruszenie protokołu")
-        if hello.get("import_error"):
-            return _fail("BLAD: kod nie dal sie zaladowac\n" + hello["import_error"][:400])
+            t1.start()
+            t2.start()
+            # 1) hello — dziecko zaimportowało (albo nie) kod kandydata.
+            try:
+                hello = answers.get(timeout=max(0, deadline - time.monotonic()))
+            except queue.Empty:
+                return _fail(f"TIMEOUT po {timeout_s}s (brak startu workera)")
+            if hello.get("eof") or not hello.get("hello"):
+                return _fail("BLAD: worker nie wystartował / naruszenie protokołu")
+            if hello.get("import_error"):
+                return _fail("BLAD: kod nie dal sie zaladowac\n" + hello["import_error"][:400])
 
-        # 2) snapshot przestrzeni nazw kandydata -> globals testów w RODZICU.
-        try:
-            session.snapshot()
-            with tempfile.TemporaryDirectory(prefix="lb-rpc-grader-") as grader_tmp:
-                n, blad = _wykonaj_testy_w_rodzicu(
-                    test_code, session, data_files, grader_tmp)
-        except _RpcError as exc:
-            return _fail(f"BLAD: {exc}")
-        except BaseException as exc:
-            return _fail(f"BLAD: wyjątek w graderze: {type(exc).__name__}: {exc}")
+            # 2) RPC z zaufanego procesu testów; tylko on ustawia CWD i importy testowe.
+            try:
+                with tempfile.TemporaryDirectory(prefix="lb-rpc-grader-") as grader_tmp:
+                    n, blad = _grade_in_controller(test_code, session, data_files, grader_tmp)
+            except _RpcError as exc:
+                return _fail(f"BLAD: {exc}")
+            except _GraderProcessError as exc:
+                result = _fail(f"POMINIĘTO: INFRASTRUKTURA: {exc}")
+                result.update(blocked=True, safe=False)
+                return result
+            except Exception as exc:
+                return _fail(f"BLAD: wyjątek w graderze: {type(exc).__name__}: {exc}")
 
-        session.quit()
-        _zamknij_stdin()
-        try:
-            proc.wait(timeout=3)
-        except subprocess.TimeoutExpired:
-            terminate(proc); proc.wait()
+            session.quit()
+            try:
+                proc.wait(timeout=3)
+            except subprocess.TimeoutExpired:
+                pass  # finish() terminates the worker group
+        finally:
+            finish()
 
         log = "\n".join(err_lines[-8:]).strip()
         if blad:

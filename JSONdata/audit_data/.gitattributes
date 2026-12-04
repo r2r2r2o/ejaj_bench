@@ -1,0 +1,13 @@
+# Raport łączy się z dokładnymi bajtami wejścia odciskiem SHA-256.
+pilot-rdzenia-24-karty.json text eol=lf
+pilot-rdzenia-24-wyniki.json text eol=lf
+pilot-rdzenia-24-replay-*.json text eol=lf
+pilot-rdzenia-24-przeglad-*.json text eol=lf
+pilot-rdzenia-25-wybor.json text eol=lf
+pilot-rdzenia-25-karty.json text eol=lf
+pilot-rdzenia-25-replay-*.json text eol=lf
+pilot-rdzenia-25-slepa-recenzja.json text eol=lf
+pilot-rdzenia-25-rozstrzygniecia.json text eol=lf
+pilot-rdzenia-25-decyzje-autora.json text eol=lf
+pilot-rdzenia-25-decyzje-kontraktu-*.json text eol=lf
+pilot-rdzenia-25b-*.json text eol=lf

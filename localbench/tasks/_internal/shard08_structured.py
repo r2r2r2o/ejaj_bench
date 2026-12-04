@@ -4,6 +4,7 @@ Nie są parserem ogólnej odpowiedzi ani dowodem semantycznym. Obsługiwane są
 jawne formaty z polecenia; niejednoznaczna składnia może otrzymać za mało.
 """
 import ast,re
+from localbench.answer_fields import presentation_text, scalar
 from localbench.util import fold_diacritics
 
 def norm(s):return fold_diacritics(s or '').lower().replace('−','-').replace('₂','2').replace('₃','3')
@@ -22,24 +23,148 @@ def numbered(text,ids):
   else:found[k]=val
  return found
 
-def http_codes(text,_=''):
- s=norm(text);blocks={}
- matches=list(re.finditer(r'(?m)^\s*(301|401|403|429)\s*:\s*',s))
- for i,m in enumerate(matches):
-  code=m.group(1);v=s[m.end():matches[i+1].start() if i+1<len(matches) else len(s)]
-  blocks[code]=v if code not in blocks else ''
- tests={'301':r'przekierow|redirect|(?:stale|trwale).{0,50}przenies|przenies.{0,50}(?:stale|trwale)',
-        '401':r'uwierzyteln|authenticat|logowan|zalog',
-        '403':r'uprawn|zabron|dostep|forbidden','429':r'limit|zbyt wiele|too many'}
- flags=[bool(re.search(tests[k],blocks.get(k,''))) and bool(re.search(r'np\.|przyklad|gdy|kiedy|jesli|uzytkownik|klient|serwer|adres|url|zasob',blocks.get(k,''))) for k in tests]
- a=blocks.get('401','')
- # Uwierzytelnienie musi być brakujące, niepoprawne lub wymagane;
- # samo słowo nie odróżnia 401 od poprawnie uwierzytelnionego klienta.
- aok=bool(re.search(r'(?:brak|bez|niepoprawn|nieprawidlow|wymag\w*|nie\s+(?:ma|podan|jest|uwierzyteln))[^.;\n]{0,55}(?:uwierzyteln|authenticat|logowan|token)',a) or re.search(r'(?:uwierzyteln|authenticat|logowan)[^.;\n]{0,35}(?:wymag|brak|niepoprawn|nieprawidlow)',a))
- flags[1]=flags[1] and aok
- value,detail=score(flags)
- bad=bool(re.search(r'uwierzyteln\w*\s+(?:jest\s+)?poprawn\w*',a))
- return (min(value,.5) if bad else value),detail
+_HTTP_AUTH = (r'(?:uwierzyteln\w*|poswiadcze\w*|logowan\w*|token\w*|hasl\w*|klucz\w*\s+api|'
+              r'(?:naglow\w*\s+)?authorization|kod\w*\s+(?:(?:drugiego|dodatkowego)\s+'
+              r'(?:skladnik\w*|czynnik\w*)|mfa|2fa|jednorazow\w*))')
+_HTTP_RATE = r'(?:zadan\w*|zapytan\w*|wywolan\w*|odczyt\w*|request\w*)'
+_HTTP_MISSING_AUTH = (
+    rf'\b(?:brak\w*|bez|niewazn\w*|bledn\w*|niepoprawn\w*|nieprawidlow\w*|wygasl\w*|'
+    rf'wymag\w*|pomin\w*|nie\s+(?:ma|pod\w*|dostarcz\w*|jest|wysl\w*))[^.;,]{{0,52}}\b{_HTTP_AUTH}\b'
+    rf'|\b{_HTTP_AUTH}\b[^.;,]{{0,25}}\b(?:wymag\w*|brak\w*|niepoprawn\w*|niewazn\w*|wygasl\w*)\b'
+    r'|\b(?:nie\s+zalogow\w*\s+sie|niezalogowan\w*|nie udalo sie potwierdzic tozsamosci|'
+    r'uwierzyteln\w*\s+nie\s+(?:powiodl\w*|udalo)\s+sie)\b'
+)
+_HTTP_PERMANENT = r'(?:na stale|na dobre|\b(?:trwal|stal|permanent)\w*)'
+_HTTP_MOVE = r'(?:przekierow|przenies|adres|url|uri|zmien)'
+_HTTP_TEMPORARY = (r'(?:tymczasow\w*|chwilow\w*|na krotko|na czas\s+\w+|'
+                   r'do konca\s+\w+|(?:tylko|wylacznie|jedynie)\s+na\s+(?:weekend|\d+\s+\w+))')
+_HTTP_DENIED_TEMPORARY = re.compile(
+    rf'\bnie\s+(?:jest\s+)?(?:to\s+)?(?:przekierowan\w*\s+)?(?:tylko\s+)?{_HTTP_TEMPORARY}\b'
+)
+_HTTP_AUTH_SUCCEEDED = r'\buwierzyteln\w*\s+(?:sie\s+)?(?:powiodl\w*|udalo)\b'
+_HTTP_MEANING = {
+ '301': rf'\bmoved permanently\b|{_HTTP_PERMANENT}[^.;]{{0,60}}{_HTTP_MOVE}'
+        rf'|{_HTTP_MOVE}[^.;]{{0,60}}{_HTTP_PERMANENT}',
+ '401': _HTTP_MISSING_AUTH,
+ '403': r'\b(?:forbidden|(?:brak\w*|bez|nie ma)\s+(?:odpowiedni\w*\s+)?uprawn\w*|'
+        r'dostep\s+(?:jest\s+)?(?:zabron\w*|wzbron\w*)|odmow\w*\s+dostep\w*|'
+        r'(?:odmawia|odrzuc\w*|blokuj\w*)[^.;]{0,45}(?:dostep\w*|zadan\w*)|odmawia\s+(?:jego\s+)?wykonania|'
+        r'zadan\w*\s+(?:jest\s+)?odrzucon\w*)\b',
+ '429': rf'\b(?:rate[- ]limit\w*|too many requests|(?:za (?:duzo|wiele)|zbyt (?:duzo|wiele)|nadmiar\w*)'
+        rf'\s+{_HTTP_RATE}|{_HTTP_RATE}\s+zbyt\s+czesto|zbyt\s+czesto[^.;]{{0,32}}{_HTTP_RATE}|'
+        rf'(?:przekrocz\w*|osiagn\w*|wyczerp\w*)[^.;]{{0,40}}\blimit\w*|'
+        rf'limit\w*\s+(?:liczb\w*\s+)?{_HTTP_RATE})\b',
+}
+_HTTP_WRONG = {
+ '301': rf'\b(?:{_HTTP_TEMPORARY}|nie\s+(?:jest\s+)?{_HTTP_PERMANENT})\b',
+ '401': rf'\b(?:z\s+(?:wazn\w*|poprawn\w*|prawidlow\w*)\s+[^.;]{{0,25}}{_HTTP_AUTH}|'
+        rf'{_HTTP_AUTH}\s+(?:jest\s+)?(?:poprawn\w*|prawidlow\w*|wazn\w*)|'
+        rf'nie\s+wymag\w*[^.;,]{{0,25}}{_HTTP_AUTH})\b|{_HTTP_AUTH_SUCCEEDED}',
+ '403': r'\b(?:nie\s+(?:odmawia|odrzuca|blokuje)|przyznaje\s+dostep|dostep\s+dozwolon\w*)\b',
+ '429': r'\b(?:nie\s+(?:przekrocz\w*|dotyczy|oznacza|ma\s+zwiazku)|za malo|zbyt malo)\b',
+}
+_HTTP_SCENARIO = {
+ '301': r'\b(?:przenies\w*|migracj\w*|przekierow\w*|zmian\w*|zmien\w*|zastap\w*|'
+        r'star\w*\s+(?:kart\w*|stron\w*|link\w*|domen\w*|sciezk\w*)|'
+        r'(?:now\w*|star\w*)\s+(?:adres\w*|url|domen\w*|sciezk\w*)|https?://)',
+ '403': r'\b(?:(?:bez|brak\w*|nie ma)\s+(?:\w+\s+){0,2}(?:uprawn\w*|rol[aeio]\w*)|'
+        r'(?:zwykl\w*\s+(?:uzytkown\w*|pracown\w*)|nie moze)[^.;]{0,55}\b(?:admin\w*|zasob\w*)|'
+        r'(?:bez|brak|odmow\w*|ogranicz\w*|blokuj\w*)[^.;]{0,40}\bdostep\w*|'
+        r'adres\w*\s+ip\s+spoza\s+list\w*|list\w*\s+blokad)\b',
+ '429': rf'\b(?:przekracz\w*|przekrocz\w*|osiagn\w*|wyczerp\w*)[^.;]{{0,40}}\blimit\w*\b'
+        rf'|\b(?:{_HTTP_RATE})\b[^.;]{{0,35}}\b(?:w|na)\s+(?:\d+\s+)?(?:sekund\w*|minut\w*|godzin\w*)\b'
+        rf'|\b(?:spam\w*|petl\w*|seria|serie|seryjn\w*|masow\w*)\b[^.;]{{0,35}}{_HTTP_RATE}\b',
+}
+_HTTP_EXAMPLE = re.compile(r'\b(?:np\.|na przyklad\b|przyklad\s*:)')
+_HTTP_EXAMPLE_BOUNDARY = re.compile(r';|\(|\b(?:gdy|kiedy)\s+')
+_HTTP_COUNT = r'(?:\d{1,3}(?:[ \xa0\u202f]\d{3}){1,3}|\d{1,12})(?!\d)'
+_HTTP_WINDOW = (r'(?:(?:\s+(?:w|na)\s+|\s*/\s*)(?:(\d{1,6})\s+)?'
+                r'(s|sekund\w*|min|minut\w*|h|godzin\w*)\b)?')
+_HTTP_OBSERVED_RATE = re.compile(rf'\b({_HTTP_COUNT})\s+{_HTTP_RATE}\b{_HTTP_WINDOW}')
+_HTTP_LIMIT_RATE = re.compile(
+    rf'\b(?:limi(?:t\w*|cie)\s*(?:(?:wynosi|to|rowny)\s+|[:=]\s*)?|maksymalnie\s+)({_HTTP_COUNT})\b'
+    rf'(?:\s+{_HTTP_RATE}\b)?{_HTTP_WINDOW}'
+)
+
+
+def _http_exceeds_stated_limit(scenario: str) -> bool | None:
+    limit = _HTTP_LIMIT_RATE.search(scenario)
+    if limit is None:
+        return None  # No explicit comparison; assess the qualitative example instead.
+    observed = _HTTP_OBSERVED_RATE.search(scenario[:limit.start()]) or _HTTP_OBSERVED_RATE.search(
+        scenario, limit.end(),
+    )
+    if observed is None:
+        return None
+
+    def window(match: re.Match[str]) -> int | None:
+        if match[3] is None:
+            return None
+        seconds = {'s': 1, 'm': 60, 'h': 3600, 'g': 3600}[match[3][0]]
+        return int(match[2] or 1) * seconds
+
+    observed_window, limit_window = window(observed), window(limit)
+    if observed_window is None:
+        observed_window = limit_window if limit_window is not None else 1
+    if limit_window is None:
+        limit_window = observed_window
+    observed_count = int(''.join(observed[1].split()))
+    limit_count = int(''.join(limit[1].split()))
+    return (observed_window > 0 and limit_window > 0
+            and observed_count * limit_window > limit_count * observed_window)
+
+
+def _http_example_matches(code: str, meaning: str, scenario: str) -> bool:
+    if code == '401':
+        # A specific credential can complete an elliptical "brak ... np. klucza API".
+        if re.search(_HTTP_AUTH_SUCCEEDED, scenario):
+            return False
+        return bool(re.search(_HTTP_MISSING_AUTH, scenario) or (
+            re.search(r'\bbrak\w*\b', meaning) and re.fullmatch(_HTTP_AUTH, scenario)
+        ))
+    if code == '403' and re.search(_HTTP_MISSING_AUTH, scenario):
+        return False  # The example describes missing/invalid authentication, not refusal after it.
+    if code == '429':
+        exceeds = _http_exceeds_stated_limit(scenario)
+        if exceeds is not None:
+            return exceeds
+    return bool(re.search(_HTTP_SCENARIO[code], scenario))
+
+
+def http_codes(text, _=''):
+    body = norm(text).replace('**', '').replace('`', '')
+    fields = {}
+    for line in body.splitlines():
+        if not line.strip():
+            continue
+        field = re.fullmatch(r'\s*(?:[-*]\s+)?(301|401|403|429)\s*:\s*(\S.*)', line)
+        if not field or field[1] in fields:
+            return 0.0, 'wymagane cztery osobne, jednoznaczne wiersze z kodami'
+        fields[field[1]] = field[2]
+
+    def valid(code, value):
+        example = _HTTP_EXAMPLE.search(value) or _HTTP_EXAMPLE_BOUNDARY.search(value)
+        if not example:
+            return False
+        meaning = value[:example.start()].strip(' ,;:.')
+        scenario = value[example.end():].strip(' ,;:.()')
+        if code == '301':
+            meaning = _HTTP_DENIED_TEMPORARY.sub('', meaning)
+            scenario = _HTTP_DENIED_TEMPORARY.sub('', scenario)
+        if re.search(_HTTP_WRONG[code], meaning) or (
+            code != '401' and re.search(_HTTP_WRONG[code], scenario)
+        ):
+            return False
+        # A restatement or an unrelated sentence is not an example.
+        return (bool(re.search(_HTTP_MEANING[code], meaning))
+                and len(re.findall(r'\w+', scenario)) >= 2 and scenario != meaning
+                and _http_example_matches(code, meaning, scenario))
+
+    checks = {code: valid(code, fields.get(code, '')) for code in _HTTP_MEANING}
+    correct = sum(checks.values())
+    return (1.0 if correct == 4 else correct / 5), 'poprawne wiersze: ' + ', '.join(
+        code for code, ok in checks.items() if ok
+    )
 
 def complexity(text,_=''):
  s=norm(text); ms=list(re.finditer(r'(?<![\w(])([123])\s*[).:]\s*',s)); fields={1:[],2:[],3:[]}
@@ -67,17 +192,116 @@ def rank(text,_=''):
   except InvalidOperation:return 0.,'niepoprawna wartość rzędu'
  return (1.,'rząd 2') if values and all(x==2 for x in values) else (0.,'brak jednoznacznego rzędu 2 w żądanym formacie')
 
-def identity(text,_=''):
- s=norm(text).replace('`','')
- rows=r'\[\s*\d+(?:\s*,\s*\d+)*\s*\]'
- matrices=re.findall(r'\[\s*'+rows+r'(?:\s*,\s*'+rows+r')+\s*\]',s)
- if matrices:
-  identity_ok=all(re.sub(r'\s+', '', m)=='[[1,0,0],[0,1,0],[0,0,1]]' for m in matrices)
- else:
-  identity_ok=bool(re.search(r'(?:przekatn|diagonal).{0,55}(?:jedyn|\b1\b)|(?:jedyn\w*|\b1\b).{0,35}przekatn',s)
-                   and re.search(r'(?:poza|pozostale|inne).{0,35}(?:zer|\b0\b)|(?:zer\w*|\b0\b).{0,35}poza',s))
- flags=[identity_ok, bool(re.search(r'\ba\s*[·*×]?\s*i\s*_?3?\s*=\s*a\b(?=\s*(?:$|[.!,;\n(]))',s))]
- return score(flags)
+_I3 = r'i\s*(?:_\s*)?3'
+_IDENTITY = ((1, 0, 0), (0, 1, 0), (0, 0, 1))
+_I_ARRAY = re.compile(rf'(?:\b{_I3}\s*=\s*|^\s*)\[\s*((?:\[[^\[\]]*\]\s*,\s*)*\[[^\[\]]*\])\s*\]')
+_I_TEX = re.compile(r'\\begin\{([bpv]?matrix)\}(.*?)\\end\{\1\}', re.DOTALL)
+_I_VECTORS = re.compile(rf'\b(?:wiersz\w*|kolumn\w*)(?:\s+{_I3}\b)?[^;.!?\n()]{{0,45}}(?=\()')
+_I_VECTOR_LIST = re.compile(r'\([^()]+\)(?:\s*(?:,\s*|i\s+|oraz\s+)(?:e_?[123]\s*=\s*)?\([^()]+\))*')
+_I_DIAG = re.compile(rf'\b{_I3}\s*=\s*diag\s*\(([^()]*)\)')
+_I_ON = (rf'(?:na\s+(?:glown\w*\s+)?przekatn\w*(?:\s+glown\w*)?|element\w*\s+diagonaln\w*|na\s+niej)'
+         rf'(?:\s+{_I3}\b)?')
+_I_OFF = (r'(?:poza\s+(?:(?:glown\w*\s+)?przekatn\w*|nia)|(?:wszystki\w*\s+)?'
+          r'(?:pozostal\w*|inn\w*)(?:\s+(?:element\w*|wpis\w*|miejs\w*))?|'
+          r'w(?:e)?\s+(?:wszystki\w*\s+)?pozostal\w*\s+(?:element\w*|wpis\w*|miejs\w*))')
+_I_ENTRY = (r'(?<![\w+-])(?:jedyn[ke]\w*|zer\w*|dwoj[ke]\w*|'
+            r'[+-]?\d{1,20}(?:[.,]\d{1,20})?(?:\s*%)?)(?!\w|[.,]\d|\s*%)')
+_I_COPULA = (r'(?:sa|jest|to|znajduj\w*\s+sie|stoja|wynosz\w*|'
+             r'(?:sa|jest)\s+rown\w*|wynosi|wystepuj\w*)')
+_I_PRODUCT = re.compile(rf'\ba\s*[·*×⋅]?\s*{_I3}\s*(?P<op>[=≠])\s*')
+_I_RHS = re.compile(
+    r'a\b(?:\s+dla\s+(?:dowoln\w*|kazd\w*)\s+(?:macierz\w*\s+)?a\b'
+    r'(?:\s+(?:(?:rozmiaru|o\s+wymiarach)\s+)?3\s*[x×·*]\s*3\b)?)?'
+    r'(?:\s*\((?:bez\s+zmian|macierz\s+nie\s+zmienia\s+sie)\))?(?=\s*(?:$|[,.;!?\n]))'
+)
+_I_CONDITION = re.compile(r'\b(?:tylko|wylacznie|jedynie)\s+(?:gdy|jesli|dla)|\bpod\s+warunkiem\b')
+_I_WRONG_ALIAS = re.compile(rf'\b(?:czyli|inaczej)\s+(?:macierz\w*\s+)?{_I3}\b')
+_I_PRODUCT_EXCEPTION = re.compile(r'\b(?:z\s+wyjatkiem|poza)\s+(?:macierz\w*|a\b)\s+osobliw\w*\b')
+_I_ZERO_PRODUCT = re.compile(
+    r'\b(?:(?:czyli|inaczej)\s+(?:zawsze\s+)?|(?:wynik|iloczyn)\s+(?:zawsze\s+)?(?:jest|to|daje)\s+)'
+    r'(?:zawsze\s+)?macierz\w*\s+zerow\w*\b'
+)
+_I_DENIED_REGION = re.compile(
+    rf'\bnie\s+wszystkie\s+elementy\s+{_I_OFF}\s+(?:sa|wynosza)\s+(?:zer\w*|0)\b'
+    rf'|\bnie\s+wszystkie\s+elementy\s+{_I_ON}\s+(?:sa|wynosza)\s+(?:jedyn\w*|1)\b'
+)
+_I_COORD = re.compile(
+    rf'\b(?:element|wpis)\s*(?:{_I3}\s*)?\(\s*([123])\s*[,;]\s*([123])\s*\)\s*'
+    rf'(?:{_I_COPULA}|=|ma\s+wartosc)\s*({_I_ENTRY})'
+)
+_I_CORNER = re.compile(
+    rf'\bw\s+(?:prawym\s+gornym|lewym\s+dolnym)\s+rogu\s+'
+    rf'(?:stoi|{_I_COPULA})\s+(?:jednak\s+)?({_I_ENTRY})'
+)
+_I_MATRIX_KIND = re.compile(r'\b(?:(nie)\s+jest\s+)?macierz\w*\s+diagonaln\w*\b')
+_I_DENIED = r'nie\s+(?:ma|sa|jest|wystepuj\w*)'
+
+
+def _identity_value(token: str):
+    words = {'jed': 1, 'zer': 0, 'dwo': 2}
+    return words[token[:3]] if token[:3] in words else scalar(token)
+
+
+def _identity_entries(body: str, region: str) -> set:
+    # Match the value adjacent to its region, not any number in the same sentence.
+    after = (rf'\b{region}\s*(?:({_I_DENIED})\s+|(?:{_I_COPULA}|[:=])\s*)?'
+             rf'(?:(?:tylko|wylacznie)\s+)?({_I_ENTRY})')
+    before = rf'(?:(\b{_I_DENIED})\s+)?({_I_ENTRY})\s+(?:(?:{_I_COPULA}|tylko|wylacznie)\s+)*{region}\b'
+
+    return {None if m[1] else _identity_value(m[2])
+            for pattern in (after, before) for m in re.finditer(pattern, body)}
+
+
+def _identity_literals(body: str) -> list[bool]:
+    def matrix(rows, delimiter):
+        return tuple(tuple(scalar(x) for x in row.split(delimiter)) for row in rows) == _IDENTITY
+
+    checks = [matrix(re.findall(r'\[([^\[\]]*)\]', m[1]), ',') for m in _I_ARRAY.finditer(body)]
+    checks += [matrix(m[2].split(r'\\'), '&') for m in _I_TEX.finditer(body)
+               if m.start() == 0 or re.search(rf'\b{_I3}\s*=\s*$', body[:m.start()])]
+    checks += [tuple(scalar(x) for x in m[1].split(',')) == (1, 1, 1) for m in _I_DIAG.finditer(body)]
+    for label in _I_VECTORS.finditer(body):
+        vectors = _I_VECTOR_LIST.match(body, label.end())
+        if vectors:
+            checks.append(matrix(re.findall(r'\(([^()]*)\)', vectors[0]), ','))
+    return checks
+
+
+def identity(text, _=''):
+    body = norm(presentation_text(text))
+    body = re.sub(r'_\s*\{([123])\}', r'_\1', body)
+    body = re.sub(r'\\(?:cdot|times)\b', '·', body)
+    body = re.sub(r'\\(?:left|right)\b', '', body)
+    # Subscripts 1 and 2 can occur in column labels e₁ and e₂.
+    body = body.replace('₁', '1')
+    matches = list(_I_PRODUCT.finditer(body))
+    products = []
+    definition_parts = [body[:matches[0].start()] if matches else body]
+    for i, match in enumerate(matches):
+        end = matches[i + 1].start() if i + 1 < len(matches) else len(body)
+        rhs = body[match.end():end]
+        assertion, *rest = re.split(r'[;!?\n]|\.(?!\d)', rhs, maxsplit=1)
+        products.append(match['op'] == '=' and bool(_I_RHS.match(rhs)) and not (
+            _I_CONDITION.search(assertion) or _I_WRONG_ALIAS.search(assertion)
+            or _I_PRODUCT_EXCEPTION.search(assertion) or _I_ZERO_PRODUCT.search(assertion)
+        ))
+        definition_parts.extend(rest)
+
+    # Keep product expressions out of the definition without requiring answer order.
+    definition = '\n'.join(definition_parts)
+    literals = _identity_literals(definition)
+    diagonal, off_diagonal = (_identity_entries(definition, region) for region in (_I_ON, _I_OFF))
+    off_diagonal.update(None if m[1] else 0 for m in _I_MATRIX_KIND.finditer(definition))
+    described = diagonal == {1} and off_diagonal == {0}
+    consistent_positions = all(_identity_value(m[3]) == int(m[1] == m[2])
+                               for m in _I_COORD.finditer(definition))
+    consistent_corners = all(_identity_value(m[1]) == 0 for m in _I_CORNER.finditer(definition))
+    identity_ok = (diagonal <= {1} and off_diagonal <= {0} and not _I_DENIED_REGION.search(definition)
+                   and consistent_positions and consistent_corners and all(literals)
+                   and (bool(literals) or described))
+    zero_result = any(_I_ZERO_PRODUCT.search(part) and not _I_CONDITION.search(part)
+                      for part in re.split(r'[;.!?\n]', definition))
+    return score([identity_ok, bool(products) and all(products) and not zero_result])
 
 def labeled_matrices(text,_='',mode='both'):
  s=norm(text).replace('ᵀ','t');labels={'ab':r'a\s*[·*]?\s*b\s*=\s*','ba':r'b\s*[·*]?\s*a\s*=\s*','at':r'a\s*(?:t|\^t|transpose)\s*=\s*'}
@@ -219,12 +443,18 @@ def polish_parts(text,_=''):
 
 
 def polish_antonyms(text,_=''):
- s=norm(text); checks=[('goracy',r'zimn|chlodn'),('ciezki',r'lekk'),('wczesnie',r'pozno'),('otwierac',r'zamykac|zamknac')]
- flags=[]
- for key,val in checks:
-  m=re.search(r'\b'+key+r'\s*(?:[-–—:]|to)\s*([^\n,;]+)',s)
-  flags.append(bool(m and re.search(val,m.group(1)) and not re.search(r'\bnie\s+(?:'+val+r')',m.group(1))))
- return score(flags)
+ expected={'goracy':{'zimny','chlodny'},'ciezki':{'lekki'},'wczesnie':{'pozno'},
+           'otwierac':{'zamykac','zamknac'}}
+ found={}
+ for line in norm(presentation_text(text)).splitlines():
+  if not line.strip():
+   continue
+  pair=re.fullmatch(r'\s*(?:[-*•]\s+|\d+[.)]\s*)?([a-z]+)\s*[-–—]\s*([a-z]+)\.?\s*',line)
+  if not pair or pair[1] not in expected or pair[1] in found:
+   return 0.,'wymagane osobne, niepowtarzające się pary'
+  found[pair[1]]=pair[2]
+ value,detail=score([found.get(key) in words for key,words in expected.items()])
+ return (value if value==1 else min(value,.5)),detail
 
 
 def polish_spelling(text,_=''):
@@ -247,14 +477,70 @@ def polish_syntax(text,_=''):
                bool(re.search(r'\bkolezance\b',f.get('dopelnienia','')) and re.search(r'\bksiazke\b',f.get('dopelnienia','')))])
 
 
-def lock_senses(text,_=''):
- s=norm(text)
- groups=[r'budowl|zamek\s+krolewsk|twierdz|fortec|warown|rezydencj',
-         r'drzwi|mechanizm\w*\s+(?:do\s+)?zamyk|kluczyk|klucz\w*\s+(?:do\s+)?zamk',
-         r'suwak|zamek\s+blyskawiczn|odziez|kurtk|spodni',
-         r'broni|bronia|karabin|pistolet|strzelb']
- n=sum(bool(re.search(p,s)) for p in groups)
- return (1.0 if n>=3 else n/4), f'rozpoznane grupy znaczeń={n} (ograniczona lista znaczeń)'
+_LOCK_BUILDING = r'(?:budowl\w*|rezydencj\w*|siedzib\w*)'
+_LOCK_FORTIFIED = r'(?:obronn\w*|warown\w*|ufortyfikowan\w*|krolewsk\w*)'
+_LOCK_FIXTURE = r'(?:drzwi\w*|bram\w*|sejf\w*|klodk\w*)'
+_LOCK_CLOSING = r'(?:zamyk\w*|rygl\w*|zarygl\w*|zamkn\w*)'
+_LOCK_MECHANISM = r'(?:mechanizm\w*|urzadzeni\w*|rygiel|rygl\w*)'
+_LOCK_CLOTHING = r'(?:kurt\w*|spodni\w*|odziezy|ubran\w*|plecak\w*|torb\w*)'
+_LOCK_ARMS = r'(?:broni(?:\s+palnej)?|karabin\w*|pistolet\w*|strzelb\w*)'
+_LOCK_COMMON = tuple(map(re.compile, (
+    rf'(?:(?:sredniowieczn\w*|dawn\w*|stary|stara)\s+)?'
+    rf'(?:twierdz\w*|fortec\w*|warownia|{_LOCK_BUILDING}\s+{_LOCK_FORTIFIED}(?:\s+monarchy)?|'
+    rf'{_LOCK_FORTIFIED}\s+{_LOCK_BUILDING})',
+    rf'(?:{_LOCK_MECHANISM}\s+(?:drzwiow\w*|sejf\w*|{_LOCK_CLOSING}\s+{_LOCK_FIXTURE}|'
+    rf'(?:do|umozliwiaj\w*)\s+{_LOCK_CLOSING}\s+{_LOCK_FIXTURE}|otwieran\w*\s+klucz\w*))',
+    rf'(?:suwak\w*|zapieci\w*\s+(?:blyskawiczn\w*|suwakow\w*|z\s+suwak\w*|'
+    rf'z\s+(?:dwoch\s+rzedow\s+)?zazebiaj\w*\s+sie\s+zabk\w*))'
+    rf'(?:\s+(?:w|do|od)\s+{_LOCK_CLOTHING})?',
+    rf'(?:ruchom\w*\s+)?(?:mechanizm\w*|czesc|element\w*|zespol\w*)\s*'
+    rf'(?:(?:(?:w|od|do)\s+)?{_LOCK_ARMS}(?:\s+{_LOCK_CLOSING}\s+komor\w*(?:\s+naboj\w*)?)?|'
+    rf'(?:,\s*ktor\w*\s+)?{_LOCK_CLOSING}\s+komor\w*\s+naboj\w*(?:\s+{_LOCK_ARMS})?)',
+)))
+_LOCK_NAMED = tuple(map(re.compile, (
+    r'krolewski(?:\s+w\s+[a-z]+)?',
+    rf'(?:(?:do|w|od)\s+)?{_LOCK_FIXTURE}(?:\s+w\s+(?:warowni|budynku|domu|mieszkaniu))?'
+    r'(?:\s+otwieran\w*\s+klucz\w*)?'
+    rf'|szyfrowy(?:\s+(?:do|w)\s+{_LOCK_FIXTURE})?',
+    rf'blyskawiczny(?:\s+(?:w|do|od)\s+{_LOCK_CLOTHING})?'
+    rf'|(?:w|do|od)\s+{_LOCK_CLOTHING}(?:\s+suwak)?',
+    rf'(?:(?:w|do|od)\s+)?{_LOCK_ARMS}',
+)))
+_LOCK_LABEL = re.compile(r'^\s*(?:(?:[-*•]|\(?\d{1,2}[).:])\s+)?')
+_LOCK_NAME = re.compile(r'^zamek(?:\s+(?:to|oznacza|znaczy))?(?:\s*:\s*|\s+)')
+_LOCK_GLOSS = re.compile(r'(?:\s*,\s*|\s+)(?:czyli|to jest)\s+|\s+[-–—]\s+')
+_LOCK_DISTINCT_PART = re.compile(
+    r'(?:,\s*ktor\w*\s+nie\s+jest\s+|\s+\(\s*nie\s+)(?:klamk\w*|zawias\w*|uchwyt\w*)\)?$'
+)
+
+
+def _lock_meaning(phrase: str) -> int | None:
+    phrase = phrase.strip(' "„”.!')
+    named = _LOCK_NAME.match(phrase)
+    if named:
+        phrase = phrase[named.end():]
+    senses = set()
+    for i, pattern in enumerate(_LOCK_COMMON):
+        # A contrast with a handle/hinge isn't a retraction of a lock definition.
+        value = _LOCK_DISTINCT_PART.sub('', phrase) if i == 1 else phrase
+        if pattern.fullmatch(value) or (named and _LOCK_NAMED[i].fullmatch(value)):
+            senses.add(i)
+    return next(iter(senses)) if len(senses) == 1 else None
+
+
+def lock_senses(text, _=''):
+    lines = [line.strip() for line in norm(presentation_text(text)).splitlines() if line.strip()]
+    if len(lines) != 3:
+        return 0.0, 'wymagane trzy osobne linie'
+    senses = set()
+    for line in lines:
+        body = _LOCK_LABEL.sub('', line, count=1)
+        # A gloss may restate the same meaning, not introduce another one.
+        line_senses = {_lock_meaning(part) for part in _LOCK_GLOSS.split(body)}
+        if len(line_senses) == 1:
+            senses.update(line_senses - {None})
+    n = len(senses)
+    return (1.0 if n == 3 else n / 4), f'odrębne sensy w osobnych liniach={n} (ograniczona lista)'
 
 
 def science_three(text,_=''):

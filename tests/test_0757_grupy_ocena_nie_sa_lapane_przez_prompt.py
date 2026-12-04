@@ -28,9 +28,15 @@ def test_grupy_ocena_nie_sa_lapane_przez_prompt():
     for key, grupy in GRUPY_OCENA.items():
         t = mapa[key]
         assert isinstance(grupy, list) and grupy, key
-        wzorzec = _evaluate(t, t.solution)[0]
-        prompt = _evaluate(t, t.prompt)[0]
+        assert t.solution is not None, key
+        wzorzec, opis_wzorca = _evaluate(t, t.solution)
+        prompt, opis_promptu = _evaluate(t, t.prompt)
         if wzorzec < 1.0 or prompt >= 0.5:
-            zle.append((key, round(wzorzec, 2), round(prompt, 2)))
-    assert not zle, f"grupy wymagają złej rzeczy: {zle[:10]}"
+            scores = f"{key}: wzorzec={wzorzec:.2f}, prompt={prompt:.2f}"
+            if wzorzec < 1.0:
+                scores += f"\n  diagnostyka wzorca: {opis_wzorca}"
+            if prompt >= 0.5:
+                scores += f"\n  diagnostyka promptu: {opis_promptu}"
+            zle.append(scores)
+    assert not zle, "nieoczekiwane oceny grup:\n" + "\n".join(zle[:10])
 

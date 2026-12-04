@@ -11,7 +11,7 @@ name = "localbench"
 version = "1.0.0"
 description = "Benchmark lokalnych modeli LLM (llama-server / LM Studio): speed, quality, mini-SWE"
 readme = "README.md"
-requires-python = ">=3.11"
+requires-python = ">=3.13"
 # Te same wersje co requirements.txt — jeden plik nie może mówić czego innego.
 # pandas jest zależnością RUNTIME, nie „dev": test_code zadań `dane-pandas-*`
 # importuje pandas w procesie gradera.
@@ -28,6 +28,9 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = ["build>=1.2", "ruff>=0.6"]
+# xdist 3.8 modifies the private node ID field replaced in pytest 9.2;
+# without this guard --dist loadgroup silently ignores xdist_group.
+parallel-test = ["pytest>=8.4,<9.2", "pytest-xdist==3.8.0"]
 
 [project.scripts]
 localbench = "localbench.cli:main"
@@ -46,10 +49,11 @@ testpaths = ["tests"]
 markers = [
     "toolchain: wymaga opcjonalnego narzędzia (C/C++/Java/Kotlin/Node/PGlite) albo uruchamia je; pomijane w szybkiej bramce CI",
     "slow: trwa ponad ~30 s (pełny audyt, mock-serwer z wieloma zadaniami)",
+    "xdist_group: grupuje testy współdzielące budżet zasobów przy --dist loadgroup",
 ]
 
 [tool.ruff]
-target-version = "py311"
+target-version = "py313"
 line-length = 100
 
 [tool.ruff.lint]

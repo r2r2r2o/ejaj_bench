@@ -26,6 +26,7 @@ import select
 import shlex
 import signal
 import shutil
+import stat
 import subprocess
 import sys
 import sysconfig
@@ -274,7 +275,7 @@ sys.exit(code if code >= 0 else 128 - code)
 
 
 def _command(cmd: Sequence[str], cwd: str, ready_fd: int,
-             readonly: Sequence[str] = ()) -> list[str]:
+             readonly: Sequence[str] = (), *, prefer_gnu_sort: bool = False) -> list[str]:
     """Zbuduj launcher. Błąd dowolnego mount/chroot/setpriv przerywa setup."""
     if sys.platform != "linux":
         raise WorkerUnavailable("ten backend wymaga Linuksa")
@@ -336,11 +337,23 @@ def _command(cmd: Sequence[str], cwd: str, ready_fd: int,
         f'mount --bind {q(cwd)} "$R"{q(cwd)}',
     ]
     _bind_readonly(lines, filter_path)
+    # Ubuntu can ship uutils as /usr/bin/sort and GNU sort alongside it.
+    # Prefer the bounded single-CPU behavior of GNU sort for Bash fixtures.
+    # The alias lives only in this worker's rootfs and points into /usr.
+    shell_tools = "/run/localbench-tools" if (
+        prefer_gnu_sort and os.access("/usr/bin/gnusort", os.X_OK)
+    ) else None
+    if shell_tools:
+        lines += [f'mkdir -p "$R"{shell_tools}',
+                  f'ln -s /usr/bin/gnusort "$R"{shell_tools}/sort',
+                  f'export PATH={shell_tools}:"$PATH"']
     args = [setpriv, "--no-new-privs", "--bounding-set=-all", "--inh-caps=-all",
             "--ambient-caps=-all", "--landlock-access", "fs:" + _ALL_FS]
     # /usr i inne runtime'y są tylko do odczytu; /tmp to PRYWATNY tmpfs.
     rules = [(p, _READ_FS) for p in ro_paths if os.path.isdir(p)]
     rules += [(p, "read-file") for p in ro_paths if not os.path.isdir(p)]
+    if shell_tools:
+        rules.append((shell_tools, _READ_FS))
     for path in ("/etc/alternatives",):
         if os.path.isdir(path):
             rules.append((path, _READ_FS))
@@ -388,12 +401,86 @@ def clean_env(env: dict[str, str] | None = None) -> dict[str, str]:
     # BLAS defaults to the host's core count and can exhaust the worker's
     # process/thread budget while importing an otherwise available library.
     result["OPENBLAS_NUM_THREADS"] = "1"
+    result["OMP_NUM_THREADS"] = "1"
+    result["NUMEXPR_NUM_THREADS"] = "1"
     return result
+
+
+# A preexec_fn can deadlock before exec in a multithreaded parent. Run this
+# trusted bootstrap in a clean interpreter, then replace it with the launcher.
+_LIMIT_LAUNCHER = r'''
+import os, resource, sys
+
+if sys.argv[2] == "1" and sys.platform == "linux":
+    os.sched_setaffinity(0, {min(os.sched_getaffinity(0))})
+for name, value in (("RLIMIT_AS", int(sys.argv[1]) * 1024 * 1024),
+                    ("RLIMIT_NPROC", 64), ("RLIMIT_FSIZE", 32 * 1024 * 1024),
+                    ("RLIMIT_CORE", 0)):
+    limit = getattr(resource, name, None)
+    if limit is not None:
+        soft, hard = resource.getrlimit(limit)
+        value = min(v for v in (value, soft, hard) if v != resource.RLIM_INFINITY)
+        resource.setrlimit(limit, (value, value))
+os.execvpe(sys.argv[3], sys.argv[3:], os.environ)
+'''
+
+
+def _limited_command(command: Sequence[str], limits: tuple[int, bool] | None) -> list[str]:
+    if limits is None:
+        return list(command)
+    memory_mb, single_cpu = limits
+    return [sys.executable, "-I", "-S", "-B", "-c", _LIMIT_LAUNCHER,
+            str(memory_mb), str(int(single_cpu)), *command]
+
+
+def _reserve_slot(timeout: float = 60.0) -> int:
+    """Share the small Linux worker budget across threads and CLI/pytest processes."""
+    if sys.platform != "linux":
+        raise WorkerUnavailable("limit slotów wymaga Linuksa")
+    import fcntl
+
+    # RLIMIT_NPROC is charged to the real host UID, not per worker. TMPDIR may
+    # differ between callers, so all processes for the UID use one lock domain.
+    uid = os.getuid()
+    path = f"/tmp/localbench-worker-slots-{uid}"
+    try:
+        os.mkdir(path, 0o700)
+    except FileExistsError:
+        pass
+    # One lease covers the complete execution: a single JVM, shell pipeline
+    # or other runtime can already use much of the host UID's thread budget.
+    directory = os.open(path, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+    try:
+        info = os.fstat(directory)
+        if info.st_uid != uid or stat.S_IMODE(info.st_mode) != 0o700:
+            raise WorkerUnavailable("nieprywatny katalog limitu workerów")
+        deadline = time.monotonic() + timeout
+        flags = os.O_RDWR | os.O_CREAT | os.O_NOFOLLOW | os.O_NONBLOCK
+        fd = os.open("slot-0", flags, 0o600, dir_fd=directory)
+        try:
+            if not stat.S_ISREG(os.fstat(fd).st_mode):
+                raise WorkerUnavailable("nieprawidłowy plik blokady workerów")
+            while True:
+                try:
+                    fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                except BlockingIOError:
+                    left = deadline - time.monotonic()
+                    if left <= 0:
+                        raise WorkerUnavailable("brak wolnego slotu workera przed limitem czasu")
+                    time.sleep(min(left, 0.025))
+                else:
+                    return fd
+        except BaseException:
+            os.close(fd)
+            raise
+    finally:
+        os.close(directory)
 
 
 def spawn(cmd: Sequence[str], *, cwd: str, env: dict[str, str] | None = None,
           readonly: Sequence[str] = (), isolated: bool = True,
-          startup_timeout: float = 25.0, **kwargs) -> subprocess.Popen:
+          startup_timeout: float = 25.0, resource_limits: tuple[int, bool] | None = None,
+          prefer_gnu_sort: bool = False, **kwargs) -> subprocess.Popen:
     """Uruchom po konfiguracji; potwierdzenie gotowości osobnym FD.
 
     Jeśli setup pada, wyjątek WorkerUnavailable jest infrastrukturą — nie
@@ -401,6 +488,8 @@ def spawn(cmd: Sequence[str], *, cwd: str, env: dict[str, str] | None = None,
     `isolated=False` jest dostępne wyłącznie dla jawnego trybu UNSAFE wybranego
     przez warstwę polityki; ta funkcja sama nie podejmuje takiej decyzji.
     """
+    if "preexec_fn" in kwargs:
+        raise WorkerUnavailable("worker nie przyjmuje callbacków przed exec")
     environment = clean_env(env)
     if os.name == "posix":
         if kwargs.get("start_new_session") is False:
@@ -410,21 +499,32 @@ def spawn(cmd: Sequence[str], *, cwd: str, env: dict[str, str] | None = None,
         from .sandbox import unsafe_exec_enabled
         if not unsafe_exec_enabled():
             raise WorkerUnavailable("uruchomienie bez izolacji wymaga LOCALBENCH_UNSAFE_EXEC=1")
-        proc = subprocess.Popen(list(cmd), cwd=cwd, env=environment, **kwargs)
+        proc = subprocess.Popen(_limited_command(cmd, resource_limits), cwd=cwd, env=environment,
+                                **kwargs)
         proc._localbench_process_group = os.name == "posix"
         return proc
-    rfd, wfd = os.pipe()
+    if sys.platform != "linux":
+        raise WorkerUnavailable("ten backend wymaga Linuksa")
+    if "pass_fds" in kwargs:
+        raise WorkerUnavailable("zewnętrzne pass_fds nie jest dozwolone")
+    slot = _reserve_slot()
     try:
-        command = _command(cmd, cwd, wfd, readonly)
-        if "pass_fds" in kwargs:
-            raise WorkerUnavailable("zewnętrzne pass_fds nie jest dozwolone")
-        proc = subprocess.Popen(command, cwd=cwd, env=environment,
-                                pass_fds=(wfd,), **kwargs)
-        proc._localbench_process_group = os.name == "posix"
-    except BaseException:
-        os.close(rfd)
-        os.close(wfd)
-        raise
+        rfd, wfd = os.pipe()
+        try:
+            command = _limited_command(
+                _command(cmd, cwd, wfd, readonly, prefer_gnu_sort=prefer_gnu_sort), resource_limits,
+            )
+            # unshare keeps the lease until it exits. The trusted helper
+            # uses close_fds=True so the candidate never receives it.
+            proc = subprocess.Popen(command, cwd=cwd, env=environment,
+                                    pass_fds=(wfd, slot), **kwargs)
+            proc._localbench_process_group = True
+        except BaseException:
+            os.close(rfd)
+            os.close(wfd)
+            raise
+    finally:
+        os.close(slot)
     os.close(wfd)
     try:
         ready, _, _ = select.select([rfd], [], [], startup_timeout)
@@ -444,6 +544,11 @@ def spawn(cmd: Sequence[str], *, cwd: str, env: dict[str, str] | None = None,
         reason = (str(err or "").strip()[:900] or
                   "brak potwierdzenia konfiguracji przed limitem czasu")
         raise WorkerUnavailable(reason)
+    except BaseException:
+        if proc.poll() is None:
+            terminate(proc)
+            proc.wait()
+        raise
     finally:
         os.close(rfd)
 
@@ -464,20 +569,23 @@ def run(cmd: Sequence[str], *, cwd: str, timeout: float | None,
         readonly: Sequence[str] = (), isolated: bool = True,
         capture_output: bool = True, text: bool = True, **kwargs) -> subprocess.CompletedProcess:
     """Jak subprocess.run, ale bez awaryjnego przejścia do hosta."""
-    start = time.monotonic()
     if capture_output:
         kwargs.update(stdout=subprocess.PIPE, stderr=subprocess.PIPE)
     if input is not None:
         kwargs["stdin"] = subprocess.PIPE
     proc = spawn(cmd, cwd=cwd, env=env, readonly=readonly, isolated=isolated,
                  text=text, **kwargs)
-    remaining = None if timeout is None else max(0.01, timeout - (time.monotonic() - start))
     try:
-        stdout, stderr = proc.communicate(input=input, timeout=remaining)
+        # Host queue/setup time is not candidate execution time.
+        stdout, stderr = proc.communicate(input=input, timeout=timeout)
     except subprocess.TimeoutExpired as exc:
         terminate(proc)              # cała grupa i przestrzeń PID, nie sam launcher
         stdout, stderr = proc.communicate()
         exc.output, exc.stderr = stdout, stderr
+        raise
+    except BaseException:
+        terminate(proc)
+        proc.wait()
         raise
     return subprocess.CompletedProcess(list(cmd), proc.returncode, stdout, stderr)
 

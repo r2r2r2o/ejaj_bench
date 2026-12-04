@@ -23,34 +23,51 @@ Poziom E (easy). Plik wygenerowany w podziale P3
 from __future__ import annotations
 
 from localbench.tasks import Task, register
+from localbench.answer_fields import presentation_text
+from localbench.util import fold_diacritics
 import re
 
 def _idempotent(text: str) -> tuple[float, str]:
-    # F0489: bezwarunkowe „PATCH: tak" to błąd (metoda nie jest idempotentna
-    # z definicji) — wymagana kwalifikacja (zależy/warunkowo/nie zawsze).
-    body = (text or "").lower()
-    m_patch = re.search(r"patch\s*:\s*tak\b", body)
-    patch_tak = m_patch is not None
-    kw = ("zależ", "zalez", "warunk", "nie zawsze", "może być",
-          "moze byc", "merge patch", "json merge", "json patch",
-          "przyrostow", "z definicji")
-    patch_kw = any(k in body for k in kw)
-    # Kwalifikator musi stać PRZY „PATCH: tak" (okno ±80) — odległe „zależy"
-    # ze śmiecia nie legalizuje bezwarunkowego tak (dryf testu śmieciowego).
-    kw_blisko = (m_patch is not None and any(
-        k in body[max(0, m_patch.start() - 80):m_patch.end() + 80] for k in kw))
-    patch_ok = (patch_kw and not patch_tak) or (patch_tak and kw_blisko)
-    checks = {
-        "GET tak": re.search(r"get:\s*tak", body) is not None,
-        "POST nie": re.search(r"post:\s*nie", body) is not None,
-        "PUT tak": re.search(r"put:\s*tak", body) is not None,
-        "DELETE tak": re.search(r"delete:\s*tak", body) is not None,
-        "PATCH warunkowo": patch_ok,
-    }
-    score = sum(checks.values()) / len(checks)
-    if patch_tak and not kw_blisko:
-        score = min(score, 0.5)  # bezwarunkowe „PATCH: tak" to sedno błędu
-    return round(score, 2), " | ".join(f"{k}={'ok' if v else 'NIE'}" for k, v in checks.items())
+    body = fold_diacritics(presentation_text(text).casefold())
+    fields = list(re.finditer(r'\b(get|post|put|patch|delete)[ \t]*:[ \t]*', body))
+    expected = {'get': 'tak', 'post': 'nie', 'put': 'tak', 'delete': 'tak'}
+    if len(fields) != 5 or {m[1] for m in fields} != {*expected, 'patch'}:
+        return 0., 'wymagane osobne, jednoznaczne werdykty dla pięciu metod'
+    explanations = []
+    for i, match in enumerate(fields):
+        end = fields[i + 1].start() if i + 1 < len(fields) else len(body)
+        field = body[match.end():end].strip(' \r\n\t,;')
+        if match[1] == 'patch':
+            verdict = re.match(r'(zalezy|warunkowo|nie)\b', field)
+            if not verdict or re.match(r'\s*(?:/|lub\b|albo\b)', field[verdict.end():]):
+                return 0., 'PATCH nie gwarantuje idempotencji'
+            tail = field[verdict.end():]
+            if verdict[1] == 'nie' and re.match(r'^\s*[,]?\s*nigdy\s*(?:[.!?]|$)', tail):
+                return 0., 'PATCH nie gwarantuje idempotencji, ale jej nie wyklucza'
+            explanations.extend(re.split(r'[.!?]+', field))
+        else:
+            part = re.fullmatch(r'(tak|nie)(?:\.[ \t\r\n]*(.*))?', field, re.S)
+            if not part or part[1] != expected[match[1]]:
+                return 0., 'błędny werdykt dla ' + match[1].upper()
+            # Prose within another method's field is not a PATCH explanation
+            # unless it mentions PATCH. Unlabelled prose can follow the list.
+            for sentence in re.split(r'[.!?]+', part[2] or ''):
+                if re.search(r'\bpatch\b', sentence) or (i == len(fields) - 1 and not re.search(
+                    r'\b(?:get|post|put|delete|odczyt\w*|usuwani\w*)\b', sentence,
+                )):
+                    explanations.append(sentence)
+    no_exception = (r'\bnigdy\s+(?:nie\s+)?(?:jest|bywa|bedzie|moze\s+byc)\s+idempotent|'
+                    r'\bzawsze\s+nieidempotent|\bnie\s+moze\s+byc\s+idempotent')
+    correct = False
+    for explanation in explanations:
+        if re.search(no_exception, explanation):
+            return 0., 'PATCH może być idempotentny zależnie od skutku'
+        operation = re.search(r'\b(?:semantyk|dokument|merge|ustaw|przyrost|zwieksz|dopis|licznik)\w*', explanation)
+        effect = re.search(r'\b(?:stan|skutek|efekt)\w*', explanation)
+        repeat = re.search(r'\b(?:powtorz|powtarz|ponow|identyczn|kolejn|kazdym\s+razem)\w*', explanation)
+        depends = re.search(r'\bzalezy\s+od\s+(?:\w+\s+){0,3}operac\w*', explanation)
+        correct = correct or bool(operation or (effect and repeat) or depends)
+    return float(correct), 'idempotencja PATCH zależy od skutku ponawianej operacji'
 
 _T: list[Task] = [
     Task(

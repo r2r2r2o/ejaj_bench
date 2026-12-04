@@ -31,9 +31,12 @@ _T: list[Task] = [
         key="kod-liczby-rzymskie", domain="kod", level=2, lang="pl",
         title="Liczby rzymskie w obie strony",
         prompt=(
-            "Napisz `to_roman(n)` (1..3999 -> string) i `from_roman(s)` (z powrotem).\n" + PY_ONLY
+            "Napisz `to_roman(n)` (1..3999 -> string) i `from_roman(s)` (z powrotem). "
+            "Użyj współczesnego kanonicznego zapisu rzymskiego z notacją odejmującą. "
+            "Wejście `from_roman` jest w tym zapisie.\n" + PY_ONLY
         ),
         max_tokens=900, kind="code",
+        python_require_single_block=True,
         test_code="""
 def _test():
     cases = {1:'I',4:'IV',9:'IX',40:'XL',90:'XC',400:'CD',900:'CM',1994:'MCMXCIV',2024:'MMXXIV',3999:'MMMCMXCIX'}

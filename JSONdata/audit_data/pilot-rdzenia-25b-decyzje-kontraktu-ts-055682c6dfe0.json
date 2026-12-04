@@ -1,0 +1,74 @@
+{
+  "schema": "localbench-core-pilot-contract-decisions-v1",
+  "scope": "review_candidate",
+  "previous_set": "ts-0d217e3662f1",
+  "current_set": "ts-055682c6dfe0",
+  "blind_review_sha256": "09d733e56b5a47bfd44139c9cfca2cf68f6c4d4f54c7ef6534d24d6ac827f925",
+  "replay_sha256": "eff8d421cf1d444db736aaaadfdf990bc704c10b37cb48e53dc064cda1b1073c",
+  "decisions": [
+    {
+      "key": "stat-odchylenie",
+      "id": "reference",
+      "decision": "superseded_reference",
+      "reason": "Wartość jest poprawna, ale wzorzec nie podaje dwóch miejsc dziesiętnych wymaganych już w zamrożonym poleceniu.",
+      "frozen_answer_score_under_current_contract": 0.0,
+      "current_answer_score": 1.0
+    },
+    {
+      "key": "prob-urny-bayes",
+      "id": "reference",
+      "decision": "superseded_reference",
+      "reason": "Obliczony ułamek jest poprawny, ale samo P pomija warunek wymagany w formacie odpowiedzi.",
+      "frozen_answer_score_under_current_contract": 0.0,
+      "current_answer_score": 1.0
+    },
+    {
+      "key": "stat-h-pvalue-to-nie-szanse",
+      "id": "reference",
+      "decision": "superseded_reference",
+      "reason": "20 testów nie gwarantuje dokładnie jednego odrzucenia. Wartość oczekiwana jednego odrzucenia wymaga 20 prawdziwych hipotez zerowych i rzeczywistego prawdopodobieństwa odrzucenia 0,05 dla każdej z nich.",
+      "frozen_answer_score_under_current_contract": 0.0,
+      "current_answer_score": 1.0
+    },
+    {
+      "key": "prob-h-moneta-pamieta-historie",
+      "id": "reference",
+      "decision": "full_but_replaced_for_clarity",
+      "reason": "Stary tekst podaje niezależność, 1/2 i poprawną nazwę błędu; niejednoznaczna dygresja o Monte Carlo nie odwraca odpowiedzi. Skrócono wzorzec, zachowując ślepy werdykt jako osobną ocenę.",
+      "frozen_answer_score_under_current_contract": 1.0,
+      "current_answer_score": 1.0
+    },
+    {
+      "key": "en-h-countable",
+      "id": "reference",
+      "decision": "superseded_reference",
+      "reason": "Podanie samych grup rzeczownikowych nie jest podaniem poprawionej wersji całego zdania; wzorzec ma zachować także dużą ilość informacji i małą ilość porad.",
+      "frozen_answer_score_under_current_contract": 0.0,
+      "current_answer_score": 1.0
+    },
+    {
+      "key": "kod-json-flatten",
+      "id": "reference",
+      "decision": "superseded_reference",
+      "reason": "Pusty klucz obiektu jest poprawny. Sklejanie ścieżki musi odróżniać początek ścieżki od jej pustego składnika; sprawdza to nowa fixtura.",
+      "frozen_answer_score_under_current_contract": 0.0,
+      "current_answer_score": 1.0
+    },
+    {
+      "key": "kod-liczby-rzymskie",
+      "id": "wrong_four",
+      "decision": "reject_under_clarified_prompt",
+      "reason": "Polecenie teraz wprost wymaga kanonicznego zapisu odejmującego zgodnego z pierwotnymi testami. Nie rozstrzyga to dopuszczalności historycznego IIII w poprzednim poleceniu.",
+      "frozen_answer_score_under_current_contract": 0.0,
+      "current_answer_score": 0.0
+    },
+    {
+      "key": "sqlite-podstawy",
+      "id": "swapped_columns",
+      "decision": "reject_under_clarified_prompt",
+      "reason": "W nowym poleceniu wprost wskazano kolejność kolumn imie, pensja, zgodną z istniejącą fixturą. Nie mylić tego z kolejnością wierszy po pensji.",
+      "frozen_answer_score_under_current_contract": 0.0,
+      "current_answer_score": 0.0
+    }
+  ]
+}

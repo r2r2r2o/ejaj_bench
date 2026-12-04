@@ -1,0 +1,65 @@
+{
+  "schema": "localbench-core-pilot-selection-v1",
+  "scope": "review_candidate",
+  "excluded_pilot": {
+    "file": "pilot-rdzenia-24-karty.json",
+    "sha256": "8b4d492ca073faf08a329960a685b8fb2ec9e6e270c516e12e14d5f3e422dcab"
+  },
+  "groups": [
+    {
+      "stratum": "wynik_liczbowy",
+      "tasks": [
+        {"key": "mat-procent-odwrotny", "probe_focus": "Odwrócenie podwyżki zamiast odjęcia procentu od nowej podstawy; etykieta i jednostka."},
+        {"key": "mat-wyznacznik-3x3", "probe_focus": "Znak wyznacznika i niezależne metody: rozwinięcie oraz operacje wierszowe."},
+        {"key": "prob-bayes-test", "probe_focus": "Prawdopodobieństwo po dodatnim wyniku, nie czułość; procent i określona precyzja."},
+        {"key": "mat-vhard-1-mieszanie", "probe_focus": "Zachowanie ilości substancji; odróżnienie objętości dolanej wody od końcowej objętości."}
+      ]
+    },
+    {
+      "stratum": "pary_relacje",
+      "tasks": [
+        {"key": "en-phrasal", "probe_focus": "Jednowyrazowe odpowiedniki w odpowiedniej pozycji i czasie; dopuszczalne synonimy."},
+        {"key": "mat-bitowe", "probe_focus": "Przypisanie wartości do trzech oznaczonych konwersji; dwa wyniki występują też jako dane w innych polach."},
+        {"key": "pl-idiom-2", "probe_focus": "Jedno dopasowanie na etykietę; zamiana znaczeń i sprzeczne powtórzenie."},
+        {"key": "json-h-null-vs-brak", "probe_focus": "Jawna wartość null a brak klucza; identyczny wynik get, lecz różna semantyka aktualizacji."}
+      ]
+    },
+    {
+      "stratum": "format",
+      "tasks": [
+        {"key": "instr-3-slowa", "probe_focus": "Poprawna treść i dokładnie trzy słowa bez końcowej kropki; osobne kontrole formatu i znaczenia."},
+        {"key": "instr-h-zakaz-cyfr", "probe_focus": "Wynik słownie, wyjaśnienie i zakaz cyfr sięgający numeracji oraz dopisków."},
+        {"key": "instr-u-format-liczbowy", "probe_focus": "Przecinek i dwa miejsca dziesiętne w wyniku; odróżnienie wyniku od przykładu pułapki w wyjaśnieniu."},
+        {"key": "yaml-v-listy-wcięcia", "probe_focus": "Zagnieżdżona lista vs lista sąsiednia; poprawna struktura przedstawiona opisem lub równoważnym przykładem, bez wymagania kodu."}
+      ]
+    },
+    {
+      "stratum": "rozumowanie",
+      "tasks": [
+        {"key": "en-reading", "probe_focus": "Przyczyna źródłowa z tekstu zamiast objawu, czasu wdrożenia lub rollbacku."},
+        {"key": "logika-blad-wnioskowania", "probe_focus": "Właściwa nazwa afirmacji następnika; myląca zamiana z negacją poprzednika."},
+        {"key": "wniosk-h-konieczny-czy-wystarczajacy", "probe_focus": "Dwa różne werdykty dla jeśli i tylko jeśli, przypisane do właściwego zdania."},
+        {"key": "log-dowod-wprost", "probe_focus": "Trzy kroki dowodu nie wprost; odróżnienie kontrapozycji od nieuzasadnionego odwrócenia implikacji."}
+      ]
+    },
+    {
+      "stratum": "odpowiedz_otwarta",
+      "tasks": [
+        {"key": "en-idiom", "probe_focus": "Znaczenie idiomu i zgodny przykład zawodowy; idiom w kontekście dosłownym lub o przeciwnym sensie."},
+        {"key": "rest-v-201-202", "probe_focus": "Kod rozpoczęcia, adres monitorowania i przejścia stanu; link w treści vs w nagłówku."},
+        {"key": "pl-v-imieslow", "probe_focus": "Tożsamość wykonawcy i dwie różne poprawki; błąd zachowany po powierzchownej zmianie."},
+        {"key": "json-v-schema-warunkowy", "probe_focus": "Warunek uwzględniający obecność pola sterującego oraz zamknięcie obiektu przy składaniu schematów."}
+      ]
+    },
+    {
+      "stratum": "wykonanie",
+      "tasks": [
+        {"key": "kod-bisekcja", "probe_focus": "Puste dane, skrajne indeksy i brak elementu; dopuszczalny dowolny trafiony indeks przy duplikatach, jeśli kontrakt go nie zawęża."},
+        {"key": "kod-parser-csv", "probe_focus": "Przecinek w cudzysłowie, podwojony cudzysłów oraz puste pola, w tym na końcu."},
+        {"key": "kod-lru", "probe_focus": "Odczyt i aktualizacja zmieniają kolejność użycia; rozróżnienie LRU od FIFO."},
+        {"key": "dane-sql-cte", "probe_focus": "Maksimum na klienta zamiast maksimum globalnego; uzgodnić regułę remisu przed oceną negatywu."},
+        {"key": "xml-xpath", "probe_focus": "Przecięcie filtrów gatunku i roku; dodać graniczny rok 1960 i niezależne przykłady obu filtrów."}
+      ]
+    }
+  ]
+}

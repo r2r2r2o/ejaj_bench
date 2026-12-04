@@ -19,7 +19,7 @@ import tempfile
 import time
 from pathlib import Path
 
-from localbench.client import LLMError
+from localbench.infra import GradingInfrastructure
 from localbench.isolated_worker import WorkerUnavailable, terminate
 from localbench.sandbox import (_clean_env, _limits_kwargs, require_host_isolation,
                        worker_spawn, DEFAULT_MEMORY_MB)
@@ -29,7 +29,7 @@ from localbench.sandbox import (_clean_env, _limits_kwargs, require_host_isolati
 # niezależnie (osobny opis pliku), bo fd 3/4 są współdzielone przez fork
 # i ich blokowanie by nie działało. Kandydat omijający stub nie ma tej
 # gwarancji; usunięcie lockfile szkodzi tylko jemu samemu.
-STUB = r'''import fcntl,json,os,subprocess,sys
+STUB = r'''import fcntl,json,os,sys,tempfile
 req=json.dumps({'args':sys.argv[1:]},ensure_ascii=False,separators=(',',':')).encode()+b'\n'
 if len(req)>8192: sys.exit(4)
 try: lock=os.open('.gh-broker.lock',os.O_CREAT|os.O_RDWR,0o600)
@@ -61,8 +61,14 @@ for i,a in enumerate(args):
  if a in ('--jq','-q') and i+1<len(args): expr=args[i+1]
  if a.startswith('--jq='): expr=a.split('=',1)[1]
 if expr is not None:
- p=subprocess.run(['jq','-r',expr],input=data,text=True,capture_output=True)
- sys.stdout.write(p.stdout);sys.stderr.write(p.stderr);sys.exit(p.returncode)
+ # Feed jq from private temporary storage and replace the shim, not fork it.
+ with tempfile.TemporaryFile(dir='/tmp') as source:
+  source.write(data.encode('utf-8'))
+  source.seek(0)
+  if source.fileno()==0: os.set_inheritable(0,True)
+  else: os.dup2(source.fileno(),0)
+  os.close(3);os.close(4)
+  os.execvp('jq',['jq','-r',expr])
 sys.stdout.write(data)
 '''
 
@@ -123,30 +129,37 @@ def run_candidate(script: str, toml: str, *, timeout_s: float=30.) -> tuple[bool
     multipleksacji i kod omijający stub nie ma gwarancji parowania.
     """
     refusal=require_host_isolation()
-    if refusal:raise LLMError('INFRASTRUKTURA: '+refusal.get('output','brak izolacji'))
+    if refusal:raise GradingInfrastructure(refusal.get('output','brak izolacji'))
     with tempfile.TemporaryDirectory(prefix='lb-gh-broker-') as tmp:
         root=Path(tmp)
         (root/'candidate.sh').write_text(script,encoding='utf-8')
         (root/'gh_stub.py').write_text(STUB,encoding='utf-8')
         # fd 3/4 to te same kanały stdin/stdout uruchomionego workera; nie są
         # nowymi deskryptorami hosta dodanymi przez pass_fds.
+        # Funkcja działa także po zmianie PATH lub na noexec. Zewnętrzna
+        # powłoka nie musi żyć przez cały czas działania skryptu.
         harness=('exec 3<&0 4>&1; '
-                 'gh() { python3 gh_stub.py "$@"; }; export -f gh; '
-                 'bash --noprofile --norc candidate.sh > candidate.out; exit $?')
+                 'export LOCALBENCH_GH_STUB="$PWD/gh_stub.py"; '
+                 'gh() { python3 "$LOCALBENCH_GH_STUB" "$@"; }; export -f gh; '
+                 'exec bash --noprofile --norc candidate.sh > candidate.out')
         try:
+            # The worker may start the candidate just before sending readiness.
+            # Do not let its stderr enter a startup error or hold up the broker.
             proc=worker_spawn(['bash','--noprofile','--norc','-c',harness],cwd=tmp,
                               stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,
                               env=_clean_env(),**_limits_kwargs(DEFAULT_MEMORY_MB))
-        except (WorkerUnavailable,OSError) as exc:raise LLMError('INFRASTRUKTURA: '+str(exc)) from exc
+        except (WorkerUnavailable,OSError) as exc:raise GradingInfrastructure(str(exc)) from exc
+        stdin,stdout=proc.stdin,proc.stdout
+        assert stdin is not None and stdout is not None
         deadline=time.monotonic()+timeout_s
         buffer=bytearray();good=0;total=0;reason='ok'; rc=None
         try:
             while True:
                 left=deadline-time.monotonic()
                 if left<=0:reason='timeout';break
-                ready,_,_=select.select([proc.stdout],[],[],left)
+                ready,_,_=select.select([stdout],[],[],left)
                 if not ready:reason='timeout';break
-                chunk=os.read(proc.stdout.fileno(),4096)
+                chunk=os.read(stdout.fileno(),4096)
                 if not chunk:break
                 buffer.extend(chunk)
                 if len(buffer)>16384:reason='zbyt duży protokół';break
@@ -157,7 +170,7 @@ def run_candidate(script: str, toml: str, *, timeout_s: float=30.) -> tuple[bool
                     try:reply=_response(json.loads(line),toml)
                     except (ValueError,TypeError,UnicodeError,RecursionError):reply={'ok':False}
                     if reply.get('ok'):good+=1
-                    try:proc.stdin.write(json.dumps(reply,ensure_ascii=False).encode()+b'\n');proc.stdin.flush()
+                    try:stdin.write(json.dumps(reply,ensure_ascii=False).encode()+b'\n');stdin.flush()
                     except (BrokenPipeError,OSError,ValueError):reason='kanał zamknięty';break
                 if reason!='ok':break
             if buffer and reason=='ok':reason='niepełny protokół'
@@ -170,7 +183,7 @@ def run_candidate(script: str, toml: str, *, timeout_s: float=30.) -> tuple[bool
             terminate(proc)
             try:proc.wait(timeout=5)
             except subprocess.TimeoutExpired:pass
-            for stream in (proc.stdin,proc.stdout):
+            for stream in (stdin,stdout):
                 try:stream.close()
                 except OSError:pass
         if reason!='ok' or rc!=0:return False,'',good,reason if reason!='ok' else f'kod {rc}'

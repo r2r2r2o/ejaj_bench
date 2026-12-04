@@ -35,12 +35,15 @@ _T: list[Task] = [
             "alfabetycznie, grupy posortowane po pierwszym elemencie).\n" + PY_ONLY
         ),
         max_tokens=800, kind="code",
+        python_require_single_block=True,
         test_code="""
 def _test():
     r = group_anagrams(['eat','tea','tan','ate','nat','bat'])
     assert r == [['ate','eat','tea'], ['bat'], ['nat','tan']], r
     assert group_anagrams([]) == []
     assert group_anagrams(['a','a']) == [['a','a']]
+    # Ten sam zbiór liter nie oznacza tych samych krotności.
+    assert group_anagrams(['aab', 'aba', 'abb', 'bab', 'baa']) == [['aab', 'aba', 'baa'], ['abb', 'bab']]
     print('PASS')
 
 _test()

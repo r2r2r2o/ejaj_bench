@@ -44,6 +44,15 @@ CAPABILITY_GROUPS: tuple[tuple[str, frozenset[str]], ...] = (
 
 ABSTENTION_DOMAINS = frozenset({"adversarial", "anomalie", "bledy", "wnioskowanie"})
 
+# Te zadania nadal oceniają otwartą odpowiedź według rubryki. Dedykowany
+# evaluator nie udostępnia grup słów kluczowych niezbędnych do starej heurystyki.
+_TEXT_RUBRIC_KEYS = frozenset({
+    'instr-u-format-liczbowy', 'instr-v-stala-dlugosc', 'json-h-null-vs-brak', 'json-v-schema-warunkowy',
+    'log-dowod-wprost', 'log-obwod-bramki', 'rest-v-201-202', 'stat-odchylenie', 'yaml-v-listy-wcięcia',
+    'yaml-h-norweski',
+    'en-h-countable', 'prob-h-moneta-pamieta-historie', 'stat-h-pvalue-to-nie-szanse',
+})
+
 # Po ręcznym osądzeniu promptu i wzorca: te zadania mają rozstrzygalne,
 # merytoryczne odpowiedzi; samo wystąpienie frazy „nie da się” lub domena
 # adversarial nie oznaczają braku odpowiedzi. Reszta nadal niezweryfikowana.
@@ -90,7 +99,7 @@ def klasyfikuj_verifier(task: Any) -> VerifierKind:
         return VerifierKind.ABSTENTION
     if getattr(ev, "kind", None) == "numeric":
         return VerifierKind.STRUCTURED
-    if getattr(ev, "requires", None):
+    if getattr(ev, "requires", None) or getattr(task, "key", None) in _TEXT_RUBRIC_KEYS:
         return VerifierKind.RUBRIC_JUDGE
     return VerifierKind.CONSISTENCY
 

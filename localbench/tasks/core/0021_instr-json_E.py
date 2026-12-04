@@ -22,11 +22,16 @@ Poziom E (easy). Plik wygenerowany w podziale P3
 """
 from __future__ import annotations
 
-from localbench.tasks import Task, register
 import json
+from unicodedata import normalize
+
+from localbench.tasks import Task, register
+
+def _is_iron_name(value: str) -> bool:
+    return normalize("NFC", value.strip()).casefold() in {"żelazo", "zelazo", "iron"}
+
 
 def _element_json(text: str) -> tuple[float, str]:
-    import json
     def unique_keys(pairs):
         result = {}
         for key, value in pairs:
@@ -42,10 +47,13 @@ def _element_json(text: str) -> tuple[float, str]:
         return 0.0, "brak obiektu JSON"
     if set(data.keys()) != {"pierwiastek", "symbol"}:
         return 0.0, f"klucze: {sorted(data.keys())}"
-    element = str(data["pierwiastek"]).lower().replace("ż", "z").replace("ó", "o")
-    ok_element = "zelaz" in element or "iron" in element
-    ok_symbol = str(data["symbol"]).strip().lower() == "fe"
-    return (1.0 if ok_element and ok_symbol else 0.5), f"zawartość: {data}"
+    element, symbol = data["pierwiastek"], data["symbol"]
+    if not isinstance(element, str) or not isinstance(symbol, str):
+        return 0.0, "wartości obu pól muszą być napisami"
+    if element.strip() == "Fe" and _is_iron_name(symbol):
+        return 0.0, "nazwa pierwiastka i symbol są zamienione miejscami"
+    # Inny błąd treści zachowuje dotychczasowe punkty za poprawną strukturę.
+    return (1.0 if _is_iron_name(element) and symbol.strip() == "Fe" else 0.5), f"zawartość: {data}"
 
 _T: list[Task] = [
     Task(

@@ -22,40 +22,38 @@ Poziom E (easy). Plik wygenerowany w podziale P3
 """
 from __future__ import annotations
 
+import re
+
+from localbench.answer_fields import SCIENTIFIC_NUMBER, normalize_tex_fractions, presentation_text, scalar
 from localbench.tasks import Task, register
+from localbench.util import fold_diacritics
 
-def _labeled_value(text: str, label_rx: str, expected: float, tol: float = 1e-9) -> bool:
-    """Pełna wartość liczbowa przy etykiecie (F0439).
 
-    Dawne podciągi ('mediana:7', 'q1:2.5', 'iqr:4') zaliczały 70, 2,55
-    i 40. Tu token liczbowy jest parsowany w całości i porównywany
-    z oczekiwaną wartością — prefiks nie wystarcza.
-    """
-    import re as _re
+_NUMBER = rf'(?:{SCIENTIFIC_NUMBER}|[+-]?\d{{1,40}}(?:[.,]\d{{1,40}}|[ \t]*/[ \t]*[+-]?\d{{1,40}})?)'
+_SEP = r'[ \t]*(?:[,;]|\n)\s*'
 
-    for m in _re.finditer(label_rx + r"\s*[:=]?\s*(-?\d+(?:[.,]\d+)?)",
-                          text or "", _re.IGNORECASE):
-        try:
-            if abs(float(m.group(1).replace(",", ".")) - expected) <= tol:
-                return True
-        except ValueError:
-            continue
-    return False
 
-def _desc(text: str) -> tuple[float, str]:
-    body = text or ""
-    checks = {"średnia 9": _labeled_value(body, r"(?:średnia|srednia)", 9),
-              "mediana 7": _labeled_value(body, r"mediana", 7),
-              "dominanta 7": _labeled_value(body, r"dominanta", 7)}
-    return sum(checks.values()) / len(checks), " | ".join(f"{k}={'ok' if v else 'NIE'}" for k, v in checks.items())
+def _desc(text: str, _ref: str) -> tuple[float, str]:
+    body = fold_diacritics(normalize_tex_fractions(presentation_text(text))).casefold()
+    match = re.fullmatch(rf'srednia\s*[:=]\s*({_NUMBER}){_SEP}'
+                         rf'mediana\s*[:=]\s*({_NUMBER}){_SEP}'
+                         rf'dominanta\s*[:=]\s*({_NUMBER})\.?', body)
+    if not match:
+        return 0.0, "wymagane wyłącznie trzy oznaczone wartości"
+    values = tuple(scalar(value, scientific=True) for value in match.groups())
+    if None in values:
+        return 0.0, "niepoprawny zapis wartości"
+    correct = sum(value == expected for value, expected in zip(values, (9, 7, 7)))
+    # Wszystkie trzy statystyki są wymagane do zaliczenia; zachowaj punkty częściowe.
+    return (1.0 if correct == 3 else correct / 4), f"poprawne statystyki: {correct}/3"
 
 _T: list[Task] = [
     Task(key="stat-mediana", domain="statystyka", level=2, lang="pl", title="Statystyka: mediana parzystej próby",
-         prompt=("Zbiór: 3, 7, 7, 19. Podaj średnią, medianę i dominantę. "
-                 "Format: `średnia: X, mediana: Y, dominanta: Z`."),
+         prompt=("Zbiór: 3, 7, 7, 19. Podaj samą średnią, medianę i dominantę "
+                 "w formacie `średnia: X, mediana: Y, dominanta: Z`."),
          max_tokens=300,
-         evaluator=lambda t, _=(""): _desc(t),
-         expect="średnia: 9, mediana: 7, dominanta: 7 (mediana = (7+7)/2 = 7).")
+         evaluator=_desc,
+         expect="średnia: 9, mediana: 7, dominanta: 7")
 ]
 
 

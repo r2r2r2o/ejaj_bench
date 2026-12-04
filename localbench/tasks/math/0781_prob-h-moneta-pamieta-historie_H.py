@@ -22,8 +22,25 @@ Poziom H (hard). Plik wygenerowany w podziale P3
 """
 from __future__ import annotations
 
+import re
+
 from localbench.tasks import Task, register
-from localbench.static_eval import must_have
+from localbench.util import fold_diacritics
+
+_REFERENCE = ('Rzuty rzetelną monetą są niezależne, więc pięć orłów nie zmienia szansy reszki '
+              'w następnym rzucie: nadal wynosi 1/2. Przekonanie, że seria musi się teraz wyrównać, '
+              'to błąd gracza, zwany też błędem hazardzisty.')
+
+
+def _independent_toss(text: str, _ref: str = '') -> tuple[float, str]:
+    body = fold_diacritics((text or '').casefold())
+    independence = re.search(r'\bniezalezn\w*|nie\s+(?:ma\s+pamieci|wplywa|zmienia|zalezy)', body)
+    half = re.search(r'\breszk\w*[^.!?;\n]{0,90}(?:1\s*/\s*2\b|0[,.]5\b|\b50\s*%|jednej\s+drugiej|'
+                     r'polow\w*|tyle\s+samo|nie\s+zmienia)', body)
+    fallacy = re.search(r'\bblad\s+(?:gracza|hazardzisty)|\bgambler[’\']s\s+fallacy', body)
+    higher = re.search(r'\breszk\w*\s+(?:jest\s+(?:juz\s+)?bardziej\s+prawdopodobna|'
+                       r'(?:teraz\s+)?(?:wzrasta|rosnie)\b)', body)
+    return float(bool(independence and half and fallacy and not higher)), 'wymagane: niezależność, niezmienna szansa i błąd gracza'
 
 _T: list[Task] = [
     Task(key="prob-h-moneta-pamieta-historie", domain="probabilistyka", level=4,
@@ -35,27 +52,7 @@ _T: list[Task] = [
                  "błąd statystyczny się za nim kryje."
              ),
              max_tokens=700,
-             evaluator=must_have([
-                 ["niezależn", "niezalezn", "niezależnoś", "niezaleznos"],
-                 ["1/2", "0,5", "połow", "polow", "50%", "tyle samo"],
-                 ["gracz", "gambler", "monte carlo", "błąd gracza", "blad gracza"],
-                 ["historia", "przeszłoś", "przeszlosc", "poprzedz", "nie wpływa", "nie wplywa", "nie pamięta"],
-                 ["prawa wielkich", "prawo wielkich", "wyrówna", "wyrowna", "zbieg", "proporcj"],
-             ]),
-             solution=(
-                 "Rzuty są NIEZALEŻNE: moneta nie ma pamięci, więc prawdopodobieństwo reszki w "
-                 "szóstym rzucie to nadal 1/2 (50%) — dokładnie TYLE SAMO, co w pierwszym. "
-                 "Rozumowanie „teraz należy się reszka” to BŁĄD GRACZA (gambler's fallacy / "
-                 "fałszywa wiara w prawo serii, mylona z Monte Carlo). HISTORIA pięciu orłów nie "
-                 "WPŁYWA na następny rzut, bo moneta nie ma stanu. Prawo wielkich liczb mówi o "
-                 "proporcji w długiej serii (nadwyżka się rozmywa, bo przybywa rzutów), a NIE o "
-                 "tym, że kolejne rzuty muszą WYRÓWNAĆ wynik — proporcja zbiega, liczby nie. "
-                 "Uczciwe zastrzeżenie: jeśli wyników jest tak dużo, że aż podejrzane, sensowne "
-                 "pytanie brzmi „czy moneta jest rzetelna”, nie „co wypadnie”."
-             ),
-             expect="""Rzuty niezależne, nadal 1/2; błąd gracza; prawo wielkich liczb dotyczy proporcji, nie wyrównywania liczb.
-
-Dodatkowo, pojęcia kluczowe w tej odpowiedzi: historia, przeszłoś, przeszlosc, poprzedz, nie wpływa, nie wplywa, nie pamięta.""")
+             evaluator=_independent_toss, solution=_REFERENCE, expect=_REFERENCE)
 ]
 
 

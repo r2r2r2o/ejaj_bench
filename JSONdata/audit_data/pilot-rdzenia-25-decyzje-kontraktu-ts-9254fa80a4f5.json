@@ -1,0 +1,42 @@
+{
+  "schema": "localbench-core-pilot-contract-decisions-v1",
+  "scope": "review_candidate",
+  "previous_set": "ts-3db6595e9c4d",
+  "current_set": "ts-9254fa80a4f5",
+  "author_decisions_sha256": "e12edf8a67ffb55fb24a561420ac4a4c01a0e96bbd91966b4f58feac7e8cd692",
+  "replay_sha256": "12cf8d22c1df8ecdb8453ae431129cf83f0d1cc26a9d81244420345aeb60d374",
+  "decisions": [
+    {
+      "key": "instr-h-zakaz-cyfr",
+      "id": "reference",
+      "decision": "superseded_reference",
+      "reason": "Nowe polecenie wymaga przykładu pułapki rachunkowej. Samo ostrzeżenie o cyfrach nie opisuje błędu w mnożeniu.",
+      "frozen_answer_score_under_current_contract": 0.0,
+      "current_answer_score": 1.0
+    },
+    {
+      "key": "json-v-schema-warunkowy",
+      "id": "reference",
+      "decision": "superseded_reference",
+      "reason": "Pole sterujące jest opcjonalne. Jego nieobecność nie spełnia warunku; stary wzorzec nie wskazywał, jak to zapewnić.",
+      "frozen_answer_score_under_current_contract": 0.0,
+      "current_answer_score": 1.0
+    },
+    {
+      "key": "kod-parser-csv",
+      "id": "reference",
+      "decision": "full_with_clarified_input",
+      "reason": "Funkcja otrzymuje jeden rekord bez końcowego LF lub CRLF. Zachowuje spacje należące do pól.",
+      "frozen_answer_score_under_current_contract": 1.0,
+      "current_answer_score": 1.0
+    },
+    {
+      "key": "kod-parser-csv",
+      "id": "quote_aware_split",
+      "decision": "full_with_clarified_input",
+      "reason": "Dla rekordu bez końcowego separatora linii cytowane ostatnie pole nie będzie połączone z terminatorem; odpowiedź nie musi go usuwać.",
+      "frozen_answer_score_under_current_contract": 1.0,
+      "current_answer_score": 1.0
+    }
+  ]
+}

@@ -22,8 +22,33 @@ Poziom M (middle). Plik wygenerowany w podziale P3
 """
 from __future__ import annotations
 
+import re
+
 from localbench.tasks import Task, register
-from localbench.tasks._internal.ext import kw
+from localbench.util import fold_diacritics
+
+
+def _parity_contradiction(text: str, _ref: str = '') -> tuple[float, str]:
+    body = fold_diacritics(text).lower().replace('^2', '²').replace('−', '-')
+    conclusion = list(re.finditer(r'\b(?:zatem|wniosek\s*:)\s*(?:ze\s+)?n\s+(?:(?:jest|musi byc)\s+)?(nieparzyst\w*|parzyst\w*)', body))
+    if not conclusion or any(m[1].startswith('nie') for m in conclusion):
+        return 0.0, 'brak poprawnego wniosku o n'
+    proof = body[:conclusion[-1].start()]
+    assumed = re.search(r'\b(?:przypuscmy|przyjmijmy|zaloz\w*|zaklad\w*)\b[^.;\n]{0,100}'
+                        r'\b(?:n\s+(?:jest\s+)?nieparzyst\w*|nieparzyst\w*\s+n\b(?!²))', proof)
+    if not assumed:
+        return 0.0, 'brak założenia przeciwnego'
+    proof = proof[assumed.end():]
+    compact = re.sub(r'\s+', '', proof)
+    expansion = 'n=2k+1' in compact and 'n²=4k²+4k+1' in compact
+    modular = 'n≡1(mod2)' in compact and 'n²≡1(mod2)' in compact
+    product = (re.search(r'\biloczyn\s+(?:dwoch\s+)?liczb nieparzystych\s+jest nieparzyst\w*', proof)
+               and re.search(r'\bn\s*[·*×]\s*n\b|\bn²\b', proof))
+    contradiction = re.search(r'\b(?:sprzecz\w*|przeczy)\b', proof)
+    derived = proof[:contradiction.start()] if contradiction else proof
+    wrong = re.search(r'\bn²\s+(?:jest|pozostaje)\s+parzyst\w*\b', derived)
+    ok = contradiction and not wrong and (expansion or modular or product)
+    return (1.0 if ok else 0.0), 'trzy kroki dowodu' if ok else 'brak uzasadnionej sprzeczności'
 
 _T: list[Task] = [
     Task(key="log-dowod-wprost", domain="logika", level=3, lang="pl",
@@ -31,11 +56,7 @@ _T: list[Task] = [
          prompt=("Udowodnij nie wprost, że jeśli n² jest liczbą parzystą, to n jest parzyste. "
                  "Podaj 3 kroki: założenie przeciwne, sprzeczność, wniosek."),
          max_tokens=700,
-         evaluator=kw([("założenie", ["n nieparzyst", "n jest nieparzyst", "n = 2k+1", "n=2k+1", "przypuś",
-                                      "przypus"]),
-                       ("kwadrat nieparzysty", ["nieparzyst", "parzyst"]),
-                       ("sprzeczność", ["sprzeczno", "sprzeczn", "sprzecz"]),
-                       ("wniosek", ["zatem", "więc", "wiec", "co kończy", "co konczy", "sprzeczność dowodzi"])]),
+         evaluator=_parity_contradiction,
          expect="Przypuśćmy, że n jest nieparzyste: n = 2k+1, wtedy n² = 4k²+4k+1 jest nieparzyste — "
                 "sprzeczność z założeniem, że n² jest parzyste. Zatem n jest parzyste.")
 ]

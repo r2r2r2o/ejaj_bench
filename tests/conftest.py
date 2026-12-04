@@ -35,6 +35,10 @@ from fixture_paths import TEST_DATA
 # archiwalne 4713 testów nie może robić 3 dodatkowych wywołań modelu na zadanie.
 # Nowe testy v3 włączają warstwę jawnie przez monkeypatch.setenv(...).
 os.environ.setdefault("LOCALBENCH_V3", "0")
+# xdist creates several interpreters. Numerical imports in those interpreters
+# must not start a host-sized pool and consume the graders' shared UID budget.
+for _threads in ("OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS", "NUMEXPR_NUM_THREADS"):
+    os.environ[_threads] = "1"
 
 
 def pytest_addoption(parser):

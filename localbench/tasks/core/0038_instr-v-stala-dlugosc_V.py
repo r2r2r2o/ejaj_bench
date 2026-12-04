@@ -24,24 +24,33 @@ from __future__ import annotations
 
 from localbench.tasks import Task, register
 from localbench.util import fold_diacritics
-from localbench.static_eval import must_have
 import re
 
-def _siedem_slow_segregacja(base):
-    """Trzy zdania o odpadach po siedem słów oraz osobna porada; heurystyka tematu."""
-    import re
-    from localbench.util import fold_diacritics
-    word = re.compile(r"[^\W\d_]+(?:[-’'][^\W\d_]+)*", re.UNICODE)
-    topic = re.compile(r'\b(?:odpad|smieci|segreg|recykling|papier|tektur|plastik|butelk|puszk|szkl|sloik|pojemnik|kosz|bioodpad|tworzyw)\w*')
-    def _ev(text: str, reference: str = '') -> tuple[float, str]:
-        sentences = re.findall(r'[^.!?\n]+[.!?]', text or '')
-        valid = [s for s in sentences if len(word.findall(s)) == 7 and topic.search(fold_diacritics(s.lower()))]
-        score, detail = base(text, reference)
-        if len(valid) < 3:
-            return min(score, 0.5), 'wymagane trzy zdania o odpadach po siedem słów'
-        return score, detail
-    _ev.requires = base.requires
-    return _ev
+_WORD = re.compile(r"[^\W\d_]+(?:[-’'][^\W\d_]+)*")
+_TOPIC = re.compile(r'\b(?:odpad|smiec|segreg|recykling|papier|tektur|plastik|butelk|puszk|szkl|'
+                    r'sloik|pojemnik|kosz|bioodpad|tworzyw|bateri|ceramik)\w*')
+
+
+def _siedem_slow_segregacja(text: str, _ref: str = '') -> tuple[float, str]:
+    """Count the first three sentences; assess the separate advice, not a keyword quota."""
+    body = re.sub(r'(?m)^\s*(?:[-*•]|\d+[.)])[ \t]+', '', (text or '').strip())
+    first = re.match(r'(?:[^.!?]+[.!?]+){3}', body)
+    if not first:
+        return 0., 'wymagane trzy zdania o odpadach po siedem słów'
+    sentences = re.findall(r'[^.!?]+[.!?]+', first[0])
+    if any(len(_WORD.findall(s)) != 7 or not _TOPIC.search(fold_diacritics(s.casefold())) for s in sentences):
+        return 0., 'wymagane trzy zdania o odpadach po siedem słów'
+    tail = fold_diacritics(body[first.end():].casefold())
+    separated = re.match(r'[ \t]*\n|\s*(?:wyjasnienie|porada|kontrola dlugosci)\s*:', tail)
+    # Where there is a separate paragraph, it must start after exactly three sentences.
+    paragraphs = re.split(r'\n[ \t]*\n', body, maxsplit=1)
+    if not separated or (len(paragraphs) == 2 and paragraphs[0].strip() != first[0].strip()):
+        return 0., 'wyjaśnienie musi być oddzielone od trzech zdań'
+    count = re.search(r'\b(?:licz|zlicz|odlicz|przelicz|policz|liczb)\w*\s+(?:\w+\s+){0,3}slowa?\b', tail)
+    challenge = re.search(r'\b(?:najtrudn|trudnosc|wyzwan|problem)\w*[^.!?\n]*\b'
+                          r'(?:naturaln|szyk|sens|tresc|skladni|gramatyk|zachow|utrzym)\w*', tail)
+    correct = bool(count and challenge)
+    return float(correct), 'wyjaśnij sposób liczenia i wskaż trudność'
 
 _T: list[Task] = [
     Task(key="instr-v-stala-dlugosc", domain="instrukcje", level=5, tags=["statyczna"],
@@ -52,13 +61,7 @@ _T: list[Task] = [
                  "Osobno wyjaśnij, jak kontrolować długość i co jest najtrudniejsze."
              ),
              max_tokens=600,
-             evaluator=_siedem_slow_segregacja(must_have([
-                 ['liczy', 'odlicz', 'przelicz', 'policzyc', 'kontrola liczby'],
-                 ['interpunkcj', 'granic zdania', 'granicami zdan', 'kropka konczy'],
-                 ['spojnik', 'skrocic', 'dodac slowo', 'usunac slowo', 'poprawk'],
-                 ['sens', 'tresci', 'naturaln', 'skladni', 'zubaza'],
-                 ['iteracj', 'kilku prob', 'kilka prob', 'szkic', 'dopasow'],
-             ])),
+             evaluator=_siedem_slow_segregacja,
              solution=(
                  "Papier i tekturę wrzucaj do niebieskiego pojemnika.\n"
                  "Plastikowe butelki odkładaj do żółtego kosza zawsze.\n"

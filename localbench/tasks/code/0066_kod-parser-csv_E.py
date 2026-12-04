@@ -32,9 +32,11 @@ _T: list[Task] = [
         title="Parser CSV z cudzysłowami",
         prompt=(
             "Napisz `parse_csv(line)` dzielące linię CSV na pola. Obsłuż pola w cudzysłowach zawierające "
-            "przecinki i podwójne cudzysłowy (`\"\"` to jeden znak `\"`).\n" + PY_ONLY
+            "przecinki i podwójne cudzysłowy (`\"\"` to jeden znak `\"`). Argument zawiera jeden rekord "
+            "bez końcowego separatora linii LF lub CRLF; nie obcinaj spacji należących do pól.\n" + PY_ONLY
         ),
         max_tokens=900, kind="code",
+        python_require_single_block=True,
         test_code="""
 def _test():
     assert parse_csv('a,b,c') == ['a', 'b', 'c']
@@ -43,6 +45,7 @@ def _test():
     assert parse_csv(q + 'ma ' + q + q + 'cytat' + q + q + q + ',x') == ['ma ' + q + 'cytat' + q, 'x']
     assert parse_csv('') == ['']
     assert parse_csv('a,,c') == ['a', '', 'c']
+    assert parse_csv(' a ," b "') == [' a ', ' b ']
     print('PASS')
 
 _test()

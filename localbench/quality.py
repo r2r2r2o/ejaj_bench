@@ -16,7 +16,6 @@ import sqlite3
 import subprocess
 import sys
 import tempfile
-import threading
 import time
 
 from .client import LLMClient, LLMError, context_reset_confirmed
@@ -257,6 +256,24 @@ def _ocen_blok_python(task: Task, code: str) -> tuple[float, str]:
     return 1.0, result["output"][:600]
 
 
+def _single_code_fence(text: str, language: str) -> str | None:
+    lines = (text or '').replace('\r\n', '\n').replace('\r', '\n').split('\n')
+    first = next((i for i, line in enumerate(lines) if line.strip(' \t')), len(lines))
+    last = next((i for i in reversed(range(len(lines))) if lines[i].strip(' \t')), -1)
+    if last - first < 2:
+        return None
+    opening = re.fullmatch(rf'( {{0,3}})(`{{3,}})[ \t]*{re.escape(language)}[ \t]*', lines[first], re.I)
+    if not opening:
+        return None
+    padding, fence = opening.groups()
+    closing = re.compile(rf' {{0,3}}`{{{len(fence)},}}[ \t]*')
+    body = lines[first + 1:last]
+    if not closing.fullmatch(lines[last]) or any(map(closing.fullmatch, body)):
+        return None
+    # Markdown removes up to the opening indentation from each content line.
+    return '\n'.join(line[min(len(padding), len(line) - len(line.lstrip(' '))):] for line in body)
+
+
 def _evaluate(task: Task, text: str, cs_compile: bool = False) -> tuple[float, str]:
     """JEDYNY punkt dyspozycji oceny — tutaj tez obowiazuje polityka #90.
 
@@ -275,11 +292,15 @@ def _evaluate(task: Task, text: str, cs_compile: bool = False) -> tuple[float, s
         raise LLMError("INFRASTRUKTURA: " + _odmowa["output"])
 
     if task.kind == "code":
-        # MODEL NIE MUSI MIEĆ JEDNEGO BLOKU. Odpowiedź „najpierw złe podejście,
+        if task.python_require_single_block:
+            code = _single_code_fence(text, 'python')
+            if code is not None:
+                return _ocen_blok_python(task, code)
+            return 0.0, "wymagany jeden kompletny blok python bez dodatkowego tekstu"
+        # JEŚLI ZADANIE NIE WYMAGA JEDNEGO BLOKU: odpowiedź „najpierw złe podejście,
         # potem poprawne" albo „rozwiązanie + przykład użycia" ma kilka bloków;
         # `extract_code` bierze pierwszy, więc poprawny kod w drugim bloku dawał
-        # 0,00 (zmierzone: `kod-fizzbuzz` → `NameError: name 'fizzbuzz' is not
-        # defined`). Próbujemy KAŻDEGO bloku i bierzemy najlepszy wynik.
+        # 0,00. Próbujemy KAŻDEGO bloku i bierzemy najlepszy wynik.
         from .util import extract_all_codes
 
         bloki = extract_all_codes(text)
@@ -308,7 +329,12 @@ def _evaluate(task: Task, text: str, cs_compile: bool = False) -> tuple[float, s
         return najlepszy
 
     if task.kind in ("sql", "postgres"):
-        query = extract_sql(text)
+        if task.sql_require_single_block:
+            query = _single_code_fence(text, 'sql')
+            if query is None:
+                return 0.0, "wymagany jeden kompletny blok sql bez dodatkowego tekstu"
+        else:
+            query = extract_sql(text)
         if not query.strip():
             # Jednolity, konkretny powód. Wcześniej `sql` i `postgres` dawały
             # różne komunikaty („brak zapytania SQL” vs to samo z innej ścieżki),
@@ -774,6 +800,7 @@ def run_quality(
     # Stan WYKONANIA (nie planu) zostaje w orchestratorze — te liczniki są
     # mutowane po każdym zadaniu i nie mogą wejść do zamrożonego RunSpecu.
     records: list[dict] = []
+    parallel_kinds: dict[str, str | None] = {}
     model_errors = 0          # błędy MODELU/serwera (timeout, zerwane połączenie)
     infra_skips = 0           # POMINIĘCIA: brak kompilatora/node/PGlite
     slow_streak = 0
@@ -789,7 +816,6 @@ def run_quality(
     if progress and tasks:
         _progress_header()
 
-    _zapis_lock = threading.Lock()   # tryb równoległy pisze z wielu wątków
     # Diagnostyka dotyczy tylko zwrotów funkcji zapisu, nie dowodzi trwałości
     # fizycznej ani poprawności osobnego pliku RunSpec.
     checkpoint_diag = {"wlaczony": bool(checkpoint_path), "proby": 0,
@@ -854,12 +880,7 @@ def run_quality(
         if concurrency == 1:
             for index, task in enumerate(tasks, 1):
                 states[task.key] = "running"
-                # Wada #65: w trybie SERIALNYM `_run_one_task` nie było w try/except —
-                # wyjątek z ewaluatora (np. `PermissionError` na Windows, gdy
-                # antywirus trzyma `answer.exe`, albo `OSError` przy braku miejsca)
-                # przerywał CAŁĄ warstwę jakości. W trybie równoległym `fut.result()`
-                # był w try, więc ten sam błąd dawał rekord. Serial jest domyślny,
-                # więc najczęstsza konfiguracja była najsłabiej chroniona.
+                # Wyjątek jednego zadania nie przerywa warstwy jakości (#65).
                 try:
                     rec = _wykonaj(task)
                 except Exception as exc:          # noqa: BLE001 — nie zabijamy przebiegu
@@ -884,74 +905,38 @@ def run_quality(
                 rec.pop("_infra", None)
                 _zapis(index, task, rec)
         else:
-            # ── tryb równoległy ────────────────────────────────────────────────
-            # Rekordy zapisujemy w kolejności ZADAŃ (nie ukończenia), żeby log i raport
-            # były deterministyczne mimo niedeterministycznego czasu odpowiedzi.
-            from concurrent.futures import CancelledError, ThreadPoolExecutor, as_completed
+            from .scheduling import run_parallel
 
-            # `pozycja` = numer zadania w `tasks`; sortujemy po nim na końcu, bo
-            # `records` zapełnia się w kolejności UKOŃCZENIA (niedeterministycznej).
-            # Bez sortowania raport z `--jobs 2` miał inną kolejność niż z `--jobs 1`,
-            # więc dwa przebiegi tego samego modelu nie dały się porównać wiersz po
-            # wierszu (diff pokazywał setki pozornych zmian). Komentarz niżej
-            # obiecywał determinizm, ale `wyniki` nigdy nie było wypełniane.
-            przerwano = False
-            with ThreadPoolExecutor(max_workers=concurrency, thread_name_prefix="lb-worker") as pula:
-                def _uruchom(t):
-                    with _zapis_lock:
-                        states[t.key] = "running"
-                    return _wykonaj(t, concurrency=concurrency)
+            def _odbierz(fut, index, task):
+                nonlocal model_errors, infra_skips, partial_abort
+                if states[task.key] != "running" and any(r["key"] == task.key for r in records):
+                    return  # checkpoint may have been interrupted after the record was appended
+                try:
+                    rec = dict(fut.result())
+                except Exception as exc:
+                    rec = _rekord_awarii(task, exc)
+                kind = rec.pop("_infra", None)
+                if task.key not in parallel_kinds:
+                    model_errors += int(kind == "llm")
+                    infra_skips += int(kind == "toolchain")
+                    parallel_kinds[task.key] = kind
+                if kind == "llm" and model_errors >= 3 * concurrency and not (settings_allow_continue or partial_abort):
+                    partial_abort = (f"Przerwano po {model_errors} błędach modelu "
+                                     f"(tryb równoległy, concurrency={concurrency})")
+                _zapis(index, task, rec)
 
-                przyszle = {pula.submit(_uruchom, task): (i, task)
-                            for i, task in enumerate(tasks, 1)}
-                for fut in as_completed(przyszle):
-                    i, task = przyszle[fut]
-                    try:
-                        rec = fut.result()
-                    except CancelledError:
-                        # ANULOWANE to nie błąd modelu. `cancel()` wywołujemy sami po
-                        # przekroczeniu progu błędów; wcześniej taki future trafiał do
-                        # `except Exception`, dostawał `_infra="llm"` i ZAWYŻAŁ
-                        # `model_errors` (czyli „model zawiódł” na zadaniu, którego
-                        # nawet nie wysłano). Nie zapisujemy go też do `wyniki` —
-                        # zadanie nie zostało wykonane, więc nie ma czego oceniać.
-                        przerwane_zadania.append(task.key)
-                        continue
-                    except Exception as exc:              # noqa: BLE001 — nie zabijamy przebiegu
-                        rec = _rekord_awarii(task, exc)
-                    if rec.get("_infra") == "llm":
-                        model_errors += 1
-                    elif rec.get("_infra") == "toolchain":
-                        infra_skips += 1
-                    rec.pop("_infra", None)
-                    # WYPISZ NA BIEŻĄCO. Wcześniej wiersz powstawał dopiero w pętli
-                    # „po wszystkich zadaniach” niżej — więc przy `--jobs 2` ekran stał
-                    # na nagłówku przez CAŁY przebieg (godziny przy 1455 zadaniach),
-                    # a potem wysypywał wszystkie wiersze naraz. Rekord i tak ląduje
-                    # w `wyniki[i]`, żeby kolejność w pliku była deterministyczna;
-                    # tutaj tylko raportujemy postęp.
-                    with _zapis_lock:
-                        _zapis(i, task, rec)
-                    if model_errors >= 3 * concurrency and not settings_allow_continue and not przerwano:
-                        przerwano = True
-                        partial_abort = (f"Przerwano po {model_errors} błędach modelu "
-                                         f"(tryb równoległy, concurrency={concurrency})")
-                        for f in przyszle:
-                            f.cancel()
-            # Rekordy zostały już dopisane do `records` na bieżąco, pod `_zapis_lock`.
-            # Pętla „uzupełniająca”, która tu wcześniej stała, była MARTWA: czytała
-            # `wyniki[i]`, którego nikt nigdy nie wypełniał. Po `cancel()` anulowane
-            # zadania po prostu nie mają rekordu — i tak ma być, bo nie wysłano ich
-            # do modelu. Ich liczbę podajemy w `summary["aborted_tasks"]`.
+            run_parallel(tasks, states, concurrency, _wykonaj, _odbierz, lambda: bool(partial_abort))
+            przerwane_zadania = [task.key for task in tasks if states[task.key] == "pending"]
             records.sort(key=lambda r: r.get("_pozycja", 10**9))
 
     except KeyboardInterrupt:
-        # ── #86: przerwany przebieg MUSI zostawić jawne stany ──
-        # Bez tego checkpoint znał tylko zadania ZAKOŃCZONE: `running`
-        # (zadanie w locie, które przerwał Ctrl+C) wyglądało identycznie jak
-        # `pending` (nigdy nie wysłane), a planowanych kluczy nie było wcale.
-        # Zapisujemy TYLKO przy przerwaniu — normalny przebieg nie dostaje
-        # drugiego zapisu po każdym zadaniu (byłoby ~3,5 GB I/O przy 1786).
+        if concurrency > 1:
+            records.sort(key=lambda r: r["_pozycja"])
+            model_errors = sum(parallel_kinds.get(r["key"]) == "llm" for r in records)
+            infra_skips = sum(parallel_kinds.get(r["key"]) == "toolchain" for r in records)
+            for record in records:
+                states[record["key"]] = state_for_record(record)
+        # Preserve both submitted and never-started tasks after interruption.
         if checkpoint_path:
             _zapisz_checkpoint(checkpoint_path, records, total, _nazwa_modelu,
                                model_errors, infra_skips,
@@ -965,9 +950,7 @@ def run_quality(
     for _rec in records:
         _ustaw_samoocene_narastajaco(_rec)
 
-    # `_pozycja` to szczegół implementacyjny sortowania — nie może wyciec do
-    # JSON-a ani do Markdowna, bo testy porównują rekordy słownik w słownik,
-    # a archiwalne przebiegi tego pola nie mają.
+    # Omit the private ordering field from public records.
     for rec in records:
         rec.pop("_pozycja", None)
 

@@ -73,6 +73,8 @@ Instalacja udostępnia też polecenie `localbench` w aktywnym środowisku. Przyk
 
 `--jobs` ustawia równoległość zadań jakościowych; do pomiaru szybkości używaj warstwy `speed`. Gdy `--jobs > 1`, harness pomija globalny reset kontekstu, by nie zakłócić innego zadania. To nie dowodzi niczego o stanie cache po stronie serwera. Do pomiaru referencyjnego ustaw `--jobs 1`.
 
+Na Linuksie generowanie odpowiedzi i ocena tekstowa mogą działać w wielu wątkach. Izolowane wykonania są kolejkowane na UID, także przy kilku uruchomieniach benchmarku: ich procesy i wątki dzielą limit systemowy. Oczekiwanie na worker nie zużywa limitu wykonania odpowiedzi. Po przerwaniu harmonogram nie wysyła kolejnych zadań i zachowuje oceny już rozpoczętych zadań, które ukończą się podczas zamykania puli.
+
 Bez własnego modelu możesz sprawdzić format raportu poleceniem `bash tools/demo_offline.sh --layers quality --task instr-json`. Demo używa atrap na portach loopback 18080–18082, zapisuje wynik w `results-demo/` i nadpisuje `models.demo.yaml`. Jeśli skrypt nie znajduje właściwego interpretera, wskaż go przez `PYTHON`. Wynik demo nie jest pomiarem modelu.
 
 ### Ustawienia przebiegu

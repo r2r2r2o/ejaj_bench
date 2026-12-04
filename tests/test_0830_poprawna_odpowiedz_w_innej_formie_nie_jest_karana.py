@@ -21,9 +21,7 @@ def test_poprawna_odpowiedz_w_innej_formie_nie_jest_karana():
         ("wniosk-h-sprzecznosc-warunkow",
          "- **Adam** — lekarz,\n- **Borys** — prawnik,\n- **Cezary** — inżynier.",
          ["adam", "borys", "cezary"]),
-        ("json-h-null-vs-brak",
-         'Obiekt z kluczem "a" ma wartość null; drugi to pusty obiekt bez żadnych kluczy.',
-         ["klucz"]),
+
         ("docker-v-siec-kontenerow",
          "kontenery komunikują się po nazwie usługi w tej samej sieci",
          ["nazwa"]),
@@ -44,4 +42,11 @@ def test_poprawna_odpowiedz_w_innej_formie_nie_jest_karana():
             if not any(trafienie(a, b) for a in grupa):
                 zle.append((key, prefiks, tekst[:40]))
     assert not zle, f"poprawna odpowiedź w innej formie nie trafiła: {zle}"
+
+    from localbench.quality import _evaluate
+    task = zadania['json-h-null-vs-brak']
+    answer = ('a) Obiekt z kluczem "a" ma wartość null; drugi to pusty obiekt bez żadnych kluczy. '
+              'b) W obu przypadkach get zwraca None. '
+              'c) Przy zapisie aktualizacji null usuwa pole, a brak pola zostawia je bez zmian.')
+    assert _evaluate(task, answer)[0] == 1
 

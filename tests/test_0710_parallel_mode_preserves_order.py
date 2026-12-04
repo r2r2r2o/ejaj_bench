@@ -27,7 +27,7 @@ def test_parallel_mode_preserves_order():
     from localbench.quality import run_quality
 
     src = inspect.getsource(run_quality)
-    assert "ThreadPoolExecutor" in src
+    assert "run_parallel(" in src
     assert 'records.sort(key=lambda r: r.get("_pozycja"' in src, "brak sortowania po numerze zadania"
     assert "for i in range(1, total + 1):" not in src, "martwa pętla wróciła"
     assert "concurrency" in src

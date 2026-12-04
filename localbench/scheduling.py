@@ -4,18 +4,18 @@ Ocena: „quality.py combines grading dispatch, **scheduling**, persistence,
 summaries and progress output" i „gradually extract scheduling/storage/
 presentation ... while preserving working behavior".
 
-Wyodrębniam wyłącznie **przygotowanie planu**: filtry rejestru, `interleave()`
-(kolejność zaplanowana), model ETA i płytko zamrożony `RunSpec` z jawnymi
-stanami. Przy równoległości faktyczna kolejność nadania może być inna, a po
-przerwaniu część zadań może wcale nie zostać wysłana. Pętla wykonania
-(serial/parallel, checkpoint po zadaniu, cancel) zostaje w `quality.run_quality()`.
+Przygotowanie planu, stany i ograniczona kolejka przekazująca wyniki
+koordynatorowi. Naliczanie wyników i zapis checkpointów pozostają w quality.
 
 `concurrency` musi być znormalizowane przed wywołaniem, bo wchodzi do
 `spec_id` (#86); różne ustawienia mogą wpływać na warunki porównania.
 """
 from __future__ import annotations
 
+from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
+from contextvars import copy_context
 from dataclasses import dataclass
+from threading import Event
 from typing import Any
 
 
@@ -91,3 +91,63 @@ def przygotuj_plan(*, model, settings, categories: list[str] | None,
 
     return Plan(tasks=tasks, eta=eta, spec=spec, states=states,
                 runspec_path=runspec_path, total=len(tasks), runspec_zapis_ok=zapis_ok)
+
+
+class _Undispatched(Exception):
+    """The pool accepted a callable, but the coordinator did not register it."""
+
+
+def run_parallel(tasks, states, concurrency, execute, collect, should_stop):
+    """Keep one submission per slot; only the coordinator mutates states."""
+    remaining = iter(enumerate(tasks, 1))
+    in_flight = {}
+    with ThreadPoolExecutor(max_workers=concurrency, thread_name_prefix="lb-worker") as pool:
+        def submit(item):
+            _, task = item
+            ready = Event()
+            accepted = False
+
+            def execute_registered():
+                ready.wait()
+                if not accepted:
+                    raise _Undispatched()
+                return execute(task, concurrency=concurrency)
+
+            # submit() can queue the callable before returning its Future.
+            # Never start work that Ctrl+C can hide from the checkpoint.
+            try:
+                future = pool.submit(copy_context().run, execute_registered)
+                in_flight[future] = item
+                states[task.key] = "running"
+                accepted = True
+                ready.set()
+            finally:
+                # Retry notification if the first set() was interrupted.
+                ready.set()
+
+        try:
+            while True:
+                while not should_stop() and len(in_flight) < concurrency:
+                    item = next(remaining, None)
+                    if item is None:
+                        break
+                    submit(item)
+                if not in_flight:
+                    return
+                done, _ = wait(in_flight, return_when=FIRST_COMPLETED)
+                for future in sorted(done, key=lambda f: in_flight[f][0]):
+                    collect(future, *in_flight[future])
+                    del in_flight[future]
+        except KeyboardInterrupt:
+            for future, (_, task) in in_flight.items():
+                if future.cancel():
+                    states[task.key] = "pending"
+            for future, (index, task) in in_flight.items():
+                if future.cancelled():
+                    continue
+                error = future.exception()
+                if isinstance(error, _Undispatched):
+                    states[task.key] = "pending"
+                elif not isinstance(error, KeyboardInterrupt):
+                    collect(future, index, task)
+            raise

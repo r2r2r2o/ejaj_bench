@@ -1,0 +1,74 @@
+# Walidowany rdzeń localbench — audyt wykonalności
+
+[Pilotaż 24 zadań i 168 prób](pilot-rdzenia-24.md) · [Druga partia: 25 kandydatów](pilot-rdzenia-25.md) · [Trzecia partia: 25 kandydatów](pilot-rdzenia-25b.md).
+
+**Rekomendacja:** wydzielić osobny, wersjonowany zestaw zadań jakości. Zacząć od 24 zadań pilotażowych, a po sprawdzeniu procesu dopuścić około 120 do `core-v1`. Nie nazywać rdzeniem ani katalogu `localbench/tasks/core/`, ani pierwszych 120 kluczy w rejestrze. Na razie audyt nie zatwierdza żadnego zadania: sprawdza mechanikę wyboru i pokazuje, jakie błędy przepuszcza obecna ocena.
+
+Po trzech pilotażach lista obejmuje **74 różnych kandydatów**, nie 74 dopuszczenia. Replaye dają **518/518 zgodnych prób** według aktualnych kontraktów (516 różnych par zadanie–odpowiedź) oraz **508/518 na zamrożonych tekstach**. Pozostałe dziesięć różnic to zastąpione wzorce. Następna bramka: niezależny zestaw prób niewidzianych przy naprawach i osobna decyzja dla każdego klucza. Dopiero po niej oceniać powiększenie listy i zdolność rozróżniania modeli.
+
+## Co jest, a czego brakuje
+
+- Rejestr w commicie `c3ad3e18703a8e79431428bfbcf525873b2fa676` ma 1786 unikatowych kluczy. Zbiory kluczy w obu wersjonowanych manifestach są identyczne z żywym rejestrem. Liczebność według **deklarowanego** trybu wykonania: `none` 1608, `always` 165, `if_cs_compile` 13. To nie jest pomiar gotowości żadnego z tych zadań ani narzędzi wykonawczych.
+- `manifest/tasks-manifest.json` identyfikuje treść i sygnatury rubryk; `manifest/task-spec-v3.json` zapisuje m.in. wymagania formatu, ścieżkę oceny i status kalibracji. Żaden nie jest listą dopuszczeń z dowodami niezależnej recenzji. [Istniejące regresje](../tests/test_2244_independently_adjudicated_answers.py) i `tools/audit_answers.py` dostarczają materiału do preselekcji, ale nie zastępują takiej listy.
+- Wbudowany audyt tych samych ośmiu kluczy: 49 prób, 5 zadań zgłoszonych jako problematyczne, kod wyjścia 1, bez pominięć infrastrukturalnych. Oznaczył `logika-sylogizm` i `instr-json` jako czyste. Oba dostały pełny wynik za konkretną błędną odpowiedź w sondzie poniżej. Zielony audyt mutacyjny nie jest kryterium przyjęcia.
+
+## Co pokazały ręcznie dobrane odpowiedzi
+
+[Pełny zapis sondy](../JSONdata/audit_data/walidacja-rdzenia-pilot.json) wiąże każdy przypadek z dokładnym promptem użytkownika, odpowiedzią i wynikiem z `localbench.quality._evaluate`. Sonda jest celowa, a nie losowa: 52 przypadki bazowe i 13 uzupełniających. Bez generowania odpowiedzi przez model i bez wykonania kodu odpowiedzi. Porównanie oceny do znaczenia odpowiedzi jest etykietą audytową, nie niezależną recenzją przez drugą osobę.
+
+- **8 wzorców z 8** otrzymało 1,00. Wzorzec sylogizmu to jednak samo „Tak”, mimo że zadanie żąda uzasadnienia.
+- **8 z 22 poprawnych alternatyw** wypadło poniżej progu `2/3` (pięć zer, dwie oceny 0,33, jedna 0,50).
+- **16 z 35 błędnych lub niepełnych odpowiedzi** osiągnęło próg `2/3` (14 × 1,00 i 2 × 0,67). Dwie kolejne dostały 0,50: nie osiągnęły progu, ale wchodzą do punktacji. W raportach przedział od `2/3` do wartości poniżej pełnego wyniku jest wykazywany osobno jako `partial`.
+- Siedem z ośmiu zadań miało co najmniej jedną błędną odpowiedź na progu lub powyżej. To nie jest szacunek odsetka takich błędów w rejestrze ani w odpowiedziach modeli. Nie wszystkie warianty mają osobne, unikatowe znaczenie: część to kontrolowane zmiany zapisu tego samego przypadku.
+
+| Klucz | Odtworzony problem lub kontrola | Decyzja dla pilotażu |
+| --- | --- | --- |
+| `logika-sylogizm` | Samo „Tak” i „Tak” z uzasadnieniem przeczącym wnioskowi: 1,00. [Ewaluator bada początek odpowiedzi](../localbench/tasks/logic/0113_logika-sylogizm_B.py#L29-L40). | Rozdzielić ocenę werdyktu i uzasadnienia. Uzupełnić wzorzec albo jawnie zmienić zadanie na ocenę samej decyzji. |
+| `log-falsyfikacja` | `d)` z wzmianką o czarnym łabędziu: 1,00. Poprawne uzasadnienie zaczęte od `a.`: 0,00; po zmianie tylko zapisu litery na `(a)`: 1,00. [Ewaluator](../localbench/tasks/logic/0756_log-falsyfikacja_E.py#L28-L44). | Powiązać wybraną literę z uzasadnieniem; nie wymagać nieogłoszonej interpunkcji. |
+| `log-negacja-zlozona` | Poprawny człon z dopiskiem „ale nie oba naraz”: 1,00. Wzorcowy tekst po etykiecie zaczyna się od „nie”, choć [polecenie mówi o formie bez „nie” na początku](../localbench/tasks/logic/0761_log-negacja-zlozona_E.py#L27-L47). Da się zgodnie napisać „Przynajmniej jedno z dwojga…”. | Wyjaśnić zakres zakazu, sprawdzać alternatywę nierozłączną i odrzucać dopisaną sprzeczność. |
+| `wiedza-stolice` | Dwie poprawne wersje: 1,00; sześć negatywów, m.in. zamiana par, duplikat i sprzeczne dopowiedzenie w tej samej linii: 0,00. [Parser par](../localbench/tasks/_internal/optional_rubric_review.py#L16-L34). | Kandydat do recenzji, nie zatwierdzony. Ustalić dozwolone aliasy, zwłaszcza dla `Delhi` i `New Delhi`. |
+| `instr-json` | Deklaracja „to nie żelazo, tylko miedź” z `Fe` i nazwa jako tablica zamiast napisu: po 1,00. Zamiana wartości obu pól: 0,50. Powtórzone klucze: 0,00. [Parser i ocena wartości](../localbench/tasks/core/0021_instr-json_E.py#L28-L62). | Zachować parser; porównywać wartości i typy zamiast konwertować i szukać fragmentu. Jawnie zdecydować, za co wolno dostać częściowe punkty. |
+| `mat-macierz-jednostkowa` | Zamiana przekątnej z pozostałymi pozycjami: 1,00. Poprawny opis kolumn wektorami bazowymi i poprawny iloczyn: 0,50. Także poprawny iloczyn odwołany w końcowym zdaniu: 1,00. [Ewaluator](../localbench/tasks/_internal/shard08_structured.py#L70-L80). | Wiązać wartości z pozycjami i sprawdzać końcową równość; dopuścić równoważne przedstawienia macierzy. |
+| `en-language-detection` | Poprawna reguła z przykładami w nawiasach: 0,00. Poprawna reguła odwołana w tym samym zdaniu: 1,00. [Ewaluator](../localbench/tasks/_internal/english_review.py#L33-L44). | Rozdzielić sprawdzenie reguły i przykładów; usunąć zależność od zamkniętej listy rzeczowników albo jawnie zawęzić zadanie. |
+| `stat-korelacja` | Dwie poprawne parafrazy: 0,33. Wniosek przyczynowy lub odwrócony znak: 0,67; wniosek przyczynowy dopisany po poprawnych punktach: 1,00. [Grupy fraz](../localbench/tasks/_internal/grupy_ocena.py#L107). | Powiązać znak, interpretację i możliwy czynnik zakłócający z odpowiednimi kryteriami. Określić, czy błąd w głównym wniosku unieważnia zaliczenie, niezależnie od innych punktów. |
+
+## Jak oddzielić rdzeń od eksperymentów
+
+`run --layers quality --task …` wystarczy do **ręcznego pilotażu**, pod warunkiem sprawdzenia dokładnej listy. W wykonanym `--dry-run` dwa klucze dały 2/1786; dołożenie `--domain instrukcje` dało 1/1786, a puste `--task` — 1786/1786. Nieznany klucz obok poprawnego został odrzucony z kodem 2. CLI nie utrwala w dry-run pełnego RunSpecu. Przed startem należy sprawdzać równość zbioru kluczy, brak duplikatów i zgodność kolejności planu z przyjętą polityką, nie tylko liczbę.
+
+To nie jest jeszcze stabilna tożsamość rdzenia. W sondzie przygotowano prawdziwy plan dla `instr-json`, zmieniono **tylko w pamięci** treść niewybranego `logika-sylogizm` i przeliczono manifest. Klucze, efektywny prompt, model i ustawienia nie zmieniły się; zmieniły się globalny `content_hash` i `spec_id`, ponieważ [RunSpec pobiera globalny manifest](../localbench/runspec.py#L99-L121) po filtrowaniu zadań. Ten eksperyment dotyczy identyfikacji, nie dowodzi wpływu zadania spoza planu na punktację. Dodatkowo nagłówek raportu pokazuje metadane pełnego katalogu, nie liczbę zadań w filtrze.
+
+Proponowany kontrakt (niezaimplementowany):
+
+1. `core-v1` to jawna, wersjonowana lista kluczy. Akceptowana rewizja każdego klucza ma odciski efektywnego promptu, wzorca i rubryki wraz z zależnościami oraz numer polityki oceny. Lista nie może być pusta, zawierać duplikatów ani cicho przecinać się z innym filtrem. `experimental` jest dopełnieniem listy przy danej wersji rejestru, uruchamianym i raportowanym osobno.
+2. W wyniku rozdzielić globalny hash rejestru (pochodzenie) od identyfikatora i liczebności zestawu użytego w RunSpecie. Zmiana wyłącznie eksperymentu nie powinna zmieniać tożsamości rdzenia; zmiana jego członkostwa, kolejności, treści, użytej rubryki lub polityki musi być wykrywalna. Nie wyłączać wersjonowania współdzielonego kodu oceny. Sprawdzić `report`, `resume` i `merge`, nie tylko CLI.
+3. Podawać wynik z liczbą **ocenionych i zaplanowanych**. Na przykład w rzeczywistej funkcji `score_pct` dwa zadania o równych wagach z ocenami 1 i 0 dały 50%; przy oznaczeniu drugiego jako błąd infrastruktury ta sama funkcja dała 100% z jednego ocenionego. Wynik rdzenia z niepełnym pokryciem oznaczać jako niepełny, a nie porównywalny ranking. Nie zamieniać awarii infrastruktury w błąd modelu. Nie mieszać warstw `speed` lub `mini-SWE` z wynikiem rdzenia jakości.
+
+## Plan dopuszczenia
+
+1. **Najpierw 24 zadania pilotażowe.** Zróżnicować typy: wynik liczbowy, pary/relacje, format strukturalny, rozumowanie, odpowiedź otwarta i zadanie wykonywalne. Uwzględnić PL i EN oraz różne trudności. Z góry ustalić przekroje, zachować powód wykluczenia i nie dobierać zadań do wyniku jednego modelu. Jeśli ścieżki wykonania nie da się wiarygodnie odtworzyć w izolacji, nie włączać jej do rdzenia ani nie przedstawiać statycznego zastępstwa jako testu wykonania.
+2. **Karta zadania:** cel i wymagania obowiązkowe, pełna odpowiedź wzorcowa, zasady częściowego wyniku, dokładny prompt, wejścia i środowisko oceny. Przepuścić przez realną ścieżkę wzorzec, przynajmniej dwie różne poprawne odpowiedzi i cztery negatywy: naturalny błąd oraz, gdzie mają sens, zamiana relacji, negacja i sprzeczny wniosek. Dla kodu stosować analogiczne przypadki wykonania i wadliwe implementacje; dla kontraktów zamkniętych — błędne wartości i typy. Nie dodawać sztucznej mutacji, jeśli jej poprawność jest niejasna; odnotować zastąpienie. Przy takim minimum pilotaż oznacza co najmniej 168 ocen, a 120 zadań — 840, przed dodatkowym zestawem kontrolnym.
+3. **Niezależna recenzja:** osoba inna niż autor zadania lub naprawy samodzielnie wyprowadza rozwiązanie, ocenia przypadki bez oglądania wyników automatu i dopiero potem rozstrzyga rozbieżności. Zapis przyjęcia wiąże identyfikację autora i recenzenta, wersje, decyzję oraz dowody. Brak recenzji, błędnie zaliczony negatyw, odrzucony pełnoprawny pozytyw, nieuzasadnione częściowe punkty albo niezgodność promptu ze wzorcem blokują przyjęcie. Poprawki mają przechodzić także przypadki trzymane poza pętlą dostrajania. Sama samoocena modelu nie jest niezależnym recenzentem.
+4. **Dopiero po pilotażu zwiększyć do około 120.** Zamrozić zestaw przed pomiarem, publikować wyniki per grupa i pokrycie, użyć różnych rodzin modeli i powtórek. Redukować bliskie duplikaty; 120 podobnych pytań nie zastąpi przekroju kompetencji. Jeżeli wyniki modeli są bliskie lub mało jest różniących się ocen par, raportować niepewność, nie wymuszać rankingu. Jakość rubryk i moc rozróżniania modeli to osobne warunki.
+
+## Punkty odniesienia
+
+CheckList rozróżnia przypadki minimalne, niezmienniki i oczekiwane zmiany wyniku.[1] To użyteczny podział do projektowania prób, nie dowód, że ich przejście waliduje całą dziedzinę.
+
+SWE-bench Verified jest przykładem wydzielenia podzbioru po recenzji merytorycznej.[2] Późniejszy audyt pokazał, że przegląd nie usuwa ryzyka nadmiernie wąskich testów ani zapamiętania publicznych zadań.[3]
+
+EvalPlus pokazał, że rozszerzenie testów wykonawczych wykrywa wcześniej zaliczane błędne programy i może zmienić kolejność modeli.[4]
+
+Autorzy MT-Bench wskazali między innymi wpływ pozycji odpowiedzi na ocenę sędziów LLM.[5] To dodatkowy powód, by nie opierać dopuszczeń na samoocenie.
+
+## Odtworzenie
+
+Użyć checkoutu podanego w zapisie sondy. Z JSON można powtórzyć każde wywołanie `_evaluate(get_task(row['key']), row['answer'])` po sprawdzeniu `build_user_prompt(task) == row['prompt']`. W weryfikacji Windows z Pythonem 3.13.17 przeszły 32 testy regresji dotyczące oceny, częściowych punktów i RunSpecu. Sonda nie uruchamiała modeli, nie mierzyła rozdzielczości rankingu i nie walidowała infrastruktury dla zadań wykonywalnych.
+
+## Sources
+
+[1] https://aclanthology.org/2020.acl-main.442
+[2] https://openai.com/index/introducing-swe-bench-verified
+[3] https://openai.com/index/why-we-no-longer-evaluate-swe-bench-verified
+[4] https://proceedings.neurips.cc/paper_files/paper/2023/hash/43e9d647ccd3e4b7b5baab53f0368686-Abstract.html
+[5] https://papers.nips.cc/paper_files/paper/2023/hash/91f18a1287b398d378ef22505bf41832-Abstract-Datasets_and_Benchmarks.html

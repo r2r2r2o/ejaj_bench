@@ -5,10 +5,14 @@ Kod przepisany verbatim; współdzielone helpery/stałe modułu zostały skopiow
 
 from localbench.quality import _evaluate
 from localbench.tasks import get_task
+from localbench.v3.reference import reference_solution
 import pytest
 
 @pytest.mark.parametrize('key',['kod-fizzbuzz','rx-replace-format','py-generator-fib'])
 def test_valid_reference_is_not_rejected(key):
     task=get_task(key)
-    assert _evaluate(task,task.solution)[0]==1
+    assert task is not None
+    reference = reference_solution(task)
+    assert reference is not None
+    assert _evaluate(task, reference)[0] == 1
 

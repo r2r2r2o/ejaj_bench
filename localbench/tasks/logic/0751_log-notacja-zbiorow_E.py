@@ -22,31 +22,38 @@ Poziom E (easy). Plik wygenerowany w podziale P3
 """
 from __future__ import annotations
 
-from localbench.tasks import Task, register
 import re
 
-_INTS = re.compile(r"\d+")
+from localbench.answer_fields import presentation_text
+from localbench.tasks import Task, register
 
-def _int_set(text: str) -> set[int]:
-    return {int(x) for x in _INTS.findall(text or "")}
 
-def _sets(text: str) -> tuple[float, str]:
+_FIELD = re.compile(r'(?<!\w)(\|\s*A\s*∩\s*B\s*\||A\s*[∩∪∖\\-]\s*B)\s*[:=]', re.I)
+_SET = re.compile(r'\{\s*([0-9]{1,9}(?:\s*[,;]\s*[0-9]{1,9})*)\s*\}')
+_WANT = {'A∩B': {4, 5, 6}, 'A∪B': set(range(1, 9)), 'A∖B': {1, 2, 3}, '|A∩B|': 3}
+
+def _sets(text: str, _ref: str = '') -> tuple[float, str]:
     """Każda etykieta ma własne, jawnie ograniczone pole zbioru."""
-    body = text or ""
-    checks = [(r"(?<![|\w])A\s*∩\s*B(?!\s*\|)", {4, 5, 6}, "A∩B"),
-              (r"A\s*∪\s*B", set(range(1, 9)), "A∪B"),
-              (r"A\s*[∖\\-]\s*B", {1, 2, 3}, "A∖B")]
-    hits, notes = 0, []
-    for label, want, name in checks:
-        m = re.search(label + r"\s*[:=]\s*\{([^{}]*)\}", body, re.I)
-        content = m.group(1) if m else ""
-        valid = bool(m and re.fullmatch(r"\s*\d+(?:\s*[,;]\s*\d+)*\s*", content))
-        ok = bool(valid and _int_set(content) == want)
-        hits += ok
-        notes.append(f"{name}={'ok' if ok else 'NIE'}")
-    m = re.search(r"\|\s*A\s*∩\s*B\s*\|\s*[:=]\s*(\d+)(?!\d)", body, re.I)
-    card = bool(m and int(m.group(1)) == 3)
-    return (hits + card) / 4, " | ".join(notes) + f" | |A∩B|={'ok' if card else 'NIE'}"
+    body = presentation_text(text)
+    fields = list(_FIELD.finditer(body))
+    if not fields or fields[0].start() != 0:
+        return 0.0, 'brak pól zbiorów na początku odpowiedzi'
+    actual = {}
+    for i, field in enumerate(fields):
+        label = re.sub(r'\s+', '', field[1]).upper().replace('\\', '∖').replace('-', '∖')
+        if label in actual:
+            return 0.0, f'powtórzone pole {label}'
+        end = fields[i + 1].start() if i + 1 < len(fields) else len(body)
+        value = body[field.end():end].rstrip().removesuffix('.' if i + 1 == len(fields) else ',')
+        value = value.removesuffix(';').strip()
+        if label == '|A∩B|':
+            actual[label] = int(value) if re.fullmatch(r'[0-9]{1,9}', value) else None
+        else:
+            match = _SET.fullmatch(value)
+            actual[label] = {int(n) for n in re.findall(r'[0-9]+', match[1])} if match else None
+    correct = [key for key, want in _WANT.items() if actual.get(key) == want]
+    score = 1.0 if len(correct) == 4 else min(len(correct) / 4, 0.5)
+    return score, f'poprawne pola: {", ".join(correct)}'
 
 _T: list[Task] = [
     Task(key="log-notacja-zbiorow", domain="logika", level=2, lang="pl",
@@ -54,7 +61,7 @@ _T: list[Task] = [
          prompt=("Zbiór A = {1,2,3,4,5,6}, B = {4,5,6,7,8}. Podaj A∩B, A∪B, A∖B i |A∩B|. "
                  "Format: `A∩B: {...}, A∪B: {...}, A∖B: {...}, |A∩B|: n`."),
          max_tokens=300,
-         evaluator=lambda t, _=(""): _sets(t),
+         evaluator=_sets,
          expect="A∩B: {4,5,6}, A∪B: {1,2,3,4,5,6,7,8}, A∖B: {1,2,3}, |A∩B|: 3.")
 ]
 

@@ -36,15 +36,18 @@ _T: list[Task] = [
             "Zwróć tylko SQL w bloku ```sql."
         ),
         max_tokens=500, kind="sql",
+        sql_required_columns={0: "imie", 1: "suma"},
         sql_setup="""
 CREATE TABLE klienci (id INTEGER PRIMARY KEY, imie TEXT, miasto TEXT);
 CREATE TABLE zamowienia (id INTEGER PRIMARY KEY, klient_id INTEGER, kwota REAL, data TEXT);
-INSERT INTO klienci VALUES (1,'Ala','Warszawa'),(2,'Bob','Kraków'),(3,'Cyd','Gdańsk');
+-- Kwalifikujące się osoby współdzielą imię lub miasto; ranking sum to id 4, 5, 1.
+INSERT INTO klienci VALUES (1,'Ala','Poznań'),(3,'Cyd','Gdańsk'),(4,'Ala','Warszawa'),(5,'Bob','Warszawa');
 INSERT INTO zamowienia VALUES
- (1,1,100,'2024-01-01'),(2,1,250,'2024-02-01'),(3,2,50,'2024-01-05'),
- (4,1,30,'2024-03-01'),(5,2,70,'2024-04-01'),(6,3,500,'2024-05-01');
+ (1,4,100,'2024-01-01'),(2,4,250,'2024-02-01'),(3,5,50,'2024-01-05'),
+ (4,4,30,'2024-03-01'),(5,5,70,'2024-04-01'),(6,3,500,'2024-05-01'),
+ (7,1,10,'2024-06-01'),(8,1,5,'2024-06-02');
 """,
-        sql_expected=[("Ala", 380.0), ("Bob", 120.0)],
+        sql_expected=[("Ala", 380.0), ("Bob", 120.0), ("Ala", 15.0)],
         solution="SELECT k.imie, SUM(z.kwota) AS suma\nFROM klienci k JOIN zamowienia z ON z.klient_id = k.id\nGROUP BY k.id, k.imie HAVING COUNT(*) >= 2\nORDER BY suma DESC;",
         expect="""SELECT k.imie, SUM(z.kwota) AS suma
 FROM klienci k JOIN zamowienia z ON z.klient_id = k.id

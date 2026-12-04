@@ -34,7 +34,7 @@ GRUPY_OCENA = {
     'llm-kv-cache': [['Flash attention przyspiesza obie fazy, a -b/-ub zwiększają batch przy prefills, co podnosi prefill tok/s kosztem RAM'], ['KV cache przechowuje klucze i wartości z poprzednich tokenów, żeby nie liczyć ich ponownie'], ['decode generuje token po tokenie i jest ograniczony przepustowością pamięci']],
     'llm-moe': [['W llama.cpp -ncmoe przenosi warstwy ekspertów na CPU, gdy VRAM nie mieści całego modelu'], ['na token, więc aktywne parametry to ułamek całości'], ['MoE ma wielu ekspertów, ale router wybiera top-k']],
     'llm-top-k-nucleus': [['skumulowane prawdopodobieństwo A+B = 0.8 < 0.85, więc trzeba dodać C'], ['D to już ogon odcięty przez nucleus']],
-    'log-dowod-wprost': [['n = 2k+1, wtedy n² = 4k²+4k+1 jest nieparzyste'], ['sprzeczność z założeniem, że n² jest parzyste'], ['Przypuśćmy, że n jest nieparzyste']],
+
     'logo-analiza-obrotu': [['powtórzenia: 12'], ['kąt: 360']],
     # F0452/F0453: wpis usunięty — logo-podstawy ma dedykowany _basics
     # (4 niezależne znaczenia + kara za błędne pd); stare 3 fragmenty
@@ -80,7 +80,7 @@ GRUPY_OCENA = {
     'llm-embeddingi': [['podobieństwo semantyczne mierzy się cosine, bo kierunek wektora niesie znaczenie, a długość bywa artefaktem'], ['Embeddingi to wektory reprezentujące znaczenie tekstu'], ['cosine jest niewrażliwe na skalę']],
     'llm-fine-tune-vs-rag': [['Fine-tuning gdy trzeba zmienić zachowanie/styl/format wyjścia, a nie gdy zmieniają się fakty'], ['RAG gdy potrzebna jest aktualna, weryfikowalna wiedza z dokumentów'], ['wystarczy podmienić indeks, bez trenowania']],
     'llm-uwaga': [['Każdy token porównywany z każdym, więc macierz uwagi ma n² elementów'], ['trzymając bloki w SRAM, i nie materializuje pełnej macierzy n² w HBM'], ['FlashAttention liczy attention w kaflach']],
-    'log-obwod-bramki': [['a∧1 = a'], ['(b∨¬b)'], ['prawo rozdzielności']],
+
     'mat-rzad': [['pierwszy i trzeci są niezależne'], ['drugi wiersz jest 2× pierwszy']],
     'msbuild-directory-build': [['Plik w katalogu głównym jest automatycznie importowany przez wszystkie projekty poniżej'], ['można go nadpisać w projekcie'], ['import jest wczesny']],
     'msbuild-output': [['<RuntimeIdentifier>linux-x64</RuntimeIdentifier>` i `<SelfContained>true</SelfContained>` w PropertyGroup'], ['PublishDir to katalog gotowej aplikacji z `dotnet publish'], ['OutputPath to katalog wyników zwykłego builda']],
@@ -102,21 +102,7 @@ GRUPY_OCENA = {
     'pwsh-procesy': [['sort-object ws -descending'], ['select-object -first']],
     'rx-flagi': [['^ i $ dopasowują początek/koniec każdej linii, nie całego stringa'], ['dopasowuje też znak nowej linii'], ['ignoruje wielkość liter']],
     'rx-greedy': [['bierze najdłuższe możliwe dopasowanie'], ['kończy na pierwszym >']],
-    # F0437: interpretacja r, granice wniosku i konkretna zmienna zakłócająca.
-    # Projekt eksperymentalny nie jest wymagany w poleceniu.
-    'stat-korelacja': [['nie dowodzi', 'nie oznacza', 'nie jest dowodem', 'nie dowód',
-                          'nie dowod', 'nie wynika', 'nie implikuje', 'to nie przyczyn',
-                          'nie przyczyna', 'nie jest przyczyną', 'nie jest przyczyna',
-                          'nie przesądza', 'nie rozstrzyga o przyczynie'],
-                         ['temperatur', 'upał', 'upal', 'lato', 'gorąc', 'gorac', 'pogod',
-                          'sezon', 'letni', 'letnie'],
-                         ['silna dodatnia', 'silną dodatnią', 'silny dodatni', 'silnej dodatniej',
-                          'wysoka dodatnia', 'wysoką dodatnią', 'mocna dodatnia', 'mocną dodatnią']],
-    # F0438: prompt żąda tylko „σ = <liczba>" — sformatowana liczba wystarcza;
-    # jedna grupa (σ razem z 2) punktuje odpowiedź, prompt jej nie trafia.
-    'stat-odchylenie': [['σ = 2,00', 'σ = 2.00', 'σ = 2', 'σ=2,00', 'σ=2.00', 'σ=2',
-                         'σ 2,00', 'σ 2.00', 'sigma = 2', 'sigma=2',
-                         'odchylenie standardowe 2,00', 'odchylenie: 2', 'odchylenie = 2']],
+
     'stat-pulapka-srednia-mediana': [['średnia: 7600', 'średnia 7600', 'średnia = 7600', 'średnia to 7600',
                                         'średnia wynosi 7600', 'Średnia 7600'],
                                        ['mediana: 4000', 'mediana 4000', 'mediana = 4000', 'mediana to 4000',

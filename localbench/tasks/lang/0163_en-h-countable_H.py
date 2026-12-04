@@ -13,7 +13,7 @@
 # self_grade_context_requirement=context_cleared
 # forbidden_in_prompt_sha256=e3b0c44298fc1c14
 # leakage_clean=true
-# leakage_shape=wielopolowe
+# leakage_shape=tekst
 # === TASK-SPEC-V3 END ===
 """en-h-countable — English: countable vs uncountable quantifiers (hard)
 
@@ -22,8 +22,35 @@ Poziom H (hard). Plik wygenerowany w podziale P3
 """
 from __future__ import annotations
 
+import re
+
+from localbench.answer_fields import presentation_text
 from localbench.tasks import Task, register
-from localbench.static_eval import must_have
+from localbench.util import fold_diacritics
+
+_REFERENCE = ('Information i advice to rzeczowniki niepoliczalne i w tym użyciu nie mają liczby mnogiej. '
+              'She gave me much information and little advice.')
+_ORIGINAL = r'she\s+gave\s+me\s+many\s+informations\s+and\s+few\s+advices'
+_ORIGINAL_QUOTE = rf'(?:"{_ORIGINAL}[.]?"|„{_ORIGINAL}[.]?”|“{_ORIGINAL}[.]?”)'
+_CORRECTION = re.compile(
+    r'she\s+gave\s+me\s+(?:(?:much|a lot of|lots of|plenty of|a great deal of)\s+information|'
+    r'(?:many|numerous|a lot of)\s+(?:pieces|bits|items)\s+of\s+information)\s+and\s+'
+    r'(?:(?:very\s+)?little\s+advice|(?:very\s+)?few\s+(?:pieces|bits|items)\s+of\s+advice)',
+)
+
+
+def _countability(text: str, _ref: str = '') -> tuple[float, str]:
+    body = ' '.join(fold_diacritics(presentation_text(text).casefold()).split())
+    # Only the quoted input, explicitly introduced as such, is not a proposed correction.
+    body = re.sub(rf'\b(?:w\s+zdaniu|oryginal(?:ne\s+zdanie)?|wyjsciowe\s+zdanie|'
+                  rf'bledn(?:ie|e\s+zdanie|a\s+wersja))\s*:?\s*'
+                  rf'(?:{_ORIGINAL_QUOTE}|{_ORIGINAL}(?=[.!?;]|$))', '', body)
+    body = re.sub(rf'(?:{_ORIGINAL_QUOTE}|\b{_ORIGINAL})(?=\s*(?:→|->|=>))', '', body)
+    variants = re.findall(r'\bshe\s+gave\s+me[^.!?;\n"”]*', body)
+    corrected = bool(variants) and all(_CORRECTION.fullmatch(v.strip(' ,„“')) for v in variants)
+    rule = re.search(r'\b(?:niepoliczaln\w*|uncountable|mass nouns?|nie\s+sa\s+policzaln\w*)\b', body)
+    contrary = re.search(r'(?<!nie )\b(?:to|sa|jako)\s+(?:rzeczowniki\s+)?(?:policzaln\w*|countable)\b', body)
+    return float(bool(rule and corrected and not contrary)), 'wymagane: reguła oraz pełne zdanie z zachowaniem ilości'
 
 _T: list[Task] = [
     Task(key="en-h-countable", domain="angielski", level=4, tags=["edge", "statyczna"],
@@ -33,22 +60,7 @@ _T: list[Task] = [
                  "i podaj poprawną wersję."
              ),
              max_tokens=500,
-             evaluator=must_have([
-                 ["uncountable", "niepoliczaln", "mass noun", "countable"],
-                 ["much information", "little information", "a lot of information", "some information"],
-                 ["much advice", "little advice", "a piece of advice", "some advice"],
-                 ["nie ma liczby mnogiej", "nie tworzy liczby mnogiej", "no plural", "nieodmienialn"],
-             ]),
-             solution=(
-                 "Rzeczowniki „information” i „advice” są UNCOUNTABLE (niepoliczalne), więc nie "
-                 "mają formy mnogiej i nie łączą się z „many”/„few”. Poprawnie: „much information”, "
-                 "„little advice” albo „a lot of information”, „some advice”. Mówiąc o jednej "
-                 "sztuce: „a piece of advice”. Reguła: przy niepoliczalnych używamy much/little/a "
-                 "lot of — nie ma liczby mnogiej."
-             ),
-             expect="""Information/advice są niepoliczalne: much/little, nie many/few; „a piece of advice”.
-
-Dodatkowo, pojęcia kluczowe w tej odpowiedzi: much information, little information, a lot of information, some information, nie ma liczby mnogiej, nie tworzy liczby mnogiej, no plural, nieodmienialn.""")
+             evaluator=_countability, solution=_REFERENCE, expect=_REFERENCE)
 ]
 
 

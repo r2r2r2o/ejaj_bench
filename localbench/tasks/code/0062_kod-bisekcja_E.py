@@ -34,6 +34,7 @@ _T: list[Task] = [
             "Napisz `bsearch(arr, x)` zwracające indeks elementu lub -1. Tablica posortowana rosnąco.\n" + PY_ONLY
         ),
         max_tokens=700, kind="code",
+        python_require_single_block=True,
         test_code="""
 def _test():
     a = [1, 3, 5, 7, 9, 11]

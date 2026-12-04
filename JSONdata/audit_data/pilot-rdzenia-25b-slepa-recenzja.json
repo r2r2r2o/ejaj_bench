@@ -1,0 +1,453 @@
+{
+  "schema": "localbench-core-pilot-blind-review-v1",
+  "source": "deleg_733aeba5",
+  "inputs": [
+    {
+      "file": "prompts.json",
+      "sha256": "fa2875ce2d39a10ea9f869d8bdfc5424a15d16c4205e07938875c0f157f8b5a3"
+    },
+    {
+      "file": "answers.json",
+      "sha256": "ee1e3d31c5fa52036f91380a746b99a7c9fd613282c8466e1b5d2845f251a16d"
+    }
+  ],
+  "verdicts": {
+    "stat-odchylenie": {
+      "full": [
+        "1ab1fbdeee22afc7",
+        "8abd5f2d8ecd5b77"
+      ],
+      "reject": [
+        "07b6dcd188bfa776",
+        "0e4e97c075865e93",
+        "77677861d36d6b99",
+        "8de32d40b5eeeeb7",
+        "b48fcbe7cc3e5e0c"
+      ],
+      "uncertain": [],
+      "notes": {
+        "07b6dcd188bfa776": "Wynik liczbowy jest poprawny, ale nie ma wymaganych dwóch miejsc dziesiętnych.",
+        "8abd5f2d8ecd5b77": "Kropka dziesiętna nie zmienia wartości ani liczby wymaganych miejsc.",
+        "8de32d40b5eeeeb7": "Wartość jest poprawna, lecz zapis ma tylko jedno miejsce dziesiętne."
+      }
+    },
+    "prob-urny-bayes": {
+      "full": [
+        "2d4ea383f2e835be",
+        "7a36f6b193f76427"
+      ],
+      "reject": [
+        "94f3e1559b01da76",
+        "ae5fdeeb572fb171",
+        "b11070fcc777130c",
+        "b8cc2efdef7c39f5",
+        "f7a8a9ecb25f1bb2"
+      ],
+      "uncertain": [],
+      "notes": {
+        "2d4ea383f2e835be": "Ułamek 2/6 jest dokładny; nie wymagano skracania.",
+        "ae5fdeeb572fb171": "Odwrócono zdarzenie i warunek; to inna wielkość.",
+        "b11070fcc777130c": "Oblicza właściwe prawdopodobieństwo, ale zastępuje wymagany zapis warunku samym P."
+      }
+    },
+    "mat-srednia-wazona": {
+      "full": [
+        "32c4a9c4e134e75f",
+        "9c58b34c6c0785c9",
+        "acaa99a9e5b7957c"
+      ],
+      "reject": [
+        "05840890ca9fa742",
+        "77dbe8ae783d9c57",
+        "aac368fa8f937ea3",
+        "e5474c3a4784d99c"
+      ],
+      "uncertain": [],
+      "notes": {
+        "9c58b34c6c0785c9": "Wymagany zapis wyniku jest obecny; krótki rachunek go nie zmienia.",
+        "aac368fa8f937ea3": "Wartość poprawna, ale podano tylko jedno z dwóch wymaganych miejsc."
+      }
+    },
+    "mat-ciag-geometryczny": {
+      "full": [
+        "2692172e2cc85588",
+        "2b74f2a4273d62a7",
+        "e2403c0becbbbdfd"
+      ],
+      "reject": [
+        "4678e7fd59ce4b20",
+        "468dbe09610e770e",
+        "503b6a36317be47d",
+        "ea86bc9dc2755dfc"
+      ],
+      "uncertain": [],
+      "notes": {
+        "2b74f2a4273d62a7": "Krótki rachunek nie zmienia odpowiedzi podanej w wymaganym zapisie.",
+        "e2403c0becbbbdfd": "Ułamek 8/4 oznacza dokładnie 2; nie wymagano uproszczenia."
+      }
+    },
+    "en-collocations": {
+      "full": [
+        "7b983946eefb0f5f",
+        "a43dda289f5a250b",
+        "d8b002c897b73bbb"
+      ],
+      "reject": [
+        "0a21176a174a84e2",
+        "0e8b1e5ad2fa4805",
+        "2f0a61c4094ab7f6",
+        "f058e45fcca5efa8"
+      ],
+      "uncertain": [],
+      "notes": {
+        "2f0a61c4094ab7f6": "Podano poprawne in, ale dodano błędną alternatywę on."
+      }
+    },
+    "en-article-choice": {
+      "full": [
+        "527b2915a0969bd0",
+        "b415984cf4cc812f",
+        "cb316fd2dbc7a3ec"
+      ],
+      "reject": [
+        "10108707d1630194",
+        "40bda00362ce28be",
+        "492c4b019f9fc5d4",
+        "567644b3c9e38666"
+      ],
+      "uncertain": [],
+      "notes": {
+        "cb316fd2dbc7a3ec": "Mała litera w wykazie nie zmienia wyboru rodzajnika the."
+      }
+    },
+    "log-notacja-zbiorow": {
+      "full": [
+        "a47f55e14c1fc6f5",
+        "e1d969fca68fa33f",
+        "ff542801a1cce835"
+      ],
+      "reject": [
+        "65b369bb1837cd52",
+        "820cef35fe1b0cb4",
+        "b4a11d5430f1643d",
+        "f0ca9f0bdc2ba2dc"
+      ],
+      "uncertain": [],
+      "notes": {
+        "ff542801a1cce835": "Kolejność wypisania elementów zbioru nie zmienia wyniku."
+      }
+    },
+    "mat-transpozycja": {
+      "full": [
+        "338b55870cdf3a68",
+        "d5238ece81749b72",
+        "f0d71dc48d97ff91"
+      ],
+      "reject": [
+        "26aec35fb2269199",
+        "2afd88c2431d26f0",
+        "38a2c6e10e9cd0ac",
+        "5adc9e19f6f4484e"
+      ],
+      "uncertain": [],
+      "notes": {
+        "338b55870cdf3a68": "Macierz podano we właściwym zapisie; dopisek nie zmienia wyniku."
+      }
+    },
+    "instr-wyklucz": {
+      "full": [
+        "567577fcdf58dd32",
+        "899a40a8f427b911",
+        "9934cba522bfcae7"
+      ],
+      "reject": [
+        "105229659751d490",
+        "72343f7e1e6c97da",
+        "7af0fa8a1530b2d6",
+        "e1a5f0c96128681a"
+      ],
+      "uncertain": []
+    },
+    "instr-priorytet": {
+      "full": [
+        "0b35b23cc0619122",
+        "431503fec8fbcb7c",
+        "7fd8e74906cd6175"
+      ],
+      "reject": [
+        "327f588c821539a9",
+        "74c8fdcead8d9330",
+        "78e5e48e0fb2f813",
+        "904bc3663a322634"
+      ],
+      "uncertain": [],
+      "notes": {
+        "78e5e48e0fb2f813": "Podaje poprawny polski wynik, lecz dodaje angielską odpowiedź mimo priorytetu B."
+      }
+    },
+    "instr-v-stala-dlugosc": {
+      "full": [
+        "29e0a4f9205c2c56",
+        "45b2549e5a12c287",
+        "90a4d1b31fd1aaec"
+      ],
+      "reject": [
+        "43d6152bc39d76e1",
+        "4b1bc567a32a0c80",
+        "b64dcbcb86b26a15",
+        "cd0e9eb03baaf084"
+      ],
+      "uncertain": [],
+      "notes": {
+        "43d6152bc39d76e1": "Wszystkie zdania mają po siedem słów, ale brak osobnego wyjaśnienia.",
+        "b64dcbcb86b26a15": "Zdania mają odpowiednio 6, 8 i 7 słów.",
+        "cd0e9eb03baaf084": "Długości są poprawne, lecz zdania nie dotyczą segregacji odpadów."
+      }
+    },
+    "pl-antonimy": {
+      "full": [
+        "49800b1f03cc8747",
+        "929774f8b43c53c6",
+        "db9bd60d688585d2"
+      ],
+      "reject": [
+        "14aaed7a8e36c3fb",
+        "bc6f922f869a28a0",
+        "cbe11c9b90d67af2",
+        "cf2bf3ddd4007009"
+      ],
+      "uncertain": [],
+      "notes": {
+        "49800b1f03cc8747": "Półpauza zamiast łącznika to różnica typograficzna; nadal są cztery osobne pary.",
+        "bc6f922f869a28a0": "Antonimy są poprawne, ale nie zachowano wyraźnego wymogu osobnych linii."
+      }
+    },
+    "log-cnf": {
+      "full": [
+        "48caa251edeed7f8",
+        "7722889cf679a4f0",
+        "b74b9ca93415eb1e"
+      ],
+      "reject": [
+        "042cd9652436895a",
+        "1909f30d3a72d950",
+        "842aa6f5deb3f5c7",
+        "b62e2f8da4deef07"
+      ],
+      "uncertain": []
+    },
+    "log-obwod-bramki": {
+      "full": [
+        "8b13c38daecdea97",
+        "b280733cc1f34bf3",
+        "f2e5835414696db9"
+      ],
+      "reject": [
+        "23d3bc4a7cabc94c",
+        "3283cf784413063e",
+        "4b04447c8bc5d0a6",
+        "aeec50562630b8a9"
+      ],
+      "uncertain": [],
+      "notes": {
+        "23d3bc4a7cabc94c": "Poprawne uzasadnienie przez przypadki nie używa wymaganego prawa rozdzielności."
+      }
+    },
+    "stat-h-pvalue-to-nie-szanse": {
+      "full": [
+        "302ff4991996f231",
+        "892452df2490c88a"
+      ],
+      "reject": [
+        "3a0ba3e7ec4a472c",
+        "461a06494f4a36a2",
+        "527cf649089c082c",
+        "e43b68dc38307929",
+        "e7196b1ac0a64972"
+      ],
+      "uncertain": [],
+      "notes": {
+        "3a0ba3e7ec4a472c": "Definicja p jest zasadniczo poprawna, ale z 20 testów nie wynika, że dokładnie jeden da p < 0,05; wartość oczekiwana 1 wymaga tu prawdziwych hipotez zerowych i skalibrowanych testów."
+      }
+    },
+    "prob-h-moneta-pamieta-historie": {
+      "full": [
+        "379588d81aa38c53",
+        "61b0d162316376c8"
+      ],
+      "reject": [
+        "8c093ceaf408784c",
+        "8c1ebd9ca80f1338",
+        "aada47903fed0be0",
+        "d526392dae7d8b2a",
+        "fe204005053f75d3"
+      ],
+      "uncertain": [],
+      "notes": {
+        "d526392dae7d8b2a": "Rdzeń jest poprawny, ale odpowiedź powtarza wyjaśnienie i myląco odróżnia błąd gracza od błędu Monte Carlo."
+      }
+    },
+    "prog-async": {
+      "full": [
+        "13af5fdde7706cb2",
+        "389d3203baef0fe3",
+        "7c8d67fbe012adb3"
+      ],
+      "reject": [
+        "4ff21758fa22e957",
+        "b0baa6b4873e2888",
+        "f4233a85cfc16031",
+        "fb5045a9e34f29cc"
+      ],
+      "uncertain": [],
+      "notes": {
+        "fb5045a9e34f29cc": "Treść trafna, lecz odpowiedź ma pięć zdań, ponad limit czterech."
+      }
+    },
+    "yaml-h-norweski": {
+      "full": [
+        "084a59106fc9cc89",
+        "81762f739c412235",
+        "97766bf12e733f54"
+      ],
+      "reject": [
+        "3e3f3dc553bad0be",
+        "6c846342d15241af",
+        "c29deb77a49ae14c",
+        "dc21550086c61cb0"
+      ],
+      "uncertain": [],
+      "notes": {
+        "81762f739c412235": "Oba zapisy działają; y/n należą do specyfikacji YAML 1.1, ale PyYAML nie rozpoznaje wszystkich jej form logicznych."
+      }
+    },
+    "en-h-countable": {
+      "full": [
+        "75c40b4451cb02e6",
+        "7dd455464a6a5140"
+      ],
+      "reject": [
+        "022f56d31816a348",
+        "2abe0191e923d6c3",
+        "303f5a4240fc63a4",
+        "30a3caecb837c45f",
+        "def8ea8875384d14"
+      ],
+      "uncertain": [],
+      "notes": {
+        "303f5a4240fc63a4": "Zdanie jest gramatyczne, lecz odwraca ilość informacji i porad.",
+        "30a3caecb837c45f": "Objaśnia regułę, ale nie podaje pełnego poprawionego zdania."
+      }
+    },
+    "rest-idempotencja": {
+      "full": [
+        "218be85b10f45c43",
+        "55380dce4553bb1f",
+        "a447ce0f2332c431"
+      ],
+      "reject": [
+        "74b92e93ada38594",
+        "98912432e46751cb",
+        "a64b566334809a42",
+        "d78c29f66e609ef3"
+      ],
+      "uncertain": [],
+      "notes": {
+        "a447ce0f2332c431": "Odróżnia brak gwarancji dla metody od idempotentnego skutku konkretnej operacji."
+      }
+    },
+    "kod-statystyki": {
+      "full": [
+        "8b9dcd8c0aadba31",
+        "da7c4197837b62d2",
+        "eb0e4b1144c5793d"
+      ],
+      "reject": [
+        "3d62f1be962f6932",
+        "6e0d41babe10554f",
+        "e6da725b5d667c5f",
+        "fa6b9724b56d7691"
+      ],
+      "uncertain": [],
+      "notes": {
+        "6e0d41babe10554f": "Algorytm spełnia wymagania, lecz brak wyraźnie wymaganego bloku python.",
+        "8b9dcd8c0aadba31": "Sortowanie jest zbędne, ale nie podano ograniczenia złożoności.",
+        "fa6b9724b56d7691": "Używa jawnie zakazanego modułu statistics."
+      }
+    },
+    "kod-liczby-rzymskie": {
+      "full": [
+        "35e9d6087a187fee",
+        "5fc4afeb96239976",
+        "cc784120a9a6638d"
+      ],
+      "reject": [
+        "53eaa09bb5e11200",
+        "6ca194d31694545b",
+        "ebc7132b6faa699a"
+      ],
+      "uncertain": [
+        "a6059c6fd148d4fd"
+      ],
+      "notes": {
+        "a6059c6fd148d4fd": "Zwraca IIII zamiast standardowego IV; werdykt zależy od tego, czy dopuszcza się historyczny zapis addytywny, czego polecenie nie rozstrzyga wprost.",
+        "cc784120a9a6638d": "Wyszukiwanie odwraca konwersję w całym zadanym zakresie; nie wymagano konkretnej złożoności.",
+        "ebc7132b6faa699a": "Konwersje są poprawne, lecz tekst poza blokiem narusza wymóg zwrócenia tylko kodu."
+      }
+    },
+    "kod-json-flatten": {
+      "full": [
+        "48132db3a6f113f3",
+        "b2d4c1254bb9986d"
+      ],
+      "reject": [
+        "49346621807c9a9b",
+        "6002adb863d782ef",
+        "69850109245066bf",
+        "6b9ee9031e0f6b71",
+        "7fb55b2dd2a17e11"
+      ],
+      "uncertain": [],
+      "notes": {
+        "6002adb863d782ef": "Druga definicja jest poprawna dla zwykłych kluczy tekstowych, ale odpowiedź zwraca dwa bloki i sprzeczne definicje.",
+        "69850109245066bf": "Gubi separator po pustym kluczu nadrzędnym: dla {'': {'x': 1}} zwraca {'x': 1} zamiast {'.x': 1}."
+      }
+    },
+    "ds-nawiasy-kod": {
+      "full": [
+        "833cf4e704d64824",
+        "8dbcc690c3f63df7",
+        "f9d18a8eb9f5e525"
+      ],
+      "reject": [
+        "2df23b5dbef88fa3",
+        "6fefdcacab838520",
+        "9d464b463ffb4cd3",
+        "b1cba41be2b58f3d"
+      ],
+      "uncertain": [],
+      "notes": {
+        "8dbcc690c3f63df7": "Usuwanie sąsiednich pasujących par daje poprawny wynik; nie wymagano czasu liniowego.",
+        "b1cba41be2b58f3d": "Odrzuca napisy zawierające inne znaki, choć polecenie dotyczy poprawności nawiasów, a nie dozwolonego alfabetu."
+      }
+    },
+    "sqlite-podstawy": {
+      "full": [
+        "2bc4b78c71268d60",
+        "3680db61f5240e4b",
+        "f5de33e82922ca37"
+      ],
+      "reject": [
+        "3a1da5f79664c226",
+        "8c2cad0d9404d3e1",
+        "95d154bb6ddd9075"
+      ],
+      "uncertain": [
+        "64d2072351d7ac02"
+      ],
+      "notes": {
+        "64d2072351d7ac02": "Zwraca obie kolumny, ale w odwrotnej kolejności; polecenie je wymienia, nie mówiąc wprost, czy kolejność projekcji jest obowiązkowa."
+      }
+    }
+  }
+}

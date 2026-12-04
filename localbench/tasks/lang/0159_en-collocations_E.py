@@ -22,9 +22,18 @@ Poziom E (easy). Plik wygenerowany w podziale P3
 """
 from __future__ import annotations
 
-from localbench.tasks import matches, Task, register
+from localbench.tasks import Task, register
+from localbench.tasks._internal.english_review import numbered_english_words
 
 EN_SYSTEM = "You are a precise English-language assistant. Answer only what is asked, in English."
+
+
+def _collocations(text: str, _ref: str = '') -> tuple[float, str]:
+    fields = numbered_english_words(text, 4)
+    choices = ({'on', 'upon'}, {'of', 'in'}, {'at'}, {'in'})
+    ok = bool(fields) and all(word in allowed for word, allowed in zip(fields, choices, strict=True))
+    return (1.0 if ok else 0.0), 'poprawne przyimki' if ok else 'wymagany poprawny przyimek w każdym polu'
+
 
 _T: list[Task] = [
     Task(
@@ -35,7 +44,7 @@ _T: list[Task] = [
             "Format: `1) ..., 2) ..., 3) ..., 4) ...`."
         ),
         max_tokens=200,
-        evaluator=matches(r"1\)\s*on[\s\S]*2\)\s*of[\s\S]*3\)\s*at[\s\S]*4\)\s*in"),
+        evaluator=_collocations,
         expect="1) on, 2) of, 3) at, 4) in",
     )
 ]

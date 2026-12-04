@@ -22,8 +22,48 @@ Poziom V (very hard). Plik wygenerowany w podziale P3
 """
 from __future__ import annotations
 
+import re
+from textwrap import dedent
+
+import yaml
+
 from localbench.tasks import Task, register
-from localbench.static_eval import must_have
+from localbench.tasks._internal.deployment_review import _UniqueLoader
+from localbench.util import fold_diacritics
+
+
+def _nested_lists(fragment: str) -> bool:
+    try:
+        # Mały przykład danych, bez redefinicji map przez aliasy.
+        if len(fragment) > 4000 or any(isinstance(token, (yaml.tokens.AliasToken, yaml.tokens.TagToken))
+                                        for token in yaml.scan(fragment)):
+            return False
+        data = yaml.load(dedent(fragment), Loader=_UniqueLoader)
+    except (yaml.YAMLError, RecursionError, ValueError, TypeError):
+        return False
+    lists = [v for v in data.values() if isinstance(v, list)] if isinstance(data, dict) else [data]
+    return any(isinstance(objects, list) and bool(objects)
+               and all(isinstance(obj, dict) and any(isinstance(v, list) for v in obj.values())
+                       for obj in objects) for objects in lists)
+
+
+_YAML_BLOCK = re.compile(r'^[ \t]*```(?:yaml|yml)?[ \t]*\n(.*?)^[ \t]*```[ \t]*$', re.I | re.M | re.S)
+
+
+def _yaml_lists(text: str, _ref: str = '') -> tuple[float, str]:
+    text = text.replace('\r\n', '\n')
+    examples = _YAML_BLOCK.findall(text)
+    prose = fold_diacritics(_YAML_BLOCK.sub('', text)).lower()
+    if examples and not all(_nested_lists(example) for example in examples):
+        return 0.0, 'przykład nie jest listą obiektów z listą w każdym obiekcie'
+    if re.search(r'\b(?:wylacznie tabulatorami|wciecia nie wplywaja|nie spacj\w*)\b', prose):
+        return 0.0, 'sprzeczna reguła wcięć'
+    spaces = re.search(r'\bspacj\w*\b', prose)
+    aligned = re.search(r'\b(?:wyrown\w*|tej samej kolumnie|to samo wciecie|tym samym poziomie)\b', prose)
+    nesting = re.search(r'\b(?:glebiej|zagniezdz\w*|dodatkowe wciecie|pod\b[^.\n]{0,40}\bklucz\w*)', prose)
+    syntax = re.search(r'\bmyslnik\w*\b', prose) and re.search(r'\b(?:klucz\w*|map\w*)\b', prose)
+    ok = spaces and aligned and syntax and (nesting or examples)
+    return (1.0 if ok else 0.0), 'reguła zagnieżdżenia i wcięć' if ok else 'brak poprawnej reguły zagnieżdżenia'
 
 _T: list[Task] = [
     Task(key="yaml-v-listy-wcięcia", domain="yaml", level=5, tags=["statyczna"],
@@ -34,13 +74,7 @@ _T: list[Task] = [
                  "zagnieżdżenia, żeby nie było pomyłek?"
              ),
              max_tokens=1050,
-             evaluator=must_have([
-                 ["myślnik", "myslnik", "kresk", "- ", "dash"],
-                 ["dwukrop", "klucz", "map"],
-                 ["wcięcie", "wciecie", "indent", "spacj", "kolumn"],
-                 ["ten sam poziom", "tej samej kolumnie", "równo", "rowno", "wyrównan"],
-                 ["spacje", "spacji", "nie tabulator", "bez tabulator"],
-             ]),
+             evaluator=_yaml_lists,
              solution=(
                  "Reguła: MYŚLNIK otwiera element listy, a DWUKROPEK — klucz mapy. Elementy tej "
                  "samej listy muszą zaczynać się w TEJ SAMEJ KOLUMNIE (to samo WCIĘCIE). Klucz "

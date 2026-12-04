@@ -22,23 +22,33 @@ Poziom E (easy). Plik wygenerowany w podziale P3
 """
 from __future__ import annotations
 
-from localbench.tasks import Task, register
 import re
 
-def _assigned(text: str, name: str) -> float | None:
-    pattern = rf"(?<![\w]){re.escape(name)}\s*=\s*([+-]?\d+(?:[.,]\d+)?)"
-    matches = list(re.finditer(pattern, text or "", re.I))
-    return float(matches[-1].group(1).replace(",", ".")) if matches else None
+from localbench.answer_fields import normalize_tex_fractions, presentation_text, scalar
+from localbench.tasks import Task, register
 
-def _geometric(text: str) -> tuple[float, str]:
-    q = _assigned(text, "q")
-    return (1.0, "q = 2") if q == 2 else (0.0, "oczekiwano q = 2")
+
+_Q = re.compile(r'(?<!\w)q\s*=\s*', re.I)
+
+
+def _geometric(text: str, _ref: str = '') -> tuple[float, str]:
+    body = normalize_tex_fractions(presentation_text(text))
+    fields = list(_Q.finditer(body))
+    if len(fields) != 1 or fields[0].start() != 0:
+        return 0.0, 'wymagane jedno pole q = <liczba>'
+    # Uzasadnienie w nawiasie nie jest częścią wyniku; ułamek i znak są.
+    value, opener, explanation = body[fields[0].end():].partition('(')
+    if opener and not explanation.removesuffix('.').endswith(')'):
+        return 0.0, 'niedomknięte uzasadnienie'
+    ok = scalar(value.strip().removesuffix('.')) == 2 and '%' not in value
+    return (1.0 if ok else 0.0), 'q = 2' if ok else 'oczekiwano q = 2'
+
 
 _T: list[Task] = [
     Task(key="mat-ciag-geometryczny", domain="matematyka", level=2, lang="pl", title="Matematyka: ciąg geometryczny",
          prompt=("W ciągu geometrycznym a2 = 6, a5 = 48. Ile wynosi iloraz q? Format: `q = <liczba>`."),
          max_tokens=350,
-         evaluator=lambda t, _="": _geometric(t),
+         evaluator=_geometric,
          expect="q = 2 (6·q³ = 48 → q³ = 8).")
 ]
 

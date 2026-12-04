@@ -7,7 +7,7 @@ Stub nie implementuje całego CLI i może odrzucać poprawne formy.
 """
 import re,secrets
 from threading import BoundedSemaphore
-from localbench.client import LLMError
+from localbench.infra import GradingInfrastructure
 from localbench.sandbox import bash_script_risk,run_bash_sandboxed
 from localbench.tasks._internal.shard08_gh_broker import run_candidate
 
@@ -39,7 +39,7 @@ def evaluator(text,reference=''):
 
 def _evaluate_fixtures(script):
     health,detail=run_bash_sandboxed('python3 -c "import tomllib" && jq --version',{},[('exit_zero','')])
-    if health!=1:raise LLMError('INFRASTRUKTURA: Python lub jq w workerze: '+detail[:250])
+    if health!=1:raise GradingInfrastructure('Python lub jq w workerze: '+detail[:250])
     token=secrets.token_hex(6); results=[]
     # Niejednakowa składnia TOML z przypadkową wartością utrudnia
     # dopasowanie rozwiązania do stałego wejścia lub pozorowanie parsera grepem.

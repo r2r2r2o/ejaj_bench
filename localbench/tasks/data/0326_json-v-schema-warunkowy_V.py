@@ -22,37 +22,74 @@ Poziom V (very hard). Plik wygenerowany w podziale P3
 """
 from __future__ import annotations
 
+import re
+
 from localbench.tasks import Task, register
-from localbench.static_eval import must_have
+from localbench.util import fold_diacritics
+
+
+_LOCAL_SCOPE = re.compile(
+    r'\badditionalproperties\b[^.;\n]{0,110}(?:\b(?:lokaln\w*|nie widzi|tylko)\b|\bodrzuc\w*[^.;\n]{0,70}\binne[jy]\b)'
+    r'|\bkazda galaz widzi tylko\b', re.I,
+)
+_REQUIRED = re.compile(r'\brequired\s*:\s*\[([^\]]*)\]')
+
+
+def _literal_condition_roles(condition: str, consequence: str) -> bool:
+    trigger = re.search(r'\bproperties(?:[.\s]+|\s*:\s*\{\s*)(\w+)\s*(?:\.|:\s*\{\s*)const\b', condition)
+    if not trigger:
+        return True  # opis bez zapisu pól sprawdzają warunki językowe
+    tested = _REQUIRED.search(condition)
+    needed = _REQUIRED.search(consequence)
+    if not tested or not needed:
+        return False
+    fields = [field.strip() for field in needed[1].split(',')]
+    return tested[1].strip() == trigger[1] and any(
+        re.fullmatch(r'\w+', field) and field != trigger[1] for field in fields
+    )
+
+
+def _conditional_schema(text: str, _ref: str = '') -> tuple[float, str]:
+    body = fold_diacritics(text).lower().replace('`', '').replace('"', '')
+    # Deklarację zamknięcia odczytujemy z projektu, nie z omówienia pułapki.
+    design, _, pitfall = re.split(r'(\ballof\b)', body, maxsplit=1) if re.search(r'\ballof\b', body) else (body, '', '')
+    closed = re.search(r'\b(?:additionalproperties|unevaluatedproperties)\s*:\s*false\b', design)
+    wrong = re.search(r'\badditionalproperties\s*:\s*true\b|\bniezaleznie od\b', design)
+    if not closed or wrong or not _LOCAL_SCOPE.search(pitfall):
+        return 0.0, 'brak zamknięcia obiektu, warunkowości lub opisu lokalnego zakresu w allOf'
+    if re.search(r'\banyof\b', design) and re.search(r'\bneg(?:uje|acja)\b|\bnot\b', design):
+        ok = re.search(r'\bwymaga\w*\b', design) and re.search(r'\bwartosci\b|\bconst\b', design)
+    else:
+        pieces = re.split(r'\b(?:if|then)\b', design, maxsplit=2)
+        ok = (len(pieces) == 3
+              and not re.search(r'\brequired\s*:', pieces[0])
+              and re.search(r'\b(?:const|wartosci|rown\w*)\b', pieces[1])
+              and re.search(r'\b(?:required|wymaga\w*)\b', pieces[1])
+              and not re.search(r'\b(?:bez required|nie wymag\w*)\b', pieces[1])
+              and re.search(r'\b(?:required|wymaga\w*)\b', pieces[2])
+              and _literal_condition_roles(pieces[1], pieces[2]))
+    return (1.0 if ok else 0.0), 'warunek i zamknięcie obiektu' if ok else 'warunek nie wymaga obecności pola sterującego'
 
 _T: list[Task] = [
     Task(key="json-v-schema-warunkowy", domain="json", level=5,
              title="JSON Schema: wymagalność warunkowa",
              prompt=(
                  "Opisz schemat obiektu, w którym jedno pole jest obowiązkowe tylko przy konkretnej "
-                 "wartości innego pola, a nieznane pola mają być odrzucane. Wskaż też pułapkę "
-                 "związaną z łączeniem schematów."
+                 "wartości innego pola, a nieznane pola mają być odrzucane. Brak pola sterującego "
+                 "ma być dozwolony i nie może uruchamiać warunkowej wymagalności. Wskaż też "
+                 "pułapkę związaną z łączeniem schematów."
              ),
              max_tokens=1150,
-             evaluator=must_have([
-                 ["if", "then", "else"],
-                 ["required"],
-                 ["additionalproperties", "additional properties"],
-                 ["allof", "anyof", "oneof"],
-                 ["unevaluatedproperties", "draft 2019", "draft 2020"],
-             ]),
+             evaluator=_conditional_schema,
              solution=(
-                 "Wymagalność warunkową wyraża się przez `if` / `then` / `else`: w `if` opisujemy "
-                 "warunek na polu sterującym, w `then` listę `required` dla pól obowiązkowych. "
-                 "Odrzucanie nieznanych pól to `additionalProperties: false`. Pułapka: gdy schemat "
-                 "składasz przez `allOf`, każda gałąź widzi tylko własne właściwości, więc "
-                 "`additionalProperties: false` w jednej z nich odrzuci pola zdefiniowane w innej. "
-                 "Ratunkiem jest `unevaluatedProperties: false` (draft 2019-09 i nowsze), albo "
-                 "trzymanie całego obiektu w jednym schemacie z `anyOf`/`oneOf`."
+                 "W nadrzędnym `properties` zadeklaruj `tryb` i `szczegoly`, bez globalnego `required`, "
+                 "i ustaw `additionalProperties: false`. W `if` ustaw `required: [tryb]` oraz "
+                 "`properties: {tryb: {const: pelny}}`; w `then` ustaw `required: [szczegoly]`. "
+                 "Bez pola `tryb` warunek nie zachodzi. Przy `allOf` lokalne `additionalProperties` "
+                 "nie widzi deklaracji innych gałęzi. Zdefiniuj pola w jednym miejscu albo "
+                 "zamknij kompozycję zewnętrznym `unevaluatedProperties: false` w nowszym drafcie."
              ),
-             expect="""if/then/else + required; allOf psuje, ratuje unevaluatedProperties.
-
-Dodatkowo, pojęcia kluczowe w tej odpowiedzi: additionalproperties, additional properties.""")
+             expect='Warunek zależny od obecności i wartości pola; zamknięcie obiektu; lokalny zakres w allOf.')
 ]
 
 

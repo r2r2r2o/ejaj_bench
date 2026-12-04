@@ -3,9 +3,12 @@
 Kod przepisany verbatim; współdzielone helpery/stałe modułu zostały skopiowane.
 """
 
+import pytest
+
 from localbench.quality import _evaluate
 from localbench.tasks import get_task
 
+@pytest.mark.xdist_group('isolated_grader_thread_pressure')
 def test_parallel_evaluations_are_independent():
  from concurrent.futures import ThreadPoolExecutor
  t=get_task('gh-znajdz-konfiguracje')

@@ -156,6 +156,73 @@ def test_worker_blas_parallelism_is_independent_of_host_configuration():
     assert clean_env({'OPENBLAS_NUM_THREADS': '64'})['OPENBLAS_NUM_THREADS'] == '1'
 
 
+def test_bash_grader_uses_worker_exit_status_and_separate_streams(monkeypatch):
+    import subprocess
+
+    monkeypatch.setattr(sandbox, 'require_host_isolation', lambda: None)
+    monkeypatch.setattr(sandbox, 'exec_policy', lambda: {'unsafe': False})
+
+    def run(cmd, **kwargs):
+        assert cmd == ['bash', '--noprofile', '--norc', 'solution.sh']
+        kwargs['stdout'].write(b'expected\n')
+        kwargs['stderr'].write(b'diagnostic\n')
+        return subprocess.CompletedProcess(cmd, 1)
+
+    monkeypatch.setattr(sandbox, 'worker_run', run)
+    score, detail = sandbox.run_bash_sandboxed(
+        'printf "expected\\n"', checks=[('stdout_exact', 'expected\n'), ('exit_zero', '0')],
+    )
+    assert score == .5, detail
+    assert 'diagnostic' in detail and 'EXIT=1' in detail
+
+
+def test_bash_grader_preserves_launcher_diagnostics(monkeypatch):
+    from localbench.isolated_worker import WorkerUnavailable
+
+    monkeypatch.setattr(sandbox, 'require_host_isolation', lambda: None)
+
+    def run(*args, **kwargs):
+        kwargs['stderr'].write(b'launcher could not start\n')
+        raise WorkerUnavailable('startup failed')
+
+    monkeypatch.setattr(sandbox, 'worker_run', run)
+    score, detail = sandbox.run_bash_sandboxed('echo test', checks=[('exit_zero', '0')])
+    assert score == 0
+    assert detail.startswith('POMINIĘTO: INFRASTRUKTURA:')
+    assert 'launcher could not start' in detail
+
+
+@pytest.mark.toolchain
+def test_bash_worker_bounds_cpu_visibility_without_raising_process_limit():
+    if sys.platform != 'linux' or sandbox.exec_policy()['mode'] != 'isolated':
+        pytest.skip('requires isolated Linux worker')
+    host_affinity = os.sched_getaffinity(0)
+    score, detail = sandbox.run_bash_sandboxed(
+        'nproc; ulimit -u', checks=[('stdout_exact', '1\n64\n'), ('exit_zero', '0')],
+    )
+    assert score == 1, detail
+    assert os.sched_getaffinity(0) == host_affinity
+
+
+@pytest.mark.toolchain
+def test_bash_worker_uses_packaged_gnu_sort_without_changing_host_path():
+    import shutil
+
+    if sys.platform != 'linux' or sandbox.exec_policy()['mode'] != 'isolated':
+        pytest.skip('requires isolated Linux worker')
+    if not os.access('/usr/bin/gnusort', os.X_OK):
+        pytest.skip('requires the distribution\'s parallel-installable GNU sort')
+    host_sort = shutil.which('sort')
+    score, detail = sandbox.run_bash_sandboxed(
+        "command -v sort; sort --version", checks=[
+            ('out_contains', '/run/localbench-tools/sort'),
+            ('out_contains', 'GNU coreutils'), ('exit_zero', ''),
+        ],
+    )
+    assert score == 1, detail
+    assert shutil.which('sort') == host_sort
+
+
 @pytest.mark.toolchain
 @pytest.mark.parametrize('key', ['java-petla-suma', 'kt-podstawy'])
 def test_installed_jvm_routes_accept_trusted_reference_inside_worker(key):

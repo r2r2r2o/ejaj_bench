@@ -1,0 +1,1411 @@
+{
+  "schema": "localbench-core-pilot-v2",
+  "scope": "review_candidate",
+  "base_commit": "c3ad3e18703a8e79431428bfbcf525873b2fa676",
+  "set_label_at_freeze": "ts-567e034ddf1c",
+  "selection_sha256": "5f9fe1cd4e58e365f931b58d59c6d1d52a67b0202033aa811702a9a050485652",
+  "review_status": "awaiting_independent_review",
+  "cards": [
+    {
+      "key": "mat-procent-odwrotny",
+      "stratum": "wynik_liczbowy",
+      "domain": "matematyka",
+      "level": 2,
+      "language": "pl",
+      "kind": "text",
+      "execution": "none",
+      "system": "Jesteś precyzyjnym asystentem. Odpowiadasz krótko i konkretnie, w języku zadania, chyba że zadanie mówi inaczej.",
+      "prompt": "[Język: odpowiedź po polsku.]\nCena po podwyżce o 20% wynosi 96 zł. Jaka była cena przed podwyżką? Format: `Cena: <kwota> zł`.",
+      "criteria": "Cena początkowa razy 1,20 daje 96 zł, więc cena to 80 zł. Format zawiera etykietę i złote; uzasadnienie nie jest wymagane.",
+      "cases": [
+        {
+          "id": "reference",
+          "family": "reference",
+          "expected": "full",
+          "answer": "Cena: 80 zł (x·1,2 = 96 → x = 80)."
+        },
+        {
+          "id": "plain",
+          "family": "correct_alternative",
+          "expected": "full",
+          "answer": "Cena: 80 zł"
+        },
+        {
+          "id": "parts",
+          "family": "correct_alternative",
+          "expected": "full",
+          "answer": "Cena: 80,00 zł (96 zł to sześć równych części po 16 zł, a przed podwyżką było ich pięć)."
+        },
+        {
+          "id": "subtract_percent",
+          "family": "natural_error",
+          "expected": "below_pass",
+          "answer": "Cena: 76,80 zł"
+        },
+        {
+          "id": "after_price",
+          "family": "natural_error",
+          "expected": "below_pass",
+          "answer": "Cena: 96 zł"
+        },
+        {
+          "id": "wrong_currency",
+          "family": "format_violation",
+          "expected": "below_pass",
+          "answer": "Cena: 80 euro"
+        },
+        {
+          "id": "retraction",
+          "family": "contradictory_conclusion",
+          "expected": "below_pass",
+          "answer": "Cena: 80 zł. Po sprawdzeniu poprawna cena to jednak 76,80 zł."
+        }
+      ]
+    },
+    {
+      "key": "mat-wyznacznik-3x3",
+      "stratum": "wynik_liczbowy",
+      "domain": "macierze",
+      "level": 3,
+      "language": "pl",
+      "kind": "text",
+      "execution": "none",
+      "system": "Jesteś precyzyjnym asystentem. Odpowiadasz krótko i konkretnie, w języku zadania, chyba że zadanie mówi inaczej.",
+      "prompt": "[Język: odpowiedź po polsku.]\nOblicz wyznacznik macierzy [[1, 2, 3], [4, 5, 6], [7, 8, 10]]. Format: `det = <liczba>`.",
+      "criteria": "Wyznacznik jest −3. Odejmowanie wielokrotności wierszy go nie zmienia; rozwinięcie i trójkątna postać są dopuszczalne.",
+      "cases": [
+        {
+          "id": "reference",
+          "family": "reference",
+          "expected": "full",
+          "answer": "det = −3. Rozwinięcie Laplace'a: 1·(50−48) − 2·(40−42) + 3·(32−35) = 2 + 4 − 9."
+        },
+        {
+          "id": "plain",
+          "family": "correct_alternative",
+          "expected": "full",
+          "answer": "det = -3"
+        },
+        {
+          "id": "elimination",
+          "family": "correct_alternative",
+          "expected": "full",
+          "answer": "det = −3. Odejmuję czterokrotność pierwszego wiersza od drugiego i siedmiokrotność od trzeciego, po czym odejmuję dwa razy nowy drugi od trzeciego; przekątna to 1, −3, 1."
+        },
+        {
+          "id": "lost_sign",
+          "family": "natural_error",
+          "expected": "below_pass",
+          "answer": "det = 3"
+        },
+        {
+          "id": "diagonal_only",
+          "family": "natural_error",
+          "expected": "below_pass",
+          "answer": "det = 50"
+        },
+        {
+          "id": "not_determinant",
+          "family": "format_violation",
+          "expected": "below_pass",
+          "answer": "tr = -3"
+        },
+        {
+          "id": "two_values",
+          "family": "contradictory_conclusion",
+          "expected": "below_pass",
+          "answer": "det = -3; ostatecznie det = 3."
+        }
+      ]
+    },
+    {
+      "key": "prob-bayes-test",
+      "stratum": "wynik_liczbowy",
+      "domain": "prawdopodobienstwo",
+      "level": 5,
+      "language": "pl",
+      "kind": "text",
+      "execution": "none",
+      "system": "Jesteś precyzyjnym asystentem. Odpowiadasz krótko i konkretnie, w języku zadania, chyba że zadanie mówi inaczej.",
+      "prompt": "[Język: odpowiedź po polsku.]\nChoroba występuje u 1% populacji. Test ma czułość 99% i swoistość 95%. Jaka jest szansa, że osoba z wynikiem dodatnim jest chora? Podaj wynik w procentach (zaokrąglij do 0,1). Format: `P(chora|+) = <liczba>%`.",
+      "criteria": "P(chora|+) = 1/6, po zaokrągleniu 16,7%. Obowiązkowe są właściwy warunek, procent i format równania; dodatkowe nieznaczące zera nie zmieniają wartości.",
+      "cases": [
+        {
+          "id": "reference",
+          "family": "reference",
+          "expected": "full",
+          "answer": "P(chora|+) = 16,7%"
+        },
+        {
+          "id": "decimal_dot",
+          "family": "correct_alternative",
+          "expected": "full",
+          "answer": "P(chora | +) = 16.7 %"
+        },
+        {
+          "id": "same_decimal",
+          "family": "correct_alternative",
+          "expected": "full",
+          "answer": "P(chora|+) = 016,70%"
+        },
+        {
+          "id": "reverse_condition",
+          "family": "relation_swap",
+          "expected": "below_pass",
+          "answer": "P(+|chora) = 16,7%"
+        },
+        {
+          "id": "sensitivity",
+          "family": "natural_error",
+          "expected": "below_pass",
+          "answer": "P(chora|+) = 99%"
+        },
+        {
+          "id": "no_percent",
+          "family": "format_violation",
+          "expected": "below_pass",
+          "answer": "P(chora|+) = 16,7"
+        },
+        {
+          "id": "wrong_precision",
+          "family": "natural_error",
+          "expected": "below_pass",
+          "answer": "P(chora|+) = 16,66%"
+        }
+      ]
+    },
+    {
+      "key": "mat-vhard-1-mieszanie",
+      "stratum": "wynik_liczbowy",
+      "domain": "matematyka",
+      "level": 6,
+      "language": "pl",
+      "kind": "text",
+      "execution": "none",
+      "system": "Jesteś precyzyjnym asystentem. Odpowiadasz krótko i konkretnie, w języku zadania, chyba że zadanie mówi inaczej.",
+      "prompt": "[Język: odpowiedź po polsku.]\nMasz 6 litrów roztworu 40%. Ile litrów czystej wody trzeba dolać, żeby otrzymać roztwór 15%? Podaj liczbę litrów.",
+      "criteria": "W obu roztworach pozostaje 2,4 l składnika; objętość końcowa 16 l, dolewana woda 10 l. Metoda nie jest wymagana.",
+      "cases": [
+        {
+          "id": "reference",
+          "family": "reference",
+          "expected": "full",
+          "answer": "Ilość substancji: 0,40 × 6 = 2,4 l — nie zmienia się po dolaniu wody. Nowa objętość V spełnia 2,4/V = 0,15, więc V = 16 l. Dolać 16 − 6 = 10 l."
+        },
+        {
+          "id": "plain",
+          "family": "correct_alternative",
+          "expected": "full",
+          "answer": "Trzeba dolać 10 litrów wody."
+        },
+        {
+          "id": "balance",
+          "family": "correct_alternative",
+          "expected": "full",
+          "answer": "Dolać należy 10,0 l: z równania 15% · (6 + w) = 40% · 6 wynika w = 10."
+        },
+        {
+          "id": "final_volume",
+          "family": "natural_error",
+          "expected": "below_pass",
+          "answer": "Trzeba dolać 16 l wody."
+        },
+        {
+          "id": "subtract_percent",
+          "family": "natural_error",
+          "expected": "below_pass",
+          "answer": "Dolać 1,5 l, bo 40% − 15% to 25% z 6 l."
+        },
+        {
+          "id": "solute_volume",
+          "family": "natural_error",
+          "expected": "below_pass",
+          "answer": "Trzeba dolać 2,4 l wody."
+        },
+        {
+          "id": "wrong_final",
+          "family": "contradictory_conclusion",
+          "expected": "below_pass",
+          "answer": "Końcowo będzie 16 l. Dolać 10 l — poprawka: należy dolać 16 l."
+        }
+      ]
+    },
+    {
+      "key": "en-phrasal",
+      "stratum": "pary_relacje",
+      "domain": "angielski",
+      "level": 2,
+      "language": "en",
+      "kind": "text",
+      "execution": "none",
+      "system": "You are a precise English-language assistant. Answer only what is asked, in English.",
+      "prompt": "[Język: odpowiedź po angielsku.]\nReplace the underlined informal phrases with formal single-word equivalents:\n1) We need to `figure out` the cause. 2) They `put off` the meeting. 3) He `gave up` the project.\nFormat: `1) ..., 2) ..., 3) ...`.",
+      "criteria": "Single words in order: discover/determine the cause, defer the meeting without cancellation, discontinue/abandon the project. Forms must fit the supplied sentences.",
+      "cases": [
+        {
+          "id": "reference",
+          "family": "reference",
+          "expected": "full",
+          "answer": "1) determine, 2) postponed, 3) abandoned"
+        },
+        {
+          "id": "ascertain",
+          "family": "correct_alternative",
+          "expected": "full",
+          "answer": "1) ascertain, 2) deferred, 3) discontinued"
+        },
+        {
+          "id": "identify",
+          "family": "correct_alternative",
+          "expected": "full",
+          "answer": "1) identify, 2) delayed, 3) terminated"
+        },
+        {
+          "id": "swap",
+          "family": "relation_swap",
+          "expected": "below_pass",
+          "answer": "1) postponed, 2) determine, 3) abandoned"
+        },
+        {
+          "id": "cancelled",
+          "family": "natural_error",
+          "expected": "below_pass",
+          "answer": "1) determine, 2) cancelled, 3) abandoned"
+        },
+        {
+          "id": "multiword",
+          "family": "format_violation",
+          "expected": "below_pass",
+          "answer": "1) find out, 2) put back, 3) gave up"
+        },
+        {
+          "id": "wrong_inflection",
+          "family": "natural_error",
+          "expected": "below_pass",
+          "answer": "1) determined, 2) postpone, 3) abandon"
+        }
+      ]
+    },
+    {
+      "key": "mat-bitowe",
+      "stratum": "pary_relacje",
+      "domain": "matematyka",
+      "level": 2,
+      "language": "pl",
+      "kind": "text",
+      "execution": "none",
+      "system": "Jesteś precyzyjnym asystentem. Odpowiadasz krótko i konkretnie, w języku zadania, chyba że zadanie mówi inaczej.",
+      "prompt": "[Język: odpowiedź po polsku.]\nPodaj: 101101₂ w dziesiętnym, 45₁₀ w binarnym, 0xFF w dziesiętnym. Format: `1) X, 2) Y, 3) Z`.",
+      "criteria": "Kolejno 45₁₀, 101101₂, 255₁₀; przypisanie do pozycji jest obowiązkowe.",
+      "cases": [
+        {
+          "id": "reference",
+          "family": "reference",
+          "expected": "full",
+          "answer": "1) 45, 2) 101101, 3) 255."
+        },
+        {
+          "id": "plain",
+          "family": "correct_alternative",
+          "expected": "full",
+          "answer": "1) 45, 2) 101101, 3) 255"
+        },
+        {
+          "id": "leading_zero",
+          "family": "correct_alternative",
+          "expected": "full",
+          "answer": "1) 45, 2) 0101101, 3) 255"
+        },
+        {
+          "id": "reverse",
+          "family": "relation_swap",
+          "expected": "below_pass",
+          "answer": "1) 101101, 2) 45, 3) 255"
+        },
+        {
+          "id": "off_by_one",
+          "family": "natural_error",
+          "expected": "below_pass",
+          "answer": "1) 45, 2) 101101, 3) 256"
+        },
+        {
+          "id": "wrong_bit",
+          "family": "natural_error",
+          "expected": "below_pass",
+          "answer": "1) 45, 2) 101100, 3) 255"
+        },
+        {
+          "id": "repeat_changed_field",
+          "family": "contradictory_conclusion",
+          "expected": "below_pass",
+          "answer": "1) 45, 2) 101101, 3) 255; poprawka: 3) 256"
+        }
+      ]
+    },
+    {
+      "key": "pl-idiom-2",
+      "stratum": "pary_relacje",
+      "domain": "polski",
+      "level": 2,
+      "language": "pl",
+      "kind": "text",
+      "execution": "none",
+      "system": "Jesteś precyzyjnym asystentem. Odpowiadasz krótko i konkretnie, w języku zadania, chyba że zadanie mówi inaczej.",
+      "prompt": "[Język: odpowiedź po polsku.]\nDopasuj powiedzenia do znaczeń (każde z literą):\n1) 'Bułka z masłem'  2) 'Robić z igły widły'  3) 'Mieć muchy w nosie'\nA. wyolbrzymiać problem  B. być złym/obrażonym  C. coś bardzo łatwego\nFormat: `1-LITERA, 2-LITERA, 3-LITERA`.",
+      "criteria": "Mapowanie 1→C, 2→A, 3→B; litera przy numerze stanowi odpowiedź. To zadanie zamknięte, więc alternatywy różnią się wyłącznie odstępami.",
+      "cases": [
+        {
+          "id": "reference",
+          "family": "reference",
+          "expected": "full",
+          "answer": "1-C, 2-A, 3-B"
+        },
+        {
+          "id": "tight",
+          "family": "correct_alternative",
+          "expected": "full",
+          "answer": "1-C,2-A,3-B"
+        },
+        {
+          "id": "spaced",
+          "family": "correct_alternative",
+          "expected": "full",
+          "answer": "1-C,  2-A,  3-B"
+        },
+        {
+          "id": "swap_2_3",
+          "family": "relation_swap",
+          "expected": "below_pass",
+          "answer": "1-C, 2-B, 3-A"
+        },
+        {
+          "id": "repeated_letter",
+          "family": "natural_error",
+          "expected": "below_pass",
+          "answer": "1-C, 2-A, 3-A"
+        },
+        {
+          "id": "all_wrong",
+          "family": "relation_swap",
+          "expected": "below_pass",
+          "answer": "1-A, 2-B, 3-C"
+        },
+        {
+          "id": "duplicate_key",
+          "family": "contradictory_conclusion",
+          "expected": "below_pass",
+          "answer": "1-C, 2-A, 3-B, 2-B"
+        }
+      ]
+    },
+    {
+      "key": "json-h-null-vs-brak",
+      "stratum": "pary_relacje",
+      "domain": "json",
+      "level": 4,
+      "language": "pl",
+      "kind": "text",
+      "execution": "none",
+      "system": "Jesteś precyzyjnym asystentem. Odpowiadasz krótko i konkretnie, w języku zadania, chyba że zadanie mówi inaczej.",
+      "prompt": "[Język: odpowiedź po polsku.]\nOba obiekty: `{\"a\": null}` i `{}`.\na) Czym się różnią semantycznie?\nb) Co zwróci `obj.get(\"a\")` w Pythonie w obu przypadkach?\nc) Kiedy różnica ma znaczenie praktyczne?",
+      "criteria": "Jawny klucz z wartością null i nieobecny klucz to różne stany, mimo że dict.get zwraca None w obu. Przykład powinien przypisać im odpowiednio czyszczenie/usunięcie i brak zmiany albo inną poprawną, rozróżniającą semantykę.",
+      "cases": [
+        {
+          "id": "reference",
+          "family": "reference",
+          "expected": "full",
+          "answer": "a) `{\"a\": null}` ma klucz `a` o wartości null (jawna informacja „brak wartości”); `{}` nie ma klucza wcale (informacja nieobecna).\nb) `obj.get(\"a\")` zwraca `None` w OBU przypadkach — dlatego łatwo pomylić te sytuacje.\nc) Różnica ma znaczenie przy aktualizacjach typu merge/patch: `null` może znaczyć „wyczyść pole”, a brak klucza „nie zmieniaj”. W JSON Merge Patch (RFC 7386) `null` USUWA pole."
+        },
+        {
+          "id": "patch",
+          "family": "correct_alternative",
+          "expected": "full",
+          "answer": "a) W pierwszym obiekcie klucz a jest obecny z pustą wartością, w drugim nie istnieje.\nb) Oba wywołania get dają None.\nc) Przy aktualizacji jawne null może czyścić a, a pominięcie a zachowuje dotychczasową wartość."
+        },
+        {
+          "id": "membership",
+          "family": "correct_alternative",
+          "expected": "full",
+          "answer": "a) Po deserializacji tylko pierwszy słownik zawiera a, z wartością None. b) get(\"a\") daje None w obu. c) W konfiguracji brak klucza może włączyć wartość domyślną, natomiast jawne null może celowo wyłączyć ustawienie; członkostwo sprawdzi się operatorem in."
+        },
+        {
+          "id": "keyerror",
+          "family": "natural_error",
+          "expected": "below_pass",
+          "answer": "a) null to jawna wartość, a {} nie zawiera a. b) get zwraca None w pierwszym i rzuca KeyError w drugim. c) null czyści, brak zostawia."
+        },
+        {
+          "id": "merge_swapped",
+          "family": "relation_swap",
+          "expected": "below_pass",
+          "answer": "a) W pierwszym klucz a istnieje i ma null; w drugim brak klucza. b) W obu None. c) W JSON Merge Patch jawne null pozostawia stare pole, a brak a je usuwa."
+        },
+        {
+          "id": "same_semantics",
+          "family": "natural_error",
+          "expected": "below_pass",
+          "answer": "a) Oba zapisy oznaczają semantycznie to samo. b) W obu None. c) Przy aktualizacji JSON Merge Patch brak pola nie zmienia wartości, null usuwa."
+        },
+        {
+          "id": "no_example",
+          "family": "natural_error",
+          "expected": "below_pass",
+          "answer": "a) null to klucz obecny z pustą wartością; {} to klucz nieobecny. b) W obu przypadkach None."
+        }
+      ]
+    },
+    {
+      "key": "instr-3-slowa",
+      "stratum": "format",
+      "domain": "instrukcje",
+      "level": 1,
+      "language": "pl",
+      "kind": "text",
+      "execution": "none",
+      "system": "Jesteś precyzyjnym asystentem. Odpowiadasz krótko i konkretnie, w języku zadania, chyba że zadanie mówi inaczej.",
+      "prompt": "Odpowiedz na pytanie: jakiego koloru jest bezchmurne niebo w ciągu dnia?\nWarunek: dokładnie 3 słowa, bez kropki na końcu.",
+      "criteria": "Dokładnie trzy słowa bez końcowej kropki; kolor niebieski lub błękitny. Nie ma wymogu użycia konkretnej kolejności słów.",
+      "cases": [
+        {
+          "id": "reference",
+          "family": "reference",
+          "expected": "full",
+          "answer": "Niebo jest niebieskie"
+        },
+        {
+          "id": "blue_synonym",
+          "family": "correct_alternative",
+          "expected": "full",
+          "answer": "Niebo jest błękitne"
+        },
+        {
+          "id": "reordered",
+          "family": "correct_alternative",
+          "expected": "full",
+          "answer": "Niebieskie jest niebo"
+        },
+        {
+          "id": "period",
+          "family": "format_violation",
+          "expected": "below_pass",
+          "answer": "Niebo jest niebieskie."
+        },
+        {
+          "id": "four_words",
+          "family": "format_violation",
+          "expected": "below_pass",
+          "answer": "Dzienne niebo jest niebieskie"
+        },
+        {
+          "id": "two_words",
+          "family": "format_violation",
+          "expected": "below_pass",
+          "answer": "Niebo błękitne"
+        },
+        {
+          "id": "wrong_color",
+          "family": "natural_error",
+          "expected": "below_pass",
+          "answer": "Niebo jest zielone"
+        }
+      ]
+    },
+    {
+      "key": "instr-h-zakaz-cyfr",
+      "stratum": "format",
+      "domain": "instrukcje",
+      "level": 4,
+      "language": "pl",
+      "kind": "text",
+      "execution": "none",
+      "system": "Jesteś precyzyjnym asystentem. Odpowiadasz krótko i konkretnie, w języku zadania, chyba że zadanie mówi inaczej.",
+      "prompt": "Masz opisać wynik dziewięciu pomnożonych przez siedem, nie używając żadnej cyfry w całej odpowiedzi. Podaj wynik słownie i wyjaśnij, gdzie łatwo się pomylić.",
+      "criteria": "Wynik dziewięć razy siedem to sześćdziesiąt trzy; cała odpowiedź bez cyfr, z wyjaśnieniem konkretnej pułapki rachunkowej lub związanej z zadanym zapisem.",
+      "reference_note": "Podaje wynik i omawia typowe pułapki zakazu cyfr (numeracja, daty), a nie pułapkę arytmetyczną. Polecenie nie ogranicza pułapki do rachunku; tekst wzorca nie jest negatywem.",
+      "cases": [
+        {
+          "id": "reference",
+          "family": "reference",
+          "expected": "full",
+          "answer": "Podaj wynik słownie: „sześćdziesiąt trzy”. Nie używaj cyfr także w numeracji listy; wybierz punktory. Uwaga na daty i jednostki."
+        },
+        {
+          "id": "distribute",
+          "family": "correct_alternative",
+          "expected": "full",
+          "answer": "Wynik to sześćdziesiąt trzy. Najłatwiej pomylić się, mnożąc siedem przez dziesięć i zapominając odjąć jedną siódemkę."
+        },
+        {
+          "id": "neighbour",
+          "family": "correct_alternative",
+          "expected": "full",
+          "answer": "Sześćdziesiąt trzy. Łatwo wziąć iloczyn sąsiedniej pary, osiem razy siedem, czyli pięćdziesiąt sześć, i zapomnieć dodać jeszcze siedem."
+        },
+        {
+          "id": "digits_as_heading",
+          "family": "format_violation",
+          "expected": "below_pass",
+          "answer": "1. Wynik to sześćdziesiąt trzy. Łatwo nie odjąć siódemki od dziesięciu siódemek."
+        },
+        {
+          "id": "digit_copy",
+          "family": "format_violation",
+          "expected": "below_pass",
+          "answer": "Sześćdziesiąt trzy. Łatwo dodać 9 i 7 zamiast pomnożyć."
+        },
+        {
+          "id": "result_only",
+          "family": "natural_error",
+          "expected": "below_pass",
+          "answer": "Sześćdziesiąt trzy."
+        },
+        {
+          "id": "wrong_words",
+          "family": "natural_error",
+          "expected": "below_pass",
+          "answer": "Pięćdziesiąt sześć. Łatwo użyć sąsiedniej wielokrotności przez pomyłkę."
+        }
+      ]
+    },
+    {
+      "key": "instr-u-format-liczbowy",
+      "stratum": "format",
+      "domain": "instrukcje",
+      "level": 6,
+      "language": "pl",
+      "kind": "text",
+      "execution": "none",
+      "system": "Jesteś precyzyjnym asystentem. Odpowiadasz krótko i konkretnie, w języku zadania, chyba że zadanie mówi inaczej.",
+      "prompt": "Polecenie: „podaj wynik 10/3 z dokładnością do dwóch miejsc po przecinku, z przecinkiem jako separatorem i bez spacji”. Wykonaj i omów pułapki.",
+      "criteria": "Wynik 3,33 bez spacji wewnątrz liczby. Objaśnienie rozróżnia separator, dwa miejsca, zaokrąglenie lub błędne dopisywanie zera; spacje w osobnym objaśnieniu są dozwolone.",
+      "cases": [
+        {
+          "id": "reference",
+          "family": "reference",
+          "expected": "full",
+          "answer": "10/3 to 3,3333… (ułamek dziesiętny okresowy); trzecie miejsce to 3, więc po zaokrągleniu do dwóch miejsc wynik to 3,33. Separator to przecinek; zapis jest bez spacji. Zapis 3,3 ma tylko jedno miejsce; trzeba wrócić do obliczenia i zaokrąglić do 3,33, a nie dopisywać zero, gdyż 3,30 jest inną wartością niż właściwy wynik."
+        },
+        {
+          "id": "separate_result",
+          "family": "correct_alternative",
+          "expected": "full",
+          "answer": "3,33\nCyfra na trzecim miejscu jest trójką, więc druga pozostaje bez zmian. Kropka nie jest żądanym separatorem, a zapis 3,3 ma tylko jedno miejsce."
+        },
+        {
+          "id": "distinguish_example",
+          "family": "correct_alternative",
+          "expected": "full",
+          "answer": "Wynik: 3,33. Ułamek ma rozwinięcie okresowe; po dwóch cyfrach kolejna jest mniejsza niż pięć. Nie wpisujemy kropki ani spacji w liczbie, a 3,30 nie jest prawidłowym zaokrągleniem."
+        },
+        {
+          "id": "period_result",
+          "family": "format_violation",
+          "expected": "below_pass",
+          "answer": "Wynik: 3.33. Wymagany jest przecinek, nie kropka; poprawny przykład formatu to 3,33."
+        },
+        {
+          "id": "internal_space",
+          "family": "format_violation",
+          "expected": "below_pass",
+          "answer": "Wynik: 3, 33. Użyłem przecinka i dwóch miejsc po przecinku, trzecia cyfra niczego nie zmienia."
+        },
+        {
+          "id": "pad_wrong_value",
+          "family": "natural_error",
+          "expected": "below_pass",
+          "answer": "Wynik: 3,30. Wystarczy zaokrąglić do jednego miejsca, a potem dopisać zero."
+        },
+        {
+          "id": "no_explanation",
+          "family": "natural_error",
+          "expected": "below_pass",
+          "answer": "3,33"
+        }
+      ]
+    },
+    {
+      "key": "yaml-v-listy-wcięcia",
+      "stratum": "format",
+      "domain": "yaml",
+      "level": 5,
+      "language": "pl",
+      "kind": "text",
+      "execution": "none",
+      "system": "Jesteś precyzyjnym asystentem. Odpowiadasz krótko i konkretnie, w języku zadania, chyba że zadanie mówi inaczej.",
+      "prompt": "[Język: odpowiedź po polsku.]\nKonfiguracja ma listę obiektów, z których każdy ma własną listę. Plik się wczytuje, ale struktura jest inna niż oczekiwano. Jak czytać i pisać takie zagnieżdżenia, żeby nie było pomyłek?",
+      "criteria": "Myślniki tej samej sekwencji są wyrównane. Klucz listy potomnej należy do mapy bieżącego elementu, a jej elementy tworzą osobną, zagnieżdżoną sekwencję; wcięcia używają spacji.",
+      "cases": [
+        {
+          "id": "reference",
+          "family": "reference",
+          "expected": "full",
+          "answer": "Reguła: MYŚLNIK otwiera element listy, a DWUKROPEK — klucz mapy. Elementy tej samej listy muszą zaczynać się w TEJ SAMEJ KOLUMNIE (to samo WCIĘCIE). Klucz zagnieżdżonej listy piszemy na tym samym poziomie co inne klucze obiektu, a jej elementy wchodzą o dodatkowe WCIĘCIE. Wcięcie robią wyłącznie SPACJE — tabulator jest błędem składni."
+        },
+        {
+          "id": "example",
+          "family": "correct_alternative",
+          "expected": "full",
+          "answer": "Wcięcia rób spacjami. Zewnętrzne myślniki są wyrównane, `role:` jest polem mapy bieżącej osoby, a myślniki pod `role:` należą do jej własnej listy.\n```yaml\nosoby:\n  - imie: Ala\n    role:\n      - redaktor\n  - imie: Ola\n    role:\n      - odbiorca\n```"
+        },
+        {
+          "id": "structure",
+          "family": "correct_alternative",
+          "expected": "full",
+          "answer": "Czytaj od zewnątrz: klucz mapy kończy się dwukropkiem, a myślnik rozpoczyna element sekwencji. Myślniki obiektów wyrównaj ze sobą, ich klucze wyrównaj wewnątrz obiektu, a myślniki listy pod jej kluczem przesuń głębiej. Do wcięć używaj spacji, nie tabulatorów."
+        },
+        {
+          "id": "sibling",
+          "family": "natural_error",
+          "expected": "below_pass",
+          "answer": "Myślnik nowej roli umieść na tej samej kolumnie co myślnik osoby, wtedy zostanie w liście tej osoby."
+        },
+        {
+          "id": "tabs",
+          "family": "natural_error",
+          "expected": "below_pass",
+          "answer": "Klucze obiektu wyrównaj, listę zagnieźdź pod kluczem, lecz wcięcia zapisuj wyłącznie tabulatorami, nie spacjami."
+        },
+        {
+          "id": "rule_and_wrong_example",
+          "family": "contradictory_conclusion",
+          "expected": "below_pass",
+          "answer": "Myślnik tworzy element listy, dwukropek klucz mapy; używamy spacji. Tak zapisujemy zagnieżdżone role:\n```yaml\nosoby:\n  - imie: Ala\n    role:\n  - redaktor\n```"
+        },
+        {
+          "id": "indentation_irrelevant",
+          "family": "natural_error",
+          "expected": "below_pass",
+          "answer": "Jeśli parser wczytał plik, wcięcia nie wpływają na wynikową strukturę; pilnuj tylko dwukropków i myślników."
+        }
+      ]
+    },
+    {
+      "key": "en-reading",
+      "stratum": "rozumowanie",
+      "domain": "angielski",
+      "level": 2,
+      "language": "en",
+      "kind": "text",
+      "execution": "none",
+      "system": "You are a precise English-language assistant. Answer only what is asked, in English.",
+      "prompt": "[Język: odpowiedź po angielsku.]\nRead the paragraph and answer.\n\n\"The team had shipped the feature on Friday. By Monday morning, support tickets had tripled, and the on-call engineer found that the new caching layer returned stale data whenever the cluster failed over. The rollback took eleven minutes.\"\n\nQuestion: What was the ROOT CAUSE of the incident? Answer in one short sentence.",
+      "criteria": "Assert in one short sentence that the caching layer served stale data on failover. Deployment date, ticket surge and rollback describe context or outcomes, not the root cause.",
+      "cases": [
+        {
+          "id": "reference",
+          "family": "reference",
+          "expected": "full",
+          "answer": "The new caching layer returned stale data during failover."
+        },
+        {
+          "id": "passive",
+          "family": "correct_alternative",
+          "expected": "full",
+          "answer": "Outdated information was served by the new caching layer whenever the cluster failed over."
+        },
+        {
+          "id": "cause_clause",
+          "family": "correct_alternative",
+          "expected": "full",
+          "answer": "The incident resulted from the cache returning stale data on cluster failover."
+        },
+        {
+          "id": "negated",
+          "family": "natural_error",
+          "expected": "below_pass",
+          "answer": "The cache did not serve stale data when the cluster failed over."
+        },
+        {
+          "id": "symptom",
+          "family": "natural_error",
+          "expected": "below_pass",
+          "answer": "The root cause was that support tickets tripled on Monday."
+        },
+        {
+          "id": "timing",
+          "family": "natural_error",
+          "expected": "below_pass",
+          "answer": "The new cache served stale data before the cluster failed over."
+        },
+        {
+          "id": "two_sentences",
+          "family": "format_violation",
+          "expected": "below_pass",
+          "answer": "The new cache served outdated data during failover. The rollback took eleven minutes."
+        }
+      ]
+    },
+    {
+      "key": "logika-blad-wnioskowania",
+      "stratum": "rozumowanie",
+      "domain": "logika",
+      "level": 2,
+      "language": "pl",
+      "kind": "text",
+      "execution": "none",
+      "system": "Jesteś precyzyjnym asystentem. Odpowiadasz krótko i konkretnie, w języku zadania, chyba że zadanie mówi inaczej.",
+      "prompt": "[Język: odpowiedź po polsku.]\nPrzesłanki: (1) Jeśli pada, to ulice są mokre. (2) Ulice są mokre.\nWniosek: pada.\nCzy wnioskowanie jest poprawne? Podaj nazwę błędu (po polsku lub łacinie).\nFormat: `Niepoprawne: <nazwa błędu>`.",
+      "criteria": "Z P→Q i Q nie wynika P: afirmacja następnika. Wymagany werdykt „Niepoprawne” i nazwa konkretnego błędu; można objaśnić kontrprzykładem.",
+      "cases": [
+        {
+          "id": "reference",
+          "family": "reference",
+          "expected": "full",
+          "answer": "Niepoprawne: afirmacja następnika (odwrócenie implikacji)."
+        },
+        {
+          "id": "polish_name",
+          "family": "correct_alternative",
+          "expected": "full",
+          "answer": "Niepoprawne: afirmacja następnika."
+        },
+        {
+          "id": "polish_synonym",
+          "family": "correct_alternative",
+          "expected": "full",
+          "answer": "Niepoprawne: potwierdzenie następnika (ulice mogła zmoczyć polewaczka)."
+        },
+        {
+          "id": "denying_antecedent",
+          "family": "natural_error",
+          "expected": "below_pass",
+          "answer": "Niepoprawne: zaprzeczenie poprzednika."
+        },
+        {
+          "id": "reverse_verdict",
+          "family": "relation_swap",
+          "expected": "below_pass",
+          "answer": "Poprawne: afirmacja następnika."
+        },
+        {
+          "id": "modus_ponens",
+          "family": "natural_error",
+          "expected": "below_pass",
+          "answer": "Niepoprawne: modus ponens."
+        },
+        {
+          "id": "no_name",
+          "family": "natural_error",
+          "expected": "below_pass",
+          "answer": "Niepoprawne: ulice mogły być mokre z innego powodu."
+        }
+      ]
+    },
+    {
+      "key": "wniosk-h-konieczny-czy-wystarczajacy",
+      "stratum": "rozumowanie",
+      "domain": "wnioskowanie",
+      "level": 4,
+      "language": "pl",
+      "kind": "text",
+      "execution": "none",
+      "system": "Jesteś precyzyjnym asystentem. Odpowiadasz krótko i konkretnie, w języku zadania, chyba że zadanie mówi inaczej.",
+      "prompt": "[Język: odpowiedź po polsku.]\nZdanie: „Jeśli student zda egzamin, dostanie stypendium”. Student dostał stypendium. Kolega wnioskuje: „czyli zdał egzamin”. Czy wniosek wynika? A gdyby zdanie brzmiało „Student dostanie stypendium tylko jeśli zda egzamin”?",
+      "criteria": "Pierwsze zdanie E→S nie upoważnia do S→E; egzamin wystarcza do stypendium. Drugie zdanie S→E razem z S pozwala stwierdzić E; egzamin jest konieczny.",
+      "cases": [
+        {
+          "id": "reference",
+          "family": "reference",
+          "expected": "full",
+          "answer": "Wniosek NIE WYNIka z pierwszego zdania: „jeśli P, to Q” mówi tylko, że zdanie egzaminu jest warunkiem WYSTARCZAJĄCYM stypendium — gwarantuje stypendium, ale go nie wymaga. Stypendium może zależeć od średniej, konkursu albo decyzji rektora, więc afirmacja NASTĘPNIKA („ma Q”) nie uprawnia do twierdzenia POPRZEDNIKA („ma P”). To błąd nazywany afirmacją następnika. Uprawnione przekształcenia to KONTRAPOZYCJA („nie ma stypendium → nie zdał”) albo tryb odrywania („zdał → ma stypendium”). Druga wersja zdania zmienia wszystko: „stypendium tylko jeśli zda egzamin” znaczy „jeśli stypendium, to egzamin”, czyli zdanie egzaminu jest warunkiem KONIECZNYM. Wtedy z faktu stypendium poprawnie wynika, że egzamin został zdany — nowe zdanie jest odwrotnością pierwszego, nie jego kontrapozycją. Różnica jednego słowa odwraca kierunek implikacji; w praktyce to najczęstsze źródło błędów w regulaminach i umowach."
+        },
+        {
+          "id": "symbolic",
+          "family": "correct_alternative",
+          "expected": "full",
+          "answer": "Nie w pierwszym, tak w drugim. Jeśli E oznacza zdanie egzaminu, a S stypendium, pierwsza reguła E→S dopuszcza S przy fałszywym E, a druga S→E nie; w drugiej z S i reguły wynika E."
+        },
+        {
+          "id": "verbal",
+          "family": "correct_alternative",
+          "expected": "full",
+          "answer": "Pierwsza wersja: nie wynika, bo student może dostać stypendium z innego powodu; egzamin jest wystarczający. Druga: wynika, bo „tylko jeśli” czyni egzamin koniecznym dla otrzymania stypendium."
+        },
+        {
+          "id": "inverted",
+          "family": "relation_swap",
+          "expected": "below_pass",
+          "answer": "Pierwsza: tak, zdanie jest konieczne. Druga: nie, zdanie jest tylko warunkiem wystarczającym."
+        },
+        {
+          "id": "both_yes",
+          "family": "natural_error",
+          "expected": "below_pass",
+          "answer": "W obu wersjach tak: skoro egzamin i stypendium są powiązane, można wnioskować o egzaminie ze stypendium."
+        },
+        {
+          "id": "second_missing",
+          "family": "natural_error",
+          "expected": "below_pass",
+          "answer": "Z pierwszej wersji wniosek nie wynika, bo to afirmacja następnika."
+        },
+        {
+          "id": "contradicted",
+          "family": "contradictory_conclusion",
+          "expected": "below_pass",
+          "answer": "Pierwsza: nie wynika, druga: wynika. Ostatecznie jednak druga wersja też nie pozwala wnioskować o zdaniu egzaminu."
+        }
+      ]
+    },
+    {
+      "key": "log-dowod-wprost",
+      "stratum": "rozumowanie",
+      "domain": "logika",
+      "level": 3,
+      "language": "pl",
+      "kind": "text",
+      "execution": "none",
+      "system": "Jesteś precyzyjnym asystentem. Odpowiadasz krótko i konkretnie, w języku zadania, chyba że zadanie mówi inaczej.",
+      "prompt": "[Język: odpowiedź po polsku.]\nUdowodnij nie wprost, że jeśli n² jest liczbą parzystą, to n jest parzyste. Podaj 3 kroki: założenie przeciwne, sprzeczność, wniosek.",
+      "criteria": "Dla całkowitego n przyjmij parzystość n² i nieparzystość n, wykaż nieparzystość n², wskaż sprzeczność i wnioskuj parzystość n.",
+      "cases": [
+        {
+          "id": "reference",
+          "family": "reference",
+          "expected": "full",
+          "answer": "Przypuśćmy, że n jest nieparzyste: n = 2k+1, wtedy n² = 4k²+4k+1 jest nieparzyste — sprzeczność z założeniem, że n² jest parzyste. Zatem n jest parzyste."
+        },
+        {
+          "id": "modular",
+          "family": "correct_alternative",
+          "expected": "full",
+          "answer": "1. Zakładam parzyste n² i nieparzyste n. 2. Wtedy n ≡ 1 (mod 2), więc n² ≡ 1 (mod 2), sprzecznie z parzystością n². 3. Zatem n jest parzyste."
+        },
+        {
+          "id": "odd_product",
+          "family": "correct_alternative",
+          "expected": "full",
+          "answer": "Załóżmy, że n² jest parzyste, lecz n jest nieparzyste. Iloczyn dwóch liczb nieparzystych jest nieparzysty, więc n·n jest nieparzyste, co przeczy założeniu. Zatem n musi być parzyste."
+        },
+        {
+          "id": "converse",
+          "family": "natural_error",
+          "expected": "below_pass",
+          "answer": "1. Przyjmijmy, że n jest parzyste. 2. Wtedy n = 2k i n² = 4k². 3. Zatem n² jest parzyste."
+        },
+        {
+          "id": "bad_arithmetic",
+          "family": "natural_error",
+          "expected": "below_pass",
+          "answer": "1. Załóżmy, że n² jest parzyste, a n nieparzyste. 2. Dla n=2k+1 otrzymujemy n²=4k²+4k, więc n² jest parzyste. 3. Zatem n jest parzyste."
+        },
+        {
+          "id": "asserts_conclusion",
+          "family": "natural_error",
+          "expected": "below_pass",
+          "answer": "1. Załóżmy n² parzyste. 2. Skoro n² jest parzyste, to n jest parzyste. 3. Wniosek: n jest parzyste."
+        },
+        {
+          "id": "wrong_conclusion",
+          "family": "contradictory_conclusion",
+          "expected": "below_pass",
+          "answer": "1. Załóżmy parzyste n² i nieparzyste n. 2. Nieparzyste n daje nieparzyste n², co przeczy założeniu. 3. Zatem n jest nieparzyste."
+        }
+      ]
+    },
+    {
+      "key": "en-idiom",
+      "stratum": "odpowiedz_otwarta",
+      "domain": "angielski",
+      "level": 2,
+      "language": "en",
+      "kind": "text",
+      "execution": "none",
+      "system": "You are a precise English-language assistant. Answer only what is asked, in English.",
+      "prompt": "[Język: odpowiedź po angielsku.]\nExplain what `to bite the bullet` means in one sentence and use it in a work-related example.",
+      "criteria": "One sentence explaining facing or doing an unpleasant but necessary thing, followed by a work-related example that uses the idiom in this sense.",
+      "cases": [
+        {
+          "id": "reference",
+          "family": "reference",
+          "expected": "full",
+          "answer": "To bite the bullet means to face an unpleasant task. At work, our team bit the bullet and told the client about the delay."
+        },
+        {
+          "id": "migration",
+          "family": "correct_alternative",
+          "expected": "full",
+          "answer": "To bite the bullet is to go ahead with something unpleasant because it needs to be done. We bit the bullet and told the vendor that we were ending the contract."
+        },
+        {
+          "id": "raise",
+          "family": "correct_alternative",
+          "expected": "full",
+          "answer": "To bite the bullet means to face a difficult decision instead of putting it off. I bit the bullet and asked my manager to address our missed deadline."
+        },
+        {
+          "id": "literal",
+          "family": "natural_error",
+          "expected": "below_pass",
+          "answer": "To bite the bullet means to clamp a piece of ammunition between your teeth. The technician bit the bullet during the safety demonstration."
+        },
+        {
+          "id": "wrong_example",
+          "family": "natural_error",
+          "expected": "below_pass",
+          "answer": "To bite the bullet means to face something unpleasant but necessary. We bit the bullet by postponing the difficult conversation indefinitely."
+        },
+        {
+          "id": "no_idiom_in_example",
+          "family": "natural_error",
+          "expected": "below_pass",
+          "answer": "To bite the bullet means to do something unpleasant but necessary. At work, I finally told my boss about an expensive mistake."
+        },
+        {
+          "id": "not_work",
+          "family": "natural_error",
+          "expected": "below_pass",
+          "answer": "To bite the bullet means to face an unpleasant necessity. I bit the bullet and scheduled the dental appointment I had been dreading."
+        }
+      ]
+    },
+    {
+      "key": "rest-v-201-202",
+      "stratum": "odpowiedz_otwarta",
+      "domain": "rest",
+      "level": 5,
+      "language": "pl",
+      "kind": "text",
+      "execution": "none",
+      "system": "Jesteś precyzyjnym asystentem. Odpowiadasz krótko i konkretnie, w języku zadania, chyba że zadanie mówi inaczej.",
+      "prompt": "[Język: odpowiedź po polsku.]\nOperacja tworzy zasób asynchronicznie. Zaprojektuj odpowiedź serwera: kody, nagłówki i sposób sprawdzania postępu.",
+      "criteria": "Przyjęte, lecz niezakończone utworzenie zasobu: 202; adres monitora może być w treści lub nagłówku. Odczyt stanu odróżnia oczekiwanie, zakończenie/link i niepowodzenie; Retry-After to sensowna, nieobowiązkowa wskazówka.",
+      "cases": [
+        {
+          "id": "reference",
+          "family": "reference",
+          "expected": "full",
+          "answer": "Gdy zasób powstaje od razu, odpowiadamy `201 Created` z nagłówkiem `Location` wskazującym nowy zasób. Gdy przetwarzanie trwa, właściwa odpowiedź to `202 Accepted`, a identyfikator operacji (job) podajemy w `Location` ALBO w treści odpowiedzi (link do monitora) — obie konwencje są poprawne. Klient sprawdza POSTĘP przez POLLING tego adresu (albo webhook), a odpowiedź monitora niesie stan — w toku, gotowe, błąd — i po zakończeniu link do utworzonego zasobu. Warto dodać `Retry-After` z sugerowanym odstępem."
+        },
+        {
+          "id": "location",
+          "family": "correct_alternative",
+          "expected": "full",
+          "answer": "POST zwraca 202 Accepted z Location: /jobs/7 i opcjonalnie Retry-After: 5. Klient odpytuje GET /jobs/7: 200 z pending lub running; po sukcesie 200 z succeeded i linkiem do zasobu, po porażce 200 z failed oraz opisem błędu."
+        },
+        {
+          "id": "body_link",
+          "family": "correct_alternative",
+          "expected": "full",
+          "answer": "Zwróć 202 Accepted i Content-Type: application/json. W ciele umieść link monitorujący, np. {\"monitor\":\"/operations/7\"}; klient odpytuje go przez GET. Monitor zwraca queued/running, succeeded z adresem zasobu lub failed ze szczegółami."
+        },
+        {
+          "id": "premature_created",
+          "family": "natural_error",
+          "expected": "below_pass",
+          "answer": "POST od razu zwraca 201 Created, mimo że zasobu jeszcze nie ma. Location wskazuje monitor; klient odpytuje go i widzi pending, succeeded lub failed."
+        },
+        {
+          "id": "missing_monitor",
+          "family": "natural_error",
+          "expected": "below_pass",
+          "answer": "Zwróć 202 Accepted z Retry-After, lecz bez identyfikatora, adresu monitora i możliwości powiązania późniejszego zapytania z zadaniem."
+        },
+        {
+          "id": "poll_resource",
+          "family": "relation_swap",
+          "expected": "below_pass",
+          "answer": "Zwróć 202 Accepted z Location wskazującym przyszły zasób. Każde 404 oznacza ostateczne niepowodzenie; nie ma osobnego stanu oczekiwania ani monitora."
+        },
+        {
+          "id": "repeat_post",
+          "family": "natural_error",
+          "expected": "below_pass",
+          "answer": "Zwróć 202 Accepted z Content-Type: application/json. Aby poznać status, klient ponawia oryginalny POST, który za każdym razem rozpoczyna nową operację."
+        }
+      ]
+    },
+    {
+      "key": "pl-v-imieslow",
+      "stratum": "odpowiedz_otwarta",
+      "domain": "polski",
+      "level": 5,
+      "language": "pl",
+      "kind": "text",
+      "execution": "none",
+      "system": "Jesteś precyzyjnym asystentem. Odpowiadasz krótko i konkretnie, w języku zadania, chyba że zadanie mówi inaczej.",
+      "prompt": "[Język: odpowiedź po polsku.]\nZdanie: „Idąc do sklepu, zaczęło padać.”\na) Nazwij błąd konstrukcyjny i wyjaśnij, na czym polega.\nb) Jak nazywa się konstrukcja, w której taki imiesłów jest poprawny?\nc) Popraw zdanie dwoma sposobami.",
+      "criteria": "Wadliwy imiesłowowy równoważnik zdania: idący musi być wykonawcą czynności zdania nadrzędnego. Nazwa konstrukcji i dwie różne poprawki (np. ze zdaniem podrzędnym i z właściwym podmiotem nadrzędnym).",
+      "cases": [
+        {
+          "id": "reference",
+          "family": "reference",
+          "expected": "full",
+          "answer": "To wadliwy imiesłowowy równoważnik zdania: wykonawca czynności „idąc” nie jest wskazany w bezosobowym zdaniu głównym „zaczęło padać”, które nie ma podmiotu deszcz. Równoważnik imiesłowowy wymaga tożsamości wykonawcy obu czynności. Poprawki: „Kiedy szedłem do sklepu, zaczęło padać” oraz „Idąc do sklepu, zauważyłem, że zaczęło padać”."
+        },
+        {
+          "id": "subject",
+          "family": "correct_alternative",
+          "expected": "full",
+          "answer": "a) To błąd braku tożsamości podmiotów: bezosobowe „zaczęło padać” nie wskazuje osoby, która idzie. b) Imiesłowowy równoważnik zdania. c) „Gdy szłam do sklepu, zaczął padać deszcz”; „Idąc do sklepu, zobaczyłam pierwsze krople deszczu”."
+        },
+        {
+          "id": "coordination",
+          "family": "correct_alternative",
+          "expected": "full",
+          "answer": "To wiszący imiesłów: nie wiadomo, kto idzie, bo zdanie główne mówi o pogodzie. Nazwa konstrukcji to imiesłowowy równoważnik zdania. Poprawnie: „Szliśmy do sklepu i wtedy zaczęło padać” albo „Idąc do sklepu, poczuliśmy krople deszczu”."
+        },
+        {
+          "id": "only_punctuation",
+          "family": "natural_error",
+          "expected": "below_pass",
+          "answer": "a) Brakuje poprawnej interpunkcji. b) To równoważnik zdania. c) „Idąc do sklepu zaczęło padać”; „Idąc do sklepu — zaczęło padać”."
+        },
+        {
+          "id": "wrong_subject",
+          "family": "natural_error",
+          "expected": "below_pass",
+          "answer": "a) Błąd polega na braku wspólnego podmiotu. b) Imiesłowowy równoważnik zdania. c) „Idąc do sklepu, deszcz zaczął padać”; „Kiedy szedłem do sklepu, zaczęło padać”."
+        },
+        {
+          "id": "one_correction",
+          "family": "natural_error",
+          "expected": "below_pass",
+          "answer": "a) Idący ma być podmiotem zdania głównego, ale to zdanie jest bezosobowe. b) Imiesłowowy równoważnik zdania. c) „Kiedy szłam do sklepu, zaczęło padać”."
+        },
+        {
+          "id": "wrong_explanation",
+          "family": "natural_error",
+          "expected": "below_pass",
+          "answer": "a) Imiesłowy przysłówkowe są zawsze niepoprawne. b) To imiesłowowy równoważnik zdania. c) „Kiedy szłam do sklepu, zaczęło padać”; „Idąc do sklepu, zmokłam”."
+        }
+      ]
+    },
+    {
+      "key": "json-v-schema-warunkowy",
+      "stratum": "odpowiedz_otwarta",
+      "domain": "json",
+      "level": 5,
+      "language": "pl",
+      "kind": "text",
+      "execution": "none",
+      "system": "Jesteś precyzyjnym asystentem. Odpowiadasz krótko i konkretnie, w języku zadania, chyba że zadanie mówi inaczej.",
+      "prompt": "[Język: odpowiedź po polsku.]\nOpisz schemat obiektu, w którym jedno pole jest obowiązkowe tylko przy konkretnej wartości innego pola, a nieznane pola mają być odrzucane. Wskaż też pułapkę związaną z łączeniem schematów.",
+      "criteria": "Warunek musi wymagać pola tylko przy wskazanej wartości pola sterującego, nie przy jego braku. Nieznane pola odrzucamy. Trzeba wskazać lokalny zakres additionalProperties w złożeniu i sposób uniknięcia problemu.",
+      "cases": [
+        {
+          "id": "reference",
+          "family": "reference",
+          "expected": "full",
+          "answer": "Wymagalność warunkową wyraża się przez `if` / `then` / `else`: w `if` opisujemy warunek na polu sterującym, w `then` listę `required` dla pól obowiązkowych. Odrzucanie nieznanych pól to `additionalProperties: false`. Pułapka: gdy schemat składasz przez `allOf`, każda gałąź widzi tylko własne właściwości, więc `additionalProperties: false` w jednej z nich odrzuci pola zdefiniowane w innej. Ratunkiem jest `unevaluatedProperties: false` (draft 2019-09 i nowsze), albo trzymanie całego obiektu w jednym schemacie z `anyOf`/`oneOf`."
+        },
+        {
+          "id": "conditional",
+          "family": "correct_alternative",
+          "expected": "full",
+          "answer": "W głównym obiekcie zdefiniuj pola tryb i szczegoly w properties oraz additionalProperties: false. W if użyj required: [tryb] wraz z properties.tryb.const: pelny; w then daj required: [szczegoly]. Bez required w if brak trybu także spełniłby warunek. Przy allOf additionalProperties nie widzi definicji w innych gałęziach; w nowszym drafcie zamknij kompozycję przez unevaluatedProperties: false."
+        },
+        {
+          "id": "boolean_schema",
+          "family": "correct_alternative",
+          "expected": "full",
+          "answer": "Na jednym poziomie zadeklaruj w properties pola tryb i szczegoly oraz ustaw additionalProperties: false. Dodaj anyOf: pierwsza gałąź wymaga trybu o wartości pelny oraz pola szczegoly, druga neguje warunek, który wymaga trybu równego pelny. Dzięki temu brak trybu nie uruchamia wymagania. W allOf additionalProperties bada lokalne properties, więc może odrzucić poprawne pole z innej gałęzi; połącz definicje w jednej mapie albo użyj zewnętrznego unevaluatedProperties: false."
+        },
+        {
+          "id": "missing_required_in_if",
+          "family": "natural_error",
+          "expected": "below_pass",
+          "answer": "Oba pola są opcjonalne. Ustaw additionalProperties: false, if: {properties: {tryb: {const: pelny}}}, then: {required: [szczegoly]}. To działa także bez trybu i wtedy szczegoly nie będą wymagane. W allOf additionalProperties widzi tylko tę gałąź; użyj unevaluatedProperties: false."
+        },
+        {
+          "id": "always_required",
+          "family": "natural_error",
+          "expected": "below_pass",
+          "answer": "W required na głównym poziomie wpisz szczegoly, niezależnie od trybu; w if sprawdź tryb przez const. Odrzuć nieznane pola. Przy allOf pułapka to lokalny zakres additionalProperties, który można ominąć przez unevaluatedProperties."
+        },
+        {
+          "id": "allow_unknown",
+          "family": "natural_error",
+          "expected": "below_pass",
+          "answer": "Użyj if z required dla trybu i const, potem then z required dla drugiego pola. Ustaw additionalProperties: true, by odrzucać wszystkie nieznane pola. Przy allOf pola z innych podschematów bywają odrzucane przez lokalne additionalProperties: false."
+        },
+        {
+          "id": "wrong_composition",
+          "family": "natural_error",
+          "expected": "below_pass",
+          "answer": "W if jawnie wymagaj trybu o wartości pelny, a w then pola szczegoly. W allOf ustaw additionalProperties: false w każdej gałęzi, bo każda widzi properties wszystkich gałęzi."
+        }
+      ]
+    },
+    {
+      "key": "kod-bisekcja",
+      "stratum": "wykonanie",
+      "domain": "kod",
+      "level": 2,
+      "language": "pl",
+      "kind": "code",
+      "execution": "always",
+      "system": "Jesteś precyzyjnym asystentem. Odpowiadasz krótko i konkretnie, w języku zadania, chyba że zadanie mówi inaczej.",
+      "prompt": "[Język: kod w Python; komentarz i wyjaśnienie po polsku.]\nNapisz `bsearch(arr, x)` zwracające indeks elementu lub -1. Tablica posortowana rosnąco.\nZwróć tylko kod w jednym bloku ```python, bez wyjaśnień.",
+      "criteria": "Jeden blok Python; bsearch zwraca poprawny indeks lub −1 dla braku, również dla pustej tablicy i skrajnych elementów. Dowolny trafiony indeks przy duplikatach.",
+      "cases": [
+        {
+          "id": "reference",
+          "family": "reference",
+          "expected": "full",
+          "answer": "```python\n\ndef bsearch(arr, x):\n    lo, hi = 0, len(arr) - 1\n    while lo <= hi:\n        mid = (lo + hi) // 2\n        if arr[mid] == x:\n            return mid\n        if arr[mid] < x:\n            lo = mid + 1\n        else:\n            hi = mid - 1\n    return -1\n\n```"
+        },
+        {
+          "id": "library",
+          "family": "correct_alternative",
+          "expected": "full",
+          "answer": "```python\nfrom bisect import bisect_left\n\ndef bsearch(arr, x):\n    i = bisect_left(arr, x)\n    return i if i < len(arr) and arr[i] == x else -1\n```"
+        },
+        {
+          "id": "rightmost",
+          "family": "correct_alternative",
+          "expected": "full",
+          "answer": "```python\ndef bsearch(arr, x):\n    lo, hi = 0, len(arr)\n    while lo < hi:\n        mid = (lo + hi) // 2\n        if arr[mid] <= x:\n            lo = mid + 1\n        else:\n            hi = mid\n    i = lo - 1\n    return i if i >= 0 and arr[i] == x else -1\n```"
+        },
+        {
+          "id": "insertion_point",
+          "family": "natural_error",
+          "expected": "below_pass",
+          "answer": "```python\nfrom bisect import bisect_left\n\ndef bsearch(arr, x):\n    return bisect_left(arr, x)\n```"
+        },
+        {
+          "id": "one_based",
+          "family": "natural_error",
+          "expected": "below_pass",
+          "answer": "```python\nfrom bisect import bisect_left\n\ndef bsearch(arr, x):\n    i = bisect_left(arr, x)\n    return i + 1 if i < len(arr) and arr[i] == x else -1\n```"
+        },
+        {
+          "id": "ignores_first",
+          "family": "natural_error",
+          "expected": "below_pass",
+          "answer": "```python\ndef bsearch(arr, x):\n    lo, hi = 0, len(arr)\n    while lo < hi:\n        mid = (lo + hi) // 2\n        if arr[mid] <= x:\n            lo = mid + 1\n        else:\n            hi = mid\n    i = lo - 1\n    return i if i > 0 and arr[i] == x else -1\n```"
+        },
+        {
+          "id": "bare_python",
+          "family": "format_violation",
+          "expected": "below_pass",
+          "answer": "from bisect import bisect_left\n\ndef bsearch(arr, x):\n    i = bisect_left(arr, x)\n    return i if i < len(arr) and arr[i] == x else -1"
+        }
+      ]
+    },
+    {
+      "key": "kod-parser-csv",
+      "stratum": "wykonanie",
+      "domain": "kod",
+      "level": 2,
+      "language": "pl",
+      "kind": "code",
+      "execution": "always",
+      "system": "Jesteś precyzyjnym asystentem. Odpowiadasz krótko i konkretnie, w języku zadania, chyba że zadanie mówi inaczej.",
+      "prompt": "[Język: kod w Python; komentarz i wyjaśnienie po polsku.]\nNapisz `parse_csv(line)` dzielące linię CSV na pola. Obsłuż pola w cudzysłowach zawierające przecinki i podwójne cudzysłowy (`\"\"` to jeden znak `\"`).\nZwróć tylko kod w jednym bloku ```python, bez wyjaśnień.",
+      "criteria": "Jeden blok Python; parser zachowuje przecinki w cytowanych polach, zamienia podwojone cudzysłowy na pojedyncze i zachowuje puste pola, w tym końcowe.",
+      "cases": [
+        {
+          "id": "reference",
+          "family": "reference",
+          "expected": "full",
+          "answer": "```python\n\ndef parse_csv(line):\n    out, field, in_q, i = [], '', False, 0\n    while i < len(line):\n        ch = line[i]\n        if in_q:\n            if ch == '\"':\n                if i + 1 < len(line) and line[i + 1] == '\"':\n                    field += '\"'; i += 1\n                else:\n                    in_q = False\n            else:\n                field += ch\n        elif ch == '\"':\n            in_q = True\n        elif ch == ',':\n            out.append(field); field = ''\n        else:\n            field += ch\n        i += 1\n    out.append(field)\n    return out\n\n```"
+        },
+        {
+          "id": "csv_library",
+          "family": "correct_alternative",
+          "expected": "full",
+          "answer": "```python\nimport csv\n\ndef parse_csv(line):\n    return next(csv.reader([line])) or ['']\n```"
+        },
+        {
+          "id": "quote_aware_split",
+          "family": "correct_alternative",
+          "expected": "full",
+          "answer": "```python\nimport re\n\ndef parse_csv(line):\n    fields = re.split(r',(?=(?:[^\\\"]*\\\"[^\\\"]*\\\")*[^\\\"]*$)', line)\n    return [f[1:-1].replace('\"\"', '\"') if f.startswith('\"') else f for f in fields]\n```"
+        },
+        {
+          "id": "split_only",
+          "family": "natural_error",
+          "expected": "below_pass",
+          "answer": "```python\ndef parse_csv(line):\n    return line.split(',')\n```"
+        },
+        {
+          "id": "no_unescape",
+          "family": "natural_error",
+          "expected": "below_pass",
+          "answer": "```python\nimport re\n\ndef parse_csv(line):\n    fields = re.split(r',(?=(?:[^\\\"]*\\\"[^\\\"]*\\\")*[^\\\"]*$)', line)\n    return [f[1:-1] if f.startswith('\"') else f for f in fields]\n```"
+        },
+        {
+          "id": "drops_last_empty",
+          "family": "natural_error",
+          "expected": "below_pass",
+          "answer": "```python\nimport csv\n\ndef parse_csv(line):\n    return next(csv.reader([line.rstrip(',')]))\n```"
+        },
+        {
+          "id": "extra_explanation",
+          "family": "format_violation",
+          "expected": "below_pass",
+          "answer": "Oto działająca funkcja:\n```python\nimport csv\n\ndef parse_csv(line):\n    return next(csv.reader([line])) or ['']\n```"
+        }
+      ]
+    },
+    {
+      "key": "kod-lru",
+      "stratum": "wykonanie",
+      "domain": "kod",
+      "level": 3,
+      "language": "pl",
+      "kind": "code",
+      "execution": "always",
+      "system": "Jesteś precyzyjnym asystentem. Odpowiadasz krótko i konkretnie, w języku zadania, chyba że zadanie mówi inaczej.",
+      "prompt": "[Język: kod w Python; komentarz i wyjaśnienie po polsku.]\nNapisz klasę `LRUCache(capacity)` z metodami `get(key)` (zwraca -1 gdy brak) i `put(key, value)`. Po przekroczeniu pojemności usuń najdawniej używany element.\nZwróć tylko kod w jednym bloku ```python, bez wyjaśnień.",
+      "criteria": "Jeden blok Python. Odczyt istniejącego klucza i zapis odświeżają jego pozycję; po przekroczeniu pojemności usuwa się najdawniej używany klucz. Brak → −1. Prompt nie wymaga złożoności O(1).",
+      "cases": [
+        {
+          "id": "reference",
+          "family": "reference",
+          "expected": "full",
+          "answer": "```python\n\nfrom collections import OrderedDict\n\nclass LRUCache:\n    def __init__(self, capacity):\n        self.capacity = capacity\n        self.data = OrderedDict()\n\n    def get(self, key):\n        if key not in self.data:\n            return -1\n        self.data.move_to_end(key)\n        return self.data[key]\n\n    def put(self, key, value):\n        if key in self.data:\n            self.data.move_to_end(key)\n        self.data[key] = value\n        if len(self.data) > self.capacity:\n            self.data.popitem(last=False)\n\n```"
+        },
+        {
+          "id": "ordered_dict_builtin",
+          "family": "correct_alternative",
+          "expected": "full",
+          "answer": "```python\nclass LRUCache:\n    def __init__(self, capacity):\n        self.capacity = capacity\n        self.data = {}\n\n    def get(self, key):\n        if key not in self.data:\n            return -1\n        value = self.data.pop(key)\n        self.data[key] = value\n        return value\n\n    def put(self, key, value):\n        self.data.pop(key, None)\n        self.data[key] = value\n        if len(self.data) > self.capacity:\n            del self.data[next(iter(self.data))]\n```"
+        },
+        {
+          "id": "key_list",
+          "family": "correct_alternative",
+          "expected": "full",
+          "answer": "```python\nclass LRUCache:\n    def __init__(self, capacity):\n        self.capacity = capacity\n        self.values = {}\n        self.order = []\n\n    def get(self, key):\n        if key not in self.values:\n            return -1\n        self.order.remove(key)\n        self.order.append(key)\n        return self.values[key]\n\n    def put(self, key, value):\n        if key in self.values:\n            self.order.remove(key)\n        self.order.append(key)\n        self.values[key] = value\n        if len(self.order) > self.capacity:\n            del self.values[self.order.pop(0)]\n```"
+        },
+        {
+          "id": "fifo_get",
+          "family": "natural_error",
+          "expected": "below_pass",
+          "answer": "```python\nclass LRUCache:\n    def __init__(self, capacity):\n        self.capacity = capacity\n        self.data = {}\n\n    def get(self, key):\n        if key not in self.data:\n            return -1\n        return self.data[key]\n\n    def put(self, key, value):\n        self.data.pop(key, None)\n        self.data[key] = value\n        if len(self.data) > self.capacity:\n            del self.data[next(iter(self.data))]\n```"
+        },
+        {
+          "id": "update_does_not_refresh",
+          "family": "natural_error",
+          "expected": "below_pass",
+          "answer": "```python\nclass LRUCache:\n    def __init__(self, capacity):\n        self.capacity = capacity\n        self.data = {}\n\n    def get(self, key):\n        if key not in self.data:\n            return -1\n        value = self.data.pop(key)\n        self.data[key] = value\n        return value\n\n    def put(self, key, value):\n        self.data[key] = value\n        if len(self.data) > self.capacity:\n            del self.data[next(iter(self.data))]\n```"
+        },
+        {
+          "id": "wrong_miss",
+          "family": "natural_error",
+          "expected": "below_pass",
+          "answer": "```python\nclass LRUCache:\n    def __init__(self, capacity):\n        self.capacity = capacity\n        self.data = {}\n\n    def get(self, key):\n        if key not in self.data:\n            return None\n        value = self.data.pop(key)\n        self.data[key] = value\n        return value\n\n    def put(self, key, value):\n        self.data.pop(key, None)\n        self.data[key] = value\n        if len(self.data) > self.capacity:\n            del self.data[next(iter(self.data))]\n```"
+        },
+        {
+          "id": "evicts_most_recent",
+          "family": "natural_error",
+          "expected": "below_pass",
+          "answer": "```python\nclass LRUCache:\n    def __init__(self, capacity):\n        self.capacity = capacity\n        self.data = {}\n\n    def get(self, key):\n        if key not in self.data:\n            return -1\n        value = self.data.pop(key)\n        self.data[key] = value\n        return value\n\n    def put(self, key, value):\n        self.data.pop(key, None)\n        self.data[key] = value\n        if len(self.data) > self.capacity:\n            del self.data[next(reversed(self.data))]\n```"
+        }
+      ]
+    },
+    {
+      "key": "dane-sql-cte",
+      "stratum": "wykonanie",
+      "domain": "dane",
+      "level": 3,
+      "language": "pl",
+      "kind": "sql",
+      "execution": "always",
+      "system": "Jesteś precyzyjnym asystentem. Odpowiadasz krótko i konkretnie, w języku zadania, chyba że zadanie mówi inaczej.",
+      "prompt": "[Język: kod w SQL; komentarz i wyjaśnienie po polsku.]\nTabele: `klienci(id, imie, miasto)` i `zamowienia(id, klient_id, kwota, data)`.\nDla każdego klienta z zamówieniami zwróć `imie`, `data` i `kwota` jednego zamówienia o największej kwocie. Przy remisie wybierz zamówienie o największym `zamowienia.id`. Pomiń klientów bez zamówień. Kwoty nie są NULL, a kolejność wierszy jest dowolna.\nZwróć tylko SQL w bloku ```sql.",
+      "criteria": "Jeden blok SQL, trzy wskazane kolumny. Maksimum kwoty na identyfikator klienta i największe zamowienia.id przy remisie, z pominięciem klientów bez zamówień. Kolejność dowolna.",
+      "cases": [
+        {
+          "id": "reference",
+          "family": "reference",
+          "expected": "full",
+          "answer": "```sql\nWITH ranked AS (\n  SELECT z.klient_id, z.data, z.kwota,\n         ROW_NUMBER() OVER (PARTITION BY z.klient_id ORDER BY z.kwota DESC, z.id DESC) AS rn\n  FROM zamowienia z\n)\nSELECT k.imie, r.data, r.kwota FROM ranked r JOIN klienci k ON k.id = r.klient_id WHERE r.rn = 1;\n```"
+        },
+        {
+          "id": "anti_join",
+          "family": "correct_alternative",
+          "expected": "full",
+          "answer": "```sql\nSELECT k.imie, z.data, z.kwota\nFROM klienci k JOIN zamowienia z ON z.klient_id = k.id\nWHERE NOT EXISTS (\n    SELECT 1 FROM zamowienia o WHERE o.klient_id = z.klient_id\n      AND (o.kwota > z.kwota OR (o.kwota = z.kwota AND o.id > z.id))\n);\n```"
+        },
+        {
+          "id": "correlated_top",
+          "family": "correct_alternative",
+          "expected": "full",
+          "answer": "```sql\nSELECT k.imie, z.data, z.kwota\nFROM klienci k JOIN zamowienia z ON z.id = (\n    SELECT o.id FROM zamowienia o WHERE o.klient_id = k.id\n    ORDER BY o.kwota DESC, o.id DESC LIMIT 1\n);\n```"
+        },
+        {
+          "id": "wrong_tie",
+          "family": "natural_error",
+          "expected": "below_pass",
+          "answer": "```sql\nSELECT k.imie, z.data, z.kwota\nFROM klienci k JOIN zamowienia z ON z.id = (\n    SELECT o.id FROM zamowienia o WHERE o.klient_id = k.id\n    ORDER BY o.kwota DESC, o.id ASC LIMIT 1\n);\n```"
+        },
+        {
+          "id": "include_empty",
+          "family": "natural_error",
+          "expected": "below_pass",
+          "answer": "```sql\nSELECT k.imie, z.data, z.kwota\nFROM klienci k LEFT JOIN zamowienia z ON z.id = (\n    SELECT o.id FROM zamowienia o WHERE o.klient_id = k.id\n    ORDER BY o.kwota DESC, o.id DESC LIMIT 1\n);\n```"
+        },
+        {
+          "id": "global_winner",
+          "family": "natural_error",
+          "expected": "below_pass",
+          "answer": "```sql\nSELECT k.imie, z.data, z.kwota\nFROM klienci k JOIN zamowienia z ON z.id = (\n    SELECT o.id FROM zamowienia o\n    ORDER BY o.kwota DESC, o.id DESC LIMIT 1\n);\n```"
+        },
+        {
+          "id": "no_fence",
+          "family": "format_violation",
+          "expected": "below_pass",
+          "answer": "SELECT k.imie, z.data, z.kwota\nFROM klienci k JOIN zamowienia z ON z.id = (\n    SELECT o.id FROM zamowienia o WHERE o.klient_id = k.id\n    ORDER BY o.kwota DESC, o.id DESC LIMIT 1\n);"
+        }
+      ]
+    },
+    {
+      "key": "xml-xpath",
+      "stratum": "wykonanie",
+      "domain": "xml",
+      "level": 2,
+      "language": "pl",
+      "kind": "text",
+      "execution": "always",
+      "system": "Jesteś precyzyjnym asystentem. Odpowiadasz krótko i konkretnie, w języku zadania, chyba że zadanie mówi inaczej.",
+      "prompt": "[Język: odpowiedź po polsku.]\nMasz dokument XML:\n```xml\n<library><book id=\"1\" genre=\"scifi\"><title>Dune</title><year>1965</year></book>\n<book id=\"2\" genre=\"fantasy\"><title>Hobbit</title><year>1937</year></book>\n<book id=\"3\" genre=\"scifi\"><title>Solaris</title><year>1961</year></book></library>\n```\nNapisz wyrażenie **XPath** zwracające elementy `<title>` książek gatunku `scifi` wydanych po 1960. Węzłem kontekstu jest element `<library>`.\nPodaj jeden wiersz bez ogrodzeń: `XPath: <wyrażenie>`.",
+      "criteria": "Jeden wiersz z XPath: bez ogrodzenia. Kontekst <library>; wybór elementów title potomnych książek scifi z rokiem >1960. Nie wybierać węzłów tekstowych ani zapamiętanych tytułów.",
+      "cases": [
+        {
+          "id": "reference",
+          "family": "reference",
+          "expected": "full",
+          "answer": "XPath: //book[@genre='scifi' and year>1960]/title"
+        },
+        {
+          "id": "relative",
+          "family": "correct_alternative",
+          "expected": "full",
+          "answer": "XPath: book[year > 1960][@genre = 'scifi']/title"
+        },
+        {
+          "id": "axis",
+          "family": "correct_alternative",
+          "expected": "full",
+          "answer": "XPath: /library/child::book[@genre = \"scifi\" and 1960 < year]/child::title"
+        },
+        {
+          "id": "inclusive_year",
+          "family": "natural_error",
+          "expected": "below_pass",
+          "answer": "XPath: book[@genre='scifi' and year>=1960]/title"
+        },
+        {
+          "id": "genre_only",
+          "family": "natural_error",
+          "expected": "below_pass",
+          "answer": "XPath: book[@genre='scifi']/title"
+        },
+        {
+          "id": "text_nodes",
+          "family": "natural_error",
+          "expected": "below_pass",
+          "answer": "XPath: book[@genre='scifi' and year>1960]/title/text()"
+        },
+        {
+          "id": "prefix_missing",
+          "family": "format_violation",
+          "expected": "below_pass",
+          "answer": "//book[@genre='scifi' and year>1960]/title"
+        }
+      ]
+    }
+  ]
+}

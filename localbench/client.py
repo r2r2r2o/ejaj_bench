@@ -57,13 +57,7 @@ class LLMClient:
         # Wynik jednorazowej detekcji serwera. Bez tego każde zadanie wysyłało
         # GET /props i POST /completion do LM Studio, które tych endpointów NIE MA —
         # w logu LM Studio pojawiały się dwa [ERROR] na zadanie (200 z {"error": ...}).
-        # `--jobs > 1` woła `chat()` z wielu wątków na TYM SAMYM kliencie.
-        # `requests.Session` nie jest thread-safe (współdzieli pulę połączeń),
-        # a leniwa detekcja serwera niżej robi się dwa razy równocześnie.
-        # Jeden lock na cały klient: ruch do serwera i tak jest szeregowany
-        # przez sam serwer (jeden model), więc nie tracimy równoległości —
-        # zysk z `--jobs` bierze się z nakładania się OCZEKIWANIA, nie z
-        # równoczesnego pisania do gniazda.
+        # Wspólny lock chroni leniwą detekcję, nie żądania generowania.
         self._lock = threading.RLock()
         self._server_kind: str | None = None      # "llama.cpp" | "openai" | None
         # Czy serwer ma natywne REST API LM Studio (/api/v0)? Ustawiane RAZ na model
@@ -73,13 +67,8 @@ class LLMClient:
         self.base_url = base_url.rstrip("/")
         self.api_key = api_key or "no-key"
         self.timeout = timeout
-        # Sesja HTTP PER WĄTEK. `requests.Session` nie jest thread-safe —
-        # współdzieli pulę połączeń, więc przy `--jobs 2` dwa wątki mogły dostać
-        # TO SAMO połączenie naraz (urwana albo pomieszana odpowiedź). Objaw byłby
-        # podstępny: pojedyncze zadania z błędem JSON albo „BLAD: połączenie
-        # przerwane”, wyglądające na awarię serwera, a nie na błąd harnessu.
-        # `threading.local()` daje każdemu wątkowi własną sesję i własną pulę,
-        # bez zwalniania ruchu — wątki naprawdę łączą się równolegle.
+        # Osobna sesja HTTP na wątek chroni jej mutowalny stan (cookies i nagłówki).
+        # Każdy worker może wysłać własne żądanie bez blokady detekcji.
         self._local = threading.local()
         self._session_seed = requests.Session()
         self._session_seed.headers.update(

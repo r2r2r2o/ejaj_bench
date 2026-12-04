@@ -31,6 +31,61 @@ Domyślna bramka oraz testy toolchainów i wrażliwe na timeout pozostają
 szeregowe; wynik wybranego podzbioru nie zastępuje pełnej bramki. Wynik
 regresji na 12 workerach: [stan wdrożenia v3](wdrozenie-v3.md#weryfikacja).
 
+`tests/test_parallel_grading.py` sprawdza rzeczywiste oceny RPC, Bash i SQLite
+przy `--jobs` niezależnie od trybu pytest. Na WSL zacznij od `pytest -n 2
+--dist loadgroup tests/test_parallel_grading.py
+tests/test_1497_parallel_evaluations_are_independent.py`. `loadgroup` rozdziela
+w czasie dwie próby z ośmioma wątkami każda, bez zmniejszania współbieżności
+wewnątrz żadnej z nich. Pozostałe testy mogą nadal biec na różnych procesach
+pytest. Wymaga to `pytest-xdist`, nie włącza `UNSAFE` ani nie zastępuje pełnej
+bramki. Zainstaluj `pip install -e '.[parallel-test]'`: przy `pytest` 9.2 i
+`pytest-xdist` 3.8.0 `loadgroup` ignoruje oznaczenia, mimo że pytest nie zgłasza
+błędu. W logu `-vv` oba przypadki powinny wskazywać ten sam proces `gwN` i
+mieć sufiks `@isolated_grader_thread_pressure`.
+
+W badanym WSL kontrolny proces bez Localbench trafiał na limit tworzenia
+wątków przy 14 zadaniach UID widocznych w `/proc` z limitem 48, a przy 30
+z limitem 64. Sam widoczny licznik nie wystarcza do ustalenia wolnego budżetu
+UID. Dwa testy uruchomione razem przez `--dist loadfile` wywołały EAGAIN i
+przekroczenie czasu oczekiwania na slot. Nie podnoś limitów izolacji ani nie
+traktuj awarii środowiska jako zaledwie słabszej odpowiedzi modelu.
+
+Jeśli dystrybucja dostarcza `/usr/bin/gnusort` obok domyślnego `sort`, wywołania
+`sort` w izolowanych fixture'ach Bash używają jego dowiązania w prywatnym
+rootfs. To ogranicza zużycie wątków w potokach z dwoma sortowaniami bez zmian
+w `PATH` hosta, limicie `RLIMIT_NPROC` czy montowaniach hosta.
+
+W pierwszej celowanej próbie `-n 4 --dist loadgroup` wzorzec `gh-znajdz-konfiguracje`
+zakończył się kodem 254 po jednym z dwóch żądań (31 zaliczonych, 1 niezaliczony,
+1 pominięty). Kontrolowane obciążenie odtworzyło `fork: Resource temporarily
+unavailable`. Broker zastępuje teraz proces powłoki skryptem, a proces stuba
+przez `jq`, zamiast utrzymywać oba procesy przez czas ich pracy. Funkcja Bash
+`gh` nie wymaga pliku wykonywalnego w katalogu roboczym ani wpisu brokera w PATH.
+Błąd startu workera pozostaje typowany; broker odrzuca stderr już przy starcie,
+żeby nie trafił do raportu, nawet przed potwierdzeniem gotowości. Strumień z
+`jq` zachowuje końce linii fixture (również CRLF). Limit workera i zasady
+izolacji się nie zmieniły.
+Wersja pośrednia zaliczyła 36 testów na czterech procesach, w tym test
+współbieżności `gh`; jeden test pominięto z powodu braku Kotlina. Recenzja
+tej wersji wykazała dodatkowe przypadki brzegowe (zamknięte stdin, PATH
+i wykonywalność plików roboczych), objęte teraz osobnymi regresjami.
+Po zmianach z recenzji próba `-n 4 --dist loadgroup` dała 38 zaliczonych,
+1 pominięty i 1 niezaliczony. Regresje brzegowe przeszły, lecz równoległa
+ocena wzorca `gh` wciąż zakończyła się błędem (kod 1, po jednym poprawnym
+żądaniu z dwóch dla każdej fixture). Sam ten log nie potwierdza przyczyny.
+Po ostatniej zmianie obsługi stderr na dwóch procesach przeszło 76 testów
+brokera i powiązanych rubryk, bez pominięć. Oba manifesty są zgodne, a trzy
+odtworzenia pilotażu są identyczne bajtowo z zapisanymi raportami.
+
+Weryfikacja w izolowanym WSL (`pytest` 8.4.2, `pytest-xdist` 3.8.0,
+`-n 2 --dist loadgroup`): 826 zaliczonych, 1 pominięty z powodu braku Kotlina.
+Zachowano 818 przypadków z wcześniejszego przebiegu `-n 4 --dist loadfile`
+(812 zaliczonych, 5 niezaliczonych, 1 pominięty) i dodano 9 regresji dotyczących
+RPC, Bash i przerwania pracy.
+Po poprawce brokera na Windows: 42 zaliczone, 2 pominięte (brak zweryfikowanego
+workera), 9 odfiltrowanych.
+Nie jest to wynik pełnej bramki ani potwierdzenie całej selekcji przy `-n 4`.
+
 ## Co sprawdza
 
 | krok | pełna | `--quick` | oczekiwany wynik |

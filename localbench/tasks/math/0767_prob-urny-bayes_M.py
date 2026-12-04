@@ -22,8 +22,17 @@ Poziom M (middle). Plik wygenerowany w podziale P3
 """
 from __future__ import annotations
 
+from fractions import Fraction
+
+from localbench.answer_fields import single_labelled_scalar
 from localbench.tasks import Task, register
-from localbench.tasks._internal.ext import prob_set
+
+_REFERENCE = "P(A|czerwona) = 1/3 (P(A∩R)=0,5·0,4=0,2; P(B∩R)=0,5·0,8=0,4; 0,2/0,6)."
+
+
+def _posterior(text: str, _ref: str = '') -> tuple[float, str]:
+    label = r'P[ \t]*\([ \t]*A[ \t]*\|[ \t]*czerwona[ \t]*\)[ \t]*='
+    return float(single_labelled_scalar(text, label) == Fraction(1, 3)), 'oczekiwano P(A|czerwona) = 1/3'
 
 _T: list[Task] = [
     Task(key="prob-urny-bayes", domain="prawdopodobienstwo", level=3, lang="pl",
@@ -32,8 +41,7 @@ _T: list[Task] = [
                  "potem jedną kulę — wypadła czerwona. Jakie jest prawdopodobieństwo, że losowałeś z urny A? "
                  "Format: `P(A|czerwona) = <liczba>`."),
          max_tokens=900,
-         evaluator=prob_set([1 / 3], ["1/3"]),
-         expect="P = 1/3 (P(A∩R)=0,5·0,4=0,2; P(B∩R)=0,5·0,8=0,4; 0,2/0,6).")
+         evaluator=_posterior, expect=_REFERENCE, solution=_REFERENCE)
 ]
 
 

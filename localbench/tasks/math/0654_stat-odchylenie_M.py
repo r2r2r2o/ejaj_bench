@@ -22,16 +22,22 @@ Poziom M (middle). Plik wygenerowany w podziale P3
 """
 from __future__ import annotations
 
+from localbench.answer_fields import single_labelled_scalar
 from localbench.tasks import Task, register
-from localbench.tasks._internal.ext import has_num
+
+_REFERENCE = "σ = 2,00 (średnia 5, suma kwadratów odchyleń 32, / 8 = 4, √4 = 2)."
+
+
+def _population_sigma(text: str, _ref: str = '') -> tuple[float, str]:
+    correct = single_labelled_scalar(text, r'σ[ \t]*=', decimal_places=2) == 2
+    return float(correct), 'oczekiwano σ = 2,00 (dwa miejsca)'
 
 _T: list[Task] = [
     Task(key="stat-odchylenie", domain="statystyka", level=3, lang="pl", title="Statystyka: odchylenie standardowe",
          prompt=("Zbiór: 2, 4, 4, 4, 5, 5, 7, 9. Podaj odchylenie standardowe populacyjne (σ, nie z próby). "
                  "Format: `σ = <liczba>` z 2 miejscami."),
          max_tokens=500,
-         evaluator=has_num(2.0, 0.01, ["σ", "sigma", "odchyl"]),
-         expect="σ = 2 (średnia 5, suma kwadratów odchyleń 32, /8 = 4, √4 = 2).")
+         evaluator=_population_sigma, expect=_REFERENCE, solution=_REFERENCE)
 ]
 
 

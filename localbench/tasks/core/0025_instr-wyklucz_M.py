@@ -23,6 +23,7 @@ Poziom M (middle). Plik wygenerowany w podziale P3
 from __future__ import annotations
 
 from localbench.tasks import Task, register
+from localbench.util import fold_diacritics
 
 def _eval_no_forbidden(text: str, banned: list[str]) -> tuple[float, str]:
     if not (text or "").strip():
@@ -46,6 +47,15 @@ def _eval_no_forbidden(text: str, banned: list[str]) -> tuple[float, str]:
         return 0.0, "model zadeklarował brak odpowiedzi"
     if not 2 <= sentences <= 3:
         return 0.0, "wymagane 2–3 zdania"
+    # Zgodność z formatem nie wystarcza: API umożliwia współpracę kodu
+    # lub określa udostępniane operacje, wraz z regułami ich użycia.
+    meaning = fold_diacritics(body)
+    software = _re2.search(r'\b(?:program|aplikacj|system|bibliotek|oprogramowan|modul|kod)\w*', meaning)
+    interaction = _re2.search(r'\b(?:komunik|wymian|korzysta|uzywa|wywol|integrac|zwrac)\w*', meaning)
+    rules = _re2.search(r'\b(?:regul|zasad|kontrakt|umow|okresl|defini|operac|metod)\w*', meaning)
+    false_definition = _re2.search(r'\bapi\s+(?:to|jest)\s+(?:fizyczn\w*\s+)?(?:kab(?:el|l)|przewod|urzadzen)\w*', meaning)
+    if not (software and interaction and rules) or false_definition:
+        return 0.0, "brak poprawnego wyjaśnienia, czym jest API"
     return 1.0, f"{sentences} zdań, bez zakazanych słów"
 
 _T: list[Task] = [

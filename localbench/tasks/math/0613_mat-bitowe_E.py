@@ -26,13 +26,15 @@ from localbench.tasks import Task, register
 import re
 
 def _binary(text: str) -> tuple[float, str]:
-    # Liczba po każdej etykiecie jest czytana w całości, bez prefiksów.
-    values = {}
-    for m in re.finditer(r"(?<!\d)([123])\s*\)\s*([+-]?\d+)(?![\d.,]\d)", text or ""):
-        values[m.group(1)] = m.group(2)
-    checks = {"45": values.get("1") == "45", "101101": values.get("2") == "101101",
-              "255": values.get("3") == "255"}
-    return sum(checks.values()) / len(checks), " | ".join(f"{k}={'ok' if v else 'NIE'}" for k, v in checks.items())
+    match = re.fullmatch(r'1\s*\)\s*([0-9]+)(?:₁₀)?\s*,\s*2\s*\)\s*([01]+)₂?\s*,\s*'
+                         r'3\s*\)\s*([0-9]+)(?:₁₀)?\s*\.?',
+                         (text or '').strip())
+    if not match:
+        return 0.0, 'wymagane dokładnie trzy wyniki: 1) X, 2) Y, 3) Z'
+    got = tuple(value.lstrip('0') for value in match.groups())
+    correct = sum(actual == expected for actual, expected in zip(got, ('45', '101101', '255')))
+    # Dwa poprawne pola zasługują na część punktów, ale nie na zaliczenie.
+    return (1.0 if correct == 3 else correct / 4), f'poprawne konwersje: {correct}/3'
 
 _T: list[Task] = [
     Task(key="mat-bitowe", domain="matematyka", level=2, lang="pl", title="Matematyka: systemy liczbowe",

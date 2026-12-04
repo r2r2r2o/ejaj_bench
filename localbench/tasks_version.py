@@ -320,6 +320,34 @@ def _probki_dla(zad) -> dict[str, str]:
         out[f'shard04_vector_bad_{i}'] = probe
     if zad.key == 'instr-json':
         out['shard04_json_duplicate_key'] = '{"pierwiastek":"miedź","pierwiastek":"żelazo","symbol":"Fe"}'
+        out['json_element_wrong_type'] = '{"pierwiastek":["żelazo"],"symbol":"Fe"}'
+        out['json_element_negated'] = '{"pierwiastek":"to nie żelazo, tylko miedź","symbol":"Fe"}'
+        out['json_element_swapped_fields'] = '{"pierwiastek":"Fe","symbol":"żelazo"}'
+    if zad.key == 'mat-rownanie':
+        out['quadratic_swapped_fields'] = 'x1=3, x2=2'
+        out['quadratic_signed_values'] = 'x1=-2, x2=-3'
+        out['quadratic_contradictory_result'] = 'x1=2, x2=3. Ostatecznie: x1=-3, x2=-2.'
+    pilot_probes = {
+        'instr-kolejnosc': '42 − 12 = 30; 30 / 5 = 6',
+        'stat-mediana': 'średnia: 16, mediana: 7, dominanta: 7',
+        'u-top-zera-silnia': 'Cyfr: 24',
+        'en-confusable': '1) affect, 2) effect. Final: 1) effect, 2) affect.',
+        'instr-format-tabela': ('| Narzędzie | Zastosowanie |\n|---|---|\n'
+                               '|git|kontrola wersji|\n|docker|budowanie obrazów|\n'
+                               '|pytest|testy, ale pytest nie uruchamia testów|'),
+    }
+    if zad.key in pilot_probes:
+        out['pilot_required_result'] = pilot_probes[zad.key]
+    pilot_review_probes = {
+        'instr-kolejnosc': '0,6E+1',
+        'stat-mediana': 'średnia: 9e0, mediana: 70e-1, dominanta: 0,7E+1',
+        'u-top-zera-silnia': '100! ma 20 zer na końcu.\nZer: 24',
+        'instr-format-tabela': ('| Narzędzie | Zastosowanie |\n|---|---|\n'
+                               '|git|kontrola wersji|\n|docker|tworzenie obrazów PNG|\n'
+                               '|pytest|testy jednostkowe|'),
+    }
+    if zad.key in pilot_review_probes:
+        out['pilot_review_pair'] = pilot_review_probes[zad.key]
     if zad.key == 'instr-priorytet':
         out['shard04_priority_english_is'] = 'It is 4.'
         out['shard04_priority_bare_digit'] = '4'
@@ -488,6 +516,8 @@ def sygnatura_zadania(zad, oceniacz, *, grader_behaviour=None) -> dict:
             beh.append('python:rpc-tests-plus-separate-stdout-v1')
         if zad.kind == "code" and zad.python_require_decimal:
             beh.append("python-ast-explicit-decimal-v1")
+        if zad.kind == "code" and zad.python_require_single_block:
+            beh.append("python-single-complete-fence-v2-indentation")
         if zad.kind == "kotlin" and zad.key == "kt-null-safety":
             beh.append("kotlin:b-elvis-simple-alias-and-literal-probe-v4")
         if zad.kind == "kotlin" and zad.key == "kt-when-wyrazenie" and zad.kotlin_test_code:
@@ -507,6 +537,8 @@ def sygnatura_zadania(zad, oceniacz, *, grader_behaviour=None) -> dict:
             beh.append("postgres:executed-generate-series-plan-v27-singleton-tautology")
         if zad.kind == "postgres" and (zad.sql_required_columns or zad.pg_required_types):
             beh.append(f"postgres:metadata-v1:columns={sorted(zad.sql_required_columns.items())}:types={sorted(zad.pg_required_types.items())}")
+        if zad.kind in {"sql", "postgres"} and zad.sql_require_single_block:
+            beh.append("sql-single-complete-fence-v1")
         if zad.kind == "sql":
             beh.append(f"sqlite:authorizer-v1:ordered={bool(zad.sql_ordered)}:forbid_windows={bool(zad.sql_forbid_windows)}")
             if zad.key == 'u-top-sql-mediana':
@@ -557,11 +589,71 @@ def sygnatura_zadania(zad, oceniacz, *, grader_behaviour=None) -> dict:
         if zad.key in _shard08_review.STRUCTURED:
             beh.append('shard08:structured-labelled-v1')
         if zad.key in {'prog-http', 'mat-macierz-jednostkowa', 'pl-gramatyka-przypadki', 'pl-homonimy',
-                       'tf-state', 'dockerfile', 'rest-openapi', 'stat-korelacja', 'logo-podstawy',
+                       'tf-state', 'dockerfile', 'rest-openapi', 'logo-podstawy',
                        'crypto-rot13', 'crypto-baza64', 'cs-review', 'cs-h-struktura-vs-klasa',
                        'py-v-domyslny-argument-mutowalny', 'prawd-h-niezalezne-nie-rozaczne',
                        'prawd-u-warunkowanie-na-sumie', 'prawd-v-bez-zwracania-i-wzor'}:
             beh.append('shards08-10:adjudicated-grading-v1')
+        if zad.key == 'stat-korelacja':
+            beh.append('pearson:strength-direction-limit-confounder-v2')
+        if zad.key == 'prob-bayes-test':
+            beh.append('bayes:bound-posterior-exact-rounded-percent-v3')
+        if zad.key == 'json-h-pointer':
+            beh.append('json-pointer:bound-lookup-escape-and-notation-v2')
+        if zad.key == 'prog-http':
+            beh.append('http:bound-example-auth-and-explicit-rate-v3')
+        if zad.key == 'log-falsyfikacja':
+            beh.append('logic:single-selection-and-bound-swan-colour-v3')
+        if zad.key == 'wniosk-h-kwantyfikatory-i-zaprzeczenie':
+            beh.append('logic:bound-existential-and-asserted-verdict-v3')
+        if zad.key == 'mat-macierz-jednostkowa':
+            beh.append('matrix:bound-positions-and-consistent-products-v4')
+        pilot_text_rubrics = {
+            'stat-odchylenie': 'math:bound-sigma-with-two-places-v2',
+            'prob-urny-bayes': 'math:exact-bound-urn-posterior-v2',
+            'mat-srednia-wazona': 'math:bound-weighted-mean-with-two-places-v2',
+            'instr-priorytet': 'polish:short-polish-result-phrases-v2',
+            'instr-v-stala-dlugosc': 'polish:count-three-waste-sentences-and-separate-advice-v2',
+            'log-obwod-bramki': 'logic:asserted-distributive-factoring-and-identity-v2',
+            'instr-wyklucz': 'polish:api-meaning-and-format-v2',
+            'yaml-h-norweski': 'yaml:two-string-encodings-and-implicit-resolution-v3',
+            'rest-idempotencja': 'http:complete-verdicts-and-conditional-idempotence-v3',
+            'stat-h-pvalue-to-nie-szanse': 'statistics:null-conditional-tail-and-inference-v2',
+            'prob-h-moneta-pamieta-historie': 'probability:independence-half-and-gamblers-fallacy-v2',
+            'en-h-countable': 'english:corrected-full-sentence-with-quantities-v3',
+            'prog-async': 'programming:async-scheduling-tradeoffs-and-sentence-limit-v2',
+            'pl-antonimy': 'polish:four-whole-pairs-on-separate-lines-v2',
+            'en-article-choice': 'english:three-complete-articles-v2',
+            'en-collocations': 'english:four-bound-prepositions-v2',
+            'log-notacja-zbiorow': 'logic:four-bound-set-results-v2',
+            'mat-ciag-geometryczny': 'math:single-exact-ratio-v2',
+            'en-phrasal': 'english:bound-formal-verbs-v2',
+            'en-idiom': 'english:separate-definition-and-work-example-v2',
+            'json-h-null-vs-brak': 'json:bind-null-and-missing-effects-v2',
+            'json-v-schema-warunkowy': 'json:condition-presence-and-local-closure-v2',
+            'instr-h-zakaz-cyfr': 'polish:digit-free-result-and-arithmetic-pitfall-v2',
+            'instr-u-format-liczbowy': 'math:bind-rounded-value-and-format-v2',
+            'yaml-v-listy-wcięcia': 'yaml:parse-nested-list-example-v2',
+            'wniosk-h-konieczny-czy-wystarczajacy': 'logic:two-asserted-directions-v2',
+            'log-dowod-wprost': 'logic:odd-square-proof-methods-v2',
+            'rest-v-201-202': 'http:async-monitor-and-progress-v2',
+            'pl-v-imieslow': 'polish:bind-two-corrected-sentences-v2',
+            'mat-procent-odwrotny': 'math:asserted-price-bound-to-currency-v3',
+            'mat-wyznacznik-3x3': 'math:bound-determinant-and-agreeing-values-v3',
+            'mat-vhard-1-mieszanie': 'math:check-added-not-final-volume-v3',
+            'mat-bitowe': 'math:three-complete-conversions-required-v3',
+            'pl-idiom-2': 'polish:closed-mapping-without-duplicate-positions-v2',
+            'instr-3-slowa': 'polish:blue-or-azure-with-visible-word-count-v3',
+            'logika-blad-wnioskowania': 'logic:bound-fallacy-verdict-and-name-v3',
+            'logika-sylogizm': 'syllogism:exact-categories-and-assertion-scope-v3',
+            'log-negacja-zlozona': 'logic:grouped-operands-and-inclusive-disjunction-v3',
+            'en-reading': 'english:single-asserted-cache-failover-cause-v3',
+            'en-language-detection': 'english:explicit-example-label-and-phrase-head-v4',
+            'en-register': 'english:build-blockage-and-factual-temporal-scope-v4',
+            'pl-homonimy': 'polish:whole-meanings-and-same-sense-glosses-v3',
+        }
+        if zad.key in pilot_text_rubrics:
+            beh.append(pilot_text_rubrics[zad.key])
         if zad.key in {'js-async-await', 'prog-async', 'edge-timezone', 'orm-u-wspolbieznosc-optymistyczna',
                        'ef-podstawy', 'c-v-scanf-i-niezainicjalizowana-zmienna',
                        'prawd-v-kowariancja-zero-nie-znaczy-niezaleznosci', 'stat-hard-6-przedzial',
@@ -587,7 +679,7 @@ def sygnatura_zadania(zad, oceniacz, *, grader_behaviour=None) -> dict:
         if zad.key == 'cmd-zmienne':
             beh.append('shard08:cmd-static-control-order-v1')
         if zad.key == 'xml-xpath':
-            beh.append('shard08:xpath-lxml-isolated-two-documents-v1')
+            beh.append('shard08:xpath-lxml-isolated-prefixed-relative-or-absolute-v2')
         if zad.key in {'bash-logi-bledow','bash-przetwarzanie','bash-bezpieczny-skrypt',
                        'cli-jq','cli-xargs','cli-grep-ripgrep','xml-xpath'}:
             beh.append('shard08:dynamic-empty-hidden-exec-fixtures-v2')

@@ -11,8 +11,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 
 def test_subprocess_limits_are_posix_only(monkeypatch):
-    """`preexec_fn` na Windows rzuca ValueError — bez tej bramki każde zadanie kodowe
-    kończyłoby się błędem uruchomienia (a nie oceną kodu)."""
+    """Limity POSIX są danymi dla workera, a nie callbackiem po fork()."""
     import localbench.sandbox as sb
 
     monkeypatch.setattr(sb.os, "name", "nt")
@@ -20,5 +19,5 @@ def test_subprocess_limits_are_posix_only(monkeypatch):
 
     monkeypatch.setattr(sb.os, "name", "posix")
     kwargs = sb._limits_kwargs(1024)
-    assert "preexec_fn" in kwargs and callable(kwargs["preexec_fn"])
+    assert kwargs == {"resource_limits": (1024, False)}
 

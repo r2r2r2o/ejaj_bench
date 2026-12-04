@@ -22,14 +22,23 @@ Poziom E (easy). Plik wygenerowany w podziale P3
 """
 from __future__ import annotations
 
-from localbench.tasks import any_group, Task, register
+import re
+
+from localbench.answer_fields import presentation_text
+from localbench.tasks import Task, register
+from localbench.util import fold_diacritics
+
+_FALLACY = re.compile(
+    r'niepoprawne\s*:\s*(?:(?:afirmacja|potwierdzenie)\s+nastepnika|odwrocenie\s+implikacji'
+    r'|affirmatio\s+consequentis)(?:\s*\(([^()]+)\))?\s*\.?', re.I,
+)
+_REVISION = re.compile(r'\b(?:poprawka|sprostowanie|ostatecznie|a raczej|wlasciwy blad)\b', re.I)
 
 def _eval_fallacy(text: str) -> tuple[float, str]:
-    name = any_group([["odwrócenie implikacji", "afirmacja następnika", "affirming the consequent", "affirmatio consequentis"]])
-    if name(text)[0] == 0:
-        return 0.0, "brak nazwy błędu"
-    return any_group([["niepoprawne", "błęd", "niesłuszn", "nie jest poprawne"],
-                      ["odwrócenie implikacji", "afirmacja następnika", "affirming the consequent", "affirmatio consequentis"]])(text)
+    match = _FALLACY.fullmatch(fold_diacritics(presentation_text(text)))
+    if match and not _REVISION.search(match[1] or ''):
+        return 1.0, 'niepoprawne: afirmacja następnika'
+    return 0.0, 'wymagany werdykt „Niepoprawne” i nazwa błędu'
 
 _T: list[Task] = [
     Task(

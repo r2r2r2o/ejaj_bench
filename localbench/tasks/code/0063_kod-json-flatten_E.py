@@ -26,6 +26,18 @@ from localbench.tasks import Task, register
 
 PY_ONLY = "Zwróć tylko kod w jednym bloku ```python, bez wyjaśnień."
 
+_REFERENCE = """
+def flatten(obj, prefix=None):
+    out = {}
+    for k, v in obj.items():
+        key = k if prefix is None else f'{prefix}.{k}'
+        if isinstance(v, dict):
+            out.update(flatten(v, key))
+        else:
+            out[key] = v
+    return out
+"""
+
 _T: list[Task] = [
     Task(
         key="kod-json-flatten", domain="kod", level=2, lang="pl",
@@ -35,38 +47,20 @@ _T: list[Task] = [
             "(`{'a': {'b': 1}}` -> `{'a.b': 1}`). Listy traktuj jako wartość liściową.\n" + PY_ONLY
         ),
         max_tokens=800, kind="code",
+        python_require_single_block=True,
         test_code="""
 def _test():
     assert flatten({'a': {'b': 1}}) == {'a.b': 1}
     assert flatten({'a': 1, 'b': {'c': {'d': 2}}}) == {'a': 1, 'b.c.d': 2}
     assert flatten({}) == {}
     assert flatten({'x': [1, 2]}) == {'x': [1, 2]}
+    assert flatten({'': {'x': 1}, 'x': 2, 'a': {'': [3]}}) == {'.x': 1, 'x': 2, 'a.': [3]}
     print('PASS')
 
 _test()
 """,
-        solution="""
-def flatten(obj, prefix=''):
-    out = {}
-    for k, v in obj.items():
-        key = f'{prefix}.{k}' if prefix else k
-        if isinstance(v, dict):
-            out.update(flatten(v, key))
-        else:
-            out[key] = v
-    return out
-""",
-        expect="""
-def flatten(obj, prefix=''):
-    out = {}
-    for k, v in obj.items():
-        key = f'{prefix}.{k}' if prefix else k
-        if isinstance(v, dict):
-            out.update(flatten(v, key))
-        else:
-            out[key] = v
-    return out
-""",
+        solution=_REFERENCE,
+        expect=_REFERENCE,
     )
 ]
 

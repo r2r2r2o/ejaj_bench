@@ -22,9 +22,11 @@ Poziom E (easy). Plik wygenerowany w podziale P3
 """
 from __future__ import annotations
 
-from localbench.tasks import any_group, Task, register
+from localbench.tasks import Task, register
+from localbench.tasks._internal.cross_shard_review import english_cache
 
 EN_SYSTEM = "You are a precise English-language assistant. Answer only what is asked, in English."
+_REFERENCE = "The new caching layer returned stale data during failover."
 
 _T: list[Task] = [
     Task(
@@ -38,8 +40,9 @@ _T: list[Task] = [
             "Question: What was the ROOT CAUSE of the incident? Answer in one short sentence."
         ),
         max_tokens=250,
-        evaluator=any_group([["stale", "cache", "cach"]]),
-        expect="stale data from the new caching layer during failover",
+        evaluator=english_cache,
+        expect=_REFERENCE,
+        solution=_REFERENCE,
     )
 ]
 

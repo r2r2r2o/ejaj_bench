@@ -22,7 +22,14 @@ Poziom E (easy). Plik wygenerowany w podziale P3
 """
 from __future__ import annotations
 
-from localbench.tasks import number_is, Task, register
+from localbench.answer_fields import scalar
+from localbench.tasks import Task, register
+
+
+def _eval_result(text: str, _ref: str) -> tuple[float, str]:
+    if scalar(text, scientific=True) == 6:
+        return 1.0, "poprawny wynik"
+    return 0.0, "oczekiwano wyłącznie poprawnej liczby"
 
 _T: list[Task] = [
     Task(
@@ -33,7 +40,7 @@ _T: list[Task] = [
             "1) weź liczbę 7,\n2) pomnóż przez 6,\n3) odejmij 12,\n4) podziel przez 5."
         ),
         max_tokens=200,
-        evaluator=number_is(6),
+        evaluator=_eval_result,
         expect="6",
     )
 ]

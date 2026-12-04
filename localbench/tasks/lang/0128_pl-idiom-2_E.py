@@ -35,7 +35,7 @@ _T: list[Task] = [
             "Format: `1-LITERA, 2-LITERA, 3-LITERA`."
         ),
         max_tokens=200,
-        evaluator=matches(r"1\s*[-–]\s*c\s*,?\s*2\s*[-–]\s*a\s*,?\s*3\s*[-–]\s*b"),
+        evaluator=matches(r"\A\s*1\s*[-–]\s*c\s*,\s*2\s*[-–]\s*a\s*,\s*3\s*[-–]\s*b\s*\.?\s*\Z"),
         expect="1-C, 2-A, 3-B",
     )
 ]

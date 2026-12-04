@@ -1,0 +1,47 @@
+{
+  "schema": "localbench-core-pilot-selection-v1",
+  "scope": "review_candidate",
+  "excluded_pilots": [
+    {"file": "pilot-rdzenia-24-karty.json", "sha256": "8b4d492ca073faf08a329960a685b8fb2ec9e6e270c516e12e14d5f3e422dcab"},
+    {"file": "pilot-rdzenia-25-karty.json", "sha256": "442fa59e0d999667855bff244a255542822767b684d6d352804ab300fcb6a1b5"}
+  ],
+  "groups": [
+    {"stratum": "wynik_liczbowy", "tasks": [
+      {"key": "stat-odchylenie", "probe_focus": "Odchylenie populacyjne, a nie wariancja ani estymator z próby; dokładność zapisu."},
+      {"key": "prob-urny-bayes", "probe_focus": "Właściwy kierunek warunkowania i równoważne ułamki; osobno kontrola etykiety."},
+      {"key": "mat-srednia-wazona", "probe_focus": "Mianownik jako suma wag; odróżnić poprawny zapis od pomocniczej liczby."},
+      {"key": "mat-ciag-geometryczny", "probe_focus": "Odstęp trzech indeksów; znak ilorazu i sprzeczne wyniki."}
+    ]},
+    {"stratum": "pary_relacje", "tasks": [
+      {"key": "en-collocations", "probe_focus": "Przypisanie przyimków do pozycji, a nie obecność czterech wyrazów."},
+      {"key": "en-article-choice", "probe_focus": "Brzmienie kolejnego słowa i określoność; trzy pozycje w formacie."},
+      {"key": "log-notacja-zbiorow", "probe_focus": "Przecięcie, suma i różnica we właściwych polach; kolejność elementów zbioru jest nieistotna."},
+      {"key": "mat-transpozycja", "probe_focus": "Macierz prostokątna, wymiary, kolejność i wartości w komórkach."}
+    ]},
+    {"stratum": "format", "tasks": [
+      {"key": "instr-wyklucz", "probe_focus": "Treść definicji, limit zdań i zakazane słowo także w dopisku."},
+      {"key": "instr-priorytet", "probe_focus": "Wynik po polsku, odróżnienie liczby, frazy i sprzecznej odpowiedzi."},
+      {"key": "instr-v-stala-dlugosc", "probe_focus": "Zliczać każde zdanie osobno, uwzględnić łącznik i odseparować omówienie."},
+      {"key": "pl-antonimy", "probe_focus": "Znaczenie i kierunek par, każda para w osobnym wierszu."}
+    ]},
+    {"stratum": "rozumowanie", "tasks": [
+      {"key": "log-cnf", "probe_focus": "Znak negacji, operatory i równoważność formuł CNF mimo innej kolejności."},
+      {"key": "log-obwod-bramki", "probe_focus": "Właściwy werdykt i jednozdaniowe uzasadnienie przez rozdzielność."},
+      {"key": "stat-h-pvalue-to-nie-szanse", "probe_focus": "Kierunek warunkowania i zdarzenia co najmniej tak skrajne; nie prawdopodobieństwo hipotezy."},
+      {"key": "prob-h-moneta-pamieta-historie", "probe_focus": "Prawdopodobieństwo kolejnego rzutu, niezależność i nazwa błędu bez wymuszania dygresji."}
+    ]},
+    {"stratum": "odpowiedz_otwarta", "tasks": [
+      {"key": "prog-async", "probe_focus": "Kooperacyjne oczekiwanie w odróżnieniu od planowania wątków; I/O, CPU i limit zdań."},
+      {"key": "yaml-h-norweski", "probe_focus": "Dwa poprawne mechanizmy zachowania napisu; pomyłka specyfikacji i zapisów."},
+      {"key": "en-h-countable", "probe_focus": "Pełne poprawione zdanie z regułą, w tym konstrukcja z jednostką miary."},
+      {"key": "rest-idempotencja", "probe_focus": "Każda metoda we właściwym polu; semantyka PATCH zależna od operacji, nie od kodu HTTP."}
+    ]},
+    {"stratum": "wykonanie", "tasks": [
+      {"key": "kod-statystyki", "probe_focus": "Puste dane, ujemne wartości, zaokrąglenie oraz zakaz użycia statistics."},
+      {"key": "kod-liczby-rzymskie", "probe_focus": "Oba kierunki, zapisy odejmujące i liczby na krańcach przedziału."},
+      {"key": "kod-json-flatten", "probe_focus": "Wielopoziomowe ścieżki, listy jako liście i brak nadpisywania różnych gałęzi."},
+      {"key": "ds-nawiasy-kod", "probe_focus": "Typ i kolejność nawiasów, domknięcie stosu oraz nawiasy osadzone w tekście."},
+      {"key": "sqlite-podstawy", "probe_focus": "Ścisły próg, projekcja dwóch kolumn i malejące sortowanie."}
+    ]}
+  ]
+}

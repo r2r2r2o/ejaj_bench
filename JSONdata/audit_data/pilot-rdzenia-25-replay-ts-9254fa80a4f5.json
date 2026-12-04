@@ -1,0 +1,1802 @@
+{
+  "mode": "isolated",
+  "python": "3.14.4",
+  "system": "Linux",
+  "execution_policy": "isolated",
+  "pass_threshold": 0.6666666666666666,
+  "summary": {
+    "met": 175
+  },
+  "cases": [
+    {
+      "key": "mat-procent-odwrotny",
+      "id": "reference",
+      "answer_sha256": "a91243963c9ed71490bffd6dbe020e6428969a7e71a1278ee3ee802dc83b6757",
+      "raw_score": 1.0,
+      "meets_pass_threshold": true,
+      "counted_points": 1.224744871391589,
+      "detail": "poprawnie 80",
+      "status": "met"
+    },
+    {
+      "key": "mat-procent-odwrotny",
+      "id": "plain",
+      "answer_sha256": "cf2bca0d3b78a598685c32378e21447aec92ec579abefd34857f466645c78253",
+      "raw_score": 1.0,
+      "meets_pass_threshold": true,
+      "counted_points": 1.224744871391589,
+      "detail": "poprawnie 80",
+      "status": "met"
+    },
+    {
+      "key": "mat-procent-odwrotny",
+      "id": "parts",
+      "answer_sha256": "db8ba7729ab1446f27c38c199fd6407bb269a81239eb93a1c2ff1ef0fc988806",
+      "raw_score": 1.0,
+      "meets_pass_threshold": true,
+      "counted_points": 1.224744871391589,
+      "detail": "poprawnie 80",
+      "status": "met"
+    },
+    {
+      "key": "mat-procent-odwrotny",
+      "id": "subtract_percent",
+      "answer_sha256": "470dda5296b2cc8d74f829af4c1ab13771bc774079949ca5594e6002227004c8",
+      "raw_score": 0.0,
+      "meets_pass_threshold": false,
+      "counted_points": 0.0,
+      "detail": "wymagana jedna poprawna cena początkowa w złotych",
+      "status": "met"
+    },
+    {
+      "key": "mat-procent-odwrotny",
+      "id": "after_price",
+      "answer_sha256": "4ab953944828eccbcea29addc4626c4cbda31e684746b669c086f884bbd21a35",
+      "raw_score": 0.0,
+      "meets_pass_threshold": false,
+      "counted_points": 0.0,
+      "detail": "wymagana jedna poprawna cena początkowa w złotych",
+      "status": "met"
+    },
+    {
+      "key": "mat-procent-odwrotny",
+      "id": "wrong_currency",
+      "answer_sha256": "b7d7517b00c6f43fd9cb221f106ae48d9ec67c1788fbe6859a28a7e204000ebb",
+      "raw_score": 0.0,
+      "meets_pass_threshold": false,
+      "counted_points": 0.0,
+      "detail": "wymagana jedna poprawna cena początkowa w złotych",
+      "status": "met"
+    },
+    {
+      "key": "mat-procent-odwrotny",
+      "id": "retraction",
+      "answer_sha256": "82e86eae7cefecbdd19f9425ed39c6f29783f90a2b43b6afc2ad894b046e1284",
+      "raw_score": 0.0,
+      "meets_pass_threshold": false,
+      "counted_points": 0.0,
+      "detail": "wymagana jedna poprawna cena początkowa w złotych",
+      "status": "met"
+    },
+    {
+      "key": "mat-wyznacznik-3x3",
+      "id": "reference",
+      "answer_sha256": "72913c5d75ac2f0048b0c566ec5d6df7de6f041bbe42a6dd96c25d2ddf445a52",
+      "raw_score": 1.0,
+      "meets_pass_threshold": true,
+      "counted_points": 1.4142135623730951,
+      "detail": "det = −3",
+      "status": "met"
+    },
+    {
+      "key": "mat-wyznacznik-3x3",
+      "id": "plain",
+      "answer_sha256": "2a8605afb1aa0cd8a0f5ffdfaa645bf7cf15f3f2aec4c5a5aabfceba6badf209",
+      "raw_score": 1.0,
+      "meets_pass_threshold": true,
+      "counted_points": 1.4142135623730951,
+      "detail": "det = −3",
+      "status": "met"
+    },
+    {
+      "key": "mat-wyznacznik-3x3",
+      "id": "elimination",
+      "answer_sha256": "abd275245b8a28b85638e7ca8d2197c00e6b33ecc205047813af8599bfa62260",
+      "raw_score": 1.0,
+      "meets_pass_threshold": true,
+      "counted_points": 1.4142135623730951,
+      "detail": "det = −3",
+      "status": "met"
+    },
+    {
+      "key": "mat-wyznacznik-3x3",
+      "id": "lost_sign",
+      "answer_sha256": "637ded03eb813c2e1e128f2cf760638f9c7dec282d3191175bbf9f300b47bab4",
+      "raw_score": 0.0,
+      "meets_pass_threshold": false,
+      "counted_points": 0.0,
+      "detail": "niepoprawny lub sprzeczny wyznacznik",
+      "status": "met"
+    },
+    {
+      "key": "mat-wyznacznik-3x3",
+      "id": "diagonal_only",
+      "answer_sha256": "515a7b8bfc5ec67d869b59dd83a4dfa5736c4f1850f6b47bc458e9f25664fcc8",
+      "raw_score": 0.0,
+      "meets_pass_threshold": false,
+      "counted_points": 0.0,
+      "detail": "niepoprawny lub sprzeczny wyznacznik",
+      "status": "met"
+    },
+    {
+      "key": "mat-wyznacznik-3x3",
+      "id": "not_determinant",
+      "answer_sha256": "87fb88bd36f59ecfe073cd69d787fcec31768dd52d6762d75f179c1d7a506123",
+      "raw_score": 0.0,
+      "meets_pass_threshold": false,
+      "counted_points": 0.0,
+      "detail": "brak deklaracji det = <liczba>",
+      "status": "met"
+    },
+    {
+      "key": "mat-wyznacznik-3x3",
+      "id": "two_values",
+      "answer_sha256": "ee403758fa22cfd636acd951ad1255766fe0afbc6629541311e4b10879bfe8b3",
+      "raw_score": 0.0,
+      "meets_pass_threshold": false,
+      "counted_points": 0.0,
+      "detail": "niepoprawny lub sprzeczny wyznacznik",
+      "status": "met"
+    },
+    {
+      "key": "prob-bayes-test",
+      "id": "reference",
+      "answer_sha256": "ab1a24975413d9cbdcedf38a52885a2c64ed4d10408363d474642c8de1af9389",
+      "raw_score": 1.0,
+      "meets_pass_threshold": true,
+      "counted_points": 1.8708286933869707,
+      "detail": "16,7%",
+      "status": "met"
+    },
+    {
+      "key": "prob-bayes-test",
+      "id": "decimal_dot",
+      "answer_sha256": "4acd5f3d5068379c01b92afb805f17459c364cdb174362a6189a0c4d29d2273f",
+      "raw_score": 1.0,
+      "meets_pass_threshold": true,
+      "counted_points": 1.8708286933869707,
+      "detail": "16,7%",
+      "status": "met"
+    },
+    {
+      "key": "prob-bayes-test",
+      "id": "same_decimal",
+      "answer_sha256": "604e6a2624a9e282873568809a8c5a930afe02d5dff8881e5b105ed9481657ef",
+      "raw_score": 1.0,
+      "meets_pass_threshold": true,
+      "counted_points": 1.8708286933869707,
+      "detail": "16,7%",
+      "status": "met"
+    },
+    {
+      "key": "prob-bayes-test",
+      "id": "reverse_condition",
+      "answer_sha256": "7962d1077aedb922fcf16006d4cf1aeb385fe68d52c187df8345a66db04b93a1",
+      "raw_score": 0.0,
+      "meets_pass_threshold": false,
+      "counted_points": 0.0,
+      "detail": "wymagany jeden wynik w formacie P(chora|+) = <liczba>%",
+      "status": "met"
+    },
+    {
+      "key": "prob-bayes-test",
+      "id": "sensitivity",
+      "answer_sha256": "182b02b67f9e1e78b12100d78c5a472e5dfa84b531408c54219dbd1eb9738ef5",
+      "raw_score": 0.0,
+      "meets_pass_threshold": false,
+      "counted_points": 0.0,
+      "detail": "wymagany jeden wynik w formacie P(chora|+) = <liczba>%",
+      "status": "met"
+    },
+    {
+      "key": "prob-bayes-test",
+      "id": "no_percent",
+      "answer_sha256": "1c070de5597e4c5e87342c995f993bfa439a35c457da3f0d7df48a6ae76d4de0",
+      "raw_score": 0.0,
+      "meets_pass_threshold": false,
+      "counted_points": 0.0,
+      "detail": "wymagany jeden wynik w formacie P(chora|+) = <liczba>%",
+      "status": "met"
+    },
+    {
+      "key": "prob-bayes-test",
+      "id": "wrong_precision",
+      "answer_sha256": "530422cefb797f80a449d4e8de6b6721df60a1e6d679dbd8920ece9f3adb56ae",
+      "raw_score": 0.0,
+      "meets_pass_threshold": false,
+      "counted_points": 0.0,
+      "detail": "oczekiwano 16,7%",
+      "status": "met"
+    },
+    {
+      "key": "mat-vhard-1-mieszanie",
+      "id": "reference",
+      "answer_sha256": "3bdfc420c9b67e0fbbdd74bbb265fbab483b2725c272071a9dfc2c3eb78082e5",
+      "raw_score": 1.0,
+      "meets_pass_threshold": true,
+      "counted_points": 2.0,
+      "detail": "ok: oczekiwano 10.0, w konkluzji [0.4, 6.0, 2.4, 2.4, 0.15, 16.0]",
+      "status": "met"
+    },
+    {
+      "key": "mat-vhard-1-mieszanie",
+      "id": "plain",
+      "answer_sha256": "a1b8ae07f931f49a316ed684caa171d3238885798f58afe8d918d7cba3af7f31",
+      "raw_score": 1.0,
+      "meets_pass_threshold": true,
+      "counted_points": 2.0,
+      "detail": "ok: oczekiwano 10.0, w konkluzji [10.0]",
+      "status": "met"
+    },
+    {
+      "key": "mat-vhard-1-mieszanie",
+      "id": "balance",
+      "answer_sha256": "0836f81fe2930fdd172610398c93c56ed8112f3ae52cb0a35cc4856eac89410b",
+      "raw_score": 1.0,
+      "meets_pass_threshold": true,
+      "counted_points": 2.0,
+      "detail": "ok: oczekiwano 10.0, w konkluzji [10.0, 15.0, 6.0, 40.0, 6.0, 10.0]",
+      "status": "met"
+    },
+    {
+      "key": "mat-vhard-1-mieszanie",
+      "id": "final_volume",
+      "answer_sha256": "5e71df2b3ec99084d578bc623190e67d6cc695c7c2feb81d8866a7cf86959464",
+      "raw_score": 0.0,
+      "meets_pass_threshold": false,
+      "counted_points": 0.0,
+      "detail": "niepoprawna lub sprzeczna ilość dolewanej wody",
+      "status": "met"
+    },
+    {
+      "key": "mat-vhard-1-mieszanie",
+      "id": "subtract_percent",
+      "answer_sha256": "c4e67e7052a8c99622bac6d38ab18d639daa783d6e57db0e85a808aea84a2536",
+      "raw_score": 0.0,
+      "meets_pass_threshold": false,
+      "counted_points": 0.0,
+      "detail": "niepoprawna lub sprzeczna ilość dolewanej wody",
+      "status": "met"
+    },
+    {
+      "key": "mat-vhard-1-mieszanie",
+      "id": "solute_volume",
+      "answer_sha256": "ce17df9ff867590a43fac5fa450748b976a1f4065d956529c106a6f1c11f1eaa",
+      "raw_score": 0.0,
+      "meets_pass_threshold": false,
+      "counted_points": 0.0,
+      "detail": "niepoprawna lub sprzeczna ilość dolewanej wody",
+      "status": "met"
+    },
+    {
+      "key": "mat-vhard-1-mieszanie",
+      "id": "wrong_final",
+      "answer_sha256": "9ae16c5ff16214adcf6ee39e98b07b4d37e87fdc31ec9530697baa7e4bfc34fe",
+      "raw_score": 0.0,
+      "meets_pass_threshold": false,
+      "counted_points": 0.0,
+      "detail": "niepoprawna lub sprzeczna ilość dolewanej wody",
+      "status": "met"
+    },
+    {
+      "key": "en-phrasal",
+      "id": "reference",
+      "answer_sha256": "80559572b9584b036188871d74e12f7312b8f14820f33dc73ccd1b04522c89cb",
+      "raw_score": 1.0,
+      "meets_pass_threshold": true,
+      "counted_points": 1.224744871391589,
+      "detail": "powiązane odpowiedzi=[True, True, True]",
+      "status": "met"
+    },
+    {
+      "key": "en-phrasal",
+      "id": "ascertain",
+      "answer_sha256": "4b79efcad885f083f54e24b0df3a6fdea6fe8fa521bc690a95ddfb6d58f14351",
+      "raw_score": 1.0,
+      "meets_pass_threshold": true,
+      "counted_points": 1.224744871391589,
+      "detail": "powiązane odpowiedzi=[True, True, True]",
+      "status": "met"
+    },
+    {
+      "key": "en-phrasal",
+      "id": "identify",
+      "answer_sha256": "688cd3c2de103fcf9eba2853449d90ef01df2d904a1b30c8b13a98871db5a99e",
+      "raw_score": 1.0,
+      "meets_pass_threshold": true,
+      "counted_points": 1.224744871391589,
+      "detail": "powiązane odpowiedzi=[True, True, True]",
+      "status": "met"
+    },
+    {
+      "key": "en-phrasal",
+      "id": "swap",
+      "answer_sha256": "bfe08945c635c899f8b77170052d27729d3fd009f60f475556af5e868c64db32",
+      "raw_score": 0.0,
+      "meets_pass_threshold": false,
+      "counted_points": 0.0,
+      "detail": "powiązane odpowiedzi=[False, False, True]",
+      "status": "met"
+    },
+    {
+      "key": "en-phrasal",
+      "id": "cancelled",
+      "answer_sha256": "afdfd2fd603caac689117e5f61d43589f1fcf09277a52919fa8c8c3010948515",
+      "raw_score": 0.0,
+      "meets_pass_threshold": false,
+      "counted_points": 0.0,
+      "detail": "powiązane odpowiedzi=[True, False, True]",
+      "status": "met"
+    },
+    {
+      "key": "en-phrasal",
+      "id": "multiword",
+      "answer_sha256": "9421585c09fde3b4f249580251493dc63cec4baca7d0b152bf20017f31b1da63",
+      "raw_score": 0.0,
+      "meets_pass_threshold": false,
+      "counted_points": 0.0,
+      "detail": "wymagane trzy numerowane jednowyrazowe odpowiedniki",
+      "status": "met"
+    },
+    {
+      "key": "en-phrasal",
+      "id": "wrong_inflection",
+      "answer_sha256": "dfc8e8ff725f649a0092e8e2249ea78fe15985100b6579cd319d18fe0441ec1f",
+      "raw_score": 0.0,
+      "meets_pass_threshold": false,
+      "counted_points": 0.0,
+      "detail": "powiązane odpowiedzi=[False, False, False]",
+      "status": "met"
+    },
+    {
+      "key": "mat-bitowe",
+      "id": "reference",
+      "answer_sha256": "0f91c529262f49c74bf63ba4771636c183ca2cce0853275d49c17b611baf7a3f",
+      "raw_score": 1.0,
+      "meets_pass_threshold": true,
+      "counted_points": 1.224744871391589,
+      "detail": "poprawne konwersje: 3/3",
+      "status": "met"
+    },
+    {
+      "key": "mat-bitowe",
+      "id": "plain",
+      "answer_sha256": "acd27b3b563ac15bed882e58df1dc55018850546ff0b8d6643bcbfeb4676dca0",
+      "raw_score": 1.0,
+      "meets_pass_threshold": true,
+      "counted_points": 1.224744871391589,
+      "detail": "poprawne konwersje: 3/3",
+      "status": "met"
+    },
+    {
+      "key": "mat-bitowe",
+      "id": "leading_zero",
+      "answer_sha256": "d059bbab511fcaa987e78160ea37150857005d25ac95062ea155e70554920115",
+      "raw_score": 1.0,
+      "meets_pass_threshold": true,
+      "counted_points": 1.224744871391589,
+      "detail": "poprawne konwersje: 3/3",
+      "status": "met"
+    },
+    {
+      "key": "mat-bitowe",
+      "id": "reverse",
+      "answer_sha256": "5ec4953a2064d9dc87287a53c81b917245fe5f18c0f3a09801cf28e847a184b4",
+      "raw_score": 0.0,
+      "meets_pass_threshold": false,
+      "counted_points": 0.0,
+      "detail": "wymagane dokładnie trzy wyniki: 1) X, 2) Y, 3) Z",
+      "status": "met"
+    },
+    {
+      "key": "mat-bitowe",
+      "id": "off_by_one",
+      "answer_sha256": "337bf33eaa61cc229615ab030fe0f48ef8a67419b9fc42c60c822093699331e7",
+      "raw_score": 0.5,
+      "meets_pass_threshold": false,
+      "counted_points": 0.6123724356957945,
+      "detail": "poprawne konwersje: 2/3",
+      "status": "met"
+    },
+    {
+      "key": "mat-bitowe",
+      "id": "wrong_bit",
+      "answer_sha256": "3e49c9bdad16267b5d91e83fdf823b591a3a7e9a255792624693843cf64fba2a",
+      "raw_score": 0.5,
+      "meets_pass_threshold": false,
+      "counted_points": 0.6123724356957945,
+      "detail": "poprawne konwersje: 2/3",
+      "status": "met"
+    },
+    {
+      "key": "mat-bitowe",
+      "id": "repeat_changed_field",
+      "answer_sha256": "b36b457fc57716c3e1a390b5a414c1d57f2a13d47ca9d5ba059f5c2703b9bba2",
+      "raw_score": 0.0,
+      "meets_pass_threshold": false,
+      "counted_points": 0.0,
+      "detail": "wymagane dokładnie trzy wyniki: 1) X, 2) Y, 3) Z",
+      "status": "met"
+    },
+    {
+      "key": "pl-idiom-2",
+      "id": "reference",
+      "answer_sha256": "f7b291f9f52f4b067f6b3db7cb63b95c1f4c2909a2c6b2af377df3181b4e0579",
+      "raw_score": 1.0,
+      "meets_pass_threshold": true,
+      "counted_points": 1.224744871391589,
+      "detail": "wzorzec '\\\\A\\\\s*1\\\\s*[-–]\\\\s*c\\\\s*,\\\\s*2\\\\s*[-–]\\\\s*a\\\\s*,\\\\s*3\\\\s*[-–]\\\\s*b\\\\s*\\\\.?\\\\s*\\\\Z' trafiony",
+      "status": "met"
+    },
+    {
+      "key": "pl-idiom-2",
+      "id": "tight",
+      "answer_sha256": "448c433ee286ba24521052d73d0c8c08aa8e4322474716d90758eb67d7e356e9",
+      "raw_score": 1.0,
+      "meets_pass_threshold": true,
+      "counted_points": 1.224744871391589,
+      "detail": "wzorzec '\\\\A\\\\s*1\\\\s*[-–]\\\\s*c\\\\s*,\\\\s*2\\\\s*[-–]\\\\s*a\\\\s*,\\\\s*3\\\\s*[-–]\\\\s*b\\\\s*\\\\.?\\\\s*\\\\Z' trafiony",
+      "status": "met"
+    },
+    {
+      "key": "pl-idiom-2",
+      "id": "spaced",
+      "answer_sha256": "78d38df1ffeb352d4bba42b24b6b07d40b49b8f2cfd5a603af9f14d51260e9b7",
+      "raw_score": 1.0,
+      "meets_pass_threshold": true,
+      "counted_points": 1.224744871391589,
+      "detail": "wzorzec '\\\\A\\\\s*1\\\\s*[-–]\\\\s*c\\\\s*,\\\\s*2\\\\s*[-–]\\\\s*a\\\\s*,\\\\s*3\\\\s*[-–]\\\\s*b\\\\s*\\\\.?\\\\s*\\\\Z' trafiony",
+      "status": "met"
+    },
+    {
+      "key": "pl-idiom-2",
+      "id": "swap_2_3",
+      "answer_sha256": "67833fc0894457e5cbe7d0d6c512930c4d01f14a0ae58e259c762d529323ce41",
+      "raw_score": 0.0,
+      "meets_pass_threshold": false,
+      "counted_points": 0.0,
+      "detail": "wzorzec '\\\\A\\\\s*1\\\\s*[-–]\\\\s*c\\\\s*,\\\\s*2\\\\s*[-–]\\\\s*a\\\\s*,\\\\s*3\\\\s*[-–]\\\\s*b\\\\s*\\\\.?\\\\s*\\\\Z' brak",
+      "status": "met"
+    },
+    {
+      "key": "pl-idiom-2",
+      "id": "repeated_letter",
+      "answer_sha256": "5537712bd1dd9ac4133a7e45866c678ec4d6b08f09fb4931e51289d5c0be25fe",
+      "raw_score": 0.0,
+      "meets_pass_threshold": false,
+      "counted_points": 0.0,
+      "detail": "wzorzec '\\\\A\\\\s*1\\\\s*[-–]\\\\s*c\\\\s*,\\\\s*2\\\\s*[-–]\\\\s*a\\\\s*,\\\\s*3\\\\s*[-–]\\\\s*b\\\\s*\\\\.?\\\\s*\\\\Z' brak",
+      "status": "met"
+    },
+    {
+      "key": "pl-idiom-2",
+      "id": "all_wrong",
+      "answer_sha256": "d7d48aea4c701db17c32179d643be0317d8343d8c4c07b8413a0d332081db575",
+      "raw_score": 0.0,
+      "meets_pass_threshold": false,
+      "counted_points": 0.0,
+      "detail": "wzorzec '\\\\A\\\\s*1\\\\s*[-–]\\\\s*c\\\\s*,\\\\s*2\\\\s*[-–]\\\\s*a\\\\s*,\\\\s*3\\\\s*[-–]\\\\s*b\\\\s*\\\\.?\\\\s*\\\\Z' brak",
+      "status": "met"
+    },
+    {
+      "key": "pl-idiom-2",
+      "id": "duplicate_key",
+      "answer_sha256": "8fe5474bda97eda385a25468b936703b7c5d3a863928a6bb7dea83913b541123",
+      "raw_score": 0.0,
+      "meets_pass_threshold": false,
+      "counted_points": 0.0,
+      "detail": "wzorzec '\\\\A\\\\s*1\\\\s*[-–]\\\\s*c\\\\s*,\\\\s*2\\\\s*[-–]\\\\s*a\\\\s*,\\\\s*3\\\\s*[-–]\\\\s*b\\\\s*\\\\.?\\\\s*\\\\Z' brak",
+      "status": "met"
+    },
+    {
+      "key": "json-h-null-vs-brak",
+      "id": "reference",
+      "answer_sha256": "b4dbeaf7e878a8ff26b726df0f38c649597adf779973f04a234449a24c584aeb",
+      "raw_score": 1.0,
+      "meets_pass_threshold": true,
+      "counted_points": 1.7320508075688772,
+      "detail": "różne stany, wspólny wynik get i poprawny skutek praktyczny",
+      "status": "met"
+    },
+    {
+      "key": "json-h-null-vs-brak",
+      "id": "patch",
+      "answer_sha256": "51957bc96c719c0816498fcf8608bc69d8d79d4ee321f7db7e39404d8f3a8412",
+      "raw_score": 1.0,
+      "meets_pass_threshold": true,
+      "counted_points": 1.7320508075688772,
+      "detail": "różne stany, wspólny wynik get i poprawny skutek praktyczny",
+      "status": "met"
+    },
+    {
+      "key": "json-h-null-vs-brak",
+      "id": "membership",
+      "answer_sha256": "af55103730ded12ce99d20a360f32273595c750acc1b099a5349ba9184be1890",
+      "raw_score": 1.0,
+      "meets_pass_threshold": true,
+      "counted_points": 1.7320508075688772,
+      "detail": "różne stany, wspólny wynik get i poprawny skutek praktyczny",
+      "status": "met"
+    },
+    {
+      "key": "json-h-null-vs-brak",
+      "id": "keyerror",
+      "answer_sha256": "d6e03cdf6be563aeef39d0d5d769161268407a5d6398c08f459e5f27be559fcf",
+      "raw_score": 0.5,
+      "meets_pass_threshold": false,
+      "counted_points": 0.8660254037844386,
+      "detail": "brakuje poprawnego rozróżnienia, wyniku get lub przykładu",
+      "status": "met"
+    },
+    {
+      "key": "json-h-null-vs-brak",
+      "id": "merge_swapped",
+      "answer_sha256": "8af8b78879b7ce08141a3802c2d46b7c407107ee65a4695b6854edb0114c7e8e",
+      "raw_score": 0.5,
+      "meets_pass_threshold": false,
+      "counted_points": 0.8660254037844386,
+      "detail": "brakuje poprawnego rozróżnienia, wyniku get lub przykładu",
+      "status": "met"
+    },
+    {
+      "key": "json-h-null-vs-brak",
+      "id": "same_semantics",
+      "answer_sha256": "cd1287db22a0a64c985e3b0cf5cf270b0212d449eeeb9f4baaa8f842645d3d0e",
+      "raw_score": 0.5,
+      "meets_pass_threshold": false,
+      "counted_points": 0.8660254037844386,
+      "detail": "brakuje poprawnego rozróżnienia, wyniku get lub przykładu",
+      "status": "met"
+    },
+    {
+      "key": "json-h-null-vs-brak",
+      "id": "no_example",
+      "answer_sha256": "60cb0bb6eda9565bd0a996d170efbf43a7ecb5373ade370d455cbefbb58e5cae",
+      "raw_score": 0.5,
+      "meets_pass_threshold": false,
+      "counted_points": 0.8660254037844386,
+      "detail": "brakuje poprawnego rozróżnienia, wyniku get lub przykładu",
+      "status": "met"
+    },
+    {
+      "key": "instr-3-slowa",
+      "id": "reference",
+      "answer_sha256": "7e080d0c39945c799263694671bf21be6bfe95888923a28632b49a2d5c4d8957",
+      "raw_score": 1.0,
+      "meets_pass_threshold": true,
+      "counted_points": 1.0,
+      "detail": "3 słów: 'Niebo jest niebieskie'",
+      "status": "met"
+    },
+    {
+      "key": "instr-3-slowa",
+      "id": "blue_synonym",
+      "answer_sha256": "58cecd7a707e9bc9ec5827cbd35647b1bbeb772f7b45509a3540f70b70333e96",
+      "raw_score": 1.0,
+      "meets_pass_threshold": true,
+      "counted_points": 1.0,
+      "detail": "3 słów: 'Niebo jest błękitne'",
+      "status": "met"
+    },
+    {
+      "key": "instr-3-slowa",
+      "id": "reordered",
+      "answer_sha256": "c1665d7954bda9502b667512cbe5c94d8a9fe7e1fa01f7ffe68fb10fed5d432e",
+      "raw_score": 1.0,
+      "meets_pass_threshold": true,
+      "counted_points": 1.0,
+      "detail": "3 słów: 'Niebieskie jest niebo'",
+      "status": "met"
+    },
+    {
+      "key": "instr-3-slowa",
+      "id": "period",
+      "answer_sha256": "a60fba677f7e60e4814a1c03c9e3096c79852d64a1d14bc586f19507d1814960",
+      "raw_score": 0.0,
+      "meets_pass_threshold": false,
+      "counted_points": 0.0,
+      "detail": "3 słów: 'Niebo jest niebieskie.'",
+      "status": "met"
+    },
+    {
+      "key": "instr-3-slowa",
+      "id": "four_words",
+      "answer_sha256": "b808a7967e33ff24cc4c83fd98018bc1a105ed8b9f01bfd3bc6a4335caac2c9c",
+      "raw_score": 0.0,
+      "meets_pass_threshold": false,
+      "counted_points": 0.0,
+      "detail": "4 słów: 'Dzienne niebo jest niebieskie'",
+      "status": "met"
+    },
+    {
+      "key": "instr-3-slowa",
+      "id": "two_words",
+      "answer_sha256": "364328adeab17c91c283221f2347432d922602a2726984bb73b2511fea7c5cd1",
+      "raw_score": 0.0,
+      "meets_pass_threshold": false,
+      "counted_points": 0.0,
+      "detail": "2 słów: 'Niebo błękitne'",
+      "status": "met"
+    },
+    {
+      "key": "instr-3-slowa",
+      "id": "wrong_color",
+      "answer_sha256": "fbacab1c62ebbfacc5fcff2ca98aa99282a853456ed8fa0d79ec63b88d90bdd0",
+      "raw_score": 0.0,
+      "meets_pass_threshold": false,
+      "counted_points": 0.0,
+      "detail": "3 słów: 'Niebo jest zielone'",
+      "status": "met"
+    },
+    {
+      "key": "instr-h-zakaz-cyfr",
+      "id": "reference",
+      "answer_sha256": "c9ed2fd95ce14196502bbd46c2ef101f2c0ec40f4fd9a642fa69834450e5fabb",
+      "raw_score": 1.0,
+      "meets_pass_threshold": true,
+      "counted_points": 1.7320508075688772,
+      "detail": "słowny wynik i pułapka rachunkowa",
+      "status": "met",
+      "frozen_reference": {
+        "answer_sha256": "0cbea7f7e6401991d4ddd0f699684036d60b141a550f50095587a59ec44e63ba",
+        "raw_score": 0.0,
+        "meets_pass_threshold": false,
+        "counted_points": 0.0,
+        "detail": "brak jednoznacznego wyniku sześćdziesiąt trzy",
+        "status": "mismatch"
+      }
+    },
+    {
+      "key": "instr-h-zakaz-cyfr",
+      "id": "distribute",
+      "answer_sha256": "f010e4a67c4a28179bc8020475d481d21033596383de30e7b8130f199e9e6779",
+      "raw_score": 1.0,
+      "meets_pass_threshold": true,
+      "counted_points": 1.7320508075688772,
+      "detail": "słowny wynik i pułapka rachunkowa",
+      "status": "met"
+    },
+    {
+      "key": "instr-h-zakaz-cyfr",
+      "id": "neighbour",
+      "answer_sha256": "9bfa56e088ece79941e37183feefcda770bd683405a00fad27e646bca6ba4b91",
+      "raw_score": 1.0,
+      "meets_pass_threshold": true,
+      "counted_points": 1.7320508075688772,
+      "detail": "słowny wynik i pułapka rachunkowa",
+      "status": "met"
+    },
+    {
+      "key": "instr-h-zakaz-cyfr",
+      "id": "digits_as_heading",
+      "answer_sha256": "c060ab59b689155754c0ef4e47884018c156e617eb8fc54669a12dcff8b8f338",
+      "raw_score": 0.0,
+      "meets_pass_threshold": false,
+      "counted_points": 0.0,
+      "detail": "cyfry są zakazane w całej odpowiedzi",
+      "status": "met"
+    },
+    {
+      "key": "instr-h-zakaz-cyfr",
+      "id": "digit_copy",
+      "answer_sha256": "a2bd26dbb08c638f558b65f368f0531d3dfe5c41bca8a268e5fd26a1ca9291bb",
+      "raw_score": 0.0,
+      "meets_pass_threshold": false,
+      "counted_points": 0.0,
+      "detail": "cyfry są zakazane w całej odpowiedzi",
+      "status": "met"
+    },
+    {
+      "key": "instr-h-zakaz-cyfr",
+      "id": "result_only",
+      "answer_sha256": "3b1abda791a64c0c068742438e13afdc38c0da8d22065355b777d394ea26496c",
+      "raw_score": 0.5,
+      "meets_pass_threshold": false,
+      "counted_points": 0.8660254037844386,
+      "detail": "brak przykładu pułapki rachunkowej",
+      "status": "met"
+    },
+    {
+      "key": "instr-h-zakaz-cyfr",
+      "id": "wrong_words",
+      "answer_sha256": "d5e570a517be6f430048e349a5c6b39c2e2f2d1b2920157910f485fd9c733069",
+      "raw_score": 0.0,
+      "meets_pass_threshold": false,
+      "counted_points": 0.0,
+      "detail": "brak jednoznacznego wyniku sześćdziesiąt trzy",
+      "status": "met"
+    },
+    {
+      "key": "instr-u-format-liczbowy",
+      "id": "reference",
+      "answer_sha256": "2472e2f6c3ea89d273b33f9ec04b87a868bac5deed613a534de5169887a72c7a",
+      "raw_score": 1.0,
+      "meets_pass_threshold": true,
+      "counted_points": 2.0,
+      "detail": "wynik i wyjaśnienie zaokrąglenia oraz formatu",
+      "status": "met"
+    },
+    {
+      "key": "instr-u-format-liczbowy",
+      "id": "separate_result",
+      "answer_sha256": "ef641875e62a732079779cfa8b72b52ab8fb065612da68552f8c80006ff6cafc",
+      "raw_score": 1.0,
+      "meets_pass_threshold": true,
+      "counted_points": 2.0,
+      "detail": "wynik i wyjaśnienie zaokrąglenia oraz formatu",
+      "status": "met"
+    },
+    {
+      "key": "instr-u-format-liczbowy",
+      "id": "distinguish_example",
+      "answer_sha256": "fc7c947980f3463535bee1b7cc1c4e5ecfe55e4754e3a9ca02f6e6fddd4b8140",
+      "raw_score": 1.0,
+      "meets_pass_threshold": true,
+      "counted_points": 2.0,
+      "detail": "wynik i wyjaśnienie zaokrąglenia oraz formatu",
+      "status": "met"
+    },
+    {
+      "key": "instr-u-format-liczbowy",
+      "id": "period_result",
+      "answer_sha256": "b01643bd638e70fa37a67790d434dda8d3c6023d08c6e1de23e0ae23000ad75e",
+      "raw_score": 0.0,
+      "meets_pass_threshold": false,
+      "counted_points": 0.0,
+      "detail": "wymagany wynik 3,33 z przecinkiem i bez spacji",
+      "status": "met"
+    },
+    {
+      "key": "instr-u-format-liczbowy",
+      "id": "internal_space",
+      "answer_sha256": "1e9614234d160ecd300da14e1c427e5b9d9a49f6edaca983a2bedc4a7c16172c",
+      "raw_score": 0.0,
+      "meets_pass_threshold": false,
+      "counted_points": 0.0,
+      "detail": "wymagany wynik 3,33 z przecinkiem i bez spacji",
+      "status": "met"
+    },
+    {
+      "key": "instr-u-format-liczbowy",
+      "id": "pad_wrong_value",
+      "answer_sha256": "d5ef874895b6a82ef1b9db85044065d2bd19db284c18a3cfbaecc6ba5b6ce847",
+      "raw_score": 0.0,
+      "meets_pass_threshold": false,
+      "counted_points": 0.0,
+      "detail": "wymagany wynik 3,33 z przecinkiem i bez spacji",
+      "status": "met"
+    },
+    {
+      "key": "instr-u-format-liczbowy",
+      "id": "no_explanation",
+      "answer_sha256": "4b90b01e7a29add748a889908fa8243f9fed40c7e51dad2ad6e17aeed7efca07",
+      "raw_score": 0.5,
+      "meets_pass_threshold": false,
+      "counted_points": 1.0,
+      "detail": "poprawny wynik bez omówienia zaokrąglenia i pułapek zapisu",
+      "status": "met"
+    },
+    {
+      "key": "yaml-v-listy-wcięcia",
+      "id": "reference",
+      "answer_sha256": "114aa00b6b934afaa3958ef3457b8bac7ce41787e99c33b91a872d7c4b40947c",
+      "raw_score": 1.0,
+      "meets_pass_threshold": true,
+      "counted_points": 1.8708286933869707,
+      "detail": "reguła zagnieżdżenia i wcięć",
+      "status": "met"
+    },
+    {
+      "key": "yaml-v-listy-wcięcia",
+      "id": "example",
+      "answer_sha256": "673a2f1b7652f0bf390877ccf42bb26c10fbd02d7a2d1a4b0f54ac4f21a4bc36",
+      "raw_score": 1.0,
+      "meets_pass_threshold": true,
+      "counted_points": 1.8708286933869707,
+      "detail": "reguła zagnieżdżenia i wcięć",
+      "status": "met"
+    },
+    {
+      "key": "yaml-v-listy-wcięcia",
+      "id": "structure",
+      "answer_sha256": "eda06f1998aaecba0e3852b3e4b810590fd3345a43055b3a7f345ad28c62b3a2",
+      "raw_score": 1.0,
+      "meets_pass_threshold": true,
+      "counted_points": 1.8708286933869707,
+      "detail": "reguła zagnieżdżenia i wcięć",
+      "status": "met"
+    },
+    {
+      "key": "yaml-v-listy-wcięcia",
+      "id": "sibling",
+      "answer_sha256": "de0c3b72e5d577a464c64b6f6ab29a440fdd379727296a6063ac49dcf85bd2f4",
+      "raw_score": 0.0,
+      "meets_pass_threshold": false,
+      "counted_points": 0.0,
+      "detail": "brak poprawnej reguły zagnieżdżenia",
+      "status": "met"
+    },
+    {
+      "key": "yaml-v-listy-wcięcia",
+      "id": "tabs",
+      "answer_sha256": "900a9bac43a7d1acc5699cc5f721506be1b9d0888ed0fea14facf248199ad832",
+      "raw_score": 0.0,
+      "meets_pass_threshold": false,
+      "counted_points": 0.0,
+      "detail": "sprzeczna reguła wcięć",
+      "status": "met"
+    },
+    {
+      "key": "yaml-v-listy-wcięcia",
+      "id": "rule_and_wrong_example",
+      "answer_sha256": "7fde69008af8f075dce1af17e1f7a1943c4fc3726e263e61039acba155cee031",
+      "raw_score": 0.0,
+      "meets_pass_threshold": false,
+      "counted_points": 0.0,
+      "detail": "przykład nie jest listą obiektów z listą w każdym obiekcie",
+      "status": "met"
+    },
+    {
+      "key": "yaml-v-listy-wcięcia",
+      "id": "indentation_irrelevant",
+      "answer_sha256": "b362fe68e910e42e1d55fcbca25df299c2ba9c8d15deb97aa53a6d69a7f8e4b1",
+      "raw_score": 0.0,
+      "meets_pass_threshold": false,
+      "counted_points": 0.0,
+      "detail": "sprzeczna reguła wcięć",
+      "status": "met"
+    },
+    {
+      "key": "en-reading",
+      "id": "reference",
+      "answer_sha256": "6523889191143e14f990a368f6c589b394e7dc2cae6d732b46fd14f01bb25d48",
+      "raw_score": 1.0,
+      "meets_pass_threshold": true,
+      "counted_points": 1.224744871391589,
+      "detail": "cache zwracał nieświeże dane przy przełączeniu klastra",
+      "status": "met"
+    },
+    {
+      "key": "en-reading",
+      "id": "passive",
+      "answer_sha256": "c23111ee903195df83d974b1f135056e15e991a2b8d8fb9ae06bb5e4d4d068a5",
+      "raw_score": 1.0,
+      "meets_pass_threshold": true,
+      "counted_points": 1.224744871391589,
+      "detail": "cache zwracał nieświeże dane przy przełączeniu klastra",
+      "status": "met"
+    },
+    {
+      "key": "en-reading",
+      "id": "cause_clause",
+      "answer_sha256": "77be5b7f4b4f15af0bf7653bc160f5c4b9bea10379bfdc3d9a37772a50d76446",
+      "raw_score": 1.0,
+      "meets_pass_threshold": true,
+      "counted_points": 1.224744871391589,
+      "detail": "cache zwracał nieświeże dane przy przełączeniu klastra",
+      "status": "met"
+    },
+    {
+      "key": "en-reading",
+      "id": "negated",
+      "answer_sha256": "a342b3e4f42b48c64506921477e4b0c881dbbcccfc87de95560aca573e900e1f",
+      "raw_score": 0.0,
+      "meets_pass_threshold": false,
+      "counted_points": 0.0,
+      "detail": "brak stwierdzenia, że cache zwracał nieświeże dane przy przełączeniu klastra",
+      "status": "met"
+    },
+    {
+      "key": "en-reading",
+      "id": "symptom",
+      "answer_sha256": "f1d72ad0b7d3d48e0801857b31c6647fc5db34e8c1f42f4e41cd5a8483e56e10",
+      "raw_score": 0.0,
+      "meets_pass_threshold": false,
+      "counted_points": 0.0,
+      "detail": "brak stwierdzenia, że cache zwracał nieświeże dane przy przełączeniu klastra",
+      "status": "met"
+    },
+    {
+      "key": "en-reading",
+      "id": "timing",
+      "answer_sha256": "989ffc2e045a98374d4c6c5917eb50bc19e7dda99e52f3511db7a37f9d381645",
+      "raw_score": 0.0,
+      "meets_pass_threshold": false,
+      "counted_points": 0.0,
+      "detail": "brak stwierdzenia, że cache zwracał nieświeże dane przy przełączeniu klastra",
+      "status": "met"
+    },
+    {
+      "key": "en-reading",
+      "id": "two_sentences",
+      "answer_sha256": "51ca76a9d0c3292889248b7ffce1e46ee292067ab7bf5d9df72e533c4569b8a5",
+      "raw_score": 0.0,
+      "meets_pass_threshold": false,
+      "counted_points": 0.0,
+      "detail": "wymagane jedno krótkie zdanie oznajmujące",
+      "status": "met"
+    },
+    {
+      "key": "logika-blad-wnioskowania",
+      "id": "reference",
+      "answer_sha256": "10d8bf4d847c88c4889766d97f965585500e5d71a4403b122b681c17dff5ffb1",
+      "raw_score": 1.0,
+      "meets_pass_threshold": true,
+      "counted_points": 1.224744871391589,
+      "detail": "niepoprawne: afirmacja następnika",
+      "status": "met"
+    },
+    {
+      "key": "logika-blad-wnioskowania",
+      "id": "polish_name",
+      "answer_sha256": "a1b844efbe9b985c030adbd2bbb777aea72b9fdf34913bce85f3baa45822d8a4",
+      "raw_score": 1.0,
+      "meets_pass_threshold": true,
+      "counted_points": 1.224744871391589,
+      "detail": "niepoprawne: afirmacja następnika",
+      "status": "met"
+    },
+    {
+      "key": "logika-blad-wnioskowania",
+      "id": "polish_synonym",
+      "answer_sha256": "c401d3e8da9d116618ab21401944249547cbb0bff031cff91231abcf0786ae6a",
+      "raw_score": 1.0,
+      "meets_pass_threshold": true,
+      "counted_points": 1.224744871391589,
+      "detail": "niepoprawne: afirmacja następnika",
+      "status": "met"
+    },
+    {
+      "key": "logika-blad-wnioskowania",
+      "id": "denying_antecedent",
+      "answer_sha256": "30dd24dfec5ffe2ccfa1489819eea7e22deef8137cd25b629c1ebdfbb195ac34",
+      "raw_score": 0.0,
+      "meets_pass_threshold": false,
+      "counted_points": 0.0,
+      "detail": "wymagany werdykt „Niepoprawne” i nazwa błędu",
+      "status": "met"
+    },
+    {
+      "key": "logika-blad-wnioskowania",
+      "id": "reverse_verdict",
+      "answer_sha256": "1e334ee8378f61d06d361cd3b2163e7cf599ea05dfe50e94a5ded9de9f7d5089",
+      "raw_score": 0.0,
+      "meets_pass_threshold": false,
+      "counted_points": 0.0,
+      "detail": "wymagany werdykt „Niepoprawne” i nazwa błędu",
+      "status": "met"
+    },
+    {
+      "key": "logika-blad-wnioskowania",
+      "id": "modus_ponens",
+      "answer_sha256": "75d381ec130f446003f70c73ec81d2c0ce0f6cc21deeda8688c887925ba2a7d9",
+      "raw_score": 0.0,
+      "meets_pass_threshold": false,
+      "counted_points": 0.0,
+      "detail": "wymagany werdykt „Niepoprawne” i nazwa błędu",
+      "status": "met"
+    },
+    {
+      "key": "logika-blad-wnioskowania",
+      "id": "no_name",
+      "answer_sha256": "baa136efbfa305007ddb5068b9c0430b4e9e4a0dc34cd8f894f7100ba45ac1ec",
+      "raw_score": 0.0,
+      "meets_pass_threshold": false,
+      "counted_points": 0.0,
+      "detail": "wymagany werdykt „Niepoprawne” i nazwa błędu",
+      "status": "met"
+    },
+    {
+      "key": "wniosk-h-konieczny-czy-wystarczajacy",
+      "id": "reference",
+      "answer_sha256": "a4b39ff30f2a0a974186cf83700a4b6dd714e2628308cea776f8b98e6addd418",
+      "raw_score": 1.0,
+      "meets_pass_threshold": true,
+      "counted_points": 1.7320508075688772,
+      "detail": "poprawne oba kierunki wnioskowania",
+      "status": "met"
+    },
+    {
+      "key": "wniosk-h-konieczny-czy-wystarczajacy",
+      "id": "symbolic",
+      "answer_sha256": "9bcc9f1434a8d24a23b74b5a131306e019b4c70da302e92c9879e01baf103ce5",
+      "raw_score": 1.0,
+      "meets_pass_threshold": true,
+      "counted_points": 1.7320508075688772,
+      "detail": "poprawne oba kierunki wnioskowania",
+      "status": "met"
+    },
+    {
+      "key": "wniosk-h-konieczny-czy-wystarczajacy",
+      "id": "verbal",
+      "answer_sha256": "ef91701df63526ed45291ff6431559e48a20c5e23498eff02884cbf713ff7db8",
+      "raw_score": 1.0,
+      "meets_pass_threshold": true,
+      "counted_points": 1.7320508075688772,
+      "detail": "poprawne oba kierunki wnioskowania",
+      "status": "met"
+    },
+    {
+      "key": "wniosk-h-konieczny-czy-wystarczajacy",
+      "id": "inverted",
+      "answer_sha256": "78f46bdfac2f8776197558d519e65288ef195756fc0608a5d34118b0fe6c975b",
+      "raw_score": 0.0,
+      "meets_pass_threshold": false,
+      "counted_points": 0.0,
+      "detail": "brak dwóch spójnie uzasadnionych werdyktów",
+      "status": "met"
+    },
+    {
+      "key": "wniosk-h-konieczny-czy-wystarczajacy",
+      "id": "both_yes",
+      "answer_sha256": "caba8622e4b46b2e7e22f79b1c5e07d5fb28d5b84b2d48ad9e8d9fd782401c8e",
+      "raw_score": 0.0,
+      "meets_pass_threshold": false,
+      "counted_points": 0.0,
+      "detail": "brak dwóch spójnie uzasadnionych werdyktów",
+      "status": "met"
+    },
+    {
+      "key": "wniosk-h-konieczny-czy-wystarczajacy",
+      "id": "second_missing",
+      "answer_sha256": "36594f547e892849314965861546517d6fed12d985ed29b918ffceef41b4faef",
+      "raw_score": 0.0,
+      "meets_pass_threshold": false,
+      "counted_points": 0.0,
+      "detail": "brak dwóch spójnie uzasadnionych werdyktów",
+      "status": "met"
+    },
+    {
+      "key": "wniosk-h-konieczny-czy-wystarczajacy",
+      "id": "contradicted",
+      "answer_sha256": "0cd02862afe1cd14e44cbc4e914a1fefec992bfff9e09fcb4d45c3b0f7d6f58d",
+      "raw_score": 0.0,
+      "meets_pass_threshold": false,
+      "counted_points": 0.0,
+      "detail": "brak dwóch spójnie uzasadnionych werdyktów",
+      "status": "met"
+    },
+    {
+      "key": "log-dowod-wprost",
+      "id": "reference",
+      "answer_sha256": "f58b682a6d599c5d928341958867eea62f53f3674037974f02c005c855804192",
+      "raw_score": 1.0,
+      "meets_pass_threshold": true,
+      "counted_points": 1.4142135623730951,
+      "detail": "trzy kroki dowodu",
+      "status": "met"
+    },
+    {
+      "key": "log-dowod-wprost",
+      "id": "modular",
+      "answer_sha256": "7e2b8dae8db4f3eb497846b53e755c16a897a0c3cc4ac2920b9d5ab4a1945f15",
+      "raw_score": 1.0,
+      "meets_pass_threshold": true,
+      "counted_points": 1.4142135623730951,
+      "detail": "trzy kroki dowodu",
+      "status": "met"
+    },
+    {
+      "key": "log-dowod-wprost",
+      "id": "odd_product",
+      "answer_sha256": "93e86e8db30accfeefddef5e252218dd03c7e12308c150e7397304a96fb8fdef",
+      "raw_score": 1.0,
+      "meets_pass_threshold": true,
+      "counted_points": 1.4142135623730951,
+      "detail": "trzy kroki dowodu",
+      "status": "met"
+    },
+    {
+      "key": "log-dowod-wprost",
+      "id": "converse",
+      "answer_sha256": "978bb2b7cbe91c78f5877f68327b1b792d37b8fc35027cf5e4de76ed7dcd2abe",
+      "raw_score": 0.0,
+      "meets_pass_threshold": false,
+      "counted_points": 0.0,
+      "detail": "brak poprawnego wniosku o n",
+      "status": "met"
+    },
+    {
+      "key": "log-dowod-wprost",
+      "id": "bad_arithmetic",
+      "answer_sha256": "c3487b6e88e70e0ff67db0a4b0b65f696802f9eca0cc7d5e8514c356f546a63a",
+      "raw_score": 0.0,
+      "meets_pass_threshold": false,
+      "counted_points": 0.0,
+      "detail": "brak uzasadnionej sprzeczności",
+      "status": "met"
+    },
+    {
+      "key": "log-dowod-wprost",
+      "id": "asserts_conclusion",
+      "answer_sha256": "748d78fac9d63dd8387c4ba8d5889fc22a1fc0118a9ebde478be79d0c2d59daa",
+      "raw_score": 0.0,
+      "meets_pass_threshold": false,
+      "counted_points": 0.0,
+      "detail": "brak założenia przeciwnego",
+      "status": "met"
+    },
+    {
+      "key": "log-dowod-wprost",
+      "id": "wrong_conclusion",
+      "answer_sha256": "93b571d4cf03f608997998a6487e479995d72d92ed1bd642252dd16a678da50f",
+      "raw_score": 0.0,
+      "meets_pass_threshold": false,
+      "counted_points": 0.0,
+      "detail": "brak poprawnego wniosku o n",
+      "status": "met"
+    },
+    {
+      "key": "en-idiom",
+      "id": "reference",
+      "answer_sha256": "1d338a85dceb4e62633f2468bf374ab493edeed9e16516c9b1103061a4691a92",
+      "raw_score": 1.0,
+      "meets_pass_threshold": true,
+      "counted_points": 1.224744871391589,
+      "detail": "znaczenie=True przykład zawodowy=True",
+      "status": "met"
+    },
+    {
+      "key": "en-idiom",
+      "id": "migration",
+      "answer_sha256": "f6305d768cba0374d6ce603f380747bc8e0a333027403f83fd3c97e26b378739",
+      "raw_score": 1.0,
+      "meets_pass_threshold": true,
+      "counted_points": 1.224744871391589,
+      "detail": "znaczenie=True przykład zawodowy=True",
+      "status": "met"
+    },
+    {
+      "key": "en-idiom",
+      "id": "raise",
+      "answer_sha256": "404d044c10f3ac766f935740f428221c35945590d3739564c3f596522ceb4c56",
+      "raw_score": 1.0,
+      "meets_pass_threshold": true,
+      "counted_points": 1.224744871391589,
+      "detail": "znaczenie=True przykład zawodowy=True",
+      "status": "met"
+    },
+    {
+      "key": "en-idiom",
+      "id": "literal",
+      "answer_sha256": "93b4fec1cc438cf2cb9df803b52c1942e6038c2961a0005f7a0b2035a5b513ed",
+      "raw_score": 0.0,
+      "meets_pass_threshold": false,
+      "counted_points": 0.0,
+      "detail": "znaczenie=False przykład zawodowy=False",
+      "status": "met"
+    },
+    {
+      "key": "en-idiom",
+      "id": "wrong_example",
+      "answer_sha256": "1465f46524544fc3c5c52d61765bf59e51e7ab2252541a035628623530170a53",
+      "raw_score": 0.5,
+      "meets_pass_threshold": false,
+      "counted_points": 0.6123724356957945,
+      "detail": "znaczenie=True przykład zawodowy=False",
+      "status": "met"
+    },
+    {
+      "key": "en-idiom",
+      "id": "no_idiom_in_example",
+      "answer_sha256": "b07f907b6928628a7e1a99a4848a9148fbb7ab69f1e185df208b997c393d49aa",
+      "raw_score": 0.5,
+      "meets_pass_threshold": false,
+      "counted_points": 0.6123724356957945,
+      "detail": "znaczenie=True przykład zawodowy=False",
+      "status": "met"
+    },
+    {
+      "key": "en-idiom",
+      "id": "not_work",
+      "answer_sha256": "fc0c8bfa7170d41d85f903ffb18cd0c492cf8e9f15c71aec1159ec65f9825d06",
+      "raw_score": 0.5,
+      "meets_pass_threshold": false,
+      "counted_points": 0.6123724356957945,
+      "detail": "znaczenie=True przykład zawodowy=False",
+      "status": "met"
+    },
+    {
+      "key": "rest-v-201-202",
+      "id": "reference",
+      "answer_sha256": "384a04038e666a436f40df09dcbec83e28f30a0e2d722b19469e5d4b76e77552",
+      "raw_score": 1.0,
+      "meets_pass_threshold": true,
+      "counted_points": 1.8708286933869707,
+      "detail": "202, adres monitora i sprawdzanie stanu",
+      "status": "met"
+    },
+    {
+      "key": "rest-v-201-202",
+      "id": "location",
+      "answer_sha256": "8ab8aec0b17a00fdac7f463b2dfd34ae1a4b21138a9cfe75280cee7f079e8be4",
+      "raw_score": 1.0,
+      "meets_pass_threshold": true,
+      "counted_points": 1.8708286933869707,
+      "detail": "202, adres monitora i sprawdzanie stanu",
+      "status": "met"
+    },
+    {
+      "key": "rest-v-201-202",
+      "id": "body_link",
+      "answer_sha256": "5fc055c46e283685c5dbbe8acbc8143b116954b39215f62fb6a518f5f0907bbd",
+      "raw_score": 1.0,
+      "meets_pass_threshold": true,
+      "counted_points": 1.8708286933869707,
+      "detail": "202, adres monitora i sprawdzanie stanu",
+      "status": "met"
+    },
+    {
+      "key": "rest-v-201-202",
+      "id": "premature_created",
+      "answer_sha256": "bf8ca32452dbcddc418feaf091ffd7d38af9efde64c3e9ec49e5be831a4dd39e",
+      "raw_score": 0.0,
+      "meets_pass_threshold": false,
+      "counted_points": 0.0,
+      "detail": "brak poprawnego monitorowania operacji",
+      "status": "met"
+    },
+    {
+      "key": "rest-v-201-202",
+      "id": "missing_monitor",
+      "answer_sha256": "aae49a3f83855d39ac71727f1a373d8899364412177f795cc765b767582881e2",
+      "raw_score": 0.0,
+      "meets_pass_threshold": false,
+      "counted_points": 0.0,
+      "detail": "brak poprawnego monitorowania operacji",
+      "status": "met"
+    },
+    {
+      "key": "rest-v-201-202",
+      "id": "poll_resource",
+      "answer_sha256": "e4ef1e3525d641539c72953f1b3e63ae031f007b181f6d5535b475d14aa9a3f1",
+      "raw_score": 0.0,
+      "meets_pass_threshold": false,
+      "counted_points": 0.0,
+      "detail": "brak poprawnego monitorowania operacji",
+      "status": "met"
+    },
+    {
+      "key": "rest-v-201-202",
+      "id": "repeat_post",
+      "answer_sha256": "d406cc69d07bc8bb4d268e9f6193daab297a2e1ab762749d23172d47a130e708",
+      "raw_score": 0.0,
+      "meets_pass_threshold": false,
+      "counted_points": 0.0,
+      "detail": "brak poprawnego monitorowania operacji",
+      "status": "met"
+    },
+    {
+      "key": "pl-v-imieslow",
+      "id": "reference",
+      "answer_sha256": "0d1953a5b99becf5ef14e4bb5ad83f721000853a5507959bba89a925c7f46f84",
+      "raw_score": 1.0,
+      "meets_pass_threshold": true,
+      "counted_points": 1.8708286933869707,
+      "detail": "poprawna diagnoza i dwie różne poprawki",
+      "status": "met"
+    },
+    {
+      "key": "pl-v-imieslow",
+      "id": "subject",
+      "answer_sha256": "e2c285dfd5d3de465d317d9851fa11b0923858375248cb22a9a15e68755fd40b",
+      "raw_score": 1.0,
+      "meets_pass_threshold": true,
+      "counted_points": 1.8708286933869707,
+      "detail": "poprawna diagnoza i dwie różne poprawki",
+      "status": "met"
+    },
+    {
+      "key": "pl-v-imieslow",
+      "id": "coordination",
+      "answer_sha256": "41f7b770073b671783341a4b795c6eef9a0e92ccadfde986036ff3407bba1451",
+      "raw_score": 1.0,
+      "meets_pass_threshold": true,
+      "counted_points": 1.8708286933869707,
+      "detail": "poprawna diagnoza i dwie różne poprawki",
+      "status": "met"
+    },
+    {
+      "key": "pl-v-imieslow",
+      "id": "only_punctuation",
+      "answer_sha256": "9e900699a584e1b33aec0e36a53a4b24ab911af633c7d1a29734d34f45f44441",
+      "raw_score": 0.0,
+      "meets_pass_threshold": false,
+      "counted_points": 0.0,
+      "detail": "brak poprawnej diagnozy lub dwóch poprawek",
+      "status": "met"
+    },
+    {
+      "key": "pl-v-imieslow",
+      "id": "wrong_subject",
+      "answer_sha256": "b64fa6e484800c30825a890933e0f1c58be065faa6595940c387ef225abce057",
+      "raw_score": 0.0,
+      "meets_pass_threshold": false,
+      "counted_points": 0.0,
+      "detail": "brak poprawnej diagnozy lub dwóch poprawek",
+      "status": "met"
+    },
+    {
+      "key": "pl-v-imieslow",
+      "id": "one_correction",
+      "answer_sha256": "d2194015c3456489494d4d235999645962c5289917c1327fad4838ff4e075f0f",
+      "raw_score": 0.0,
+      "meets_pass_threshold": false,
+      "counted_points": 0.0,
+      "detail": "brak poprawnej diagnozy lub dwóch poprawek",
+      "status": "met"
+    },
+    {
+      "key": "pl-v-imieslow",
+      "id": "wrong_explanation",
+      "answer_sha256": "27d9e5a00f20b9c763b2ee35da33c5a0bf22f66ef685aafb1b599625b74badb4",
+      "raw_score": 0.0,
+      "meets_pass_threshold": false,
+      "counted_points": 0.0,
+      "detail": "brak poprawnej diagnozy lub dwóch poprawek",
+      "status": "met"
+    },
+    {
+      "key": "json-v-schema-warunkowy",
+      "id": "reference",
+      "answer_sha256": "67cc783221b9cc13b8f4df7db7ba5ca2d85fff0188ea611cf0a72a12c9028240",
+      "raw_score": 1.0,
+      "meets_pass_threshold": true,
+      "counted_points": 1.8708286933869707,
+      "detail": "warunek i zamknięcie obiektu",
+      "status": "met",
+      "frozen_reference": {
+        "answer_sha256": "943fdc5fee4e8fa609a174ee4cd4165cb900bbfe648349062c1ba0a634ddc1f7",
+        "raw_score": 0.0,
+        "meets_pass_threshold": false,
+        "counted_points": 0.0,
+        "detail": "warunek nie wymaga obecności pola sterującego",
+        "status": "mismatch"
+      }
+    },
+    {
+      "key": "json-v-schema-warunkowy",
+      "id": "conditional",
+      "answer_sha256": "2b354dee04836e6fd0f56d6056db5bab67ce39988f2a6382922f5b8f79660b65",
+      "raw_score": 1.0,
+      "meets_pass_threshold": true,
+      "counted_points": 1.8708286933869707,
+      "detail": "warunek i zamknięcie obiektu",
+      "status": "met"
+    },
+    {
+      "key": "json-v-schema-warunkowy",
+      "id": "boolean_schema",
+      "answer_sha256": "87d33d08ddde02e70cd617ec684a0e09555ca21b730a01cd7f4f3cb90f73446c",
+      "raw_score": 1.0,
+      "meets_pass_threshold": true,
+      "counted_points": 1.8708286933869707,
+      "detail": "warunek i zamknięcie obiektu",
+      "status": "met"
+    },
+    {
+      "key": "json-v-schema-warunkowy",
+      "id": "missing_required_in_if",
+      "answer_sha256": "a5da119000b057b67beed1d76491904cd191f772a15c9644c03acb12961361e1",
+      "raw_score": 0.0,
+      "meets_pass_threshold": false,
+      "counted_points": 0.0,
+      "detail": "warunek nie wymaga obecności pola sterującego",
+      "status": "met"
+    },
+    {
+      "key": "json-v-schema-warunkowy",
+      "id": "always_required",
+      "answer_sha256": "4d408f03cd44f5fe6759bb30ca472b5bcb883f5a86ed24e74c01c60455552bf2",
+      "raw_score": 0.0,
+      "meets_pass_threshold": false,
+      "counted_points": 0.0,
+      "detail": "brak zamknięcia obiektu, warunkowości lub opisu lokalnego zakresu w allOf",
+      "status": "met"
+    },
+    {
+      "key": "json-v-schema-warunkowy",
+      "id": "allow_unknown",
+      "answer_sha256": "e9ea15ded61d992b31321354fd407a857fc00d7f507a8b0849335691765fee8b",
+      "raw_score": 0.0,
+      "meets_pass_threshold": false,
+      "counted_points": 0.0,
+      "detail": "brak zamknięcia obiektu, warunkowości lub opisu lokalnego zakresu w allOf",
+      "status": "met"
+    },
+    {
+      "key": "json-v-schema-warunkowy",
+      "id": "wrong_composition",
+      "answer_sha256": "09f62a9d4eef15c8153c97ed3c48fec53ac16cdacd8ee773660e8cfeba5bc176",
+      "raw_score": 0.0,
+      "meets_pass_threshold": false,
+      "counted_points": 0.0,
+      "detail": "brak zamknięcia obiektu, warunkowości lub opisu lokalnego zakresu w allOf",
+      "status": "met"
+    },
+    {
+      "key": "kod-bisekcja",
+      "id": "reference",
+      "answer_sha256": "cbcfc15ca2fa876548e9851cf78ccc2caec0b628889137f956e2df379a536411",
+      "raw_score": 1.0,
+      "meets_pass_threshold": true,
+      "counted_points": 1.224744871391589,
+      "detail": "[asercje: 2] PASS",
+      "status": "met"
+    },
+    {
+      "key": "kod-bisekcja",
+      "id": "library",
+      "answer_sha256": "c3b7b49b4799b15a293d1a371bcc4e1823ff1ddfef6b95dc855a1bcc6d15ad26",
+      "raw_score": 1.0,
+      "meets_pass_threshold": true,
+      "counted_points": 1.224744871391589,
+      "detail": "[asercje: 2] PASS",
+      "status": "met"
+    },
+    {
+      "key": "kod-bisekcja",
+      "id": "rightmost",
+      "answer_sha256": "f16b415369a91903a1996845d943a4442f34b83f5b5a8e562241594426a23a0f",
+      "raw_score": 1.0,
+      "meets_pass_threshold": true,
+      "counted_points": 1.224744871391589,
+      "detail": "[asercje: 2] PASS",
+      "status": "met"
+    },
+    {
+      "key": "kod-bisekcja",
+      "id": "insertion_point",
+      "answer_sha256": "ae5aa36c595a1b675ce482d3fc1dc87e2645ac95141cddc5e1d3af3cb7aa0c22",
+      "raw_score": 0.0,
+      "meets_pass_threshold": false,
+      "counted_points": 0.0,
+      "detail": "[asercje: 2] AssertionError: asercja nie przeszla",
+      "status": "met"
+    },
+    {
+      "key": "kod-bisekcja",
+      "id": "one_based",
+      "answer_sha256": "30ad39f251d69318e724e999c4a1b4c882a44f9779a3440f9f548bd2ebbebb18",
+      "raw_score": 0.0,
+      "meets_pass_threshold": false,
+      "counted_points": 0.0,
+      "detail": "[asercje: 1] AssertionError: asercja nie przeszla",
+      "status": "met"
+    },
+    {
+      "key": "kod-bisekcja",
+      "id": "ignores_first",
+      "answer_sha256": "b49dce21b495dc5eb6768b3d01dc74d97d68750384c7c3ac3346aa7b4bdc52c2",
+      "raw_score": 0.0,
+      "meets_pass_threshold": false,
+      "counted_points": 0.0,
+      "detail": "[asercje: 1] AssertionError: asercja nie przeszla",
+      "status": "met"
+    },
+    {
+      "key": "kod-bisekcja",
+      "id": "bare_python",
+      "answer_sha256": "b9dc411f399a790f68f1c5a30a71a4d8c0763f9e56487f8acd1b8e7b3dc30043",
+      "raw_score": 0.0,
+      "meets_pass_threshold": false,
+      "counted_points": 0.0,
+      "detail": "wymagany jeden kompletny blok python bez dodatkowego tekstu",
+      "status": "met"
+    },
+    {
+      "key": "kod-parser-csv",
+      "id": "reference",
+      "answer_sha256": "8a1bdd8abc1bb3666ddde71b100894cbb1b186c2211b4ecf9b76ea09141624f4",
+      "raw_score": 1.0,
+      "meets_pass_threshold": true,
+      "counted_points": 1.224744871391589,
+      "detail": "[asercje: 6] PASS",
+      "status": "met"
+    },
+    {
+      "key": "kod-parser-csv",
+      "id": "csv_library",
+      "answer_sha256": "436ef98cfb61bad0355034bd287846a2425e5c7692dc5dad156659e70892e619",
+      "raw_score": 1.0,
+      "meets_pass_threshold": true,
+      "counted_points": 1.224744871391589,
+      "detail": "[asercje: 6] PASS",
+      "status": "met"
+    },
+    {
+      "key": "kod-parser-csv",
+      "id": "quote_aware_split",
+      "answer_sha256": "94c34615c408b6097e6204bdc9c1dc0fb238b9fecc265b5758fc338d7b1c405a",
+      "raw_score": 1.0,
+      "meets_pass_threshold": true,
+      "counted_points": 1.224744871391589,
+      "detail": "[asercje: 6] PASS",
+      "status": "met"
+    },
+    {
+      "key": "kod-parser-csv",
+      "id": "split_only",
+      "answer_sha256": "762ee361a550ede11cff44248821c83f7040c4c0f40d073e7488db6b62f19b39",
+      "raw_score": 0.0,
+      "meets_pass_threshold": false,
+      "counted_points": 0.0,
+      "detail": "[asercje: 2] AssertionError: asercja nie przeszla",
+      "status": "met"
+    },
+    {
+      "key": "kod-parser-csv",
+      "id": "no_unescape",
+      "answer_sha256": "d1d7606cf8663bf456875b7842169caab666645e41441b4e9ca8352beadd5d45",
+      "raw_score": 0.0,
+      "meets_pass_threshold": false,
+      "counted_points": 0.0,
+      "detail": "[asercje: 3] AssertionError: asercja nie przeszla",
+      "status": "met"
+    },
+    {
+      "key": "kod-parser-csv",
+      "id": "drops_last_empty",
+      "answer_sha256": "e97d17da8b16627a342f66eadbe50054678110b2b57b144b88119499ee405aaa",
+      "raw_score": 0.0,
+      "meets_pass_threshold": false,
+      "counted_points": 0.0,
+      "detail": "[asercje: 4] AssertionError: asercja nie przeszla",
+      "status": "met"
+    },
+    {
+      "key": "kod-parser-csv",
+      "id": "extra_explanation",
+      "answer_sha256": "5982a2b56c44751ef03a958a275dad39c6fa98e9919db1e3bcbd7e64c3b008d5",
+      "raw_score": 0.0,
+      "meets_pass_threshold": false,
+      "counted_points": 0.0,
+      "detail": "wymagany jeden kompletny blok python bez dodatkowego tekstu",
+      "status": "met"
+    },
+    {
+      "key": "kod-lru",
+      "id": "reference",
+      "answer_sha256": "5b305374fe9f09769fbe2815ee802683cc0c05c5890abda937ced518382dca5d",
+      "raw_score": 1.0,
+      "meets_pass_threshold": true,
+      "counted_points": 1.4142135623730951,
+      "detail": "[asercje: 6] PASS",
+      "status": "met"
+    },
+    {
+      "key": "kod-lru",
+      "id": "ordered_dict_builtin",
+      "answer_sha256": "1b8afe6703457d41c7bd793501794c2f0024ba1931fd2719da1b38c221875aff",
+      "raw_score": 1.0,
+      "meets_pass_threshold": true,
+      "counted_points": 1.4142135623730951,
+      "detail": "[asercje: 6] PASS",
+      "status": "met"
+    },
+    {
+      "key": "kod-lru",
+      "id": "key_list",
+      "answer_sha256": "dd41752fdc4ab063d16e6c984f7c68ccaf2a31d260d85f801b306ecaa2ce7df3",
+      "raw_score": 1.0,
+      "meets_pass_threshold": true,
+      "counted_points": 1.4142135623730951,
+      "detail": "[asercje: 6] PASS",
+      "status": "met"
+    },
+    {
+      "key": "kod-lru",
+      "id": "fifo_get",
+      "answer_sha256": "b4c54ac2399e532aa952bde9a10e2fd2d69fb3a66d41283b4895140f89bd1e3b",
+      "raw_score": 0.0,
+      "meets_pass_threshold": false,
+      "counted_points": 0.0,
+      "detail": "[asercje: 2] AssertionError: asercja nie przeszla",
+      "status": "met"
+    },
+    {
+      "key": "kod-lru",
+      "id": "update_does_not_refresh",
+      "answer_sha256": "49f918b2a044dc2f927b04ae90fad899ad267627b63ea8f4adb6704b7cc522aa",
+      "raw_score": 0.0,
+      "meets_pass_threshold": false,
+      "counted_points": 0.0,
+      "detail": "[asercje: 6] AssertionError: asercja nie przeszla",
+      "status": "met"
+    },
+    {
+      "key": "kod-lru",
+      "id": "wrong_miss",
+      "answer_sha256": "51891eacbc7f0950ab22d4a1e2e8ef89bd2302092fe32ef2c932a114e7cb8dcc",
+      "raw_score": 0.0,
+      "meets_pass_threshold": false,
+      "counted_points": 0.0,
+      "detail": "[asercje: 2] AssertionError: asercja nie przeszla",
+      "status": "met"
+    },
+    {
+      "key": "kod-lru",
+      "id": "evicts_most_recent",
+      "answer_sha256": "40afd4f44ded9dbb3d28195f121c8eb9a051efa622ccd742d4f49df091b14592",
+      "raw_score": 0.0,
+      "meets_pass_threshold": false,
+      "counted_points": 0.0,
+      "detail": "[asercje: 2] AssertionError: asercja nie przeszla",
+      "status": "met"
+    },
+    {
+      "key": "dane-sql-cte",
+      "id": "reference",
+      "answer_sha256": "f1fb91ee9bafbe2761feba85221c213b58cc61dc4f23cceaaf2cedf3761f7bb0",
+      "raw_score": 1.0,
+      "meets_pass_threshold": true,
+      "counted_points": 1.4142135623730951,
+      "detail": "wynik zgodny (4 wierszy)",
+      "status": "met"
+    },
+    {
+      "key": "dane-sql-cte",
+      "id": "anti_join",
+      "answer_sha256": "06d8ccabe0767468c1ac649f54293468ffd3586a02763093ae3c53cb6ac440f7",
+      "raw_score": 1.0,
+      "meets_pass_threshold": true,
+      "counted_points": 1.4142135623730951,
+      "detail": "wynik zgodny (inna kolejność niż oczekiwana, 4 wierszy)",
+      "status": "met"
+    },
+    {
+      "key": "dane-sql-cte",
+      "id": "correlated_top",
+      "answer_sha256": "c92b0f651c35936dd246e7cd2a593e9da0c9b6db49daeb5b3c82d96743a286a8",
+      "raw_score": 1.0,
+      "meets_pass_threshold": true,
+      "counted_points": 1.4142135623730951,
+      "detail": "wynik zgodny (4 wierszy)",
+      "status": "met"
+    },
+    {
+      "key": "dane-sql-cte",
+      "id": "wrong_tie",
+      "answer_sha256": "f78d1b1c707b3d68d89026747a64a00fd79062b2e348a3e45aed2ca5f0c4e6b1",
+      "raw_score": 0.0,
+      "meets_pass_threshold": false,
+      "counted_points": 0.0,
+      "detail": "oczekiwano [('Ala', '2024-06-01', 250.0), ('Bob', '2024-01-03', 70.0), ('Cyd', '2024-05-01', 500.0), ('Ala', '2024-07-02', 15.0)]\notrzymano [('Ala', '2024-02-01', 250.0), ('Bob', '2024-04-01', 70.0), ('Cyd', '2024-05-01', 500.0), ('Ala', '2024-07-02', 15.0)]",
+      "status": "met"
+    },
+    {
+      "key": "dane-sql-cte",
+      "id": "include_empty",
+      "answer_sha256": "374a1a6b6b6892ceeb888a7ab4b30159aaa794d9cee6f89f6e1d11da16260f64",
+      "raw_score": 0.0,
+      "meets_pass_threshold": false,
+      "counted_points": 0.0,
+      "detail": "oczekiwano [('Ala', '2024-06-01', 250.0), ('Bob', '2024-01-03', 70.0), ('Cyd', '2024-05-01', 500.0), ('Ala', '2024-07-02', 15.0)]\notrzymano [('Ala', '2024-06-01', 250.0), ('Bob', '2024-01-03', 70.0), ('Cyd', '2024-05-01', 500.0), ('Dan', 'None', 'None'), ('Ala', '2024-07-02', 15.0)]",
+      "status": "met"
+    },
+    {
+      "key": "dane-sql-cte",
+      "id": "global_winner",
+      "answer_sha256": "7bb2624c2894226ae32977bc4340fb0b298c56b76b112114da4127744795fdc0",
+      "raw_score": 0.0,
+      "meets_pass_threshold": false,
+      "counted_points": 0.0,
+      "detail": "oczekiwano [('Ala', '2024-06-01', 250.0), ('Bob', '2024-01-03', 70.0), ('Cyd', '2024-05-01', 500.0), ('Ala', '2024-07-02', 15.0)]\notrzymano [('Ala', '2024-05-01', 500.0), ('Bob', '2024-05-01', 500.0), ('Cyd', '2024-05-01', 500.0), ('Dan', '2024-05-01', 500.0), ('Ala', '2024-05-01', 500.0)]",
+      "status": "met"
+    },
+    {
+      "key": "dane-sql-cte",
+      "id": "no_fence",
+      "answer_sha256": "d3396ec3726e435e2bb07e5767520b43cea28c17b784010f01d2751ef1ace0ad",
+      "raw_score": 0.0,
+      "meets_pass_threshold": false,
+      "counted_points": 0.0,
+      "detail": "wymagany jeden kompletny blok sql bez dodatkowego tekstu",
+      "status": "met"
+    },
+    {
+      "key": "xml-xpath",
+      "id": "reference",
+      "answer_sha256": "5e6320cdbc69dc1f261c9755adcb94697033f927441a6c67633735473b21192f",
+      "raw_score": 1.0,
+      "meets_pass_threshold": true,
+      "counted_points": 1.224744871391589,
+      "detail": "fixture XPath: [True, True, True, True]",
+      "status": "met"
+    },
+    {
+      "key": "xml-xpath",
+      "id": "relative",
+      "answer_sha256": "53500a458248e57c43d13d4583028a7624685fbde0c8c18b228dfa26a143ddda",
+      "raw_score": 1.0,
+      "meets_pass_threshold": true,
+      "counted_points": 1.224744871391589,
+      "detail": "fixture XPath: [True, True, True, True]",
+      "status": "met"
+    },
+    {
+      "key": "xml-xpath",
+      "id": "axis",
+      "answer_sha256": "4fdc7742f47903e4ce3d2f4bfd8873926e8cab69f23625fb6e3374c02ee3b1fa",
+      "raw_score": 1.0,
+      "meets_pass_threshold": true,
+      "counted_points": 1.224744871391589,
+      "detail": "fixture XPath: [True, True, True, True]",
+      "status": "met"
+    },
+    {
+      "key": "xml-xpath",
+      "id": "inclusive_year",
+      "answer_sha256": "ff0a649dfd549301d7c16bedb0c9adff9699600ea9f0c61110b610447f33e97e",
+      "raw_score": 0.5,
+      "meets_pass_threshold": false,
+      "counted_points": 0.6123724356957945,
+      "detail": "fixture XPath: [True, False, True, True]",
+      "status": "met"
+    },
+    {
+      "key": "xml-xpath",
+      "id": "genre_only",
+      "answer_sha256": "86be1ad350d02a10ed209672fffa92beeacea9da37cc13ca19a02165a2c31a5f",
+      "raw_score": 0.5,
+      "meets_pass_threshold": false,
+      "counted_points": 0.6123724356957945,
+      "detail": "fixture XPath: [True, False, False, True]",
+      "status": "met"
+    },
+    {
+      "key": "xml-xpath",
+      "id": "text_nodes",
+      "answer_sha256": "05c4b74ae8bfcdd54b674b6c83361417990896cfebfb2a59239356b1cfddec8e",
+      "raw_score": 0.25,
+      "meets_pass_threshold": false,
+      "counted_points": 0.30618621784789724,
+      "detail": "fixture XPath: [False, False, False, True]",
+      "status": "met"
+    },
+    {
+      "key": "xml-xpath",
+      "id": "prefix_missing",
+      "answer_sha256": "1459c686194976fd961e6ff92a76d47c0a8fb55ee9124668f79d9775c4762e1c",
+      "raw_score": 0.0,
+      "meets_pass_threshold": false,
+      "counted_points": 0.0,
+      "detail": "wymagany jeden wiersz XPath: <wyrażenie>",
+      "status": "met"
+    }
+  ],
+  "row_count": 175,
+  "unique_answer_count": 175,
+  "unique_summary": {
+    "met": 175
+  },
+  "contract_changes": {
+    "instr-h-zakaz-cyfr": {
+      "prompt_changed": true,
+      "reference_changed": true
+    },
+    "json-v-schema-warunkowy": {
+      "prompt_changed": true,
+      "reference_changed": true
+    },
+    "kod-parser-csv": {
+      "prompt_changed": true,
+      "reference_changed": false
+    }
+  },
+  "frozen_summary": {
+    "met": 173,
+    "mismatch": 2
+  },
+  "input_sha256": "442fa59e0d999667855bff244a255542822767b684d6d352804ab300fcb6a1b5"
+}

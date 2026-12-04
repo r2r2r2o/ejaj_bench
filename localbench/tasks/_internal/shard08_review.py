@@ -235,8 +235,8 @@ def attach(registry):
     ]
     xpath_expected=[['Dune','Solaris'],['new','next']]
     def xpath_evaluator(text,reference=''):
-        match=re.search(r'(?im)^\s*(?:xpath\s*:\s*)?(/[^\n`]+)',text or '')
-        if not match:return 0.,'brak wyrażenia XPath'
+        match=re.fullmatch(r'XPath[ \t]*:[ \t]*([^\r\n`]+)',(text or '').strip(),re.I)
+        if not match:return 0.,'wymagany jeden wiersz XPath: <wyrażenie>'
         expr=match.group(1).strip()
         if len(expr)>1000:return 0.,'zbyt długie wyrażenie XPath'
         import secrets

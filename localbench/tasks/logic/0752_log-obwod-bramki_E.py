@@ -22,23 +22,22 @@ Poziom E (easy). Plik wygenerowany w podziale P3
 """
 from __future__ import annotations
 
-from localbench.tasks import Task, register
 import re
 
+from localbench.answer_fields import presentation_text
+from localbench.tasks import Task, register
+from localbench.util import fold_diacritics
+
+
 def _bool_identity(text: str) -> tuple[float, str]:
-    """Ocena tożsamości Boola: musi paść 'tak' (jako słowo), prawo i uzasadnienie."""
-    body = text or ""
-    low = body.lower()
-    if len(low.strip()) < 5:
-        return 0.0, "pusta odpowiedź"
-    if re.search(r"^\s*nie\b", low):
-        return 0.0, "błędna odpowiedź: wyrażenie jest równoważne A"
-    yes = re.search(r"\btak\b", low) is not None
-    law = any(w in low for w in ("rozdzieln", "wyłącz", "wylacz", "b ∨ ¬b", "b or not b", "b lub nie b",
-                                 "tożsamoś", "tozsamos", "prawa bool", "algebra bool"))
-    why = any(w in low for w in ("tautolog", "zawsze prawd", "zawsze true", "= a", "≡ a", "równoważ", "rownowaz"))
-    score = 0.34 * yes + 0.33 * law + 0.33 * why
-    return round(score, 2), f"tak={'ok' if yes else 'NIE'} | prawo={'ok' if law else 'NIE'} | uzasadnienie={'ok' if why else 'NIE'}"
+    body = fold_diacritics(presentation_text(text)).casefold().rstrip('.!?')
+    yes = re.match(r'tak\b', body) and not re.search(r'[.!?]|\bnie\s+(?:jest|daje|wynika)\b', body)
+    law = re.search(r'\brozdzieln\w*|\bwylacz\w*\s+a\s+przed\s+nawias', body)
+    disjunction = r'\(\s*(?:b\s*∨\s*¬\s*b|¬\s*b\s*∨\s*b)\s*\)'
+    factored = re.search(rf'(?:\ba\s*∧\s*{disjunction}|{disjunction}\s*∧\s*a\b)', body)
+    identity = re.search(r'(?:\ba\s*∧\s*1|\b1\s*∧\s*a)\s*[=≡]\s*a\b|\btautologi\w*|zawsze prawdziw', body)
+    correct = bool(yes and law and factored and identity)
+    return float(correct), 'wymagane: tak, rozdzielność i prawdziwa alternatywa w jednym zdaniu'
 
 _T: list[Task] = [
     Task(key="log-obwod-bramki", domain="logika", level=2, lang="pl",

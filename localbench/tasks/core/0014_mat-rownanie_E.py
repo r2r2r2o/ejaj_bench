@@ -22,39 +22,31 @@ Poziom E (easy). Plik wygenerowany w podziale P3
 """
 from __future__ import annotations
 
+import re
+
+from localbench.answer_fields import presentation_text, scalar
 from localbench.tasks import Task, register
 
-def _quadratic(text: str) -> tuple[float, str]:
-    """Rownanie x^2-5x+6=0: wymagamy OBU pierwiastkow (2 i 3) w odpowiedzi."""
-    import re as _re
+_NUMBER = r"[+-]?\d{1,40}(?:[.,]\d{1,40}|\s*/\s*[+-]?\d{1,40})?"
 
-    body = (text or "").lower()
-    if len(body.strip()) < 2:
-        return 0.0, "pusta odpowiedź"
-    # NUMERY PUNKTÓW LISTY TO NIE PIERWIASTKI. Zmierzone: odpowiedź „1. \n2. \n3. "
-    # (same puste punkty) dostawała 1,00, bo „2" i „3" pasowały do `\b2\b`/`\b3\b`.
-    # To samo dotyczy numeracji wierszy i „krok 2", „krok 3".
-    # Zostawiamy tylko linie, które nie są gołym numerem punktu.
-    # WYMAGAMY interpunkcji po numerze („1." / „2)" / „3:"). Sama cyfra NIE jest
-    # numerem punktu — inaczej odpowiedź „22" albo rok „3" znikałyby jako lista.
-    _linie = [ln for ln in body.splitlines()
-              if not _re.fullmatch(r"\s*[-*•]?\s*\d+[.):\]]\s*", ln)]
-    body = "\n".join(_linie)
-    # Warunek: BRAK TREŚCI, nie „krótko". „2" to poprawna odpowiedź (jeden
-    # pierwiastek, 0,30), a po odsianiu numerów punktów zostało z niej „2" —
-    # długość 1 znaku NIE jest tu dowodem pustki.
-    if not body.strip():
-        return 0.0, "pusta odpowiedź (same numery punktów)"
-    has2 = bool(_re.search(r"x1\s*=\s*2|\b2\b", body))
-    has3 = bool(_re.search(r"x2\s*=\s*3|x\s*=\s*3|\b3\b", body))
-    # „krok 2"/„krok 3" jako numeracja kroków też nie są pierwiastkami
-    if _re.search(r"krok\s*2", body) or _re.search(r"krok\s*3", body):
-        return 0.0, f"to numeracja kroków, nie pierwiastki: {body[:60]!r}"
-    if has2 and has3:
+
+def _quadratic(text: str) -> tuple[float, str]:
+    body = presentation_text(text).casefold()
+    match = re.fullmatch(
+        rf"x[1₁]\s*=\s*({_NUMBER})[ \t]*(?:[,;]|\n)\s*x[2₂]\s*=\s*({_NUMBER})\.?",
+        body,
+    )
+    if not match:
+        return 0.0, "oczekiwano wyłącznie dwóch pól x1 i x2, bez sprzecznych dopisków"
+    roots = tuple(scalar(value) for value in match.groups())
+    if None in roots:
+        return 0.0, "niepoprawny zapis liczby"
+    first, second = roots
+    if first == 2 and second == 3:
         return 1.0, "oba pierwiastki 2 i 3"
-    if has2 or has3:
-        return 0.3, f"tylko jeden pierwiastek: 2={has2}, 3={has3}"
-    return 0.0, f"brak pierwiastków 2 i 3: {body[:60]!r}"
+    if first == 2 or second == 3:
+        return 0.3, "tylko jeden poprawny pierwiastek w odpowiednim polu"
+    return 0.0, "brak poprawnych pierwiastków w podanej kolejności"
 
 _T: list[Task] = [
     Task(
@@ -62,7 +54,7 @@ _T: list[Task] = [
         title="Równanie kwadratowe",
         prompt=(
             "Rozwiąż równanie x^2 - 5x + 6 = 0. Podaj oba pierwiastki.\n"
-            "Format: `x1=<liczba>, x2=<liczba>` (rosnąco)."
+            "Zwróć sam wynik w formacie `x1=<liczba>, x2=<liczba>` (rosnąco)."
         ),
         max_tokens=700,
         evaluator=lambda text, _r=(""): _quadratic(text),

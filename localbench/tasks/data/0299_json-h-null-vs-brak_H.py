@@ -22,8 +22,38 @@ Poziom H (hard). Plik wygenerowany w podziale P3
 """
 from __future__ import annotations
 
+import re
+
 from localbench.tasks import Task, register
-from localbench.static_eval import must_have
+from localbench.util import fold_diacritics
+
+
+_PRESENT = r'\b(?:ma klucz|klucz(?:\s+\w+){0,3}\s+(?:jest obecny|istnieje)|zawiera a|jawna wartosc|klucz obecny|wartosc null)\b'
+_ABSENT = r'\{\}|\b(?:nie ma klucza|nie istnieje|brak klucza|nieobecn\w*|tylko pierwszy|pusty obiekt)\b'
+_CLEAR = r'\b(?:czysc\w*|wyczysc\w*|usu(?:wa\w*|n\w*)|wylacz\w*)\b'
+_KEEP = r'\b(?:pozostaw\w*|zostawia\w*|zachow\w*|nie zmien\w*|domysln\w*)\b'
+
+
+def _null_vs_missing(text: str, _ref: str = '') -> tuple[float, str]:
+    body = fold_diacritics(text).lower().replace('`', '').replace('"', '')
+    parts = re.split(r'(?:^|(?<=[\s.;]))[abc]\)[ \t]*', body)
+    a, b, c = parts[1:] if len(parts) == 4 else (body, body, body)
+    semantic = (re.search(_PRESENT, a) and re.search(_ABSENT, a)
+                and re.search(r'\b(?:null|none|pust\w* wartosc\w*)\b', a)
+                and not re.search(r'\b(?:semantycznie to samo|identyczn\w+ znaczenie)\b', a))
+    get_none = (re.search(r'\b(?:oba|obu|obydwu|obydwa)\b', b) and re.search(r'\bnone\b', b)
+                and not re.search(r'\b(?:rzuca|zglasza)\s+(?:wyjatek\s+)?keyerror\b'
+                                  r'|\bnone\s+(?:albo|lub|badz)\b', b))
+    # Każde działanie musi należeć do właściwego stanu, nie do sąsiedniej frazy.
+    states = re.split(r'\b(null|brak(?:\s+(?:klucza|pola|a))?|pominiecie(?:\s+a)?)\b', c)
+    actions = [(tag == 'null', re.split(r'[.;\n]', tail, maxsplit=1)[0])
+               for tag, tail in zip(states[1::2], states[2::2], strict=True)]
+    clear = any(is_null and re.search(_CLEAR, tail) for is_null, tail in actions)
+    keep = any(not is_null and re.search(_KEEP, tail) for is_null, tail in actions)
+    wrong = any(re.search(_KEEP if is_null else _CLEAR, tail) for is_null, tail in actions)
+    if semantic and get_none and clear and keep and not wrong:
+        return 1.0, 'różne stany, wspólny wynik get i poprawny skutek praktyczny'
+    return 0.5 if semantic or get_none else 0.0, 'brakuje poprawnego rozróżnienia, wyniku get lub przykładu'
 
 _T: list[Task] = [
     Task(key="json-h-null-vs-brak", domain="json", level=4, tags=["edge", "statyczna"],
@@ -35,13 +65,7 @@ _T: list[Task] = [
                  "c) Kiedy różnica ma znaczenie praktyczne?"
              ),
              max_tokens=550,
-             evaluator=must_have([
-                 ["klucz istnieje", "klucz jest", "z kluczem", "ma klucz", "klucz \"a\"",
-                  "klucz a", "brak klucza", "nie ma klucza"],
-                 ["none", "null"],
-                 ["patch", "aktualizacj", "aktualizacja", "merge", "nadpisa"],
-                 ["brak", "nieobecn", "usun"],
-             ]),
+             evaluator=_null_vs_missing,
              solution=(
                  'a) `{"a": null}` ma klucz `a` o wartości null (jawna informacja „brak '
                  'wartości”); `{}` nie ma klucza wcale (informacja nieobecna).\n'

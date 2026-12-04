@@ -34,13 +34,13 @@ def _eval_formal_en(text: str) -> tuple[float, str]:
     body = re.sub(r"```[A-Za-z0-9_+-]*", " ", text or "").replace("`", " ").strip()
     words = re.findall(r"[A-Za-z']+", body)
     n = len(words)
-    formal = body.lower().startswith("dear")
+    formal = bool(re.match(r"dear\b", body, re.I))
     low = " " + body.lower() + " "
     slang = [
-        s for s in (" ur ", " ur,", "asap", " pls", "hey", " u ", "gonna", "broken again")
+        s for s in (" ur ", " ur,", "asap", " pls", "hey", " u ", "gonna")
         if s in low
     ]
-    polite = any(k in body.lower() for k in ("would", "could", "kindly", "please", "appreciate"))
+    polite = bool(re.search(r"\b(?:would|could|kindly|please|appreciate|respectfully)\b", low))
     if n > 35:
         return 0.0, f"{n} words (limit 35)"
     # Brak slangu nie może dawać punktów sam z siebie: „Sorry, I can't help." nie ma

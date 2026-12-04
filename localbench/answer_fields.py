@@ -21,11 +21,17 @@ def normalize_tex_fractions(text: str) -> str:
                   r'\{\s*([+-]?\d{1,40})\s*\}', r'\1/\2', text or '')
 
 
-def scalar(text: str, *, reduced_fraction: bool = False) -> Fraction | None:
+# Bound both parts before constructing an exact rational; never parse via float.
+SCIENTIFIC_NUMBER = r'[+-]?\d{1,40}(?:[.,]\d{1,40})?[eE][+-]?\d{1,3}'
+
+
+def scalar(text: str, *, reduced_fraction: bool = False, scientific: bool = False) -> Fraction | None:
     token = normalize_tex_fractions(presentation_text(text)).replace(r'\%', '%')
     box = re.fullmatch(r'\\boxed\s*\{([^{}]*)\}', token)
     if box:
         token = box[1].strip()
+    if scientific and not reduced_fraction and re.fullmatch(SCIENTIFIC_NUMBER, token):
+        return Fraction(token.replace(',', '.'))
     ratio = re.fullmatch(r'([+-]?\d{1,40})\s*/\s*([+-]?\d{1,40})', token)
     if ratio:
         n, d = int(ratio[1]), int(ratio[2])
@@ -68,3 +74,29 @@ def agreed(values: list[str], parse):
     if parsed and parsed[0] is not None and all(value == parsed[0] for value in parsed):
         return parsed[0]
     return None
+
+
+def single_labelled_scalar(text: str, label: str, *, decimal_places: int | None = None) -> Fraction | None:
+    """One labelled result, optionally followed by a parenthetical derivation."""
+    body = normalize_tex_fractions(presentation_text(text))
+    field = re.compile(label + r'[ \t]*', re.I)
+    match = field.match(body)
+    if not match or field.search(body, match.end()):
+        return None
+    result, opening, note = body[match.end():].removesuffix('.').strip().partition('(')
+    if opening:
+        depth = 1
+        for i, char in enumerate(note):
+            depth += (char == '(') - (char == ')')
+            if depth == 0:
+                if note[i + 1:].strip():
+                    return None
+                break
+        else:
+            return None
+    result = result.strip()
+    if decimal_places is not None and not re.fullmatch(
+        rf'[+-]?\d{{1,40}}[.,]\d{{{decimal_places}}}', result,
+    ):
+        return None
+    return scalar(result)

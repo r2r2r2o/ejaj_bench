@@ -13,7 +13,7 @@ import tempfile
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 
-def test_przerwany_przebieg_zachowuje_ocenione_zadania():
+def test_przerwany_przebieg_zachowuje_ocenione_zadania(monkeypatch):
     """Wada #67: wynik zapisywany dopiero po CAŁEJ warstwie — 22 odpowiedzi przepadło.
 
     Zmierzone na przesłanym pliku `bench-20261114-231035.json` (Windows,
@@ -35,6 +35,8 @@ def test_przerwany_przebieg_zachowuje_ocenione_zadania():
     sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
     from localbench import quality
 
+    # This test injects every result, so real toolchain readiness is not relevant.
+    monkeypatch.setattr("localbench.grader_preflight.unavailable_tasks", lambda *a, **k: {})
     ckpt = os.path.join(tempfile.mkdtemp(), "checkpoint.json")
 
     class Settings:

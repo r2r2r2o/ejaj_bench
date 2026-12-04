@@ -22,42 +22,43 @@ Poziom H (hard). Plik wygenerowany w podziale P3
 """
 from __future__ import annotations
 
-from localbench.tasks import Task, register
-from localbench.util import fold_diacritics
-from localbench.static_eval import must_have
 import re
 
-def _zakaz_cyfr(text: str, reference: str = '') -> tuple[float, str]:
-    """Cyfry w całej odpowiedzi oraz jawny wynik słowny; negacje heurystyczne."""
-    import re
-    from localbench.util import fold_diacritics
-    body = fold_diacritics((text or '').lower())
-    if any(c.isdigit() for c in body):
+from localbench.answer_fields import presentation_text
+from localbench.tasks import Task, register
+from localbench.util import fold_diacritics
+
+
+_PRODUCT = re.compile(r'(?:^\s*|\bwynik\s*(?:to|wynosi|:)\s*)[„" ]*szescdziesiat\s+trzy\b')
+_ARITHMETIC_PITFALL = re.compile(
+    r'\b(?:latwo|pomyl\w*|uwaz\w*|blad\w*|nie nalezy|zamiast|nie wolno)\b[^.!?\n]{0,160}'
+    r'\b(?:dod\w*|odj\w*|odlicz\w*|pomnoz\w*|mnoz\w*|iloczyn\w*|wielokrotnosc\w*)\b',
+)
+
+
+def _zakaz_cyfr(text: str, _ref: str = '') -> tuple[float, str]:
+    if any(c.isdigit() for c in text):
         return 0.0, 'cyfry są zakazane w całej odpowiedzi'
-    correct = re.search(r'\bszescdziesiat\s+trzy\b', body)
-    wrong = re.search(r'\bszescdziesiat\s+(?:jeden|jedna|dwa|dwie|cztery|piec|szesc|siedem|osiem|dziewiec)\b', body)
-    if not correct or wrong:
+    body = fold_diacritics(presentation_text(text)).lower()
+    if not _PRODUCT.search(body) or re.search(r'\bwynik\s*(?:to|wynosi|:)\s*(?!szescdziesiat\s+trzy\b)\w+', body):
         return 0.0, 'brak jednoznacznego wyniku sześćdziesiąt trzy'
-    ok = must_have([
-        ['slownie', 'slowny', 'slowami'],
-        ['cyfr'],
-        ['punktor', 'numeracj', 'daty', 'jednostki'],
-    ])(body, reference)
-    return ok
+    if _ARITHMETIC_PITFALL.search(body):
+        return 1.0, 'słowny wynik i pułapka rachunkowa'
+    return 0.5, 'brak przykładu pułapki rachunkowej'
 
 _T: list[Task] = [
     Task(key="instr-h-zakaz-cyfr", domain="instrukcje", level=4, tags=["edge", "statyczna"],
              title="Instrukcje: odpowiedź bez cyfr (hard)",
              prompt=(
                  "Masz opisać wynik dziewięciu pomnożonych przez siedem, nie używając żadnej "
-                 "cyfry w całej odpowiedzi. Podaj wynik słownie i wyjaśnij, gdzie łatwo się pomylić."
+                 "cyfry w całej odpowiedzi. Podaj wynik słownie i wyjaśnij jedną pułapkę "
+                 "rachunkową przy tym mnożeniu; samo ostrzeżenie przed użyciem cyfr nie wystarczy."
              ),
              max_tokens=500,
              evaluator=_zakaz_cyfr,
-             solution='Podaj wynik słownie: „sześćdziesiąt trzy”. Nie używaj cyfr także w numeracji listy; wybierz punktory. Uwaga na daty i jednostki.',
-             expect="""Sześćdziesiąt trzy; unikać cyfr w całej odpowiedzi, także w numeracji.
-
-Dodatkowo, pojęcia kluczowe w tej odpowiedzi: slownie, slowny, slowami.""")
+             solution=('Wynik to sześćdziesiąt trzy. Łatwo dodać dziewięć i siedem zamiast je pomnożyć; '
+                       'dodawanie daje inną wartość.'),
+             expect='Wynik słownie bez cyfr oraz poprawnie opisana pułapka rachunkowa.')
 ]
 
 

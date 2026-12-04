@@ -30,6 +30,7 @@ _T: list[Task] = [
     Task(
         key="kod-statystyki", domain="kod", level=1, lang="pl",
         python_forbid_names=["statistics"],
+        python_require_single_block=True,
         title="Statystyki z przypadkami brzegowymi",
         prompt=(
             "Napisz `stats(nums)` zwracające `{'min','max','mean'}` — mean zaokrąglona do 2 miejsc, "

@@ -4,6 +4,23 @@ from localbench.util import fold_diacritics
 from localbench.tasks._internal.shard07_domain import make
 
 
+def async_tradeoffs(text, _ref=''):
+    body = fold_diacritics(text or '').casefold()
+    sentences = [s for s in re.split(r'[.!?]+', body) if re.search(r'[a-z]', s)]
+    if not 1 <= len(sentences) <= 4:
+        return 0., 'maksymalnie cztery zdania'
+    clauses = re.split(r'[.!?;\n]+', body)
+    suspend = any(re.search(r'\b(?:async|await)\b', s) and
+                  re.search(r'zawiesz|kooperac|oddaw\w*\s+sterowan|bez\s+blokowan', s) for s in clauses)
+    scheduled = any(re.search(r'watek|watk|thread', s) and
+                    re.search(r'planist|planuj|planowan|system\s+operacyjn|wywlaszcz', s) for s in clauses)
+    io = any(re.search(r'\bi/o\b|siec|wejsc.*wyjsc|polaczen\w*[^.;]{0,40}oczekuj', s) and
+             re.search(r'async|oczek|skaluj|obslug|zalet|sprawdz|bez\s+blokowan', s) for s in clauses)
+    cpu = any(re.search(r'obliczen|\bcpu\b', s) and
+              re.search(r'blokuj|gorsz|nie\s+przyspiesz|osobn\w*\s+(?:proces|wat|wykonawc)', s) for s in clauses)
+    return float(suspend and scheduled and io and cpu), 'wymagane: zawieszanie, planowanie, zaleta dla I/O i ograniczenie CPU'
+
+
 def retry_attempt_binding(evaluator):
     """Ograniczone wiązanie liczby prób; nie pełne rozumienie odpowiedzi."""
     def evaluate(text,reference=''):
@@ -244,7 +261,7 @@ RUBRICS={
  'pwsh-procesy':make([[r'get-process'],[r'sort-object'],[r'ws|workingset'],[r'-descending'],[r'select-object'],[r'-first\s+5'],[r'name'],[r'/\s*(?:1mb|1048576)']]),
  'pwsh-pliki':make([[r'get-childitem'],[r'-file|!\s*\$?_.psiscontainer|-not\s+\$?_.psiscontainer'],[r'\.log'],[r'where-object'],[r'adddays\s*\(\s*-30\s*\)'],[r'lastwritetime'],[r'select-object'],[r'name'],[r'length']]),
  'pwsh-erroraction':make([[r'\$erroractionpreference\s*=\s*["\']stop["\']'],[r'\btry\b'],[r'\bcatch\b'],[r'\bfinally\b'],[r'\$_\.exception\.message'],[r'exit\s+1']]),
- 'prog-async':make([[r'async|await'],[r'zawiesz|oddaw\w*\s+sterowan|nieblokuj'],[r'watek|watk|thread'],[r'siec|\bi/o\b|wejsc.*wyjsc|polaczen\w*[^.;\n]{0,35}oczekuj\w*\s+na\s+odpowiedz'],[r'obliczen|\bcpu\b|obciazen'],[r'proces|watk|rowno|rownoleg'],[r'petl\w*\s+zdarze|kooperacyj|skaluj']]),
+ 'prog-async':async_tradeoffs,
  'basic-http-get':make([[r'\bget\b[^.;\n]{0,100}(?:pobier|odczyt|retriev|bezpiecz)'],[r'\bpost\b[^.;\n]{0,100}(?:przetwar|tworz|zmian|process)'],[r'idempotent'],[r'nie[^.;\n]{0,30}(?:idempotent|gwarancj)']]),
  # F0324: `2[^.;\n]{0,20}3` łapał prompt („2026, 3” / „2, 30”) → kotwice godzinowe;
  # nowa grupa 6 (praktyka zapisu) strąca sam prompt do 3/6.
@@ -263,7 +280,7 @@ RUBRICS={
  'mac-v-wektory-wlasne-macierzy-osobliwej':make([[r'\b0\b[^.;\n]{0,30}\b4\b|\b4\b[^.;\n]{0,30}\b0\b'],[r'(?:-2\s*,\s*1|2\s*,\s*-1)'],[r'2\s*,\s*1'],[r'wyznacznik|determinant'],[r'nie\s+(?:brak|oznacza[^.;\n]{0,15}brak)|niezerow|wartosc\w*\s+wlasn']]),
  'mac-u-wartosci-wlasne-potegi':make([[r'\b32\b'],[r'\b243\b'],[r'wektor'],[r'lambda|λ|wartosc\w*\s+wlasn'],[r'nie[^.;\n]{0,50}(?:potrzeb|wymaga|konieczn|warunk)|bez\s+(?:zalozen|diagonaliz)']]),
  'mac-v-transpozycja-a-obrot':make([[r'ortogonal'],[r'odwrotn|odwrocen|inverse|r\s*\^?\s*-1'],[r'transpon|transpozyc|r\s*ᵀ|r\s*\^\s*t'],[r'zachow\w*[^.;\n]{0,30}dlugosc|uwarunkowan|stabiln|norm'],[r'\b1\b|jednostkow']]),
- 'pl-v-imieslow':make([[r'imieslow'],[r'(?:brak|nie\s+ma|bez)[^.;\n]{0,60}(?:podmiot|wykonawc)|bezosobow'],[r'ten\s+sam|tozsamosc'],[r'kiedy\s+szed|gdy\s+szed'],[r'zauwazyl']]),
+
  'pl-u-skladnia-zlozona':make([[r'pie[cę]|\b5\b'],[r'dopelnieniow'],[r'czasow|\bgdy\b'],[r'przeciwstawn'],[r'czy\s+zdaz'],[r'ze\s+przyjdzie'],[r'orzecze|skladow']]),
  'pl-u-stylistyka-urzędowa':make([[r'poniewaz|bo'],[r'umow'],[r'nominaliz|rzeczownik\w*\s+odczasownik'],[r'czasownik'],[r'niniejsz|formul'],[r'imieslow']]),
  'pl-u-interpunkcja-przecinek':make([[r'\bze\b'],[r'\blub\b'],[r'rozlaczn'],[r'powtorz'],[r'chyba\s+ze'],[r'przecinek'],[r'podrzedn|spojnik']]),

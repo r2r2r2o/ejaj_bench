@@ -24,32 +24,42 @@ from __future__ import annotations
 
 from localbench.tasks import Task, register
 
+_REFERENCE = """WITH ranked AS (
+  SELECT z.klient_id, z.data, z.kwota,
+         ROW_NUMBER() OVER (PARTITION BY z.klient_id ORDER BY z.kwota DESC, z.id DESC) AS rn
+  FROM zamowienia z
+)
+SELECT k.imie, r.data, r.kwota FROM ranked r JOIN klienci k ON k.id = r.klient_id WHERE r.rn = 1;"""
+
 _T: list[Task] = [
     Task(
         key="dane-sql-cte", domain="dane", level=3, lang="pl",
         title="SQL: CTE + okno",
         prompt=(
             "Tabele: `klienci(id, imie, miasto)` i `zamowienia(id, klient_id, kwota, data)`.\n"
-            "Napisz zapytanie zwracające `imie`, `data` i `kwota` NAJWIĘKSZEGO zamówienia każdego klienta.\n"
+            "Dla każdego klienta z zamówieniami zwróć `imie`, `data` i `kwota` jednego zamówienia "
+            "o największej kwocie. Przy remisie wybierz zamówienie o największym `zamowienia.id`. "
+            "Pomiń klientów bez zamówień. Kwoty nie są NULL, a kolejność wierszy jest dowolna.\n"
             "Zwróć tylko SQL w bloku ```sql."
         ),
         max_tokens=600, kind="sql",
+        sql_require_single_block=True,
         sql_setup="""
 CREATE TABLE klienci (id INTEGER PRIMARY KEY, imie TEXT, miasto TEXT);
-CREATE TABLE zamowienia (id INTEGER PRIMARY KEY, klient_id INTEGER, kwota REAL, data TEXT);
-INSERT INTO klienci VALUES (1,'Ala','Warszawa'),(2,'Bob','Kraków'),(3,'Cyd','Gdańsk');
+CREATE TABLE zamowienia (id INTEGER PRIMARY KEY, klient_id INTEGER, kwota REAL NOT NULL, data TEXT);
+INSERT INTO klienci VALUES
+ (1,'Ala','Warszawa'),(2,'Bob','Kraków'),(3,'Cyd','Gdańsk'),(4,'Dan','Warszawa'),(5,'Ala','Warszawa');
+-- ID rozstrzyga remis, ale nie zawsze wskazuje wcześniejszą ani późniejszą datę.
 INSERT INTO zamowienia VALUES
  (1,1,100,'2024-01-01'),(2,1,250,'2024-02-01'),(3,2,50,'2024-01-05'),
- (4,1,30,'2024-03-01'),(5,2,70,'2024-04-01'),(6,3,500,'2024-05-01');
+ (4,1,30,'2024-03-01'),(5,2,70,'2024-04-01'),(6,3,500,'2024-05-01'),
+ (7,1,250,'2024-06-01'),(8,2,70,'2024-01-03'),(9,2,40,'2024-07-01'),
+ (10,5,15,'2024-07-02'),(11,1,20,'2024-07-03');
 """,
-        sql_expected=[("Ala", "2024-02-01", 250.0), ("Bob", "2024-04-01", 70.0), ("Cyd", "2024-05-01", 500.0)],
-        solution="WITH ranked AS (\n  SELECT z.klient_id, z.data, z.kwota,\n         ROW_NUMBER() OVER (PARTITION BY z.klient_id ORDER BY z.kwota DESC) AS rn\n  FROM zamowienia z\n)\nSELECT k.imie, r.data, r.kwota FROM ranked r JOIN klienci k ON k.id = r.klient_id WHERE r.rn = 1;",
-        expect="""WITH ranked AS (
-  SELECT z.klient_id, z.data, z.kwota,
-         ROW_NUMBER() OVER (PARTITION BY z.klient_id ORDER BY z.kwota DESC) AS rn
-  FROM zamowienia z
-)
-SELECT k.imie, r.data, r.kwota FROM ranked r JOIN klienci k ON k.id = r.klient_id WHERE r.rn = 1;""",
+        sql_expected=[("Ala", "2024-06-01", 250.0), ("Bob", "2024-01-03", 70.0),
+                      ("Cyd", "2024-05-01", 500.0), ("Ala", "2024-07-02", 15.0)],
+        solution=_REFERENCE,
+        expect=_REFERENCE,
     )
 ]
 

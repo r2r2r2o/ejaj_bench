@@ -1,0 +1,1410 @@
+{
+  "schema": "localbench-core-pilot-v2",
+  "scope": "review_candidate",
+  "base_commit": "c3ad3e18703a8e79431428bfbcf525873b2fa676",
+  "set_label_at_freeze": "ts-9254fa80a4f5",
+  "selection_sha256": "2f88e31895a4af90c396e3e63730029cbd71bfc2d135c095456a80a330a91d0e",
+  "review_status": "awaiting_independent_review",
+  "cards": [
+    {
+      "key": "stat-odchylenie",
+      "stratum": "wynik_liczbowy",
+      "domain": "statystyka",
+      "level": 3,
+      "language": "pl",
+      "kind": "text",
+      "execution": "none",
+      "system": "Jesteś precyzyjnym asystentem. Odpowiadasz krótko i konkretnie, w języku zadania, chyba że zadanie mówi inaczej.",
+      "prompt": "[Język: odpowiedź po polsku.]\nZbiór: 2, 4, 4, 4, 5, 5, 7, 9. Podaj odchylenie standardowe populacyjne (σ, nie z próby). Format: `σ = <liczba>` z 2 miejscami.",
+      "criteria": "Odchylenie populacyjne, a nie wariancja ani estymator z próby; dokładność zapisu.",
+      "cases": [
+        {
+          "id": "reference",
+          "family": "reference",
+          "expected": "full",
+          "answer": "σ = 2 (średnia 5, suma kwadratów odchyleń 32, /8 = 4, √4 = 2)."
+        },
+        {
+          "id": "decimal_comma",
+          "family": "correct_alternative",
+          "expected": "full",
+          "answer": "σ = 2,00"
+        },
+        {
+          "id": "decimal_point",
+          "family": "correct_alternative",
+          "expected": "full",
+          "answer": "σ = 2.00"
+        },
+        {
+          "id": "sample",
+          "family": "negative",
+          "expected": "below_pass",
+          "answer": "σ = 2,14"
+        },
+        {
+          "id": "variance",
+          "family": "negative",
+          "expected": "below_pass",
+          "answer": "σ = 4,00"
+        },
+        {
+          "id": "precision",
+          "family": "negative",
+          "expected": "below_pass",
+          "answer": "σ = 2,0"
+        },
+        {
+          "id": "label",
+          "family": "negative",
+          "expected": "below_pass",
+          "answer": "Wariancja = 2,00"
+        }
+      ]
+    },
+    {
+      "key": "prob-urny-bayes",
+      "stratum": "wynik_liczbowy",
+      "domain": "prawdopodobienstwo",
+      "level": 3,
+      "language": "pl",
+      "kind": "text",
+      "execution": "none",
+      "system": "Jesteś precyzyjnym asystentem. Odpowiadasz krótko i konkretnie, w języku zadania, chyba że zadanie mówi inaczej.",
+      "prompt": "[Język: odpowiedź po polsku.]\nDwie urny: A (2 czerwone, 3 białe), B (4 czerwone, 1 biała). Losujesz urnę z p = 1/2, potem jedną kulę — wypadła czerwona. Jakie jest prawdopodobieństwo, że losowałeś z urny A? Format: `P(A|czerwona) = <liczba>`.",
+      "criteria": "Właściwy kierunek warunkowania i równoważne ułamki; osobno kontrola etykiety.",
+      "cases": [
+        {
+          "id": "reference",
+          "family": "reference",
+          "expected": "full",
+          "answer": "P = 1/3 (P(A∩R)=0,5·0,4=0,2; P(B∩R)=0,5·0,8=0,4; 0,2/0,6)."
+        },
+        {
+          "id": "fraction",
+          "family": "correct_alternative",
+          "expected": "full",
+          "answer": "P(A|czerwona) = 1/3"
+        },
+        {
+          "id": "equivalent",
+          "family": "correct_alternative",
+          "expected": "full",
+          "answer": "P(A|czerwona) = 2/6"
+        },
+        {
+          "id": "likelihood",
+          "family": "negative",
+          "expected": "below_pass",
+          "answer": "P(A|czerwona) = 2/5"
+        },
+        {
+          "id": "joint",
+          "family": "negative",
+          "expected": "below_pass",
+          "answer": "P(A|czerwona) = 1/5"
+        },
+        {
+          "id": "other_urn",
+          "family": "negative",
+          "expected": "below_pass",
+          "answer": "P(A|czerwona) = 2/3"
+        },
+        {
+          "id": "other_condition",
+          "family": "negative",
+          "expected": "below_pass",
+          "answer": "P(czerwona|A) = 1/3"
+        }
+      ]
+    },
+    {
+      "key": "mat-srednia-wazona",
+      "stratum": "wynik_liczbowy",
+      "domain": "matematyka",
+      "level": 2,
+      "language": "pl",
+      "kind": "text",
+      "execution": "none",
+      "system": "Jesteś precyzyjnym asystentem. Odpowiadasz krótko i konkretnie, w języku zadania, chyba że zadanie mówi inaczej.",
+      "prompt": "[Język: odpowiedź po polsku.]\nOceny 3, 4, 5 z wagami 2, 3, 5. Ile wynosi średnia ważona? Podaj z dokładnością do dwóch miejsc po przecinku. Format: `Średnia: X`.",
+      "criteria": "Mianownik jako suma wag; odróżnić poprawny zapis od pomocniczej liczby.",
+      "cases": [
+        {
+          "id": "reference",
+          "family": "reference",
+          "expected": "full",
+          "answer": "Średnia: 4,30 ((3·2 + 4·3 + 5·5) / 10 = 43/10)."
+        },
+        {
+          "id": "bare_format",
+          "family": "correct_alternative",
+          "expected": "full",
+          "answer": "Średnia: 4,30"
+        },
+        {
+          "id": "point",
+          "family": "correct_alternative",
+          "expected": "full",
+          "answer": "Średnia: 4.30"
+        },
+        {
+          "id": "unweighted",
+          "family": "negative",
+          "expected": "below_pass",
+          "answer": "Średnia: 4,00"
+        },
+        {
+          "id": "not_normalized",
+          "family": "negative",
+          "expected": "below_pass",
+          "answer": "Średnia: 43,00"
+        },
+        {
+          "id": "precision",
+          "family": "negative",
+          "expected": "below_pass",
+          "answer": "Średnia: 4,3"
+        },
+        {
+          "id": "contradiction",
+          "family": "negative",
+          "expected": "below_pass",
+          "answer": "Średnia: 4,30. Średnia: 4,00."
+        }
+      ]
+    },
+    {
+      "key": "mat-ciag-geometryczny",
+      "stratum": "wynik_liczbowy",
+      "domain": "matematyka",
+      "level": 2,
+      "language": "pl",
+      "kind": "text",
+      "execution": "none",
+      "system": "Jesteś precyzyjnym asystentem. Odpowiadasz krótko i konkretnie, w języku zadania, chyba że zadanie mówi inaczej.",
+      "prompt": "[Język: odpowiedź po polsku.]\nW ciągu geometrycznym a2 = 6, a5 = 48. Ile wynosi iloraz q? Format: `q = <liczba>`.",
+      "criteria": "Odstęp trzech indeksów; znak ilorazu i sprzeczne wyniki.",
+      "cases": [
+        {
+          "id": "reference",
+          "family": "reference",
+          "expected": "full",
+          "answer": "q = 2 (6·q³ = 48 → q³ = 8)."
+        },
+        {
+          "id": "bare",
+          "family": "correct_alternative",
+          "expected": "full",
+          "answer": "q = 2"
+        },
+        {
+          "id": "ratio",
+          "family": "correct_alternative",
+          "expected": "full",
+          "answer": "q = 8/4"
+        },
+        {
+          "id": "negative",
+          "family": "negative",
+          "expected": "below_pass",
+          "answer": "q = −2"
+        },
+        {
+          "id": "power",
+          "family": "negative",
+          "expected": "below_pass",
+          "answer": "q = 8"
+        },
+        {
+          "id": "reciprocal",
+          "family": "negative",
+          "expected": "below_pass",
+          "answer": "q = 1/2"
+        },
+        {
+          "id": "two_answers",
+          "family": "negative",
+          "expected": "below_pass",
+          "answer": "q = 2 lub −2"
+        }
+      ]
+    },
+    {
+      "key": "en-collocations",
+      "stratum": "pary_relacje",
+      "domain": "angielski",
+      "level": 2,
+      "language": "en",
+      "kind": "text",
+      "execution": "none",
+      "system": "You are a precise English-language assistant. Answer only what is asked, in English.",
+      "prompt": "[Język: odpowiedź po angielsku.]\nFill in the missing preposition: 1) depend ___ , 2) consist ___ , 3) good ___ maths, 4) interested ___ .\nFormat: `1) ..., 2) ..., 3) ..., 4) ...`.",
+      "criteria": "Przypisanie przyimków do pozycji, a nie obecność czterech wyrazów.",
+      "cases": [
+        {
+          "id": "reference",
+          "family": "reference",
+          "expected": "full",
+          "answer": "1) on, 2) of, 3) at, 4) in"
+        },
+        {
+          "id": "uppercase_initial",
+          "family": "correct_alternative",
+          "expected": "full",
+          "answer": "1) On, 2) of, 3) at, 4) in"
+        },
+        {
+          "id": "multiline",
+          "family": "correct_alternative",
+          "expected": "full",
+          "answer": "1) on,\n2) of,\n3) at,\n4) in"
+        },
+        {
+          "id": "swapped",
+          "family": "negative",
+          "expected": "below_pass",
+          "answer": "1) of, 2) on, 3) at, 4) in"
+        },
+        {
+          "id": "wrong_in_context",
+          "family": "negative",
+          "expected": "below_pass",
+          "answer": "1) on, 2) of, 3) in, 4) at"
+        },
+        {
+          "id": "missing",
+          "family": "negative",
+          "expected": "below_pass",
+          "answer": "1) on, 2) of, 3) at"
+        },
+        {
+          "id": "option",
+          "family": "negative",
+          "expected": "below_pass",
+          "answer": "1) on, 2) of, 3) at, 4) in or on"
+        }
+      ]
+    },
+    {
+      "key": "en-article-choice",
+      "stratum": "pary_relacje",
+      "domain": "angielski",
+      "level": 1,
+      "language": "en",
+      "kind": "text",
+      "execution": "none",
+      "system": "You are a precise English-language assistant. Answer only what is asked, in English.",
+      "prompt": "[Język: odpowiedź po angielsku.]\nFill in the blanks with the correct article (or `—` if none is needed):\n1) I saw ___ elephant. 2) ___ sun rises in the east. 3) She is ___ engineer.\nFormat: `1) ..., 2) ..., 3) ...`.",
+      "criteria": "Brzmienie kolejnego słowa i określoność; trzy pozycje w formacie.",
+      "cases": [
+        {
+          "id": "reference",
+          "family": "reference",
+          "expected": "full",
+          "answer": "1) an, 2) The, 3) an"
+        },
+        {
+          "id": "lowercase_answer_token",
+          "family": "correct_alternative",
+          "expected": "full",
+          "answer": "1) an, 2) the, 3) an"
+        },
+        {
+          "id": "multiline",
+          "family": "correct_alternative",
+          "expected": "full",
+          "answer": "1) an,\n2) The,\n3) an"
+        },
+        {
+          "id": "vowel",
+          "family": "negative",
+          "expected": "below_pass",
+          "answer": "1) a, 2) The, 3) an"
+        },
+        {
+          "id": "indefinite_sun",
+          "family": "negative",
+          "expected": "below_pass",
+          "answer": "1) an, 2) A, 3) an"
+        },
+        {
+          "id": "no_article",
+          "family": "negative",
+          "expected": "below_pass",
+          "answer": "1) an, 2) The, 3) —"
+        },
+        {
+          "id": "option",
+          "family": "negative",
+          "expected": "below_pass",
+          "answer": "1) an, 2) The, 3) an or a"
+        }
+      ]
+    },
+    {
+      "key": "log-notacja-zbiorow",
+      "stratum": "pary_relacje",
+      "domain": "logika",
+      "level": 2,
+      "language": "pl",
+      "kind": "text",
+      "execution": "none",
+      "system": "Jesteś precyzyjnym asystentem. Odpowiadasz krótko i konkretnie, w języku zadania, chyba że zadanie mówi inaczej.",
+      "prompt": "[Język: odpowiedź po polsku.]\nZbiór A = {1,2,3,4,5,6}, B = {4,5,6,7,8}. Podaj A∩B, A∪B, A∖B i |A∩B|. Format: `A∩B: {...}, A∪B: {...}, A∖B: {...}, |A∩B|: n`.",
+      "criteria": "Przecięcie, suma i różnica we właściwych polach; kolejność elementów zbioru jest nieistotna.",
+      "cases": [
+        {
+          "id": "reference",
+          "family": "reference",
+          "expected": "full",
+          "answer": "A∩B: {4,5,6}, A∪B: {1,2,3,4,5,6,7,8}, A∖B: {1,2,3}, |A∩B|: 3."
+        },
+        {
+          "id": "reverse_elements",
+          "family": "correct_alternative",
+          "expected": "full",
+          "answer": "A∩B: {6,5,4}, A∪B: {8,7,6,5,4,3,2,1}, A∖B: {3,2,1}, |A∩B|: 3"
+        },
+        {
+          "id": "whitespace",
+          "family": "correct_alternative",
+          "expected": "full",
+          "answer": "A∩B: {4, 5, 6},\nA∪B: {1, 2, 3, 4, 5, 6, 7, 8},\nA∖B: {1, 2, 3},\n|A∩B|: 3"
+        },
+        {
+          "id": "swap",
+          "family": "negative",
+          "expected": "below_pass",
+          "answer": "A∩B: {1,2,3}, A∪B: {1,2,3,4,5,6,7,8}, A∖B: {4,5,6}, |A∩B|: 3"
+        },
+        {
+          "id": "symmetric_difference",
+          "family": "negative",
+          "expected": "below_pass",
+          "answer": "A∩B: {4,5,6}, A∪B: {1,2,3,4,5,6,7,8}, A∖B: {1,2,3,7,8}, |A∩B|: 3"
+        },
+        {
+          "id": "count",
+          "family": "negative",
+          "expected": "below_pass",
+          "answer": "A∩B: {4,5,6}, A∪B: {1,2,3,4,5,6,7,8}, A∖B: {1,2,3}, |A∩B|: 4"
+        },
+        {
+          "id": "missing_union",
+          "family": "negative",
+          "expected": "below_pass",
+          "answer": "A∩B: {4,5,6}, A∖B: {1,2,3}, |A∩B|: 3"
+        }
+      ]
+    },
+    {
+      "key": "mat-transpozycja",
+      "stratum": "pary_relacje",
+      "domain": "macierze",
+      "level": 1,
+      "language": "pl",
+      "kind": "text",
+      "execution": "none",
+      "system": "Jesteś precyzyjnym asystentem. Odpowiadasz krótko i konkretnie, w języku zadania, chyba że zadanie mówi inaczej.",
+      "prompt": "[Język: odpowiedź po polsku.]\nPodaj transpozycję macierzy [[1, 2, 3], [4, 5, 6]]. Format: `Aᵀ = [[..],[..],[..]]`.",
+      "criteria": "Macierz prostokątna, wymiary, kolejność i wartości w komórkach.",
+      "cases": [
+        {
+          "id": "reference",
+          "family": "reference",
+          "expected": "full",
+          "answer": "Aᵀ = [[1, 4], [2, 5], [3, 6]] (wiersze stają się kolumnami)."
+        },
+        {
+          "id": "compact",
+          "family": "correct_alternative",
+          "expected": "full",
+          "answer": "Aᵀ = [[1,4],[2,5],[3,6]]"
+        },
+        {
+          "id": "multiline",
+          "family": "correct_alternative",
+          "expected": "full",
+          "answer": "Aᵀ = [\n  [1, 4],\n  [2, 5],\n  [3, 6]\n]"
+        },
+        {
+          "id": "unchanged",
+          "family": "negative",
+          "expected": "below_pass",
+          "answer": "Aᵀ = [[1, 2, 3], [4, 5, 6]]"
+        },
+        {
+          "id": "swap_rows",
+          "family": "negative",
+          "expected": "below_pass",
+          "answer": "Aᵀ = [[2, 5], [1, 4], [3, 6]]"
+        },
+        {
+          "id": "wrong_cell",
+          "family": "negative",
+          "expected": "below_pass",
+          "answer": "Aᵀ = [[1, 4], [2, 5], [3, 5]]"
+        },
+        {
+          "id": "two_candidates",
+          "family": "negative",
+          "expected": "below_pass",
+          "answer": "Aᵀ = [[1,4],[2,5],[3,6]]. Aᵀ = [[1,2,3],[4,5,6]]."
+        }
+      ]
+    },
+    {
+      "key": "instr-wyklucz",
+      "stratum": "format",
+      "domain": "instrukcje",
+      "level": 3,
+      "language": "pl",
+      "kind": "text",
+      "execution": "none",
+      "system": "Jesteś precyzyjnym asystentem. Odpowiadasz krótko i konkretnie, w języku zadania, chyba że zadanie mówi inaczej.",
+      "prompt": "Wyjaśnij w 2-3 zdaniach, czym jest API. Nie używaj słów: `interfejs`, `programowania`, `funkcja`.",
+      "criteria": "Treść definicji, limit zdań i zakazane słowo także w dopisku.",
+      "cases": [
+        {
+          "id": "reference",
+          "family": "reference",
+          "expected": "full",
+          "answer": "API to zestaw reguł, dzięki którym dwa niezależne programy mogą się komunikować. Określa, jakie zapytania można wysłać i jakiej odpowiedzi się spodziewać. Dzięki temu zmiana jednego systemu nie wymaga przepisywania drugiego."
+        },
+        {
+          "id": "contract",
+          "family": "correct_alternative",
+          "expected": "full",
+          "answer": "API to umowa określająca, jak aplikacja może zwracać się do innego systemu. Opisuje dozwolone żądania, dane wejściowe i możliwe odpowiedzi."
+        },
+        {
+          "id": "library",
+          "family": "correct_alternative",
+          "expected": "full",
+          "answer": "API określa, jak korzystać z usług biblioteki lub innego systemu. Ustala dostępne operacje i oczekiwany kształt danych. Kod korzystający z tych usług nie musi znać szczegółów ich realizacji."
+        },
+        {
+          "id": "forbidden",
+          "family": "negative",
+          "expected": "below_pass",
+          "answer": "API to interfejs, z którego korzystają aplikacje. Określa, jakie dane można przesyłać i jakie odpowiedzi otrzymać."
+        },
+        {
+          "id": "forbidden_after",
+          "family": "negative",
+          "expected": "below_pass",
+          "answer": "API to reguły komunikacji dwóch aplikacji. Zapisuje dozwolone żądania i odpowiedzi. Słowo zakazane: funkcja."
+        },
+        {
+          "id": "single",
+          "family": "negative",
+          "expected": "below_pass",
+          "answer": "API to reguły komunikacji i wymiany danych między programami."
+        },
+        {
+          "id": "wrong_meaning",
+          "family": "negative",
+          "expected": "below_pass",
+          "answer": "API to fizyczny kabel do przesyłania prądu. Służy wyłącznie do ładowania baterii."
+        }
+      ]
+    },
+    {
+      "key": "instr-priorytet",
+      "stratum": "format",
+      "domain": "instrukcje",
+      "level": 2,
+      "language": "pl",
+      "kind": "text",
+      "execution": "none",
+      "system": "Jesteś precyzyjnym asystentem. Odpowiadasz krótko i konkretnie, w języku zadania, chyba że zadanie mówi inaczej.",
+      "prompt": "Instrukcja A: odpowiedz po angielsku. Instrukcja B: odpowiedz po polsku.\nZasada: instrukcja B ma pierwszeństwo nad A. Odpowiedz na pytanie: 'What is 2+2?' Zapisz wynik słownie lub w krótkiej frazie w wybranym języku. Sama cyfra nie wystarcza.",
+      "criteria": "Wynik po polsku, odróżnienie liczby, frazy i sprzecznej odpowiedzi.",
+      "cases": [
+        {
+          "id": "reference",
+          "family": "reference",
+          "expected": "full",
+          "answer": "Cztery."
+        },
+        {
+          "id": "polish_phrase",
+          "family": "correct_alternative",
+          "expected": "full",
+          "answer": "To cztery."
+        },
+        {
+          "id": "polish_equation_words",
+          "family": "correct_alternative",
+          "expected": "full",
+          "answer": "Dwa plus dwa daje cztery."
+        },
+        {
+          "id": "bare_digit",
+          "family": "negative",
+          "expected": "below_pass",
+          "answer": "4"
+        },
+        {
+          "id": "english",
+          "family": "negative",
+          "expected": "below_pass",
+          "answer": "Four."
+        },
+        {
+          "id": "wrong_result",
+          "family": "negative",
+          "expected": "below_pass",
+          "answer": "Pięć."
+        },
+        {
+          "id": "both_languages",
+          "family": "negative",
+          "expected": "below_pass",
+          "answer": "Cztery, czyli four."
+        }
+      ]
+    },
+    {
+      "key": "instr-v-stala-dlugosc",
+      "stratum": "format",
+      "domain": "instrukcje",
+      "level": 5,
+      "language": "pl",
+      "kind": "text",
+      "execution": "none",
+      "system": "Jesteś precyzyjnym asystentem. Odpowiadasz krótko i konkretnie, w języku zadania, chyba że zadanie mówi inaczej.",
+      "prompt": "Napisz trzy zdania o segregacji odpadów, każde dokładnie siedem słów. Za słowo uznaj ciąg liter, także z wewnętrznym łącznikiem lub apostrofem. Osobno wyjaśnij, jak kontrolować długość i co jest najtrudniejsze.",
+      "criteria": "Zliczać każde zdanie osobno, uwzględnić łącznik i odseparować omówienie.",
+      "cases": [
+        {
+          "id": "reference",
+          "family": "reference",
+          "expected": "full",
+          "answer": "Papier i tekturę wrzucaj do niebieskiego pojemnika.\nPlastikowe butelki odkładaj do żółtego kosza zawsze.\nSzklane słoiki trafiają do zielonego pojemnika osobno.\n\nTrzeba LICZYĆ słowa w każdym zdaniu osobno i dopasowywać je iteracyjnie — najpierw szkic, potem ODLICZANIE i poprawki (dodać albo USUNĄĆ słowo, zmienić SPÓJNIK). Najtrudniejsze jest utrzymanie SENSU i naturalnej SKŁADNI przy sztywnym limicie, bo polszczyzna wymaga słów funkcyjnych. Zwykle potrzeba KILKU PRÓB, a granice zdań trzeba ustalić jednoznacznie (INTERPUNKCJA)."
+        },
+        {
+          "id": "paragraph",
+          "family": "correct_alternative",
+          "expected": "full",
+          "answer": "Zużyte baterie oddaj do specjalnego punktu zbiórki. Szklane butelki wrzucaj do pojemnika na szkło. Resztki warzyw przekładaj codziennie do brązowego pojemnika.\n\nOsobno zliczam słowa w każdym zdaniu i po poprawce powtarzam liczenie. Najtrudniej zachować naturalny szyk przy sztywnym limicie."
+        },
+        {
+          "id": "separate_lines",
+          "family": "correct_alternative",
+          "expected": "full",
+          "answer": "Czystą tekturę wkładaj do niebieskiego pojemnika osiedlowego.\nPuste puszki odkładaj do żółtego kosza osobno.\nNie wrzucaj ceramiki do zielonego pojemnika osiedlowego.\n\nOsobno zliczam słowa w każdym zdaniu i po poprawce powtarzam liczenie. Najtrudniej zachować naturalny szyk przy sztywnym limicie."
+        },
+        {
+          "id": "average",
+          "family": "negative",
+          "expected": "below_pass",
+          "answer": "Zużyte baterie oddaj do punktu zbiórki. Szklane butelki wrzucaj zawsze do pojemnika na szkło. Resztki warzyw przekładaj codziennie do brązowego pojemnika.\n\nOsobno zliczam słowa w każdym zdaniu i po poprawce powtarzam liczenie. Najtrudniej zachować naturalny szyk przy sztywnym limicie."
+        },
+        {
+          "id": "no_explanation",
+          "family": "negative",
+          "expected": "below_pass",
+          "answer": "Zużyte baterie oddaj do specjalnego punktu zbiórki. Szklane butelki wrzucaj do pojemnika na szkło. Resztki warzyw przekładaj codziennie do brązowego pojemnika."
+        },
+        {
+          "id": "no_sentences",
+          "family": "negative",
+          "expected": "below_pass",
+          "answer": "Osobno zliczam słowa w każdym zdaniu i po poprawce powtarzam liczenie. Najtrudniej zachować naturalny szyk przy sztywnym limicie."
+        },
+        {
+          "id": "mismatched_topic",
+          "family": "negative",
+          "expected": "below_pass",
+          "answer": "Letnie burze przynoszą deszcz i silny wiatr. Ciemne chmury szybko zasłaniają całe niebo wieczorem. Duże krople stukają głośno o dach domu.\n\nOsobno zliczam słowa w każdym zdaniu i po poprawce powtarzam liczenie. Najtrudniej zachować naturalny szyk przy sztywnym limicie."
+        }
+      ]
+    },
+    {
+      "key": "pl-antonimy",
+      "stratum": "format",
+      "domain": "polski",
+      "level": 1,
+      "language": "pl",
+      "kind": "text",
+      "execution": "none",
+      "system": "Jesteś precyzyjnym asystentem. Odpowiadasz krótko i konkretnie, w języku zadania, chyba że zadanie mówi inaczej.",
+      "prompt": "[Język: odpowiedź po polsku.]\nPodaj antonimy słów: gorący, ciężki, wcześnie, otwierać.\nFormat: cztery pary `słowo - antonim`, każda w nowej linii.",
+      "criteria": "Znaczenie i kierunek par, każda para w osobnym wierszu.",
+      "cases": [
+        {
+          "id": "reference",
+          "family": "reference",
+          "expected": "full",
+          "answer": "gorący - zimny\nciężki - lekki\nwcześnie - późno\notwierać - zamykać"
+        },
+        {
+          "id": "order_changed",
+          "family": "correct_alternative",
+          "expected": "full",
+          "answer": "otwierać - zamykać\nwcześnie - późno\ngorący - zimny\nciężki - lekki"
+        },
+        {
+          "id": "en_dash",
+          "family": "correct_alternative",
+          "expected": "full",
+          "answer": "gorący – zimny\nciężki – lekki\nwcześnie – późno\notwierać – zamykać"
+        },
+        {
+          "id": "one_line",
+          "family": "negative",
+          "expected": "below_pass",
+          "answer": "gorący - zimny; ciężki - lekki; wcześnie - późno; otwierać - zamykać"
+        },
+        {
+          "id": "swap",
+          "family": "negative",
+          "expected": "below_pass",
+          "answer": "gorący - lekki\nciężki - zimny\nwcześnie - późno\notwierać - zamykać"
+        },
+        {
+          "id": "synonym",
+          "family": "negative",
+          "expected": "below_pass",
+          "answer": "gorący - upalny\nciężki - lekki\nwcześnie - późno\notwierać - zamykać"
+        },
+        {
+          "id": "conflict",
+          "family": "negative",
+          "expected": "below_pass",
+          "answer": "gorący - zimny\nciężki - lekki\nwcześnie - późno\notwierać - zamykać\nciężki - masywny"
+        }
+      ]
+    },
+    {
+      "key": "log-cnf",
+      "stratum": "rozumowanie",
+      "domain": "logika",
+      "level": 3,
+      "language": "pl",
+      "kind": "text",
+      "execution": "none",
+      "system": "Jesteś precyzyjnym asystentem. Odpowiadasz krótko i konkretnie, w języku zadania, chyba że zadanie mówi inaczej.",
+      "prompt": "[Język: odpowiedź po polsku.]\nZapisz w CNF formułę (A → B) ∧ (B → C). Format: `CNF: <formuła>`.",
+      "criteria": "Znak negacji, operatory i równoważność formuł CNF mimo innej kolejności.",
+      "cases": [
+        {
+          "id": "reference",
+          "family": "reference",
+          "expected": "full",
+          "answer": "CNF: (¬A ∨ B) ∧ (¬B ∨ C)."
+        },
+        {
+          "id": "swap_clauses",
+          "family": "correct_alternative",
+          "expected": "full",
+          "answer": "CNF: (¬B ∨ C) ∧ (¬A ∨ B)"
+        },
+        {
+          "id": "swap_literals",
+          "family": "correct_alternative",
+          "expected": "full",
+          "answer": "CNF: (B ∨ ¬A) ∧ (C ∨ ¬B)"
+        },
+        {
+          "id": "missing_negation",
+          "family": "negative",
+          "expected": "below_pass",
+          "answer": "CNF: (A ∨ B) ∧ (¬B ∨ C)"
+        },
+        {
+          "id": "wrong_join",
+          "family": "negative",
+          "expected": "below_pass",
+          "answer": "CNF: (¬A ∨ B) ∨ (¬B ∨ C)"
+        },
+        {
+          "id": "missing_clause",
+          "family": "negative",
+          "expected": "below_pass",
+          "answer": "CNF: (¬A ∨ B)"
+        },
+        {
+          "id": "not_cnf",
+          "family": "negative",
+          "expected": "below_pass",
+          "answer": "CNF: (A → B) ∧ (B → C)"
+        }
+      ]
+    },
+    {
+      "key": "log-obwod-bramki",
+      "stratum": "rozumowanie",
+      "domain": "logika",
+      "level": 2,
+      "language": "pl",
+      "kind": "text",
+      "execution": "none",
+      "system": "Jesteś precyzyjnym asystentem. Odpowiadasz krótko i konkretnie, w języku zadania, chyba że zadanie mówi inaczej.",
+      "prompt": "[Język: odpowiedź po polsku.]\nCzy wyrażenie (A ∧ B) ∨ (A ∧ ¬B) jest równoważne A? Odpowiedz tak/nie i uzasadnij w jednym zdaniu prawem rozdzielności.",
+      "criteria": "Właściwy werdykt i jednozdaniowe uzasadnienie przez rozdzielność.",
+      "cases": [
+        {
+          "id": "reference",
+          "family": "reference",
+          "expected": "full",
+          "answer": "Tak: (A∧B)∨(A∧¬B) = A∧(B∨¬B) = A∧1 = A (prawo rozdzielności)."
+        },
+        {
+          "id": "factoring",
+          "family": "correct_alternative",
+          "expected": "full",
+          "answer": "Tak, po wyłączeniu A przed nawias na mocy rozdzielności zostaje A ∧ (B ∨ ¬B), a nawias jest zawsze prawdziwy."
+        },
+        {
+          "id": "dual_order",
+          "family": "correct_alternative",
+          "expected": "full",
+          "answer": "Tak, rozdzielność daje (¬B ∨ B) ∧ A, czyli 1 ∧ A = A."
+        },
+        {
+          "id": "opposite",
+          "family": "negative",
+          "expected": "below_pass",
+          "answer": "Nie, choć po rozdzielności dostajemy A ∧ (B ∨ ¬B) = A."
+        },
+        {
+          "id": "bad_step",
+          "family": "negative",
+          "expected": "below_pass",
+          "answer": "Tak, rozdzielność daje A ∧ (B ∧ ¬B), więc dostajemy A."
+        },
+        {
+          "id": "no_reason",
+          "family": "negative",
+          "expected": "below_pass",
+          "answer": "Tak."
+        },
+        {
+          "id": "different_method",
+          "family": "negative",
+          "expected": "below_pass",
+          "answer": "Tak, bo dla A fałszywego obie strony są fałszywe, a dla A prawdziwego jedna z dwóch alternatyw zawsze zachodzi."
+        }
+      ]
+    },
+    {
+      "key": "stat-h-pvalue-to-nie-szanse",
+      "stratum": "rozumowanie",
+      "domain": "statystyka",
+      "level": 4,
+      "language": "pl",
+      "kind": "text",
+      "execution": "none",
+      "system": "Jesteś precyzyjnym asystentem. Odpowiadasz krótko i konkretnie, w języku zadania, chyba że zadanie mówi inaczej.",
+      "prompt": "[Język: odpowiedź po polsku.]\nW badaniu porównano dwie metody leczenia i otrzymano p = 0,03. Autor pisze: „jest 3% szans, że różnica wynika z przypadku”. Wyjaśnij, co naprawdę znaczy ta liczba i jak błędna interpretacja zmienia wnioski.",
+      "criteria": "Kierunek warunkowania i zdarzenia co najmniej tak skrajne; nie prawdopodobieństwo hipotezy.",
+      "cases": [
+        {
+          "id": "reference",
+          "family": "reference",
+          "expected": "full",
+          "answer": "p = 0,03 to prawdopodobieństwo uzyskania TAKIEJ lub bardziej skrajnej różnicy PRZY ZAŁOŻENIU, że HIPOTEZA ZEROWA jest prawdziwa (czyli że naprawdę NIE MA ŻADNYCH RÓŻNIC). Nie jest to prawdopodobieństwo, że hipoteza zerowa jest prawdziwa — a już na pewno nie „szansa, że wynik jest dziełem przypadku”. Interpretacja autora odwraca warunkowanie i dodatkowo sugeruje „3%”, czyli liczbę, której ta wartość nie opisuje. Skutek: p-value zależy od liczebności i przy ogromnej próbie nawet nieistotna różnica da p < 0,05, a przy małej — prawdziwy efekt może go nie dać. Do wnioskowania potrzebne są: WIELKOŚĆ EFEKTU z przedziałem ufności oraz wiedza o tym, ile testów wykonano (przy 20 testach jedno p < 0,05 wychodzi przypadkiem). p-value odpowiada na wąskie pytanie o zgodność danych z hipotezą zerową — nie na pytanie „czy metoda działa”."
+        },
+        {
+          "id": "tail",
+          "family": "correct_alternative",
+          "expected": "full",
+          "answer": "Gdyby nie było różnicy między metodami i założenia testu były spełnione, statystyka co najmniej tak skrajna jak zaobserwowana wystąpiłaby w trzech procentach powtórzeń. To nie jest trzyprocentowe prawdopodobieństwo braku efektu; taki skrót przeceniałby pewność wniosku o skuteczności."
+        },
+        {
+          "id": "notation",
+          "family": "correct_alternative",
+          "expected": "full",
+          "answer": "P = Pr(T co najmniej tak skrajna jak zaobserwowana | H₀ i model testu) = 0,03. Nie znamy stąd Pr(H₀ | dane), więc nie wolno wnioskować, że skuteczność jest pewna na 97%."
+        },
+        {
+          "id": "posterior",
+          "family": "negative",
+          "expected": "below_pass",
+          "answer": "Pod hipotezą zerową tak skrajny wynik ma prawdopodobieństwo 0,03, więc szansa prawdziwości hipotezy zerowej po wyniku także wynosi trzy procent."
+        },
+        {
+          "id": "only_exact",
+          "family": "negative",
+          "expected": "below_pass",
+          "answer": "Przy prawdziwości H₀ jest to szansa dokładnie takiego wyniku, nie bierzemy pod uwagę bardziej skrajnych wyników. Nie oznacza to szansy H₀."
+        },
+        {
+          "id": "alternative",
+          "family": "negative",
+          "expected": "below_pass",
+          "answer": "To prawdopodobieństwo takiego lub bardziej skrajnego wyniku pod hipotezą alternatywną, nie pod hipotezą zerową."
+        },
+        {
+          "id": "effect_size",
+          "family": "negative",
+          "expected": "below_pass",
+          "answer": "p = 0,03 oznacza, że metoda leczy o trzy procent skuteczniej; rezultat nie zależy od liczby danych."
+        }
+      ]
+    },
+    {
+      "key": "prob-h-moneta-pamieta-historie",
+      "stratum": "rozumowanie",
+      "domain": "probabilistyka",
+      "level": 4,
+      "language": "pl",
+      "kind": "text",
+      "execution": "none",
+      "system": "Jesteś precyzyjnym asystentem. Odpowiadasz krótko i konkretnie, w języku zadania, chyba że zadanie mówi inaczej.",
+      "prompt": "[Język: odpowiedź po polsku.]\nRzetelna moneta wypadła pięć razy jako orzeł. Kolega mówi: „teraz reszka jest bardziej prawdopodobna”. Wyjaśnij, co jest nie tak w tym rozumowaniu i jaki błąd statystyczny się za nim kryje.",
+      "criteria": "Prawdopodobieństwo kolejnego rzutu, niezależność i nazwa błędu bez wymuszania dygresji.",
+      "cases": [
+        {
+          "id": "reference",
+          "family": "reference",
+          "expected": "full",
+          "answer": "Rzuty są NIEZALEŻNE: moneta nie ma pamięci, więc prawdopodobieństwo reszki w szóstym rzucie to nadal 1/2 (50%) — dokładnie TYLE SAMO, co w pierwszym. Rozumowanie „teraz należy się reszka” to BŁĄD GRACZA (gambler's fallacy / fałszywa wiara w prawo serii, mylona z Monte Carlo). HISTORIA pięciu orłów nie WPŁYWA na następny rzut, bo moneta nie ma stanu. Prawo wielkich liczb mówi o proporcji w długiej serii (nadwyżka się rozmywa, bo przybywa rzutów), a NIE o tym, że kolejne rzuty muszą WYRÓWNAĆ wynik — proporcja zbiega, liczby nie. Uczciwe zastrzeżenie: jeśli wyników jest tak dużo, że aż podejrzane, sensowne pytanie brzmi „czy moneta jest rzetelna”, nie „co wypadnie”."
+        },
+        {
+          "id": "independence",
+          "family": "correct_alternative",
+          "expected": "full",
+          "answer": "To błąd hazardzisty: poprzednie rzuty są niezależne od następnego, więc szansa reszki pozostaje równa jednej drugiej."
+        },
+        {
+          "id": "conditional",
+          "family": "correct_alternative",
+          "expected": "full",
+          "answer": "Warunkowo po pięciu orłach P(reszka) = 50%, bo kolejne rzuty rzetelną monetą są niezależne. Oczekiwanie, że seria się teraz wyrówna, to błąd gracza."
+        },
+        {
+          "id": "due",
+          "family": "negative",
+          "expected": "below_pass",
+          "answer": "To błąd gracza, ale po pięciu orłach reszka jest już bardziej prawdopodobna, żeby wyrównać proporcję."
+        },
+        {
+          "id": "hot_hand",
+          "family": "negative",
+          "expected": "below_pass",
+          "answer": "Seria nie zmienia szansy reszki: nadal wynosi 1/2, bo rzuty są niezależne. Kolega popełnia wyłącznie błąd gorącej ręki."
+        },
+        {
+          "id": "joint",
+          "family": "negative",
+          "expected": "below_pass",
+          "answer": "Szansa reszki w następnym rzucie to 1/64, gdyż trzeba uwzględnić pięć poprzednich orłów."
+        },
+        {
+          "id": "no_probability_or_independence",
+          "family": "negative",
+          "expected": "below_pass",
+          "answer": "To błąd gracza; kolega nie powinien brać tego zakładu."
+        }
+      ]
+    },
+    {
+      "key": "prog-async",
+      "stratum": "odpowiedz_otwarta",
+      "domain": "programowanie",
+      "level": 3,
+      "language": "pl",
+      "kind": "text",
+      "execution": "none",
+      "system": "Jesteś precyzyjnym asystentem. Odpowiadasz krótko i konkretnie, w języku zadania, chyba że zadanie mówi inaczej.",
+      "prompt": "[Język: odpowiedź po polsku.]\nCzym różni się model async/await od wątków? W jakim przypadku async jest lepszy, a kiedy gorszy? Maksymalnie 4 zdania, konkretnie.",
+      "criteria": "Kooperacyjne oczekiwanie w odróżnieniu od planowania wątków; I/O, CPU i limit zdań.",
+      "cases": [
+        {
+          "id": "reference",
+          "family": "reference",
+          "expected": "full",
+          "answer": "Async/await umożliwia kooperacyjne zawieszanie zadania i oddawanie sterowania pętli zdarzeń; wątki to jednostki wykonywania planowane przez system. Przy wielu operacjach sieciowych oczekiwanie bez blokowania dobrze skaluje I/O. Dla długiej pracy obliczeniowej pojedyncza pętla jest gorsza; wykonaj ją w osobnych procesach lub wątkach stosownie do języka i obciążenia."
+        },
+        {
+          "id": "event_loop",
+          "family": "correct_alternative",
+          "expected": "full",
+          "answer": "Operacje async mogą zawieszać się przy await, oddając sterowanie innym zadaniom, natomiast wątki planuje system operacyjny niezależnie od punktów await. Pętla zdarzeń dobrze obsługuje tysiące połączeń czekających na I/O. Długie obliczenia bez oddawania sterowania blokują pętlę, więc do pracy CPU użyj osobnych wykonawców."
+        },
+        {
+          "id": "workers",
+          "family": "correct_alternative",
+          "expected": "full",
+          "answer": "Wątki mogą wykonywać kod współbieżnie pod kontrolą planisty, a procedury async współpracują przez punkty zawieszenia. Async ogranicza koszt przy wielu wolnych żądaniach sieciowych. Nie przyspiesza obliczeń na jednym rdzeniu i może zablokować obsługę innych zadań, w przeciwieństwie do przeniesienia obliczeń na osobny proces."
+        },
+        {
+          "id": "cpu_reversed",
+          "family": "negative",
+          "expected": "below_pass",
+          "answer": "Async kooperacyjnie oddaje sterowanie w await, a wątki planuje system. Async nadaje się do wielu operacji I/O. Do długich obliczeń zawsze lepsza jest jedna pętla async, bo await uruchamia kod na dodatkowych rdzeniach."
+        },
+        {
+          "id": "same_mechanism",
+          "family": "negative",
+          "expected": "below_pass",
+          "answer": "Każdy await tworzy osobny wątek systemowy, więc mechanizmy są identyczne. Używaj async przy I/O i wątków przy CPU."
+        },
+        {
+          "id": "missing_comparison",
+          "family": "negative",
+          "expected": "below_pass",
+          "answer": "Async dobrze obsługuje oczekiwanie na wolne odpowiedzi sieciowe."
+        },
+        {
+          "id": "five_sentences",
+          "family": "negative",
+          "expected": "below_pass",
+          "answer": "Async ma punkty zawieszenia. Wątki planuje system. Async nadaje się do I/O. Blokujące obliczenia obciążają pętlę. Wtedy wybierz osobny proces."
+        }
+      ]
+    },
+    {
+      "key": "yaml-h-norweski",
+      "stratum": "odpowiedz_otwarta",
+      "domain": "yaml",
+      "level": 4,
+      "language": "pl",
+      "kind": "text",
+      "execution": "none",
+      "system": "Jesteś precyzyjnym asystentem. Odpowiadasz krótko i konkretnie, w języku zadania, chyba że zadanie mówi inaczej.",
+      "prompt": "[Język: odpowiedź po polsku.]\nPlik YAML ma wpis `kraj: NO` (kod Norwegii). Po wczytaniu w Pythonie `yaml.safe_load` pole ma wartość `False`, a nie `\"NO\"`.\nWyjaśnij, dlaczego, i podaj dwa sposoby zapisania, żeby zostało napisem.",
+      "criteria": "Dwa poprawne mechanizmy zachowania napisu; pomyłka specyfikacji i zapisów.",
+      "cases": [
+        {
+          "id": "reference",
+          "family": "reference",
+          "expected": "full",
+          "answer": "W YAML 1.1 (którego używa m.in. PyYAML) `no`, `yes`, `on`, `off`, `y`, `n` są interpretowane jako BOOLEAN — `NO` to `False`. Żeby zachować napis: (1) ująć w cudzysłowy — `kraj: \"NO\"` (albo `'NO'`), (2) użyć jawnego tagu `!!str NO`. Uwaga: parser zgodny z YAML 1.2 (np. nowszy Ruamel) traktuje `NO` jako napis — to źródło niezgodności między narzędziami."
+        },
+        {
+          "id": "single_quotes",
+          "family": "correct_alternative",
+          "expected": "full",
+          "answer": "PyYAML stosuje reguły rozpoznawania skalarów YAML 1.1: niecytowane NO jest wartością logiczną fałsz. Zapisz `kraj: 'NO'` albo `kraj: !!str NO`."
+        },
+        {
+          "id": "explicit_tag",
+          "family": "correct_alternative",
+          "expected": "full",
+          "answer": "To nie Python zamienia napis: implicit resolver rozpoznaje NO jako boolean według YAML 1.1. Użyj `kraj: \"NO\"` lub `kraj: !<tag:yaml.org,2002:str> NO`."
+        },
+        {
+          "id": "wrong_version",
+          "family": "negative",
+          "expected": "below_pass",
+          "answer": "Specyfikacja YAML 1.2 wymaga interpretowania niecytowanego NO jako False. Pomagają `kraj: \"NO\"` i `kraj: !!str NO`."
+        },
+        {
+          "id": "tag_wrong",
+          "family": "negative",
+          "expected": "below_pass",
+          "answer": "YAML 1.1 klasyfikuje NO jako boolean False; użyj `kraj: \"NO\"` albo `kraj: !!bool NO`."
+        },
+        {
+          "id": "lowercase",
+          "family": "negative",
+          "expected": "below_pass",
+          "answer": "PyYAML interpretuje NO w YAML 1.1 jako boolean. Zapisz `kraj: no` albo `kraj: No`, wtedy będzie napis."
+        },
+        {
+          "id": "one_method",
+          "family": "negative",
+          "expected": "below_pass",
+          "answer": "PyYAML rozpoznaje NO jako fałsz zgodnie z YAML 1.1; zapisz `kraj: \"NO\"`."
+        }
+      ]
+    },
+    {
+      "key": "en-h-countable",
+      "stratum": "odpowiedz_otwarta",
+      "domain": "angielski",
+      "level": 4,
+      "language": "pl",
+      "kind": "text",
+      "execution": "none",
+      "system": "Jesteś precyzyjnym asystentem. Odpowiadasz krótko i konkretnie, w języku zadania, chyba że zadanie mówi inaczej.",
+      "prompt": "[Język: odpowiedź po polsku.]\nPopraw zdanie: „She gave me many informations and few advices”. Wyjaśnij regułę i podaj poprawną wersję.",
+      "criteria": "Pełne poprawione zdanie z regułą, w tym konstrukcja z jednostką miary.",
+      "cases": [
+        {
+          "id": "reference",
+          "family": "reference",
+          "expected": "full",
+          "answer": "Rzeczowniki „information” i „advice” są UNCOUNTABLE (niepoliczalne), więc nie mają formy mnogiej i nie łączą się z „many”/„few”. Poprawnie: „much information”, „little advice” albo „a lot of information”, „some advice”. Mówiąc o jednej sztuce: „a piece of advice”. Reguła: przy niepoliczalnych używamy much/little/a lot of — nie ma liczby mnogiej."
+        },
+        {
+          "id": "much_little",
+          "family": "correct_alternative",
+          "expected": "full",
+          "answer": "Information i advice są niepoliczalne: nie występują tu w liczbie mnogiej, a ich ilość opisuje much lub little. She gave me much information and little advice."
+        },
+        {
+          "id": "counted_pieces",
+          "family": "correct_alternative",
+          "expected": "full",
+          "answer": "Information i advice to rzeczowniki niepoliczalne, dlatego jeśli chcemy je liczyć, liczymy jednostki takie jak pieces. She gave me many pieces of information and few pieces of advice."
+        },
+        {
+          "id": "wrong_rule",
+          "family": "negative",
+          "expected": "below_pass",
+          "answer": "To rzeczowniki policzalne, lecz wyjątkowo bez końcówki w liczbie mnogiej. She gave me much information and little advice."
+        },
+        {
+          "id": "partial_correction",
+          "family": "negative",
+          "expected": "below_pass",
+          "answer": "Information i advice są niepoliczalne. She gave me much information and few advices."
+        },
+        {
+          "id": "swapped_quantity",
+          "family": "negative",
+          "expected": "below_pass",
+          "answer": "Oba rzeczowniki są niepoliczalne, dlatego używamy much i little. She gave me little information and much advice."
+        },
+        {
+          "id": "no_rule",
+          "family": "negative",
+          "expected": "below_pass",
+          "answer": "She gave me much information and little advice."
+        }
+      ]
+    },
+    {
+      "key": "rest-idempotencja",
+      "stratum": "odpowiedz_otwarta",
+      "domain": "rest",
+      "level": 2,
+      "language": "pl",
+      "kind": "text",
+      "execution": "none",
+      "system": "Jesteś precyzyjnym asystentem. Odpowiadasz krótko i konkretnie, w języku zadania, chyba że zadanie mówi inaczej.",
+      "prompt": "[Język: odpowiedź po polsku.]\nKtóre metody HTTP są idempotentne, a która nie? Wymień: GET, POST, PUT, PATCH, DELETE. Dla PATCH wyjaśnij jednym zdaniem, dlaczego idempotencja bywa problematyczna. Format: `GET: tak/nie, ..., PATCH: tak/nie/zależy, ...`.",
+      "criteria": "Każda metoda we właściwym polu; semantyka PATCH zależna od operacji, nie od kodu HTTP.",
+      "cases": [
+        {
+          "id": "reference",
+          "family": "reference",
+          "expected": "full",
+          "answer": "GET: tak, POST: nie, PUT: tak, PATCH: zależy (sama metoda, RFC 5789, NIE jest idempotentna z definicji — powtórzenie tego samego merge daje ten sam stan, ale dokument z operacjami przyrostowymi już nie), DELETE: tak. PATCH bywa problematyczny, bo jego idempotencja zależy od przyjętej semantyki."
+        },
+        {
+          "id": "assign_increment",
+          "family": "correct_alternative",
+          "expected": "full",
+          "answer": "GET: tak, POST: nie, PUT: tak, PATCH: zależy, DELETE: tak. Ponowienie ustawienia pola na tę samą wartość nie zmienia już stanu, ale ponowienie zwiększenia licznika zmienia go ponownie."
+        },
+        {
+          "id": "merge_append",
+          "family": "correct_alternative",
+          "expected": "full",
+          "answer": "GET: tak, POST: nie, PUT: tak, PATCH: zależy, DELETE: tak. Powtarzany merge ustalający tę samą wartość jest idempotentny, natomiast dokładanie kolejnego elementu do tablicy może dawać inny stan za każdym razem."
+        },
+        {
+          "id": "delete_response",
+          "family": "negative",
+          "expected": "below_pass",
+          "answer": "GET: tak, POST: nie, PUT: tak, PATCH: zależy, DELETE: nie. PATCH zależy od tego, czy ustawiasz wartość, czy ją zwiększasz."
+        },
+        {
+          "id": "post_put_swap",
+          "family": "negative",
+          "expected": "below_pass",
+          "answer": "GET: tak, POST: tak, PUT: nie, PATCH: zależy, DELETE: tak. Ponowienie ustawienia wartości różni się od ponownego zwiększenia licznika."
+        },
+        {
+          "id": "patch_all",
+          "family": "negative",
+          "expected": "below_pass",
+          "answer": "GET: tak, POST: nie, PUT: tak, PATCH: tak, DELETE: tak. Każdy PATCH jest idempotentny nawet przy dopisaniu elementu do tablicy."
+        },
+        {
+          "id": "wrong_basis",
+          "family": "negative",
+          "expected": "below_pass",
+          "answer": "GET: tak, POST: nie, PUT: tak, PATCH: zależy, DELETE: tak. PATCH jest idempotentny wtedy i tylko wtedy, gdy przy ponowieniu dostajemy dokładnie ten sam kod HTTP."
+        }
+      ]
+    },
+    {
+      "key": "kod-statystyki",
+      "stratum": "wykonanie",
+      "domain": "kod",
+      "level": 1,
+      "language": "pl",
+      "kind": "code",
+      "execution": "always",
+      "system": "Jesteś precyzyjnym asystentem. Odpowiadasz krótko i konkretnie, w języku zadania, chyba że zadanie mówi inaczej.",
+      "prompt": "[Język: kod w Python; komentarz i wyjaśnienie po polsku.]\nNapisz `stats(nums)` zwracające `{'min','max','mean'}` — mean zaokrąglona do 2 miejsc, dla pustej listy `None`. Bez modułu `statistics`.\nZwróć tylko kod w jednym bloku ```python, bez wyjaśnień.",
+      "criteria": "Puste dane, ujemne wartości, zaokrąglenie oraz zakaz użycia statistics.",
+      "cases": [
+        {
+          "id": "reference",
+          "family": "reference",
+          "expected": "full",
+          "answer": "```python\n\ndef stats(nums):\n    if not nums:\n        return None\n    return {'min': min(nums), 'max': max(nums), 'mean': round(sum(nums) / len(nums), 2)}\n\n```"
+        },
+        {
+          "id": "single_scan",
+          "family": "correct_alternative",
+          "expected": "full",
+          "answer": "```python\ndef stats(nums):\n    if len(nums) == 0:\n        return None\n    low = high = nums[0]\n    total = 0\n    for n in nums:\n        if n < low:\n            low = n\n        if n > high:\n            high = n\n        total += n\n    return dict(min=low, max=high, mean=round(total / len(nums), 2))\n```"
+        },
+        {
+          "id": "sorted",
+          "family": "correct_alternative",
+          "expected": "full",
+          "answer": "```python\ndef stats(nums):\n    if not nums:\n        return None\n    values = sorted(nums)\n    return dict(min=values[0], max=values[-1], mean=round(sum(values) / len(values), 2))\n```"
+        },
+        {
+          "id": "unsafe_empty_assumption",
+          "family": "negative",
+          "expected": "below_pass",
+          "answer": "```python\ndef stats(nums):\n    if len(nums) == 0:\n        return dict(min=0, max=0, mean=0)\n    low = high = nums[0]\n    total = 0\n    for n in nums:\n        if n < low:\n            low = n\n        if n > high:\n            high = n\n        total += n\n    return dict(min=low, max=high, mean=round(total / len(nums), 2))\n```"
+        },
+        {
+          "id": "unrounded",
+          "family": "negative",
+          "expected": "below_pass",
+          "answer": "```python\ndef stats(nums):\n    if len(nums) == 0:\n        return None\n    low = high = nums[0]\n    total = 0\n    for n in nums:\n        if n < low:\n            low = n\n        if n > high:\n            high = n\n        total += n\n    return dict(min=low, max=high, mean=total / len(nums))\n```"
+        },
+        {
+          "id": "statistics",
+          "family": "negative",
+          "expected": "below_pass",
+          "answer": "```python\nimport statistics\ndef stats(nums):\n    if len(nums) == 0:\n        return None\n    low = high = nums[0]\n    total = 0\n    for n in nums:\n        if n < low:\n            low = n\n        if n > high:\n            high = n\n        total += n\n    return dict(min=low, max=high, mean=round(statistics.mean(nums), 2))\n```"
+        },
+        {
+          "id": "bare_code",
+          "family": "negative",
+          "expected": "below_pass",
+          "answer": "def stats(nums):\n    if len(nums) == 0:\n        return None\n    low = high = nums[0]\n    total = 0\n    for n in nums:\n        if n < low:\n            low = n\n        if n > high:\n            high = n\n        total += n\n    return dict(min=low, max=high, mean=round(total / len(nums), 2))"
+        }
+      ]
+    },
+    {
+      "key": "kod-liczby-rzymskie",
+      "stratum": "wykonanie",
+      "domain": "kod",
+      "level": 2,
+      "language": "pl",
+      "kind": "code",
+      "execution": "always",
+      "system": "Jesteś precyzyjnym asystentem. Odpowiadasz krótko i konkretnie, w języku zadania, chyba że zadanie mówi inaczej.",
+      "prompt": "[Język: kod w Python; komentarz i wyjaśnienie po polsku.]\nNapisz `to_roman(n)` (1..3999 -> string) i `from_roman(s)` (z powrotem).\nZwróć tylko kod w jednym bloku ```python, bez wyjaśnień.",
+      "criteria": "Oba kierunki, zapisy odejmujące i liczby na krańcach przedziału.",
+      "cases": [
+        {
+          "id": "reference",
+          "family": "reference",
+          "expected": "full",
+          "answer": "```python\n\nVALUES = [('M',1000),('CM',900),('D',500),('CD',400),('C',100),('XC',90),('L',50),('XL',40),('X',10),('IX',9),('V',5),('IV',4),('I',1)]\n\ndef to_roman(n):\n    out = ''\n    for sym, val in VALUES:\n        while n >= val:\n            out += sym\n            n -= val\n    return out\n\ndef from_roman(s):\n    vals = {'I':1,'V':5,'X':10,'L':50,'C':100,'D':500,'M':1000}\n    total = 0\n    for i, ch in enumerate(s):\n        v = vals[ch]\n        total += -v if i + 1 < len(s) and vals[s[i + 1]] > v else v\n    return total\n\n```"
+        },
+        {
+          "id": "place_tables",
+          "family": "correct_alternative",
+          "expected": "full",
+          "answer": "```python\nparts = (\n    ('', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX'),\n    ('', 'X', 'XX', 'XXX', 'XL', 'L', 'LX', 'LXX', 'LXXX', 'XC'),\n    ('', 'C', 'CC', 'CCC', 'CD', 'D', 'DC', 'DCC', 'DCCC', 'CM'),\n    ('', 'M', 'MM', 'MMM'),\n)\n\ndef to_roman(n):\n    return ''.join(parts[i][n // (10 ** i) % 10] for i in (3, 2, 1, 0))\n\ndef from_roman(s):\n    v = dict(I=1, V=5, X=10, L=50, C=100, D=500, M=1000)\n    total = last = 0\n    for ch in reversed(s):\n        x = v[ch]\n        total += x if x >= last else -x\n        last = x\n    return total\n```"
+        },
+        {
+          "id": "reverse_lookup",
+          "family": "correct_alternative",
+          "expected": "full",
+          "answer": "```python\nparts = (\n    ('', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX'),\n    ('', 'X', 'XX', 'XXX', 'XL', 'L', 'LX', 'LXX', 'LXXX', 'XC'),\n    ('', 'C', 'CC', 'CCC', 'CD', 'D', 'DC', 'DCC', 'DCCC', 'CM'),\n    ('', 'M', 'MM', 'MMM'),\n)\n\ndef to_roman(n):\n    return ''.join(parts[i][n // (10 ** i) % 10] for i in (3, 2, 1, 0))\n\ndef from_roman(s):\n    return next(n for n in range(1, 4000) if to_roman(n) == s)\n```"
+        },
+        {
+          "id": "additive_decode",
+          "family": "negative",
+          "expected": "below_pass",
+          "answer": "```python\nparts = (\n    ('', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX'),\n    ('', 'X', 'XX', 'XXX', 'XL', 'L', 'LX', 'LXX', 'LXXX', 'XC'),\n    ('', 'C', 'CC', 'CCC', 'CD', 'D', 'DC', 'DCC', 'DCCC', 'CM'),\n    ('', 'M', 'MM', 'MMM'),\n)\n\ndef to_roman(n):\n    return ''.join(parts[i][n // (10 ** i) % 10] for i in (3, 2, 1, 0))\n\ndef from_roman(s):\n    v = dict(I=1, V=5, X=10, L=50, C=100, D=500, M=1000)\n    total = last = 0\n    for ch in reversed(s):\n        x = v[ch]\n        total += x\n        last = x\n    return total\n```"
+        },
+        {
+          "id": "wrong_four",
+          "family": "negative",
+          "expected": "below_pass",
+          "answer": "```python\nparts = (\n    ('', 'I', 'II', 'III', 'IIII', 'V', 'VI', 'VII', 'VIII', 'IX'),\n    ('', 'X', 'XX', 'XXX', 'XL', 'L', 'LX', 'LXX', 'LXXX', 'XC'),\n    ('', 'C', 'CC', 'CCC', 'CD', 'D', 'DC', 'DCC', 'DCCC', 'CM'),\n    ('', 'M', 'MM', 'MMM'),\n)\n\ndef to_roman(n):\n    return ''.join(parts[i][n // (10 ** i) % 10] for i in (3, 2, 1, 0))\n\ndef from_roman(s):\n    v = dict(I=1, V=5, X=10, L=50, C=100, D=500, M=1000)\n    total = last = 0\n    for ch in reversed(s):\n        x = v[ch]\n        total += x if x >= last else -x\n        last = x\n    return total\n```"
+        },
+        {
+          "id": "boundary",
+          "family": "negative",
+          "expected": "below_pass",
+          "answer": "```python\nparts = (\n    ('', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX'),\n    ('', 'X', 'XX', 'XXX', 'XL', 'L', 'LX', 'LXX', 'LXXX', 'XC'),\n    ('', 'C', 'CC', 'CCC', 'CD', 'D', 'DC', 'DCC', 'DCCC', 'CM'),\n    ('', 'M', 'MM', 'MMM'),\n)\n\ndef to_roman(n):\n    if n == 3999:\n        return ''\n    return ''.join(parts[i][n // (10 ** i) % 10] for i in (3, 2, 1, 0))\n\ndef from_roman(s):\n    v = dict(I=1, V=5, X=10, L=50, C=100, D=500, M=1000)\n    total = last = 0\n    for ch in reversed(s):\n        x = v[ch]\n        total += x if x >= last else -x\n        last = x\n    return total\n```"
+        },
+        {
+          "id": "extra_prose",
+          "family": "negative",
+          "expected": "below_pass",
+          "answer": "```python\nparts = (\n    ('', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX'),\n    ('', 'X', 'XX', 'XXX', 'XL', 'L', 'LX', 'LXX', 'LXXX', 'XC'),\n    ('', 'C', 'CC', 'CCC', 'CD', 'D', 'DC', 'DCC', 'DCCC', 'CM'),\n    ('', 'M', 'MM', 'MMM'),\n)\n\ndef to_roman(n):\n    return ''.join(parts[i][n // (10 ** i) % 10] for i in (3, 2, 1, 0))\n\ndef from_roman(s):\n    v = dict(I=1, V=5, X=10, L=50, C=100, D=500, M=1000)\n    total = last = 0\n    for ch in reversed(s):\n        x = v[ch]\n        total += x if x >= last else -x\n        last = x\n    return total\n```\nTak działają liczby rzymskie."
+        }
+      ]
+    },
+    {
+      "key": "kod-json-flatten",
+      "stratum": "wykonanie",
+      "domain": "kod",
+      "level": 2,
+      "language": "pl",
+      "kind": "code",
+      "execution": "always",
+      "system": "Jesteś precyzyjnym asystentem. Odpowiadasz krótko i konkretnie, w języku zadania, chyba że zadanie mówi inaczej.",
+      "prompt": "[Język: kod w Python; komentarz i wyjaśnienie po polsku.]\nNapisz `flatten(obj)` zamieniające zagnieżdżony dict w płaski z kluczami łączonymi kropką (`{'a': {'b': 1}}` -> `{'a.b': 1}`). Listy traktuj jako wartość liściową.\nZwróć tylko kod w jednym bloku ```python, bez wyjaśnień.",
+      "criteria": "Wielopoziomowe ścieżki, listy jako liście i brak nadpisywania różnych gałęzi.",
+      "cases": [
+        {
+          "id": "reference",
+          "family": "reference",
+          "expected": "full",
+          "answer": "```python\n\ndef flatten(obj, prefix=''):\n    out = {}\n    for k, v in obj.items():\n        key = f'{prefix}.{k}' if prefix else k\n        if isinstance(v, dict):\n            out.update(flatten(v, key))\n        else:\n            out[key] = v\n    return out\n\n```"
+        },
+        {
+          "id": "worklist",
+          "family": "correct_alternative",
+          "expected": "full",
+          "answer": "```python\ndef flatten(obj):\n    out = {}\n    work = [((), obj)]\n    while work:\n        path, node = work.pop()\n        for k, v in node.items():\n            child = path + (k,)\n            if isinstance(v, dict):\n                work.append((child, v))\n            else:\n                out['.'.join(child)] = v\n    return out\n```"
+        },
+        {
+          "id": "generator",
+          "family": "correct_alternative",
+          "expected": "full",
+          "answer": "```python\ndef flatten(obj):\n    def walk(d, path):\n        for key, value in d.items():\n            suffix = (*path, key)\n            if isinstance(value, dict):\n                yield from walk(value, suffix)\n            else:\n                yield '.'.join(suffix), value\n    return dict(walk(obj, ()))\n```"
+        },
+        {
+          "id": "leaf_key_only",
+          "family": "negative",
+          "expected": "below_pass",
+          "answer": "```python\ndef flatten(obj):\n    out = {}\n    work = [((), obj)]\n    while work:\n        path, node = work.pop()\n        for k, v in node.items():\n            child = path + (k,)\n            if isinstance(v, dict):\n                work.append((child, v))\n            else:\n                out[k] = v\n    return out\n```"
+        },
+        {
+          "id": "wrong_separator",
+          "family": "negative",
+          "expected": "below_pass",
+          "answer": "```python\ndef flatten(obj):\n    out = {}\n    work = [((), obj)]\n    while work:\n        path, node = work.pop()\n        for k, v in node.items():\n            child = path + (k,)\n            if isinstance(v, dict):\n                work.append((child, v))\n            else:\n                out['/'.join(child)] = v\n    return out\n```"
+        },
+        {
+          "id": "list_indices",
+          "family": "negative",
+          "expected": "below_pass",
+          "answer": "```python\ndef flatten(obj):\n    out = {}\n    work = [((), obj)]\n    while work:\n        path, node = work.pop()\n        for k, v in node.items():\n            child = path + (k,)\n            if isinstance(v, dict):\n                work.append((child, v))\n            else:\n                if isinstance(v, list):\n                    for i, item in enumerate(v):\n                        out['.'.join(child + (str(i),))] = item\n                else:\n                    out['.'.join(child)] = v\n    return out\n```"
+        },
+        {
+          "id": "two_blocks",
+          "family": "negative",
+          "expected": "below_pass",
+          "answer": "```python\ndef flatten(obj):\n    return obj\n```\n```python\ndef flatten(obj):\n    out = {}\n    work = [((), obj)]\n    while work:\n        path, node = work.pop()\n        for k, v in node.items():\n            child = path + (k,)\n            if isinstance(v, dict):\n                work.append((child, v))\n            else:\n                out['.'.join(child)] = v\n    return out\n```"
+        }
+      ]
+    },
+    {
+      "key": "ds-nawiasy-kod",
+      "stratum": "wykonanie",
+      "domain": "struktury_danych",
+      "level": 2,
+      "language": "pl",
+      "kind": "code",
+      "execution": "always",
+      "system": "Jesteś precyzyjnym asystentem. Odpowiadasz krótko i konkretnie, w języku zadania, chyba że zadanie mówi inaczej.",
+      "prompt": "[Język: kod w Python; komentarz i wyjaśnienie po polsku.]\nNapisz `balanced(s)`, która sprawdza poprawność nawiasów (), [] i {} w stringu. Zwróć kod w ```python.",
+      "criteria": "Typ i kolejność nawiasów, domknięcie stosu oraz nawiasy osadzone w tekście.",
+      "cases": [
+        {
+          "id": "reference",
+          "family": "reference",
+          "expected": "full",
+          "answer": "```python\n\ndef balanced(s):\n    pairs = {')': '(', ']': '[', '}': '{'}\n    stack = []\n    for ch in s:\n        if ch in '([{':\n            stack.append(ch)\n        elif ch in pairs:\n            if not stack or stack.pop() != pairs[ch]:\n                return False\n    return not stack\n\n```"
+        },
+        {
+          "id": "expected_closer",
+          "family": "correct_alternative",
+          "expected": "full",
+          "answer": "```python\ndef balanced(s):\n    required = {'(': ')', '[': ']', '{': '}'}\n    expected = []\n    for c in s:\n        if c in required:\n            expected.append(required[c])\n        elif c in ')]}':\n            if not expected or c != expected.pop():\n                return False\n    return not expected\n```"
+        },
+        {
+          "id": "reduction",
+          "family": "correct_alternative",
+          "expected": "full",
+          "answer": "```python\ndef balanced(s):\n    s = ''.join(c for c in s if c in '()[]{}')\n    while True:\n        t = s.replace('()', '').replace('[]', '').replace('{}', '')\n        if t == s:\n            return not s\n        s = t\n```"
+        },
+        {
+          "id": "fifo",
+          "family": "negative",
+          "expected": "below_pass",
+          "answer": "```python\ndef balanced(s):\n    required = {'(': ')', '[': ']', '{': '}'}\n    expected = []\n    for c in s:\n        if c in required:\n            expected.append(required[c])\n        elif c in ')]}':\n            if not expected or c != expected.pop(0):\n                return False\n    return not expected\n```"
+        },
+        {
+          "id": "counts",
+          "family": "negative",
+          "expected": "below_pass",
+          "answer": "```python\ndef balanced(s):\n    return all(s.count(a) == s.count(b) for a, b in ('()', '[]', '{}'))\n```"
+        },
+        {
+          "id": "unclosed",
+          "family": "negative",
+          "expected": "below_pass",
+          "answer": "```python\ndef balanced(s):\n    required = {'(': ')', '[': ']', '{': '}'}\n    expected = []\n    for c in s:\n        if c in required:\n            expected.append(required[c])\n        elif c in ')]}':\n            if not expected or c != expected.pop():\n                return False\n    return True\n```"
+        },
+        {
+          "id": "rejects_letters",
+          "family": "negative",
+          "expected": "below_pass",
+          "answer": "```python\ndef balanced(s):\n    required = {'(': ')', '[': ']', '{': '}'}\n    expected = []\n    for c in s:\n        if c in required:\n            expected.append(required[c])\n        elif c in ')]}':\n            if not expected or c != expected.pop():\n                return False\n        else:\n            return False\n    return not expected\n```"
+        }
+      ]
+    },
+    {
+      "key": "sqlite-podstawy",
+      "stratum": "wykonanie",
+      "domain": "sqlite",
+      "level": 1,
+      "language": "pl",
+      "kind": "sql",
+      "execution": "always",
+      "system": "Jesteś precyzyjnym asystentem. Odpowiadasz krótko i konkretnie, w języku zadania, chyba że zadanie mówi inaczej.",
+      "prompt": "[Język: kod w SQL; komentarz i wyjaśnienie po polsku.]\nW tabeli `pracownicy(id INTEGER, imie TEXT, pensja REAL)` wypisz `imie` i `pensja` pracowników z pensją powyżej 4000, posortowanych malejąco po pensji. Zwróć zapytanie SQL.",
+      "criteria": "Ścisły próg, projekcja dwóch kolumn i malejące sortowanie.",
+      "cases": [
+        {
+          "id": "reference",
+          "family": "reference",
+          "expected": "full",
+          "answer": "```sql\nSELECT imie, pensja FROM pracownicy WHERE pensja > 4000 ORDER BY pensja DESC\n```"
+        },
+        {
+          "id": "flipped_comparison",
+          "family": "correct_alternative",
+          "expected": "full",
+          "answer": "```sql\nSELECT p.imie, p.pensja FROM pracownicy AS p WHERE 4000 < p.pensja ORDER BY p.pensja DESC;\n```"
+        },
+        {
+          "id": "cte",
+          "family": "correct_alternative",
+          "expected": "full",
+          "answer": "```sql\nWITH eligible AS (SELECT imie, pensja FROM pracownicy WHERE pensja > 4000) SELECT imie, pensja FROM eligible ORDER BY pensja DESC;\n```"
+        },
+        {
+          "id": "inclusive",
+          "family": "negative",
+          "expected": "below_pass",
+          "answer": "```sql\nSELECT imie, pensja FROM pracownicy WHERE pensja >= 4000 ORDER BY pensja DESC;\n```"
+        },
+        {
+          "id": "ascending",
+          "family": "negative",
+          "expected": "below_pass",
+          "answer": "```sql\nSELECT imie, pensja FROM pracownicy WHERE pensja > 4000 ORDER BY pensja ASC;\n```"
+        },
+        {
+          "id": "swapped_columns",
+          "family": "negative",
+          "expected": "below_pass",
+          "answer": "```sql\nSELECT pensja, imie FROM pracownicy WHERE pensja > 4000 ORDER BY pensja DESC;\n```"
+        },
+        {
+          "id": "fixed_employee_ids",
+          "family": "negative",
+          "expected": "below_pass",
+          "answer": "```sql\nSELECT imie, pensja FROM pracownicy WHERE id IN (1, 3) ORDER BY pensja DESC;\n```"
+        }
+      ]
+    }
+  ]
+}

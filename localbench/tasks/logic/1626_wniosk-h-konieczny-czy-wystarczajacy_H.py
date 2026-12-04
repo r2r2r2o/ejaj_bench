@@ -22,8 +22,30 @@ Poziom H (hard). Plik wygenerowany w podziale P3
 """
 from __future__ import annotations
 
+import re
+
 from localbench.tasks import Task, register
-from localbench.static_eval import must_have, reject_specific_claim
+from localbench.util import fold_diacritics
+
+
+def _implication_direction(text: str, _ref: str = '') -> tuple[float, str]:
+    body = fold_diacritics(text).lower()
+    conflict = re.search(r'\bto jest kontrapozycja pierwszej wersji\b|\bdrug\w+ wersj\w+[^.;\n]{0,30}\bnie (?:wynika|pozwala|uprawnia)\b', body)
+    first = re.search(r'\b(?:nie wynika z pierwsz\w*|pierwsz\w*[^.;\n]{0,30}\bnie wynika|nie w pierwszym)\b', body)
+    second = re.search(r'\b(?:tak w drugim|drug\w*[ \t]*:\s*wynika|wtedy z faktu stypendium poprawnie wynika)\b', body)
+    verbal = re.search(r'\bwystarczaj\w*\b', body) and re.search(r'\bkonieczn\w*\b', body)
+    exam = re.search(r'\b([a-z]) (?:oznacza|to) zdanie egzaminu\b', body)
+    stipend = re.search(r'\b([a-z]) (?:(?:oznacza|to) )?stypendium\b', body)
+    parts = re.split(r'\bdrug(?:a|iej)\b', body, maxsplit=1)
+    symbolic = reversed_rule = False
+    if exam and stipend and exam[1] != stipend[1] and len(parts) == 2:
+        arrow = r'\s*(?:→|->|⇒)\s*'
+        forward = rf'\b{exam[1]}{arrow}{stipend[1]}\b'
+        reverse = rf'\b{stipend[1]}{arrow}{exam[1]}\b'
+        symbolic = bool(re.search(forward, parts[0]) and re.search(reverse, parts[1]))
+        reversed_rule = bool(re.search(reverse, parts[0]) or re.search(forward, parts[1]))
+    ok = first and second and (verbal or symbolic) and not (conflict or reversed_rule)
+    return (1.0 if ok else 0.0), 'poprawne oba kierunki wnioskowania' if ok else 'brak dwóch spójnie uzasadnionych werdyktów'
 
 _T: list[Task] = [
     Task(key="wniosk-h-konieczny-czy-wystarczajacy", domain="wnioskowanie",
@@ -35,14 +57,7 @@ _T: list[Task] = [
                  "A gdyby zdanie brzmiało „Student dostanie stypendium tylko jeśli zda egzamin”?"
              ),
              max_tokens=850,
-             evaluator=reject_specific_claim(must_have([
-                 ["nie wynika", "nie musi", "błąd", "nieuprawnion"],
-                 ["wystarczaj", "wystarczajac"],
-                 ["konieczn"],
-                 ["afirmacja następnika", "afirmacja nastepnika", "następnik", "nastepnik",
-                  "poprzednik"],
-                 ["kontrapozycj", "odwrócen", "odwrocen"],
-             ]), [r"to jest kontrapozycja pierwszej\s+wersji"]),
+             evaluator=_implication_direction,
              solution=(
                  "Wniosek NIE WYNIka z pierwszego zdania: „jeśli P, to Q” mówi tylko, że zdanie "
                  "egzaminu jest warunkiem WYSTARCZAJĄCYM stypendium — gwarantuje stypendium, ale "

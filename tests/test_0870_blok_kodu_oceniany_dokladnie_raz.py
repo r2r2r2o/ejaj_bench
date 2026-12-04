@@ -20,11 +20,13 @@ def test_blok_kodu_oceniany_dokladnie_raz(monkeypatch):
     razem da inny wynik, `next()` bez wartości domyślnej rzucał `StopIteration`,
     a zadanie kończyło się błędem ewaluatora zamiast oceną.
     """
+    from dataclasses import replace
     from localbench import quality as Q
     from localbench.tasks import get_task
 
-    t = get_task("kod-fizzbuzz")
-    assert t.kind == "code"
+    task = get_task("kod-fizzbuzz")
+    assert task is not None and task.kind == "code"
+    t = replace(task, python_require_single_block=False)  # test ścieżki wieloblokowej
     oryginal = Q._ocen_blok_python
     wywolania = []
 

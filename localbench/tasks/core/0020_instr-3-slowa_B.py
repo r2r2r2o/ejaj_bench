@@ -26,13 +26,15 @@ from localbench.tasks import Task, register
 import re
 
 def _three_words(text: str) -> tuple[float, str]:
-    import re
-
     # Odpowiedź może przyjść w bloku kodu — wtedy język z ogrodzenia (```python)
     # jest licznikiem jako CZWARTE „słowo". Ogrodzenia usuwamy PRZED liczeniem.
     body = re.sub(r"```[A-Za-z0-9_+-]*", " ", text or "").replace("`", " ")
-    words = re.findall(r"[A-Za-zĄĆĘŁŃÓŚŹŻąćęłńóśźż]+", body)
-    ok = len(words) == 3 and "niebiesk" in body.lower() and not (text or "").rstrip().endswith(".")
+    words = re.findall(r"[^\W\d_]+", body.casefold())
+    root = r'(?:jasno|ciemno)?(?:niebiesk(?:ie|i|a|iego|iej|im|ą)|błękitn(?:e|y|a|ego|ej|ym|ą))'
+    color = any(re.fullmatch(root, word)
+                for word in words)
+    ok = (len(words) == 3 and color and not {'nie', 'nigdy'}.intersection(words)
+          and '?' not in body and not body.rstrip().endswith('.'))
     return (1.0 if ok else 0.0), f"{len(words)} słów: {body.strip()[:60]!r}"
 
 _T: list[Task] = [

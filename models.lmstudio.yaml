@@ -12,7 +12,7 @@
 #      --max-tokens-cap 512
 
 models:
-  - name: bielik-1.5b-v3.0-instruct       # nazwa w raporcie (dowolna)
+  - name: ornith-1.5-35b-a3b@q6_k       # nazwa w raporcie (dowolna)
     base_url: http://169.254.83.107:1234
-    model_id: bielik-1.5b-v3.0-instruct   # id z /v1/models — MUSI się zgadzać
-    source: "bielik-1.5b-v3.0-instruct, LM Studio"
+    model_id: ornith-1.5-35b-a3b@q6_k   # id z /v1/models — MUSI się zgadzać
+    source: "ornith-1.5-35b-a3b@q6_k, LM Studio"

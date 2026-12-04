@@ -22,28 +22,85 @@ Poziom E (easy). Plik wygenerowany w podziale P3
 """
 from __future__ import annotations
 
-from localbench.tasks import Task, register
+import re
 
-def _demorgan(text: str) -> tuple[float, str]:
-    low = (text or "").lower()
-    if len(low.strip()) < 5:
-        return 0.0, "pusta odpowiedź"
-    first_ok = "nie pada" in low or "nie pada deszcz" in low or "brak deszczu" in low or "nie deszcz" in low
-    second_ok = "nie jest zimno" in low or "nie jest zimno" in low or "brak zimna" in low
-    joined = " lub " in low or " albo " in low or "∨" in low
-    if first_ok and second_ok and joined:
-        return 1.0, "poprawnie: nie pada deszcz lub nie jest zimno"
-    if first_ok and second_ok and (" i " in low):
-        return 0.0, "użyto koniunkcji zamiast alternatywy (prawo de Morgana)"
-    return 0.0, "niepoprawna negacja"
+from localbench.answer_fields import presentation_text
+from localbench.tasks import Task, register
+from localbench.util import fold_diacritics
+
+
+_RAIN = r'(?:opadow\s+)?deszczu'
+_DRY = re.compile(rf'nie\s+pada(?:\s+deszcz)?|deszcz\s+nie\s+pada|(?:brak|nie\s+ma)\s+{_RAIN}')
+_WARM = re.compile(
+    r'nie\s+(?:jest|panuje)\s+zimno|zimno\s+nie\s+jest|(?:brak|nie\s+ma)\s+(?:zimna|chlodu)'
+    r'|(?:zimna|chlodu)\s+nie\s+ma'
+)
+_PREFIX = re.compile(
+    r'^(?:co\s+najmniej|przynajmniej)\s+(?:jedno(?:\s+z\s+dwojga)?|'
+    r'jeden\s+z\s+warunkow\s+zachodzi)\s*:\s*'
+)
+_BOTH = r'(?:jedno\s+i\s+drugie|oba(?:\s+warunki)?(?:\s+naraz)?)'
+_INCLUSIVE_NOTE = re.compile(
+    rf'\s*(?:\(\s*(?:lub\s+{_BOTH}|(?:(?:mozliwe|dopuszczalne)\s+)?{_BOTH}'
+    r'(?:\s+sa\s+mozliwe)?)\s*\)|,\s*przy\s+czym\s+oba\s+warunki\s+'
+    r'moga\s+zachodzic\s+jednoczesnie)\s*$'
+)
+_OR = re.compile(r'\s+(?:lub|albo|badz)\s+|\s*∨\s*')
+
+
+def _unwrap(value: str) -> str:
+    """Strip balanced grouping around the entire expression, never around a prefix."""
+    if not (value.startswith('(') and value.endswith(')')):
+        return value
+    stack = []
+    closes = {}
+    for i, char in enumerate(value):
+        if char == '(':
+            stack.append(i)
+        elif char == ')':
+            if not stack:
+                return value
+            closes[stack.pop()] = i
+    if stack:
+        return value
+    first, last = 0, len(value) - 1
+    while closes.get(first) == last:
+        first += 1
+        last -= 1
+        while first <= last and value[first].isspace():
+            first += 1
+        while first <= last and value[last].isspace():
+            last -= 1
+    return value[first:last + 1]
+
+
+def _inclusive_operands(value: str) -> tuple[str, str] | None:
+    value = _unwrap(_PREFIX.sub('', value, count=1))
+    value = _unwrap(_INCLUSIVE_NOTE.sub('', value, count=1))
+    if value.startswith('albo '):
+        # A correlative albo...albo needs an explicit both-true alternative.
+        match = re.fullmatch(rf'albo\s+(.+?),\s*albo\s+(.+?),\s*albo\s+{_BOTH}', value)
+        return (match[1], match[2]) if match else None
+    parts = _OR.split(value)
+    return (parts[0], parts[1]) if len(parts) == 2 else None
+
+def _demorgan(text: str, _reference: str = '') -> tuple[float, str]:
+    body = fold_diacritics(presentation_text(text)).casefold()
+    field = re.fullmatch(r'negacja[ \t]*:[ \t]*(.+?)[.!]?', body) if len(body.splitlines()) == 1 else None
+    if field and (parts := _inclusive_operands(field[1].strip())):
+        left, right = (_unwrap(part.strip()) for part in parts)
+        for first, second in ((_DRY, _WARM), (_WARM, _DRY)):
+            if first.fullmatch(left) and second.fullmatch(right):
+                return 1.0, "poprawna alternatywa dwóch zaprzeczonych warunków"
+    return 0.0, "wymagany format Negacja: <alternatywa nierozłączna dwóch negacji>"
 
 _T: list[Task] = [
     Task(key="log-negacja-zlozona", domain="logika", level=2, lang="pl",
          title="Logika: negacja zdania złożonego",
-         prompt=("Zapisz negację zdania „Pada deszcz i jest zimno” w postaci bez słowa „nie” na początku "
-                 "(użyj praw de Morgana). Format: `Negacja: <zdanie>`."),
+         prompt=("Zapisz negację zdania „Pada deszcz i jest zimno”, używając praw de Morgana, "
+                 "bez negowania zdania jako całości. Podaj tylko jedną linię: `Negacja: <zdanie>`."),
          max_tokens=250,
-         evaluator=lambda t, _=(""): _demorgan(t),
+         evaluator=_demorgan,
          expect="Negacja: nie pada deszcz lub nie jest zimno.")
 ]
 

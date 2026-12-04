@@ -22,8 +22,28 @@ Poziom V (very hard). Plik wygenerowany w podziale P3
 """
 from __future__ import annotations
 
+import re
+
 from localbench.tasks import Task, register
-from localbench.static_eval import must_have
+from localbench.util import fold_diacritics
+
+
+def _participle_subject(text: str, _ref: str = '') -> tuple[float, str]:
+    body = fold_diacritics(text).lower()
+    examples = re.findall(r'„([^”]+)”|"([^"]+)"', body)
+    finite = r'(?:sz(?:ed|l)\w*|idl\w*|idz\w*) do sklepu'
+    rain = r'(?:zacz\w* padac(?: deszcz)?|spadl\w* deszcz)'
+    non_participle = re.compile(rf'(?:(?:kiedy|gdy)\s+{finite}\s*,\s*{rain}|{finite}\s+i\s+(?:wtedy\s+)?{rain})[.!]?')
+    participle = re.compile(r'idac do sklepu\s*,\s*(?:zauwazyl\w*|zobaczyl\w*|poczul\w*|zmokl\w*)\b(.*)')
+    corrections = [a or b for a, b in examples]
+    plain = any(non_participle.fullmatch(c) for c in corrections)
+    attached = any((m := participle.fullmatch(c)) and ('zmokl' in c or re.search(r'\b(?:padac|kropl\w*|deszcz\w*)\b', m[1]))
+                   for c in corrections)
+    explanation = re.search(r'\bbezosobow\w*|\bbrak\w*[^.;\n]{0,40}\bpodmiot\w*|\bnie wiadomo,? kto idzie', body)
+    name = re.search(r'\bimieslowowy rownowaznik zdania\b', body)
+    contradiction = re.search(r'\bimieslowy[^.;\n]{0,40}\bzawsze niepoprawne\b|\bidac do sklepu,\s*deszcz\b', body)
+    ok = explanation and name and plain and attached and not contradiction
+    return (1.0 if ok else 0.0), 'poprawna diagnoza i dwie różne poprawki' if ok else 'brak poprawnej diagnozy lub dwóch poprawek'
 
 _T: list[Task] = [
     Task(key="pl-v-imieslow", domain="polski", level=5, tags=["statyczna"],
@@ -35,14 +55,7 @@ _T: list[Task] = [
                  "c) Popraw zdanie dwoma sposobami."
              ),
              max_tokens=650,
-             evaluator=must_have([
-                 ["oderwan", "niedozwolon", "nie ma wspólnego", "nie ma wspolnego"],
-                 ["wykonawc", "ten sam", "to samo"],
-                 ["równoważnik", "rownowaznik"],
-                 ["kiedy szedł", "kiedy szedlem", "szedłem do sklepu", "szedlem do sklepu",
-                  "zauważyłem", "zauwazylem"],
-                 ["zaczęło padać", "zaczelo padac", "padać", "padac"],
-             ]),
+             evaluator=_participle_subject,
              solution=(
                  'a) To błąd oderwania podmiotu: imiesłów współczesny („idąc”) musi '
                  'odnosić się do tego samego wykonawcy co zdanie główne, a wykonawcą '

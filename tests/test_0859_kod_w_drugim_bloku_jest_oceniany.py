@@ -24,11 +24,14 @@ def test_kod_w_drugim_bloku_jest_oceniany():
     albo rozwiązanie i osobno „przykład użycia". Ocena musi spróbować każdego
     bloku i przyznać punkt, jeśli KTÓRYKOLWIEK przechodzi test.
     """
+    from dataclasses import replace
     from localbench.quality import _evaluate
     from localbench.tasks import get_task
     from localbench.util import extract_all_codes
 
-    t = get_task("kod-fizzbuzz")
+    task = get_task("kod-fizzbuzz")
+    assert task is not None
+    t = replace(task, python_require_single_block=False)  # test ścieżki bez ścisłego formatu
     ref = getattr(t, "solution", None) or ""
     zly = "```python\nprint(1)\n```"
 

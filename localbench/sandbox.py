@@ -36,6 +36,7 @@ import subprocess
 import threading
 import sys
 import tempfile
+from contextvars import ContextVar
 from dataclasses import dataclass
 
 # ---------------------------------------------------------------- konfiguracja
@@ -69,45 +70,11 @@ def _clean_env(extra: dict[str, str] | None = None) -> dict[str, str]:
 
 
 # ------------------------------------------------------------- limity procesu
-def _limits_kwargs(memory_mb: int) -> dict:
-    """`preexec_fn` nie istnieje na Windows (subprocess rzuca ValueError).
-
-    Na Windows limity pamięci/procesów ustawiamy inaczej (albo wcale) — bez tego
-    KAŻDE zadanie kodowe kończyłoby się błędem uruchomienia.
-    """
+def _limits_kwargs(memory_mb: int, *, single_cpu: bool = False) -> dict:
+    """Deklaracja limitów dla launchera; żadnego callbacku po fork()."""
     if os.name != "posix":
         return {}
-    return {"preexec_fn": _limits(memory_mb)}
-
-
-def _limits(memory_mb: int):
-    """Funkcja preexec_fn: twarde limity pamięci, procesów i rozmiaru plików.
-
-    `resource` istnieje tylko na POSIX — na Windows import wywalał CAŁY evaluator
-    (5 zadań git kończyło się „blad evaluatora: No module named 'resource'”,
-    czyli 0.0 mimo poprawnej odpowiedzi).
-    """
-    try:
-        import resource
-    except ImportError:      # Windows
-        return lambda: None
-
-    def _apply() -> None:
-        try:
-            limit = memory_mb * 1024 * 1024
-            resource.setrlimit(resource.RLIMIT_AS, (limit, limit))
-        except (ValueError, OSError):
-            pass
-        for name, value in (("RLIMIT_NPROC", 64), ("RLIMIT_FSIZE", 32 * 1024 * 1024),
-                            ("RLIMIT_CORE", 0)):
-            limit = getattr(resource, name, None)
-            if limit is None:
-                continue
-            try:
-                resource.setrlimit(limit, (value, value))
-            except (ValueError, OSError):
-                pass
-    return _apply
+    return {"resource_limits": (memory_mb, single_cpu)}
 
 
 # --------------------------------------------------- izolacja (netns + tmpfs)
@@ -152,8 +119,9 @@ def _netns_available() -> bool:
     ten sam werdykt w `sandbox`, `quality`, `rpc_grader` i `mini_swe`.
     """
     global _NETNS_CACHE
-    if _WYMUSZONA_IZOLACJA is not None:
-        return bool(_WYMUSZONA_IZOLACJA["isolated"])
+    forced = _WYMUSZONA_IZOLACJA.get()
+    if forced is not None:
+        return bool(forced["isolated"])
     if _wymuszenie_srodowiskowe() is not None:
         return False
     if _NETNS_CACHE is not None:
@@ -189,7 +157,7 @@ def _werdykt(izolacja: bool, siec: bool, ukryty: bool, intact: bool,
 
 
 # ── #90: JEDNA polityka wykonania dla calego projektu ─────────────────────
-_WYMUSZONA_IZOLACJA: dict | None = None       # tylko do testow / audytu
+_WYMUSZONA_IZOLACJA: ContextVar[dict | None] = ContextVar("forced_isolation", default=None)
 
 
 def _wymuszenie_srodowiskowe() -> dict | None:
@@ -210,24 +178,23 @@ def _wymuszenie_srodowiskowe() -> dict | None:
 def bez_izolacji(powod: str = "wymuszone w tescie"):
     """Tymczasowo udaje brak izolacji hosta (kontrprzyklady, audyt, CI).
 
-    Uzywane WYLACZNIE przez testy: pozwala sprawdzic fail-closed na maszynie,
-    na ktorej `unshare` dziala. Zmienia werdykt dla WSZYSTKICH wywolan
-    (`_netns_available`, `host_isolation`, `exec_policy`), wiec nie da sie
-    obejsc bramy przez inny modul.
+    Tylko dla testów/audytu: obowiązuje w kontekście wywołania, również w
+    zadaniach puli quality. Do wymuszenia w całym procesie służy zmienna
+    LOCALBENCH_FORCE_NO_ISOLATION.
     """
-    global _WYMUSZONA_IZOLACJA
-    poprzedni = _WYMUSZONA_IZOLACJA
-    _WYMUSZONA_IZOLACJA = _werdykt(False, False, False, False, powod)
+    forced = _werdykt(False, False, False, False, powod)
+    token = _WYMUSZONA_IZOLACJA.set(forced)
     try:
-        yield _WYMUSZONA_IZOLACJA
+        yield dict(forced)
     finally:
-        _WYMUSZONA_IZOLACJA = poprzedni
+        _WYMUSZONA_IZOLACJA.reset(token)
 
 
 def host_isolation() -> dict:
     """Werdykt o faktycznej izolacji hosta (z prawdziwa sonda, cache'owany)."""
-    if _WYMUSZONA_IZOLACJA is not None:
-        return dict(_WYMUSZONA_IZOLACJA)
+    forced = _WYMUSZONA_IZOLACJA.get()
+    if forced is not None:
+        return dict(forced)
     _srodowisko = _wymuszenie_srodowiskowe()
     if _srodowisko is not None:
         return _srodowisko
@@ -574,44 +541,41 @@ def run_bash_sandboxed(script: str, data_files: dict[str, str] | None = None,
         # Skrypt i jego pliki pozostają w katalogu zadania. Worker udostępnia
         # go jako jedyny zapisywalny bind-mount; /tmp workera jest prywatny.
         from .isolated_worker import WorkerUnavailable
-        # Próba tego samego interpretera w tym samym workerze PRZED kandydatem.
-        # Kandydat nie może wypisać znacznika na stdout harnessu: jego strumienie
-        # są przekierowane do plików. Nie obchodzimy polityki izolacji.
-        harness = ("bash --noprofile --norc -c 'printf __LB_BASH_HEALTH_OK__' || exit 125; "
-                   "printf '\\n'; bash --noprofile --norc solution.sh > out.txt 2> err.txt; echo \"EXIT=$?\"")
+        # Launcher verifies exec before handing back the worker. Use that result
+        # directly instead of spending more of the UID budget on nested Bash.
+        # Redirect to separate host-owned files so RLIMIT_FSIZE still applies
+        # and the shell cannot replace the capture paths inside its workspace.
         try:
-            proc = worker_run(["bash", "--noprofile", "--norc", "-c", harness],
-                              cwd=tmp, timeout=timeout_s, env=_clean_env(),
-                              **_limits_kwargs(memory_mb))
+            with tempfile.TemporaryFile() as stdout, tempfile.TemporaryFile() as stderr:
+                try:
+                    proc = worker_run(["bash", "--noprofile", "--norc", "solution.sh"],
+                                      cwd=tmp, timeout=timeout_s, env=_clean_env(),
+                                      capture_output=False, stdout=stdout, stderr=stderr,
+                                      prefer_gnu_sort=True,
+                                      **_limits_kwargs(memory_mb, single_cpu=True))
+                except WorkerUnavailable as exc:
+                    stderr.seek(0)
+                    reason = stderr.read(900).decode("utf-8", "replace").strip()
+                    return 0.0, f"POMINIĘTO: INFRASTRUKTURA: {exc}" + (f"\n{reason}" if reason else "")
+                stdout.seek(0)
+                stderr.seek(0)
+                stdout_text = stdout.read().decode("utf-8", "replace")
+                stderr_text = stderr.read().decode("utf-8", "replace")
         except subprocess.TimeoutExpired:
             note = " [UNSAFE]" if exec_policy()["unsafe"] else ""
             return 0.0, f"TIMEOUT skryptu po {timeout_s}s{note}"
-        except (WorkerUnavailable, OSError) as exc:
+        except (OSError, subprocess.SubprocessError) as exc:
             return 0.0, f"POMINIĘTO: INFRASTRUKTURA: {exc}"
-        output = (proc.stdout or "") + (proc.stderr or "")
-        if not re.search(r'(?m)^__LB_BASH_HEALTH_OK__$', proc.stdout or ''):
-            return 0.0, "POMINIĘTO: INFRASTRUKTURA: nieudana próba interpretera Bash w workerze: " + output[:300]
-        from .util import safe_join
-        stdout_text = ""
-        try:
-            with open(safe_join(tmp, "out.txt"), encoding="utf-8", errors="replace", newline="") as fh:
-                stdout_text = fh.read()
-            output += stdout_text
-            with open(safe_join(tmp, "err.txt"), encoding="utf-8", errors="replace", newline="") as fh:
-                output += fh.read()
-        except (OSError, ValueError):
-            pass
+        exit_code = proc.returncode
+        # Preserve the diagnostic format used in archived replays; never parse
+        # an exit status from a string the candidate can write.
+        output = f"__LB_BASH_HEALTH_OK__\nEXIT={exit_code}\n{stdout_text}{stderr_text}"
 
         # Skrypt, który się NIE WYKONAŁ (składnia / brak polecenia), nie może zbierać
         # punktów za warunki prawdziwe o pustym katalogu — test „inne pliki nietknięte"
         # przechodził nawet wtedy, gdy skrypt w ogóle nie ruszył. Wymagamy, by bash
         # doszedł do końca: EXIT=0 albo EXIT różny od błędów powłoki 126/127.
-        # Status pochodzi wyłącznie z zaufanego harnessu, nie z tekstu
-        # wypisanego przez kandydata w out.txt albo err.txt.
-        exit_m = re.search(r"(?m)^EXIT=(\d+)\s*$", proc.stdout or "")
-        exit_code = int(exit_m.group(1)) if exit_m and proc.returncode == 0 else None
-        if exit_code is None:
-            return 0.0, "POMINIĘTO: INFRASTRUKTURA: brak statusu harnessu Bash: " + output[:300]
+        # Status pochodzi wyłącznie z obserwacji procesu przez rodzica.
         if exit_code in (2, 126, 127):
             return 0.0, f"skrypt się nie wykonał (EXIT={exit_code}): {output.strip()[:200]}"
 

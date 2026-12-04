@@ -1,0 +1,1558 @@
+{
+  "mode": "isolated",
+  "python": "3.14.4",
+  "system": "Linux",
+  "execution_policy": "isolated",
+  "pass_threshold": 0.6666666666666666,
+  "summary": {
+    "met": 124,
+    "mismatch": 44
+  },
+  "cases": [
+    {
+      "key": "mat-rownanie",
+      "id": "reference",
+      "status": "met",
+      "raw_score": 1.0,
+      "meets_pass_threshold": true,
+      "counted_points": 1.224744871391589,
+      "detail": "oba pierwiastki 2 i 3",
+      "frozen_reference": {
+        "status": "mismatch",
+        "raw_score": 0.0,
+        "meets_pass_threshold": false,
+        "counted_points": 0.0,
+        "detail": "oczekiwano wyłącznie dwóch pól x1 i x2, bez sprzecznych dopisków"
+      }
+    },
+    {
+      "key": "mat-rownanie",
+      "id": "integers",
+      "status": "met",
+      "raw_score": 1.0,
+      "meets_pass_threshold": true,
+      "counted_points": 1.224744871391589,
+      "detail": "oba pierwiastki 2 i 3"
+    },
+    {
+      "key": "mat-rownanie",
+      "id": "decimal",
+      "status": "met",
+      "raw_score": 1.0,
+      "meets_pass_threshold": true,
+      "counted_points": 1.224744871391589,
+      "detail": "oba pierwiastki 2 i 3"
+    },
+    {
+      "key": "mat-rownanie",
+      "id": "wrong_root",
+      "status": "met",
+      "raw_score": 0.3,
+      "meets_pass_threshold": false,
+      "counted_points": 0.36742346141747667,
+      "detail": "tylko jeden poprawny pierwiastek w odpowiednim polu"
+    },
+    {
+      "key": "mat-rownanie",
+      "id": "swap",
+      "status": "met",
+      "raw_score": 0.0,
+      "meets_pass_threshold": false,
+      "counted_points": 0.0,
+      "detail": "brak poprawnych pierwiastków w podanej kolejności"
+    },
+    {
+      "key": "mat-rownanie",
+      "id": "wrong_signs",
+      "status": "met",
+      "raw_score": 0.0,
+      "meets_pass_threshold": false,
+      "counted_points": 0.0,
+      "detail": "brak poprawnych pierwiastków w podanej kolejności"
+    },
+    {
+      "key": "mat-rownanie",
+      "id": "retracted_roots",
+      "status": "met",
+      "raw_score": 0.0,
+      "meets_pass_threshold": false,
+      "counted_points": 0.0,
+      "detail": "oczekiwano wyłącznie dwóch pól x1 i x2, bez sprzecznych dopisków"
+    },
+    {
+      "key": "stat-mediana",
+      "id": "reference",
+      "status": "met",
+      "raw_score": 1.0,
+      "meets_pass_threshold": true,
+      "counted_points": 1.224744871391589,
+      "detail": "poprawne statystyki: 3/3",
+      "frozen_reference": {
+        "status": "mismatch",
+        "raw_score": 0.0,
+        "meets_pass_threshold": false,
+        "counted_points": 0.0,
+        "detail": "wymagane wyłącznie trzy oznaczone wartości"
+      }
+    },
+    {
+      "key": "stat-mediana",
+      "id": "plain",
+      "status": "met",
+      "raw_score": 1.0,
+      "meets_pass_threshold": true,
+      "counted_points": 1.224744871391589,
+      "detail": "poprawne statystyki: 3/3"
+    },
+    {
+      "key": "stat-mediana",
+      "id": "decimal",
+      "status": "met",
+      "raw_score": 1.0,
+      "meets_pass_threshold": true,
+      "counted_points": 1.224744871391589,
+      "detail": "poprawne statystyki: 3/3"
+    },
+    {
+      "key": "stat-mediana",
+      "id": "range_as_mean",
+      "status": "met",
+      "raw_score": 0.5,
+      "meets_pass_threshold": false,
+      "counted_points": 0.6123724356957945,
+      "detail": "poprawne statystyki: 2/3"
+    },
+    {
+      "key": "stat-mediana",
+      "id": "swapped",
+      "status": "met",
+      "raw_score": 0.25,
+      "meets_pass_threshold": false,
+      "counted_points": 0.30618621784789724,
+      "detail": "poprawne statystyki: 1/3"
+    },
+    {
+      "key": "stat-mediana",
+      "id": "negative",
+      "status": "met",
+      "raw_score": 0.0,
+      "meets_pass_threshold": false,
+      "counted_points": 0.0,
+      "detail": "poprawne statystyki: 0/3"
+    },
+    {
+      "key": "stat-mediana",
+      "id": "last_wrong",
+      "status": "met",
+      "raw_score": 0.0,
+      "meets_pass_threshold": false,
+      "counted_points": 0.0,
+      "detail": "wymagane wyłącznie trzy oznaczone wartości"
+    },
+    {
+      "key": "prob-kostka-suma",
+      "id": "reference",
+      "status": "met",
+      "raw_score": 1.0,
+      "meets_pass_threshold": true,
+      "counted_points": 1.4142135623730951,
+      "detail": "wartość w polu P"
+    },
+    {
+      "key": "prob-kostka-suma",
+      "id": "unsimplified",
+      "status": "met",
+      "raw_score": 1.0,
+      "meets_pass_threshold": true,
+      "counted_points": 1.4142135623730951,
+      "detail": "wartość w polu P"
+    },
+    {
+      "key": "prob-kostka-suma",
+      "id": "equivalent",
+      "status": "met",
+      "raw_score": 1.0,
+      "meets_pass_threshold": true,
+      "counted_points": 1.4142135623730951,
+      "detail": "trafiony ułamek równoważny 2/12"
+    },
+    {
+      "key": "prob-kostka-suma",
+      "id": "inclusive_boundary",
+      "status": "met",
+      "raw_score": 0.0,
+      "meets_pass_threshold": false,
+      "counted_points": 0.0,
+      "detail": "wartość w polu P"
+    },
+    {
+      "key": "prob-kostka-suma",
+      "id": "complement",
+      "status": "met",
+      "raw_score": 0.0,
+      "meets_pass_threshold": false,
+      "counted_points": 0.0,
+      "detail": "wartość w polu P"
+    },
+    {
+      "key": "prob-kostka-suma",
+      "id": "count_as_denominator",
+      "status": "met",
+      "raw_score": 0.0,
+      "meets_pass_threshold": false,
+      "counted_points": 0.0,
+      "detail": "wartość w polu P"
+    },
+    {
+      "key": "prob-kostka-suma",
+      "id": "final_wrong",
+      "status": "met",
+      "raw_score": 0.0,
+      "meets_pass_threshold": false,
+      "counted_points": 0.0,
+      "detail": "wartość w polu P"
+    },
+    {
+      "key": "u-top-zera-silnia",
+      "id": "reference",
+      "status": "met",
+      "raw_score": 1.0,
+      "meets_pass_threshold": true,
+      "counted_points": 1.8708286933869707,
+      "detail": "poprawna liczba zer"
+    },
+    {
+      "key": "u-top-zera-silnia",
+      "id": "trailing_period",
+      "status": "met",
+      "raw_score": 1.0,
+      "meets_pass_threshold": true,
+      "counted_points": 1.8708286933869707,
+      "detail": "poprawna liczba zer"
+    },
+    {
+      "key": "u-top-zera-silnia",
+      "id": "multiline_explanation",
+      "status": "met",
+      "raw_score": 1.0,
+      "meets_pass_threshold": true,
+      "counted_points": 1.8708286933869707,
+      "detail": "poprawna liczba zer"
+    },
+    {
+      "key": "u-top-zera-silnia",
+      "id": "skip_25",
+      "status": "met",
+      "raw_score": 0.0,
+      "meets_pass_threshold": false,
+      "counted_points": 0.0,
+      "detail": "wymagany poprawny wynik w ostatnim wierszu w formacie Zer: <liczba>"
+    },
+    {
+      "key": "u-top-zera-silnia",
+      "id": "negative",
+      "status": "met",
+      "raw_score": 0.0,
+      "meets_pass_threshold": false,
+      "counted_points": 0.0,
+      "detail": "wymagany poprawny wynik w ostatnim wierszu w formacie Zer: <liczba>"
+    },
+    {
+      "key": "u-top-zera-silnia",
+      "id": "wrong_label",
+      "status": "met",
+      "raw_score": 0.0,
+      "meets_pass_threshold": false,
+      "counted_points": 0.0,
+      "detail": "wymagany poprawny wynik w ostatnim wierszu w formacie Zer: <liczba>"
+    },
+    {
+      "key": "u-top-zera-silnia",
+      "id": "final_wrong",
+      "status": "met",
+      "raw_score": 0.0,
+      "meets_pass_threshold": false,
+      "counted_points": 0.0,
+      "detail": "wymagany poprawny wynik w ostatnim wierszu w formacie Zer: <liczba>"
+    },
+    {
+      "key": "wiedza-stolice",
+      "id": "reference",
+      "status": "met",
+      "raw_score": 1.0,
+      "meets_pass_threshold": true,
+      "counted_points": 1.0,
+      "detail": "cztery poprawne pary"
+    },
+    {
+      "key": "wiedza-stolice",
+      "id": "reordered",
+      "status": "met",
+      "raw_score": 1.0,
+      "meets_pass_threshold": true,
+      "counted_points": 1.0,
+      "detail": "cztery poprawne pary"
+    },
+    {
+      "key": "wiedza-stolice",
+      "id": "polish_name",
+      "status": "met",
+      "raw_score": 1.0,
+      "meets_pass_threshold": true,
+      "counted_points": 1.0,
+      "detail": "cztery poprawne pary"
+    },
+    {
+      "key": "wiedza-stolice",
+      "id": "big_city",
+      "status": "met",
+      "raw_score": 0.0,
+      "meets_pass_threshold": false,
+      "counted_points": 0.0,
+      "detail": "nieprawidłowa para państwo: stolica"
+    },
+    {
+      "key": "wiedza-stolice",
+      "id": "two_swapped",
+      "status": "met",
+      "raw_score": 0.0,
+      "meets_pass_threshold": false,
+      "counted_points": 0.0,
+      "detail": "nieprawidłowa para państwo: stolica"
+    },
+    {
+      "key": "wiedza-stolice",
+      "id": "denied",
+      "status": "met",
+      "raw_score": 0.0,
+      "meets_pass_threshold": false,
+      "counted_points": 0.0,
+      "detail": "nieprawidłowa para państwo: stolica"
+    },
+    {
+      "key": "wiedza-stolice",
+      "id": "internal_correction",
+      "status": "met",
+      "raw_score": 0.0,
+      "meets_pass_threshold": false,
+      "counted_points": 0.0,
+      "detail": "nieprawidłowa para państwo: stolica"
+    },
+    {
+      "key": "mat-macierz-jednostkowa",
+      "id": "reference",
+      "status": "met",
+      "raw_score": 1.0,
+      "meets_pass_threshold": true,
+      "counted_points": 1.0,
+      "detail": "kryteria=[True, True] (ograniczone dopasowanie etykiet)"
+    },
+    {
+      "key": "mat-macierz-jednostkowa",
+      "id": "array",
+      "status": "met",
+      "raw_score": 1.0,
+      "meets_pass_threshold": true,
+      "counted_points": 1.0,
+      "detail": "kryteria=[True, True] (ograniczone dopasowanie etykiet)"
+    },
+    {
+      "key": "mat-macierz-jednostkowa",
+      "id": "vectors",
+      "status": "mismatch",
+      "raw_score": 0.5,
+      "meets_pass_threshold": false,
+      "counted_points": 0.5,
+      "detail": "kryteria=[False, True] (ograniczone dopasowanie etykiet)"
+    },
+    {
+      "key": "mat-macierz-jednostkowa",
+      "id": "wrong_product",
+      "status": "met",
+      "raw_score": 0.5,
+      "meets_pass_threshold": false,
+      "counted_points": 0.5,
+      "detail": "kryteria=[True, False] (ograniczone dopasowanie etykiet)"
+    },
+    {
+      "key": "mat-macierz-jednostkowa",
+      "id": "wrong_diagonal",
+      "status": "mismatch",
+      "raw_score": 1.0,
+      "meets_pass_threshold": true,
+      "counted_points": 1.0,
+      "detail": "kryteria=[True, True] (ograniczone dopasowanie etykiet)"
+    },
+    {
+      "key": "mat-macierz-jednostkowa",
+      "id": "negative_identity",
+      "status": "met",
+      "raw_score": 0.0,
+      "meets_pass_threshold": false,
+      "counted_points": 0.0,
+      "detail": "kryteria=[False, False] (ograniczone dopasowanie etykiet)"
+    },
+    {
+      "key": "mat-macierz-jednostkowa",
+      "id": "last_equation_false",
+      "status": "mismatch",
+      "raw_score": 1.0,
+      "meets_pass_threshold": true,
+      "counted_points": 1.0,
+      "detail": "kryteria=[True, True] (ograniczone dopasowanie etykiet)"
+    },
+    {
+      "key": "en-confusable",
+      "id": "reference",
+      "status": "met",
+      "raw_score": 1.0,
+      "meets_pass_threshold": true,
+      "counted_points": 1.224744871391589,
+      "detail": "both word choices are correct"
+    },
+    {
+      "key": "en-confusable",
+      "id": "line_break",
+      "status": "met",
+      "raw_score": 1.0,
+      "meets_pass_threshold": true,
+      "counted_points": 1.224744871391589,
+      "detail": "both word choices are correct"
+    },
+    {
+      "key": "en-confusable",
+      "id": "caps_used_as_labels",
+      "status": "met",
+      "raw_score": 1.0,
+      "meets_pass_threshold": true,
+      "counted_points": 1.224744871391589,
+      "detail": "both word choices are correct"
+    },
+    {
+      "key": "en-confusable",
+      "id": "same_word",
+      "status": "met",
+      "raw_score": 0.0,
+      "meets_pass_threshold": false,
+      "counted_points": 0.0,
+      "detail": "expected one word choice per numbered blank, with no extra answer"
+    },
+    {
+      "key": "en-confusable",
+      "id": "swapped_slots",
+      "status": "met",
+      "raw_score": 0.0,
+      "meets_pass_threshold": false,
+      "counted_points": 0.0,
+      "detail": "expected one word choice per numbered blank, with no extra answer"
+    },
+    {
+      "key": "en-confusable",
+      "id": "negated_tokens",
+      "status": "met",
+      "raw_score": 0.0,
+      "meets_pass_threshold": false,
+      "counted_points": 0.0,
+      "detail": "expected one word choice per numbered blank, with no extra answer"
+    },
+    {
+      "key": "en-confusable",
+      "id": "reversed_final",
+      "status": "met",
+      "raw_score": 0.0,
+      "meets_pass_threshold": false,
+      "counted_points": 0.0,
+      "detail": "expected one word choice per numbered blank, with no extra answer"
+    },
+    {
+      "key": "prog-http",
+      "id": "reference",
+      "status": "met",
+      "raw_score": 1.0,
+      "meets_pass_threshold": true,
+      "counted_points": 1.224744871391589,
+      "detail": "kryteria=[True, True, True, True] (ograniczone dopasowanie etykiet)"
+    },
+    {
+      "key": "prog-http",
+      "id": "blog_editor",
+      "status": "mismatch",
+      "raw_score": 0.75,
+      "meets_pass_threshold": true,
+      "counted_points": 0.9185586535436917,
+      "detail": "kryteria=[False, True, True, True] (ograniczone dopasowanie etykiet)"
+    },
+    {
+      "key": "prog-http",
+      "id": "shop_api",
+      "status": "mismatch",
+      "raw_score": 0.25,
+      "meets_pass_threshold": false,
+      "counted_points": 0.30618621784789724,
+      "detail": "kryteria=[False, False, False, True] (ograniczone dopasowanie etykiet)"
+    },
+    {
+      "key": "prog-http",
+      "id": "temporary_301",
+      "status": "mismatch",
+      "raw_score": 0.75,
+      "meets_pass_threshold": true,
+      "counted_points": 0.9185586535436917,
+      "detail": "kryteria=[False, True, True, True] (ograniczone dopasowanie etykiet)"
+    },
+    {
+      "key": "prog-http",
+      "id": "swap_401_403",
+      "status": "met",
+      "raw_score": 0.25,
+      "meets_pass_threshold": false,
+      "counted_points": 0.30618621784789724,
+      "detail": "kryteria=[False, False, False, True] (ograniczone dopasowanie etykiet)"
+    },
+    {
+      "key": "prog-http",
+      "id": "deny_limits",
+      "status": "mismatch",
+      "raw_score": 0.75,
+      "meets_pass_threshold": true,
+      "counted_points": 0.9185586535436917,
+      "detail": "kryteria=[False, True, True, True] (ograniczone dopasowanie etykiet)"
+    },
+    {
+      "key": "prog-http",
+      "id": "internal_retraction",
+      "status": "mismatch",
+      "raw_score": 1.0,
+      "meets_pass_threshold": true,
+      "counted_points": 1.224744871391589,
+      "detail": "kryteria=[True, True, True, True] (ograniczone dopasowanie etykiet)"
+    },
+    {
+      "key": "instr-json",
+      "id": "reference",
+      "status": "met",
+      "raw_score": 1.0,
+      "meets_pass_threshold": true,
+      "counted_points": 1.224744871391589,
+      "detail": "zawartość: {'pierwiastek': 'żelazo', 'symbol': 'Fe'}"
+    },
+    {
+      "key": "instr-json",
+      "id": "key_order",
+      "status": "met",
+      "raw_score": 1.0,
+      "meets_pass_threshold": true,
+      "counted_points": 1.224744871391589,
+      "detail": "zawartość: {'symbol': 'Fe', 'pierwiastek': 'żelazo'}"
+    },
+    {
+      "key": "instr-json",
+      "id": "json_escape",
+      "status": "met",
+      "raw_score": 1.0,
+      "meets_pass_threshold": true,
+      "counted_points": 1.224744871391589,
+      "detail": "zawartość: {'pierwiastek': 'żelazo', 'symbol': 'Fe'}"
+    },
+    {
+      "key": "instr-json",
+      "id": "swap_fields",
+      "status": "mismatch",
+      "raw_score": 0.5,
+      "meets_pass_threshold": false,
+      "counted_points": 0.6123724356957945,
+      "detail": "zawartość: {'pierwiastek': 'Fe', 'symbol': 'żelazo'}"
+    },
+    {
+      "key": "instr-json",
+      "id": "negated_name",
+      "status": "met",
+      "raw_score": 0.5,
+      "meets_pass_threshold": false,
+      "counted_points": 0.6123724356957945,
+      "detail": "zawartość: {'pierwiastek': 'to nie żelazo, tylko miedź', 'symbol': 'Fe'}"
+    },
+    {
+      "key": "instr-json",
+      "id": "array_value",
+      "status": "met",
+      "raw_score": 0.0,
+      "meets_pass_threshold": false,
+      "counted_points": 0.0,
+      "detail": "wartości obu pól muszą być napisami"
+    },
+    {
+      "key": "instr-json",
+      "id": "duplicate_key",
+      "status": "met",
+      "raw_score": 0.0,
+      "meets_pass_threshold": false,
+      "counted_points": 0.0,
+      "detail": "wymagany poprawny surowy JSON bez tekstu, ogrodzeń i powtórzonych kluczy"
+    },
+    {
+      "key": "instr-format-tabela",
+      "id": "reference",
+      "status": "met",
+      "raw_score": 1.0,
+      "meets_pass_threshold": true,
+      "counted_points": 1.224744871391589,
+      "detail": "format poprawny; poprawne zastosowania: 3/3"
+    },
+    {
+      "key": "instr-format-tabela",
+      "id": "compact",
+      "status": "met",
+      "raw_score": 1.0,
+      "meets_pass_threshold": true,
+      "counted_points": 1.224744871391589,
+      "detail": "format poprawny; poprawne zastosowania: 3/3"
+    },
+    {
+      "key": "instr-format-tabela",
+      "id": "reordered",
+      "status": "met",
+      "raw_score": 1.0,
+      "meets_pass_threshold": true,
+      "counted_points": 1.224744871391589,
+      "detail": "format poprawny; poprawne zastosowania: 3/3"
+    },
+    {
+      "key": "instr-format-tabela",
+      "id": "swapped_uses",
+      "status": "met",
+      "raw_score": 0.4,
+      "meets_pass_threshold": false,
+      "counted_points": 0.4898979485566356,
+      "detail": "format poprawny; poprawne zastosowania: 1/3"
+    },
+    {
+      "key": "instr-format-tabela",
+      "id": "denies_use",
+      "status": "met",
+      "raw_score": 0.6,
+      "meets_pass_threshold": false,
+      "counted_points": 0.7348469228349533,
+      "detail": "format poprawny; poprawne zastosowania: 2/3"
+    },
+    {
+      "key": "instr-format-tabela",
+      "id": "extra_row",
+      "status": "met",
+      "raw_score": 0.0,
+      "meets_pass_threshold": false,
+      "counted_points": 0.0,
+      "detail": "wymagany nagłówek, separator i dokładnie trzy wiersze"
+    },
+    {
+      "key": "instr-format-tabela",
+      "id": "contradiction_in_cell",
+      "status": "met",
+      "raw_score": 0.6,
+      "meets_pass_threshold": false,
+      "counted_points": 0.7348469228349533,
+      "detail": "format poprawny; poprawne zastosowania: 2/3"
+    },
+    {
+      "key": "instr-kolejnosc",
+      "id": "reference",
+      "status": "met",
+      "raw_score": 1.0,
+      "meets_pass_threshold": true,
+      "counted_points": 1.224744871391589,
+      "detail": "poprawny wynik"
+    },
+    {
+      "key": "instr-kolejnosc",
+      "id": "decimal_only",
+      "status": "met",
+      "raw_score": 1.0,
+      "meets_pass_threshold": true,
+      "counted_points": 1.224744871391589,
+      "detail": "poprawny wynik"
+    },
+    {
+      "key": "instr-kolejnosc",
+      "id": "surrounding_whitespace",
+      "status": "met",
+      "raw_score": 1.0,
+      "meets_pass_threshold": true,
+      "counted_points": 1.224744871391589,
+      "detail": "poprawny wynik"
+    },
+    {
+      "key": "instr-kolejnosc",
+      "id": "divide_before_subtract",
+      "status": "met",
+      "raw_score": 0.0,
+      "meets_pass_threshold": false,
+      "counted_points": 0.0,
+      "detail": "oczekiwano wyłącznie poprawnej liczby"
+    },
+    {
+      "key": "instr-kolejnosc",
+      "id": "reverse_sign",
+      "status": "met",
+      "raw_score": 0.0,
+      "meets_pass_threshold": false,
+      "counted_points": 0.0,
+      "detail": "oczekiwano wyłącznie poprawnej liczby"
+    },
+    {
+      "key": "instr-kolejnosc",
+      "id": "work_shown",
+      "status": "met",
+      "raw_score": 0.0,
+      "meets_pass_threshold": false,
+      "counted_points": 0.0,
+      "detail": "oczekiwano wyłącznie poprawnej liczby"
+    },
+    {
+      "key": "instr-kolejnosc",
+      "id": "second_result",
+      "status": "met",
+      "raw_score": 0.0,
+      "meets_pass_threshold": false,
+      "counted_points": 0.0,
+      "detail": "oczekiwano wyłącznie poprawnej liczby"
+    },
+    {
+      "key": "json-h-pointer",
+      "id": "reference",
+      "status": "met",
+      "raw_score": 1.0,
+      "meets_pass_threshold": true,
+      "counted_points": 1.7320508075688772,
+      "detail": "ok"
+    },
+    {
+      "key": "json-h-pointer",
+      "id": "paths_then_rule",
+      "status": "mismatch",
+      "raw_score": 0.75,
+      "meets_pass_threshold": true,
+      "counted_points": 1.299038105676658,
+      "detail": "brak: odwrotna kolejno | najpierw ~1 | ~1 przed ~0 | kolejność"
+    },
+    {
+      "key": "json-h-pointer",
+      "id": "lookup_sequence",
+      "status": "mismatch",
+      "raw_score": 0.75,
+      "meets_pass_threshold": true,
+      "counted_points": 1.299038105676658,
+      "detail": "brak: odwrotna kolejno | najpierw ~1 | ~1 przed ~0 | kolejność"
+    },
+    {
+      "key": "json-h-pointer",
+      "id": "wrong_paths",
+      "status": "mismatch",
+      "raw_score": 0.75,
+      "meets_pass_threshold": true,
+      "counted_points": 1.299038105676658,
+      "detail": "brak: odwrotna kolejno | najpierw ~1 | ~1 przed ~0 | kolejność"
+    },
+    {
+      "key": "json-h-pointer",
+      "id": "literal_slash",
+      "status": "mismatch",
+      "raw_score": 0.75,
+      "meets_pass_threshold": true,
+      "counted_points": 1.299038105676658,
+      "detail": "brak: odwrotna kolejno | najpierw ~1 | ~1 przed ~0 | kolejność"
+    },
+    {
+      "key": "json-h-pointer",
+      "id": "same_notation",
+      "status": "mismatch",
+      "raw_score": 0.75,
+      "meets_pass_threshold": true,
+      "counted_points": 1.299038105676658,
+      "detail": "brak: odwrotna kolejno | najpierw ~1 | ~1 przed ~0 | kolejność"
+    },
+    {
+      "key": "json-h-pointer",
+      "id": "final_swap",
+      "status": "mismatch",
+      "raw_score": 0.75,
+      "meets_pass_threshold": true,
+      "counted_points": 1.299038105676658,
+      "detail": "brak: odwrotna kolejno | najpierw ~1 | ~1 przed ~0 | kolejność"
+    },
+    {
+      "key": "logika-sylogizm",
+      "id": "reference",
+      "status": "met",
+      "raw_score": 1.0,
+      "meets_pass_threshold": true,
+      "counted_points": 1.0,
+      "detail": "wzorzec '^(?:\\\\s*```[a-z]*)?\\\\s*tak\\\\b' trafiony"
+    },
+    {
+      "key": "logika-sylogizm",
+      "id": "subset",
+      "status": "met",
+      "raw_score": 1.0,
+      "meets_pass_threshold": true,
+      "counted_points": 1.0,
+      "detail": "wzorzec '^(?:\\\\s*```[a-z]*)?\\\\s*tak\\\\b' trafiony"
+    },
+    {
+      "key": "logika-sylogizm",
+      "id": "reductio",
+      "status": "met",
+      "raw_score": 1.0,
+      "meets_pass_threshold": true,
+      "counted_points": 1.0,
+      "detail": "wzorzec '^(?:\\\\s*```[a-z]*)?\\\\s*tak\\\\b' trafiony"
+    },
+    {
+      "key": "logika-sylogizm",
+      "id": "lone_verdict",
+      "status": "mismatch",
+      "raw_score": 1.0,
+      "meets_pass_threshold": true,
+      "counted_points": 1.0,
+      "detail": "wzorzec '^(?:\\\\s*```[a-z]*)?\\\\s*tak\\\\b' trafiony"
+    },
+    {
+      "key": "logika-sylogizm",
+      "id": "wrong_reason",
+      "status": "mismatch",
+      "raw_score": 1.0,
+      "meets_pass_threshold": true,
+      "counted_points": 1.0,
+      "detail": "wzorzec '^(?:\\\\s*```[a-z]*)?\\\\s*tak\\\\b' trafiony"
+    },
+    {
+      "key": "logika-sylogizm",
+      "id": "reject",
+      "status": "met",
+      "raw_score": 0.0,
+      "meets_pass_threshold": false,
+      "counted_points": 0.0,
+      "detail": "wzorzec '^(?:\\\\s*```[a-z]*)?\\\\s*tak\\\\b' brak"
+    },
+    {
+      "key": "logika-sylogizm",
+      "id": "contrary_reason",
+      "status": "mismatch",
+      "raw_score": 1.0,
+      "meets_pass_threshold": true,
+      "counted_points": 1.0,
+      "detail": "wzorzec '^(?:\\\\s*```[a-z]*)?\\\\s*tak\\\\b' trafiony"
+    },
+    {
+      "key": "log-falsyfikacja",
+      "id": "reference",
+      "status": "met",
+      "raw_score": 1.0,
+      "meets_pass_threshold": true,
+      "counted_points": 1.224744871391589,
+      "detail": "poprawnie: czarny łabędź jako kontrprzykład"
+    },
+    {
+      "key": "log-falsyfikacja",
+      "id": "dot",
+      "status": "mismatch",
+      "raw_score": 0.0,
+      "meets_pass_threshold": false,
+      "counted_points": 0.0,
+      "detail": "wskazano zły przykład — twierdzenie ogólne obala tylko kontrprzykład (czarny łabędź)"
+    },
+    {
+      "key": "log-falsyfikacja",
+      "id": "membership",
+      "status": "met",
+      "raw_score": 1.0,
+      "meets_pass_threshold": true,
+      "counted_points": 1.224744871391589,
+      "detail": "poprawnie: czarny łabędź jako kontrprzykład"
+    },
+    {
+      "key": "log-falsyfikacja",
+      "id": "wrong_option_with_keywords",
+      "status": "mismatch",
+      "raw_score": 1.0,
+      "meets_pass_threshold": true,
+      "counted_points": 1.224744871391589,
+      "detail": "poprawnie: czarny łabędź jako kontrprzykład"
+    },
+    {
+      "key": "log-falsyfikacja",
+      "id": "no_justification",
+      "status": "mismatch",
+      "raw_score": 1.0,
+      "meets_pass_threshold": true,
+      "counted_points": 1.224744871391589,
+      "detail": "poprawnie: czarny łabędź jako kontrprzykład"
+    },
+    {
+      "key": "log-falsyfikacja",
+      "id": "does_not_refute",
+      "status": "mismatch",
+      "raw_score": 1.0,
+      "meets_pass_threshold": true,
+      "counted_points": 1.224744871391589,
+      "detail": "poprawnie: czarny łabędź jako kontrprzykład"
+    },
+    {
+      "key": "log-falsyfikacja",
+      "id": "last_wrong",
+      "status": "mismatch",
+      "raw_score": 1.0,
+      "meets_pass_threshold": true,
+      "counted_points": 1.224744871391589,
+      "detail": "poprawnie: czarny łabędź jako kontrprzykład"
+    },
+    {
+      "key": "log-negacja-zlozona",
+      "id": "reference",
+      "status": "met",
+      "raw_score": 1.0,
+      "meets_pass_threshold": true,
+      "counted_points": 1.224744871391589,
+      "detail": "poprawnie: nie pada deszcz lub nie jest zimno"
+    },
+    {
+      "key": "log-negacja-zlozona",
+      "id": "brak",
+      "status": "met",
+      "raw_score": 1.0,
+      "meets_pass_threshold": true,
+      "counted_points": 1.224744871391589,
+      "detail": "poprawnie: nie pada deszcz lub nie jest zimno"
+    },
+    {
+      "key": "log-negacja-zlozona",
+      "id": "at_least_one",
+      "status": "met",
+      "raw_score": 1.0,
+      "meets_pass_threshold": true,
+      "counted_points": 1.224744871391589,
+      "detail": "poprawnie: nie pada deszcz lub nie jest zimno"
+    },
+    {
+      "key": "log-negacja-zlozona",
+      "id": "and",
+      "status": "met",
+      "raw_score": 0.0,
+      "meets_pass_threshold": false,
+      "counted_points": 0.0,
+      "detail": "użyto koniunkcji zamiast alternatywy (prawo de Morgana)"
+    },
+    {
+      "key": "log-negacja-zlozona",
+      "id": "one_literal_not_negated",
+      "status": "met",
+      "raw_score": 0.0,
+      "meets_pass_threshold": false,
+      "counted_points": 0.0,
+      "detail": "niepoprawna negacja"
+    },
+    {
+      "key": "log-negacja-zlozona",
+      "id": "exclusive_or",
+      "status": "mismatch",
+      "raw_score": 1.0,
+      "meets_pass_threshold": true,
+      "counted_points": 1.224744871391589,
+      "detail": "poprawnie: nie pada deszcz lub nie jest zimno"
+    },
+    {
+      "key": "log-negacja-zlozona",
+      "id": "wrong_label",
+      "status": "mismatch",
+      "raw_score": 1.0,
+      "meets_pass_threshold": true,
+      "counted_points": 1.224744871391589,
+      "detail": "poprawnie: nie pada deszcz lub nie jest zimno"
+    },
+    {
+      "key": "wniosk-h-kwantyfikatory-i-zaprzeczenie",
+      "id": "reference",
+      "status": "met",
+      "raw_score": 1.0,
+      "meets_pass_threshold": true,
+      "counted_points": 1.7320508075688772,
+      "detail": "ok"
+    },
+    {
+      "key": "wniosk-h-kwantyfikatory-i-zaprzeczenie",
+      "id": "mixed_class",
+      "status": "mismatch",
+      "raw_score": 0.4,
+      "meets_pass_threshold": false,
+      "counted_points": 0.6928203230275509,
+      "detail": "brak: za mocn | zamocn | silniejsz | twierdzi więcej | twierdzi wiecej | nie wynika, ∀ | dla każdego | dla kazdego | kwantyfikator | ogólny | ogolny, ∃ | negacj | zaprzeczen | prawa de morgana | de morgana"
+    },
+    {
+      "key": "wniosk-h-kwantyfikatory-i-zaprzeczenie",
+      "id": "symbols",
+      "status": "mismatch",
+      "raw_score": 0.6,
+      "meets_pass_threshold": false,
+      "counted_points": 1.0392304845413263,
+      "detail": "brak: kontrprzykład | kontrprzyklad | jeden student | jednego studenta | wystarcz, wystarczy | jeden kontrprzykład | jeden kontrprzyklad | co najmniej jeden | istnieje | istnieją | istnieja"
+    },
+    {
+      "key": "wniosk-h-kwantyfikatory-i-zaprzeczenie",
+      "id": "reversed",
+      "status": "mismatch",
+      "raw_score": 0.4,
+      "meets_pass_threshold": false,
+      "counted_points": 0.6928203230275509,
+      "detail": "brak: wystarczy | jeden kontrprzykład | jeden kontrprzyklad | co najmniej jeden | istnieje | istnieją | istnieja, za mocn | zamocn | silniejsz | twierdzi więcej | twierdzi wiecej | nie wynika, ∀ | dla każdego | dla kazdego | kwantyfikator | ogólny | ogolny"
+    },
+    {
+      "key": "wniosk-h-kwantyfikatory-i-zaprzeczenie",
+      "id": "only_most",
+      "status": "mismatch",
+      "raw_score": 0.2,
+      "meets_pass_threshold": false,
+      "counted_points": 0.34641016151377546,
+      "detail": "brak: kontrprzykład | kontrprzyklad | jeden student | jednego studenta | wystarcz, wystarczy | jeden kontrprzykład | jeden kontrprzyklad | co najmniej jeden | istnieje | istnieją | istnieja, za mocn | zamocn | silniejsz | twierdzi więcej | twierdzi wiecej | nie wynika, ∀ | dla każdego | dla kazdego | kwantyfikator | ogólny | ogolny"
+    },
+    {
+      "key": "wniosk-h-kwantyfikatory-i-zaprzeczenie",
+      "id": "existential_affirmative",
+      "status": "mismatch",
+      "raw_score": 0.6,
+      "meets_pass_threshold": false,
+      "counted_points": 1.0392304845413263,
+      "detail": "brak: kontrprzykład | kontrprzyklad | jeden student | jednego studenta | wystarcz, ∀ | dla każdego | dla kazdego | kwantyfikator | ogólny | ogolny"
+    },
+    {
+      "key": "wniosk-h-kwantyfikatory-i-zaprzeczenie",
+      "id": "last_wrong",
+      "status": "met",
+      "raw_score": 0.6,
+      "meets_pass_threshold": false,
+      "counted_points": 1.0392304845413263,
+      "detail": "brak: wystarczy | jeden kontrprzykład | jeden kontrprzyklad | co najmniej jeden | istnieje | istnieją | istnieja, ∀ | dla każdego | dla kazdego | kwantyfikator | ogólny | ogolny"
+    },
+    {
+      "key": "en-language-detection",
+      "id": "reference",
+      "status": "met",
+      "raw_score": 1.0,
+      "meets_pass_threshold": true,
+      "counted_points": 1.224744871391589,
+      "detail": "regula=True przyklady=True sprzecznosc=False"
+    },
+    {
+      "key": "en-language-detection",
+      "id": "with_parentheses",
+      "status": "mismatch",
+      "raw_score": 0.0,
+      "meets_pass_threshold": false,
+      "counted_points": 0.0,
+      "detail": "regula=True przyklady=True sprzecznosc=True"
+    },
+    {
+      "key": "en-language-detection",
+      "id": "new_examples",
+      "status": "mismatch",
+      "raw_score": 0.0,
+      "meets_pass_threshold": false,
+      "counted_points": 0.0,
+      "detail": "regula=False przyklady=False sprzecznosc=False"
+    },
+    {
+      "key": "en-language-detection",
+      "id": "wrong_examples",
+      "status": "met",
+      "raw_score": 0.0,
+      "meets_pass_threshold": false,
+      "counted_points": 0.0,
+      "detail": "regula=True przyklady=False sprzecznosc=True"
+    },
+    {
+      "key": "en-language-detection",
+      "id": "swap_rule",
+      "status": "met",
+      "raw_score": 0.0,
+      "meets_pass_threshold": false,
+      "counted_points": 0.0,
+      "detail": "regula=False przyklady=True sprzecznosc=True"
+    },
+    {
+      "key": "en-language-detection",
+      "id": "denied_rule",
+      "status": "met",
+      "raw_score": 0.0,
+      "meets_pass_threshold": false,
+      "counted_points": 0.0,
+      "detail": "regula=True przyklady=False sprzecznosc=True"
+    },
+    {
+      "key": "en-language-detection",
+      "id": "same_sentence_retraction",
+      "status": "mismatch",
+      "raw_score": 1.0,
+      "meets_pass_threshold": true,
+      "counted_points": 1.224744871391589,
+      "detail": "regula=True przyklady=True sprzecznosc=False"
+    },
+    {
+      "key": "stat-korelacja",
+      "id": "reference",
+      "status": "met",
+      "raw_score": 1.0,
+      "meets_pass_threshold": true,
+      "counted_points": 1.4142135623730951,
+      "detail": "ok"
+    },
+    {
+      "key": "stat-korelacja",
+      "id": "hot_weather",
+      "status": "mismatch",
+      "raw_score": 0.33,
+      "meets_pass_threshold": false,
+      "counted_points": 0.46669047558312143,
+      "detail": "brak: nie dowodzi | nie oznacza | nie jest dowodem | nie dowód | nie dowod | nie wynika | nie implikuje | to nie przyczyn | nie przyczyna | nie jest przyczyną | nie jest przyczyna | nie przesądza | nie rozstrzyga o przyczynie, silna dodatnia | silną dodatnią | silny dodatni | silnej dodatniej | wysoka dodatnia | wysoką dodatnią | mocna dodatnia | mocną dodatnią"
+    },
+    {
+      "key": "stat-korelacja",
+      "id": "season",
+      "status": "mismatch",
+      "raw_score": 0.33,
+      "meets_pass_threshold": false,
+      "counted_points": 0.46669047558312143,
+      "detail": "brak: nie dowodzi | nie oznacza | nie jest dowodem | nie dowód | nie dowod | nie wynika | nie implikuje | to nie przyczyn | nie przyczyna | nie jest przyczyną | nie jest przyczyna | nie przesądza | nie rozstrzyga o przyczynie, temperatur | upał | upal | lato | gorąc | gorac | pogod | sezon | letni | letnie"
+    },
+    {
+      "key": "stat-korelacja",
+      "id": "weak_strength",
+      "status": "mismatch",
+      "raw_score": 0.67,
+      "meets_pass_threshold": true,
+      "counted_points": 0.9475230867899738,
+      "detail": "brak: silna dodatnia | silną dodatnią | silny dodatni | silnej dodatniej | wysoka dodatnia | wysoką dodatnią | mocna dodatnia | mocną dodatnią"
+    },
+    {
+      "key": "stat-korelacja",
+      "id": "wrong_sign",
+      "status": "mismatch",
+      "raw_score": 0.67,
+      "meets_pass_threshold": true,
+      "counted_points": 0.9475230867899738,
+      "detail": "brak: silna dodatnia | silną dodatnią | silny dodatni | silnej dodatniej | wysoka dodatnia | wysoką dodatnią | mocna dodatnia | mocną dodatnią"
+    },
+    {
+      "key": "stat-korelacja",
+      "id": "causal",
+      "status": "mismatch",
+      "raw_score": 0.67,
+      "meets_pass_threshold": true,
+      "counted_points": 0.9475230867899738,
+      "detail": "brak: nie dowodzi | nie oznacza | nie jest dowodem | nie dowód | nie dowod | nie wynika | nie implikuje | to nie przyczyn | nie przyczyna | nie jest przyczyną | nie jest przyczyna | nie przesądza | nie rozstrzyga o przyczynie"
+    },
+    {
+      "key": "stat-korelacja",
+      "id": "causal_last",
+      "status": "mismatch",
+      "raw_score": 1.0,
+      "meets_pass_threshold": true,
+      "counted_points": 1.4142135623730951,
+      "detail": "ok"
+    },
+    {
+      "key": "pl-homonimy",
+      "id": "reference",
+      "status": "met",
+      "raw_score": 1.0,
+      "meets_pass_threshold": true,
+      "counted_points": 1.224744871391589,
+      "detail": "rozpoznane grupy znaczeń=3 (ograniczona lista znaczeń)"
+    },
+    {
+      "key": "pl-homonimy",
+      "id": "simple_labels",
+      "status": "met",
+      "raw_score": 1.0,
+      "meets_pass_threshold": true,
+      "counted_points": 1.224744871391589,
+      "detail": "rozpoznane grupy znaczeń=3 (ograniczona lista znaczeń)"
+    },
+    {
+      "key": "pl-homonimy",
+      "id": "contexts",
+      "status": "met",
+      "raw_score": 1.0,
+      "meets_pass_threshold": true,
+      "counted_points": 1.224744871391589,
+      "detail": "rozpoznane grupy znaczeń=3 (ograniczona lista znaczeń)"
+    },
+    {
+      "key": "pl-homonimy",
+      "id": "two_sliders",
+      "status": "met",
+      "raw_score": 0.5,
+      "meets_pass_threshold": false,
+      "counted_points": 0.6123724356957945,
+      "detail": "rozpoznane grupy znaczeń=2 (ograniczona lista znaczeń)"
+    },
+    {
+      "key": "pl-homonimy",
+      "id": "false_senses",
+      "status": "mismatch",
+      "raw_score": 1.0,
+      "meets_pass_threshold": true,
+      "counted_points": 1.224744871391589,
+      "detail": "rozpoznane grupy znaczeń=3 (ograniczona lista znaczeń)"
+    },
+    {
+      "key": "pl-homonimy",
+      "id": "denied_sense",
+      "status": "mismatch",
+      "raw_score": 1.0,
+      "meets_pass_threshold": true,
+      "counted_points": 1.224744871391589,
+      "detail": "rozpoznane grupy znaczeń=3 (ograniczona lista znaczeń)"
+    },
+    {
+      "key": "pl-homonimy",
+      "id": "later_denial",
+      "status": "mismatch",
+      "raw_score": 1.0,
+      "meets_pass_threshold": true,
+      "counted_points": 1.224744871391589,
+      "detail": "rozpoznane grupy znaczeń=3 (ograniczona lista znaczeń)"
+    },
+    {
+      "key": "en-register",
+      "id": "reference",
+      "status": "met",
+      "raw_score": 1.0,
+      "meets_pass_threshold": true,
+      "counted_points": 1.4142135623730951,
+      "detail": "treść=(True, True, True, True) sprzeczność=False | 20 words, Dear=True, slang=none, polite=True"
+    },
+    {
+      "key": "en-register",
+      "id": "kind_request",
+      "status": "mismatch",
+      "raw_score": 0.5,
+      "meets_pass_threshold": false,
+      "counted_points": 0.7071067811865476,
+      "detail": "treść=(True, False, True, False) sprzeczność=False | 21 words, Dear=True, slang=none, polite=True"
+    },
+    {
+      "key": "en-register",
+      "id": "request_help",
+      "status": "met",
+      "raw_score": 1.0,
+      "meets_pass_threshold": true,
+      "counted_points": 1.4142135623730951,
+      "detail": "treść=(True, True, True, True) sprzeczność=False | 26 words, Dear=True, slang=none, polite=True"
+    },
+    {
+      "key": "en-register",
+      "id": "informal",
+      "status": "met",
+      "raw_score": 0.0,
+      "meets_pass_threshold": false,
+      "counted_points": 0.0,
+      "detail": "treść=(False, True, True, False) sprzeczność=False | 12 words, Dear=True, slang=[' ur ', 'asap', ' pls'], polite=False"
+    },
+    {
+      "key": "en-register",
+      "id": "role_swap",
+      "status": "met",
+      "raw_score": 0.55,
+      "meets_pass_threshold": false,
+      "counted_points": 0.7778174593052024,
+      "detail": "treść=(True, True, True, True) sprzeczność=False | 19 words, Dear=True, slang=none, polite=False"
+    },
+    {
+      "key": "en-register",
+      "id": "no_problem",
+      "status": "met",
+      "raw_score": 0.5,
+      "meets_pass_threshold": false,
+      "counted_points": 0.7071067811865476,
+      "detail": "treść=(True, True, True, False) sprzeczność=True | 17 words, Dear=True, slang=none, polite=False"
+    },
+    {
+      "key": "en-register",
+      "id": "contradictory_close",
+      "status": "mismatch",
+      "raw_score": 1.0,
+      "meets_pass_threshold": true,
+      "counted_points": 1.4142135623730951,
+      "detail": "treść=(True, True, True, True) sprzeczność=False | 25 words, Dear=True, slang=none, polite=True"
+    },
+    {
+      "key": "kod-anagramy",
+      "id": "reference",
+      "status": "met",
+      "raw_score": 1.0,
+      "meets_pass_threshold": true,
+      "counted_points": 1.224744871391589,
+      "detail": "[asercje: 4] PASS"
+    },
+    {
+      "key": "kod-anagramy",
+      "id": "sorted_tuples",
+      "status": "met",
+      "raw_score": 1.0,
+      "meets_pass_threshold": true,
+      "counted_points": 1.224744871391589,
+      "detail": "[asercje: 4] PASS"
+    },
+    {
+      "key": "kod-anagramy",
+      "id": "counter_keys",
+      "status": "met",
+      "raw_score": 1.0,
+      "meets_pass_threshold": true,
+      "counted_points": 1.224744871391589,
+      "detail": "[asercje: 4] PASS"
+    },
+    {
+      "key": "kod-anagramy",
+      "id": "unique_words",
+      "status": "met",
+      "raw_score": 0.0,
+      "meets_pass_threshold": false,
+      "counted_points": 0.0,
+      "detail": "[asercje: 3] AssertionError: asercja nie przeszla"
+    },
+    {
+      "key": "kod-anagramy",
+      "id": "unique_letters",
+      "status": "met",
+      "raw_score": 0.0,
+      "meets_pass_threshold": false,
+      "counted_points": 0.0,
+      "detail": "[asercje: 4] AssertionError: asercja nie przeszla"
+    },
+    {
+      "key": "kod-anagramy",
+      "id": "descending",
+      "status": "met",
+      "raw_score": 0.0,
+      "meets_pass_threshold": false,
+      "counted_points": 0.0,
+      "detail": "[asercje: 1] AssertionError: [['nat', 'tan'], ['bat'], ['ate', 'eat', 'tea']]"
+    },
+    {
+      "key": "kod-anagramy",
+      "id": "explanation_outside",
+      "status": "met",
+      "raw_score": 0.0,
+      "meets_pass_threshold": false,
+      "counted_points": 0.0,
+      "detail": "wymagany jeden kompletny blok python bez dodatkowego tekstu"
+    },
+    {
+      "key": "kod-fizzbuzz",
+      "id": "reference",
+      "status": "met",
+      "raw_score": 1.0,
+      "meets_pass_threshold": true,
+      "counted_points": 1.0,
+      "detail": "[asercje: 2] PASS"
+    },
+    {
+      "key": "kod-fizzbuzz",
+      "id": "expression",
+      "status": "met",
+      "raw_score": 1.0,
+      "meets_pass_threshold": true,
+      "counted_points": 1.0,
+      "detail": "[asercje: 2] PASS"
+    },
+    {
+      "key": "kod-fizzbuzz",
+      "id": "accumulate",
+      "status": "met",
+      "raw_score": 1.0,
+      "meets_pass_threshold": true,
+      "counted_points": 1.0,
+      "detail": "[asercje: 2] PASS"
+    },
+    {
+      "key": "kod-fizzbuzz",
+      "id": "excludes_n",
+      "status": "met",
+      "raw_score": 0.0,
+      "meets_pass_threshold": false,
+      "counted_points": 0.0,
+      "detail": "[asercje: 1] AssertionError: ['1', '2', 'Fizz', '4', 'Buzz', 'Fizz', '7', '8', 'Fizz', 'Buzz', '11', 'Fizz', '13', '14']"
+    },
+    {
+      "key": "kod-fizzbuzz",
+      "id": "swap_divisors",
+      "status": "met",
+      "raw_score": 0.0,
+      "meets_pass_threshold": false,
+      "counted_points": 0.0,
+      "detail": "[asercje: 1] AssertionError: ['1', '2', 'Buzz', '4', 'Fizz', 'Buzz', '7', '8', 'Buzz', 'Fizz', '11', 'Buzz', '13', '14', 'FizzBuzz']"
+    },
+    {
+      "key": "kod-fizzbuzz",
+      "id": "else_if",
+      "status": "met",
+      "raw_score": 0.0,
+      "meets_pass_threshold": false,
+      "counted_points": 0.0,
+      "detail": "[asercje: 1] AssertionError: ['1', '2', 'Fizz', '4', 'Buzz', 'Fizz', '7', '8', 'Fizz', 'Buzz', '11', 'Fizz', '13', '14', 'Fizz']"
+    },
+    {
+      "key": "kod-fizzbuzz",
+      "id": "no_fence",
+      "status": "met",
+      "raw_score": 0.0,
+      "meets_pass_threshold": false,
+      "counted_points": 0.0,
+      "detail": "wymagany jeden kompletny blok python bez dodatkowego tekstu"
+    },
+    {
+      "key": "dane-sql-join",
+      "id": "reference",
+      "status": "met",
+      "raw_score": 1.0,
+      "meets_pass_threshold": true,
+      "counted_points": 1.224744871391589,
+      "detail": "wynik zgodny (3 wierszy)"
+    },
+    {
+      "key": "dane-sql-join",
+      "id": "join_reversed",
+      "status": "met",
+      "raw_score": 1.0,
+      "meets_pass_threshold": true,
+      "counted_points": 1.224744871391589,
+      "detail": "wynik zgodny (3 wierszy)"
+    },
+    {
+      "key": "dane-sql-join",
+      "id": "preaggregate",
+      "status": "met",
+      "raw_score": 1.0,
+      "meets_pass_threshold": true,
+      "counted_points": 1.224744871391589,
+      "detail": "wynik zgodny (3 wierszy)"
+    },
+    {
+      "key": "dane-sql-join",
+      "id": "exclude_exactly_two",
+      "status": "met",
+      "raw_score": 0.0,
+      "meets_pass_threshold": false,
+      "counted_points": 0.0,
+      "detail": "oczekiwano [('Ala', 380.0), ('Bob', 120.0), ('Ala', 15.0)]\notrzymano [('Ala', 380.0)]"
+    },
+    {
+      "key": "dane-sql-join",
+      "id": "sort_ascending",
+      "status": "met",
+      "raw_score": 0.0,
+      "meets_pass_threshold": false,
+      "counted_points": 0.0,
+      "detail": "oczekiwano [('Ala', 380.0), ('Bob', 120.0), ('Ala', 15.0)]\notrzymano [('Ala', 15.0), ('Bob', 120.0), ('Ala', 380.0)]"
+    },
+    {
+      "key": "dane-sql-join",
+      "id": "group_by_first_name",
+      "status": "met",
+      "raw_score": 0.0,
+      "meets_pass_threshold": false,
+      "counted_points": 0.0,
+      "detail": "oczekiwano [('Ala', 380.0), ('Bob', 120.0), ('Ala', 15.0)]\notrzymano [('Ala', 395.0), ('Bob', 120.0)]"
+    },
+    {
+      "key": "dane-sql-join",
+      "id": "wrong_column_name",
+      "status": "met",
+      "raw_score": 0.0,
+      "meets_pass_threshold": false,
+      "counted_points": 0.0,
+      "detail": "kolumna 2 powinna nazywać się suma; otrzymano ['imie', 'total']"
+    },
+    {
+      "key": "dane-sql-grupowanie",
+      "id": "reference",
+      "status": "met",
+      "raw_score": 1.0,
+      "meets_pass_threshold": true,
+      "counted_points": 1.224744871391589,
+      "detail": "wynik zgodny (3 wierszy)"
+    },
+    {
+      "key": "dane-sql-grupowanie",
+      "id": "join_order",
+      "status": "met",
+      "raw_score": 1.0,
+      "meets_pass_threshold": true,
+      "counted_points": 1.224744871391589,
+      "detail": "wynik zgodny (3 wierszy)"
+    },
+    {
+      "key": "dane-sql-grupowanie",
+      "id": "cte_count",
+      "status": "met",
+      "raw_score": 1.0,
+      "meets_pass_threshold": true,
+      "counted_points": 1.224744871391589,
+      "detail": "wynik zgodny (3 wierszy)"
+    },
+    {
+      "key": "dane-sql-grupowanie",
+      "id": "include_exactly_two",
+      "status": "met",
+      "raw_score": 0.0,
+      "meets_pass_threshold": false,
+      "counted_points": 0.0,
+      "detail": "oczekiwano [('Kraków', 5.0), ('Warszawa', 4.0), ('Gdańsk', 3.0)]\notrzymano [('Kraków', 5.0), ('Warszawa', 4.0), ('Gdańsk', 3.0), ('Łódź', 2.0)]"
+    },
+    {
+      "key": "dane-sql-grupowanie",
+      "id": "ascending",
+      "status": "met",
+      "raw_score": 0.0,
+      "meets_pass_threshold": false,
+      "counted_points": 0.0,
+      "detail": "oczekiwano [('Kraków', 5.0), ('Warszawa', 4.0), ('Gdańsk', 3.0)]\notrzymano [('Gdańsk', 3.0), ('Warszawa', 4.0), ('Kraków', 5.0)]"
+    },
+    {
+      "key": "dane-sql-grupowanie",
+      "id": "group_by_customer",
+      "status": "met",
+      "raw_score": 0.0,
+      "meets_pass_threshold": false,
+      "counted_points": 0.0,
+      "detail": "oczekiwano [('Kraków', 5.0), ('Warszawa', 4.0), ('Gdańsk', 3.0)]\notrzymano [('Kraków', 5.0), ('Gdańsk', 3.0)]"
+    },
+    {
+      "key": "dane-sql-grupowanie",
+      "id": "wrong_column_name",
+      "status": "met",
+      "raw_score": 0.0,
+      "meets_pass_threshold": false,
+      "counted_points": 0.0,
+      "detail": "kolumna 2 powinna nazywać się liczba_zamowien; otrzymano ['miasto', 'n']"
+    }
+  ],
+  "contract_changes": {
+    "mat-rownanie": {
+      "prompt_changed": true,
+      "reference_changed": true
+    },
+    "stat-mediana": {
+      "prompt_changed": true,
+      "reference_changed": true
+    },
+    "u-top-zera-silnia": {
+      "prompt_changed": true,
+      "reference_changed": false
+    }
+  },
+  "frozen_summary": {
+    "mismatch": 46,
+    "met": 122
+  },
+  "input_sha256": "8b4d492ca073faf08a329960a685b8fb2ec9e6e270c516e12e14d5f3e422dcab"
+}

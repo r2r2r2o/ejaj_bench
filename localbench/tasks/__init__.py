@@ -118,6 +118,7 @@ class Task:
     sql_expected: list[tuple] | None = None    # oczekiwany wynik zapytania
     sql_ordered: bool = False                  # kolejność wierszy jest wymagana
     sql_required_columns: dict[int, str] = field(default_factory=dict)  # indeks -> wymagany alias
+    sql_require_single_block: bool = False    # tylko jeden kompletny blok ```sql
     pg_require_series: bool = False           # wykonany generate_series w planie PostgreSQL
     pg_required_types: dict[int, tuple[int, ...]] = field(default_factory=dict)  # kolumna -> dozwolone OID typów PostgreSQL
     sql_forbid_windows: bool = False           # zakaz funkcji okienkowych i PERCENTILE_*
@@ -129,6 +130,7 @@ class Task:
     python_forbid_names: list[str] = field(default_factory=list)  # nazwy wykrywane w AST
     python_forbid_reverse_slice: bool = False
     python_require_decimal: bool = False       # jawny import i użycie decimal.Decimal
+    python_require_single_block: bool = False  # tylko jeden kompletny blok ```python
     evaluator: Callable[[str, str], tuple[float, str]] | None = None
     expect: str | None = None                  # kanoniczna poprawna odpowiedz (autotest)
     solution: str | None = None                # referencyjny kod (autotest testow)

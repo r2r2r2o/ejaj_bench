@@ -22,9 +22,20 @@ Poziom E (easy). Plik wygenerowany w podziale P3
 """
 from __future__ import annotations
 
-from localbench.tasks import matches, Task, register
+import re
+
+from localbench.answer_fields import presentation_text
+from localbench.tasks import Task, register
 
 EN_SYSTEM = "You are a precise English-language assistant. Answer only what is asked, in English."
+
+
+def _eval_choice(text: str, _ref: str) -> tuple[float, str]:
+    body = presentation_text(text).casefold()
+    if re.fullmatch(r'1\)\s*affect[ \t]*(?:[,;]|\n)\s*2\)\s*effect\.?', body):
+        return 1.0, "both word choices are correct"
+    return 0.0, "expected one word choice per numbered blank, with no extra answer"
+
 
 _T: list[Task] = [
     Task(
@@ -36,7 +47,7 @@ _T: list[Task] = [
             "Format: `1) ..., 2) ...`."
         ),
         max_tokens=200,
-        evaluator=matches(r"1\)\s*affect[\s\S]*2\)\s*effect"),
+        evaluator=_eval_choice,
         expect="1) affect, 2) effect",
     )
 ]

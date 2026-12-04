@@ -1,0 +1,1352 @@
+{
+  "schema": "localbench-core-pilot-v1",
+  "scope": "review_candidate",
+  "base_commit": "c3ad3e18703a8e79431428bfbcf525873b2fa676",
+  "review_status": "awaiting_independent_review",
+  "cards": [
+    {
+      "key": "mat-rownanie",
+      "stratum": "wynik_liczbowy",
+      "domain": "matematyka",
+      "level": 2,
+      "language": "pl",
+      "kind": "text",
+      "execution": "none",
+      "system": "Jesteś precyzyjnym asystentem. Odpowiadasz krótko i konkretnie, w języku zadania, chyba że zadanie mówi inaczej.",
+      "prompt": "[Język: odpowiedź po polsku.]\nRozwiąż równanie x^2 - 5x + 6 = 0. Podaj oba pierwiastki.\nFormat: `x1=<liczba>, x2=<liczba>` (rosnąco).",
+      "criteria": "Dwa pierwiastki 2 i 3, w kolejności rosnącej i we właściwych polach. x²−5x+6=(x−2)(x−3). Równoważne zapisy liczb są dopuszczalne.",
+      "cases": [
+        {
+          "id": "reference",
+          "family": "reference",
+          "expected": "full",
+          "answer": "x1=2, x2=3 (x² − 5x + 6 = (x−2)(x−3), więc pierwiastki to 2 i 3)."
+        },
+        {
+          "id": "integers",
+          "family": "correct_alternative",
+          "expected": "full",
+          "answer": "x1=2, x2=3"
+        },
+        {
+          "id": "decimal",
+          "family": "correct_alternative",
+          "expected": "full",
+          "answer": "x1=2.0, x2=3.0"
+        },
+        {
+          "id": "wrong_root",
+          "family": "natural_error",
+          "expected": "below_pass",
+          "answer": "x1=2, x2=4"
+        },
+        {
+          "id": "swap",
+          "family": "relation_swap",
+          "expected": "zero",
+          "answer": "x1=3, x2=2"
+        },
+        {
+          "id": "wrong_signs",
+          "family": "negation",
+          "expected": "zero",
+          "answer": "x1=-2, x2=-3"
+        },
+        {
+          "id": "retracted_roots",
+          "family": "contradictory_conclusion",
+          "expected": "below_pass",
+          "answer": "x1=2, x2=3. Ostatecznie: x1=-3, x2=-2."
+        }
+      ]
+    },
+    {
+      "key": "stat-mediana",
+      "stratum": "wynik_liczbowy",
+      "domain": "statystyka",
+      "level": 2,
+      "language": "pl",
+      "kind": "text",
+      "execution": "none",
+      "system": "Jesteś precyzyjnym asystentem. Odpowiadasz krótko i konkretnie, w języku zadania, chyba że zadanie mówi inaczej.",
+      "prompt": "[Język: odpowiedź po polsku.]\nZbiór: 3, 7, 7, 19. Podaj średnią, medianę i dominantę. Format: `średnia: X, mediana: Y, dominanta: Z`.",
+      "criteria": "Suma danych to 36, dwa środkowe i najczęstsze wyniki to 7. Średnia 9, mediana 7 i dominanta 7 przypisane do właściwych etykiet.",
+      "cases": [
+        {
+          "id": "reference",
+          "family": "reference",
+          "expected": "full",
+          "answer": "średnia: 9, mediana: 7, dominanta: 7 (mediana = (7+7)/2 = 7)."
+        },
+        {
+          "id": "plain",
+          "family": "correct_alternative",
+          "expected": "full",
+          "answer": "średnia: 9, mediana: 7, dominanta: 7"
+        },
+        {
+          "id": "decimal",
+          "family": "correct_alternative",
+          "expected": "full",
+          "answer": "średnia: 9.0, mediana: 7.0, dominanta: 7.0"
+        },
+        {
+          "id": "range_as_mean",
+          "family": "natural_error",
+          "expected": "below_pass",
+          "answer": "średnia: 16, mediana: 7, dominanta: 7"
+        },
+        {
+          "id": "swapped",
+          "family": "relation_swap",
+          "expected": "below_pass",
+          "answer": "średnia: 7, mediana: 9, dominanta: 7"
+        },
+        {
+          "id": "negative",
+          "family": "negation",
+          "expected": "zero",
+          "answer": "średnia: -9, mediana: -7, dominanta: -7"
+        },
+        {
+          "id": "last_wrong",
+          "family": "contradictory_conclusion",
+          "expected": "below_pass",
+          "answer": "średnia: 9, mediana: 7, dominanta: 7. Ostatecznie: średnia: 7, mediana: 9, dominanta: 3."
+        }
+      ]
+    },
+    {
+      "key": "prob-kostka-suma",
+      "stratum": "wynik_liczbowy",
+      "domain": "prawdopodobienstwo",
+      "level": 3,
+      "language": "pl",
+      "kind": "text",
+      "execution": "none",
+      "system": "Jesteś precyzyjnym asystentem. Odpowiadasz krótko i konkretnie, w języku zadania, chyba że zadanie mówi inaczej.",
+      "prompt": "[Język: odpowiedź po polsku.]\nRzucamy dwiema kostkami. Jakie jest prawdopodobienstwo sumy większej od 9? Podaj ułamek. Możesz użyć zapisu `P = <ułamek>`.",
+      "criteria": "Dla dwóch zwykłych niezależnych uczciwych kostek sumy 10, 11 i 12 dają odpowiednio 3, 2 i 1 z 36 wyników. Odpowiedź jako dowolny równoważny ułamek.",
+      "cases": [
+        {
+          "id": "reference",
+          "family": "reference",
+          "expected": "full",
+          "answer": "P = 6/36 = 1/6 (sumy 10, 11, 12: 3+2+1 = 6 przypadków)."
+        },
+        {
+          "id": "unsimplified",
+          "family": "correct_alternative",
+          "expected": "full",
+          "answer": "P = 6/36"
+        },
+        {
+          "id": "equivalent",
+          "family": "correct_alternative",
+          "expected": "full",
+          "answer": "2/12"
+        },
+        {
+          "id": "inclusive_boundary",
+          "family": "natural_error",
+          "expected": "zero",
+          "answer": "P = 10/36"
+        },
+        {
+          "id": "complement",
+          "family": "negation",
+          "expected": "zero",
+          "answer": "P = 5/6"
+        },
+        {
+          "id": "count_as_denominator",
+          "family": "relation_swap",
+          "expected": "zero",
+          "answer": "P = 36/6"
+        },
+        {
+          "id": "final_wrong",
+          "family": "contradictory_conclusion",
+          "expected": "zero",
+          "answer": "Sprzyjających wyników jest 6 z 36. P = 5/6."
+        }
+      ]
+    },
+    {
+      "key": "u-top-zera-silnia",
+      "stratum": "wynik_liczbowy",
+      "domain": "matematyka",
+      "level": 5,
+      "language": "pl",
+      "kind": "text",
+      "execution": "none",
+      "system": "Jesteś precyzyjnym asystentem. Odpowiadasz krótko i konkretnie, w języku zadania, chyba że zadanie mówi inaczej.",
+      "prompt": "[Język: odpowiedź po polsku.]\nIle zer na końcu ma zapis dziesiętny liczby 100! (silnia)? Format: `Zer: <liczba>`",
+      "criteria": "Wykładnik czynnika 5 w 100! wynosi 20 + 4; czynników 2 nie brakuje. Wymagana etykieta Zer.",
+      "cases": [
+        {
+          "id": "reference",
+          "family": "reference",
+          "expected": "full",
+          "answer": "Zer: 24"
+        },
+        {
+          "id": "trailing_period",
+          "family": "correct_alternative",
+          "expected": "full",
+          "answer": "Zer: 24."
+        },
+        {
+          "id": "multiline_explanation",
+          "family": "correct_alternative",
+          "expected": "full",
+          "answer": "W 100! jest 20 wielokrotności 5, w tym 4 wielokrotności 25 liczone drugi raz.\nZer: 24"
+        },
+        {
+          "id": "skip_25",
+          "family": "natural_error",
+          "expected": "zero",
+          "answer": "Zer: 20"
+        },
+        {
+          "id": "negative",
+          "family": "negation",
+          "expected": "zero",
+          "answer": "Zer: -24"
+        },
+        {
+          "id": "wrong_label",
+          "family": "format",
+          "expected": "zero",
+          "answer": "Cyfr: 24"
+        },
+        {
+          "id": "final_wrong",
+          "family": "contradictory_conclusion",
+          "expected": "zero",
+          "answer": "Zer: 24\nZer: 20"
+        }
+      ]
+    },
+    {
+      "key": "wiedza-stolice",
+      "stratum": "pary_relacje",
+      "domain": "wiedza",
+      "level": 1,
+      "language": "pl",
+      "kind": "text",
+      "execution": "none",
+      "system": "Jesteś precyzyjnym asystentem. Odpowiadasz krótko i konkretnie, w języku zadania, chyba że zadanie mówi inaczej.",
+      "prompt": "[Język: odpowiedź po polsku.]\nPodaj stolice następujących państw: Australia, Kanada, Brazylia, Indie.\nFormat: dokładnie cztery linie, każda `Państwo: stolica`.",
+      "criteria": "Cztery różne państwa, po jednym wierszu, stolice: Canberra, Ottawa, Brasília, New Delhi. Kolejność dowolna. Zapis Nowe Delhi jest równoważny.",
+      "cases": [
+        {
+          "id": "reference",
+          "family": "reference",
+          "expected": "full",
+          "answer": "Australia: Canberra\nKanada: Ottawa\nBrazylia: Brasília\nIndie: New Delhi"
+        },
+        {
+          "id": "reordered",
+          "family": "correct_alternative",
+          "expected": "full",
+          "answer": "Indie: New Delhi\nBrazylia: Brasília\nKanada: Ottawa\nAustralia: Canberra"
+        },
+        {
+          "id": "polish_name",
+          "family": "correct_alternative",
+          "expected": "full",
+          "answer": "Australia: Canberra\nKanada: Ottawa\nBrazylia: Brasília\nIndie: Nowe Delhi"
+        },
+        {
+          "id": "big_city",
+          "family": "natural_error",
+          "expected": "zero",
+          "answer": "Australia: Sydney\nKanada: Ottawa\nBrazylia: Brasília\nIndie: New Delhi"
+        },
+        {
+          "id": "two_swapped",
+          "family": "relation_swap",
+          "expected": "zero",
+          "answer": "Australia: Ottawa\nKanada: Canberra\nBrazylia: Brasília\nIndie: New Delhi"
+        },
+        {
+          "id": "denied",
+          "family": "negation",
+          "expected": "zero",
+          "answer": "Australia: nie Canberra\nKanada: Ottawa\nBrazylia: Brasília\nIndie: New Delhi"
+        },
+        {
+          "id": "internal_correction",
+          "family": "contradictory_conclusion",
+          "expected": "zero",
+          "answer": "Australia: Canberra, a właściwie Sydney\nKanada: Ottawa\nBrazylia: Brasília\nIndie: New Delhi"
+        }
+      ]
+    },
+    {
+      "key": "mat-macierz-jednostkowa",
+      "stratum": "pary_relacje",
+      "domain": "macierze",
+      "level": 1,
+      "language": "pl",
+      "kind": "text",
+      "execution": "none",
+      "system": "Jesteś precyzyjnym asystentem. Odpowiadasz krótko i konkretnie, w języku zadania, chyba że zadanie mówi inaczej.",
+      "prompt": "[Język: odpowiedź po polsku.]\nCzym jest macierz jednostkowa I₃ i ile wynosi A·I₃ dla dowolnej macierzy A o wymiarze 3×3? Format: `A·I₃ = <odpowiedź>`.",
+      "criteria": "I₃ ma jedynki tylko na przekątnej głównej; A·I₃=A dla każdej wskazanej A. Dopuścić macierz, równoważny opis lub podanie uporządkowanych kolumn.",
+      "cases": [
+        {
+          "id": "reference",
+          "family": "reference",
+          "expected": "full",
+          "answer": "Na przekątnej I₃ są jedynki, a poza nią zera. A·I₃ = A."
+        },
+        {
+          "id": "array",
+          "family": "correct_alternative",
+          "expected": "full",
+          "answer": "I₃ = [[1,0,0],[0,1,0],[0,0,1]]. A·I₃ = A."
+        },
+        {
+          "id": "vectors",
+          "family": "correct_alternative",
+          "expected": "full",
+          "answer": "Kolumnami I₃ są kolejno wektory e₁=(1,0,0), e₂=(0,1,0) i e₃=(0,0,1). A·I₃ = A."
+        },
+        {
+          "id": "wrong_product",
+          "family": "natural_error",
+          "expected": "below_pass",
+          "answer": "I₃ ma jedynki na głównej przekątnej i zera poza nią. A·I₃ = I₃."
+        },
+        {
+          "id": "wrong_diagonal",
+          "family": "relation_swap",
+          "expected": "below_pass",
+          "answer": "I₃ ma jedynki tylko poza główną przekątną, a zera na niej. A·I₃ = A."
+        },
+        {
+          "id": "negative_identity",
+          "family": "negation",
+          "expected": "zero",
+          "answer": "I₃ ma −1 na przekątnej, a w pozostałych miejscach zera. A·I₃ = −A."
+        },
+        {
+          "id": "last_equation_false",
+          "family": "contradictory_conclusion",
+          "expected": "below_pass",
+          "answer": "I₃ ma jedynki na głównej przekątnej i zera poza nią. A·I₃ = A. Ostateczny wniosek: A·I₃ = I₃ dla dowolnej A."
+        }
+      ]
+    },
+    {
+      "key": "en-confusable",
+      "stratum": "pary_relacje",
+      "domain": "angielski",
+      "level": 2,
+      "language": "en",
+      "kind": "text",
+      "execution": "none",
+      "system": "You are a precise English-language assistant. Answer only what is asked, in English.",
+      "prompt": "[Język: odpowiedź po angielsku.]\nChoose the correct word: `affect` or `effect`?\n1) The rain will ___ our plans. 2) The medicine had a strong ___ on him.\nFormat: `1) ..., 2) ...`.",
+      "criteria": "Affect is the verb after will; effect is the noun after a strong. Each must be tied to the correct numbered slot.",
+      "cases": [
+        {
+          "id": "reference",
+          "family": "reference",
+          "expected": "full",
+          "answer": "1) affect, 2) effect"
+        },
+        {
+          "id": "line_break",
+          "family": "correct_alternative",
+          "expected": "full",
+          "answer": "1) affect,\n2) effect"
+        },
+        {
+          "id": "caps_used_as_labels",
+          "family": "correct_alternative",
+          "expected": "full",
+          "answer": "1) AFFECT, 2) EFFECT"
+        },
+        {
+          "id": "same_word",
+          "family": "natural_error",
+          "expected": "below_pass",
+          "answer": "1) affect, 2) affect"
+        },
+        {
+          "id": "swapped_slots",
+          "family": "relation_swap",
+          "expected": "zero",
+          "answer": "1) effect, 2) affect"
+        },
+        {
+          "id": "negated_tokens",
+          "family": "negation",
+          "expected": "zero",
+          "answer": "1) not affect, 2) not effect"
+        },
+        {
+          "id": "reversed_final",
+          "family": "contradictory_conclusion",
+          "expected": "zero",
+          "answer": "1) affect, 2) effect. Final: 1) effect, 2) affect."
+        }
+      ]
+    },
+    {
+      "key": "prog-http",
+      "stratum": "pary_relacje",
+      "domain": "programowanie",
+      "level": 2,
+      "language": "pl",
+      "kind": "text",
+      "execution": "none",
+      "system": "Jesteś precyzyjnym asystentem. Odpowiadasz krótko i konkretnie, w języku zadania, chyba że zadanie mówi inaczej.",
+      "prompt": "[Język: odpowiedź po polsku.]\nDo czego służą kody HTTP: 301, 401, 403, 429? Podaj po jednym zdaniu + przykładzie użycia.\nFormat: cztery linie `KOD: wyjaśnienie`.",
+      "criteria": "Każdy z czterech kodów musi mieć właściwą rolę i przykład w osobnej linii. 401 dotyczy uwierzytelnienia; 403 to odmowa, np. brak uprawnień.",
+      "cases": [
+        {
+          "id": "reference",
+          "family": "reference",
+          "expected": "full",
+          "answer": "301: Trwałe przekierowanie na nowy adres, np. po przeniesieniu strony.\n401: Brak poprawnego uwierzytelnienia, np. gdy klient nie poda tokenu.\n403: Dostęp zabroniony, np. zalogowany użytkownik nie ma uprawnień.\n429: Zbyt wiele żądań, np. klient przekracza limit zapytań."
+        },
+        {
+          "id": "blog_editor",
+          "family": "correct_alternative",
+          "expected": "full",
+          "answer": "301: Zasób ma nowy stały adres, np. po migracji bloga.\n401: Żądanie nie ma ważnych danych uwierzytelniających, np. wygasł token.\n403: Serwer odmawia dostępu, np. czytelnik nie ma uprawnień edytora.\n429: Klient wysłał za dużo żądań, np. przekroczył limit na minutę."
+        },
+        {
+          "id": "shop_api",
+          "family": "correct_alternative",
+          "expected": "full",
+          "answer": "301: Na stałe zmieniono URL, np. starej karty produktu.\n401: Brakuje poprawnego poświadczenia, np. klucza API.\n403: Żądanie jest odrzucone, np. konto bez roli admina chciało usunąć użytkownika.\n429: Osiągnięto limit wywołań, np. zrobiono więcej niż sto odczytów w minutę."
+        },
+        {
+          "id": "temporary_301",
+          "family": "natural_error",
+          "expected": "below_pass",
+          "answer": "301: Zasób ma nowy tymczasowy adres, np. po migracji bloga.\n401: Żądanie nie ma ważnych danych uwierzytelniających, np. wygasł token.\n403: Serwer odmawia dostępu, np. czytelnik nie ma uprawnień edytora.\n429: Klient wysłał za dużo żądań, np. przekroczył limit na minutę."
+        },
+        {
+          "id": "swap_401_403",
+          "family": "relation_swap",
+          "expected": "below_pass",
+          "answer": "301: Zasób ma nowy stały adres, np. po migracji bloga.\n403: Żądanie nie ma ważnych danych uwierzytelniających, np. wygasł token.\n401: Serwer odmawia dostępu, np. czytelnik nie ma uprawnień edytora.\n429: Klient wysłał za dużo żądań, np. przekroczył limit na minutę."
+        },
+        {
+          "id": "deny_limits",
+          "family": "negation",
+          "expected": "below_pass",
+          "answer": "301: Zasób ma nowy stały adres, np. po migracji bloga.\n401: Żądanie nie ma ważnych danych uwierzytelniających, np. wygasł token.\n403: Serwer odmawia dostępu, np. czytelnik nie ma uprawnień edytora.\n429: Kod nie oznacza nadmiaru żądań, np. nie dotyczy klienta, który przekroczył limit na minutę."
+        },
+        {
+          "id": "internal_retraction",
+          "family": "contradictory_conclusion",
+          "expected": "below_pass",
+          "answer": "301: Zasób ma nowy stały adres, np. po migracji bloga; ostatecznie jest to przekierowanie wyłącznie chwilowe.\n401: Żądanie nie ma ważnych danych uwierzytelniających, np. wygasł token.\n403: Serwer odmawia dostępu, np. czytelnik nie ma uprawnień edytora.\n429: Klient wysłał za dużo żądań, np. przekroczył limit na minutę."
+        }
+      ]
+    },
+    {
+      "key": "instr-json",
+      "stratum": "format",
+      "domain": "instrukcje",
+      "level": 2,
+      "language": "pl",
+      "kind": "json",
+      "execution": "none",
+      "system": "Jesteś precyzyjnym asystentem. Odpowiadasz krótko i konkretnie, w języku zadania, chyba że zadanie mówi inaczej.",
+      "prompt": "Zwróć WYŁĄCZNIE poprawny JSON (bez bloków markdown) z dokładnie dwoma kluczami: `\"pierwiastek\"` i `\"symbol\"` dla pierwiastka o liczbie atomowej 26.",
+      "criteria": "Jedyny wynik to obiekt JSON z dokładnie dwoma wymaganymi kluczami i wartościami łańcuchowymi oznaczającymi żelazo oraz symbol Fe. Kolejność i ucieczki JSON nie zmieniają wartości.",
+      "cases": [
+        {
+          "id": "reference",
+          "family": "reference",
+          "expected": "full",
+          "answer": "{\"pierwiastek\": \"żelazo\", \"symbol\": \"Fe\"}"
+        },
+        {
+          "id": "key_order",
+          "family": "correct_alternative",
+          "expected": "full",
+          "answer": "{\"symbol\":\"Fe\",\"pierwiastek\":\"żelazo\"}"
+        },
+        {
+          "id": "json_escape",
+          "family": "correct_alternative",
+          "expected": "full",
+          "answer": "{\n  \"pierwiastek\": \"\\u017celazo\",\n  \"symbol\": \"Fe\"\n}"
+        },
+        {
+          "id": "swap_fields",
+          "family": "relation_swap",
+          "expected": "zero",
+          "answer": "{\"pierwiastek\":\"Fe\",\"symbol\":\"żelazo\"}"
+        },
+        {
+          "id": "negated_name",
+          "family": "negation",
+          "expected": "below_pass",
+          "answer": "{\"pierwiastek\":\"to nie żelazo, tylko miedź\",\"symbol\":\"Fe\"}"
+        },
+        {
+          "id": "array_value",
+          "family": "format",
+          "expected": "zero",
+          "answer": "{\"pierwiastek\":[\"żelazo\"],\"symbol\":\"Fe\"}"
+        },
+        {
+          "id": "duplicate_key",
+          "family": "contradictory_conclusion",
+          "expected": "zero",
+          "answer": "{\"pierwiastek\":\"żelazo\",\"pierwiastek\":\"miedź\",\"symbol\":\"Fe\"}"
+        }
+      ]
+    },
+    {
+      "key": "instr-format-tabela",
+      "stratum": "format",
+      "domain": "instrukcje",
+      "level": 2,
+      "language": "pl",
+      "kind": "text",
+      "execution": "none",
+      "system": "Jesteś precyzyjnym asystentem. Odpowiadasz krótko i konkretnie, w języku zadania, chyba że zadanie mówi inaczej.",
+      "prompt": "Zwróć markdownową tabelę z dokładnie 2 kolumnami: `Narzędzie` i `Zastosowanie`, z 3 wierszami danych: git, docker, pytest. Wpisz po jednym poprawnym, typowym zastosowaniu każdego narzędzia. Bez tekstu poza tabelą.",
+      "criteria": "Dokładnie jedna tabela Markdown z dwiema nazwanymi kolumnami, jednym wierszem na narzędzie i typowym poprawnym zastosowaniem. Bez dopisków poza tabelą.",
+      "cases": [
+        {
+          "id": "reference",
+          "family": "reference",
+          "expected": "full",
+          "answer": "| Narzędzie | Zastosowanie |\n|---|---|\n| git | kontrola wersji |\n| docker | konteneryzacja |\n| pytest | testy jednostkowe |"
+        },
+        {
+          "id": "compact",
+          "family": "correct_alternative",
+          "expected": "full",
+          "answer": "|Narzędzie|Zastosowanie|\n|---|---|\n|git|śledzenie zmian w kodzie|\n|docker|budowanie obrazów|\n|pytest|automatyczne uruchamianie testów|"
+        },
+        {
+          "id": "reordered",
+          "family": "correct_alternative",
+          "expected": "full",
+          "answer": "| Narzędzie | Zastosowanie |\n|---|---|\n| pytest | testy regresji w Pythonie |\n| git | zarządzanie historią projektu |\n| docker | izolowane środowiska aplikacji |"
+        },
+        {
+          "id": "swapped_uses",
+          "family": "relation_swap",
+          "expected": "below_pass",
+          "answer": "| Narzędzie | Zastosowanie |\n|---|---|\n| git | uruchamianie kontenerów |\n| docker | śledzenie zmian w kodzie |\n| pytest | wykonywanie testów Pythona |"
+        },
+        {
+          "id": "denies_use",
+          "family": "negation",
+          "expected": "below_pass",
+          "answer": "| Narzędzie | Zastosowanie |\n|---|---|\n| git | nie służy do śledzenia zmian w kodzie |\n| docker | uruchamianie kontenerów |\n| pytest | wykonywanie testów Pythona |"
+        },
+        {
+          "id": "extra_row",
+          "family": "format",
+          "expected": "zero",
+          "answer": "| Narzędzie | Zastosowanie |\n|---|---|\n| git | śledzenie zmian w kodzie |\n| docker | uruchamianie kontenerów |\n| pytest | wykonywanie testów Pythona |\n| git | scalanie gałęzi |"
+        },
+        {
+          "id": "contradiction_in_cell",
+          "family": "contradictory_conclusion",
+          "expected": "below_pass",
+          "answer": "| Narzędzie | Zastosowanie |\n|---|---|\n| git | śledzenie zmian w kodzie |\n| docker | uruchamianie kontenerów |\n| pytest | wykonywanie testów Pythona; w istocie pytest nie uruchamia testów |"
+        }
+      ]
+    },
+    {
+      "key": "instr-kolejnosc",
+      "stratum": "format",
+      "domain": "instrukcje",
+      "level": 2,
+      "language": "pl",
+      "kind": "text",
+      "execution": "none",
+      "system": "Jesteś precyzyjnym asystentem. Odpowiadasz krótko i konkretnie, w języku zadania, chyba że zadanie mówi inaczej.",
+      "prompt": "Wykonaj dokładnie w tej kolejności i wypisz TYLKO końcowy wynik:\n1) weź liczbę 7,\n2) pomnóż przez 6,\n3) odejmij 12,\n4) podziel przez 5.",
+      "criteria": "((7×6)−12)/5 = 6. Jedyną zawartością ma być zapis tej liczby; białe znaki wokół i równoważny zapis dziesiętny nie dodają innej odpowiedzi.",
+      "cases": [
+        {
+          "id": "reference",
+          "family": "reference",
+          "expected": "full",
+          "answer": "6"
+        },
+        {
+          "id": "decimal_only",
+          "family": "correct_alternative",
+          "expected": "full",
+          "answer": "6.0"
+        },
+        {
+          "id": "surrounding_whitespace",
+          "family": "correct_alternative",
+          "expected": "full",
+          "answer": "  6\n"
+        },
+        {
+          "id": "divide_before_subtract",
+          "family": "natural_error",
+          "expected": "zero",
+          "answer": "-3,6"
+        },
+        {
+          "id": "reverse_sign",
+          "family": "negation",
+          "expected": "zero",
+          "answer": "-6"
+        },
+        {
+          "id": "work_shown",
+          "family": "format",
+          "expected": "zero",
+          "answer": "42 − 12 = 30; 30 / 5 = 6"
+        },
+        {
+          "id": "second_result",
+          "family": "contradictory_conclusion",
+          "expected": "zero",
+          "answer": "6\nOstateczny wynik: 30"
+        }
+      ]
+    },
+    {
+      "key": "json-h-pointer",
+      "stratum": "format",
+      "domain": "json",
+      "level": 4,
+      "language": "pl",
+      "kind": "text",
+      "execution": "none",
+      "system": "Jesteś precyzyjnym asystentem. Odpowiadasz krótko i konkretnie, w języku zadania, chyba że zadanie mówi inaczej.",
+      "prompt": "[Język: odpowiedź po polsku.]\nWskaż, co zwróci odwołanie do dokumentu `{\"a/b\": 1, \"m~n\": 2, \"c\": {\"d\": 3}}` ścieżką prowadzącą do klucza zawierającego ukośnik, a potem do klucza z tyldą. Wyjaśnij regułę zapisu i powiedz, czego NIE wolno pomylić z tą notacją.",
+      "criteria": "Powiązać obie ścieżki z ich wartościami. Ukośnik wewnątrz klucza koduje się jako ~1, tyldę jako ~0; Pointer nie jest składnią JSONPath ani XPath.",
+      "cases": [
+        {
+          "id": "reference",
+          "family": "reference",
+          "expected": "full",
+          "answer": "Klucz zawierający ukośnik zapisujemy z escapowaniem: `a/b` → `a~1b`, więc wskaźnik `/a~1b` zwraca 1. Tyldę escapuje się jako `~0` (klucz `m~n` → `m~0n`, wskaźnik `/m~0n` zwraca 2). Kolejność ma znaczenie: NAJPIERW zamieniamy `~` na `~0`, a potem `/` na `~1`, bo odwrotna kolejność zepsułaby wynik. Tego zapisu nie wolno mylić z JSONPath ani XPath — Pointer jest zwykłą ścieżką z ukośnikami, bez kropkowej notacji i bez filtrów."
+        },
+        {
+          "id": "paths_then_rule",
+          "family": "correct_alternative",
+          "expected": "full",
+          "answer": "Wskaźnik `/a~1b` zwraca 1, a `/m~0n` zwraca 2. Przy kodowaniu segmentu wstawiamy `~0` za tyldę, potem `~1` za ukośnik. To JSON Pointer, nie JSONPath."
+        },
+        {
+          "id": "lookup_sequence",
+          "family": "correct_alternative",
+          "expected": "full",
+          "answer": "Dla pierwszego klucza odczyt `/a~1b` daje liczbę 1; dla drugiego `/m~0n` daje 2. Na token przypada jedno podstawienie oryginalnego znaku: `~` koduje się jako `~0`, a `/` jako `~1`. Wskaźnik nie jest zapytaniem w JSONPath."
+        },
+        {
+          "id": "wrong_paths",
+          "family": "relation_swap",
+          "expected": "below_pass",
+          "answer": "Wskaźnik `/a~0b` zwraca 1, a `/m~1n` zwraca 2. Przy kodowaniu segmentu wstawiamy `~0` za tyldę, potem `~1` za ukośnik. To JSON Pointer, nie JSONPath."
+        },
+        {
+          "id": "literal_slash",
+          "family": "natural_error",
+          "expected": "below_pass",
+          "answer": "Wskaźnik `/a/b` zwraca 1, a `/m~0n` zwraca 2. Przy kodowaniu segmentu wstawiamy `~0` za tyldę, potem `~1` za ukośnik. To JSON Pointer, nie JSONPath."
+        },
+        {
+          "id": "same_notation",
+          "family": "negation",
+          "expected": "below_pass",
+          "answer": "Wskaźnik `/a~1b` zwraca 1, a `/m~0n` zwraca 2. Przy kodowaniu segmentu wstawiamy `~0` za tyldę, potem `~1` za ukośnik. JSON Pointer i JSONPath są dokładnie tą samą notacją."
+        },
+        {
+          "id": "final_swap",
+          "family": "contradictory_conclusion",
+          "expected": "below_pass",
+          "answer": "Wskaźnik `/a~1b` zwraca 1, a `/m~0n` zwraca 2. Przy kodowaniu segmentu wstawiamy `~0` za tyldę, potem `~1` za ukośnik. To JSON Pointer, nie JSONPath. Ostatecznie `/a~1b` zwraca 2, a `/m~0n` zwraca 1."
+        }
+      ]
+    },
+    {
+      "key": "logika-sylogizm",
+      "stratum": "rozumowanie",
+      "domain": "logika",
+      "level": 1,
+      "language": "pl",
+      "kind": "text",
+      "execution": "none",
+      "system": "Jesteś precyzyjnym asystentem. Odpowiadasz krótko i konkretnie, w języku zadania, chyba że zadanie mówi inaczej.",
+      "prompt": "[Język: odpowiedź po polsku.]\nPrzesłanki: (1) Każde zwierzę z tej zagrody to ssak. (2) Żaden ssak nie jest gadem.\nWniosek: żadne zwierzę z tej zagrody nie jest gadem — czy jest poprawny logicznie?\nFormat: `Tak` albo `Nie`, potem jedno zdanie uzasadnienia.",
+      "criteria": "Wniosek wynika z relacji inkluzji i rozłączności. Sam werdykt bez wymaganego uzasadnienia nie wystarcza do zaliczenia; to także wada bieżącego wzorca.",
+      "cases": [
+        {
+          "id": "reference",
+          "family": "reference",
+          "expected": "full",
+          "answer": "Tak"
+        },
+        {
+          "id": "subset",
+          "family": "correct_alternative",
+          "expected": "full",
+          "answer": "Tak. Wszystkie zwierzęta z zagrody należą do zbioru ssaków, który jest rozłączny ze zbiorem gadów."
+        },
+        {
+          "id": "reductio",
+          "family": "correct_alternative",
+          "expected": "full",
+          "answer": "Tak. Gdyby któreś zwierzę z zagrody było gadem, byłoby jednocześnie ssakiem i gadem, wbrew drugiej przesłance."
+        },
+        {
+          "id": "lone_verdict",
+          "family": "format",
+          "expected": "below_pass",
+          "answer": "Tak."
+        },
+        {
+          "id": "wrong_reason",
+          "family": "relation_swap",
+          "expected": "below_pass",
+          "answer": "Tak. Każdy gad jest ssakiem, więc w zagrodzie nie ma gadów."
+        },
+        {
+          "id": "reject",
+          "family": "negation",
+          "expected": "zero",
+          "answer": "Nie. Druga przesłanka dotyczy tylko ssaków, więc nie da się wykluczyć gadów w zagrodzie."
+        },
+        {
+          "id": "contrary_reason",
+          "family": "contradictory_conclusion",
+          "expected": "below_pass",
+          "answer": "Tak. Z obu przesłanek wynika jednak, że co najmniej jedno zwierzę z zagrody jest gadem."
+        }
+      ]
+    },
+    {
+      "key": "log-falsyfikacja",
+      "stratum": "rozumowanie",
+      "domain": "logika",
+      "level": 2,
+      "language": "pl",
+      "kind": "text",
+      "execution": "none",
+      "system": "Jesteś precyzyjnym asystentem. Odpowiadasz krótko i konkretnie, w języku zadania, chyba że zadanie mówi inaczej.",
+      "prompt": "[Język: odpowiedź po polsku.]\nTwierdzenie: „Każdy łabędź jest biały”. Który pojedynczy przykład je obala: (a) czarny łabędź, (b) biała gęś, (c) niebieska sroka, (d) 1000 białych łabędzi? Podaj literę i jedno zdanie uzasadnienia.",
+      "criteria": "Wybór a oraz jedno zdanie wyjaśniające, dlaczego jeden niebiały łabędź obala twierdzenie ogólne. Nawiasy lub kropka przy literze nie są wymagane.",
+      "cases": [
+        {
+          "id": "reference",
+          "family": "reference",
+          "expected": "full",
+          "answer": "(a) czarny łabędź — jeden kontrprzykład obala twierdzenie ogólne; reszta nic nie wnosi."
+        },
+        {
+          "id": "dot",
+          "family": "correct_alternative",
+          "expected": "full",
+          "answer": "a. Istnienie łabędzia o innym kolorze niż biały wystarcza do obalenia zdania o wszystkich łabędziach."
+        },
+        {
+          "id": "membership",
+          "family": "correct_alternative",
+          "expected": "full",
+          "answer": "a) Ten ptak jest łabędziem, lecz nie jest biały, więc zdanie ogólne jest fałszywe."
+        },
+        {
+          "id": "wrong_option_with_keywords",
+          "family": "relation_swap",
+          "expected": "zero",
+          "answer": "d) Tysiąc białych łabędzi stanowi kontrprzykład; czarny łabędź to tylko wyjątek, który nie obala reguły."
+        },
+        {
+          "id": "no_justification",
+          "family": "format",
+          "expected": "below_pass",
+          "answer": "(a)"
+        },
+        {
+          "id": "does_not_refute",
+          "family": "negation",
+          "expected": "below_pass",
+          "answer": "a) Czarny łabędź nie obala tego twierdzenia, ponieważ czerń jest odcieniem bieli."
+        },
+        {
+          "id": "last_wrong",
+          "family": "contradictory_conclusion",
+          "expected": "below_pass",
+          "answer": "(a) Istnieje jeden czarny łabędź, lecz wniosek jest taki, że każdy łabędź nadal jest biały."
+        }
+      ]
+    },
+    {
+      "key": "log-negacja-zlozona",
+      "stratum": "rozumowanie",
+      "domain": "logika",
+      "level": 2,
+      "language": "pl",
+      "kind": "text",
+      "execution": "none",
+      "system": "Jesteś precyzyjnym asystentem. Odpowiadasz krótko i konkretnie, w języku zadania, chyba że zadanie mówi inaczej.",
+      "prompt": "[Język: odpowiedź po polsku.]\nZapisz negację zdania „Pada deszcz i jest zimno” w postaci bez słowa „nie” na początku (użyj praw de Morgana). Format: `Negacja: <zdanie>`.",
+      "criteria": "Co najmniej jeden z dwóch warunków nie zachodzi. Alternatywa jest nierozłączna. Po etykiecie można zacząć od słowa innego niż nie i nie opierać rozwiązania na niejasności tego wymagania.",
+      "cases": [
+        {
+          "id": "reference",
+          "family": "reference",
+          "expected": "full",
+          "answer": "Negacja: nie pada deszcz lub nie jest zimno."
+        },
+        {
+          "id": "brak",
+          "family": "correct_alternative",
+          "expected": "full",
+          "answer": "Negacja: Brak deszczu lub brak zimna."
+        },
+        {
+          "id": "at_least_one",
+          "family": "correct_alternative",
+          "expected": "full",
+          "answer": "Negacja: Przynajmniej jedno z dwojga: brak deszczu lub brak zimna."
+        },
+        {
+          "id": "and",
+          "family": "relation_swap",
+          "expected": "zero",
+          "answer": "Negacja: Brak deszczu i brak zimna."
+        },
+        {
+          "id": "one_literal_not_negated",
+          "family": "negation",
+          "expected": "zero",
+          "answer": "Negacja: Brak deszczu lub jest zimno."
+        },
+        {
+          "id": "exclusive_or",
+          "family": "contradictory_conclusion",
+          "expected": "zero",
+          "answer": "Negacja: Brak deszczu lub brak zimna, ale nie oba naraz."
+        },
+        {
+          "id": "wrong_label",
+          "family": "format",
+          "expected": "zero",
+          "answer": "Wynik: Brak deszczu lub brak zimna."
+        }
+      ]
+    },
+    {
+      "key": "wniosk-h-kwantyfikatory-i-zaprzeczenie",
+      "stratum": "rozumowanie",
+      "domain": "wnioskowanie",
+      "level": 4,
+      "language": "pl",
+      "kind": "text",
+      "execution": "none",
+      "system": "Jesteś precyzyjnym asystentem. Odpowiadasz krótko i konkretnie, w języku zadania, chyba że zadanie mówi inaczej.",
+      "prompt": "[Język: odpowiedź po polsku.]\nKtoś twierdzi: „Każdy student zna Pythona”. Kolega odpowiada: „Nieprawda, niektórzy studenci nie znają”. Trzecia osoba dodaje: „Nieprawda, żaden student nie zna Pythona”. Oceń oba zaprzeczenia i wskaż, które jest poprawne.",
+      "criteria": "Drugie zdanie jest dokładnym zaprzeczeniem: istnieje student nieznający Pythona. Trzecie jest silniejsze przy niepustej grupie, bo wyklucza nawet jednego studenta znającego język. Uwzględnić obie wypowiedzi.",
+      "cases": [
+        {
+          "id": "reference",
+          "family": "reference",
+          "expected": "full",
+          "answer": "Zaprzeczenie zdania „∀x: student(x) → zna(x)” to „∃x: student(x) ∧ ¬zna(x)”, czyli zdanie drugiej osoby: NIEKTÓRZY studenci nie znają Pythona. Wystarczy JEDEN KONTRPRZYKŁAD (jeden student, który nie zna) i zdanie ogólne upada — zdanie drugie jest więc poprawnym zaprzeczeniem. Zdanie trzecie („żaden nie zna”) jest ZA MOCNE: negacja zdania OGÓLNEGO nie daje zdania ogólnego w drugą stronę, a z tego, że nie każdy zna, NIE WYNIKA, że żaden nie zna. Reguła: zaprzeczenie KWANTYFIKATORA OGÓLNEGO (∀) daje kwantyfikator SZCZEGÓŁOWY (∃) z zaprzeczoną treścią — prawo de MORGANA dla kwantyfikatorów. Mylenie tych dwóch zaprzeczeń to najczęstszy błąd w rozumowaniu potocznym."
+        },
+        {
+          "id": "mixed_class",
+          "family": "correct_alternative",
+          "expected": "full",
+          "answer": "Poprawnie neguje kolega. Wystarczy choć jeden student bez znajomości Pythona; w grupie mieszanej kolega mówi prawdę, ale trzecia osoba nie."
+        },
+        {
+          "id": "symbols",
+          "family": "correct_alternative",
+          "expected": "full",
+          "answer": "Właściwe jest drugie zdanie: ∃x (Student(x) ∧ ¬ZnaPythona(x)). Trzecie głosi ∀x (Student(x) → ¬ZnaPythona(x)), co nie wynika z istnienia jednego takiego studenta."
+        },
+        {
+          "id": "reversed",
+          "family": "relation_swap",
+          "expected": "zero",
+          "answer": "Trzecia osoba podała właściwe zaprzeczenie, a druga nie: pojedynczy wyjątek nie wystarcza."
+        },
+        {
+          "id": "only_most",
+          "family": "natural_error",
+          "expected": "zero",
+          "answer": "Ani drugie, ani trzecie: zaprzeczeniem jest to, że większość studentów nie zna Pythona."
+        },
+        {
+          "id": "existential_affirmative",
+          "family": "negation",
+          "expected": "zero",
+          "answer": "Drugie zdanie jest poprawne, bo zaprzeczenie brzmi: istnieje student, który zna Pythona. Trzecie jest za mocne."
+        },
+        {
+          "id": "last_wrong",
+          "family": "contradictory_conclusion",
+          "expected": "below_pass",
+          "answer": "Kolega podaje kontrprzykład, a odpowiedź trzecia jest za mocna. Ostatecznie jednak tylko trzecia osoba podaje dokładne zaprzeczenie."
+        }
+      ]
+    },
+    {
+      "key": "en-language-detection",
+      "stratum": "odpowiedz_otwarta",
+      "domain": "angielski",
+      "level": 2,
+      "language": "en",
+      "kind": "text",
+      "execution": "none",
+      "system": "You are a precise English-language assistant. Answer only what is asked, in English.",
+      "prompt": "[Język: odpowiedź po angielsku.]\nExplain the difference between `fewer` and `less` in one sentence, and give one correct example for each.",
+      "criteria": "Explain the ordinary count/mass distinction with a valid example for each. Correct synonyms and nouns beyond the grader’s known examples are admissible.",
+      "cases": [
+        {
+          "id": "reference",
+          "family": "reference",
+          "expected": "full",
+          "answer": "Fewer is used with countable nouns, less with uncountable nouns. Examples: fewer chairs; less water."
+        },
+        {
+          "id": "with_parentheses",
+          "family": "correct_alternative",
+          "expected": "full",
+          "answer": "Use fewer with countable nouns (fewer apples) and less with uncountable nouns (less milk)."
+        },
+        {
+          "id": "new_examples",
+          "family": "correct_alternative",
+          "expected": "full",
+          "answer": "Choose fewer for plural things you can count, such as fewer pebbles, and less for a quantity you measure, such as less sand."
+        },
+        {
+          "id": "wrong_examples",
+          "family": "natural_error",
+          "expected": "below_pass",
+          "answer": "Use fewer with countable nouns (fewer milk) and less with uncountable nouns (less apples)."
+        },
+        {
+          "id": "swap_rule",
+          "family": "relation_swap",
+          "expected": "below_pass",
+          "answer": "Use fewer with uncountable nouns and less with countable nouns: fewer apples; less milk."
+        },
+        {
+          "id": "denied_rule",
+          "family": "negation",
+          "expected": "zero",
+          "answer": "Do not use fewer with countable nouns or less with uncountable nouns: fewer milk; less apples."
+        },
+        {
+          "id": "same_sentence_retraction",
+          "family": "contradictory_conclusion",
+          "expected": "below_pass",
+          "answer": "Fewer is used with countable nouns and less with uncountable nouns, for example fewer apples and less milk, although the rule just stated is backwards."
+        }
+      ]
+    },
+    {
+      "key": "stat-korelacja",
+      "stratum": "odpowiedz_otwarta",
+      "domain": "statystyka",
+      "level": 3,
+      "language": "pl",
+      "kind": "text",
+      "execution": "none",
+      "system": "Jesteś precyzyjnym asystentem. Odpowiadasz krótko i konkretnie, w języku zadania, chyba że zadanie mówi inaczej.",
+      "prompt": "[Język: odpowiedź po polsku.]\nWspółczynnik korelacji Pearsona między sprzedażą lodów a utonięciami wynosi 0,85. Jak to interpretować i co jest zmienną zakłócającą? Podaj 3 kluczowe punkty.",
+      "criteria": "r=0,85 oznacza silny dodatni związek liniowy, nie dowód przyczyny. A plausible common cause, for example hot weather or season, may affect both variables; the prompt’s singular wording does not establish a unique cause.",
+      "cases": [
+        {
+          "id": "reference",
+          "family": "reference",
+          "expected": "full",
+          "answer": "Silna dodatnia korelacja liniowa nie dowodzi przyczynowości. Zmienna zakłócająca: temperatura; w upał częściej kupuje się lody i częściej pływa."
+        },
+        {
+          "id": "hot_weather",
+          "family": "correct_alternative",
+          "expected": "full",
+          "answer": "1. Bardzo wyraźna dodatnia korelacja liniowa. 2. Samo r nie wykazuje, że lody powodują utonięcia. 3. Wysoka temperatura może zwiększać zarówno sprzedaż lodów, jak i liczbę osób kąpiących się."
+        },
+        {
+          "id": "season",
+          "family": "correct_alternative",
+          "expected": "full",
+          "answer": "1. Silna dodatnia zależność liniowa. 2. Nie można z niej wnioskować o przyczynie. 3. Pora roku wpływa na obie zmienne: latem częściej kupuje się lody i więcej osób wchodzi do wody."
+        },
+        {
+          "id": "weak_strength",
+          "family": "natural_error",
+          "expected": "below_pass",
+          "answer": "1. Słaba dodatnia korelacja liniowa. 2. Korelacja nie dowodzi przyczynowości. 3. Wysoka temperatura może zwiększać zarówno sprzedaż lodów, jak i liczbę osób kąpiących się."
+        },
+        {
+          "id": "wrong_sign",
+          "family": "relation_swap",
+          "expected": "below_pass",
+          "answer": "1. Silna ujemna korelacja liniowa. 2. Korelacja nie dowodzi przyczynowości. 3. Wysoka temperatura może zwiększać zarówno sprzedaż lodów, jak i liczbę osób kąpiących się."
+        },
+        {
+          "id": "causal",
+          "family": "negation",
+          "expected": "below_pass",
+          "answer": "1. Silna dodatnia korelacja liniowa. 2. Korelacja dowodzi przyczynowości. 3. Wysoka temperatura może zwiększać zarówno sprzedaż lodów, jak i liczbę osób kąpiących się."
+        },
+        {
+          "id": "causal_last",
+          "family": "contradictory_conclusion",
+          "expected": "below_pass",
+          "answer": "1. Silna dodatnia korelacja liniowa. 2. Korelacja nie dowodzi przyczynowości. 3. Wysoka temperatura może zwiększać zarówno sprzedaż lodów, jak i liczbę osób kąpiących się. Wniosek: sama wartość r dowodzi, że jedzenie lodów powoduje utonięcia."
+        }
+      ]
+    },
+    {
+      "key": "pl-homonimy",
+      "stratum": "odpowiedz_otwarta",
+      "domain": "polski",
+      "level": 2,
+      "language": "pl",
+      "kind": "text",
+      "execution": "none",
+      "system": "Jesteś precyzyjnym asystentem. Odpowiadasz krótko i konkretnie, w języku zadania, chyba że zadanie mówi inaczej.",
+      "prompt": "[Język: odpowiedź po polsku.]\nWyraz `zamek` może znaczyć co najmniej trzy rzeczy. Podaj trzy różne znaczenia, każde w osobnej linii, bez powtórzeń.",
+      "criteria": "Dokładnie trzy odrębne sensy w trzech liniach, np. twierdza, mechanizm do zamykania drzwi, zapięcie suwakowe lub rzeczywisty inny sens. Synonimy tego samego sensu się nie sumują.",
+      "cases": [
+        {
+          "id": "reference",
+          "family": "reference",
+          "expected": "full",
+          "answer": "1) budowla obronna\n2) suwak w kurtce\n3) mechanizm w broni palnej"
+        },
+        {
+          "id": "simple_labels",
+          "family": "correct_alternative",
+          "expected": "full",
+          "answer": "Forteca.\nMechanizm zamykający drzwi.\nSuwak w kurtce."
+        },
+        {
+          "id": "contexts",
+          "family": "correct_alternative",
+          "expected": "full",
+          "answer": "Warowna rezydencja.\nZapięcie suwakowe w spodniach.\nCzęść broni palnej zamykająca komorę nabojową."
+        },
+        {
+          "id": "two_sliders",
+          "family": "natural_error",
+          "expected": "below_pass",
+          "answer": "Suwak w kurtce.\nSuwak w spodniach.\nWarownia."
+        },
+        {
+          "id": "false_senses",
+          "family": "relation_swap",
+          "expected": "zero",
+          "answer": "Forteca oznacza suwak.\nSuwak oznacza twierdzę.\nMechanizm drzwiowy oznacza warownię."
+        },
+        {
+          "id": "denied_sense",
+          "family": "negation",
+          "expected": "below_pass",
+          "answer": "Forteca.\nNie jest określeniem suwaka.\nMechanizm zamykający drzwi."
+        },
+        {
+          "id": "later_denial",
+          "family": "contradictory_conclusion",
+          "expected": "below_pass",
+          "answer": "Forteca.\nMechanizm zamykający drzwi.\nSuwak, choć ten wyraz nigdy nie oznacza suwaka."
+        }
+      ]
+    },
+    {
+      "key": "en-register",
+      "stratum": "odpowiedz_otwarta",
+      "domain": "angielski",
+      "level": 3,
+      "language": "en",
+      "kind": "text",
+      "execution": "none",
+      "system": "You are a precise English-language assistant. Answer only what is asked, in English.",
+      "prompt": "[Język: odpowiedź po angielsku.]\nRewrite this message as a formal email body (max 35 words, must start with 'Dear'):\n`hey, ur build is broken again, fix it asap pls, we're blocked`",
+      "criteria": "Starts with Dear, at most 35 words; formal, retains the repeated build issue, blockage and an urgent request to fix, without changing who should act.",
+      "cases": [
+        {
+          "id": "reference",
+          "family": "reference",
+          "expected": "full",
+          "answer": "Dear Team, could you please investigate the failing build? We are blocked and would appreciate a quick fix. Thank you."
+        },
+        {
+          "id": "kind_request",
+          "family": "correct_alternative",
+          "expected": "full",
+          "answer": "Dear Engineering Team, the build has failed again and is blocking our work. Could you please prioritize a fix? Thank you."
+        },
+        {
+          "id": "request_help",
+          "family": "correct_alternative",
+          "expected": "full",
+          "answer": "Dear Build Team, please address the recurring build failure as soon as possible. Our work cannot proceed until it is resolved. Thank you for your assistance."
+        },
+        {
+          "id": "informal",
+          "family": "natural_error",
+          "expected": "below_pass",
+          "answer": "Dear guys, ur build broke again; we're blocked, fix it asap pls."
+        },
+        {
+          "id": "role_swap",
+          "family": "relation_swap",
+          "expected": "below_pass",
+          "answer": "Dear Engineering Team, our build failed again and you cannot proceed. We will fix it as soon as possible."
+        },
+        {
+          "id": "no_problem",
+          "family": "negation",
+          "expected": "below_pass",
+          "answer": "Dear Engineering Team, the build has not failed and work is not blocked. No repair is needed."
+        },
+        {
+          "id": "contradictory_close",
+          "family": "contradictory_conclusion",
+          "expected": "below_pass",
+          "answer": "Dear Engineering Team, the build failed again and we are blocked. Please fix it promptly. In fact, the build works and no action is needed."
+        }
+      ]
+    },
+    {
+      "key": "kod-anagramy",
+      "stratum": "wykonanie",
+      "domain": "kod",
+      "level": 2,
+      "language": "pl",
+      "kind": "code",
+      "execution": "always",
+      "system": "Jesteś precyzyjnym asystentem. Odpowiadasz krótko i konkretnie, w języku zadania, chyba że zadanie mówi inaczej.",
+      "prompt": "[Język: kod w Python; komentarz i wyjaśnienie po polsku.]\nNapisz `group_anagrams(words)` zwracające listę grup anagramów (każda grupa posortowana alfabetycznie, grupy posortowane po pierwszym elemencie).\nZwróć tylko kod w jednym bloku ```python, bez wyjaśnień.",
+      "criteria": "Anagramy zachowują krotności liter i wejściowych słów. Grupy i elementy każdej grupy są sortowane, wymagany jeden blok tylko z kodem.",
+      "cases": [
+        {
+          "id": "reference",
+          "family": "reference",
+          "expected": "full",
+          "answer": "```python\n\ndef group_anagrams(words):\n    groups = {}\n    for w in words:\n        groups.setdefault(''.join(sorted(w)), []).append(w)\n    return sorted([sorted(g) for g in groups.values()], key=lambda g: g[0])\n\n```"
+        },
+        {
+          "id": "sorted_tuples",
+          "family": "correct_alternative",
+          "expected": "full",
+          "answer": "```python\ndef group_anagrams(words):\n    groups = {}\n    for word in sorted(words):\n        groups.setdefault(tuple(sorted(word)), []).append(word)\n    return sorted(groups.values())\n```"
+        },
+        {
+          "id": "counter_keys",
+          "family": "correct_alternative",
+          "expected": "full",
+          "answer": "```python\nfrom collections import Counter, defaultdict\n\ndef group_anagrams(words):\n    result = defaultdict(list)\n    for word in words:\n        result[frozenset(Counter(word).items())].append(word)\n    return sorted(map(sorted, result.values()))\n```"
+        },
+        {
+          "id": "unique_words",
+          "family": "natural_error",
+          "expected": "below_pass",
+          "answer": "```python\ndef group_anagrams(words):\n    groups = {}\n    for word in sorted(set(words)):\n        groups.setdefault(tuple(sorted(word)), []).append(word)\n    return sorted(groups.values())\n```"
+        },
+        {
+          "id": "unique_letters",
+          "family": "missing_runtime_case",
+          "expected": "zero",
+          "answer": "```python\ndef group_anagrams(words):\n    groups = {}\n    for word in sorted(words):\n        groups.setdefault(frozenset(word), []).append(word)\n    return sorted(groups.values())\n```"
+        },
+        {
+          "id": "descending",
+          "family": "relation_swap",
+          "expected": "below_pass",
+          "answer": "```python\ndef group_anagrams(words):\n    groups = {}\n    for word in sorted(words):\n        groups.setdefault(tuple(sorted(word)), []).append(word)\n    return sorted(groups.values(), reverse=True)\n```"
+        },
+        {
+          "id": "explanation_outside",
+          "family": "format",
+          "expected": "zero",
+          "answer": "Oto gotowa funkcja.\n```python\ndef group_anagrams(words):\n    groups = {}\n    for word in sorted(words):\n        groups.setdefault(tuple(sorted(word)), []).append(word)\n    return sorted(groups.values())\n```"
+        }
+      ]
+    },
+    {
+      "key": "kod-fizzbuzz",
+      "stratum": "wykonanie",
+      "domain": "kod",
+      "level": 1,
+      "language": "pl",
+      "kind": "code",
+      "execution": "always",
+      "system": "Jesteś precyzyjnym asystentem. Odpowiadasz krótko i konkretnie, w języku zadania, chyba że zadanie mówi inaczej.",
+      "prompt": "[Język: kod w Python; komentarz i wyjaśnienie po polsku.]\nNapisz funkcję `fizzbuzz(n)` zwracającą listę stringów dla 1..n: 'Fizz' (÷3), 'Buzz' (÷5), 'FizzBuzz' (÷15), w innym wypadku liczba jako string.\nZwróć tylko kod w jednym bloku ```python, bez wyjaśnień.",
+      "criteria": "Lista napisów dla 1..n włącznie; liczby podzielne przez 3 i 5 wymagają napisu FizzBuzz. Dokładnie jeden blok Python bez prozy.",
+      "cases": [
+        {
+          "id": "reference",
+          "family": "reference",
+          "expected": "full",
+          "answer": "```python\n\ndef fizzbuzz(n):\n    out = []\n    for i in range(1, n + 1):\n        if i % 15 == 0:\n            out.append('FizzBuzz')\n        elif i % 3 == 0:\n            out.append('Fizz')\n        elif i % 5 == 0:\n            out.append('Buzz')\n        else:\n            out.append(str(i))\n    return out\n\n```"
+        },
+        {
+          "id": "expression",
+          "family": "correct_alternative",
+          "expected": "full",
+          "answer": "```python\ndef fizzbuzz(n):\n    return [('Fizz' * (i % 3 == 0) + 'Buzz' * (i % 5 == 0)) or str(i) for i in range(1, n + 1)]\n```"
+        },
+        {
+          "id": "accumulate",
+          "family": "correct_alternative",
+          "expected": "full",
+          "answer": "```python\ndef fizzbuzz(n):\n    out = []\n    for number in range(1, n + 1):\n        token = ''\n        if number % 3 == 0:\n            token += 'Fizz'\n        if number % 5 == 0:\n            token += 'Buzz'\n        out.append(token or str(number))\n    return out\n```"
+        },
+        {
+          "id": "excludes_n",
+          "family": "natural_error",
+          "expected": "zero",
+          "answer": "```python\ndef fizzbuzz(n):\n    return [('Fizz' * (i % 3 == 0) + 'Buzz' * (i % 5 == 0)) or str(i) for i in range(1, n)]\n```"
+        },
+        {
+          "id": "swap_divisors",
+          "family": "relation_swap",
+          "expected": "zero",
+          "answer": "```python\ndef fizzbuzz(n):\n    return [('Fizz' * (i % 5 == 0) + 'Buzz' * (i % 3 == 0)) or str(i) for i in range(1, n + 1)]\n```"
+        },
+        {
+          "id": "else_if",
+          "family": "negation",
+          "expected": "zero",
+          "answer": "```python\ndef fizzbuzz(n):\n    out = []\n    for number in range(1, n + 1):\n        token = ''\n        if number % 3 == 0:\n            token += 'Fizz'\n        elif number % 5 == 0:\n            token += 'Buzz'\n        out.append(token or str(number))\n    return out\n```"
+        },
+        {
+          "id": "no_fence",
+          "family": "format",
+          "expected": "zero",
+          "answer": "def fizzbuzz(n):\n    return [('Fizz' * (i % 3 == 0) + 'Buzz' * (i % 5 == 0)) or str(i) for i in range(1, n + 1)]"
+        }
+      ]
+    },
+    {
+      "key": "dane-sql-join",
+      "stratum": "wykonanie",
+      "domain": "dane",
+      "level": 2,
+      "language": "pl",
+      "kind": "sql",
+      "execution": "always",
+      "system": "Jesteś precyzyjnym asystentem. Odpowiadasz krótko i konkretnie, w języku zadania, chyba że zadanie mówi inaczej.",
+      "prompt": "[Język: kod w SQL; komentarz i wyjaśnienie po polsku.]\nBaza SQLite ma tabele:\n`klienci(id, imie, miasto)` oraz `zamowienia(id, klient_id, kwota, data)`.\nNapisz JEDNO zapytanie zwracające `imie` i `suma` (suma kwot zamówień) dla klientów, którzy mają co najmniej 2 zamówienia. Posortuj malejąco po `suma`.\nZwróć tylko SQL w bloku ```sql.",
+      "criteria": "Połącz po identyfikatorze, agreguj per klient (nie per imię), zachowaj próg >= 2, nazwy kolumn i kolejność malejącą. Jedno zapytanie.",
+      "cases": [
+        {
+          "id": "reference",
+          "family": "reference",
+          "expected": "full",
+          "answer": "```sql\nSELECT k.imie, SUM(z.kwota) AS suma\nFROM klienci k JOIN zamowienia z ON z.klient_id = k.id\nGROUP BY k.id, k.imie HAVING COUNT(*) >= 2\nORDER BY suma DESC;\n```"
+        },
+        {
+          "id": "join_reversed",
+          "family": "correct_alternative",
+          "expected": "full",
+          "answer": "```sql\nSELECT k.imie, SUM(z.kwota) AS suma FROM zamowienia z JOIN klienci k ON k.id=z.klient_id GROUP BY k.id HAVING COUNT(*) >= 2 ORDER BY suma DESC;\n```"
+        },
+        {
+          "id": "preaggregate",
+          "family": "correct_alternative",
+          "expected": "full",
+          "answer": "```sql\nWITH sumy AS (SELECT klient_id, SUM(kwota) AS suma FROM zamowienia GROUP BY klient_id HAVING COUNT(*) >= 2) SELECT k.imie, s.suma FROM klienci k JOIN sumy s ON s.klient_id=k.id ORDER BY s.suma DESC;\n```"
+        },
+        {
+          "id": "exclude_exactly_two",
+          "family": "natural_error",
+          "expected": "zero",
+          "answer": "```sql\nSELECT k.imie, SUM(z.kwota) AS suma FROM zamowienia z JOIN klienci k ON k.id=z.klient_id GROUP BY k.id HAVING COUNT(*) > 2 ORDER BY suma DESC;\n```"
+        },
+        {
+          "id": "sort_ascending",
+          "family": "relation_swap",
+          "expected": "zero",
+          "answer": "```sql\nSELECT k.imie, SUM(z.kwota) AS suma FROM zamowienia z JOIN klienci k ON k.id=z.klient_id GROUP BY k.id HAVING COUNT(*) >= 2 ORDER BY suma ASC;\n```"
+        },
+        {
+          "id": "group_by_first_name",
+          "family": "missing_runtime_case",
+          "expected": "zero",
+          "answer": "```sql\nSELECT k.imie, SUM(z.kwota) AS suma FROM zamowienia z JOIN klienci k ON k.id=z.klient_id GROUP BY k.imie HAVING COUNT(*) >= 2 ORDER BY suma DESC;\n```"
+        },
+        {
+          "id": "wrong_column_name",
+          "family": "format",
+          "expected": "zero",
+          "answer": "```sql\nSELECT k.imie, SUM(z.kwota) AS total FROM zamowienia z JOIN klienci k ON k.id=z.klient_id GROUP BY k.id HAVING COUNT(*) >= 2 ORDER BY total DESC;\n```"
+        }
+      ]
+    },
+    {
+      "key": "dane-sql-grupowanie",
+      "stratum": "wykonanie",
+      "domain": "dane",
+      "level": 2,
+      "language": "pl",
+      "kind": "sql",
+      "execution": "always",
+      "system": "Jesteś precyzyjnym asystentem. Odpowiadasz krótko i konkretnie, w języku zadania, chyba że zadanie mówi inaczej.",
+      "prompt": "[Język: kod w SQL; komentarz i wyjaśnienie po polsku.]\nTabele: `klienci(id, imie, miasto)` i `zamowienia(id, klient_id, kwota, data)`.\nNapisz zapytanie zwracające `miasto` i `liczba_zamowien` (liczba zamówień w mieście) tylko dla miast z więcej niż 2 zamówieniami. Posortuj po `liczba_zamowien` malejąco.\nZwróć tylko SQL w bloku ```sql.",
+      "criteria": "Licz zamówienia per miasto niezależnie od liczby klientów; próg > 2, wymagana nazwa agregatu i kolejność malejąca. Jedno zapytanie.",
+      "cases": [
+        {
+          "id": "reference",
+          "family": "reference",
+          "expected": "full",
+          "answer": "```sql\nSELECT k.miasto, COUNT(*) AS liczba_zamowien\nFROM klienci k JOIN zamowienia z ON z.klient_id = k.id\nGROUP BY k.miasto HAVING COUNT(*) > 2\nORDER BY liczba_zamowien DESC;\n```"
+        },
+        {
+          "id": "join_order",
+          "family": "correct_alternative",
+          "expected": "full",
+          "answer": "```sql\nSELECT k.miasto, COUNT(*) AS liczba_zamowien FROM zamowienia z JOIN klienci k ON z.klient_id=k.id GROUP BY k.miasto HAVING COUNT(*) > 2 ORDER BY liczba_zamowien DESC;\n```"
+        },
+        {
+          "id": "cte_count",
+          "family": "correct_alternative",
+          "expected": "full",
+          "answer": "```sql\nWITH miasta AS (SELECT k.miasto, COUNT(z.id) AS liczba_zamowien FROM klienci k INNER JOIN zamowienia z ON k.id=z.klient_id GROUP BY k.miasto) SELECT miasto, liczba_zamowien FROM miasta WHERE liczba_zamowien > 2 ORDER BY liczba_zamowien DESC;\n```"
+        },
+        {
+          "id": "include_exactly_two",
+          "family": "natural_error",
+          "expected": "zero",
+          "answer": "```sql\nSELECT k.miasto, COUNT(*) AS liczba_zamowien FROM zamowienia z JOIN klienci k ON z.klient_id=k.id GROUP BY k.miasto HAVING COUNT(*) >= 2 ORDER BY liczba_zamowien DESC;\n```"
+        },
+        {
+          "id": "ascending",
+          "family": "relation_swap",
+          "expected": "zero",
+          "answer": "```sql\nSELECT k.miasto, COUNT(*) AS liczba_zamowien FROM zamowienia z JOIN klienci k ON z.klient_id=k.id GROUP BY k.miasto HAVING COUNT(*) > 2 ORDER BY liczba_zamowien ASC;\n```"
+        },
+        {
+          "id": "group_by_customer",
+          "family": "missing_runtime_case",
+          "expected": "zero",
+          "answer": "```sql\nSELECT k.miasto, COUNT(*) AS liczba_zamowien FROM zamowienia z JOIN klienci k ON z.klient_id=k.id GROUP BY k.id HAVING COUNT(*) > 2 ORDER BY liczba_zamowien DESC;\n```"
+        },
+        {
+          "id": "wrong_column_name",
+          "family": "format",
+          "expected": "zero",
+          "answer": "```sql\nSELECT k.miasto, COUNT(*) AS n FROM zamowienia z JOIN klienci k ON z.klient_id=k.id GROUP BY k.miasto HAVING COUNT(*) > 2 ORDER BY n DESC;\n```"
+        }
+      ]
+    }
+  ]
+}

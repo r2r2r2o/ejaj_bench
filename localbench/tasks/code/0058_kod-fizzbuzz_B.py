@@ -35,6 +35,7 @@ _T: list[Task] = [
             "'FizzBuzz' (÷15), w innym wypadku liczba jako string.\n" + PY_ONLY
         ),
         max_tokens=700, kind="code",
+        python_require_single_block=True,
         test_code="""
 def _test():
     assert fizzbuzz(15) == ['1','2','Fizz','4','Buzz','Fizz','7','8','Fizz','Buzz','11','Fizz','13','14','FizzBuzz'], fizzbuzz(15)

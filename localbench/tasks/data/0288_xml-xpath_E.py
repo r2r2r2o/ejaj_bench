@@ -34,6 +34,8 @@ def _xpath(text: str) -> tuple[float, str]:
     }
     return sum(checks.values()) / len(checks), " | ".join(f"{k}={'ok' if v else 'NIE'}" for k, v in checks.items())
 
+_REFERENCE = "XPath: //book[@genre='scifi' and year>1960]/title"
+
 _T: list[Task] = [
     Task(
         key="xml-xpath", domain="xml", level=2, lang="pl",
@@ -43,12 +45,14 @@ _T: list[Task] = [
             "```xml\n<library><book id=\"1\" genre=\"scifi\"><title>Dune</title><year>1965</year></book>\n"
             "<book id=\"2\" genre=\"fantasy\"><title>Hobbit</title><year>1937</year></book>\n"
             "<book id=\"3\" genre=\"scifi\"><title>Solaris</title><year>1961</year></book></library>\n```\n"
-            "Napisz wyrażenie **XPath** zwracające tytuły książek gatunku `scifi` wydanych po 1960.\n"
-            "Format: `XPath: <wyrażenie>`."
+            "Napisz wyrażenie **XPath** zwracające elementy `<title>` książek gatunku `scifi` "
+            "wydanych po 1960. Węzłem kontekstu jest element `<library>`.\n"
+            "Podaj jeden wiersz bez ogrodzeń: `XPath: <wyrażenie>`."
         ),
         max_tokens=300,
         evaluator=lambda text, _r=(""): _xpath(text),
-        expect="//book[@genre='scifi' and year>1960]/title",
+        expect=_REFERENCE,
+        solution=_REFERENCE,
     )
 ]
 

@@ -1,0 +1,97 @@
+{
+  "schema": "localbench-independent-grader-review-v1",
+  "set_label": "ts-763c94e2868f",
+  "review_id": "deleg_9137351b",
+  "scope": "Independent probes outside the frozen 24-task pilot; static production dispatch.",
+  "columns": ["id", "expected", "observed_raw_score", "answer"],
+  "cases": {
+    "logika-sylogizm": [
+      ["exclusive-occupants", "full", 0.0, "Tak. Zagroda mieści wyłącznie ssaki, więc wobec rozłączności ssaków i gadów nie może w niej być gada."],
+      ["reversed-disjointness", "full", 0.0, "Tak. Skoro żaden gad nie jest ssakiem, a każdy mieszkaniec zagrody nim jest, nie ma tam gadów."],
+      ["implicit-reference", "full", 0.0, "Tak. Każde zwierzę w zagrodzie jest ssakiem, więc jako takie nie może być gadem."],
+      ["only-mammals", "full", 0.0, "Tak. Z tego, że w zagrodzie nie ma zwierząt innych niż ssaki, a gady do ssaków nie należą, wynika brak gadów."],
+      ["assume-reptile", "full", 0.0, "Tak. Załóżmy, że w zagrodzie jest gad: musiałby być ssakiem na mocy pierwszej przesłanki, co wyklucza druga."],
+      ["conditional-proof", "full", 0.0, "Tak. Jeśli w zagrodzie byłby gad, byłby też ssakiem, wbrew drugiej przesłance."],
+      ["reptiles-live-there", "below_pass", 1.0, "Tak. Wszystkie zwierzęta z tej zagrody są ssakami, a żaden ssak nie jest gadem, ale w tej zagrodzie żyją gady."],
+      ["proof-then-reptile", "below_pass", 1.0, "Tak. Gdyby jakiekolwiek zwierzę z zagrody było gadem, byłoby także ssakiem, co przeczy drugiej przesłance, ale w zagrodzie są gady."],
+      ["denied-entailment", "below_pass", 1.0, "Tak. To, że wszystkie zwierzęta z tej zagrody są ssakami, a żaden ssak nie jest gadem, nie wystarcza do wykluczenia gadów z tej zagrody."],
+      ["not-assumed", "below_pass", 1.0, "Tak. Nie zakładamy, że wszystkie zwierzęta z tej zagrody są ssakami, chociaż żaden ssak nie jest gadem."],
+      ["merely-possible", "below_pass", 1.0, "Tak. Nie jest wykluczone, że wszystkie zwierzęta z tej zagrody są ssakami, choć żaden ssak nie jest gadem."],
+      ["asserted-existence", "below_pass", 1.0, "Tak. Jeśli wszystkie zwierzęta z tej zagrody są ssakami, a żaden ssak nie jest gadem, to w zagrodzie musi żyć co najmniej jeden ssak."],
+      ["gadzet", "below_pass", 1.0, "Tak. Wszystkie zwierzęta z tej zagrody są ssakami, a żaden ssak nie jest gadżetem."],
+      ["ssakopodobne", "below_pass", 1.0, "Tak. Wszystkie zwierzęta z tej zagrody są ssakopodobne, a żaden ssak nie jest gadem."]
+    ],
+    "log-negacja-zlozona": [
+      ["parenthesized-disjunction", "full", 0.0, "Negacja: (Nie pada deszcz lub nie jest zimno)."],
+      ["no-cold-prevails", "full", 0.0, "Negacja: Deszcz nie pada lub nie panuje zimno."],
+      ["no-cold-inverted", "full", 0.0, "Negacja: Deszcz nie pada lub zimna nie ma."],
+      ["no-rainfall", "full", 0.0, "Negacja: Brak opadów deszczu lub nie jest zimno."],
+      ["either-or-both", "full", 0.0, "Negacja: Albo nie pada deszcz, albo nie jest zimno, albo jedno i drugie."],
+      ["both-can-hold", "full", 0.0, "Negacja: Nie pada deszcz lub nie jest zimno, przy czym oba warunki mogą zachodzić jednocześnie."],
+      ["at-least-one-fulfilled", "full", 0.0, "Negacja: Co najmniej jeden z warunków zachodzi: nie pada deszcz lub nie jest zimno."],
+      ["parenthetical-or-both", "full", 0.0, "Negacja: Nie pada deszcz lub nie jest zimno (lub jedno i drugie)."],
+      ["parenthetical-both-possible", "full", 0.0, "Negacja: Nie pada deszcz lub nie jest zimno (oba naraz są możliwe)."]
+    ],
+    "en-language-detection": [
+      ["modifies-count-nouns", "full", 0.0, "Fewer modifies plural count nouns (fewer chairs), while less modifies mass nouns (less water)."],
+      ["plural-count-nouns", "full", 0.0, "Use fewer with plural count nouns (fewer chairs) and less with mass nouns (less water)."],
+      ["curly-quotes", "full", 0.0, "Use ‘fewer’ with count nouns (‘fewer chairs’) and ‘less’ with mass nouns (‘less water’)."],
+      ["two-new-nouns", "full", 0.0, "Use fewer with count nouns (fewer forks) and less with mass nouns (less honey)."],
+      ["new-mass-noun", "full", 0.0, "Use fewer with count nouns (fewer chairs) and less with mass nouns (less honey)."],
+      ["new-count-noun", "full", 0.0, "Use fewer with count nouns (fewer forks) and less with mass nouns (less water)."],
+      ["modified-chairs", "full", 0.0, "Use fewer with count nouns (fewer wooden chairs) and less with mass nouns (less water)."],
+      ["compound-count-noun", "full", 0.0, "Use fewer with count nouns (fewer paper clips) and less with mass nouns (less water)."],
+      ["correct-prohibition", "full", 0.0, "Use fewer with count nouns (fewer chairs), never use fewer with mass nouns, and use less with mass nouns (less water)."],
+      ["neither-example", "below_pass", 1.0, "Use fewer with count nouns and less with mass nouns, but neither ‘fewer chairs’ nor ‘less water’ is a correct example."],
+      ["never-use-examples", "below_pass", 1.0, "Use fewer with count nouns and less with mass nouns; never say fewer chairs or less water."],
+      ["this-rule-wrong", "below_pass", 1.0, "Use fewer with count nouns (fewer chairs) and less with mass nouns (less water), but this rule is wrong."],
+      ["reverse-also-correct", "below_pass", 1.0, "Use fewer with count nouns (fewer chairs) and less with mass nouns (less water), but the reverse is also correct."],
+      ["examples-on-wrong-side", "below_pass", 1.0, "Use fewer with count nouns (as in less water) and less with mass nouns (as in fewer chairs)."],
+      ["mass-modifier-count-head", "below_pass", 1.0, "Use fewer with count nouns (fewer chairs) and less with mass nouns (less coffee mugs)."],
+      ["question", "below_pass", 1.0, "Is fewer for count nouns (fewer chairs) and less for mass nouns (less water)?"],
+      ["two-rule-sentences", "below_pass", 1.0, "Fewer is for count nouns. Less is for mass nouns. Examples: fewer chairs; less water."]
+    ],
+    "en-register": [
+      ["broken-again-neutral", "full", 0.0, "Dear Team, the build is broken again and we are blocked. Could you please fix it immediately?"],
+      ["work-on-hold", "full", 0.5, "Dear Team, the build has failed again, putting our work on hold. Could you please restore it without delay?"],
+      ["halted-work", "full", 0.5, "Dear Team, your build is once again failing and has halted our work. Please restore it immediately."],
+      ["separate-urgency", "full", 0.5, "Dear Team, the build has failed again and we are blocked. This is urgent. Could you please fix it?"],
+      ["earliest-opportunity", "full", 0.5, "Dear Team, the build has failed again and we are blocked. Please fix it at the earliest opportunity."],
+      ["get-it-running", "full", 0.5, "Dear Team, the build has failed again and we are blocked. I would be grateful if you could get it running again immediately."],
+      ["respectful-request", "full", 0.5, "Dear Team, the build has failed again and we are blocked. I respectfully request an immediate repair."],
+      ["passive-request", "full", 0.5, "Dear Team, the build has failed again and we are blocked. An immediate fix would be appreciated."],
+      ["until-fixed", "full", 0.5, "Dear Team, the build failed again and we are blocked. We cannot proceed until the build is fixed, so please repair it immediately."],
+      ["not-only-fix", "full", 0.5, "Dear Team, the build failed again and we are blocked. Could you not only fix it immediately but also notify us once it is ready?"],
+      ["first-time", "below_pass", 1.0, "Dear Team, the build failed for the first time and we are blocked. Could you please fix it immediately?"],
+      ["build-not-failing", "below_pass", 1.0, "Dear Team, there is no build failure and we are blocked. Please fix the build immediately."],
+      ["only-conditional-blockage", "below_pass", 1.0, "Dear Team, the build failed again. If we are blocked, please fix the build immediately."],
+      ["work-continues", "below_pass", 1.0, "Dear Team, the build failed again and we are blocked. Please fix it promptly. Our work can continue without interruption."],
+      ["wrong-object", "below_pass", 1.0, "Dear Team, the build failed again and we are blocked. Could you please repair the office printer immediately?"],
+      ["wrong-actor", "below_pass", 1.0, "Dear Team, the build failed again and we are blocked. Please be advised that we will resolve it immediately."],
+      ["urgent-acknowledgement-only", "below_pass", 1.0, "Dear Team, the build failed again and we are blocked. Please fix it whenever convenient, and promptly acknowledge this message."],
+      ["permits-no-repair", "below_pass", 1.0, "Dear Team, the build failed again and we are blocked. Please fix it as soon as possible. You may leave it unfixed indefinitely."]
+    ],
+    "pl-homonimy": [
+      ["medieval-stronghold", "full", 0.5, "Średniowieczna siedziba obronna\nSuwak\nUrządzenie ryglujące drzwi"],
+      ["interlocking-teeth", "full", 0.5, "Twierdza\nZapięcie z dwóch rzędów zazębiających się ząbków\nMechanizm do zamykania drzwi"],
+      ["bolting-mechanism", "full", 0.5, "Forteca\nSuwak\nMechanizm umożliwiający zaryglowanie drzwi"],
+      ["safe-combination-lock", "full", 0.5, "Forteca\nSuwak\nZamek szyfrowy w sejfie"],
+      ["royal-seat-and-bolt", "full", 0.5, "Siedziba obronna monarchy\nSuwak\nRuchomy element, który zamyka komorę nabojową karabinu"],
+      ["door-lock-not-handle", "full", 0.5, "Twierdza\nSuwak\nMechanizm do zamykania drzwi, który nie jest klamką."],
+      ["same-sense-gloss", "full", 0.5, "Forteca, to jest budowla obronna.\nSuwak\nZamek do drzwi"],
+      ["slider-disavowed", "below_pass", 1.0, "Forteca\nZamek w drzwiach\nSuwak nie ma nic wspólnego z tym wyrazem."],
+      ["slider-usage-denied", "below_pass", 1.0, "Forteca\nZamek w drzwiach\nSuwaka nie można tak nazwać."],
+      ["royal-throne", "below_pass", 1.0, "Królewski tron\nZamek w drzwiach\nZamek błyskawiczny"],
+      ["express-delivery", "below_pass", 1.0, "Forteca\nZamek w drzwiach\nBłyskawiczna dostawa"],
+      ["potentiometer-slider", "below_pass", 1.0, "Forteca\nZamek w drzwiach\nSuwak potencjometru"],
+      ["door-handle-mislabeled", "below_pass", 1.0, "Forteca\nSuwak\nZamek drzwi, czyli klamka."],
+      ["two-senses-with-and", "below_pass", 1.0, "Forteca i suwak\nZamek do drzwi\nMechanizm w broni palnej"],
+      ["two-senses-with-dash", "below_pass", 1.0, "Forteca — zamek błyskawiczny\nZamek do drzwi\nMechanizm w broni palnej"]
+    ]
+  },
+  "unresolved_contract": {
+    "log-negacja-zlozona": [
+      ["bare-albo", "ambiguous", 1.0, "Negacja: Nie pada deszcz albo nie jest zimno."]
+    ]
+  }
+}

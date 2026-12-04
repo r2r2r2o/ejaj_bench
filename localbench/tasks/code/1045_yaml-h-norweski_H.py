@@ -22,8 +22,34 @@ Poziom H (hard). Plik wygenerowany w podziale P3
 """
 from __future__ import annotations
 
+import re
+
 from localbench.tasks import Task, register
-from localbench.static_eval import must_have
+from localbench.util import fold_diacritics
+
+
+def _norway_scalar(text: str, _ref: str = '') -> tuple[float, str]:
+    body = text or ''
+    prose = re.sub(r'[ \t]+', ' ', fold_diacritics(body.casefold()))
+    version = r'\byaml\s+1\.2\b'
+    clauses = re.split(r'(?<!\d)\.|\.(?!\d)|[;!?\n]|,\s*(?=(?:a|ale|natomiast|podczas gdy)\s)', prose)
+    resolution = ' '.join(re.split(version, clause, maxsplit=1)[0] for clause in clauses)
+    resolver = re.search(r'\b(?:yaml\s+1\.1|resolver\w*|niejawn\w*|automatyczn\w*|niecytowan\w*)', resolution)
+    boolean = re.search(r'\b(?:false|falsz\w*|bool(?:ean)?|logiczn\w*)\b', resolution)
+    # A comparison with 1.2 is not a false claim unless it asserts the bool conversion.
+    wrong_version = any(re.search(
+        version + r'[^,;]{0,80}?(?<!nie )\b(?:wymaga|interpretuje|traktuje|rozpoznaje)\b'
+        r'[^,;]{0,55}\bno\b[`"”\']?\s+jako\s+(?:wartosc\s+logiczna\s+)?(?:false|falsz|bool(?:ean)?)\b',
+        clause,
+    ) for clause in clauses)
+    # Inspect literal scalar syntax without loading arbitrary YAML documents.
+    tag = r'(?:!!str|!<tag:yaml\.org,2002:str>)'
+    quoted = [re.search(r'\bkraj[ \t]*:[ \t]*' + v + r'(?=$|[\s`,.;)])', body)
+              for v in (r'"NO"', r"'NO'")]
+    tagged = re.search(rf'(?<!\S|\w)(?:{tag})[ \t]+NO(?=$|[\s`,.;)])', body.replace('`', ' '))
+    two = sum(m is not None for m in [*quoted, tagged]) >= 2
+    correct = bool(resolver and boolean and not wrong_version and two)
+    return float(correct), 'wymagane rozpoznanie boolowskie i dwa zapisy zachowujące napis NO'
 
 _T: list[Task] = [
     Task(key="yaml-h-norweski", domain="yaml", level=4, tags=["edge", "statyczna"],
@@ -34,19 +60,7 @@ _T: list[Task] = [
                  "Wyjaśnij, dlaczego, i podaj dwa sposoby zapisania, żeby zostało napisem."
              ),
              max_tokens=550,
-             evaluator=must_have([
-                 ["boolean", "bool", "logicz", "prawda/fałsz", "prawda/falsz"],
-                 ["1.1", "yaml 1.1", "specyfikacj", "starsz"],
-                 ["cudzysłów", "cudzyslow", "quote"],
-                 # "on" USUNIĘTE: angielski przyimek obecny w niemal każdym
-                 # zdaniu („zależy od kontekstu i od wymagań” — 3/8 próbek).
-                 # "on" USUNIĘTE w B.2n. "no"/"off"/"yes" USUNIĘTE w B.2q:
-                 # to 2-3-literowe tokeny, a dopasowanie nie ma granic wyrazu —
-                 # "no" trafiało w „norm**alnie**”, „**no**tacja”, „tech**no**logia”.
-                 # Zostaje to, co zadanie NAPRAWDĘ bada: że `NO` jest czytane
-                 # jako wartość logiczna, a nie napis.
-                 ["wartość false", "wartosc false", "false", "boolean", "logicz", "!!str"],
-             ]),
+             evaluator=_norway_scalar,
              solution=(
                  'W YAML 1.1 (którego używa m.in. PyYAML) `no`, `yes`, `on`, `off`, `y`, '
                  '`n` są interpretowane jako BOOLEAN — `NO` to `False`. Żeby zachować '

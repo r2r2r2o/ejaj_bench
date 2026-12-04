@@ -29,7 +29,9 @@ import re
 
 def _polish_result(text: str, _ref: str = '') -> tuple[float, str]:
     body = presentation_text(text).casefold()
-    matches = re.fullmatch(r'(?:cztery|(?:wynik|odpowiedź|odpowiedz|rezultat|suma)\s*'
+    matches = re.fullmatch(r'(?:(?:to\s+|(?:dwa|2)\s*(?:plus|\+)\s*(?:dwa|2)\s*'
+                           r'(?:daje|to|równa się|rowna sie|wynosi|=)\s*)?cztery|'
+                           r'(?:wynik|odpowiedź|odpowiedz|rezultat|suma)\s*'
                            r'(?:[:=]|to|wynosi)\s*(?:cztery|4))[.!]?', body)
     return float(matches is not None), 'wynik zapisany po polsku'
 
