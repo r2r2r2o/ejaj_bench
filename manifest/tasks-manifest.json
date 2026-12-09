@@ -1,9 +1,9 @@
 {
- "content_hash": "53bdc18275c1a790c3ddf459860bae4f736f29d4dc42c954b529906ffb9e86d9",
+ "content_hash": "8c7826f3aee66fddfba2b584d835694264df219c9785985ad0ee8a127eb6fcc5",
  "format": 1,
- "rubric_hash": "8d23d418498b9c334aa5a86249da5eaf09c2eea5e075b7a66f0f5c0d54b68001",
- "set_hash": "e2c37a3f87c46b167c24be20511035cad3945d4a8a0d22ccff6d5e058fc1fc56",
- "set_label": "ts-e2c37a3f87c4",
+ "rubric_hash": "f4803d0447af8b6d3bcf0f04a6dc691fc879ddf84aadb45f7df58f3d7ee23416",
+ "set_hash": "af40bd735d71e7e193f94044971e054e7f529902d0ecd41eb178afa7d35e1224",
+ "set_label": "ts-af40bd735d71",
  "task_count": 1786,
  "tasks": {
   "adv-b-kwadratowe-kolo": {
@@ -2676,7 +2676,7 @@
   },
   "instr-u-format-liczbowy": {
    "content": "52692e1dadc91c5fe00d4792ca647fe5cbbc7806dcfbdea4110ddde9e8156280",
-   "rubric": "e7087f685fde666b7c0269d44ee46b1de8858605d09ed1bed497f21c2a4b7895"
+   "rubric": "1307573e87e774067d6201508fef2f3239095d4810c4db75ed8158022e408ff0"
   },
   "instr-u-kazde-zdanie-inne": {
    "content": "1e56a12fdc9929ea147b19b17e0be2fbd3233487468a870ebd03975f395b2208",
@@ -3999,7 +3999,7 @@
    "rubric": "32cddb0483a6545d4cd90c339f2f832b511f95d07ee0ccf2cb66c73168d7e562"
   },
   "mat-rownanie": {
-   "content": "2085b3c5cde1eb95453eecba7afffe72a8e7a62f0037266106e4896f2ce94729",
+   "content": "efbdff93ceca81e40ed475d1fd034782097f13cccde66ba81d005bc729fc4886",
    "rubric": "a990513bd0584b26f4fbd05814c7f2af83478c1dc25e58b5eed7a47e2b3a2ce3"
   },
   "mat-rownanie-liniowe": {

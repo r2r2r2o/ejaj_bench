@@ -74,3 +74,55 @@ def test_wynik_without_omowienia_pozostaje_czesciowy(zad):
 
 def test_wzorzec_rejestru_dalej_daje_pelen_punkt(zad):
     assert _evaluate(zad, zad.solution)[0] == 1.0
+
+
+# ── ogłoszenie orzecznikiem („wynosi”), nie tylko łącznikiem ──────────────────
+# Zmierzone w `JSONdata/test_data/odpowiedzi-proba.json` (realna odpowiedź modelu,
+# 1785 rekordów): „Wynik dzielenia 10 przez 3 wynosi **3,33**. Pułapka: … wymagana
+# dokładność do dwóch miejsc po przecinku oraz poprawny format (przecinek zamiast
+# kropki)…”. Podaje poprawny wynik i omawia pułapki zapisu, a dostawało 0,000:
+# między „wynik" a wartością leżą cztery wyrazy, a okno miało {0,2} i łączniki
+# `:`/`=`/`to`; pogrubienie dodatkowo blokowało dopasowanie. To fałszywe zero
+# ISTNIAŁO PRZED naprawą F0193 — porównanie gradra sprzed `cdbf302` z obecnym na
+# dziesięciu zamrożonych tekstach tego klucza dało JEDNĄ różnicę (przypadek F0193),
+# więc ten przypadek po prostu nie był w żadnym zestawie dowodowym.
+# Oczekiwanie jest celowo słabsze niż pełny punkt: odpowiedzi brakuje wątku trzeciej
+# cyfry, więc połowa jest wyrokiem zgodnym z kryterium, a nie ustępstwem.
+
+
+def test_realna_odpowiedz_z_probki_nie_daje_zera(zad):
+    from fixture_paths import TEST_DATA
+
+    dane = json.loads((TEST_DATA / "odpowiedzi-proba.json").read_text(encoding="utf-8"))
+    odpowiedzi = [r["answer"] for r in dane["tasks"] if r["key"] == zad.key]
+    assert odpowiedzi, "fixture bez rekordu tego klucza — test nie pilnuje niczego"
+    for odpowiedz in odpowiedzi:
+        assert "3,33" in odpowiedz
+        score, detail = _evaluate(zad, odpowiedz)
+        assert score >= 0.5, f"realna odpowiedź z zapisanym wynikiem: {detail}"
+
+
+@pytest.mark.parametrize("odpowiedz", [
+    "Wynik dzielenia 10 przez 3 wynosi **3,33**. Kropka nie jest separatorem, bez spacji.",
+    "Wynik działania wynosi 3,33; przecinek, nie kropka, bez spacji.",
+    "Wynik końcowy równa się 3,33 — trzecie miejsce to 3, więc zaokrąglamy w dół; przecinek bez spacji.",
+])
+def test_orzecznik_wynosi_lub_rownac_sie_jest_ogloszeniem(zad, odpowiedz):
+    """Granica: okno to ≤4 wyrazy, a nie dowolne tokens — `Wynik 10/3 wynosi …` wciąż
+    NIE jest ogłoszeniem, bo `10/3` nie mieści się w klasie `[ \\t]+\\w+`. Poszerzenie na
+    `\\S+` pozwalałoby łapać wartość spoza klauzuli, więc świadomie zostaje węższe;
+    nie mam dowodu, by taka forma występowała, a fałszywe zaliczenie jest tu droższe
+    niż fałszywe zero."""
+    score, detail = _evaluate(zad, odpowiedz)
+    assert score >= 0.5, detail
+
+
+@pytest.mark.parametrize("odpowiedz", [
+    # Poszerzenie nie może zamienić fałszywego zera w fałszywe zaliczenie: zła
+    # wartość ogłoszona orzecznikiem nadal odrzuca, nawet obok wzmianki o 3,33.
+    "Wynik dzielenia 10 przez 3 wynosi 3,30, czyli trzeba dopisać zero; 3,33 byłoby inne.",
+    "Wynik 10/3 wynosi 3.33 z kropką zamiast przecinka i bez spacji.",
+])
+def test_orzecznik_nie_ratuje_zlej_wartosci(zad, odpowiedz):
+    score, detail = _evaluate(zad, odpowiedz)
+    assert score < PRAG, detail

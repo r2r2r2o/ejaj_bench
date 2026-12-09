@@ -59,6 +59,12 @@ _T: list[Task] = [
         max_tokens=700,
         evaluator=lambda text, _r=(""): _quadratic(text),
         expect="x1=2, x2=3",
+        # Wzorzec był pusty, więc nie dało się powiedzieć, czy sufit oceny jest w
+        # ogóle osiągalny — `tests/test_0758` (cel: „nie ma zadań niesprawdzalnych")
+        # na tym zadaniu odmawia. Nie jest to treść wymyślona: to dokładnie `expect`
+        # i dokładnie to, co wystawia 1,0 własny oceniacz (`first == 2 and second == 3`),
+        # zgodnie z poleceniem „rosnąco" (x² − 5x + 6 = 0 ⇒ 2, 3).
+        solution="x1=2, x2=3",
     )
 ]
 

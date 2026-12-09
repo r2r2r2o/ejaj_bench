@@ -50,8 +50,16 @@ from localbench.util import fold_diacritics
 # Dzięki klauzuli `_DOPISANIE_ZERA` poniżej odrzucenie starego wzorca ze
 # `shard04_reference_cases.json` (test_1218 wymaga < 2/3) jest merytoryczne: tamten
 # tekst nakazuje dopisywanie zera, czyli popełnia błąd, którego to zadanie pilnuje.
+# Łączniki ogłoszenia: dwukropek/znak równości, „to" oraz bezokoliczniki-orzeczniki
+# typu „wynosi", „równa się". Okno {0,4} jest wymuszone przez zdanie z realnej
+# odpowiedzi (`JSONdata/test_data/odpowiedzi-proba.json`): „Wynik dzielenia 10 przez 3
+# wynosi 3,33" ma CZTERY wyrazy między „wynik" a wartością, więc przy {0,2} cała ta
+# odpowiedź nie miała żadnego ogłoszenia i dostawała 0,000 mimo poprawnego wyniku i
+# omówionych pułapek zapisu. Zmierzone: stary i nowy gradr różniły się na 10 zamrożonych
+# tekstach tego klucza WYŁĄCZNIE tym jednym przypadkiem.
 _OGLOSZONY = re.compile(
-    r'(?:^[\t ]*(?=\d)|\bwynik\w*(?:[ \t]+\w+){0,2}?[ \t]*(?:[:=]|\bto\b))[ \t]*'
+    r'(?:^[\t ]*(?=\d)|\bwynik\w*(?:[ \t]+\w+){0,4}?[ \t]*'
+    r'(?:[:=]|\bto\b|\bwynosi\w*|\browna\w*(?:[ \t]+sie)?))[ \t]*'
     r'(\d+[.,][ \t]*\d+)(?![\d.,]\d)', re.M)
 # Twierdzenie, że 3,3 zmienia się w 3,33 przez dopisanie zera. Zaprzeczenie liczymy
 # oknem przed dopasowaniem: polska negacja nie mieści się w lookbehindzie o stałej
@@ -70,6 +78,11 @@ def _twierdzenie_o_dopisanie_zera(body: str):
 
 def _rounded_result(text: str, _ref: str = '') -> tuple[float, str]:
     body = fold_diacritics(presentation_text(text)).lower()
+    # Znaczniki pogrubienia/kursywy sklejacze liczby z sąsiadami (`**3,33**`), więc
+    # zjedzenie ich przy cyfrach jest neutralne dla każdej pozostałej klauzuli —
+    # żadna z nich nie szuka `*` i nie zależy od pozycji znaku.
+    body = re.sub(r'[*_`]{1,3}(\d)', r'\1', body)
+    body = re.sub(r'(\d)[*_`]{1,3}', r'\1', body)
     ogloszone = _OGLOSZONY.findall(body)
     if not ogloszone or any(wartosc != '3,33' for wartosc in ogloszone):
         return 0.0, 'wymagany wynik 3,33 z przecinkiem i bez spacji'

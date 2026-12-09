@@ -9,6 +9,12 @@ from localbench.quality import _evaluate
 import os
 import sys
 import pytest
+# Marker ZOSTAJE. Ten test nie potrzebuje toolchainu (pierwsza część tylko czyta pola
+# `Task`, druga ocenia wyłącznie `kind == "text"`), ale jego wyłączenie z bramki
+# `quick` to decyzja o budżecie czasu, nie fakt techniczny — podjął ją #87 i wpisuje
+# się go świadomie. Cena wciągnięcia go do `quick` to ok. 58 s (WSL, 4 rdzenie).
+# Koszt pozostawienia: inwarianty „każde zadanie ma wzorzec" i „wzorzec tekstowy daje
+# punkt" nie strzegą CI — na tym drugim gnilo `mat-rownanie` z pustym `solution`.
 pytestmark = [pytest.mark.toolchain]
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))

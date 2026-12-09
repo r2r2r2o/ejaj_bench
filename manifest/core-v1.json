@@ -2,7 +2,7 @@
   "schema": "localbench-core-membership-v1",
   "etykieta_rdzenia": "core-v1",
   "status": "kandydaci",
-  "rejestr_set_label": "ts-e2c37a3f87c4",
+  "rejestr_set_label": "ts-af40bd735d71",
   "polityka_oceny": "runtime-preflight-v2",
   "pomiar": {
     "wykonany": true,
@@ -1306,7 +1306,7 @@
       "prompt_efektywny_sha256": "a8b6f2655031717f7dfa5abe3322192142f447739a0eebf00d9129561abe4703",
       "wzorzec_sha256": "2472e2f6c3ea89d273b33f9ec04b87a868bac5deed613a534de5169887a72c7a",
       "content_sha256": "52692e1dadc91c5fe00d4792ca647fe5cbbc7806dcfbdea4110ddde9e8156280",
-      "rubric_sha256": "e7087f685fde666b7c0269d44ee46b1de8858605d09ed1bed497f21c2a4b7895",
+      "rubric_sha256": "1307573e87e774067d6201508fef2f3239095d4810c4db75ed8158022e408ff0",
       "polityka_oceny": "runtime-preflight-v2",
       "zaleznosci": {
         "wykonanie": false,
@@ -3174,7 +3174,7 @@
       "rewizja": 1,
       "prompt_efektywny_sha256": "c797bd2f549e0df6d8fa1d228ff843bb4e6624534c774cfb133ea6d271f1827e",
       "wzorzec_sha256": "29718075ed7da0a880327c9f760f3360c1a109f98fef5b1ec8c77f991e53634c",
-      "content_sha256": "2085b3c5cde1eb95453eecba7afffe72a8e7a62f0037266106e4896f2ce94729",
+      "content_sha256": "efbdff93ceca81e40ed475d1fd034782097f13cccde66ba81d005bc729fc4886",
       "rubric_sha256": "a990513bd0584b26f4fbd05814c7f2af83478c1dc25e58b5eed7a47e2b3a2ce3",
       "polityka_oceny": "runtime-preflight-v2",
       "zaleznosci": {
