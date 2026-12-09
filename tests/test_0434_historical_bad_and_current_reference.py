@@ -22,5 +22,10 @@ for fid in ('f0126','f0128','f0142'):
 def test_historical_bad_and_current_reference(case):
  t=get_task(case['key'])
  assert _evaluate(t,case['answer'])[0]<2/3
- assert _evaluate(t,t.solution)[0]==1
+ # Odstępstwo od „verbatim”: referencję oceniamy przez `reference_solution`
+ # (właściciel reguły ogrodzeń, A25). Gołe `t.solution` omija ogrodzenie i dla
+ # zadań z `python_require_single_block` (`kod-statystyki`, `kod-fizzbuzz`) dawało
+ # 0,00 zamiast 1,00 — to wada wywołania, nie rejestru.
+ from localbench.v3.reference import reference_solution
+ assert _evaluate(t,reference_solution(t))[0]==1
 

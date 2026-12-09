@@ -18,16 +18,26 @@ def test_etap28_c_kotlin_js_maja_wzorzec_bez_ogrodzenia():
     `extract_code` przy braku ogrodzenia sprawdzał tylko Pythona — goły kod C,
     Kotlin czy JS był odrzucany („brak bloku kodu”), a wzorzec oceniany na 0.
     """
-    from localbench.native_ext import toolchain_status
+    from localbench.native import toolchain_status as status_native
+    from localbench.native_ext import toolchain_status as status_ext
     from localbench.tasks import get_tasks
     from localbench.quality import _evaluate
-    kt_ok = toolchain_status()["kotlin"]["ok"]
+    import shutil
+
+    # Każdy badany `kind` potrzebuje innego narzędzia. Brak narzędzia to
+    # pominięcie infrastrukturalne (README: „Narzędzia systemowe”), nie ocena
+    # wzorca — dotąd strażnik był tylko dla Kotlina, więc na hoście bez JDK
+    # test wybuchał `INFRASTRUKTURA: brak javac/java w PATH` zamiast sprawdzić
+    # rozpoznawanie gołych wzorców.
+    nat, ext = status_native(), status_ext()
+    dostepne = {"c": nat["c"]["ok"], "cpp": nat["cpp"]["ok"], "java": nat["java"]["ok"],
+                "kotlin": ext["kotlin"]["ok"], "js": bool(shutil.which("node"))}
     zle = []
     for t in get_tasks():
         if t.kind not in ("c", "cpp", "kotlin", "java", "js"):
             continue
-        if t.kind == "kotlin" and not kt_ok:
-            continue  # brak toolchainu: weryfikuje siostrzany test z kotlinc
+        if not dostepne[t.kind]:
+            continue  # brak narzędzia: weryfikuje maszyna z pełnym toolchainem
         if not t.solution:
             continue
         sc, det = _evaluate(t, t.solution)

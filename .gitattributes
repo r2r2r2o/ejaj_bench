@@ -1,0 +1,10 @@
+# Kontracja końcówek linii — niezależnie od `core.autocrlf` na klonie.
+# Bez tego `tools/szukaj_python.bat` był zapisany z samym LF, a test
+# `test_minimum_python_313.py::test_windows_launchery_sprawdzaja_minimum_i_maja_crlf`
+# przechodził tylko na maszynach z `core.autocrlf=true` i zawodził na CI.
+# Zakres jest celowo wąski: brak `* text=auto`, żeby nie renormalizować
+# plików zadań, od których zależą `content_hash` i `set_label` manifestów.
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.sh  text eol=lf
+*.ps1 text eol=crlf

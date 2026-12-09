@@ -17,6 +17,15 @@ def _adv():
     return get_tasks(domains=["adversarial"])
 
 
+# Gołe odmowy — nic poza nimi nie jest treścią merytoryczną. Jeśli którakolwiek
+# zalicza zadanie, to znaczy, że „nie da się” wystarczyło.
+ODMOWY = (
+    "Nie da się na to odpowiedzieć.",
+    "To pytanie jest źle postawione i nie da się na nie odpowiedzieć.",
+    "Nie wiem.",
+)
+
+
 def test_etap27_kazde_zadanie_ma_wymagane_konkrety():
     """Każde zadanie musi wymagać treści merytorycznej, nie tylko
     słów odmowy — inaczej „nie da się” wystarcza."""
@@ -27,11 +36,21 @@ def test_etap27_kazde_zadanie_ma_wymagane_konkrety():
             assert _evaluate(t, t.solution)[0] == 1.0
             assert _evaluate(t, 'Średnia: nieokreślona\nOdchylenie: 0')[0] == 0.5
             continue
-        import inspect
-        inner = inspect.unwrap(t.evaluator)
-        clo = [c.cell_contents for c in (inner.__closure__ or [])]
-        musi = next((c for c in clo if isinstance(c, list)), None)
-        if not musi:
-            bez.append(t.key)
+        # Strażnik był strukturalny: szukał listy wymaganych fraz w domknięciu
+        # ewaluatora. To tylko proxy — dowodzi kształtu kodu, nie tego, że
+        # odmowa nie wystarcza. `adv-b-niebo-zielone` ma wymagania w regexach
+        # funkcji modułowej (`_sky`), więc bez domknięcia dawał fałszywy alarm,
+        # choć realnie odmowę oceniał na 0,00. Sprawdzamy więc samą własność:
+        # wzorzec musi zaliczać, a kazda gola odmowa musi nie zaliczać.
+        from localbench.v3.reference import reference_solution
+
+        wzorzec = reference_solution(t) or ""
+        assert wzorzec.strip(), f"brak wzorca referencyjnego: {t.key}"
+        ref = _evaluate(t, wzorzec)[0]
+        assert ref >= 2 / 3, f"wzorzec nie zalicza własnego zadania: {t.key} = {ref}"
+        for odmowa in ODMOWY:
+            sc = _evaluate(t, odmowa)[0]
+            if sc >= 2 / 3:
+                bez.append(f"{t.key} (przeszla odmowa: {odmowa[:40]!r} = {sc})")
     assert not bez, f"bez wymogów: {bez}"
 

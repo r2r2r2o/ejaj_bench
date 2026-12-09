@@ -48,8 +48,13 @@ def test_numery_punktow_listy_nie_sa_odpowiedzia():
         assert not _brak_odpowiedzi(dobra), f"fałszywie odrzucone: {dobra!r}"
 
     # …i żadna referencja rejestru nie może przez to stracić punktu
+    from localbench.v3.reference import reference_solution
+
     for t in get_tasks():
-        ref = getattr(t, "solution", None) or getattr(t, "expect", None) or ""
+        # `reference_solution` to właściciel reguły ogrodzeń (A25) — tej samej,
+        # którą stosuje `validate_tasks`. Gołe `solution` łamie zadania z
+        # `python_require_single_block` (`kod-fizzbuzz`), nie model.
+        ref = reference_solution(t) or ""
         if not ref:
             continue
         try:

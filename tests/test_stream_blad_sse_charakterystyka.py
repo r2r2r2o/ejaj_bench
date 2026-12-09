@@ -286,7 +286,10 @@ def test_resume_konflikt_sygnalu_sse_ostrzega_nie_zmienia_reguly(
         rec = {'key': 'fixture', 'domain': 'git', 'level': 1,
                'score': score, 'answer': answer, 'channel_b_sse_error_event': flag}
         if error:
-            rec['error'] = 'test'
+            # `resume` wymaga wartości logicznej (`README`: „error, jeśli podano,
+            # musi być wartością logiczną”), więc tekst odrzucał walidator i test
+            # kończył się kodem 2, zanim sprawdził konflikt flagi SSE.
+            rec['error'] = True
         return {'meta': {}, 'models': [{'name': 'fake', 'quality': {'run_spec_id':'id-fake','planned_keys':['fixture'],'tasks': [rec]}}]}
     base, patch, output = (tmp_path / name for name in ('b.json', 'p.json', 'o.json'))
     base.write_text(json.dumps(document(base_flag, base_error, 'stara', 0)), encoding='utf-8')

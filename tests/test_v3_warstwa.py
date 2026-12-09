@@ -35,8 +35,11 @@ def test_taskspec_manifest_i_kolejka_1786():
     m = json.loads((ROOT / "manifest" / "task-spec-v3.json").read_text(encoding="utf-8"))
     assert m["task_count"] == 1786
     assert m["interface_version"] == INTERFACE_VERSION
+    # Tallies dla zestawu `ts-de6983a09f82`. To strażnik mixu weryfikatorów:
+    # zmiana liczby zadań danego rodzaju musi być tu jawnie rozliczona, a
+    # zgodność manifestu z rejestrem sprawdzają osobno kroki 4/4b bramki.
     assert m["verifier_kinds"] == {
-        "rubric_judge": 976, "consistency": 531, "exec": 151,
+        "rubric_judge": 974, "consistency": 533, "exec": 151,
         "abstention": 76, "structured": 52,
     }
     assert min(m["capability_groups"].values()) >= 60
@@ -383,7 +386,7 @@ def test_b20_ksztalty_deklaratywne_i_55_deklaracji():
 
     m = json.loads((ROOT / "manifest" / "task-spec-v3.json").read_text(encoding="utf-8"))
     assert m["leakage_shapes"] == {
-        "tekst": 1151, "wielopolowe": 432, "kod": 151, "liczba": 52,
+        "tekst": 1153, "wielopolowe": 430, "kod": 151, "liczba": 52,
         "obiekt": 0,
     }
     assert sum(m["leakage_shapes"].values()) == m["task_count"] == 1786

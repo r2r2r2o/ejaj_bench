@@ -454,7 +454,13 @@ def git_eval(setup: list[str], answer: list[str], checks: list[str]) -> Callable
         with tempfile.TemporaryDirectory(prefix="lb-git-") as tmp:
             rc, out = _run(setup, tmp)
             if rc != 0:
-                return 0.0, f"BŁĄD HARNESSU (setup): {out[-200:]}"
+                # `setup` to komendy HARNESSU (fixture repo), niezależne od
+                # odpowiedzi modelu. rc!=0 oznacza więc awarię środowiska, a nie
+                # złą odpowiedź: musi wypaść z mianownika jako INFRASTRUKTURA
+                # (README: „Brak potrzebnego narzędzia to pominięcie
+                # infrastrukturalne”), a nie obciążać modelu zerem.
+                from localbench.infra import GradingInfrastructure
+                raise GradingInfrastructure(f"BŁĄD HARNESSU (setup): {out[-200:]}")
             rc, out = _run(cmds, tmp)
             hits, notes = 0, []
             mandatory_failed = False

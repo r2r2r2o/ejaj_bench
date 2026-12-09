@@ -46,8 +46,16 @@ def test_wzorzec_regex_dopasowujacy_pustke_nie_zbiera_punktow():
         assert _evaluate(t, wzor, cs_compile=False)[0] == 1.0, f"poprawny wzorzec padł: {key}"
 
     # 3) żadna referencja w rejestrze nie straciła punktu
+    from localbench.v3.reference import reference_solution
+
     for t in get_tasks():
-        ref = getattr(t, "solution", None) or ""
+        # Wzorzec oceniamy przez `reference_solution` — jedynego właściciela reguły
+        # ogrodzeń (A25), którego używa `validate_tasks` i cross-grade. Gołe
+        # `t.solution` omija tę regułę: dla zadań z `python_require_single_block`
+        # (`kod-fizzbuzz`, `kod-statystyki`) dawało 0,00 z „wymagany jeden kompletny
+        # blok”, choć referencja jest poprawna. Semantika pętli bez zmian: tylko
+        # `solution`, bez zamiany na `expect`.
+        ref = reference_solution(t) if getattr(t, "solution", None) else ""
         if not ref:
             continue
         try:
