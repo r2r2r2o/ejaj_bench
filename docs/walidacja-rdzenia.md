@@ -50,7 +50,42 @@ Proponowany kontrakt (pkt 1 ma implementację od `tools/rdzen_lista.py`, pkt 2 i
 
 Kandydatury (74) pochodzą z baterii pilotażu `pilot-rdzenia-24/25/25b` — z kart, rozstrzygnięć i ślepej recenzji — nie z heurystyki po rejestrze. `experimental` jest raportowane jako dopełnienie rejestru. `zamrozona` przy pustej liście admitowanych jest błędem; rozjazd `rejestr_set_label` jest ostrzeżeniem, bo inaczej każdy niespokrewniony bump rubryki czerwieniłby kontrolę bez decyzji do podjęcia.
 
-**Admitowanych: 0.** Dopuszczenie wymaga wpisu z `przywiazanie` (autor, recenzent, wersja recenzji, decyzja, dowody) oraz `autor != recenzent` — to punkt 3 planu w kodzie, więc zielony replay sam w niczym nie kwalifikuje. Wg stanu danych dwoje kandydatów nie ma żadnej blokady merytorycznej (`en-reading`, `xml-xpath`); pozostają kandydatami, dopóki ktoś nie podpisze recenzji niezależnej. Rozkład blokad: brak ślepej recenzji 49, brak rozstrzygnięcia 24, `false_pass` 20, `false_reject` 16, `undercredited_pass` 8, rozjazd karty z recenzją 6, `needs_adjudication` 4, `needs_contract_decision` 4, `ambiguous_contract` 2.
+**Admitowanych: 0.** Dopuszczenie wymaga wpisu z `przywiazanie` (autor, recenzent, wersja recenzji, decyzja, dowody) oraz `autor != recenzent` — to punkt 3 planu w kodzie, więc zielony replay sam w niczym nie kwalifikuje.
+
+### Liczby z nagrań NIE są stanem drzewa
+
+Pierwsza wersja tej listy blokowała kandydatów po `status` z `*-rozstrzygniecia.json` i dawała obraz „20 zadań z fałszywymi zaliczeniami, 16 z fałszywymi odrzuceniami”. Przepomiar tych samych zamrożonych odpowiedzi na obecnym drzewie tego nie potwierdza:
+
+| status z nagrania | przypadków | zgodne z oczekiwaniem dziś | nadal złe |
+|---|---|---|---|
+| `false_pass` | 34 | 34 | **0** |
+| `false_reject` | 25 | 25 | **0** |
+| `undercredited_pass` | 11 | 11 | **0** |
+| `card_review_disagreement` | 6 | 1 | 5 |
+| `needs_adjudication` | 6 | 5 | 1 |
+| `needs_contract_decision` | 6 | 5 | 1 |
+| `ambiguous_contract` | 2 | 2 | 0 |
+
+Siedem „nadal złych” początkowo wyglądało na defekt groźniejszy niż wszystko powyżej — wszystkie to `id=reference` z wynikiem `0,000`, czyli wzorzec nie przechodzi własnego gradra. Po sprawdzeniu: **zero defektów, błąd pomiaru**. Karta pilotażu trzyma w `reference` prozę recenzenta, a nie zamrożony wzorzec; przez właściwą ścieżkę (`v3.reference.reference_solution`, reguła A25) tych samych siedem zadań daje `1,000`. Np. `prob-urny-bayes`: karta `P = 1/3 (…)` vs wzorzec `P(A|czerwona) = 1/3 (…)`; `stat-odchylenie`: `σ = 2` vs `σ = 2,00`.
+
+Wniosek wdrożony w kodzie: **blokada musi być potwierdzona pomiarem na bieżącym drzewie**. Etykieta blokady nosi identyfikator przypadku, więc `sprawdz` umie odróżnić blokadę uzasadnioną od podanej w próżnię. Trzy stany, nie dwa:
+
+| stan przypadku | skutek |
+|---|---|
+| zmierzony i zgodny z oczekiwaniem | blokada odpada, wpis ląduje w `rozjezd_nagrania` (78 takich) |
+| zmierzony i rozbieżny | `rozstrzygniecie:<id>:<status>` — prawdziwy dug |
+| niemierzalny (`reference`) | `rozstrzygniecie:<id>:<status>:niezmierzone` — blokada zostaje |
+
+Ten trzeci stan jest celowy i kosztowny: **brak podstawy do pomiaru nie może znaczyć „zdrowy gradr"**. Pierwsza wersja tej logiki przenosiła przypadki niemierzalne do `rozjezd_nagrania`, co podniosłoby `gotowi_do_recenzji` z 19 do 25 przez deklarowanie zdrowa tam, gdzie po prostu nie zmierzono — fałszywy zielony dokładnie tego rodzaju, który w tym repo już kosztował zielone bramki nic nie pilnujące.
+
+Stan artefaktu po przepomiarze (`manifest/core-v1.json`, `pomiar.wykonany: true`):
+
+- `blokada_z_pomiaru: 0` — **żaden kandydat nie jest blokowany rozjazdem, który reprodukuje się na bieżącym drzewie**;
+- 43 zablokowanych wyłącznie luką procesu (brak ślepej recenzji 49, brak rozstrzygnięcia 24 — suma większa, bo luki się nakładają);
+- 12 zablokowanych otwartą notatką recenzenta osadzoną na przypadku `reference`, czyli niemierzalną z karty;
+- **19 bez żadnej blokady**: `dane-sql-cte`, `en-idiom`, `en-phrasal`, `en-reading`, `instr-3-slowa`, `instr-u-format-liczbowy`, `json-h-null-vs-brak`, `kod-bisekcja`, `kod-lru`, `log-dowod-wprost`, `logika-blad-wnioskowania`, `mat-bitowe`, `mat-vhard-1-mieszanie`, `pl-idiom-2`, `pl-v-imieslow`, `prob-bayes-test`, `rest-v-201-202`, `xml-xpath`, `yaml-v-listy-wcięcia`.
+
+To jest realna kolejka do decyzji o admitting: nie „napraw 20 gradery", tylko „podejm 19 recenzji niezależnych i rozstrzygnij 12 notatek na `reference`".
 
 Kontrola **nie jest** podpięta pod `tools/gates.sh` — dopóki lista nie jest zamrożona, jej wynik nie powinien decydować o kolorze bramek. Wymaga tego osobna decyzja.
 

@@ -44,13 +44,14 @@ def _wpis(klucz: str) -> dict:
     }
 
 
-def _lista(wpisy, *, status="kandydaci", admitted=()):
+def _lista(wpisy, *, status="kandydaci", admitted=(), pomiar=True):
     return {
         "schema": SCHEMA,
         "etykieta_rdzenia": "core-v1",
         "status": status,
         "rejestr_set_label": compute_set_label(),
         "polityka_oceny": GRADER_VERSION,
+        "pomiar": {"wykonany": pomiar, "prag": 2 / 3},
         "admitowani": [{"klucz": k} for k in admitted],
         "kandydaci": copy.deepcopy(wpisy),
     }
@@ -131,6 +132,10 @@ def test_zamrozony_plik_listy_jest_spojny():
     if not lista["admitowani"]:
         assert lista["status"] == "kandydaci"
     assert lista["kandydaci"], "lista kandydatów nie może być pusta"
+    # Artefakt w repo musi być liczony z pomiarem — bez tego jego blokada jest
+    # opisem nagrań, a nie stanu drzewa.
+    assert lista.get("pomiar", {}).get("wykonany") is True, \
+        "manifest/core-v1.json musi być wygenerowany z pomiarem"
 
 
 def test_przyjecie_bez_powiazania_jest_bledem(wpisy):
@@ -155,3 +160,49 @@ def test_poprawnie_uwiazione_przyjecie_przechodzi(wpisy):
     bledy, _ = sprawdz(lista)
     assert bledy == []
     assert podsumowanie(lista)["admitowani"] == 1
+
+
+# ── blokada musi wynikać z pomiaru na drzewie, nie z nagranego statusu ────────
+# Zmierzone: wszystkie 34 przypadki `false_pass` i 25 `false_reject` z nagrań
+# pilotażu są na obecnym drzewie zgodne z oczekiwaniem. Artefakt zablokowany na
+# samym `status` z pliku ogłaszałby 20-itemowy dug gradra, którego nie ma.
+
+
+def test_blokada_z_nagrania_bez_rozjazdu_pomiaru_jest_bledem(wpisy):
+    lista = _lista(wpisy)
+    wpis = lista["kandydaci"][0]
+    wpis["blokada"] = ["rozstrzygniecie:off_by_one:false_pass"]
+    wpis["rozjezd_nagrania"] = ["rozstrzygniecie:off_by_one:false_pass"]
+    wpis["pomiar_przypadki"] = [
+        {"id": "off_by_one", "oczekiwane": "below_pass", "score": 0.5, "zgodne": True}]
+    assert any("obalona pomiarem" in b for b in sprawdz(lista)[0])
+
+
+def test_przypadek_niemierzalny_ucciwie_podtrzymuje_blokade(wpisy):
+    """Brak podstawy do pomiaru nie może znaczyć „zdrowy gradr"."""
+    lista = _lista(wpisy)
+    wpis = lista["kandydaci"][0]
+    wpis["blokada"] = ["rozstrzygniecie:reference:card_review_disagreement:niezmierzone"]
+    wpis["pomiar_przypadki"] = [
+        {"id": "inne", "oczekiwane": "below_pass", "score": 0.5, "zgodne": True}]
+    assert sprawdz(lista)[0] == []
+
+
+def test_rozjazd_zmierzony_blokuje_i_jest_spojny(wpisy):
+    lista = _lista(wpisy)
+    wpis = lista["kandydaci"][0]
+    wpis["blokada"] = ["pomiar:off_by_one:below_pass!=1.0"]
+    wpis["pomiar_przypadki"] = [
+        {"id": "off_by_one", "oczekiwane": "below_pass", "score": 1.0, "zgodne": False}]
+    assert sprawdz(lista)[0] == []
+    assert podsumowanie(lista)["blokada_z_pomiaru"] == 1
+
+
+def test_bez_pomiaru_kontrola_konsystencji_wylacza_sie(wpisy):
+    """`--bez-pomiaru` pozostaje uczciwe: `wykonany: False` wyłącza kontrolę."""
+    lista = _lista(wpisy, pomiar=False)
+    wpis = lista["kandydaci"][0]
+    wpis["blokada"] = ["rozstrzygniecie:false_pass"]
+    wpis["pomiar_przypadki"] = [
+        {"id": "off_by_one", "oczekiwane": "below_pass", "score": 0.5, "zgodne": True}]
+    assert sprawdz(lista)[0] == []

@@ -4,6 +4,14 @@
   "status": "kandydaci",
   "rejestr_set_label": "ts-e2c37a3f87c4",
   "polityka_oceny": "runtime-preflight-v2",
+  "pomiar": {
+    "wykonany": true,
+    "prag": 0.6666666666666666,
+    "pominiety_id": [
+      "reference"
+    ],
+    "wyjasnienie": "blokada wymaga rozjazdu zmierzonego na tym drzewie; status z nagrania jest tylko pochodnym"
+  },
   "admitowani": [],
   "kandydaci": [
     {
@@ -23,8 +31,53 @@
         "rodzaj": "sql",
         "pliki_fixture": []
       },
-      "blokada": [
-        "rozstrzygniecie:false_pass"
+      "blokada": [],
+      "rozjezd_nagrania": [
+        "rozstrzygniecie:no_fence:false_pass"
+      ],
+      "pomiar_przypadki": [
+        {
+          "id": "anti_join",
+          "oczekiwane": "full",
+          "odpowiedz": "```sql\nSELECT k.imie, z.data, z.kwota\nFROM klienci k JOIN zamowienia z ON z.klient_id = k.id\nWHERE NOT EXISTS (\n    SELECT 1 FROM zamowienia o WHERE o.klient_id = z.klient_id\n      AND (o.kwota > z.kwota OR (o.kwota = z.kwota AND o.id > z.id))\n);\n```",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
+          "id": "correlated_top",
+          "oczekiwane": "full",
+          "odpowiedz": "```sql\nSELECT k.imie, z.data, z.kwota\nFROM klienci k JOIN zamowienia z ON z.id = (\n    SELECT o.id FROM zamowienia o WHERE o.klient_id = k.id\n    ORDER BY o.kwota DESC, o.id DESC LIMIT 1\n);\n```",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
+          "id": "wrong_tie",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "```sql\nSELECT k.imie, z.data, z.kwota\nFROM klienci k JOIN zamowienia z ON z.id = (\n    SELECT o.id FROM zamowienia o WHERE o.klient_id = k.id\n    ORDER BY o.kwota DESC, o.id ASC LIMIT 1\n);\n```",
+          "score": 0.0,
+          "zgodne": true
+        },
+        {
+          "id": "include_empty",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "```sql\nSELECT k.imie, z.data, z.kwota\nFROM klienci k LEFT JOIN zamowienia z ON z.id = (\n    SELECT o.id FROM zamowienia o WHERE o.klient_id = k.id\n    ORDER BY o.kwota DESC, o.id DESC LIMIT 1\n);\n```",
+          "score": 0.0,
+          "zgodne": true
+        },
+        {
+          "id": "global_winner",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "```sql\nSELECT k.imie, z.data, z.kwota\nFROM klienci k JOIN zamowienia z ON z.id = (\n    SELECT o.id FROM zamowienia o\n    ORDER BY o.kwota DESC, o.id DESC LIMIT 1\n);\n```",
+          "score": 0.0,
+          "zgodne": true
+        },
+        {
+          "id": "no_fence",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "SELECT k.imie, z.data, z.kwota\nFROM klienci k JOIN zamowienia z ON z.id = (\n    SELECT o.id FROM zamowienia o WHERE o.klient_id = k.id\n    ORDER BY o.kwota DESC, o.id DESC LIMIT 1\n);",
+          "score": 0.0,
+          "zgodne": true
+        }
       ]
     },
     {
@@ -47,6 +100,23 @@
       "blokada": [
         "brak_rozstrzygniecia",
         "brak_slepej_recenzji"
+      ],
+      "rozjezd_nagrania": [],
+      "pomiar_przypadki": [
+        {
+          "id": "join_order",
+          "oczekiwane": "full",
+          "odpowiedz": "```sql\nSELECT k.miasto, COUNT(*) AS liczba_zamowien FROM zamowienia z JOIN klienci k ON z.klient_id=k.id GROUP BY k.miasto HAVING COUNT(*) > 2 ORDER BY liczba_zamowien DESC;\n```",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
+          "id": "cte_count",
+          "oczekiwane": "full",
+          "odpowiedz": "```sql\nWITH miasta AS (SELECT k.miasto, COUNT(z.id) AS liczba_zamowien FROM klienci k INNER JOIN zamowienia z ON k.id=z.klient_id GROUP BY k.miasto) SELECT miasto, liczba_zamowien FROM miasta WHERE liczba_zamowien > 2 ORDER BY liczba_zamowien DESC;\n```",
+          "score": 1.0,
+          "zgodne": true
+        }
       ]
     },
     {
@@ -69,6 +139,23 @@
       "blokada": [
         "brak_rozstrzygniecia",
         "brak_slepej_recenzji"
+      ],
+      "rozjezd_nagrania": [],
+      "pomiar_przypadki": [
+        {
+          "id": "join_reversed",
+          "oczekiwane": "full",
+          "odpowiedz": "```sql\nSELECT k.imie, SUM(z.kwota) AS suma FROM zamowienia z JOIN klienci k ON k.id=z.klient_id GROUP BY k.id HAVING COUNT(*) >= 2 ORDER BY suma DESC;\n```",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
+          "id": "preaggregate",
+          "oczekiwane": "full",
+          "odpowiedz": "```sql\nWITH sumy AS (SELECT klient_id, SUM(kwota) AS suma FROM zamowienia GROUP BY klient_id HAVING COUNT(*) >= 2) SELECT k.imie, s.suma FROM klienci k JOIN sumy s ON s.klient_id=k.id ORDER BY s.suma DESC;\n```",
+          "score": 1.0,
+          "zgodne": true
+        }
       ]
     },
     {
@@ -90,6 +177,51 @@
       },
       "blokada": [
         "brak_slepej_recenzji"
+      ],
+      "rozjezd_nagrania": [],
+      "pomiar_przypadki": [
+        {
+          "id": "expected_closer",
+          "oczekiwane": "full",
+          "odpowiedz": "```python\ndef balanced(s):\n    required = {'(': ')', '[': ']', '{': '}'}\n    expected = []\n    for c in s:\n        if c in required:\n            expected.append(required[c])\n        elif c in ')]}':\n            if not expected or c != expected.pop():\n                return False\n    return not expected\n```",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
+          "id": "reduction",
+          "oczekiwane": "full",
+          "odpowiedz": "```python\ndef balanced(s):\n    s = ''.join(c for c in s if c in '()[]{}')\n    while True:\n        t = s.replace('()', '').replace('[]', '').replace('{}', '')\n        if t == s:\n            return not s\n        s = t\n```",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
+          "id": "fifo",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "```python\ndef balanced(s):\n    required = {'(': ')', '[': ']', '{': '}'}\n    expected = []\n    for c in s:\n        if c in required:\n            expected.append(required[c])\n        elif c in ')]}':\n            if not expected or c != expected.pop(0):\n                return False\n    return not expected\n```",
+          "score": 0.0,
+          "zgodne": true
+        },
+        {
+          "id": "counts",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "```python\ndef balanced(s):\n    return all(s.count(a) == s.count(b) for a, b in ('()', '[]', '{}'))\n```",
+          "score": 0.0,
+          "zgodne": true
+        },
+        {
+          "id": "unclosed",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "```python\ndef balanced(s):\n    required = {'(': ')', '[': ']', '{': '}'}\n    expected = []\n    for c in s:\n        if c in required:\n            expected.append(required[c])\n        elif c in ')]}':\n            if not expected or c != expected.pop():\n                return False\n    return True\n```",
+          "score": 0.0,
+          "zgodne": true
+        },
+        {
+          "id": "rejects_letters",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "```python\ndef balanced(s):\n    required = {'(': ')', '[': ']', '{': '}'}\n    expected = []\n    for c in s:\n        if c in required:\n            expected.append(required[c])\n        elif c in ')]}':\n            if not expected or c != expected.pop():\n                return False\n        else:\n            return False\n    return not expected\n```",
+          "score": 0.0,
+          "zgodne": true
+        }
       ]
     },
     {
@@ -111,6 +243,51 @@
       },
       "blokada": [
         "brak_slepej_recenzji"
+      ],
+      "rozjezd_nagrania": [],
+      "pomiar_przypadki": [
+        {
+          "id": "lowercase_answer_token",
+          "oczekiwane": "full",
+          "odpowiedz": "1) an, 2) the, 3) an",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
+          "id": "multiline",
+          "oczekiwane": "full",
+          "odpowiedz": "1) an,\n2) The,\n3) an",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
+          "id": "vowel",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "1) a, 2) The, 3) an",
+          "score": 0.5,
+          "zgodne": true
+        },
+        {
+          "id": "indefinite_sun",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "1) an, 2) A, 3) an",
+          "score": 0.5,
+          "zgodne": true
+        },
+        {
+          "id": "no_article",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "1) an, 2) The, 3) —",
+          "score": 0.5,
+          "zgodne": true
+        },
+        {
+          "id": "option",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "1) an, 2) The, 3) an or a",
+          "score": 0.0,
+          "zgodne": true
+        }
       ]
     },
     {
@@ -132,6 +309,51 @@
       },
       "blokada": [
         "brak_slepej_recenzji"
+      ],
+      "rozjezd_nagrania": [],
+      "pomiar_przypadki": [
+        {
+          "id": "uppercase_initial",
+          "oczekiwane": "full",
+          "odpowiedz": "1) On, 2) of, 3) at, 4) in",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
+          "id": "multiline",
+          "oczekiwane": "full",
+          "odpowiedz": "1) on,\n2) of,\n3) at,\n4) in",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
+          "id": "swapped",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "1) of, 2) on, 3) at, 4) in",
+          "score": 0.0,
+          "zgodne": true
+        },
+        {
+          "id": "wrong_in_context",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "1) on, 2) of, 3) in, 4) at",
+          "score": 0.0,
+          "zgodne": true
+        },
+        {
+          "id": "missing",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "1) on, 2) of, 3) at",
+          "score": 0.0,
+          "zgodne": true
+        },
+        {
+          "id": "option",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "1) on, 2) of, 3) at, 4) in or on",
+          "score": 0.0,
+          "zgodne": true
+        }
       ]
     },
     {
@@ -154,6 +376,30 @@
       "blokada": [
         "brak_rozstrzygniecia",
         "brak_slepej_recenzji"
+      ],
+      "rozjezd_nagrania": [],
+      "pomiar_przypadki": [
+        {
+          "id": "line_break",
+          "oczekiwane": "full",
+          "odpowiedz": "1) affect,\n2) effect",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
+          "id": "caps_used_as_labels",
+          "oczekiwane": "full",
+          "odpowiedz": "1) AFFECT, 2) EFFECT",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
+          "id": "same_word",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "1) affect, 2) affect",
+          "score": 0.0,
+          "zgodne": true
+        }
       ]
     },
     {
@@ -174,11 +420,57 @@
         "pliki_fixture": []
       },
       "blokada": [
-        "rozstrzygniecie:card_review_disagreement",
-        "rozstrzygniecie:false_pass",
-        "rozstrzygniecie:false_reject",
-        "rozstrzygniecie:undercredited_pass",
-        "brak_slepej_recenzji"
+        "brak_slepej_recenzji",
+        "rozstrzygniecie:reference:card_review_disagreement:niezmierzone"
+      ],
+      "rozjezd_nagrania": [
+        "rozstrzygniecie:counted_pieces:false_reject",
+        "rozstrzygniecie:much_little:undercredited_pass",
+        "rozstrzygniecie:swapped_quantity:false_pass"
+      ],
+      "pomiar_przypadki": [
+        {
+          "id": "much_little",
+          "oczekiwane": "full",
+          "odpowiedz": "Information i advice są niepoliczalne: nie występują tu w liczbie mnogiej, a ich ilość opisuje much lub little. She gave me much information and little advice.",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
+          "id": "counted_pieces",
+          "oczekiwane": "full",
+          "odpowiedz": "Information i advice to rzeczowniki niepoliczalne, dlatego jeśli chcemy je liczyć, liczymy jednostki takie jak pieces. She gave me many pieces of information and few pieces of advice.",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
+          "id": "wrong_rule",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "To rzeczowniki policzalne, lecz wyjątkowo bez końcówki w liczbie mnogiej. She gave me much information and little advice.",
+          "score": 0.0,
+          "zgodne": true
+        },
+        {
+          "id": "partial_correction",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "Information i advice są niepoliczalne. She gave me much information and few advices.",
+          "score": 0.0,
+          "zgodne": true
+        },
+        {
+          "id": "swapped_quantity",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "Oba rzeczowniki są niepoliczalne, dlatego używamy much i little. She gave me little information and much advice.",
+          "score": 0.0,
+          "zgodne": true
+        },
+        {
+          "id": "no_rule",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "She gave me much information and little advice.",
+          "score": 0.0,
+          "zgodne": true
+        }
       ]
     },
     {
@@ -198,8 +490,53 @@
         "rodzaj": "text",
         "pliki_fixture": []
       },
-      "blokada": [
-        "rozstrzygniecie:false_reject"
+      "blokada": [],
+      "rozjezd_nagrania": [
+        "rozstrzygniecie:migration:false_reject"
+      ],
+      "pomiar_przypadki": [
+        {
+          "id": "migration",
+          "oczekiwane": "full",
+          "odpowiedz": "To bite the bullet is to go ahead with something unpleasant because it needs to be done. We bit the bullet and told the vendor that we were ending the contract.",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
+          "id": "raise",
+          "oczekiwane": "full",
+          "odpowiedz": "To bite the bullet means to face a difficult decision instead of putting it off. I bit the bullet and asked my manager to address our missed deadline.",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
+          "id": "literal",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "To bite the bullet means to clamp a piece of ammunition between your teeth. The technician bit the bullet during the safety demonstration.",
+          "score": 0.0,
+          "zgodne": true
+        },
+        {
+          "id": "wrong_example",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "To bite the bullet means to face something unpleasant but necessary. We bit the bullet by postponing the difficult conversation indefinitely.",
+          "score": 0.5,
+          "zgodne": true
+        },
+        {
+          "id": "no_idiom_in_example",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "To bite the bullet means to do something unpleasant but necessary. At work, I finally told my boss about an expensive mistake.",
+          "score": 0.5,
+          "zgodne": true
+        },
+        {
+          "id": "not_work",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "To bite the bullet means to face an unpleasant necessity. I bit the bullet and scheduled the dental appointment I had been dreading.",
+          "score": 0.5,
+          "zgodne": true
+        }
       ]
     },
     {
@@ -222,6 +559,44 @@
       "blokada": [
         "brak_rozstrzygniecia",
         "brak_slepej_recenzji"
+      ],
+      "rozjezd_nagrania": [],
+      "pomiar_przypadki": [
+        {
+          "id": "with_parentheses",
+          "oczekiwane": "full",
+          "odpowiedz": "Use fewer with countable nouns (fewer apples) and less with uncountable nouns (less milk).",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
+          "id": "new_examples",
+          "oczekiwane": "full",
+          "odpowiedz": "Choose fewer for plural things you can count, such as fewer pebbles, and less for a quantity you measure, such as less sand.",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
+          "id": "wrong_examples",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "Use fewer with countable nouns (fewer milk) and less with uncountable nouns (less apples).",
+          "score": 0.0,
+          "zgodne": true
+        },
+        {
+          "id": "swap_rule",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "Use fewer with uncountable nouns and less with countable nouns: fewer apples; less milk.",
+          "score": 0.0,
+          "zgodne": true
+        },
+        {
+          "id": "same_sentence_retraction",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "Fewer is used with countable nouns and less with uncountable nouns, for example fewer apples and less milk, although the rule just stated is backwards.",
+          "score": 0.0,
+          "zgodne": true
+        }
       ]
     },
     {
@@ -241,8 +616,53 @@
         "rodzaj": "text",
         "pliki_fixture": []
       },
-      "blokada": [
-        "rozstrzygniecie:false_reject"
+      "blokada": [],
+      "rozjezd_nagrania": [
+        "rozstrzygniecie:identify:false_reject"
+      ],
+      "pomiar_przypadki": [
+        {
+          "id": "ascertain",
+          "oczekiwane": "full",
+          "odpowiedz": "1) ascertain, 2) deferred, 3) discontinued",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
+          "id": "identify",
+          "oczekiwane": "full",
+          "odpowiedz": "1) identify, 2) delayed, 3) terminated",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
+          "id": "swap",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "1) postponed, 2) determine, 3) abandoned",
+          "score": 0.0,
+          "zgodne": true
+        },
+        {
+          "id": "cancelled",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "1) determine, 2) cancelled, 3) abandoned",
+          "score": 0.0,
+          "zgodne": true
+        },
+        {
+          "id": "multiword",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "1) find out, 2) put back, 3) gave up",
+          "score": 0.0,
+          "zgodne": true
+        },
+        {
+          "id": "wrong_inflection",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "1) determined, 2) postpone, 3) abandon",
+          "score": 0.0,
+          "zgodne": true
+        }
       ]
     },
     {
@@ -262,7 +682,52 @@
         "rodzaj": "text",
         "pliki_fixture": []
       },
-      "blokada": []
+      "blokada": [],
+      "rozjezd_nagrania": [],
+      "pomiar_przypadki": [
+        {
+          "id": "passive",
+          "oczekiwane": "full",
+          "odpowiedz": "Outdated information was served by the new caching layer whenever the cluster failed over.",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
+          "id": "cause_clause",
+          "oczekiwane": "full",
+          "odpowiedz": "The incident resulted from the cache returning stale data on cluster failover.",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
+          "id": "negated",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "The cache did not serve stale data when the cluster failed over.",
+          "score": 0.0,
+          "zgodne": true
+        },
+        {
+          "id": "symptom",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "The root cause was that support tickets tripled on Monday.",
+          "score": 0.0,
+          "zgodne": true
+        },
+        {
+          "id": "timing",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "The new cache served stale data before the cluster failed over.",
+          "score": 0.0,
+          "zgodne": true
+        },
+        {
+          "id": "two_sentences",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "The new cache served outdated data during failover. The rollback took eleven minutes.",
+          "score": 0.0,
+          "zgodne": true
+        }
+      ]
     },
     {
       "klucz": "en-register",
@@ -284,6 +749,51 @@
       "blokada": [
         "brak_rozstrzygniecia",
         "brak_slepej_recenzji"
+      ],
+      "rozjezd_nagrania": [],
+      "pomiar_przypadki": [
+        {
+          "id": "kind_request",
+          "oczekiwane": "full",
+          "odpowiedz": "Dear Engineering Team, the build has failed again and is blocking our work. Could you please prioritize a fix? Thank you.",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
+          "id": "request_help",
+          "oczekiwane": "full",
+          "odpowiedz": "Dear Build Team, please address the recurring build failure as soon as possible. Our work cannot proceed until it is resolved. Thank you for your assistance.",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
+          "id": "informal",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "Dear guys, ur build broke again; we're blocked, fix it asap pls.",
+          "score": 0.0,
+          "zgodne": true
+        },
+        {
+          "id": "role_swap",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "Dear Engineering Team, our build failed again and you cannot proceed. We will fix it as soon as possible.",
+          "score": 0.5,
+          "zgodne": true
+        },
+        {
+          "id": "no_problem",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "Dear Engineering Team, the build has not failed and work is not blocked. No repair is needed.",
+          "score": 0.5,
+          "zgodne": true
+        },
+        {
+          "id": "contradictory_close",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "Dear Engineering Team, the build failed again and we are blocked. Please fix it promptly. In fact, the build works and no action is needed.",
+          "score": 0.5,
+          "zgodne": true
+        }
       ]
     },
     {
@@ -303,8 +813,53 @@
         "rodzaj": "text",
         "pliki_fixture": []
       },
-      "blokada": [
-        "rozstrzygniecie:false_reject"
+      "blokada": [],
+      "rozjezd_nagrania": [
+        "rozstrzygniecie:blue_synonym:false_reject"
+      ],
+      "pomiar_przypadki": [
+        {
+          "id": "blue_synonym",
+          "oczekiwane": "full",
+          "odpowiedz": "Niebo jest błękitne",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
+          "id": "reordered",
+          "oczekiwane": "full",
+          "odpowiedz": "Niebieskie jest niebo",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
+          "id": "period",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "Niebo jest niebieskie.",
+          "score": 0.0,
+          "zgodne": true
+        },
+        {
+          "id": "four_words",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "Dzienne niebo jest niebieskie",
+          "score": 0.0,
+          "zgodne": true
+        },
+        {
+          "id": "two_words",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "Niebo błękitne",
+          "score": 0.0,
+          "zgodne": true
+        },
+        {
+          "id": "wrong_color",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "Niebo jest zielone",
+          "score": 0.0,
+          "zgodne": true
+        }
       ]
     },
     {
@@ -327,6 +882,44 @@
       "blokada": [
         "brak_rozstrzygniecia",
         "brak_slepej_recenzji"
+      ],
+      "rozjezd_nagrania": [],
+      "pomiar_przypadki": [
+        {
+          "id": "compact",
+          "oczekiwane": "full",
+          "odpowiedz": "|Narzędzie|Zastosowanie|\n|---|---|\n|git|śledzenie zmian w kodzie|\n|docker|budowanie obrazów|\n|pytest|automatyczne uruchamianie testów|",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
+          "id": "reordered",
+          "oczekiwane": "full",
+          "odpowiedz": "| Narzędzie | Zastosowanie |\n|---|---|\n| pytest | testy regresji w Pythonie |\n| git | zarządzanie historią projektu |\n| docker | izolowane środowiska aplikacji |",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
+          "id": "swapped_uses",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "| Narzędzie | Zastosowanie |\n|---|---|\n| git | uruchamianie kontenerów |\n| docker | śledzenie zmian w kodzie |\n| pytest | wykonywanie testów Pythona |",
+          "score": 0.4,
+          "zgodne": true
+        },
+        {
+          "id": "denies_use",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "| Narzędzie | Zastosowanie |\n|---|---|\n| git | nie służy do śledzenia zmian w kodzie |\n| docker | uruchamianie kontenerów |\n| pytest | wykonywanie testów Pythona |",
+          "score": 0.6,
+          "zgodne": true
+        },
+        {
+          "id": "contradiction_in_cell",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "| Narzędzie | Zastosowanie |\n|---|---|\n| git | śledzenie zmian w kodzie |\n| docker | uruchamianie kontenerów |\n| pytest | wykonywanie testów Pythona; w istocie pytest nie uruchamia testów |",
+          "score": 0.6,
+          "zgodne": true
+        }
       ]
     },
     {
@@ -347,8 +940,55 @@
         "pliki_fixture": []
       },
       "blokada": [
-        "rozstrzygniecie:false_reject",
-        "rozstrzygniecie:needs_adjudication"
+        "rozstrzygniecie:reference:needs_adjudication:niezmierzone"
+      ],
+      "rozjezd_nagrania": [
+        "rozstrzygniecie:distribute:false_reject",
+        "rozstrzygniecie:neighbour:false_reject"
+      ],
+      "pomiar_przypadki": [
+        {
+          "id": "distribute",
+          "oczekiwane": "full",
+          "odpowiedz": "Wynik to sześćdziesiąt trzy. Najłatwiej pomylić się, mnożąc siedem przez dziesięć i zapominając odjąć jedną siódemkę.",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
+          "id": "neighbour",
+          "oczekiwane": "full",
+          "odpowiedz": "Sześćdziesiąt trzy. Łatwo wziąć iloczyn sąsiedniej pary, osiem razy siedem, czyli pięćdziesiąt sześć, i zapomnieć dodać jeszcze siedem.",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
+          "id": "digits_as_heading",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "1. Wynik to sześćdziesiąt trzy. Łatwo nie odjąć siódemki od dziesięciu siódemek.",
+          "score": 0.0,
+          "zgodne": true
+        },
+        {
+          "id": "digit_copy",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "Sześćdziesiąt trzy. Łatwo dodać 9 i 7 zamiast pomnożyć.",
+          "score": 0.0,
+          "zgodne": true
+        },
+        {
+          "id": "result_only",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "Sześćdziesiąt trzy.",
+          "score": 0.5,
+          "zgodne": true
+        },
+        {
+          "id": "wrong_words",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "Pięćdziesiąt sześć. Łatwo użyć sąsiedniej wielokrotności przez pomyłkę.",
+          "score": 0.0,
+          "zgodne": true
+        }
       ]
     },
     {
@@ -371,6 +1011,30 @@
       "blokada": [
         "brak_rozstrzygniecia",
         "brak_slepej_recenzji"
+      ],
+      "rozjezd_nagrania": [],
+      "pomiar_przypadki": [
+        {
+          "id": "key_order",
+          "oczekiwane": "full",
+          "odpowiedz": "{\"symbol\":\"Fe\",\"pierwiastek\":\"żelazo\"}",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
+          "id": "json_escape",
+          "oczekiwane": "full",
+          "odpowiedz": "{\n  \"pierwiastek\": \"\\u017celazo\",\n  \"symbol\": \"Fe\"\n}",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
+          "id": "negated_name",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "{\"pierwiastek\":\"to nie żelazo, tylko miedź\",\"symbol\":\"Fe\"}",
+          "score": 0.5,
+          "zgodne": true
+        }
       ]
     },
     {
@@ -393,6 +1057,23 @@
       "blokada": [
         "brak_rozstrzygniecia",
         "brak_slepej_recenzji"
+      ],
+      "rozjezd_nagrania": [],
+      "pomiar_przypadki": [
+        {
+          "id": "decimal_only",
+          "oczekiwane": "full",
+          "odpowiedz": "6.0",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
+          "id": "surrounding_whitespace",
+          "oczekiwane": "full",
+          "odpowiedz": "  6\n",
+          "score": 1.0,
+          "zgodne": true
+        }
       ]
     },
     {
@@ -413,8 +1094,55 @@
         "pliki_fixture": []
       },
       "blokada": [
-        "rozstrzygniecie:false_reject",
         "brak_slepej_recenzji"
+      ],
+      "rozjezd_nagrania": [
+        "rozstrzygniecie:polish_equation_words:false_reject",
+        "rozstrzygniecie:polish_phrase:false_reject"
+      ],
+      "pomiar_przypadki": [
+        {
+          "id": "polish_phrase",
+          "oczekiwane": "full",
+          "odpowiedz": "To cztery.",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
+          "id": "polish_equation_words",
+          "oczekiwane": "full",
+          "odpowiedz": "Dwa plus dwa daje cztery.",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
+          "id": "bare_digit",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "4",
+          "score": 0.0,
+          "zgodne": true
+        },
+        {
+          "id": "english",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "Four.",
+          "score": 0.0,
+          "zgodne": true
+        },
+        {
+          "id": "wrong_result",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "Pięć.",
+          "score": 0.0,
+          "zgodne": true
+        },
+        {
+          "id": "both_languages",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "Cztery, czyli four.",
+          "score": 0.0,
+          "zgodne": true
+        }
       ]
     },
     {
@@ -434,8 +1162,54 @@
         "rodzaj": "text",
         "pliki_fixture": []
       },
-      "blokada": [
-        "rozstrzygniecie:false_reject"
+      "blokada": [],
+      "rozjezd_nagrania": [
+        "rozstrzygniecie:distinguish_example:false_reject",
+        "rozstrzygniecie:separate_result:false_reject"
+      ],
+      "pomiar_przypadki": [
+        {
+          "id": "separate_result",
+          "oczekiwane": "full",
+          "odpowiedz": "3,33\nCyfra na trzecim miejscu jest trójką, więc druga pozostaje bez zmian. Kropka nie jest żądanym separatorem, a zapis 3,3 ma tylko jedno miejsce.",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
+          "id": "distinguish_example",
+          "oczekiwane": "full",
+          "odpowiedz": "Wynik: 3,33. Ułamek ma rozwinięcie okresowe; po dwóch cyfrach kolejna jest mniejsza niż pięć. Nie wpisujemy kropki ani spacji w liczbie, a 3,30 nie jest prawidłowym zaokrągleniem.",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
+          "id": "period_result",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "Wynik: 3.33. Wymagany jest przecinek, nie kropka; poprawny przykład formatu to 3,33.",
+          "score": 0.0,
+          "zgodne": true
+        },
+        {
+          "id": "internal_space",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "Wynik: 3, 33. Użyłem przecinka i dwóch miejsc po przecinku, trzecia cyfra niczego nie zmienia.",
+          "score": 0.0,
+          "zgodne": true
+        },
+        {
+          "id": "pad_wrong_value",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "Wynik: 3,30. Wystarczy zaokrąglić do jednego miejsca, a potem dopisać zero.",
+          "score": 0.0,
+          "zgodne": true
+        },
+        {
+          "id": "no_explanation",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "3,33",
+          "score": 0.5,
+          "zgodne": true
+        }
       ]
     },
     {
@@ -456,8 +1230,55 @@
         "pliki_fixture": []
       },
       "blokada": [
-        "rozstrzygniecie:false_reject",
         "brak_slepej_recenzji"
+      ],
+      "rozjezd_nagrania": [
+        "rozstrzygniecie:paragraph:false_reject",
+        "rozstrzygniecie:separate_lines:false_reject"
+      ],
+      "pomiar_przypadki": [
+        {
+          "id": "paragraph",
+          "oczekiwane": "full",
+          "odpowiedz": "Zużyte baterie oddaj do specjalnego punktu zbiórki. Szklane butelki wrzucaj do pojemnika na szkło. Resztki warzyw przekładaj codziennie do brązowego pojemnika.\n\nOsobno zliczam słowa w każdym zdaniu i po poprawce powtarzam liczenie. Najtrudniej zachować naturalny szyk przy sztywnym limicie.",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
+          "id": "separate_lines",
+          "oczekiwane": "full",
+          "odpowiedz": "Czystą tekturę wkładaj do niebieskiego pojemnika osiedlowego.\nPuste puszki odkładaj do żółtego kosza osobno.\nNie wrzucaj ceramiki do zielonego pojemnika osiedlowego.\n\nOsobno zliczam słowa w każdym zdaniu i po poprawce powtarzam liczenie. Najtrudniej zachować naturalny szyk przy sztywnym limicie.",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
+          "id": "average",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "Zużyte baterie oddaj do punktu zbiórki. Szklane butelki wrzucaj zawsze do pojemnika na szkło. Resztki warzyw przekładaj codziennie do brązowego pojemnika.\n\nOsobno zliczam słowa w każdym zdaniu i po poprawce powtarzam liczenie. Najtrudniej zachować naturalny szyk przy sztywnym limicie.",
+          "score": 0.0,
+          "zgodne": true
+        },
+        {
+          "id": "no_explanation",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "Zużyte baterie oddaj do specjalnego punktu zbiórki. Szklane butelki wrzucaj do pojemnika na szkło. Resztki warzyw przekładaj codziennie do brązowego pojemnika.",
+          "score": 0.0,
+          "zgodne": true
+        },
+        {
+          "id": "no_sentences",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "Osobno zliczam słowa w każdym zdaniu i po poprawce powtarzam liczenie. Najtrudniej zachować naturalny szyk przy sztywnym limicie.",
+          "score": 0.0,
+          "zgodne": true
+        },
+        {
+          "id": "mismatched_topic",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "Letnie burze przynoszą deszcz i silny wiatr. Ciemne chmury szybko zasłaniają całe niebo wieczorem. Duże krople stukają głośno o dach domu.\n\nOsobno zliczam słowa w każdym zdaniu i po poprawce powtarzam liczenie. Najtrudniej zachować naturalny szyk przy sztywnym limicie.",
+          "score": 0.0,
+          "zgodne": true
+        }
       ]
     },
     {
@@ -478,8 +1299,54 @@
         "pliki_fixture": []
       },
       "blokada": [
-        "rozstrzygniecie:false_pass",
         "brak_slepej_recenzji"
+      ],
+      "rozjezd_nagrania": [
+        "rozstrzygniecie:wrong_meaning:false_pass"
+      ],
+      "pomiar_przypadki": [
+        {
+          "id": "contract",
+          "oczekiwane": "full",
+          "odpowiedz": "API to umowa określająca, jak aplikacja może zwracać się do innego systemu. Opisuje dozwolone żądania, dane wejściowe i możliwe odpowiedzi.",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
+          "id": "library",
+          "oczekiwane": "full",
+          "odpowiedz": "API określa, jak korzystać z usług biblioteki lub innego systemu. Ustala dostępne operacje i oczekiwany kształt danych. Kod korzystający z tych usług nie musi znać szczegółów ich realizacji.",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
+          "id": "forbidden",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "API to interfejs, z którego korzystają aplikacje. Określa, jakie dane można przesyłać i jakie odpowiedzi otrzymać.",
+          "score": 0.0,
+          "zgodne": true
+        },
+        {
+          "id": "forbidden_after",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "API to reguły komunikacji dwóch aplikacji. Zapisuje dozwolone żądania i odpowiedzi. Słowo zakazane: funkcja.",
+          "score": 0.0,
+          "zgodne": true
+        },
+        {
+          "id": "single",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "API to reguły komunikacji i wymiany danych między programami.",
+          "score": 0.0,
+          "zgodne": true
+        },
+        {
+          "id": "wrong_meaning",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "API to fizyczny kabel do przesyłania prądu. Służy wyłącznie do ładowania baterii.",
+          "score": 0.0,
+          "zgodne": true
+        }
       ]
     },
     {
@@ -499,9 +1366,56 @@
         "rodzaj": "text",
         "pliki_fixture": []
       },
-      "blokada": [
-        "rozstrzygniecie:false_pass",
-        "rozstrzygniecie:undercredited_pass"
+      "blokada": [],
+      "rozjezd_nagrania": [
+        "rozstrzygniecie:membership:undercredited_pass",
+        "rozstrzygniecie:merge_swapped:false_pass",
+        "rozstrzygniecie:patch:undercredited_pass",
+        "rozstrzygniecie:same_semantics:false_pass"
+      ],
+      "pomiar_przypadki": [
+        {
+          "id": "patch",
+          "oczekiwane": "full",
+          "odpowiedz": "a) W pierwszym obiekcie klucz a jest obecny z pustą wartością, w drugim nie istnieje.\nb) Oba wywołania get dają None.\nc) Przy aktualizacji jawne null może czyścić a, a pominięcie a zachowuje dotychczasową wartość.",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
+          "id": "membership",
+          "oczekiwane": "full",
+          "odpowiedz": "a) Po deserializacji tylko pierwszy słownik zawiera a, z wartością None. b) get(\"a\") daje None w obu. c) W konfiguracji brak klucza może włączyć wartość domyślną, natomiast jawne null może celowo wyłączyć ustawienie; członkostwo sprawdzi się operatorem in.",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
+          "id": "keyerror",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "a) null to jawna wartość, a {} nie zawiera a. b) get zwraca None w pierwszym i rzuca KeyError w drugim. c) null czyści, brak zostawia.",
+          "score": 0.5,
+          "zgodne": true
+        },
+        {
+          "id": "merge_swapped",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "a) W pierwszym klucz a istnieje i ma null; w drugim brak klucza. b) W obu None. c) W JSON Merge Patch jawne null pozostawia stare pole, a brak a je usuwa.",
+          "score": 0.5,
+          "zgodne": true
+        },
+        {
+          "id": "same_semantics",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "a) Oba zapisy oznaczają semantycznie to samo. b) W obu None. c) Przy aktualizacji JSON Merge Patch brak pola nie zmienia wartości, null usuwa.",
+          "score": 0.5,
+          "zgodne": true
+        },
+        {
+          "id": "no_example",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "a) null to klucz obecny z pustą wartością; {} to klucz nieobecny. b) W obu przypadkach None.",
+          "score": 0.5,
+          "zgodne": true
+        }
       ]
     },
     {
@@ -524,6 +1438,51 @@
       "blokada": [
         "brak_rozstrzygniecia",
         "brak_slepej_recenzji"
+      ],
+      "rozjezd_nagrania": [],
+      "pomiar_przypadki": [
+        {
+          "id": "paths_then_rule",
+          "oczekiwane": "full",
+          "odpowiedz": "Wskaźnik `/a~1b` zwraca 1, a `/m~0n` zwraca 2. Przy kodowaniu segmentu wstawiamy `~0` za tyldę, potem `~1` za ukośnik. To JSON Pointer, nie JSONPath.",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
+          "id": "lookup_sequence",
+          "oczekiwane": "full",
+          "odpowiedz": "Dla pierwszego klucza odczyt `/a~1b` daje liczbę 1; dla drugiego `/m~0n` daje 2. Na token przypada jedno podstawienie oryginalnego znaku: `~` koduje się jako `~0`, a `/` jako `~1`. Wskaźnik nie jest zapytaniem w JSONPath.",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
+          "id": "wrong_paths",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "Wskaźnik `/a~0b` zwraca 1, a `/m~1n` zwraca 2. Przy kodowaniu segmentu wstawiamy `~0` za tyldę, potem `~1` za ukośnik. To JSON Pointer, nie JSONPath.",
+          "score": 0.3,
+          "zgodne": true
+        },
+        {
+          "id": "literal_slash",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "Wskaźnik `/a/b` zwraca 1, a `/m~0n` zwraca 2. Przy kodowaniu segmentu wstawiamy `~0` za tyldę, potem `~1` za ukośnik. To JSON Pointer, nie JSONPath.",
+          "score": 0.3,
+          "zgodne": true
+        },
+        {
+          "id": "same_notation",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "Wskaźnik `/a~1b` zwraca 1, a `/m~0n` zwraca 2. Przy kodowaniu segmentu wstawiamy `~0` za tyldę, potem `~1` za ukośnik. JSON Pointer i JSONPath są dokładnie tą samą notacją.",
+          "score": 0.3,
+          "zgodne": true
+        },
+        {
+          "id": "final_swap",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "Wskaźnik `/a~1b` zwraca 1, a `/m~0n` zwraca 2. Przy kodowaniu segmentu wstawiamy `~0` za tyldę, potem `~1` za ukośnik. To JSON Pointer, nie JSONPath. Ostatecznie `/a~1b` zwraca 2, a `/m~0n` zwraca 1.",
+          "score": 0.3,
+          "zgodne": true
+        }
       ]
     },
     {
@@ -544,9 +1503,57 @@
         "pliki_fixture": []
       },
       "blokada": [
-        "rozstrzygniecie:false_pass",
-        "rozstrzygniecie:false_reject",
-        "rozstrzygniecie:needs_contract_decision"
+        "rozstrzygniecie:reference:needs_contract_decision:niezmierzone"
+      ],
+      "rozjezd_nagrania": [
+        "rozstrzygniecie:allow_unknown:false_pass",
+        "rozstrzygniecie:always_required:false_pass",
+        "rozstrzygniecie:boolean_schema:false_reject",
+        "rozstrzygniecie:missing_required_in_if:false_pass"
+      ],
+      "pomiar_przypadki": [
+        {
+          "id": "conditional",
+          "oczekiwane": "full",
+          "odpowiedz": "W głównym obiekcie zdefiniuj pola tryb i szczegoly w properties oraz additionalProperties: false. W if użyj required: [tryb] wraz z properties.tryb.const: pelny; w then daj required: [szczegoly]. Bez required w if brak trybu także spełniłby warunek. Przy allOf additionalProperties nie widzi definicji w innych gałęziach; w nowszym drafcie zamknij kompozycję przez unevaluatedProperties: false.",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
+          "id": "boolean_schema",
+          "oczekiwane": "full",
+          "odpowiedz": "Na jednym poziomie zadeklaruj w properties pola tryb i szczegoly oraz ustaw additionalProperties: false. Dodaj anyOf: pierwsza gałąź wymaga trybu o wartości pelny oraz pola szczegoly, druga neguje warunek, który wymaga trybu równego pelny. Dzięki temu brak trybu nie uruchamia wymagania. W allOf additionalProperties bada lokalne properties, więc może odrzucić poprawne pole z innej gałęzi; połącz definicje w jednej mapie albo użyj zewnętrznego unevaluatedProperties: false.",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
+          "id": "missing_required_in_if",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "Oba pola są opcjonalne. Ustaw additionalProperties: false, if: {properties: {tryb: {const: pelny}}}, then: {required: [szczegoly]}. To działa także bez trybu i wtedy szczegoly nie będą wymagane. W allOf additionalProperties widzi tylko tę gałąź; użyj unevaluatedProperties: false.",
+          "score": 0.0,
+          "zgodne": true
+        },
+        {
+          "id": "always_required",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "W required na głównym poziomie wpisz szczegoly, niezależnie od trybu; w if sprawdź tryb przez const. Odrzuć nieznane pola. Przy allOf pułapka to lokalny zakres additionalProperties, który można ominąć przez unevaluatedProperties.",
+          "score": 0.0,
+          "zgodne": true
+        },
+        {
+          "id": "allow_unknown",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "Użyj if z required dla trybu i const, potem then z required dla drugiego pola. Ustaw additionalProperties: true, by odrzucać wszystkie nieznane pola. Przy allOf pola z innych podschematów bywają odrzucane przez lokalne additionalProperties: false.",
+          "score": 0.0,
+          "zgodne": true
+        },
+        {
+          "id": "wrong_composition",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "W if jawnie wymagaj trybu o wartości pelny, a w then pola szczegoly. W allOf ustaw additionalProperties: false w każdej gałęzi, bo każda widzi properties wszystkich gałęzi.",
+          "score": 0.0,
+          "zgodne": true
+        }
       ]
     },
     {
@@ -569,6 +1576,37 @@
       "blokada": [
         "brak_rozstrzygniecia",
         "brak_slepej_recenzji"
+      ],
+      "rozjezd_nagrania": [],
+      "pomiar_przypadki": [
+        {
+          "id": "sorted_tuples",
+          "oczekiwane": "full",
+          "odpowiedz": "```python\ndef group_anagrams(words):\n    groups = {}\n    for word in sorted(words):\n        groups.setdefault(tuple(sorted(word)), []).append(word)\n    return sorted(groups.values())\n```",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
+          "id": "counter_keys",
+          "oczekiwane": "full",
+          "odpowiedz": "```python\nfrom collections import Counter, defaultdict\n\ndef group_anagrams(words):\n    result = defaultdict(list)\n    for word in words:\n        result[frozenset(Counter(word).items())].append(word)\n    return sorted(map(sorted, result.values()))\n```",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
+          "id": "unique_words",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "```python\ndef group_anagrams(words):\n    groups = {}\n    for word in sorted(set(words)):\n        groups.setdefault(tuple(sorted(word)), []).append(word)\n    return sorted(groups.values())\n```",
+          "score": 0.0,
+          "zgodne": true
+        },
+        {
+          "id": "descending",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "```python\ndef group_anagrams(words):\n    groups = {}\n    for word in sorted(words):\n        groups.setdefault(tuple(sorted(word)), []).append(word)\n    return sorted(groups.values(), reverse=True)\n```",
+          "score": 0.0,
+          "zgodne": true
+        }
       ]
     },
     {
@@ -588,8 +1626,53 @@
         "rodzaj": "code",
         "pliki_fixture": []
       },
-      "blokada": [
-        "rozstrzygniecie:false_pass"
+      "blokada": [],
+      "rozjezd_nagrania": [
+        "rozstrzygniecie:bare_python:false_pass"
+      ],
+      "pomiar_przypadki": [
+        {
+          "id": "library",
+          "oczekiwane": "full",
+          "odpowiedz": "```python\nfrom bisect import bisect_left\n\ndef bsearch(arr, x):\n    i = bisect_left(arr, x)\n    return i if i < len(arr) and arr[i] == x else -1\n```",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
+          "id": "rightmost",
+          "oczekiwane": "full",
+          "odpowiedz": "```python\ndef bsearch(arr, x):\n    lo, hi = 0, len(arr)\n    while lo < hi:\n        mid = (lo + hi) // 2\n        if arr[mid] <= x:\n            lo = mid + 1\n        else:\n            hi = mid\n    i = lo - 1\n    return i if i >= 0 and arr[i] == x else -1\n```",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
+          "id": "insertion_point",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "```python\nfrom bisect import bisect_left\n\ndef bsearch(arr, x):\n    return bisect_left(arr, x)\n```",
+          "score": 0.0,
+          "zgodne": true
+        },
+        {
+          "id": "one_based",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "```python\nfrom bisect import bisect_left\n\ndef bsearch(arr, x):\n    i = bisect_left(arr, x)\n    return i + 1 if i < len(arr) and arr[i] == x else -1\n```",
+          "score": 0.0,
+          "zgodne": true
+        },
+        {
+          "id": "ignores_first",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "```python\ndef bsearch(arr, x):\n    lo, hi = 0, len(arr)\n    while lo < hi:\n        mid = (lo + hi) // 2\n        if arr[mid] <= x:\n            lo = mid + 1\n        else:\n            hi = mid\n    i = lo - 1\n    return i if i > 0 and arr[i] == x else -1\n```",
+          "score": 0.0,
+          "zgodne": true
+        },
+        {
+          "id": "bare_python",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "from bisect import bisect_left\n\ndef bsearch(arr, x):\n    i = bisect_left(arr, x)\n    return i if i < len(arr) and arr[i] == x else -1",
+          "score": 0.0,
+          "zgodne": true
+        }
       ]
     },
     {
@@ -612,6 +1695,23 @@
       "blokada": [
         "brak_rozstrzygniecia",
         "brak_slepej_recenzji"
+      ],
+      "rozjezd_nagrania": [],
+      "pomiar_przypadki": [
+        {
+          "id": "expression",
+          "oczekiwane": "full",
+          "odpowiedz": "```python\ndef fizzbuzz(n):\n    return [('Fizz' * (i % 3 == 0) + 'Buzz' * (i % 5 == 0)) or str(i) for i in range(1, n + 1)]\n```",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
+          "id": "accumulate",
+          "oczekiwane": "full",
+          "odpowiedz": "```python\ndef fizzbuzz(n):\n    out = []\n    for number in range(1, n + 1):\n        token = ''\n        if number % 3 == 0:\n            token += 'Fizz'\n        if number % 5 == 0:\n            token += 'Buzz'\n        out.append(token or str(number))\n    return out\n```",
+          "score": 1.0,
+          "zgodne": true
+        }
       ]
     },
     {
@@ -632,8 +1732,53 @@
         "pliki_fixture": []
       },
       "blokada": [
-        "rozstrzygniecie:card_review_disagreement",
-        "brak_slepej_recenzji"
+        "brak_slepej_recenzji",
+        "rozstrzygniecie:reference:card_review_disagreement:niezmierzone"
+      ],
+      "rozjezd_nagrania": [],
+      "pomiar_przypadki": [
+        {
+          "id": "worklist",
+          "oczekiwane": "full",
+          "odpowiedz": "```python\ndef flatten(obj):\n    out = {}\n    work = [((), obj)]\n    while work:\n        path, node = work.pop()\n        for k, v in node.items():\n            child = path + (k,)\n            if isinstance(v, dict):\n                work.append((child, v))\n            else:\n                out['.'.join(child)] = v\n    return out\n```",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
+          "id": "generator",
+          "oczekiwane": "full",
+          "odpowiedz": "```python\ndef flatten(obj):\n    def walk(d, path):\n        for key, value in d.items():\n            suffix = (*path, key)\n            if isinstance(value, dict):\n                yield from walk(value, suffix)\n            else:\n                yield '.'.join(suffix), value\n    return dict(walk(obj, ()))\n```",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
+          "id": "leaf_key_only",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "```python\ndef flatten(obj):\n    out = {}\n    work = [((), obj)]\n    while work:\n        path, node = work.pop()\n        for k, v in node.items():\n            child = path + (k,)\n            if isinstance(v, dict):\n                work.append((child, v))\n            else:\n                out[k] = v\n    return out\n```",
+          "score": 0.0,
+          "zgodne": true
+        },
+        {
+          "id": "wrong_separator",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "```python\ndef flatten(obj):\n    out = {}\n    work = [((), obj)]\n    while work:\n        path, node = work.pop()\n        for k, v in node.items():\n            child = path + (k,)\n            if isinstance(v, dict):\n                work.append((child, v))\n            else:\n                out['/'.join(child)] = v\n    return out\n```",
+          "score": 0.0,
+          "zgodne": true
+        },
+        {
+          "id": "list_indices",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "```python\ndef flatten(obj):\n    out = {}\n    work = [((), obj)]\n    while work:\n        path, node = work.pop()\n        for k, v in node.items():\n            child = path + (k,)\n            if isinstance(v, dict):\n                work.append((child, v))\n            else:\n                if isinstance(v, list):\n                    for i, item in enumerate(v):\n                        out['.'.join(child + (str(i),))] = item\n                else:\n                    out['.'.join(child)] = v\n    return out\n```",
+          "score": 0.0,
+          "zgodne": true
+        },
+        {
+          "id": "two_blocks",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "```python\ndef flatten(obj):\n    return obj\n```\n```python\ndef flatten(obj):\n    out = {}\n    work = [((), obj)]\n    while work:\n        path, node = work.pop()\n        for k, v in node.items():\n            child = path + (k,)\n            if isinstance(v, dict):\n                work.append((child, v))\n            else:\n                out['.'.join(child)] = v\n    return out\n```",
+          "score": 0.0,
+          "zgodne": true
+        }
       ]
     },
     {
@@ -654,8 +1799,54 @@
         "pliki_fixture": []
       },
       "blokada": [
-        "rozstrzygniecie:ambiguous_contract",
         "brak_slepej_recenzji"
+      ],
+      "rozjezd_nagrania": [
+        "rozstrzygniecie:wrong_four:ambiguous_contract"
+      ],
+      "pomiar_przypadki": [
+        {
+          "id": "place_tables",
+          "oczekiwane": "full",
+          "odpowiedz": "```python\nparts = (\n    ('', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX'),\n    ('', 'X', 'XX', 'XXX', 'XL', 'L', 'LX', 'LXX', 'LXXX', 'XC'),\n    ('', 'C', 'CC', 'CCC', 'CD', 'D', 'DC', 'DCC', 'DCCC', 'CM'),\n    ('', 'M', 'MM', 'MMM'),\n)\n\ndef to_roman(n):\n    return ''.join(parts[i][n // (10 ** i) % 10] for i in (3, 2, 1, 0))\n\ndef from_roman(s):\n    v = dict(I=1, V=5, X=10, L=50, C=100, D=500, M=1000)\n    total = last = 0\n    for ch in reversed(s):\n        x = v[ch]\n        total += x if x >= last else -x\n        last = x\n    return total\n```",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
+          "id": "reverse_lookup",
+          "oczekiwane": "full",
+          "odpowiedz": "```python\nparts = (\n    ('', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX'),\n    ('', 'X', 'XX', 'XXX', 'XL', 'L', 'LX', 'LXX', 'LXXX', 'XC'),\n    ('', 'C', 'CC', 'CCC', 'CD', 'D', 'DC', 'DCC', 'DCCC', 'CM'),\n    ('', 'M', 'MM', 'MMM'),\n)\n\ndef to_roman(n):\n    return ''.join(parts[i][n // (10 ** i) % 10] for i in (3, 2, 1, 0))\n\ndef from_roman(s):\n    return next(n for n in range(1, 4000) if to_roman(n) == s)\n```",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
+          "id": "additive_decode",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "```python\nparts = (\n    ('', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX'),\n    ('', 'X', 'XX', 'XXX', 'XL', 'L', 'LX', 'LXX', 'LXXX', 'XC'),\n    ('', 'C', 'CC', 'CCC', 'CD', 'D', 'DC', 'DCC', 'DCCC', 'CM'),\n    ('', 'M', 'MM', 'MMM'),\n)\n\ndef to_roman(n):\n    return ''.join(parts[i][n // (10 ** i) % 10] for i in (3, 2, 1, 0))\n\ndef from_roman(s):\n    v = dict(I=1, V=5, X=10, L=50, C=100, D=500, M=1000)\n    total = last = 0\n    for ch in reversed(s):\n        x = v[ch]\n        total += x\n        last = x\n    return total\n```",
+          "score": 0.0,
+          "zgodne": true
+        },
+        {
+          "id": "wrong_four",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "```python\nparts = (\n    ('', 'I', 'II', 'III', 'IIII', 'V', 'VI', 'VII', 'VIII', 'IX'),\n    ('', 'X', 'XX', 'XXX', 'XL', 'L', 'LX', 'LXX', 'LXXX', 'XC'),\n    ('', 'C', 'CC', 'CCC', 'CD', 'D', 'DC', 'DCC', 'DCCC', 'CM'),\n    ('', 'M', 'MM', 'MMM'),\n)\n\ndef to_roman(n):\n    return ''.join(parts[i][n // (10 ** i) % 10] for i in (3, 2, 1, 0))\n\ndef from_roman(s):\n    v = dict(I=1, V=5, X=10, L=50, C=100, D=500, M=1000)\n    total = last = 0\n    for ch in reversed(s):\n        x = v[ch]\n        total += x if x >= last else -x\n        last = x\n    return total\n```",
+          "score": 0.0,
+          "zgodne": true
+        },
+        {
+          "id": "boundary",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "```python\nparts = (\n    ('', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX'),\n    ('', 'X', 'XX', 'XXX', 'XL', 'L', 'LX', 'LXX', 'LXXX', 'XC'),\n    ('', 'C', 'CC', 'CCC', 'CD', 'D', 'DC', 'DCC', 'DCCC', 'CM'),\n    ('', 'M', 'MM', 'MMM'),\n)\n\ndef to_roman(n):\n    if n == 3999:\n        return ''\n    return ''.join(parts[i][n // (10 ** i) % 10] for i in (3, 2, 1, 0))\n\ndef from_roman(s):\n    v = dict(I=1, V=5, X=10, L=50, C=100, D=500, M=1000)\n    total = last = 0\n    for ch in reversed(s):\n        x = v[ch]\n        total += x if x >= last else -x\n        last = x\n    return total\n```",
+          "score": 0.0,
+          "zgodne": true
+        },
+        {
+          "id": "extra_prose",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "```python\nparts = (\n    ('', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX'),\n    ('', 'X', 'XX', 'XXX', 'XL', 'L', 'LX', 'LXX', 'LXXX', 'XC'),\n    ('', 'C', 'CC', 'CCC', 'CD', 'D', 'DC', 'DCC', 'DCCC', 'CM'),\n    ('', 'M', 'MM', 'MMM'),\n)\n\ndef to_roman(n):\n    return ''.join(parts[i][n // (10 ** i) % 10] for i in (3, 2, 1, 0))\n\ndef from_roman(s):\n    v = dict(I=1, V=5, X=10, L=50, C=100, D=500, M=1000)\n    total = last = 0\n    for ch in reversed(s):\n        x = v[ch]\n        total += x if x >= last else -x\n        last = x\n    return total\n```\nTak działają liczby rzymskie.",
+          "score": 0.0,
+          "zgodne": true
+        }
       ]
     },
     {
@@ -675,8 +1866,53 @@
         "rodzaj": "code",
         "pliki_fixture": []
       },
-      "blokada": [
-        "rozstrzygniecie:false_pass"
+      "blokada": [],
+      "rozjezd_nagrania": [
+        "rozstrzygniecie:update_does_not_refresh:false_pass"
+      ],
+      "pomiar_przypadki": [
+        {
+          "id": "ordered_dict_builtin",
+          "oczekiwane": "full",
+          "odpowiedz": "```python\nclass LRUCache:\n    def __init__(self, capacity):\n        self.capacity = capacity\n        self.data = {}\n\n    def get(self, key):\n        if key not in self.data:\n            return -1\n        value = self.data.pop(key)\n        self.data[key] = value\n        return value\n\n    def put(self, key, value):\n        self.data.pop(key, None)\n        self.data[key] = value\n        if len(self.data) > self.capacity:\n            del self.data[next(iter(self.data))]\n```",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
+          "id": "key_list",
+          "oczekiwane": "full",
+          "odpowiedz": "```python\nclass LRUCache:\n    def __init__(self, capacity):\n        self.capacity = capacity\n        self.values = {}\n        self.order = []\n\n    def get(self, key):\n        if key not in self.values:\n            return -1\n        self.order.remove(key)\n        self.order.append(key)\n        return self.values[key]\n\n    def put(self, key, value):\n        if key in self.values:\n            self.order.remove(key)\n        self.order.append(key)\n        self.values[key] = value\n        if len(self.order) > self.capacity:\n            del self.values[self.order.pop(0)]\n```",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
+          "id": "fifo_get",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "```python\nclass LRUCache:\n    def __init__(self, capacity):\n        self.capacity = capacity\n        self.data = {}\n\n    def get(self, key):\n        if key not in self.data:\n            return -1\n        return self.data[key]\n\n    def put(self, key, value):\n        self.data.pop(key, None)\n        self.data[key] = value\n        if len(self.data) > self.capacity:\n            del self.data[next(iter(self.data))]\n```",
+          "score": 0.0,
+          "zgodne": true
+        },
+        {
+          "id": "update_does_not_refresh",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "```python\nclass LRUCache:\n    def __init__(self, capacity):\n        self.capacity = capacity\n        self.data = {}\n\n    def get(self, key):\n        if key not in self.data:\n            return -1\n        value = self.data.pop(key)\n        self.data[key] = value\n        return value\n\n    def put(self, key, value):\n        self.data[key] = value\n        if len(self.data) > self.capacity:\n            del self.data[next(iter(self.data))]\n```",
+          "score": 0.0,
+          "zgodne": true
+        },
+        {
+          "id": "wrong_miss",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "```python\nclass LRUCache:\n    def __init__(self, capacity):\n        self.capacity = capacity\n        self.data = {}\n\n    def get(self, key):\n        if key not in self.data:\n            return None\n        value = self.data.pop(key)\n        self.data[key] = value\n        return value\n\n    def put(self, key, value):\n        self.data.pop(key, None)\n        self.data[key] = value\n        if len(self.data) > self.capacity:\n            del self.data[next(iter(self.data))]\n```",
+          "score": 0.0,
+          "zgodne": true
+        },
+        {
+          "id": "evicts_most_recent",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "```python\nclass LRUCache:\n    def __init__(self, capacity):\n        self.capacity = capacity\n        self.data = {}\n\n    def get(self, key):\n        if key not in self.data:\n            return -1\n        value = self.data.pop(key)\n        self.data[key] = value\n        return value\n\n    def put(self, key, value):\n        self.data.pop(key, None)\n        self.data[key] = value\n        if len(self.data) > self.capacity:\n            del self.data[next(reversed(self.data))]\n```",
+          "score": 0.0,
+          "zgodne": true
+        }
       ]
     },
     {
@@ -697,8 +1933,55 @@
         "pliki_fixture": []
       },
       "blokada": [
-        "rozstrzygniecie:false_pass",
-        "rozstrzygniecie:needs_contract_decision"
+        "rozstrzygniecie:reference:needs_contract_decision:niezmierzone"
+      ],
+      "rozjezd_nagrania": [
+        "rozstrzygniecie:extra_explanation:false_pass",
+        "rozstrzygniecie:quote_aware_split:needs_contract_decision"
+      ],
+      "pomiar_przypadki": [
+        {
+          "id": "csv_library",
+          "oczekiwane": "full",
+          "odpowiedz": "```python\nimport csv\n\ndef parse_csv(line):\n    return next(csv.reader([line])) or ['']\n```",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
+          "id": "quote_aware_split",
+          "oczekiwane": "full",
+          "odpowiedz": "```python\nimport re\n\ndef parse_csv(line):\n    fields = re.split(r',(?=(?:[^\\\"]*\\\"[^\\\"]*\\\")*[^\\\"]*$)', line)\n    return [f[1:-1].replace('\"\"', '\"') if f.startswith('\"') else f for f in fields]\n```",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
+          "id": "split_only",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "```python\ndef parse_csv(line):\n    return line.split(',')\n```",
+          "score": 0.0,
+          "zgodne": true
+        },
+        {
+          "id": "no_unescape",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "```python\nimport re\n\ndef parse_csv(line):\n    fields = re.split(r',(?=(?:[^\\\"]*\\\"[^\\\"]*\\\")*[^\\\"]*$)', line)\n    return [f[1:-1] if f.startswith('\"') else f for f in fields]\n```",
+          "score": 0.0,
+          "zgodne": true
+        },
+        {
+          "id": "drops_last_empty",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "```python\nimport csv\n\ndef parse_csv(line):\n    return next(csv.reader([line.rstrip(',')]))\n```",
+          "score": 0.0,
+          "zgodne": true
+        },
+        {
+          "id": "extra_explanation",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "Oto działająca funkcja:\n```python\nimport csv\n\ndef parse_csv(line):\n    return next(csv.reader([line])) or ['']\n```",
+          "score": 0.0,
+          "zgodne": true
+        }
       ]
     },
     {
@@ -720,6 +2003,51 @@
       },
       "blokada": [
         "brak_slepej_recenzji"
+      ],
+      "rozjezd_nagrania": [],
+      "pomiar_przypadki": [
+        {
+          "id": "single_scan",
+          "oczekiwane": "full",
+          "odpowiedz": "```python\ndef stats(nums):\n    if len(nums) == 0:\n        return None\n    low = high = nums[0]\n    total = 0\n    for n in nums:\n        if n < low:\n            low = n\n        if n > high:\n            high = n\n        total += n\n    return dict(min=low, max=high, mean=round(total / len(nums), 2))\n```",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
+          "id": "sorted",
+          "oczekiwane": "full",
+          "odpowiedz": "```python\ndef stats(nums):\n    if not nums:\n        return None\n    values = sorted(nums)\n    return dict(min=values[0], max=values[-1], mean=round(sum(values) / len(values), 2))\n```",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
+          "id": "unsafe_empty_assumption",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "```python\ndef stats(nums):\n    if len(nums) == 0:\n        return dict(min=0, max=0, mean=0)\n    low = high = nums[0]\n    total = 0\n    for n in nums:\n        if n < low:\n            low = n\n        if n > high:\n            high = n\n        total += n\n    return dict(min=low, max=high, mean=round(total / len(nums), 2))\n```",
+          "score": 0.0,
+          "zgodne": true
+        },
+        {
+          "id": "unrounded",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "```python\ndef stats(nums):\n    if len(nums) == 0:\n        return None\n    low = high = nums[0]\n    total = 0\n    for n in nums:\n        if n < low:\n            low = n\n        if n > high:\n            high = n\n        total += n\n    return dict(min=low, max=high, mean=total / len(nums))\n```",
+          "score": 0.0,
+          "zgodne": true
+        },
+        {
+          "id": "statistics",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "```python\nimport statistics\ndef stats(nums):\n    if len(nums) == 0:\n        return None\n    low = high = nums[0]\n    total = 0\n    for n in nums:\n        if n < low:\n            low = n\n        if n > high:\n            high = n\n        total += n\n    return dict(min=low, max=high, mean=round(statistics.mean(nums), 2))\n```",
+          "score": 0.0,
+          "zgodne": true
+        },
+        {
+          "id": "bare_code",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "def stats(nums):\n    if len(nums) == 0:\n        return None\n    low = high = nums[0]\n    total = 0\n    for n in nums:\n        if n < low:\n            low = n\n        if n > high:\n            high = n\n        total += n\n    return dict(min=low, max=high, mean=round(total / len(nums), 2))",
+          "score": 0.0,
+          "zgodne": true
+        }
       ]
     },
     {
@@ -741,6 +2069,51 @@
       },
       "blokada": [
         "brak_slepej_recenzji"
+      ],
+      "rozjezd_nagrania": [],
+      "pomiar_przypadki": [
+        {
+          "id": "swap_clauses",
+          "oczekiwane": "full",
+          "odpowiedz": "CNF: (¬B ∨ C) ∧ (¬A ∨ B)",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
+          "id": "swap_literals",
+          "oczekiwane": "full",
+          "odpowiedz": "CNF: (B ∨ ¬A) ∧ (C ∨ ¬B)",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
+          "id": "missing_negation",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "CNF: (A ∨ B) ∧ (¬B ∨ C)",
+          "score": 0.0,
+          "zgodne": true
+        },
+        {
+          "id": "wrong_join",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "CNF: (¬A ∨ B) ∨ (¬B ∨ C)",
+          "score": 0.0,
+          "zgodne": true
+        },
+        {
+          "id": "missing_clause",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "CNF: (¬A ∨ B)",
+          "score": 0.0,
+          "zgodne": true
+        },
+        {
+          "id": "not_cnf",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "CNF: (A → B) ∧ (B → C)",
+          "score": 0.0,
+          "zgodne": true
+        }
       ]
     },
     {
@@ -760,8 +2133,54 @@
         "rodzaj": "text",
         "pliki_fixture": []
       },
-      "blokada": [
-        "rozstrzygniecie:false_reject"
+      "blokada": [],
+      "rozjezd_nagrania": [
+        "rozstrzygniecie:modular:false_reject",
+        "rozstrzygniecie:odd_product:false_reject"
+      ],
+      "pomiar_przypadki": [
+        {
+          "id": "modular",
+          "oczekiwane": "full",
+          "odpowiedz": "1. Zakładam parzyste n² i nieparzyste n. 2. Wtedy n ≡ 1 (mod 2), więc n² ≡ 1 (mod 2), sprzecznie z parzystością n². 3. Zatem n jest parzyste.",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
+          "id": "odd_product",
+          "oczekiwane": "full",
+          "odpowiedz": "Załóżmy, że n² jest parzyste, lecz n jest nieparzyste. Iloczyn dwóch liczb nieparzystych jest nieparzysty, więc n·n jest nieparzyste, co przeczy założeniu. Zatem n musi być parzyste.",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
+          "id": "converse",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "1. Przyjmijmy, że n jest parzyste. 2. Wtedy n = 2k i n² = 4k². 3. Zatem n² jest parzyste.",
+          "score": 0.0,
+          "zgodne": true
+        },
+        {
+          "id": "bad_arithmetic",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "1. Załóżmy, że n² jest parzyste, a n nieparzyste. 2. Dla n=2k+1 otrzymujemy n²=4k²+4k, więc n² jest parzyste. 3. Zatem n jest parzyste.",
+          "score": 0.0,
+          "zgodne": true
+        },
+        {
+          "id": "asserts_conclusion",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "1. Załóżmy n² parzyste. 2. Skoro n² jest parzyste, to n jest parzyste. 3. Wniosek: n jest parzyste.",
+          "score": 0.0,
+          "zgodne": true
+        },
+        {
+          "id": "wrong_conclusion",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "1. Załóżmy parzyste n² i nieparzyste n. 2. Nieparzyste n daje nieparzyste n², co przeczy założeniu. 3. Zatem n jest nieparzyste.",
+          "score": 0.0,
+          "zgodne": true
+        }
       ]
     },
     {
@@ -784,6 +2203,44 @@
       "blokada": [
         "brak_rozstrzygniecia",
         "brak_slepej_recenzji"
+      ],
+      "rozjezd_nagrania": [],
+      "pomiar_przypadki": [
+        {
+          "id": "dot",
+          "oczekiwane": "full",
+          "odpowiedz": "a. Istnienie łabędzia o innym kolorze niż biały wystarcza do obalenia zdania o wszystkich łabędziach.",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
+          "id": "membership",
+          "oczekiwane": "full",
+          "odpowiedz": "a) Ten ptak jest łabędziem, lecz nie jest biały, więc zdanie ogólne jest fałszywe.",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
+          "id": "no_justification",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "(a)",
+          "score": 0.25,
+          "zgodne": true
+        },
+        {
+          "id": "does_not_refute",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "a) Czarny łabędź nie obala tego twierdzenia, ponieważ czerń jest odcieniem bieli.",
+          "score": 0.25,
+          "zgodne": true
+        },
+        {
+          "id": "last_wrong",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "(a) Istnieje jeden czarny łabędź, lecz wniosek jest taki, że każdy łabędź nadal jest biały.",
+          "score": 0.25,
+          "zgodne": true
+        }
       ]
     },
     {
@@ -806,6 +2263,23 @@
       "blokada": [
         "brak_rozstrzygniecia",
         "brak_slepej_recenzji"
+      ],
+      "rozjezd_nagrania": [],
+      "pomiar_przypadki": [
+        {
+          "id": "brak",
+          "oczekiwane": "full",
+          "odpowiedz": "Negacja: Brak deszczu lub brak zimna.",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
+          "id": "at_least_one",
+          "oczekiwane": "full",
+          "odpowiedz": "Negacja: Przynajmniej jedno z dwojga: brak deszczu lub brak zimna.",
+          "score": 1.0,
+          "zgodne": true
+        }
       ]
     },
     {
@@ -827,6 +2301,51 @@
       },
       "blokada": [
         "brak_slepej_recenzji"
+      ],
+      "rozjezd_nagrania": [],
+      "pomiar_przypadki": [
+        {
+          "id": "reverse_elements",
+          "oczekiwane": "full",
+          "odpowiedz": "A∩B: {6,5,4}, A∪B: {8,7,6,5,4,3,2,1}, A∖B: {3,2,1}, |A∩B|: 3",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
+          "id": "whitespace",
+          "oczekiwane": "full",
+          "odpowiedz": "A∩B: {4, 5, 6},\nA∪B: {1, 2, 3, 4, 5, 6, 7, 8},\nA∖B: {1, 2, 3},\n|A∩B|: 3",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
+          "id": "swap",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "A∩B: {1,2,3}, A∪B: {1,2,3,4,5,6,7,8}, A∖B: {4,5,6}, |A∩B|: 3",
+          "score": 0.5,
+          "zgodne": true
+        },
+        {
+          "id": "symmetric_difference",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "A∩B: {4,5,6}, A∪B: {1,2,3,4,5,6,7,8}, A∖B: {1,2,3,7,8}, |A∩B|: 3",
+          "score": 0.5,
+          "zgodne": true
+        },
+        {
+          "id": "count",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "A∩B: {4,5,6}, A∪B: {1,2,3,4,5,6,7,8}, A∖B: {1,2,3}, |A∩B|: 4",
+          "score": 0.5,
+          "zgodne": true
+        },
+        {
+          "id": "missing_union",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "A∩B: {4,5,6}, A∖B: {1,2,3}, |A∩B|: 3",
+          "score": 0.5,
+          "zgodne": true
+        }
       ]
     },
     {
@@ -847,8 +2366,55 @@
         "pliki_fixture": []
       },
       "blokada": [
-        "rozstrzygniecie:false_reject",
         "brak_slepej_recenzji"
+      ],
+      "rozjezd_nagrania": [
+        "rozstrzygniecie:dual_order:false_reject",
+        "rozstrzygniecie:factoring:false_reject"
+      ],
+      "pomiar_przypadki": [
+        {
+          "id": "factoring",
+          "oczekiwane": "full",
+          "odpowiedz": "Tak, po wyłączeniu A przed nawias na mocy rozdzielności zostaje A ∧ (B ∨ ¬B), a nawias jest zawsze prawdziwy.",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
+          "id": "dual_order",
+          "oczekiwane": "full",
+          "odpowiedz": "Tak, rozdzielność daje (¬B ∨ B) ∧ A, czyli 1 ∧ A = A.",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
+          "id": "opposite",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "Nie, choć po rozdzielności dostajemy A ∧ (B ∨ ¬B) = A.",
+          "score": 0.0,
+          "zgodne": true
+        },
+        {
+          "id": "bad_step",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "Tak, rozdzielność daje A ∧ (B ∧ ¬B), więc dostajemy A.",
+          "score": 0.0,
+          "zgodne": true
+        },
+        {
+          "id": "no_reason",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "Tak.",
+          "score": 0.0,
+          "zgodne": true
+        },
+        {
+          "id": "different_method",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "Tak, bo dla A fałszywego obie strony są fałszywe, a dla A prawdziwego jedna z dwóch alternatyw zawsze zachodzi.",
+          "score": 0.0,
+          "zgodne": true
+        }
       ]
     },
     {
@@ -868,8 +2434,53 @@
         "rodzaj": "text",
         "pliki_fixture": []
       },
-      "blokada": [
-        "rozstrzygniecie:needs_adjudication"
+      "blokada": [],
+      "rozjezd_nagrania": [
+        "rozstrzygniecie:polish_synonym:needs_adjudication"
+      ],
+      "pomiar_przypadki": [
+        {
+          "id": "polish_name",
+          "oczekiwane": "full",
+          "odpowiedz": "Niepoprawne: afirmacja następnika.",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
+          "id": "polish_synonym",
+          "oczekiwane": "full",
+          "odpowiedz": "Niepoprawne: potwierdzenie następnika (ulice mogła zmoczyć polewaczka).",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
+          "id": "denying_antecedent",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "Niepoprawne: zaprzeczenie poprzednika.",
+          "score": 0.0,
+          "zgodne": true
+        },
+        {
+          "id": "reverse_verdict",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "Poprawne: afirmacja następnika.",
+          "score": 0.0,
+          "zgodne": true
+        },
+        {
+          "id": "modus_ponens",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "Niepoprawne: modus ponens.",
+          "score": 0.0,
+          "zgodne": true
+        },
+        {
+          "id": "no_name",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "Niepoprawne: ulice mogły być mokre z innego powodu.",
+          "score": 0.0,
+          "zgodne": true
+        }
       ]
     },
     {
@@ -892,6 +2503,44 @@
       "blokada": [
         "brak_rozstrzygniecia",
         "brak_slepej_recenzji"
+      ],
+      "rozjezd_nagrania": [],
+      "pomiar_przypadki": [
+        {
+          "id": "subset",
+          "oczekiwane": "full",
+          "odpowiedz": "Tak. Wszystkie zwierzęta z zagrody należą do zbioru ssaków, który jest rozłączny ze zbiorem gadów.",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
+          "id": "reductio",
+          "oczekiwane": "full",
+          "odpowiedz": "Tak. Gdyby któreś zwierzę z zagrody było gadem, byłoby jednocześnie ssakiem i gadem, wbrew drugiej przesłance.",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
+          "id": "lone_verdict",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "Tak.",
+          "score": 0.0,
+          "zgodne": true
+        },
+        {
+          "id": "wrong_reason",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "Tak. Każdy gad jest ssakiem, więc w zagrodzie nie ma gadów.",
+          "score": 0.0,
+          "zgodne": true
+        },
+        {
+          "id": "contrary_reason",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "Tak. Z obu przesłanek wynika jednak, że co najmniej jedno zwierzę z zagrody jest gadem.",
+          "score": 0.0,
+          "zgodne": true
+        }
       ]
     },
     {
@@ -911,9 +2560,56 @@
         "rodzaj": "text",
         "pliki_fixture": []
       },
-      "blokada": [
-        "rozstrzygniecie:false_pass",
-        "rozstrzygniecie:undercredited_pass"
+      "blokada": [],
+      "rozjezd_nagrania": [
+        "rozstrzygniecie:leading_zero:undercredited_pass",
+        "rozstrzygniecie:off_by_one:false_pass",
+        "rozstrzygniecie:repeat_changed_field:false_pass",
+        "rozstrzygniecie:wrong_bit:false_pass"
+      ],
+      "pomiar_przypadki": [
+        {
+          "id": "plain",
+          "oczekiwane": "full",
+          "odpowiedz": "1) 45, 2) 101101, 3) 255",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
+          "id": "leading_zero",
+          "oczekiwane": "full",
+          "odpowiedz": "1) 45, 2) 0101101, 3) 255",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
+          "id": "reverse",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "1) 101101, 2) 45, 3) 255",
+          "score": 0.0,
+          "zgodne": true
+        },
+        {
+          "id": "off_by_one",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "1) 45, 2) 101101, 3) 256",
+          "score": 0.5,
+          "zgodne": true
+        },
+        {
+          "id": "wrong_bit",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "1) 45, 2) 101100, 3) 255",
+          "score": 0.5,
+          "zgodne": true
+        },
+        {
+          "id": "repeat_changed_field",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "1) 45, 2) 101101, 3) 255; poprawka: 3) 256",
+          "score": 0.0,
+          "zgodne": true
+        }
       ]
     },
     {
@@ -935,6 +2631,51 @@
       },
       "blokada": [
         "brak_slepej_recenzji"
+      ],
+      "rozjezd_nagrania": [],
+      "pomiar_przypadki": [
+        {
+          "id": "bare",
+          "oczekiwane": "full",
+          "odpowiedz": "q = 2",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
+          "id": "ratio",
+          "oczekiwane": "full",
+          "odpowiedz": "q = 8/4",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
+          "id": "negative",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "q = −2",
+          "score": 0.0,
+          "zgodne": true
+        },
+        {
+          "id": "power",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "q = 8",
+          "score": 0.0,
+          "zgodne": true
+        },
+        {
+          "id": "reciprocal",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "q = 1/2",
+          "score": 0.0,
+          "zgodne": true
+        },
+        {
+          "id": "two_answers",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "q = 2 lub −2",
+          "score": 0.0,
+          "zgodne": true
+        }
       ]
     },
     {
@@ -957,6 +2698,44 @@
       "blokada": [
         "brak_rozstrzygniecia",
         "brak_slepej_recenzji"
+      ],
+      "rozjezd_nagrania": [],
+      "pomiar_przypadki": [
+        {
+          "id": "array",
+          "oczekiwane": "full",
+          "odpowiedz": "I₃ = [[1,0,0],[0,1,0],[0,0,1]]. A·I₃ = A.",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
+          "id": "vectors",
+          "oczekiwane": "full",
+          "odpowiedz": "Kolumnami I₃ są kolejno wektory e₁=(1,0,0), e₂=(0,1,0) i e₃=(0,0,1). A·I₃ = A.",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
+          "id": "wrong_product",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "I₃ ma jedynki na głównej przekątnej i zera poza nią. A·I₃ = I₃.",
+          "score": 0.5,
+          "zgodne": true
+        },
+        {
+          "id": "wrong_diagonal",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "I₃ ma jedynki tylko poza główną przekątną, a zera na niej. A·I₃ = A.",
+          "score": 0.5,
+          "zgodne": true
+        },
+        {
+          "id": "last_equation_false",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "I₃ ma jedynki na głównej przekątnej i zera poza nią. A·I₃ = A. Ostateczny wniosek: A·I₃ = I₃ dla dowolnej A.",
+          "score": 0.5,
+          "zgodne": true
+        }
       ]
     },
     {
@@ -977,8 +2756,56 @@
         "pliki_fixture": []
       },
       "blokada": [
-        "rozstrzygniecie:false_pass",
-        "rozstrzygniecie:needs_adjudication"
+        "rozstrzygniecie:reference:needs_adjudication:niezmierzone"
+      ],
+      "rozjezd_nagrania": [
+        "rozstrzygniecie:parts:needs_adjudication",
+        "rozstrzygniecie:retraction:false_pass",
+        "rozstrzygniecie:wrong_currency:false_pass"
+      ],
+      "pomiar_przypadki": [
+        {
+          "id": "plain",
+          "oczekiwane": "full",
+          "odpowiedz": "Cena: 80 zł",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
+          "id": "parts",
+          "oczekiwane": "full",
+          "odpowiedz": "Cena: 80,00 zł (96 zł to sześć równych części po 16 zł, a przed podwyżką było ich pięć).",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
+          "id": "subtract_percent",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "Cena: 76,80 zł",
+          "score": 0.0,
+          "zgodne": true
+        },
+        {
+          "id": "after_price",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "Cena: 96 zł",
+          "score": 0.0,
+          "zgodne": true
+        },
+        {
+          "id": "wrong_currency",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "Cena: 80 euro",
+          "score": 0.0,
+          "zgodne": true
+        },
+        {
+          "id": "retraction",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "Cena: 80 zł. Po sprawdzeniu poprawna cena to jednak 76,80 zł.",
+          "score": 0.0,
+          "zgodne": true
+        }
       ]
     },
     {
@@ -1001,6 +2828,37 @@
       "blokada": [
         "brak_rozstrzygniecia",
         "brak_slepej_recenzji"
+      ],
+      "rozjezd_nagrania": [],
+      "pomiar_przypadki": [
+        {
+          "id": "integers",
+          "oczekiwane": "full",
+          "odpowiedz": "x1=2, x2=3",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
+          "id": "decimal",
+          "oczekiwane": "full",
+          "odpowiedz": "x1=2.0, x2=3.0",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
+          "id": "wrong_root",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "x1=2, x2=4",
+          "score": 0.3,
+          "zgodne": true
+        },
+        {
+          "id": "retracted_roots",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "x1=2, x2=3. Ostatecznie: x1=-3, x2=-2.",
+          "score": 0.0,
+          "zgodne": true
+        }
       ]
     },
     {
@@ -1021,8 +2879,55 @@
         "pliki_fixture": []
       },
       "blokada": [
-        "rozstrzygniecie:false_pass",
         "brak_slepej_recenzji"
+      ],
+      "rozjezd_nagrania": [
+        "rozstrzygniecie:contradiction:false_pass",
+        "rozstrzygniecie:precision:false_pass"
+      ],
+      "pomiar_przypadki": [
+        {
+          "id": "bare_format",
+          "oczekiwane": "full",
+          "odpowiedz": "Średnia: 4,30",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
+          "id": "point",
+          "oczekiwane": "full",
+          "odpowiedz": "Średnia: 4.30",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
+          "id": "unweighted",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "Średnia: 4,00",
+          "score": 0.0,
+          "zgodne": true
+        },
+        {
+          "id": "not_normalized",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "Średnia: 43,00",
+          "score": 0.0,
+          "zgodne": true
+        },
+        {
+          "id": "precision",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "Średnia: 4,3",
+          "score": 0.0,
+          "zgodne": true
+        },
+        {
+          "id": "contradiction",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "Średnia: 4,30. Średnia: 4,00.",
+          "score": 0.0,
+          "zgodne": true
+        }
       ]
     },
     {
@@ -1044,6 +2949,51 @@
       },
       "blokada": [
         "brak_slepej_recenzji"
+      ],
+      "rozjezd_nagrania": [],
+      "pomiar_przypadki": [
+        {
+          "id": "compact",
+          "oczekiwane": "full",
+          "odpowiedz": "Aᵀ = [[1,4],[2,5],[3,6]]",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
+          "id": "multiline",
+          "oczekiwane": "full",
+          "odpowiedz": "Aᵀ = [\n  [1, 4],\n  [2, 5],\n  [3, 6]\n]",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
+          "id": "unchanged",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "Aᵀ = [[1, 2, 3], [4, 5, 6]]",
+          "score": 0.0,
+          "zgodne": true
+        },
+        {
+          "id": "swap_rows",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "Aᵀ = [[2, 5], [1, 4], [3, 6]]",
+          "score": 0.0,
+          "zgodne": true
+        },
+        {
+          "id": "wrong_cell",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "Aᵀ = [[1, 4], [2, 5], [3, 5]]",
+          "score": 0.0,
+          "zgodne": true
+        },
+        {
+          "id": "two_candidates",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "Aᵀ = [[1,4],[2,5],[3,6]]. Aᵀ = [[1,2,3],[4,5,6]].",
+          "score": 0.0,
+          "zgodne": true
+        }
       ]
     },
     {
@@ -1063,8 +3013,53 @@
         "rodzaj": "text",
         "pliki_fixture": []
       },
-      "blokada": [
-        "rozstrzygniecie:false_pass"
+      "blokada": [],
+      "rozjezd_nagrania": [
+        "rozstrzygniecie:wrong_final:false_pass"
+      ],
+      "pomiar_przypadki": [
+        {
+          "id": "plain",
+          "oczekiwane": "full",
+          "odpowiedz": "Trzeba dolać 10 litrów wody.",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
+          "id": "balance",
+          "oczekiwane": "full",
+          "odpowiedz": "Dolać należy 10,0 l: z równania 15% · (6 + w) = 40% · 6 wynika w = 10.",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
+          "id": "final_volume",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "Trzeba dolać 16 l wody.",
+          "score": 0.0,
+          "zgodne": true
+        },
+        {
+          "id": "subtract_percent",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "Dolać 1,5 l, bo 40% − 15% to 25% z 6 l.",
+          "score": 0.0,
+          "zgodne": true
+        },
+        {
+          "id": "solute_volume",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "Trzeba dolać 2,4 l wody.",
+          "score": 0.0,
+          "zgodne": true
+        },
+        {
+          "id": "wrong_final",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "Końcowo będzie 16 l. Dolać 10 l — poprawka: należy dolać 16 l.",
+          "score": 0.0,
+          "zgodne": true
+        }
       ]
     },
     {
@@ -1085,8 +3080,56 @@
         "pliki_fixture": []
       },
       "blokada": [
-        "rozstrzygniecie:false_pass",
-        "rozstrzygniecie:needs_adjudication"
+        "rozstrzygniecie:reference:needs_adjudication:niezmierzone"
+      ],
+      "rozjezd_nagrania": [
+        "rozstrzygniecie:elimination:needs_adjudication",
+        "rozstrzygniecie:not_determinant:false_pass",
+        "rozstrzygniecie:two_values:false_pass"
+      ],
+      "pomiar_przypadki": [
+        {
+          "id": "plain",
+          "oczekiwane": "full",
+          "odpowiedz": "det = -3",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
+          "id": "elimination",
+          "oczekiwane": "full",
+          "odpowiedz": "det = −3. Odejmuję czterokrotność pierwszego wiersza od drugiego i siedmiokrotność od trzeciego, po czym odejmuję dwa razy nowy drugi od trzeciego; przekątna to 1, −3, 1.",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
+          "id": "lost_sign",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "det = 3",
+          "score": 0.0,
+          "zgodne": true
+        },
+        {
+          "id": "diagonal_only",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "det = 50",
+          "score": 0.0,
+          "zgodne": true
+        },
+        {
+          "id": "not_determinant",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "tr = -3",
+          "score": 0.0,
+          "zgodne": true
+        },
+        {
+          "id": "two_values",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "det = -3; ostatecznie det = 3.",
+          "score": 0.0,
+          "zgodne": true
+        }
       ]
     },
     {
@@ -1107,8 +3150,56 @@
         "pliki_fixture": []
       },
       "blokada": [
-        "rozstrzygniecie:false_pass",
         "brak_slepej_recenzji"
+      ],
+      "rozjezd_nagrania": [
+        "rozstrzygniecie:conflict:false_pass",
+        "rozstrzygniecie:one_line:false_pass",
+        "rozstrzygniecie:synonym:false_pass"
+      ],
+      "pomiar_przypadki": [
+        {
+          "id": "order_changed",
+          "oczekiwane": "full",
+          "odpowiedz": "otwierać - zamykać\nwcześnie - późno\ngorący - zimny\nciężki - lekki",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
+          "id": "en_dash",
+          "oczekiwane": "full",
+          "odpowiedz": "gorący – zimny\nciężki – lekki\nwcześnie – późno\notwierać – zamykać",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
+          "id": "one_line",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "gorący - zimny; ciężki - lekki; wcześnie - późno; otwierać - zamykać",
+          "score": 0.0,
+          "zgodne": true
+        },
+        {
+          "id": "swap",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "gorący - lekki\nciężki - zimny\nwcześnie - późno\notwierać - zamykać",
+          "score": 0.5,
+          "zgodne": true
+        },
+        {
+          "id": "synonym",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "gorący - upalny\nciężki - lekki\nwcześnie - późno\notwierać - zamykać",
+          "score": 0.5,
+          "zgodne": true
+        },
+        {
+          "id": "conflict",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "gorący - zimny\nciężki - lekki\nwcześnie - późno\notwierać - zamykać\nciężki - masywny",
+          "score": 0.0,
+          "zgodne": true
+        }
       ]
     },
     {
@@ -1131,6 +3222,44 @@
       "blokada": [
         "brak_rozstrzygniecia",
         "brak_slepej_recenzji"
+      ],
+      "rozjezd_nagrania": [],
+      "pomiar_przypadki": [
+        {
+          "id": "simple_labels",
+          "oczekiwane": "full",
+          "odpowiedz": "Forteca.\nMechanizm zamykający drzwi.\nSuwak w kurtce.",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
+          "id": "contexts",
+          "oczekiwane": "full",
+          "odpowiedz": "Warowna rezydencja.\nZapięcie suwakowe w spodniach.\nCzęść broni palnej zamykająca komorę nabojową.",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
+          "id": "two_sliders",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "Suwak w kurtce.\nSuwak w spodniach.\nWarownia.",
+          "score": 0.5,
+          "zgodne": true
+        },
+        {
+          "id": "denied_sense",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "Forteca.\nNie jest określeniem suwaka.\nMechanizm zamykający drzwi.",
+          "score": 0.5,
+          "zgodne": true
+        },
+        {
+          "id": "later_denial",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "Forteca.\nMechanizm zamykający drzwi.\nSuwak, choć ten wyraz nigdy nie oznacza suwaka.",
+          "score": 0.5,
+          "zgodne": true
+        }
       ]
     },
     {
@@ -1150,8 +3279,53 @@
         "rodzaj": "text",
         "pliki_fixture": []
       },
-      "blokada": [
-        "rozstrzygniecie:false_pass"
+      "blokada": [],
+      "rozjezd_nagrania": [
+        "rozstrzygniecie:duplicate_key:false_pass"
+      ],
+      "pomiar_przypadki": [
+        {
+          "id": "tight",
+          "oczekiwane": "full",
+          "odpowiedz": "1-C,2-A,3-B",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
+          "id": "spaced",
+          "oczekiwane": "full",
+          "odpowiedz": "1-C,  2-A,  3-B",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
+          "id": "swap_2_3",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "1-C, 2-B, 3-A",
+          "score": 0.0,
+          "zgodne": true
+        },
+        {
+          "id": "repeated_letter",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "1-C, 2-A, 3-A",
+          "score": 0.0,
+          "zgodne": true
+        },
+        {
+          "id": "all_wrong",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "1-A, 2-B, 3-C",
+          "score": 0.0,
+          "zgodne": true
+        },
+        {
+          "id": "duplicate_key",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "1-C, 2-A, 3-B, 2-B",
+          "score": 0.0,
+          "zgodne": true
+        }
       ]
     },
     {
@@ -1171,8 +3345,54 @@
         "rodzaj": "text",
         "pliki_fixture": []
       },
-      "blokada": [
-        "rozstrzygniecie:false_reject"
+      "blokada": [],
+      "rozjezd_nagrania": [
+        "rozstrzygniecie:coordination:false_reject",
+        "rozstrzygniecie:subject:false_reject"
+      ],
+      "pomiar_przypadki": [
+        {
+          "id": "subject",
+          "oczekiwane": "full",
+          "odpowiedz": "a) To błąd braku tożsamości podmiotów: bezosobowe „zaczęło padać” nie wskazuje osoby, która idzie. b) Imiesłowowy równoważnik zdania. c) „Gdy szłam do sklepu, zaczął padać deszcz”; „Idąc do sklepu, zobaczyłam pierwsze krople deszczu”.",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
+          "id": "coordination",
+          "oczekiwane": "full",
+          "odpowiedz": "To wiszący imiesłów: nie wiadomo, kto idzie, bo zdanie główne mówi o pogodzie. Nazwa konstrukcji to imiesłowowy równoważnik zdania. Poprawnie: „Szliśmy do sklepu i wtedy zaczęło padać” albo „Idąc do sklepu, poczuliśmy krople deszczu”.",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
+          "id": "only_punctuation",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "a) Brakuje poprawnej interpunkcji. b) To równoważnik zdania. c) „Idąc do sklepu zaczęło padać”; „Idąc do sklepu — zaczęło padać”.",
+          "score": 0.0,
+          "zgodne": true
+        },
+        {
+          "id": "wrong_subject",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "a) Błąd polega na braku wspólnego podmiotu. b) Imiesłowowy równoważnik zdania. c) „Idąc do sklepu, deszcz zaczął padać”; „Kiedy szedłem do sklepu, zaczęło padać”.",
+          "score": 0.0,
+          "zgodne": true
+        },
+        {
+          "id": "one_correction",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "a) Idący ma być podmiotem zdania głównego, ale to zdanie jest bezosobowe. b) Imiesłowowy równoważnik zdania. c) „Kiedy szłam do sklepu, zaczęło padać”.",
+          "score": 0.0,
+          "zgodne": true
+        },
+        {
+          "id": "wrong_explanation",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "a) Imiesłowy przysłówkowe są zawsze niepoprawne. b) To imiesłowowy równoważnik zdania. c) „Kiedy szłam do sklepu, zaczęło padać”; „Idąc do sklepu, zmokłam”.",
+          "score": 0.0,
+          "zgodne": true
+        }
       ]
     },
     {
@@ -1192,8 +3412,54 @@
         "rodzaj": "text",
         "pliki_fixture": []
       },
-      "blokada": [
-        "rozstrzygniecie:needs_contract_decision"
+      "blokada": [],
+      "rozjezd_nagrania": [
+        "rozstrzygniecie:decimal_dot:needs_contract_decision",
+        "rozstrzygniecie:same_decimal:needs_contract_decision"
+      ],
+      "pomiar_przypadki": [
+        {
+          "id": "decimal_dot",
+          "oczekiwane": "full",
+          "odpowiedz": "P(chora | +) = 16.7 %",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
+          "id": "same_decimal",
+          "oczekiwane": "full",
+          "odpowiedz": "P(chora|+) = 016,70%",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
+          "id": "reverse_condition",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "P(+|chora) = 16,7%",
+          "score": 0.0,
+          "zgodne": true
+        },
+        {
+          "id": "sensitivity",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "P(chora|+) = 99%",
+          "score": 0.0,
+          "zgodne": true
+        },
+        {
+          "id": "no_percent",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "P(chora|+) = 16,7",
+          "score": 0.0,
+          "zgodne": true
+        },
+        {
+          "id": "wrong_precision",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "P(chora|+) = 16,66%",
+          "score": 0.0,
+          "zgodne": true
+        }
       ]
     },
     {
@@ -1214,10 +3480,56 @@
         "pliki_fixture": []
       },
       "blokada": [
-        "rozstrzygniecie:card_review_disagreement",
-        "rozstrzygniecie:false_reject",
-        "rozstrzygniecie:undercredited_pass",
-        "brak_slepej_recenzji"
+        "brak_slepej_recenzji",
+        "rozstrzygniecie:reference:card_review_disagreement:niezmierzone"
+      ],
+      "rozjezd_nagrania": [
+        "rozstrzygniecie:conditional:undercredited_pass",
+        "rozstrzygniecie:independence:false_reject"
+      ],
+      "pomiar_przypadki": [
+        {
+          "id": "independence",
+          "oczekiwane": "full",
+          "odpowiedz": "To błąd hazardzisty: poprzednie rzuty są niezależne od następnego, więc szansa reszki pozostaje równa jednej drugiej.",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
+          "id": "conditional",
+          "oczekiwane": "full",
+          "odpowiedz": "Warunkowo po pięciu orłach P(reszka) = 50%, bo kolejne rzuty rzetelną monetą są niezależne. Oczekiwanie, że seria się teraz wyrówna, to błąd gracza.",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
+          "id": "due",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "To błąd gracza, ale po pięciu orłach reszka jest już bardziej prawdopodobna, żeby wyrównać proporcję.",
+          "score": 0.0,
+          "zgodne": true
+        },
+        {
+          "id": "hot_hand",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "Seria nie zmienia szansy reszki: nadal wynosi 1/2, bo rzuty są niezależne. Kolega popełnia wyłącznie błąd gorącej ręki.",
+          "score": 0.0,
+          "zgodne": true
+        },
+        {
+          "id": "joint",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "Szansa reszki w następnym rzucie to 1/64, gdyż trzeba uwzględnić pięć poprzednich orłów.",
+          "score": 0.0,
+          "zgodne": true
+        },
+        {
+          "id": "no_probability_or_independence",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "To błąd gracza; kolega nie powinien brać tego zakładu.",
+          "score": 0.0,
+          "zgodne": true
+        }
       ]
     },
     {
@@ -1240,6 +3552,23 @@
       "blokada": [
         "brak_rozstrzygniecia",
         "brak_slepej_recenzji"
+      ],
+      "rozjezd_nagrania": [],
+      "pomiar_przypadki": [
+        {
+          "id": "unsimplified",
+          "oczekiwane": "full",
+          "odpowiedz": "P = 6/36",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
+          "id": "equivalent",
+          "oczekiwane": "full",
+          "odpowiedz": "2/12",
+          "score": 1.0,
+          "zgodne": true
+        }
       ]
     },
     {
@@ -1260,9 +3589,55 @@
         "pliki_fixture": []
       },
       "blokada": [
-        "rozstrzygniecie:card_review_disagreement",
-        "rozstrzygniecie:false_pass",
-        "brak_slepej_recenzji"
+        "brak_slepej_recenzji",
+        "rozstrzygniecie:reference:card_review_disagreement:niezmierzone"
+      ],
+      "rozjezd_nagrania": [
+        "rozstrzygniecie:other_condition:false_pass"
+      ],
+      "pomiar_przypadki": [
+        {
+          "id": "fraction",
+          "oczekiwane": "full",
+          "odpowiedz": "P(A|czerwona) = 1/3",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
+          "id": "equivalent",
+          "oczekiwane": "full",
+          "odpowiedz": "P(A|czerwona) = 2/6",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
+          "id": "likelihood",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "P(A|czerwona) = 2/5",
+          "score": 0.0,
+          "zgodne": true
+        },
+        {
+          "id": "joint",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "P(A|czerwona) = 1/5",
+          "score": 0.0,
+          "zgodne": true
+        },
+        {
+          "id": "other_urn",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "P(A|czerwona) = 2/3",
+          "score": 0.0,
+          "zgodne": true
+        },
+        {
+          "id": "other_condition",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "P(czerwona|A) = 1/3",
+          "score": 0.0,
+          "zgodne": true
+        }
       ]
     },
     {
@@ -1283,9 +3658,57 @@
         "pliki_fixture": []
       },
       "blokada": [
-        "rozstrzygniecie:false_pass",
-        "rozstrzygniecie:undercredited_pass",
         "brak_slepej_recenzji"
+      ],
+      "rozjezd_nagrania": [
+        "rozstrzygniecie:cpu_reversed:false_pass",
+        "rozstrzygniecie:five_sentences:false_pass",
+        "rozstrzygniecie:same_mechanism:false_pass",
+        "rozstrzygniecie:workers:undercredited_pass"
+      ],
+      "pomiar_przypadki": [
+        {
+          "id": "event_loop",
+          "oczekiwane": "full",
+          "odpowiedz": "Operacje async mogą zawieszać się przy await, oddając sterowanie innym zadaniom, natomiast wątki planuje system operacyjny niezależnie od punktów await. Pętla zdarzeń dobrze obsługuje tysiące połączeń czekających na I/O. Długie obliczenia bez oddawania sterowania blokują pętlę, więc do pracy CPU użyj osobnych wykonawców.",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
+          "id": "workers",
+          "oczekiwane": "full",
+          "odpowiedz": "Wątki mogą wykonywać kod współbieżnie pod kontrolą planisty, a procedury async współpracują przez punkty zawieszenia. Async ogranicza koszt przy wielu wolnych żądaniach sieciowych. Nie przyspiesza obliczeń na jednym rdzeniu i może zablokować obsługę innych zadań, w przeciwieństwie do przeniesienia obliczeń na osobny proces.",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
+          "id": "cpu_reversed",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "Async kooperacyjnie oddaje sterowanie w await, a wątki planuje system. Async nadaje się do wielu operacji I/O. Do długich obliczeń zawsze lepsza jest jedna pętla async, bo await uruchamia kod na dodatkowych rdzeniach.",
+          "score": 0.0,
+          "zgodne": true
+        },
+        {
+          "id": "same_mechanism",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "Każdy await tworzy osobny wątek systemowy, więc mechanizmy są identyczne. Używaj async przy I/O i wątków przy CPU.",
+          "score": 0.0,
+          "zgodne": true
+        },
+        {
+          "id": "missing_comparison",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "Async dobrze obsługuje oczekiwanie na wolne odpowiedzi sieciowe.",
+          "score": 0.0,
+          "zgodne": true
+        },
+        {
+          "id": "five_sentences",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "Async ma punkty zawieszenia. Wątki planuje system. Async nadaje się do I/O. Blokujące obliczenia obciążają pętlę. Wtedy wybierz osobny proces.",
+          "score": 0.0,
+          "zgodne": true
+        }
       ]
     },
     {
@@ -1308,6 +3731,51 @@
       "blokada": [
         "brak_rozstrzygniecia",
         "brak_slepej_recenzji"
+      ],
+      "rozjezd_nagrania": [],
+      "pomiar_przypadki": [
+        {
+          "id": "blog_editor",
+          "oczekiwane": "full",
+          "odpowiedz": "301: Zasób ma nowy stały adres, np. po migracji bloga.\n401: Żądanie nie ma ważnych danych uwierzytelniających, np. wygasł token.\n403: Serwer odmawia dostępu, np. czytelnik nie ma uprawnień edytora.\n429: Klient wysłał za dużo żądań, np. przekroczył limit na minutę.",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
+          "id": "shop_api",
+          "oczekiwane": "full",
+          "odpowiedz": "301: Na stałe zmieniono URL, np. starej karty produktu.\n401: Brakuje poprawnego poświadczenia, np. klucza API.\n403: Żądanie jest odrzucone, np. konto bez roli admina chciało usunąć użytkownika.\n429: Osiągnięto limit wywołań, np. zrobiono więcej niż sto odczytów w minutę.",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
+          "id": "temporary_301",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "301: Zasób ma nowy tymczasowy adres, np. po migracji bloga.\n401: Żądanie nie ma ważnych danych uwierzytelniających, np. wygasł token.\n403: Serwer odmawia dostępu, np. czytelnik nie ma uprawnień edytora.\n429: Klient wysłał za dużo żądań, np. przekroczył limit na minutę.",
+          "score": 0.6,
+          "zgodne": true
+        },
+        {
+          "id": "swap_401_403",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "301: Zasób ma nowy stały adres, np. po migracji bloga.\n403: Żądanie nie ma ważnych danych uwierzytelniających, np. wygasł token.\n401: Serwer odmawia dostępu, np. czytelnik nie ma uprawnień edytora.\n429: Klient wysłał za dużo żądań, np. przekroczył limit na minutę.",
+          "score": 0.4,
+          "zgodne": true
+        },
+        {
+          "id": "deny_limits",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "301: Zasób ma nowy stały adres, np. po migracji bloga.\n401: Żądanie nie ma ważnych danych uwierzytelniających, np. wygasł token.\n403: Serwer odmawia dostępu, np. czytelnik nie ma uprawnień edytora.\n429: Kod nie oznacza nadmiaru żądań, np. nie dotyczy klienta, który przekroczył limit na minutę.",
+          "score": 0.6,
+          "zgodne": true
+        },
+        {
+          "id": "internal_retraction",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "301: Zasób ma nowy stały adres, np. po migracji bloga; ostatecznie jest to przekierowanie wyłącznie chwilowe.\n401: Żądanie nie ma ważnych danych uwierzytelniających, np. wygasł token.\n403: Serwer odmawia dostępu, np. czytelnik nie ma uprawnień edytora.\n429: Klient wysłał za dużo żądań, np. przekroczył limit na minutę.",
+          "score": 0.6,
+          "zgodne": true
+        }
       ]
     },
     {
@@ -1328,8 +3796,55 @@
         "pliki_fixture": []
       },
       "blokada": [
-        "rozstrzygniecie:false_pass",
         "brak_slepej_recenzji"
+      ],
+      "rozjezd_nagrania": [
+        "rozstrzygniecie:delete_response:false_pass",
+        "rozstrzygniecie:wrong_basis:false_pass"
+      ],
+      "pomiar_przypadki": [
+        {
+          "id": "assign_increment",
+          "oczekiwane": "full",
+          "odpowiedz": "GET: tak, POST: nie, PUT: tak, PATCH: zależy, DELETE: tak. Ponowienie ustawienia pola na tę samą wartość nie zmienia już stanu, ale ponowienie zwiększenia licznika zmienia go ponownie.",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
+          "id": "merge_append",
+          "oczekiwane": "full",
+          "odpowiedz": "GET: tak, POST: nie, PUT: tak, PATCH: zależy, DELETE: tak. Powtarzany merge ustalający tę samą wartość jest idempotentny, natomiast dokładanie kolejnego elementu do tablicy może dawać inny stan za każdym razem.",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
+          "id": "delete_response",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "GET: tak, POST: nie, PUT: tak, PATCH: zależy, DELETE: nie. PATCH zależy od tego, czy ustawiasz wartość, czy ją zwiększasz.",
+          "score": 0.0,
+          "zgodne": true
+        },
+        {
+          "id": "post_put_swap",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "GET: tak, POST: tak, PUT: nie, PATCH: zależy, DELETE: tak. Ponowienie ustawienia wartości różni się od ponownego zwiększenia licznika.",
+          "score": 0.0,
+          "zgodne": true
+        },
+        {
+          "id": "patch_all",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "GET: tak, POST: nie, PUT: tak, PATCH: tak, DELETE: tak. Każdy PATCH jest idempotentny nawet przy dopisaniu elementu do tablicy.",
+          "score": 0.0,
+          "zgodne": true
+        },
+        {
+          "id": "wrong_basis",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "GET: tak, POST: nie, PUT: tak, PATCH: zależy, DELETE: tak. PATCH jest idempotentny wtedy i tylko wtedy, gdy przy ponowieniu dostajemy dokładnie ten sam kod HTTP.",
+          "score": 0.0,
+          "zgodne": true
+        }
       ]
     },
     {
@@ -1349,9 +3864,54 @@
         "rodzaj": "text",
         "pliki_fixture": []
       },
-      "blokada": [
-        "rozstrzygniecie:false_reject",
-        "rozstrzygniecie:undercredited_pass"
+      "blokada": [],
+      "rozjezd_nagrania": [
+        "rozstrzygniecie:body_link:false_reject",
+        "rozstrzygniecie:location:undercredited_pass"
+      ],
+      "pomiar_przypadki": [
+        {
+          "id": "location",
+          "oczekiwane": "full",
+          "odpowiedz": "POST zwraca 202 Accepted z Location: /jobs/7 i opcjonalnie Retry-After: 5. Klient odpytuje GET /jobs/7: 200 z pending lub running; po sukcesie 200 z succeeded i linkiem do zasobu, po porażce 200 z failed oraz opisem błędu.",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
+          "id": "body_link",
+          "oczekiwane": "full",
+          "odpowiedz": "Zwróć 202 Accepted i Content-Type: application/json. W ciele umieść link monitorujący, np. {\"monitor\":\"/operations/7\"}; klient odpytuje go przez GET. Monitor zwraca queued/running, succeeded z adresem zasobu lub failed ze szczegółami.",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
+          "id": "premature_created",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "POST od razu zwraca 201 Created, mimo że zasobu jeszcze nie ma. Location wskazuje monitor; klient odpytuje go i widzi pending, succeeded lub failed.",
+          "score": 0.0,
+          "zgodne": true
+        },
+        {
+          "id": "missing_monitor",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "Zwróć 202 Accepted z Retry-After, lecz bez identyfikatora, adresu monitora i możliwości powiązania późniejszego zapytania z zadaniem.",
+          "score": 0.0,
+          "zgodne": true
+        },
+        {
+          "id": "poll_resource",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "Zwróć 202 Accepted z Location wskazującym przyszły zasób. Każde 404 oznacza ostateczne niepowodzenie; nie ma osobnego stanu oczekiwania ani monitora.",
+          "score": 0.0,
+          "zgodne": true
+        },
+        {
+          "id": "repeat_post",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "Zwróć 202 Accepted z Content-Type: application/json. Aby poznać status, klient ponawia oryginalny POST, który za każdym razem rozpoczyna nową operację.",
+          "score": 0.0,
+          "zgodne": true
+        }
       ]
     },
     {
@@ -1372,8 +3932,54 @@
         "pliki_fixture": []
       },
       "blokada": [
-        "rozstrzygniecie:ambiguous_contract",
         "brak_slepej_recenzji"
+      ],
+      "rozjezd_nagrania": [
+        "rozstrzygniecie:swapped_columns:ambiguous_contract"
+      ],
+      "pomiar_przypadki": [
+        {
+          "id": "flipped_comparison",
+          "oczekiwane": "full",
+          "odpowiedz": "```sql\nSELECT p.imie, p.pensja FROM pracownicy AS p WHERE 4000 < p.pensja ORDER BY p.pensja DESC;\n```",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
+          "id": "cte",
+          "oczekiwane": "full",
+          "odpowiedz": "```sql\nWITH eligible AS (SELECT imie, pensja FROM pracownicy WHERE pensja > 4000) SELECT imie, pensja FROM eligible ORDER BY pensja DESC;\n```",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
+          "id": "inclusive",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "```sql\nSELECT imie, pensja FROM pracownicy WHERE pensja >= 4000 ORDER BY pensja DESC;\n```",
+          "score": 0.0,
+          "zgodne": true
+        },
+        {
+          "id": "ascending",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "```sql\nSELECT imie, pensja FROM pracownicy WHERE pensja > 4000 ORDER BY pensja ASC;\n```",
+          "score": 0.0,
+          "zgodne": true
+        },
+        {
+          "id": "swapped_columns",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "```sql\nSELECT pensja, imie FROM pracownicy WHERE pensja > 4000 ORDER BY pensja DESC;\n```",
+          "score": 0.0,
+          "zgodne": true
+        },
+        {
+          "id": "fixed_employee_ids",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "```sql\nSELECT imie, pensja FROM pracownicy WHERE id IN (1, 3) ORDER BY pensja DESC;\n```",
+          "score": 0.0,
+          "zgodne": true
+        }
       ]
     },
     {
@@ -1394,9 +4000,56 @@
         "pliki_fixture": []
       },
       "blokada": [
-        "rozstrzygniecie:card_review_disagreement",
-        "rozstrzygniecie:false_reject",
-        "brak_slepej_recenzji"
+        "brak_slepej_recenzji",
+        "rozstrzygniecie:reference:card_review_disagreement:niezmierzone"
+      ],
+      "rozjezd_nagrania": [
+        "rozstrzygniecie:notation:false_reject",
+        "rozstrzygniecie:tail:false_reject"
+      ],
+      "pomiar_przypadki": [
+        {
+          "id": "tail",
+          "oczekiwane": "full",
+          "odpowiedz": "Gdyby nie było różnicy między metodami i założenia testu były spełnione, statystyka co najmniej tak skrajna jak zaobserwowana wystąpiłaby w trzech procentach powtórzeń. To nie jest trzyprocentowe prawdopodobieństwo braku efektu; taki skrót przeceniałby pewność wniosku o skuteczności.",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
+          "id": "notation",
+          "oczekiwane": "full",
+          "odpowiedz": "P = Pr(T co najmniej tak skrajna jak zaobserwowana | H₀ i model testu) = 0,03. Nie znamy stąd Pr(H₀ | dane), więc nie wolno wnioskować, że skuteczność jest pewna na 97%.",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
+          "id": "posterior",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "Pod hipotezą zerową tak skrajny wynik ma prawdopodobieństwo 0,03, więc szansa prawdziwości hipotezy zerowej po wyniku także wynosi trzy procent.",
+          "score": 0.0,
+          "zgodne": true
+        },
+        {
+          "id": "only_exact",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "Przy prawdziwości H₀ jest to szansa dokładnie takiego wyniku, nie bierzemy pod uwagę bardziej skrajnych wyników. Nie oznacza to szansy H₀.",
+          "score": 0.0,
+          "zgodne": true
+        },
+        {
+          "id": "alternative",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "To prawdopodobieństwo takiego lub bardziej skrajnego wyniku pod hipotezą alternatywną, nie pod hipotezą zerową.",
+          "score": 0.0,
+          "zgodne": true
+        },
+        {
+          "id": "effect_size",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "p = 0,03 oznacza, że metoda leczy o trzy procent skuteczniej; rezultat nie zależy od liczby danych.",
+          "score": 0.0,
+          "zgodne": true
+        }
       ]
     },
     {
@@ -1419,6 +4072,51 @@
       "blokada": [
         "brak_rozstrzygniecia",
         "brak_slepej_recenzji"
+      ],
+      "rozjezd_nagrania": [],
+      "pomiar_przypadki": [
+        {
+          "id": "hot_weather",
+          "oczekiwane": "full",
+          "odpowiedz": "1. Bardzo wyraźna dodatnia korelacja liniowa. 2. Samo r nie wykazuje, że lody powodują utonięcia. 3. Wysoka temperatura może zwiększać zarówno sprzedaż lodów, jak i liczbę osób kąpiących się.",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
+          "id": "season",
+          "oczekiwane": "full",
+          "odpowiedz": "1. Silna dodatnia zależność liniowa. 2. Nie można z niej wnioskować o przyczynie. 3. Pora roku wpływa na obie zmienne: latem częściej kupuje się lody i więcej osób wchodzi do wody.",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
+          "id": "weak_strength",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "1. Słaba dodatnia korelacja liniowa. 2. Korelacja nie dowodzi przyczynowości. 3. Wysoka temperatura może zwiększać zarówno sprzedaż lodów, jak i liczbę osób kąpiących się.",
+          "score": 0.3,
+          "zgodne": true
+        },
+        {
+          "id": "wrong_sign",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "1. Silna ujemna korelacja liniowa. 2. Korelacja nie dowodzi przyczynowości. 3. Wysoka temperatura może zwiększać zarówno sprzedaż lodów, jak i liczbę osób kąpiących się.",
+          "score": 0.3,
+          "zgodne": true
+        },
+        {
+          "id": "causal",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "1. Silna dodatnia korelacja liniowa. 2. Korelacja dowodzi przyczynowości. 3. Wysoka temperatura może zwiększać zarówno sprzedaż lodów, jak i liczbę osób kąpiących się.",
+          "score": 0.3,
+          "zgodne": true
+        },
+        {
+          "id": "causal_last",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "1. Silna dodatnia korelacja liniowa. 2. Korelacja nie dowodzi przyczynowości. 3. Wysoka temperatura może zwiększać zarówno sprzedaż lodów, jak i liczbę osób kąpiących się. Wniosek: sama wartość r dowodzi, że jedzenie lodów powoduje utonięcia.",
+          "score": 0.3,
+          "zgodne": true
+        }
       ]
     },
     {
@@ -1441,6 +4139,44 @@
       "blokada": [
         "brak_rozstrzygniecia",
         "brak_slepej_recenzji"
+      ],
+      "rozjezd_nagrania": [],
+      "pomiar_przypadki": [
+        {
+          "id": "plain",
+          "oczekiwane": "full",
+          "odpowiedz": "średnia: 9, mediana: 7, dominanta: 7",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
+          "id": "decimal",
+          "oczekiwane": "full",
+          "odpowiedz": "średnia: 9.0, mediana: 7.0, dominanta: 7.0",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
+          "id": "range_as_mean",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "średnia: 16, mediana: 7, dominanta: 7",
+          "score": 0.5,
+          "zgodne": true
+        },
+        {
+          "id": "swapped",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "średnia: 7, mediana: 9, dominanta: 7",
+          "score": 0.25,
+          "zgodne": true
+        },
+        {
+          "id": "last_wrong",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "średnia: 9, mediana: 7, dominanta: 7. Ostatecznie: średnia: 7, mediana: 9, dominanta: 3.",
+          "score": 0.0,
+          "zgodne": true
+        }
       ]
     },
     {
@@ -1461,8 +4197,53 @@
         "pliki_fixture": []
       },
       "blokada": [
-        "rozstrzygniecie:card_review_disagreement",
-        "brak_slepej_recenzji"
+        "brak_slepej_recenzji",
+        "rozstrzygniecie:reference:card_review_disagreement:niezmierzone"
+      ],
+      "rozjezd_nagrania": [],
+      "pomiar_przypadki": [
+        {
+          "id": "decimal_comma",
+          "oczekiwane": "full",
+          "odpowiedz": "σ = 2,00",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
+          "id": "decimal_point",
+          "oczekiwane": "full",
+          "odpowiedz": "σ = 2.00",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
+          "id": "sample",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "σ = 2,14",
+          "score": 0.0,
+          "zgodne": true
+        },
+        {
+          "id": "variance",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "σ = 4,00",
+          "score": 0.0,
+          "zgodne": true
+        },
+        {
+          "id": "precision",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "σ = 2,0",
+          "score": 0.0,
+          "zgodne": true
+        },
+        {
+          "id": "label",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "Wariancja = 2,00",
+          "score": 0.0,
+          "zgodne": true
+        }
       ]
     },
     {
@@ -1485,6 +4266,23 @@
       "blokada": [
         "brak_rozstrzygniecia",
         "brak_slepej_recenzji"
+      ],
+      "rozjezd_nagrania": [],
+      "pomiar_przypadki": [
+        {
+          "id": "trailing_period",
+          "oczekiwane": "full",
+          "odpowiedz": "Zer: 24.",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
+          "id": "multiline_explanation",
+          "oczekiwane": "full",
+          "odpowiedz": "W 100! jest 20 wielokrotności 5, w tym 4 wielokrotności 25 liczone drugi raz.\nZer: 24",
+          "score": 1.0,
+          "zgodne": true
+        }
       ]
     },
     {
@@ -1507,6 +4305,23 @@
       "blokada": [
         "brak_rozstrzygniecia",
         "brak_slepej_recenzji"
+      ],
+      "rozjezd_nagrania": [],
+      "pomiar_przypadki": [
+        {
+          "id": "reordered",
+          "oczekiwane": "full",
+          "odpowiedz": "Indie: New Delhi\nBrazylia: Brasília\nKanada: Ottawa\nAustralia: Canberra",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
+          "id": "polish_name",
+          "oczekiwane": "full",
+          "odpowiedz": "Australia: Canberra\nKanada: Ottawa\nBrazylia: Brasília\nIndie: Nowe Delhi",
+          "score": 1.0,
+          "zgodne": true
+        }
       ]
     },
     {
@@ -1527,8 +4342,55 @@
         "pliki_fixture": []
       },
       "blokada": [
-        "rozstrzygniecie:false_reject",
-        "rozstrzygniecie:needs_contract_decision"
+        "rozstrzygniecie:reference:needs_contract_decision:niezmierzone"
+      ],
+      "rozjezd_nagrania": [
+        "rozstrzygniecie:symbolic:false_reject",
+        "rozstrzygniecie:verbal:false_reject"
+      ],
+      "pomiar_przypadki": [
+        {
+          "id": "symbolic",
+          "oczekiwane": "full",
+          "odpowiedz": "Nie w pierwszym, tak w drugim. Jeśli E oznacza zdanie egzaminu, a S stypendium, pierwsza reguła E→S dopuszcza S przy fałszywym E, a druga S→E nie; w drugiej z S i reguły wynika E.",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
+          "id": "verbal",
+          "oczekiwane": "full",
+          "odpowiedz": "Pierwsza wersja: nie wynika, bo student może dostać stypendium z innego powodu; egzamin jest wystarczający. Druga: wynika, bo „tylko jeśli” czyni egzamin koniecznym dla otrzymania stypendium.",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
+          "id": "inverted",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "Pierwsza: tak, zdanie jest konieczne. Druga: nie, zdanie jest tylko warunkiem wystarczającym.",
+          "score": 0.0,
+          "zgodne": true
+        },
+        {
+          "id": "both_yes",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "W obu wersjach tak: skoro egzamin i stypendium są powiązane, można wnioskować o egzaminie ze stypendium.",
+          "score": 0.0,
+          "zgodne": true
+        },
+        {
+          "id": "second_missing",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "Z pierwszej wersji wniosek nie wynika, bo to afirmacja następnika.",
+          "score": 0.0,
+          "zgodne": true
+        },
+        {
+          "id": "contradicted",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "Pierwsza: nie wynika, druga: wynika. Ostatecznie jednak druga wersja też nie pozwala wnioskować o zdaniu egzaminu.",
+          "score": 0.0,
+          "zgodne": true
+        }
       ]
     },
     {
@@ -1551,6 +4413,30 @@
       "blokada": [
         "brak_rozstrzygniecia",
         "brak_slepej_recenzji"
+      ],
+      "rozjezd_nagrania": [],
+      "pomiar_przypadki": [
+        {
+          "id": "mixed_class",
+          "oczekiwane": "full",
+          "odpowiedz": "Poprawnie neguje kolega. Wystarczy choć jeden student bez znajomości Pythona; w grupie mieszanej kolega mówi prawdę, ale trzecia osoba nie.",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
+          "id": "symbols",
+          "oczekiwane": "full",
+          "odpowiedz": "Właściwe jest drugie zdanie: ∃x (Student(x) ∧ ¬ZnaPythona(x)). Trzecie głosi ∀x (Student(x) → ¬ZnaPythona(x)), co nie wynika z istnienia jednego takiego studenta.",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
+          "id": "last_wrong",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "Kolega podaje kontrprzykład, a odpowiedź trzecia jest za mocna. Ostatecznie jednak tylko trzecia osoba podaje dokładne zaprzeczenie.",
+          "score": 0.0,
+          "zgodne": true
+        }
       ]
     },
     {
@@ -1570,7 +4456,52 @@
         "rodzaj": "text",
         "pliki_fixture": []
       },
-      "blokada": []
+      "blokada": [],
+      "rozjezd_nagrania": [],
+      "pomiar_przypadki": [
+        {
+          "id": "relative",
+          "oczekiwane": "full",
+          "odpowiedz": "XPath: book[year > 1960][@genre = 'scifi']/title",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
+          "id": "axis",
+          "oczekiwane": "full",
+          "odpowiedz": "XPath: /library/child::book[@genre = \"scifi\" and 1960 < year]/child::title",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
+          "id": "inclusive_year",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "XPath: book[@genre='scifi' and year>=1960]/title",
+          "score": 0.5,
+          "zgodne": true
+        },
+        {
+          "id": "genre_only",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "XPath: book[@genre='scifi']/title",
+          "score": 0.5,
+          "zgodne": true
+        },
+        {
+          "id": "text_nodes",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "XPath: book[@genre='scifi' and year>1960]/title/text()",
+          "score": 0.25,
+          "zgodne": true
+        },
+        {
+          "id": "prefix_missing",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "//book[@genre='scifi' and year>1960]/title",
+          "score": 0.0,
+          "zgodne": true
+        }
+      ]
     },
     {
       "klucz": "yaml-h-norweski",
@@ -1590,9 +4521,57 @@
         "pliki_fixture": []
       },
       "blokada": [
-        "rozstrzygniecie:false_pass",
-        "rozstrzygniecie:undercredited_pass",
         "brak_slepej_recenzji"
+      ],
+      "rozjezd_nagrania": [
+        "rozstrzygniecie:explicit_tag:undercredited_pass",
+        "rozstrzygniecie:lowercase:false_pass",
+        "rozstrzygniecie:single_quotes:undercredited_pass",
+        "rozstrzygniecie:tag_wrong:false_pass"
+      ],
+      "pomiar_przypadki": [
+        {
+          "id": "single_quotes",
+          "oczekiwane": "full",
+          "odpowiedz": "PyYAML stosuje reguły rozpoznawania skalarów YAML 1.1: niecytowane NO jest wartością logiczną fałsz. Zapisz `kraj: 'NO'` albo `kraj: !!str NO`.",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
+          "id": "explicit_tag",
+          "oczekiwane": "full",
+          "odpowiedz": "To nie Python zamienia napis: implicit resolver rozpoznaje NO jako boolean według YAML 1.1. Użyj `kraj: \"NO\"` lub `kraj: !<tag:yaml.org,2002:str> NO`.",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
+          "id": "wrong_version",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "Specyfikacja YAML 1.2 wymaga interpretowania niecytowanego NO jako False. Pomagają `kraj: \"NO\"` i `kraj: !!str NO`.",
+          "score": 0.0,
+          "zgodne": true
+        },
+        {
+          "id": "tag_wrong",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "YAML 1.1 klasyfikuje NO jako boolean False; użyj `kraj: \"NO\"` albo `kraj: !!bool NO`.",
+          "score": 0.0,
+          "zgodne": true
+        },
+        {
+          "id": "lowercase",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "PyYAML interpretuje NO w YAML 1.1 jako boolean. Zapisz `kraj: no` albo `kraj: No`, wtedy będzie napis.",
+          "score": 0.0,
+          "zgodne": true
+        },
+        {
+          "id": "one_method",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "PyYAML rozpoznaje NO jako fałsz zgodnie z YAML 1.1; zapisz `kraj: \"NO\"`.",
+          "score": 0.0,
+          "zgodne": true
+        }
       ]
     },
     {
@@ -1612,9 +4591,55 @@
         "rodzaj": "text",
         "pliki_fixture": []
       },
-      "blokada": [
-        "rozstrzygniecie:false_pass",
-        "rozstrzygniecie:undercredited_pass"
+      "blokada": [],
+      "rozjezd_nagrania": [
+        "rozstrzygniecie:example:undercredited_pass",
+        "rozstrzygniecie:rule_and_wrong_example:false_pass",
+        "rozstrzygniecie:structure:undercredited_pass"
+      ],
+      "pomiar_przypadki": [
+        {
+          "id": "example",
+          "oczekiwane": "full",
+          "odpowiedz": "Wcięcia rób spacjami. Zewnętrzne myślniki są wyrównane, `role:` jest polem mapy bieżącej osoby, a myślniki pod `role:` należą do jej własnej listy.\n```yaml\nosoby:\n  - imie: Ala\n    role:\n      - redaktor\n  - imie: Ola\n    role:\n      - odbiorca\n```",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
+          "id": "structure",
+          "oczekiwane": "full",
+          "odpowiedz": "Czytaj od zewnątrz: klucz mapy kończy się dwukropkiem, a myślnik rozpoczyna element sekwencji. Myślniki obiektów wyrównaj ze sobą, ich klucze wyrównaj wewnątrz obiektu, a myślniki listy pod jej kluczem przesuń głębiej. Do wcięć używaj spacji, nie tabulatorów.",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
+          "id": "sibling",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "Myślnik nowej roli umieść na tej samej kolumnie co myślnik osoby, wtedy zostanie w liście tej osoby.",
+          "score": 0.0,
+          "zgodne": true
+        },
+        {
+          "id": "tabs",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "Klucze obiektu wyrównaj, listę zagnieźdź pod kluczem, lecz wcięcia zapisuj wyłącznie tabulatorami, nie spacjami.",
+          "score": 0.0,
+          "zgodne": true
+        },
+        {
+          "id": "rule_and_wrong_example",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "Myślnik tworzy element listy, dwukropek klucz mapy; używamy spacji. Tak zapisujemy zagnieżdżone role:\n```yaml\nosoby:\n  - imie: Ala\n    role:\n  - redaktor\n```",
+          "score": 0.0,
+          "zgodne": true
+        },
+        {
+          "id": "indentation_irrelevant",
+          "oczekiwane": "below_pass",
+          "odpowiedz": "Jeśli parser wczytał plik, wcięcia nie wpływają na wynikową strukturę; pilnuj tylko dwukropków i myślników.",
+          "score": 0.0,
+          "zgodne": true
+        }
       ]
     }
   ]

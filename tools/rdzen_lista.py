@@ -98,6 +98,77 @@ def _piloci() -> dict[str, dict]:
     return st
 
 
+# ── pomiar: blokada musi być potwierdzona na obecnym drzewie ──────────────────
+#
+# Zmierzone: 34 przypadki oznaczone w nagraniach `false_pass` i 25 oznaczonych
+# `false_reject` dają na obecnym drzewie wyrok zgodny z oczekiwaniem (0 nadal
+# złych). Blokada liczona z samego `status` z nagrania ogłaszałaby więc dug
+# gradra, którego nie ma — i taki artefakt zacommitowałem. Nagranie opisuje
+# drzewo z czasu pilotażu, nie kodeks; jest pochodnym, nie dowodem.
+OCZEKIWANIA = frozenset({"below_pass", "pass", "full"})
+# Przypadek `reference` NIE nadaje się do pomiaru: karta trzyma w nim prozę
+# recenzenta, a nie zamrożony wzorzec zadania. Zmierzone na 7 kluczach — tekst z
+# karty dawał 0,000, a `reference_solution(task)` dla tego samego zadania 1,000.
+# Pomiar „wzorca" musi iść przez `reference_solution`, więc te wpisy są
+# pomijane, a nie zaliczane na oko.
+POMIJANE_ID = frozenset({"reference"})
+
+
+def _osiagniete(expected: str, score: float) -> bool:
+    from localbench.scoring import PASS_THRESHOLD
+
+    if expected == "below_pass":
+        return score < PASS_THRESHOLD
+    if expected == "pass":
+        return score >= PASS_THRESHOLD
+    return score >= 0.999
+
+
+def _przypadki() -> dict[str, list[dict]]:
+    """Zamrożone odpowiedzi z kart: {klucz: [{id, oczekiwane, odpowiedz}]}."""
+    st: dict[str, list[dict]] = {}
+    for partia in PILOTE:
+        plik = AUDYTY / f"{partia}-karty.json"
+        if not plik.exists():
+            continue
+        for karta in json.loads(plik.read_text(encoding="utf-8")).get("cards", []):
+            klucz = karta.get("key")
+            if not klucz:
+                continue
+            for case in karta.get("cases", []):
+                if case.get("id") in POMIJANE_ID or not case.get("answer"):
+                    continue
+                st.setdefault(klucz, []).append({
+                    "id": case.get("id"),
+                    "oczekiwane": case.get("expected") or "",
+                    "odpowiedz": case["answer"],
+                })
+    return st
+
+
+def _pomiar(klucz: str, zad) -> list[dict]:
+    """Wyrok obecnego gradra na zamrożonych odpowiedziach tego zadania.
+
+    Zwraca pusto dla zadania bez mierzalnych przypadków — to NIE jest „brak
+    błędu", tylko „brak podstawy do blokady", więc woła o revię, nie zielone
+    światło; rozróżnia to `brak_mierzalnego_przypadku` w blokadach.
+    """
+    from localbench.quality import _evaluate
+
+    wyniki = []
+    for przyp in _przypadki().get(klucz, []):
+        if przyp["oczekiwane"] not in OCZEKIWANIA:
+            continue
+        try:
+            score = float(_evaluate(zad, przyp["odpowiedz"])[0])
+        except Exception as exc:                            # noqa: BLE001
+            wyniki.append({**przyp, "blad": type(exc).__name__})
+            continue
+        wyniki.append({**przyp, "score": round(score, 6),
+                       "zgodne": _osiagniete(przyp["oczekiwane"], score)})
+    return wyniki
+
+
 def _zaleznosci(zad) -> dict:
     """Zależności odtwarzalne z DEKLARACJI zadania, nie ze środowiska.
 
@@ -112,7 +183,9 @@ def _zaleznosci(zad) -> dict:
     }
 
 
-def zbuduj_liste(set_label: str) -> dict:
+def zbuduj_liste(set_label: str, *, mierzyc: bool = True) -> dict:
+    from localbench.scoring import PASS_THRESHOLD
+
     rejestry = {zad.key: zad for zad in get_tasks()}
     pil = _piloci()
     kandydaci = []
@@ -125,8 +198,39 @@ def zbuduj_liste(set_label: str) -> dict:
                               "w_rejestrze": False, "blokada": ["klucz_nie_w_rejestrze"]})
             continue
         statusy = pil[klucz].get("statusy") or []
-        blokady = sorted({f"rozstrzygniecie:{st}" for _id, st in statusy
-                          if st not in DOMKNIETE})
+        mierz = _pomiar(klucz, zad) if mierzyc else []
+        # Przypadek mierzony i niezgodny z oczekiwaniem = prawdziwy dug.
+        zle = {w["id"]: w for w in mierz if w.get("blad") or not w.get("zgodne")}
+        zmierzone = {w["id"] for w in mierz}
+        znane_id = {cid for cid, _st in statusy}
+        blokady: list[str] = []
+        z_nagrania: list[str] = []
+        for cid, st in statusy:
+            if st in DOMKNIETE:
+                continue
+            # Trzy stany, nie dwa. Tylko „zmierzone i zgodne” zwalnia blokadę;
+            # „nie zmierzone” (np. `reference`, gdzie karta trzyma prozę
+            # recenzenta) NIE może znaczyć „zdrowy” — to brak podstawy, nie dowód.
+            # Identyfikator przypadku jest w etykiecie, bo bez niego `sprawdz` nie
+            # odróżni blokady uzasadnionej od bloady podanej w próżnię (zmierzone).
+            if not mierzyc:
+                blokady.append(f"rozstrzygniecie:{st}")
+            elif cid in zle:
+                blokady.append(f"rozstrzygniecie:{cid}:{st}")
+            elif cid in zmierzone:
+                # Nagranie mówiło „źle”, dzisiejszy gradr jest zgodny z
+                # oczekiwaniem. To informacja o historii, nie podstawa blokady.
+                z_nagrania.append(f"rozstrzygniecie:{cid}:{st}")
+            else:
+                blokady.append(f"rozstrzygniecie:{cid}:{st}:niezmierzone")
+        # Rozjazd zmierzony teraz, którego nagranie w ogóle nie widziało.
+        for cid, w in sorted(zle.items()):
+            if cid not in znane_id:
+                powod = w.get("blad") or f"{w.get('oczekiwane')}!={w.get('score')}"
+                blokady.append(f"pomiar:{cid}:{powod}")
+        if mierzyc and not mierz:
+            # Brak żadnego mierzalnego przypadku nie jest dowodem zdrowego gradra.
+            blokady.append("brak_mierzalnego_przypadku")
         if not statusy:
             blokady.append("brak_rozstrzygniecia")
         if not pil[klucz].get("recenzja"):
@@ -143,7 +247,9 @@ def zbuduj_liste(set_label: str) -> dict:
             "rubric_sha256": sygn["rubric"],
             "polityka_oceny": GRADER_VERSION,
             "zaleznosci": _zaleznosci(zad),
-            "blokada": blokady,
+            "blokada": sorted(set(blokady)),
+            "rozjezd_nagrania": sorted(set(z_nagrania)),
+            "pomiar_przypadki": mierz,
         })
     return {
         "schema": SCHEMA,
@@ -154,6 +260,13 @@ def zbuduj_liste(set_label: str) -> dict:
         "status": "kandydaci",
         "rejestr_set_label": set_label,
         "polityka_oceny": GRADER_VERSION,
+        "pomiar": {
+            "wykonany": mierzyc,
+            "prag": PASS_THRESHOLD,
+            "pominiety_id": sorted(POMIJANE_ID),
+            "wyjasnienie": "blokada wymaga rozjazdu zmierzonego na tym drzewie; "
+                           "status z nagrania jest tylko pochodnym",
+        },
         "admitowani": [],
         "kandydaci": kandydaci,
     }
@@ -223,6 +336,23 @@ def sprawdz(lista: dict) -> tuple[list[str], list[str]]:
                 bledy.append(f"{klucz}: {pole} niezgodny z rejestrem "
                              f"(lista {str(wpis.get(pole))[:12]}, "
                              f"rejestr {wart[:12]})")
+        # Blokada dotyczaca oceny musi iść w parze z przypadkiem, którego pomiar
+        # na tym drzewie jej NIE obalił. Zmierzone: wszystkie 34 przypadki
+        # `false_pass` i 25 `false_reject` z nagrań są dziś zgodne z oczekiwaniem,
+        # więc artefakt blokujący na samym statusie ogłasza dug gradra, którego nie
+        # ma. Przypadek niemierzalny (`:niezmierzone`) blokadę utrzymuje uczciwie.
+        if lista.get("pomiar", {}).get("wykonany"):
+            pomiar_wpisu = {w.get("id"): w for w in wpis.get("pomiar_przypadki", [])}
+            for blokada in wpis.get("blokada", []):
+                if not blokada.startswith("rozstrzygniecie:") or ":niezmierzone" in blokada:
+                    continue
+                czesci = blokada.split(":")
+                if len(czesci) < 3:                 # forma z `--bez-pomiaru`
+                    continue
+                case = pomiar_wpisu.get(czesci[1])
+                if case is not None and case.get("zgodne"):
+                    bledy.append(f"{klucz}: blokada `{blokada}` obalona pomiarem "
+                                 f"przypadku {czesci[1]!r}")
     if lista.get("rejestr_set_label") and lista["rejestr_set_label"] != biezacy_set:
         # Inna wersja rejestru nie jest błędem samym w sobie — lista może zamrażać
         # miniony zestaw. Zgłaszamy to jednak zawsze, bo ciche trzymanie starego
@@ -239,7 +369,7 @@ def compute_set_label() -> str:
     `compute_manifest()` wywołuje oceniacze na próbkach dla wszystkich 1786 zadań.
     Bez cache każde `sprawdz()` i każdy test liczył go od nowa — zmierzone: 17
     testów walidatora zajęło 272 s, z czego niemal całość to powtarzanie tego
-    samego skrótu. Rejestr jest w procesie niezymienny, więc jedno liczenie na
+    samego skrótu. Rejestr jest w procesie niezmienny, więc jedno liczenie na
     proces jest poprawne i wystarczające.
     """
     from localbench.tasks_version import compute_manifest
@@ -262,6 +392,13 @@ def podsumowanie(lista: dict) -> dict:
         # utrzymywany ręcznie, tylko reszta rejestru po odjęciu rdzenia.
         "eksperymentalne": len(get_tasks()) - len(admitowani),
         "gotowi_do_recenzji": sum(1 for w in kandydaci if not w.get("blokada")),
+        # Ile blokad przestałoby istnieć, gdyby ufać nagranemu statusowi zamiast
+        # drzewa. Różnica tych dwóch liczb to dokładnie dug, którego nie ma.
+        "blokada_z_pomiaru": sum(1 for w in kandydaci
+                                 for b in w.get("blokada", [])
+                                 if b.startswith("pomiar:")),
+        "rozjezd_nagrania": sum(len(w.get("rozjezd_nagrania", [])) for w in kandydaci),
+        "pomiar_wykonany": lista.get("pomiar", {}).get("wykonany"),
         "powody_blokady": dict(sorted(powody.items(), key=lambda kv: (-kv[1], kv[0]))),
         "rejestr_set_label": lista.get("rejestr_set_label"),
         "polityka_oceny": lista.get("polityka_oceny"),
@@ -274,10 +411,12 @@ def main() -> int:
                     help="przelicz i zapisz manifest/core-v1.json")
     ap.add_argument("--check", action="store_true",
                     help="waliduj istniejący plik przeciw rejestrowi")
+    ap.add_argument("--bez-pomiaru", action="store_true",
+                    help="nie wywołuj oceniaczy; blokada liczona z nagrań (historyczne)")
     args = ap.parse_args()
 
     if args.wpisz:
-        lista = zbuduj_liste(compute_set_label())
+        lista = zbuduj_liste(compute_set_label(), mierzyc=not args.bez_pomiaru)
         SCIEZKA_LISTY.write_text(json.dumps(lista, ensure_ascii=False, indent=2) + "\n",
                                  encoding="utf-8")
         print(json.dumps(podsumowanie(lista), ensure_ascii=False))
