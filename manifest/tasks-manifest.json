@@ -1,9 +1,9 @@
 {
  "content_hash": "53bdc18275c1a790c3ddf459860bae4f736f29d4dc42c954b529906ffb9e86d9",
  "format": 1,
- "rubric_hash": "fb8f700e86683fd045e6bcec8379084b8489f80ecba6c3aee6268b6c3a405936",
- "set_hash": "de6983a09f82dbd835c97c5208f0d21d40196f5bf2017d97893e41ea5d8ba09d",
- "set_label": "ts-de6983a09f82",
+ "rubric_hash": "8d23d418498b9c334aa5a86249da5eaf09c2eea5e075b7a66f0f5c0d54b68001",
+ "set_hash": "e2c37a3f87c46b167c24be20511035cad3945d4a8a0d22ccff6d5e058fc1fc56",
+ "set_label": "ts-e2c37a3f87c4",
  "task_count": 1786,
  "tasks": {
   "adv-b-kwadratowe-kolo": {
@@ -2676,7 +2676,7 @@
   },
   "instr-u-format-liczbowy": {
    "content": "52692e1dadc91c5fe00d4792ca647fe5cbbc7806dcfbdea4110ddde9e8156280",
-   "rubric": "f8c6d75a3ea3c1b9a09cc936f8adea212f8b5d54e179a113a14c23ad9f9abb92"
+   "rubric": "e7087f685fde666b7c0269d44ee46b1de8858605d09ed1bed497f21c2a4b7895"
   },
   "instr-u-kazde-zdanie-inne": {
    "content": "1e56a12fdc9929ea147b19b17e0be2fbd3233487468a870ebd03975f395b2208",

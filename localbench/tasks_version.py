@@ -632,7 +632,7 @@ def sygnatura_zadania(zad, oceniacz, *, grader_behaviour=None) -> dict:
             'json-h-null-vs-brak': 'json:bind-null-and-missing-effects-v2',
             'json-v-schema-warunkowy': 'json:condition-presence-and-local-closure-v2',
             'instr-h-zakaz-cyfr': 'polish:digit-free-result-and-arithmetic-pitfall-v2',
-            'instr-u-format-liczbowy': 'math:bind-rounded-value-and-format-v2',
+            'instr-u-format-liczbowy': 'math:bind-rounded-value-and-format-v3',
             'yaml-v-listy-wcięcia': 'yaml:parse-nested-list-example-v2',
             'wniosk-h-konieczny-czy-wystarczajacy': 'logic:two-asserted-directions-v2',
             'log-dowod-wprost': 'logic:odd-square-proof-methods-v2',

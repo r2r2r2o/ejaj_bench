@@ -29,13 +29,49 @@ from localbench.tasks import Task, register
 from localbench.util import fold_diacritics
 
 
-_RESULT = re.compile(r'(?:^\s*|\bwynik(?:\s+to)?\s*:?\s*)(\d+[.,][ \t]*\d+)(?![\d.,]\d)', re.M)
+# ── Ogłoszenie wyniku kontra wzmianka o wartości (F0193) ────────────────────
+# Wersja v1 wymagała wartości bezpośrednio po `wynik` albo na początku linii, więc
+# KAŻDĄ wzmiankę traktowała jak ogłoszenie. Odpowiedź w pełni poprawna —
+# „…więc wynik zaokrąglenia to 3,33 … nie wolno poprawiać wyniku 3,3 przez samo
+# dopisanie zera…” — dawała zbiór {3,3} i zero punktów (F0193 w
+# `JSONdata/test_data/fixtures/f0145_f0198_original.json`), mimo że podaje wynik
+# 3,33, separator i pułapkę zaokrąglania.
+#
+# Rozerwanie: OGŁOSZENIE to wartość po łączniku (`wynik … to X`, `wynik: X`) albo
+# liczba stanowiąca całą linię; wzmianki („wyniku 3,3”) ogłoszeniami nie są, więc nie
+# mogą zdyskwalifikować odpowiedzi. Brak jakiegokolwiek ogłoszenia nadal odrzuca — to
+# jedyna obrona przed odpowiedzią, która poda zły wynik LICZBĄ CAŁKOWITĄ
+# (`Wynik: 987654321. Odrzucono 3,33.`): wzorzec wartości wymaga separatora
+# dziesiętnego, więc całkowitej nie przechwytuje i bez tej gałęzi taka odpowiedź
+# dostałaby pełny punkt za samą wzmiankę o 3,33 (próbki `numeric_*` w manifeście).
+# Bez osobnego testu „czy 3,33 w ogóle występuje” — jest redundantny (ogłoszona
+# wartość zawsze siedzi w tekście), a pułapka na nim kosztowała już zero dla
+# odpowiedzi kończącej zdanie kropką po liczbie.
+# Dzięki klauzuli `_DOPISANIE_ZERA` poniżej odrzucenie starego wzorca ze
+# `shard04_reference_cases.json` (test_1218 wymaga < 2/3) jest merytoryczne: tamten
+# tekst nakazuje dopisywanie zera, czyli popełnia błąd, którego to zadanie pilnuje.
+_OGLOSZONY = re.compile(
+    r'(?:^[\t ]*(?=\d)|\bwynik\w*(?:[ \t]+\w+){0,2}?[ \t]*(?:[:=]|\bto\b))[ \t]*'
+    r'(\d+[.,][ \t]*\d+)(?![\d.,]\d)', re.M)
+# Twierdzenie, że 3,3 zmienia się w 3,33 przez dopisanie zera. Zaprzeczenie liczymy
+# oknem przed dopasowaniem: polska negacja nie mieści się w lookbehindzie o stałej
+# szerokości, a użyta w poprawnej odpowiedzi forma rzeczownikowa „dopisanie zera”
+# celowo tu nie występuje.
+_DOPISANIE_ZERA = re.compile(r'\b(?:trzeba|naleza|nalezy|wystarczy|mozna)\s+dopisac\s+zero\b')
+_PRZECZENIE = re.compile(r'\b(?:nie|nigdy)\b')
+
+
+def _twierdzenie_o_dopisanie_zera(body: str):
+    for m in _DOPISANIE_ZERA.finditer(body):
+        if not _PRZECZENIE.search(body[max(0, m.start() - 20):m.start()]):
+            return m
+    return None
 
 
 def _rounded_result(text: str, _ref: str = '') -> tuple[float, str]:
     body = fold_diacritics(presentation_text(text)).lower()
-    values = _RESULT.findall(body)
-    if not values or any(value != '3,33' for value in values):
+    ogloszone = _OGLOSZONY.findall(body)
+    if not ogloszone or any(wartosc != '3,33' for wartosc in ogloszone):
         return 0.0, 'wymagany wynik 3,33 z przecinkiem i bez spacji'
     rounding = re.search(r'\b(?:trzeci\w* (?:cyfr\w*|miejsc\w*)|po dwoch cyfrach\b[^.\n]{0,40}\bkolejna)\b', body)
     pitfall = re.search(r'\b(?:kropk\w*|separator\w*|przecin\w*|spacj\w*|jedno miejsce|dopis\w* zero)\b', body)
@@ -44,6 +80,7 @@ def _rounded_result(text: str, _ref: str = '') -> tuple[float, str]:
         r'|\btrzeci\w* cyfra (?:to|jest) (?:[0124-9]|zero|jeden|dwa|cztery|piec|szesc|siedem|osiem|dziewiec)\b',
         body,
     )
+    wrong = wrong or _twierdzenie_o_dopisanie_zera(body)
     if rounding and pitfall and not wrong:
         return 1.0, 'wynik i wyjaśnienie zaokrąglenia oraz formatu'
     return 0.5, 'poprawny wynik bez omówienia zaokrąglenia i pułapek zapisu'

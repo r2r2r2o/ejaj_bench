@@ -35,9 +35,9 @@ def test_taskspec_manifest_i_kolejka_1786():
     m = json.loads((ROOT / "manifest" / "task-spec-v3.json").read_text(encoding="utf-8"))
     assert m["task_count"] == 1786
     assert m["interface_version"] == INTERFACE_VERSION
-    # Tallies dla zestawu `ts-de6983a09f82`. To strażnik mixu weryfikatorów:
-    # zmiana liczby zadań danego rodzaju musi być tu jawnie rozliczona, a
-    # zgodność manifestu z rejestrem sprawdzają osobno kroki 4/4b bramki.
+    # Tallies mixu weryfikatorów (nie numer `set_label` — on zmienia się przy
+    # każdym bumpie rubryki, a te liczby mają się zmieniać tylko razem z liczbą
+    # i rodzajem zadań). Zgodność manifestu z rejestrem sprawdzają kroki 4/4b.
     assert m["verifier_kinds"] == {
         "rubric_judge": 974, "consistency": 533, "exec": 151,
         "abstention": 76, "structured": 52,
