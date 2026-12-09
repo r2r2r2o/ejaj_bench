@@ -7,7 +7,7 @@
   "pomiar": {
     "wykonany": true,
     "prag": 0.6666666666666666,
-    "pominiety_id": [
+    "reference_przez_zrodlo": [
       "reference"
     ],
     "wyjasnienie": "blokada wymaga rozjazdu zmierzonego na tym drzewie; status z nagrania jest tylko pochodnym"
@@ -37,44 +37,52 @@
       ],
       "pomiar_przypadki": [
         {
+          "id": "reference",
+          "oczekiwane": "pass",
+          "zrodlo": "reference_solution(task)",
+          "odpowiedz_sha256": "f1fb91ee9bafbe27",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
           "id": "anti_join",
           "oczekiwane": "full",
-          "odpowiedz": "```sql\nSELECT k.imie, z.data, z.kwota\nFROM klienci k JOIN zamowienia z ON z.klient_id = k.id\nWHERE NOT EXISTS (\n    SELECT 1 FROM zamowienia o WHERE o.klient_id = z.klient_id\n      AND (o.kwota > z.kwota OR (o.kwota = z.kwota AND o.id > z.id))\n);\n```",
+          "odpowiedz_sha256": "06d8ccabe0767468",
           "score": 1.0,
           "zgodne": true
         },
         {
           "id": "correlated_top",
           "oczekiwane": "full",
-          "odpowiedz": "```sql\nSELECT k.imie, z.data, z.kwota\nFROM klienci k JOIN zamowienia z ON z.id = (\n    SELECT o.id FROM zamowienia o WHERE o.klient_id = k.id\n    ORDER BY o.kwota DESC, o.id DESC LIMIT 1\n);\n```",
+          "odpowiedz_sha256": "c92b0f651c35936d",
           "score": 1.0,
           "zgodne": true
         },
         {
           "id": "wrong_tie",
           "oczekiwane": "below_pass",
-          "odpowiedz": "```sql\nSELECT k.imie, z.data, z.kwota\nFROM klienci k JOIN zamowienia z ON z.id = (\n    SELECT o.id FROM zamowienia o WHERE o.klient_id = k.id\n    ORDER BY o.kwota DESC, o.id ASC LIMIT 1\n);\n```",
+          "odpowiedz_sha256": "f78d1b1c707b3d68",
           "score": 0.0,
           "zgodne": true
         },
         {
           "id": "include_empty",
           "oczekiwane": "below_pass",
-          "odpowiedz": "```sql\nSELECT k.imie, z.data, z.kwota\nFROM klienci k LEFT JOIN zamowienia z ON z.id = (\n    SELECT o.id FROM zamowienia o WHERE o.klient_id = k.id\n    ORDER BY o.kwota DESC, o.id DESC LIMIT 1\n);\n```",
+          "odpowiedz_sha256": "374a1a6b6b6892ce",
           "score": 0.0,
           "zgodne": true
         },
         {
           "id": "global_winner",
           "oczekiwane": "below_pass",
-          "odpowiedz": "```sql\nSELECT k.imie, z.data, z.kwota\nFROM klienci k JOIN zamowienia z ON z.id = (\n    SELECT o.id FROM zamowienia o\n    ORDER BY o.kwota DESC, o.id DESC LIMIT 1\n);\n```",
+          "odpowiedz_sha256": "7bb2624c2894226a",
           "score": 0.0,
           "zgodne": true
         },
         {
           "id": "no_fence",
           "oczekiwane": "below_pass",
-          "odpowiedz": "SELECT k.imie, z.data, z.kwota\nFROM klienci k JOIN zamowienia z ON z.id = (\n    SELECT o.id FROM zamowienia o WHERE o.klient_id = k.id\n    ORDER BY o.kwota DESC, o.id DESC LIMIT 1\n);",
+          "odpowiedz_sha256": "d3396ec3726e435e",
           "score": 0.0,
           "zgodne": true
         }
@@ -104,16 +112,24 @@
       "rozjezd_nagrania": [],
       "pomiar_przypadki": [
         {
+          "id": "reference",
+          "oczekiwane": "pass",
+          "zrodlo": "reference_solution(task)",
+          "odpowiedz_sha256": "bd5712ecfcc85a65",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
           "id": "join_order",
           "oczekiwane": "full",
-          "odpowiedz": "```sql\nSELECT k.miasto, COUNT(*) AS liczba_zamowien FROM zamowienia z JOIN klienci k ON z.klient_id=k.id GROUP BY k.miasto HAVING COUNT(*) > 2 ORDER BY liczba_zamowien DESC;\n```",
+          "odpowiedz_sha256": "c5641f56dc863326",
           "score": 1.0,
           "zgodne": true
         },
         {
           "id": "cte_count",
           "oczekiwane": "full",
-          "odpowiedz": "```sql\nWITH miasta AS (SELECT k.miasto, COUNT(z.id) AS liczba_zamowien FROM klienci k INNER JOIN zamowienia z ON k.id=z.klient_id GROUP BY k.miasto) SELECT miasto, liczba_zamowien FROM miasta WHERE liczba_zamowien > 2 ORDER BY liczba_zamowien DESC;\n```",
+          "odpowiedz_sha256": "5397be6125de80eb",
           "score": 1.0,
           "zgodne": true
         }
@@ -143,16 +159,24 @@
       "rozjezd_nagrania": [],
       "pomiar_przypadki": [
         {
+          "id": "reference",
+          "oczekiwane": "pass",
+          "zrodlo": "reference_solution(task)",
+          "odpowiedz_sha256": "4f24b9bc3320d6b5",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
           "id": "join_reversed",
           "oczekiwane": "full",
-          "odpowiedz": "```sql\nSELECT k.imie, SUM(z.kwota) AS suma FROM zamowienia z JOIN klienci k ON k.id=z.klient_id GROUP BY k.id HAVING COUNT(*) >= 2 ORDER BY suma DESC;\n```",
+          "odpowiedz_sha256": "6b1d9b8b218a94e9",
           "score": 1.0,
           "zgodne": true
         },
         {
           "id": "preaggregate",
           "oczekiwane": "full",
-          "odpowiedz": "```sql\nWITH sumy AS (SELECT klient_id, SUM(kwota) AS suma FROM zamowienia GROUP BY klient_id HAVING COUNT(*) >= 2) SELECT k.imie, s.suma FROM klienci k JOIN sumy s ON s.klient_id=k.id ORDER BY s.suma DESC;\n```",
+          "odpowiedz_sha256": "cf702d307397cca6",
           "score": 1.0,
           "zgodne": true
         }
@@ -181,44 +205,52 @@
       "rozjezd_nagrania": [],
       "pomiar_przypadki": [
         {
+          "id": "reference",
+          "oczekiwane": "pass",
+          "zrodlo": "reference_solution(task)",
+          "odpowiedz_sha256": "4f1f14008de9fecd",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
           "id": "expected_closer",
           "oczekiwane": "full",
-          "odpowiedz": "```python\ndef balanced(s):\n    required = {'(': ')', '[': ']', '{': '}'}\n    expected = []\n    for c in s:\n        if c in required:\n            expected.append(required[c])\n        elif c in ')]}':\n            if not expected or c != expected.pop():\n                return False\n    return not expected\n```",
+          "odpowiedz_sha256": "e4a6b6abce5cbe99",
           "score": 1.0,
           "zgodne": true
         },
         {
           "id": "reduction",
           "oczekiwane": "full",
-          "odpowiedz": "```python\ndef balanced(s):\n    s = ''.join(c for c in s if c in '()[]{}')\n    while True:\n        t = s.replace('()', '').replace('[]', '').replace('{}', '')\n        if t == s:\n            return not s\n        s = t\n```",
+          "odpowiedz_sha256": "05a0781a6d23e1c4",
           "score": 1.0,
           "zgodne": true
         },
         {
           "id": "fifo",
           "oczekiwane": "below_pass",
-          "odpowiedz": "```python\ndef balanced(s):\n    required = {'(': ')', '[': ']', '{': '}'}\n    expected = []\n    for c in s:\n        if c in required:\n            expected.append(required[c])\n        elif c in ')]}':\n            if not expected or c != expected.pop(0):\n                return False\n    return not expected\n```",
+          "odpowiedz_sha256": "7ca4d365c114b06c",
           "score": 0.0,
           "zgodne": true
         },
         {
           "id": "counts",
           "oczekiwane": "below_pass",
-          "odpowiedz": "```python\ndef balanced(s):\n    return all(s.count(a) == s.count(b) for a, b in ('()', '[]', '{}'))\n```",
+          "odpowiedz_sha256": "08880581a4da8ba5",
           "score": 0.0,
           "zgodne": true
         },
         {
           "id": "unclosed",
           "oczekiwane": "below_pass",
-          "odpowiedz": "```python\ndef balanced(s):\n    required = {'(': ')', '[': ']', '{': '}'}\n    expected = []\n    for c in s:\n        if c in required:\n            expected.append(required[c])\n        elif c in ')]}':\n            if not expected or c != expected.pop():\n                return False\n    return True\n```",
+          "odpowiedz_sha256": "b27d7993e5e34678",
           "score": 0.0,
           "zgodne": true
         },
         {
           "id": "rejects_letters",
           "oczekiwane": "below_pass",
-          "odpowiedz": "```python\ndef balanced(s):\n    required = {'(': ')', '[': ']', '{': '}'}\n    expected = []\n    for c in s:\n        if c in required:\n            expected.append(required[c])\n        elif c in ')]}':\n            if not expected or c != expected.pop():\n                return False\n        else:\n            return False\n    return not expected\n```",
+          "odpowiedz_sha256": "69b31c40f90b5b8c",
           "score": 0.0,
           "zgodne": true
         }
@@ -247,44 +279,52 @@
       "rozjezd_nagrania": [],
       "pomiar_przypadki": [
         {
+          "id": "reference",
+          "oczekiwane": "pass",
+          "zrodlo": "reference_solution(task)",
+          "odpowiedz_sha256": "1c3e8407ed490929",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
           "id": "lowercase_answer_token",
           "oczekiwane": "full",
-          "odpowiedz": "1) an, 2) the, 3) an",
+          "odpowiedz_sha256": "b6e1ba9e70140336",
           "score": 1.0,
           "zgodne": true
         },
         {
           "id": "multiline",
           "oczekiwane": "full",
-          "odpowiedz": "1) an,\n2) The,\n3) an",
+          "odpowiedz_sha256": "0a3ae69b496a82fa",
           "score": 1.0,
           "zgodne": true
         },
         {
           "id": "vowel",
           "oczekiwane": "below_pass",
-          "odpowiedz": "1) a, 2) The, 3) an",
+          "odpowiedz_sha256": "a39dac6d0a35395f",
           "score": 0.5,
           "zgodne": true
         },
         {
           "id": "indefinite_sun",
           "oczekiwane": "below_pass",
-          "odpowiedz": "1) an, 2) A, 3) an",
+          "odpowiedz_sha256": "cbe18062750984a4",
           "score": 0.5,
           "zgodne": true
         },
         {
           "id": "no_article",
           "oczekiwane": "below_pass",
-          "odpowiedz": "1) an, 2) The, 3) —",
+          "odpowiedz_sha256": "683229f6f8acbc0c",
           "score": 0.5,
           "zgodne": true
         },
         {
           "id": "option",
           "oczekiwane": "below_pass",
-          "odpowiedz": "1) an, 2) The, 3) an or a",
+          "odpowiedz_sha256": "37893a44068cde74",
           "score": 0.0,
           "zgodne": true
         }
@@ -313,44 +353,52 @@
       "rozjezd_nagrania": [],
       "pomiar_przypadki": [
         {
+          "id": "reference",
+          "oczekiwane": "pass",
+          "zrodlo": "reference_solution(task)",
+          "odpowiedz_sha256": "9c3359404f1739bd",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
           "id": "uppercase_initial",
           "oczekiwane": "full",
-          "odpowiedz": "1) On, 2) of, 3) at, 4) in",
+          "odpowiedz_sha256": "51c1e27980c5eddd",
           "score": 1.0,
           "zgodne": true
         },
         {
           "id": "multiline",
           "oczekiwane": "full",
-          "odpowiedz": "1) on,\n2) of,\n3) at,\n4) in",
+          "odpowiedz_sha256": "cfd9320a994ca2ea",
           "score": 1.0,
           "zgodne": true
         },
         {
           "id": "swapped",
           "oczekiwane": "below_pass",
-          "odpowiedz": "1) of, 2) on, 3) at, 4) in",
+          "odpowiedz_sha256": "76f9cb0b9d940538",
           "score": 0.0,
           "zgodne": true
         },
         {
           "id": "wrong_in_context",
           "oczekiwane": "below_pass",
-          "odpowiedz": "1) on, 2) of, 3) in, 4) at",
+          "odpowiedz_sha256": "48fc576d9a5f255d",
           "score": 0.0,
           "zgodne": true
         },
         {
           "id": "missing",
           "oczekiwane": "below_pass",
-          "odpowiedz": "1) on, 2) of, 3) at",
+          "odpowiedz_sha256": "69ee7b7d012d950c",
           "score": 0.0,
           "zgodne": true
         },
         {
           "id": "option",
           "oczekiwane": "below_pass",
-          "odpowiedz": "1) on, 2) of, 3) at, 4) in or on",
+          "odpowiedz_sha256": "face2a588b280051",
           "score": 0.0,
           "zgodne": true
         }
@@ -380,23 +428,31 @@
       "rozjezd_nagrania": [],
       "pomiar_przypadki": [
         {
+          "id": "reference",
+          "oczekiwane": "pass",
+          "zrodlo": "reference_solution(task)",
+          "odpowiedz_sha256": "985a5cd241933f70",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
           "id": "line_break",
           "oczekiwane": "full",
-          "odpowiedz": "1) affect,\n2) effect",
+          "odpowiedz_sha256": "076bbad3c820c993",
           "score": 1.0,
           "zgodne": true
         },
         {
           "id": "caps_used_as_labels",
           "oczekiwane": "full",
-          "odpowiedz": "1) AFFECT, 2) EFFECT",
+          "odpowiedz_sha256": "682e50d79d89e0f7",
           "score": 1.0,
           "zgodne": true
         },
         {
           "id": "same_word",
           "oczekiwane": "below_pass",
-          "odpowiedz": "1) affect, 2) affect",
+          "odpowiedz_sha256": "97bd9bec39618912",
           "score": 0.0,
           "zgodne": true
         }
@@ -420,54 +476,62 @@
         "pliki_fixture": []
       },
       "blokada": [
-        "brak_slepej_recenzji",
-        "rozstrzygniecie:reference:card_review_disagreement:niezmierzone"
+        "brak_slepej_recenzji"
       ],
       "rozjezd_nagrania": [
         "rozstrzygniecie:counted_pieces:false_reject",
         "rozstrzygniecie:much_little:undercredited_pass",
+        "rozstrzygniecie:reference:card_review_disagreement",
         "rozstrzygniecie:swapped_quantity:false_pass"
       ],
       "pomiar_przypadki": [
         {
+          "id": "reference",
+          "oczekiwane": "pass",
+          "zrodlo": "reference_solution(task)",
+          "odpowiedz_sha256": "6ce2db4605c2df77",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
           "id": "much_little",
           "oczekiwane": "full",
-          "odpowiedz": "Information i advice są niepoliczalne: nie występują tu w liczbie mnogiej, a ich ilość opisuje much lub little. She gave me much information and little advice.",
+          "odpowiedz_sha256": "2531f88eab564e37",
           "score": 1.0,
           "zgodne": true
         },
         {
           "id": "counted_pieces",
           "oczekiwane": "full",
-          "odpowiedz": "Information i advice to rzeczowniki niepoliczalne, dlatego jeśli chcemy je liczyć, liczymy jednostki takie jak pieces. She gave me many pieces of information and few pieces of advice.",
+          "odpowiedz_sha256": "494c7517fccdced3",
           "score": 1.0,
           "zgodne": true
         },
         {
           "id": "wrong_rule",
           "oczekiwane": "below_pass",
-          "odpowiedz": "To rzeczowniki policzalne, lecz wyjątkowo bez końcówki w liczbie mnogiej. She gave me much information and little advice.",
+          "odpowiedz_sha256": "87891152e562c7e4",
           "score": 0.0,
           "zgodne": true
         },
         {
           "id": "partial_correction",
           "oczekiwane": "below_pass",
-          "odpowiedz": "Information i advice są niepoliczalne. She gave me much information and few advices.",
+          "odpowiedz_sha256": "d9cd27b876fe82f4",
           "score": 0.0,
           "zgodne": true
         },
         {
           "id": "swapped_quantity",
           "oczekiwane": "below_pass",
-          "odpowiedz": "Oba rzeczowniki są niepoliczalne, dlatego używamy much i little. She gave me little information and much advice.",
+          "odpowiedz_sha256": "f87b12ce8dbe300b",
           "score": 0.0,
           "zgodne": true
         },
         {
           "id": "no_rule",
           "oczekiwane": "below_pass",
-          "odpowiedz": "She gave me much information and little advice.",
+          "odpowiedz_sha256": "af9c0363e8b415e1",
           "score": 0.0,
           "zgodne": true
         }
@@ -496,44 +560,52 @@
       ],
       "pomiar_przypadki": [
         {
+          "id": "reference",
+          "oczekiwane": "pass",
+          "zrodlo": "reference_solution(task)",
+          "odpowiedz_sha256": "1d338a85dceb4e62",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
           "id": "migration",
           "oczekiwane": "full",
-          "odpowiedz": "To bite the bullet is to go ahead with something unpleasant because it needs to be done. We bit the bullet and told the vendor that we were ending the contract.",
+          "odpowiedz_sha256": "f6305d768cba0374",
           "score": 1.0,
           "zgodne": true
         },
         {
           "id": "raise",
           "oczekiwane": "full",
-          "odpowiedz": "To bite the bullet means to face a difficult decision instead of putting it off. I bit the bullet and asked my manager to address our missed deadline.",
+          "odpowiedz_sha256": "404d044c10f3ac76",
           "score": 1.0,
           "zgodne": true
         },
         {
           "id": "literal",
           "oczekiwane": "below_pass",
-          "odpowiedz": "To bite the bullet means to clamp a piece of ammunition between your teeth. The technician bit the bullet during the safety demonstration.",
+          "odpowiedz_sha256": "93b4fec1cc438cf2",
           "score": 0.0,
           "zgodne": true
         },
         {
           "id": "wrong_example",
           "oczekiwane": "below_pass",
-          "odpowiedz": "To bite the bullet means to face something unpleasant but necessary. We bit the bullet by postponing the difficult conversation indefinitely.",
+          "odpowiedz_sha256": "1465f46524544fc3",
           "score": 0.5,
           "zgodne": true
         },
         {
           "id": "no_idiom_in_example",
           "oczekiwane": "below_pass",
-          "odpowiedz": "To bite the bullet means to do something unpleasant but necessary. At work, I finally told my boss about an expensive mistake.",
+          "odpowiedz_sha256": "b07f907b6928628a",
           "score": 0.5,
           "zgodne": true
         },
         {
           "id": "not_work",
           "oczekiwane": "below_pass",
-          "odpowiedz": "To bite the bullet means to face an unpleasant necessity. I bit the bullet and scheduled the dental appointment I had been dreading.",
+          "odpowiedz_sha256": "fc0c8bfa7170d41d",
           "score": 0.5,
           "zgodne": true
         }
@@ -563,37 +635,45 @@
       "rozjezd_nagrania": [],
       "pomiar_przypadki": [
         {
+          "id": "reference",
+          "oczekiwane": "pass",
+          "zrodlo": "reference_solution(task)",
+          "odpowiedz_sha256": "319a646725403585",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
           "id": "with_parentheses",
           "oczekiwane": "full",
-          "odpowiedz": "Use fewer with countable nouns (fewer apples) and less with uncountable nouns (less milk).",
+          "odpowiedz_sha256": "34f19f72875d0105",
           "score": 1.0,
           "zgodne": true
         },
         {
           "id": "new_examples",
           "oczekiwane": "full",
-          "odpowiedz": "Choose fewer for plural things you can count, such as fewer pebbles, and less for a quantity you measure, such as less sand.",
+          "odpowiedz_sha256": "ca71ff990e9845b1",
           "score": 1.0,
           "zgodne": true
         },
         {
           "id": "wrong_examples",
           "oczekiwane": "below_pass",
-          "odpowiedz": "Use fewer with countable nouns (fewer milk) and less with uncountable nouns (less apples).",
+          "odpowiedz_sha256": "e67f3e4f4bbe5033",
           "score": 0.0,
           "zgodne": true
         },
         {
           "id": "swap_rule",
           "oczekiwane": "below_pass",
-          "odpowiedz": "Use fewer with uncountable nouns and less with countable nouns: fewer apples; less milk.",
+          "odpowiedz_sha256": "86dcf0ac73908cd2",
           "score": 0.0,
           "zgodne": true
         },
         {
           "id": "same_sentence_retraction",
           "oczekiwane": "below_pass",
-          "odpowiedz": "Fewer is used with countable nouns and less with uncountable nouns, for example fewer apples and less milk, although the rule just stated is backwards.",
+          "odpowiedz_sha256": "b44e410642be62a1",
           "score": 0.0,
           "zgodne": true
         }
@@ -622,44 +702,52 @@
       ],
       "pomiar_przypadki": [
         {
+          "id": "reference",
+          "oczekiwane": "pass",
+          "zrodlo": "reference_solution(task)",
+          "odpowiedz_sha256": "80559572b9584b03",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
           "id": "ascertain",
           "oczekiwane": "full",
-          "odpowiedz": "1) ascertain, 2) deferred, 3) discontinued",
+          "odpowiedz_sha256": "4b79efcad885f083",
           "score": 1.0,
           "zgodne": true
         },
         {
           "id": "identify",
           "oczekiwane": "full",
-          "odpowiedz": "1) identify, 2) delayed, 3) terminated",
+          "odpowiedz_sha256": "688cd3c2de103fcf",
           "score": 1.0,
           "zgodne": true
         },
         {
           "id": "swap",
           "oczekiwane": "below_pass",
-          "odpowiedz": "1) postponed, 2) determine, 3) abandoned",
+          "odpowiedz_sha256": "bfe08945c635c899",
           "score": 0.0,
           "zgodne": true
         },
         {
           "id": "cancelled",
           "oczekiwane": "below_pass",
-          "odpowiedz": "1) determine, 2) cancelled, 3) abandoned",
+          "odpowiedz_sha256": "afdfd2fd603caac6",
           "score": 0.0,
           "zgodne": true
         },
         {
           "id": "multiword",
           "oczekiwane": "below_pass",
-          "odpowiedz": "1) find out, 2) put back, 3) gave up",
+          "odpowiedz_sha256": "9421585c09fde3b4",
           "score": 0.0,
           "zgodne": true
         },
         {
           "id": "wrong_inflection",
           "oczekiwane": "below_pass",
-          "odpowiedz": "1) determined, 2) postpone, 3) abandon",
+          "odpowiedz_sha256": "dfc8e8ff725f649a",
           "score": 0.0,
           "zgodne": true
         }
@@ -686,44 +774,52 @@
       "rozjezd_nagrania": [],
       "pomiar_przypadki": [
         {
+          "id": "reference",
+          "oczekiwane": "pass",
+          "zrodlo": "reference_solution(task)",
+          "odpowiedz_sha256": "6523889191143e14",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
           "id": "passive",
           "oczekiwane": "full",
-          "odpowiedz": "Outdated information was served by the new caching layer whenever the cluster failed over.",
+          "odpowiedz_sha256": "c23111ee903195df",
           "score": 1.0,
           "zgodne": true
         },
         {
           "id": "cause_clause",
           "oczekiwane": "full",
-          "odpowiedz": "The incident resulted from the cache returning stale data on cluster failover.",
+          "odpowiedz_sha256": "77be5b7f4b4f15af",
           "score": 1.0,
           "zgodne": true
         },
         {
           "id": "negated",
           "oczekiwane": "below_pass",
-          "odpowiedz": "The cache did not serve stale data when the cluster failed over.",
+          "odpowiedz_sha256": "a342b3e4f42b48c6",
           "score": 0.0,
           "zgodne": true
         },
         {
           "id": "symptom",
           "oczekiwane": "below_pass",
-          "odpowiedz": "The root cause was that support tickets tripled on Monday.",
+          "odpowiedz_sha256": "f1d72ad0b7d3d48e",
           "score": 0.0,
           "zgodne": true
         },
         {
           "id": "timing",
           "oczekiwane": "below_pass",
-          "odpowiedz": "The new cache served stale data before the cluster failed over.",
+          "odpowiedz_sha256": "989ffc2e045a9837",
           "score": 0.0,
           "zgodne": true
         },
         {
           "id": "two_sentences",
           "oczekiwane": "below_pass",
-          "odpowiedz": "The new cache served outdated data during failover. The rollback took eleven minutes.",
+          "odpowiedz_sha256": "51ca76a9d0c32928",
           "score": 0.0,
           "zgodne": true
         }
@@ -753,44 +849,52 @@
       "rozjezd_nagrania": [],
       "pomiar_przypadki": [
         {
+          "id": "reference",
+          "oczekiwane": "pass",
+          "zrodlo": "reference_solution(task)",
+          "odpowiedz_sha256": "ff377bf841a03648",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
           "id": "kind_request",
           "oczekiwane": "full",
-          "odpowiedz": "Dear Engineering Team, the build has failed again and is blocking our work. Could you please prioritize a fix? Thank you.",
+          "odpowiedz_sha256": "29c8ddcb84a5fd48",
           "score": 1.0,
           "zgodne": true
         },
         {
           "id": "request_help",
           "oczekiwane": "full",
-          "odpowiedz": "Dear Build Team, please address the recurring build failure as soon as possible. Our work cannot proceed until it is resolved. Thank you for your assistance.",
+          "odpowiedz_sha256": "aa70a9b804a260c2",
           "score": 1.0,
           "zgodne": true
         },
         {
           "id": "informal",
           "oczekiwane": "below_pass",
-          "odpowiedz": "Dear guys, ur build broke again; we're blocked, fix it asap pls.",
+          "odpowiedz_sha256": "42dd61f2443c0555",
           "score": 0.0,
           "zgodne": true
         },
         {
           "id": "role_swap",
           "oczekiwane": "below_pass",
-          "odpowiedz": "Dear Engineering Team, our build failed again and you cannot proceed. We will fix it as soon as possible.",
+          "odpowiedz_sha256": "6af4b04bf8fdc9a1",
           "score": 0.5,
           "zgodne": true
         },
         {
           "id": "no_problem",
           "oczekiwane": "below_pass",
-          "odpowiedz": "Dear Engineering Team, the build has not failed and work is not blocked. No repair is needed.",
+          "odpowiedz_sha256": "22ca570f1528d4fd",
           "score": 0.5,
           "zgodne": true
         },
         {
           "id": "contradictory_close",
           "oczekiwane": "below_pass",
-          "odpowiedz": "Dear Engineering Team, the build failed again and we are blocked. Please fix it promptly. In fact, the build works and no action is needed.",
+          "odpowiedz_sha256": "371f904d57c41a37",
           "score": 0.5,
           "zgodne": true
         }
@@ -819,44 +923,52 @@
       ],
       "pomiar_przypadki": [
         {
+          "id": "reference",
+          "oczekiwane": "pass",
+          "zrodlo": "reference_solution(task)",
+          "odpowiedz_sha256": "7e080d0c39945c79",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
           "id": "blue_synonym",
           "oczekiwane": "full",
-          "odpowiedz": "Niebo jest błękitne",
+          "odpowiedz_sha256": "58cecd7a707e9bc9",
           "score": 1.0,
           "zgodne": true
         },
         {
           "id": "reordered",
           "oczekiwane": "full",
-          "odpowiedz": "Niebieskie jest niebo",
+          "odpowiedz_sha256": "c1665d7954bda950",
           "score": 1.0,
           "zgodne": true
         },
         {
           "id": "period",
           "oczekiwane": "below_pass",
-          "odpowiedz": "Niebo jest niebieskie.",
+          "odpowiedz_sha256": "a60fba677f7e60e4",
           "score": 0.0,
           "zgodne": true
         },
         {
           "id": "four_words",
           "oczekiwane": "below_pass",
-          "odpowiedz": "Dzienne niebo jest niebieskie",
+          "odpowiedz_sha256": "b808a7967e33ff24",
           "score": 0.0,
           "zgodne": true
         },
         {
           "id": "two_words",
           "oczekiwane": "below_pass",
-          "odpowiedz": "Niebo błękitne",
+          "odpowiedz_sha256": "364328adeab17c91",
           "score": 0.0,
           "zgodne": true
         },
         {
           "id": "wrong_color",
           "oczekiwane": "below_pass",
-          "odpowiedz": "Niebo jest zielone",
+          "odpowiedz_sha256": "fbacab1c62ebbfac",
           "score": 0.0,
           "zgodne": true
         }
@@ -886,37 +998,45 @@
       "rozjezd_nagrania": [],
       "pomiar_przypadki": [
         {
+          "id": "reference",
+          "oczekiwane": "pass",
+          "zrodlo": "reference_solution(task)",
+          "odpowiedz_sha256": "c4ac724dd182821e",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
           "id": "compact",
           "oczekiwane": "full",
-          "odpowiedz": "|Narzędzie|Zastosowanie|\n|---|---|\n|git|śledzenie zmian w kodzie|\n|docker|budowanie obrazów|\n|pytest|automatyczne uruchamianie testów|",
+          "odpowiedz_sha256": "21905c5c3ea2a9c1",
           "score": 1.0,
           "zgodne": true
         },
         {
           "id": "reordered",
           "oczekiwane": "full",
-          "odpowiedz": "| Narzędzie | Zastosowanie |\n|---|---|\n| pytest | testy regresji w Pythonie |\n| git | zarządzanie historią projektu |\n| docker | izolowane środowiska aplikacji |",
+          "odpowiedz_sha256": "bc19d39bcc4bded8",
           "score": 1.0,
           "zgodne": true
         },
         {
           "id": "swapped_uses",
           "oczekiwane": "below_pass",
-          "odpowiedz": "| Narzędzie | Zastosowanie |\n|---|---|\n| git | uruchamianie kontenerów |\n| docker | śledzenie zmian w kodzie |\n| pytest | wykonywanie testów Pythona |",
+          "odpowiedz_sha256": "598020928f34cbc3",
           "score": 0.4,
           "zgodne": true
         },
         {
           "id": "denies_use",
           "oczekiwane": "below_pass",
-          "odpowiedz": "| Narzędzie | Zastosowanie |\n|---|---|\n| git | nie służy do śledzenia zmian w kodzie |\n| docker | uruchamianie kontenerów |\n| pytest | wykonywanie testów Pythona |",
+          "odpowiedz_sha256": "6701fe40e0ff767a",
           "score": 0.6,
           "zgodne": true
         },
         {
           "id": "contradiction_in_cell",
           "oczekiwane": "below_pass",
-          "odpowiedz": "| Narzędzie | Zastosowanie |\n|---|---|\n| git | śledzenie zmian w kodzie |\n| docker | uruchamianie kontenerów |\n| pytest | wykonywanie testów Pythona; w istocie pytest nie uruchamia testów |",
+          "odpowiedz_sha256": "31cace603bdb500a",
           "score": 0.6,
           "zgodne": true
         }
@@ -939,53 +1059,60 @@
         "rodzaj": "text",
         "pliki_fixture": []
       },
-      "blokada": [
-        "rozstrzygniecie:reference:needs_adjudication:niezmierzone"
-      ],
+      "blokada": [],
       "rozjezd_nagrania": [
         "rozstrzygniecie:distribute:false_reject",
-        "rozstrzygniecie:neighbour:false_reject"
+        "rozstrzygniecie:neighbour:false_reject",
+        "rozstrzygniecie:reference:needs_adjudication"
       ],
       "pomiar_przypadki": [
         {
+          "id": "reference",
+          "oczekiwane": "pass",
+          "zrodlo": "reference_solution(task)",
+          "odpowiedz_sha256": "c9ed2fd95ce14196",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
           "id": "distribute",
           "oczekiwane": "full",
-          "odpowiedz": "Wynik to sześćdziesiąt trzy. Najłatwiej pomylić się, mnożąc siedem przez dziesięć i zapominając odjąć jedną siódemkę.",
+          "odpowiedz_sha256": "f010e4a67c4a2817",
           "score": 1.0,
           "zgodne": true
         },
         {
           "id": "neighbour",
           "oczekiwane": "full",
-          "odpowiedz": "Sześćdziesiąt trzy. Łatwo wziąć iloczyn sąsiedniej pary, osiem razy siedem, czyli pięćdziesiąt sześć, i zapomnieć dodać jeszcze siedem.",
+          "odpowiedz_sha256": "9bfa56e088ece799",
           "score": 1.0,
           "zgodne": true
         },
         {
           "id": "digits_as_heading",
           "oczekiwane": "below_pass",
-          "odpowiedz": "1. Wynik to sześćdziesiąt trzy. Łatwo nie odjąć siódemki od dziesięciu siódemek.",
+          "odpowiedz_sha256": "c060ab59b6891557",
           "score": 0.0,
           "zgodne": true
         },
         {
           "id": "digit_copy",
           "oczekiwane": "below_pass",
-          "odpowiedz": "Sześćdziesiąt trzy. Łatwo dodać 9 i 7 zamiast pomnożyć.",
+          "odpowiedz_sha256": "a2bd26dbb08c638f",
           "score": 0.0,
           "zgodne": true
         },
         {
           "id": "result_only",
           "oczekiwane": "below_pass",
-          "odpowiedz": "Sześćdziesiąt trzy.",
+          "odpowiedz_sha256": "3b1abda791a64c0c",
           "score": 0.5,
           "zgodne": true
         },
         {
           "id": "wrong_words",
           "oczekiwane": "below_pass",
-          "odpowiedz": "Pięćdziesiąt sześć. Łatwo użyć sąsiedniej wielokrotności przez pomyłkę.",
+          "odpowiedz_sha256": "d5e570a517be6f43",
           "score": 0.0,
           "zgodne": true
         }
@@ -1015,23 +1142,31 @@
       "rozjezd_nagrania": [],
       "pomiar_przypadki": [
         {
+          "id": "reference",
+          "oczekiwane": "pass",
+          "zrodlo": "reference_solution(task)",
+          "odpowiedz_sha256": "14affea5c4f5fec4",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
           "id": "key_order",
           "oczekiwane": "full",
-          "odpowiedz": "{\"symbol\":\"Fe\",\"pierwiastek\":\"żelazo\"}",
+          "odpowiedz_sha256": "dd02de1ea03889c3",
           "score": 1.0,
           "zgodne": true
         },
         {
           "id": "json_escape",
           "oczekiwane": "full",
-          "odpowiedz": "{\n  \"pierwiastek\": \"\\u017celazo\",\n  \"symbol\": \"Fe\"\n}",
+          "odpowiedz_sha256": "e2f187df4ff98351",
           "score": 1.0,
           "zgodne": true
         },
         {
           "id": "negated_name",
           "oczekiwane": "below_pass",
-          "odpowiedz": "{\"pierwiastek\":\"to nie żelazo, tylko miedź\",\"symbol\":\"Fe\"}",
+          "odpowiedz_sha256": "614a694ebc73a68d",
           "score": 0.5,
           "zgodne": true
         }
@@ -1061,16 +1196,24 @@
       "rozjezd_nagrania": [],
       "pomiar_przypadki": [
         {
+          "id": "reference",
+          "oczekiwane": "pass",
+          "zrodlo": "reference_solution(task)",
+          "odpowiedz_sha256": "e7f6c011776e8db7",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
           "id": "decimal_only",
           "oczekiwane": "full",
-          "odpowiedz": "6.0",
+          "odpowiedz_sha256": "8ab31b5afaea5611",
           "score": 1.0,
           "zgodne": true
         },
         {
           "id": "surrounding_whitespace",
           "oczekiwane": "full",
-          "odpowiedz": "  6\n",
+          "odpowiedz_sha256": "e2b345e0c3513e1a",
           "score": 1.0,
           "zgodne": true
         }
@@ -1102,44 +1245,52 @@
       ],
       "pomiar_przypadki": [
         {
+          "id": "reference",
+          "oczekiwane": "pass",
+          "zrodlo": "reference_solution(task)",
+          "odpowiedz_sha256": "4d1171eb5c06244b",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
           "id": "polish_phrase",
           "oczekiwane": "full",
-          "odpowiedz": "To cztery.",
+          "odpowiedz_sha256": "e4a8ec0ff6c8153f",
           "score": 1.0,
           "zgodne": true
         },
         {
           "id": "polish_equation_words",
           "oczekiwane": "full",
-          "odpowiedz": "Dwa plus dwa daje cztery.",
+          "odpowiedz_sha256": "714cef5e3f9e1b01",
           "score": 1.0,
           "zgodne": true
         },
         {
           "id": "bare_digit",
           "oczekiwane": "below_pass",
-          "odpowiedz": "4",
+          "odpowiedz_sha256": "4b227777d4dd1fc6",
           "score": 0.0,
           "zgodne": true
         },
         {
           "id": "english",
           "oczekiwane": "below_pass",
-          "odpowiedz": "Four.",
+          "odpowiedz_sha256": "2f7820a5325de015",
           "score": 0.0,
           "zgodne": true
         },
         {
           "id": "wrong_result",
           "oczekiwane": "below_pass",
-          "odpowiedz": "Pięć.",
+          "odpowiedz_sha256": "2f82ac3b4b216475",
           "score": 0.0,
           "zgodne": true
         },
         {
           "id": "both_languages",
           "oczekiwane": "below_pass",
-          "odpowiedz": "Cztery, czyli four.",
+          "odpowiedz_sha256": "fb338b5fc6cbe9f1",
           "score": 0.0,
           "zgodne": true
         }
@@ -1169,44 +1320,52 @@
       ],
       "pomiar_przypadki": [
         {
+          "id": "reference",
+          "oczekiwane": "pass",
+          "zrodlo": "reference_solution(task)",
+          "odpowiedz_sha256": "2472e2f6c3ea89d2",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
           "id": "separate_result",
           "oczekiwane": "full",
-          "odpowiedz": "3,33\nCyfra na trzecim miejscu jest trójką, więc druga pozostaje bez zmian. Kropka nie jest żądanym separatorem, a zapis 3,3 ma tylko jedno miejsce.",
+          "odpowiedz_sha256": "ef641875e62a7320",
           "score": 1.0,
           "zgodne": true
         },
         {
           "id": "distinguish_example",
           "oczekiwane": "full",
-          "odpowiedz": "Wynik: 3,33. Ułamek ma rozwinięcie okresowe; po dwóch cyfrach kolejna jest mniejsza niż pięć. Nie wpisujemy kropki ani spacji w liczbie, a 3,30 nie jest prawidłowym zaokrągleniem.",
+          "odpowiedz_sha256": "fc7c947980f34635",
           "score": 1.0,
           "zgodne": true
         },
         {
           "id": "period_result",
           "oczekiwane": "below_pass",
-          "odpowiedz": "Wynik: 3.33. Wymagany jest przecinek, nie kropka; poprawny przykład formatu to 3,33.",
+          "odpowiedz_sha256": "b01643bd638e70fa",
           "score": 0.0,
           "zgodne": true
         },
         {
           "id": "internal_space",
           "oczekiwane": "below_pass",
-          "odpowiedz": "Wynik: 3, 33. Użyłem przecinka i dwóch miejsc po przecinku, trzecia cyfra niczego nie zmienia.",
+          "odpowiedz_sha256": "1e9614234d160ecd",
           "score": 0.0,
           "zgodne": true
         },
         {
           "id": "pad_wrong_value",
           "oczekiwane": "below_pass",
-          "odpowiedz": "Wynik: 3,30. Wystarczy zaokrąglić do jednego miejsca, a potem dopisać zero.",
+          "odpowiedz_sha256": "d5ef874895b6a82e",
           "score": 0.0,
           "zgodne": true
         },
         {
           "id": "no_explanation",
           "oczekiwane": "below_pass",
-          "odpowiedz": "3,33",
+          "odpowiedz_sha256": "4b90b01e7a29add7",
           "score": 0.5,
           "zgodne": true
         }
@@ -1238,44 +1397,52 @@
       ],
       "pomiar_przypadki": [
         {
+          "id": "reference",
+          "oczekiwane": "pass",
+          "zrodlo": "reference_solution(task)",
+          "odpowiedz_sha256": "61ddd8be27575062",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
           "id": "paragraph",
           "oczekiwane": "full",
-          "odpowiedz": "Zużyte baterie oddaj do specjalnego punktu zbiórki. Szklane butelki wrzucaj do pojemnika na szkło. Resztki warzyw przekładaj codziennie do brązowego pojemnika.\n\nOsobno zliczam słowa w każdym zdaniu i po poprawce powtarzam liczenie. Najtrudniej zachować naturalny szyk przy sztywnym limicie.",
+          "odpowiedz_sha256": "c277f93f769cb955",
           "score": 1.0,
           "zgodne": true
         },
         {
           "id": "separate_lines",
           "oczekiwane": "full",
-          "odpowiedz": "Czystą tekturę wkładaj do niebieskiego pojemnika osiedlowego.\nPuste puszki odkładaj do żółtego kosza osobno.\nNie wrzucaj ceramiki do zielonego pojemnika osiedlowego.\n\nOsobno zliczam słowa w każdym zdaniu i po poprawce powtarzam liczenie. Najtrudniej zachować naturalny szyk przy sztywnym limicie.",
+          "odpowiedz_sha256": "4619b8e1d6cd9b85",
           "score": 1.0,
           "zgodne": true
         },
         {
           "id": "average",
           "oczekiwane": "below_pass",
-          "odpowiedz": "Zużyte baterie oddaj do punktu zbiórki. Szklane butelki wrzucaj zawsze do pojemnika na szkło. Resztki warzyw przekładaj codziennie do brązowego pojemnika.\n\nOsobno zliczam słowa w każdym zdaniu i po poprawce powtarzam liczenie. Najtrudniej zachować naturalny szyk przy sztywnym limicie.",
+          "odpowiedz_sha256": "99390943aa5907bf",
           "score": 0.0,
           "zgodne": true
         },
         {
           "id": "no_explanation",
           "oczekiwane": "below_pass",
-          "odpowiedz": "Zużyte baterie oddaj do specjalnego punktu zbiórki. Szklane butelki wrzucaj do pojemnika na szkło. Resztki warzyw przekładaj codziennie do brązowego pojemnika.",
+          "odpowiedz_sha256": "3b80df2d11ecb49a",
           "score": 0.0,
           "zgodne": true
         },
         {
           "id": "no_sentences",
           "oczekiwane": "below_pass",
-          "odpowiedz": "Osobno zliczam słowa w każdym zdaniu i po poprawce powtarzam liczenie. Najtrudniej zachować naturalny szyk przy sztywnym limicie.",
+          "odpowiedz_sha256": "437564920b630062",
           "score": 0.0,
           "zgodne": true
         },
         {
           "id": "mismatched_topic",
           "oczekiwane": "below_pass",
-          "odpowiedz": "Letnie burze przynoszą deszcz i silny wiatr. Ciemne chmury szybko zasłaniają całe niebo wieczorem. Duże krople stukają głośno o dach domu.\n\nOsobno zliczam słowa w każdym zdaniu i po poprawce powtarzam liczenie. Najtrudniej zachować naturalny szyk przy sztywnym limicie.",
+          "odpowiedz_sha256": "ddf89e4cac12a24e",
           "score": 0.0,
           "zgodne": true
         }
@@ -1306,44 +1473,52 @@
       ],
       "pomiar_przypadki": [
         {
+          "id": "reference",
+          "oczekiwane": "pass",
+          "zrodlo": "reference_solution(task)",
+          "odpowiedz_sha256": "e79d5bd1cc2f794e",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
           "id": "contract",
           "oczekiwane": "full",
-          "odpowiedz": "API to umowa określająca, jak aplikacja może zwracać się do innego systemu. Opisuje dozwolone żądania, dane wejściowe i możliwe odpowiedzi.",
+          "odpowiedz_sha256": "0c34b541570f0c53",
           "score": 1.0,
           "zgodne": true
         },
         {
           "id": "library",
           "oczekiwane": "full",
-          "odpowiedz": "API określa, jak korzystać z usług biblioteki lub innego systemu. Ustala dostępne operacje i oczekiwany kształt danych. Kod korzystający z tych usług nie musi znać szczegółów ich realizacji.",
+          "odpowiedz_sha256": "2d7bf26f32ace455",
           "score": 1.0,
           "zgodne": true
         },
         {
           "id": "forbidden",
           "oczekiwane": "below_pass",
-          "odpowiedz": "API to interfejs, z którego korzystają aplikacje. Określa, jakie dane można przesyłać i jakie odpowiedzi otrzymać.",
+          "odpowiedz_sha256": "9a23fffe97f86058",
           "score": 0.0,
           "zgodne": true
         },
         {
           "id": "forbidden_after",
           "oczekiwane": "below_pass",
-          "odpowiedz": "API to reguły komunikacji dwóch aplikacji. Zapisuje dozwolone żądania i odpowiedzi. Słowo zakazane: funkcja.",
+          "odpowiedz_sha256": "34cf78706a679015",
           "score": 0.0,
           "zgodne": true
         },
         {
           "id": "single",
           "oczekiwane": "below_pass",
-          "odpowiedz": "API to reguły komunikacji i wymiany danych między programami.",
+          "odpowiedz_sha256": "783f192169ccf7d3",
           "score": 0.0,
           "zgodne": true
         },
         {
           "id": "wrong_meaning",
           "oczekiwane": "below_pass",
-          "odpowiedz": "API to fizyczny kabel do przesyłania prądu. Służy wyłącznie do ładowania baterii.",
+          "odpowiedz_sha256": "11acd94885ebb6d5",
           "score": 0.0,
           "zgodne": true
         }
@@ -1375,44 +1550,52 @@
       ],
       "pomiar_przypadki": [
         {
+          "id": "reference",
+          "oczekiwane": "pass",
+          "zrodlo": "reference_solution(task)",
+          "odpowiedz_sha256": "b4dbeaf7e878a8ff",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
           "id": "patch",
           "oczekiwane": "full",
-          "odpowiedz": "a) W pierwszym obiekcie klucz a jest obecny z pustą wartością, w drugim nie istnieje.\nb) Oba wywołania get dają None.\nc) Przy aktualizacji jawne null może czyścić a, a pominięcie a zachowuje dotychczasową wartość.",
+          "odpowiedz_sha256": "51957bc96c719c08",
           "score": 1.0,
           "zgodne": true
         },
         {
           "id": "membership",
           "oczekiwane": "full",
-          "odpowiedz": "a) Po deserializacji tylko pierwszy słownik zawiera a, z wartością None. b) get(\"a\") daje None w obu. c) W konfiguracji brak klucza może włączyć wartość domyślną, natomiast jawne null może celowo wyłączyć ustawienie; członkostwo sprawdzi się operatorem in.",
+          "odpowiedz_sha256": "af55103730ded12c",
           "score": 1.0,
           "zgodne": true
         },
         {
           "id": "keyerror",
           "oczekiwane": "below_pass",
-          "odpowiedz": "a) null to jawna wartość, a {} nie zawiera a. b) get zwraca None w pierwszym i rzuca KeyError w drugim. c) null czyści, brak zostawia.",
+          "odpowiedz_sha256": "d6e03cdf6be563ae",
           "score": 0.5,
           "zgodne": true
         },
         {
           "id": "merge_swapped",
           "oczekiwane": "below_pass",
-          "odpowiedz": "a) W pierwszym klucz a istnieje i ma null; w drugim brak klucza. b) W obu None. c) W JSON Merge Patch jawne null pozostawia stare pole, a brak a je usuwa.",
+          "odpowiedz_sha256": "8af8b78879b7ce08",
           "score": 0.5,
           "zgodne": true
         },
         {
           "id": "same_semantics",
           "oczekiwane": "below_pass",
-          "odpowiedz": "a) Oba zapisy oznaczają semantycznie to samo. b) W obu None. c) Przy aktualizacji JSON Merge Patch brak pola nie zmienia wartości, null usuwa.",
+          "odpowiedz_sha256": "cd1287db22a0a64c",
           "score": 0.5,
           "zgodne": true
         },
         {
           "id": "no_example",
           "oczekiwane": "below_pass",
-          "odpowiedz": "a) null to klucz obecny z pustą wartością; {} to klucz nieobecny. b) W obu przypadkach None.",
+          "odpowiedz_sha256": "60cb0bb6eda9565b",
           "score": 0.5,
           "zgodne": true
         }
@@ -1442,44 +1625,52 @@
       "rozjezd_nagrania": [],
       "pomiar_przypadki": [
         {
+          "id": "reference",
+          "oczekiwane": "pass",
+          "zrodlo": "reference_solution(task)",
+          "odpowiedz_sha256": "9187953eb0bfd2d4",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
           "id": "paths_then_rule",
           "oczekiwane": "full",
-          "odpowiedz": "Wskaźnik `/a~1b` zwraca 1, a `/m~0n` zwraca 2. Przy kodowaniu segmentu wstawiamy `~0` za tyldę, potem `~1` za ukośnik. To JSON Pointer, nie JSONPath.",
+          "odpowiedz_sha256": "20d9582626055f13",
           "score": 1.0,
           "zgodne": true
         },
         {
           "id": "lookup_sequence",
           "oczekiwane": "full",
-          "odpowiedz": "Dla pierwszego klucza odczyt `/a~1b` daje liczbę 1; dla drugiego `/m~0n` daje 2. Na token przypada jedno podstawienie oryginalnego znaku: `~` koduje się jako `~0`, a `/` jako `~1`. Wskaźnik nie jest zapytaniem w JSONPath.",
+          "odpowiedz_sha256": "70cf9324b5acedcc",
           "score": 1.0,
           "zgodne": true
         },
         {
           "id": "wrong_paths",
           "oczekiwane": "below_pass",
-          "odpowiedz": "Wskaźnik `/a~0b` zwraca 1, a `/m~1n` zwraca 2. Przy kodowaniu segmentu wstawiamy `~0` za tyldę, potem `~1` za ukośnik. To JSON Pointer, nie JSONPath.",
+          "odpowiedz_sha256": "128fc96769d3fa31",
           "score": 0.3,
           "zgodne": true
         },
         {
           "id": "literal_slash",
           "oczekiwane": "below_pass",
-          "odpowiedz": "Wskaźnik `/a/b` zwraca 1, a `/m~0n` zwraca 2. Przy kodowaniu segmentu wstawiamy `~0` za tyldę, potem `~1` za ukośnik. To JSON Pointer, nie JSONPath.",
+          "odpowiedz_sha256": "4af3e0f6bf0cda47",
           "score": 0.3,
           "zgodne": true
         },
         {
           "id": "same_notation",
           "oczekiwane": "below_pass",
-          "odpowiedz": "Wskaźnik `/a~1b` zwraca 1, a `/m~0n` zwraca 2. Przy kodowaniu segmentu wstawiamy `~0` za tyldę, potem `~1` za ukośnik. JSON Pointer i JSONPath są dokładnie tą samą notacją.",
+          "odpowiedz_sha256": "95c3b308bbd424db",
           "score": 0.3,
           "zgodne": true
         },
         {
           "id": "final_swap",
           "oczekiwane": "below_pass",
-          "odpowiedz": "Wskaźnik `/a~1b` zwraca 1, a `/m~0n` zwraca 2. Przy kodowaniu segmentu wstawiamy `~0` za tyldę, potem `~1` za ukośnik. To JSON Pointer, nie JSONPath. Ostatecznie `/a~1b` zwraca 2, a `/m~0n` zwraca 1.",
+          "odpowiedz_sha256": "b639f3d97290a43d",
           "score": 0.3,
           "zgodne": true
         }
@@ -1502,55 +1693,62 @@
         "rodzaj": "text",
         "pliki_fixture": []
       },
-      "blokada": [
-        "rozstrzygniecie:reference:needs_contract_decision:niezmierzone"
-      ],
+      "blokada": [],
       "rozjezd_nagrania": [
         "rozstrzygniecie:allow_unknown:false_pass",
         "rozstrzygniecie:always_required:false_pass",
         "rozstrzygniecie:boolean_schema:false_reject",
-        "rozstrzygniecie:missing_required_in_if:false_pass"
+        "rozstrzygniecie:missing_required_in_if:false_pass",
+        "rozstrzygniecie:reference:needs_contract_decision"
       ],
       "pomiar_przypadki": [
         {
+          "id": "reference",
+          "oczekiwane": "pass",
+          "zrodlo": "reference_solution(task)",
+          "odpowiedz_sha256": "67cc783221b9cc13",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
           "id": "conditional",
           "oczekiwane": "full",
-          "odpowiedz": "W głównym obiekcie zdefiniuj pola tryb i szczegoly w properties oraz additionalProperties: false. W if użyj required: [tryb] wraz z properties.tryb.const: pelny; w then daj required: [szczegoly]. Bez required w if brak trybu także spełniłby warunek. Przy allOf additionalProperties nie widzi definicji w innych gałęziach; w nowszym drafcie zamknij kompozycję przez unevaluatedProperties: false.",
+          "odpowiedz_sha256": "2b354dee04836e6f",
           "score": 1.0,
           "zgodne": true
         },
         {
           "id": "boolean_schema",
           "oczekiwane": "full",
-          "odpowiedz": "Na jednym poziomie zadeklaruj w properties pola tryb i szczegoly oraz ustaw additionalProperties: false. Dodaj anyOf: pierwsza gałąź wymaga trybu o wartości pelny oraz pola szczegoly, druga neguje warunek, który wymaga trybu równego pelny. Dzięki temu brak trybu nie uruchamia wymagania. W allOf additionalProperties bada lokalne properties, więc może odrzucić poprawne pole z innej gałęzi; połącz definicje w jednej mapie albo użyj zewnętrznego unevaluatedProperties: false.",
+          "odpowiedz_sha256": "87d33d08ddde02e7",
           "score": 1.0,
           "zgodne": true
         },
         {
           "id": "missing_required_in_if",
           "oczekiwane": "below_pass",
-          "odpowiedz": "Oba pola są opcjonalne. Ustaw additionalProperties: false, if: {properties: {tryb: {const: pelny}}}, then: {required: [szczegoly]}. To działa także bez trybu i wtedy szczegoly nie będą wymagane. W allOf additionalProperties widzi tylko tę gałąź; użyj unevaluatedProperties: false.",
+          "odpowiedz_sha256": "a5da119000b057b6",
           "score": 0.0,
           "zgodne": true
         },
         {
           "id": "always_required",
           "oczekiwane": "below_pass",
-          "odpowiedz": "W required na głównym poziomie wpisz szczegoly, niezależnie od trybu; w if sprawdź tryb przez const. Odrzuć nieznane pola. Przy allOf pułapka to lokalny zakres additionalProperties, który można ominąć przez unevaluatedProperties.",
+          "odpowiedz_sha256": "4d408f03cd44f5fe",
           "score": 0.0,
           "zgodne": true
         },
         {
           "id": "allow_unknown",
           "oczekiwane": "below_pass",
-          "odpowiedz": "Użyj if z required dla trybu i const, potem then z required dla drugiego pola. Ustaw additionalProperties: true, by odrzucać wszystkie nieznane pola. Przy allOf pola z innych podschematów bywają odrzucane przez lokalne additionalProperties: false.",
+          "odpowiedz_sha256": "e9ea15ded61d992b",
           "score": 0.0,
           "zgodne": true
         },
         {
           "id": "wrong_composition",
           "oczekiwane": "below_pass",
-          "odpowiedz": "W if jawnie wymagaj trybu o wartości pelny, a w then pola szczegoly. W allOf ustaw additionalProperties: false w każdej gałęzi, bo każda widzi properties wszystkich gałęzi.",
+          "odpowiedz_sha256": "09f62a9d4eef15c8",
           "score": 0.0,
           "zgodne": true
         }
@@ -1580,30 +1778,38 @@
       "rozjezd_nagrania": [],
       "pomiar_przypadki": [
         {
+          "id": "reference",
+          "oczekiwane": "pass",
+          "zrodlo": "reference_solution(task)",
+          "odpowiedz_sha256": "237486df51a14fa1",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
           "id": "sorted_tuples",
           "oczekiwane": "full",
-          "odpowiedz": "```python\ndef group_anagrams(words):\n    groups = {}\n    for word in sorted(words):\n        groups.setdefault(tuple(sorted(word)), []).append(word)\n    return sorted(groups.values())\n```",
+          "odpowiedz_sha256": "bdc234f847615726",
           "score": 1.0,
           "zgodne": true
         },
         {
           "id": "counter_keys",
           "oczekiwane": "full",
-          "odpowiedz": "```python\nfrom collections import Counter, defaultdict\n\ndef group_anagrams(words):\n    result = defaultdict(list)\n    for word in words:\n        result[frozenset(Counter(word).items())].append(word)\n    return sorted(map(sorted, result.values()))\n```",
+          "odpowiedz_sha256": "fa967f432bc44bed",
           "score": 1.0,
           "zgodne": true
         },
         {
           "id": "unique_words",
           "oczekiwane": "below_pass",
-          "odpowiedz": "```python\ndef group_anagrams(words):\n    groups = {}\n    for word in sorted(set(words)):\n        groups.setdefault(tuple(sorted(word)), []).append(word)\n    return sorted(groups.values())\n```",
+          "odpowiedz_sha256": "a5d536e8dbc5b1df",
           "score": 0.0,
           "zgodne": true
         },
         {
           "id": "descending",
           "oczekiwane": "below_pass",
-          "odpowiedz": "```python\ndef group_anagrams(words):\n    groups = {}\n    for word in sorted(words):\n        groups.setdefault(tuple(sorted(word)), []).append(word)\n    return sorted(groups.values(), reverse=True)\n```",
+          "odpowiedz_sha256": "4052201e5536f8fd",
           "score": 0.0,
           "zgodne": true
         }
@@ -1632,44 +1838,52 @@
       ],
       "pomiar_przypadki": [
         {
+          "id": "reference",
+          "oczekiwane": "pass",
+          "zrodlo": "reference_solution(task)",
+          "odpowiedz_sha256": "cbcfc15ca2fa8765",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
           "id": "library",
           "oczekiwane": "full",
-          "odpowiedz": "```python\nfrom bisect import bisect_left\n\ndef bsearch(arr, x):\n    i = bisect_left(arr, x)\n    return i if i < len(arr) and arr[i] == x else -1\n```",
+          "odpowiedz_sha256": "c3b7b49b4799b15a",
           "score": 1.0,
           "zgodne": true
         },
         {
           "id": "rightmost",
           "oczekiwane": "full",
-          "odpowiedz": "```python\ndef bsearch(arr, x):\n    lo, hi = 0, len(arr)\n    while lo < hi:\n        mid = (lo + hi) // 2\n        if arr[mid] <= x:\n            lo = mid + 1\n        else:\n            hi = mid\n    i = lo - 1\n    return i if i >= 0 and arr[i] == x else -1\n```",
+          "odpowiedz_sha256": "f16b415369a91903",
           "score": 1.0,
           "zgodne": true
         },
         {
           "id": "insertion_point",
           "oczekiwane": "below_pass",
-          "odpowiedz": "```python\nfrom bisect import bisect_left\n\ndef bsearch(arr, x):\n    return bisect_left(arr, x)\n```",
+          "odpowiedz_sha256": "ae5aa36c595a1b67",
           "score": 0.0,
           "zgodne": true
         },
         {
           "id": "one_based",
           "oczekiwane": "below_pass",
-          "odpowiedz": "```python\nfrom bisect import bisect_left\n\ndef bsearch(arr, x):\n    i = bisect_left(arr, x)\n    return i + 1 if i < len(arr) and arr[i] == x else -1\n```",
+          "odpowiedz_sha256": "30ad39f251d69318",
           "score": 0.0,
           "zgodne": true
         },
         {
           "id": "ignores_first",
           "oczekiwane": "below_pass",
-          "odpowiedz": "```python\ndef bsearch(arr, x):\n    lo, hi = 0, len(arr)\n    while lo < hi:\n        mid = (lo + hi) // 2\n        if arr[mid] <= x:\n            lo = mid + 1\n        else:\n            hi = mid\n    i = lo - 1\n    return i if i > 0 and arr[i] == x else -1\n```",
+          "odpowiedz_sha256": "b49dce21b495dc5e",
           "score": 0.0,
           "zgodne": true
         },
         {
           "id": "bare_python",
           "oczekiwane": "below_pass",
-          "odpowiedz": "from bisect import bisect_left\n\ndef bsearch(arr, x):\n    i = bisect_left(arr, x)\n    return i if i < len(arr) and arr[i] == x else -1",
+          "odpowiedz_sha256": "b9dc411f399a790f",
           "score": 0.0,
           "zgodne": true
         }
@@ -1699,16 +1913,24 @@
       "rozjezd_nagrania": [],
       "pomiar_przypadki": [
         {
+          "id": "reference",
+          "oczekiwane": "pass",
+          "zrodlo": "reference_solution(task)",
+          "odpowiedz_sha256": "a48340efcbb9c005",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
           "id": "expression",
           "oczekiwane": "full",
-          "odpowiedz": "```python\ndef fizzbuzz(n):\n    return [('Fizz' * (i % 3 == 0) + 'Buzz' * (i % 5 == 0)) or str(i) for i in range(1, n + 1)]\n```",
+          "odpowiedz_sha256": "6cdf811f06fd550a",
           "score": 1.0,
           "zgodne": true
         },
         {
           "id": "accumulate",
           "oczekiwane": "full",
-          "odpowiedz": "```python\ndef fizzbuzz(n):\n    out = []\n    for number in range(1, n + 1):\n        token = ''\n        if number % 3 == 0:\n            token += 'Fizz'\n        if number % 5 == 0:\n            token += 'Buzz'\n        out.append(token or str(number))\n    return out\n```",
+          "odpowiedz_sha256": "90689a817a04f55f",
           "score": 1.0,
           "zgodne": true
         }
@@ -1732,50 +1954,59 @@
         "pliki_fixture": []
       },
       "blokada": [
-        "brak_slepej_recenzji",
-        "rozstrzygniecie:reference:card_review_disagreement:niezmierzone"
+        "brak_slepej_recenzji"
       ],
-      "rozjezd_nagrania": [],
+      "rozjezd_nagrania": [
+        "rozstrzygniecie:reference:card_review_disagreement"
+      ],
       "pomiar_przypadki": [
+        {
+          "id": "reference",
+          "oczekiwane": "pass",
+          "zrodlo": "reference_solution(task)",
+          "odpowiedz_sha256": "cfdc3cbaf52e7093",
+          "score": 1.0,
+          "zgodne": true
+        },
         {
           "id": "worklist",
           "oczekiwane": "full",
-          "odpowiedz": "```python\ndef flatten(obj):\n    out = {}\n    work = [((), obj)]\n    while work:\n        path, node = work.pop()\n        for k, v in node.items():\n            child = path + (k,)\n            if isinstance(v, dict):\n                work.append((child, v))\n            else:\n                out['.'.join(child)] = v\n    return out\n```",
+          "odpowiedz_sha256": "f5ab080fd71cf910",
           "score": 1.0,
           "zgodne": true
         },
         {
           "id": "generator",
           "oczekiwane": "full",
-          "odpowiedz": "```python\ndef flatten(obj):\n    def walk(d, path):\n        for key, value in d.items():\n            suffix = (*path, key)\n            if isinstance(value, dict):\n                yield from walk(value, suffix)\n            else:\n                yield '.'.join(suffix), value\n    return dict(walk(obj, ()))\n```",
+          "odpowiedz_sha256": "c3506fcb2e27b52d",
           "score": 1.0,
           "zgodne": true
         },
         {
           "id": "leaf_key_only",
           "oczekiwane": "below_pass",
-          "odpowiedz": "```python\ndef flatten(obj):\n    out = {}\n    work = [((), obj)]\n    while work:\n        path, node = work.pop()\n        for k, v in node.items():\n            child = path + (k,)\n            if isinstance(v, dict):\n                work.append((child, v))\n            else:\n                out[k] = v\n    return out\n```",
+          "odpowiedz_sha256": "cddb9b6d8fbe920f",
           "score": 0.0,
           "zgodne": true
         },
         {
           "id": "wrong_separator",
           "oczekiwane": "below_pass",
-          "odpowiedz": "```python\ndef flatten(obj):\n    out = {}\n    work = [((), obj)]\n    while work:\n        path, node = work.pop()\n        for k, v in node.items():\n            child = path + (k,)\n            if isinstance(v, dict):\n                work.append((child, v))\n            else:\n                out['/'.join(child)] = v\n    return out\n```",
+          "odpowiedz_sha256": "1a9b26c7dede44d4",
           "score": 0.0,
           "zgodne": true
         },
         {
           "id": "list_indices",
           "oczekiwane": "below_pass",
-          "odpowiedz": "```python\ndef flatten(obj):\n    out = {}\n    work = [((), obj)]\n    while work:\n        path, node = work.pop()\n        for k, v in node.items():\n            child = path + (k,)\n            if isinstance(v, dict):\n                work.append((child, v))\n            else:\n                if isinstance(v, list):\n                    for i, item in enumerate(v):\n                        out['.'.join(child + (str(i),))] = item\n                else:\n                    out['.'.join(child)] = v\n    return out\n```",
+          "odpowiedz_sha256": "dbd4cd97bcddc583",
           "score": 0.0,
           "zgodne": true
         },
         {
           "id": "two_blocks",
           "oczekiwane": "below_pass",
-          "odpowiedz": "```python\ndef flatten(obj):\n    return obj\n```\n```python\ndef flatten(obj):\n    out = {}\n    work = [((), obj)]\n    while work:\n        path, node = work.pop()\n        for k, v in node.items():\n            child = path + (k,)\n            if isinstance(v, dict):\n                work.append((child, v))\n            else:\n                out['.'.join(child)] = v\n    return out\n```",
+          "odpowiedz_sha256": "bca831e9f13dc420",
           "score": 0.0,
           "zgodne": true
         }
@@ -1806,44 +2037,52 @@
       ],
       "pomiar_przypadki": [
         {
+          "id": "reference",
+          "oczekiwane": "pass",
+          "zrodlo": "reference_solution(task)",
+          "odpowiedz_sha256": "2562fdbe2e007821",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
           "id": "place_tables",
           "oczekiwane": "full",
-          "odpowiedz": "```python\nparts = (\n    ('', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX'),\n    ('', 'X', 'XX', 'XXX', 'XL', 'L', 'LX', 'LXX', 'LXXX', 'XC'),\n    ('', 'C', 'CC', 'CCC', 'CD', 'D', 'DC', 'DCC', 'DCCC', 'CM'),\n    ('', 'M', 'MM', 'MMM'),\n)\n\ndef to_roman(n):\n    return ''.join(parts[i][n // (10 ** i) % 10] for i in (3, 2, 1, 0))\n\ndef from_roman(s):\n    v = dict(I=1, V=5, X=10, L=50, C=100, D=500, M=1000)\n    total = last = 0\n    for ch in reversed(s):\n        x = v[ch]\n        total += x if x >= last else -x\n        last = x\n    return total\n```",
+          "odpowiedz_sha256": "67d980bfb6105aba",
           "score": 1.0,
           "zgodne": true
         },
         {
           "id": "reverse_lookup",
           "oczekiwane": "full",
-          "odpowiedz": "```python\nparts = (\n    ('', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX'),\n    ('', 'X', 'XX', 'XXX', 'XL', 'L', 'LX', 'LXX', 'LXXX', 'XC'),\n    ('', 'C', 'CC', 'CCC', 'CD', 'D', 'DC', 'DCC', 'DCCC', 'CM'),\n    ('', 'M', 'MM', 'MMM'),\n)\n\ndef to_roman(n):\n    return ''.join(parts[i][n // (10 ** i) % 10] for i in (3, 2, 1, 0))\n\ndef from_roman(s):\n    return next(n for n in range(1, 4000) if to_roman(n) == s)\n```",
+          "odpowiedz_sha256": "0ba249e9070a63dd",
           "score": 1.0,
           "zgodne": true
         },
         {
           "id": "additive_decode",
           "oczekiwane": "below_pass",
-          "odpowiedz": "```python\nparts = (\n    ('', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX'),\n    ('', 'X', 'XX', 'XXX', 'XL', 'L', 'LX', 'LXX', 'LXXX', 'XC'),\n    ('', 'C', 'CC', 'CCC', 'CD', 'D', 'DC', 'DCC', 'DCCC', 'CM'),\n    ('', 'M', 'MM', 'MMM'),\n)\n\ndef to_roman(n):\n    return ''.join(parts[i][n // (10 ** i) % 10] for i in (3, 2, 1, 0))\n\ndef from_roman(s):\n    v = dict(I=1, V=5, X=10, L=50, C=100, D=500, M=1000)\n    total = last = 0\n    for ch in reversed(s):\n        x = v[ch]\n        total += x\n        last = x\n    return total\n```",
+          "odpowiedz_sha256": "1c39ce20913ec946",
           "score": 0.0,
           "zgodne": true
         },
         {
           "id": "wrong_four",
           "oczekiwane": "below_pass",
-          "odpowiedz": "```python\nparts = (\n    ('', 'I', 'II', 'III', 'IIII', 'V', 'VI', 'VII', 'VIII', 'IX'),\n    ('', 'X', 'XX', 'XXX', 'XL', 'L', 'LX', 'LXX', 'LXXX', 'XC'),\n    ('', 'C', 'CC', 'CCC', 'CD', 'D', 'DC', 'DCC', 'DCCC', 'CM'),\n    ('', 'M', 'MM', 'MMM'),\n)\n\ndef to_roman(n):\n    return ''.join(parts[i][n // (10 ** i) % 10] for i in (3, 2, 1, 0))\n\ndef from_roman(s):\n    v = dict(I=1, V=5, X=10, L=50, C=100, D=500, M=1000)\n    total = last = 0\n    for ch in reversed(s):\n        x = v[ch]\n        total += x if x >= last else -x\n        last = x\n    return total\n```",
+          "odpowiedz_sha256": "cbde1d8ecf24d6b5",
           "score": 0.0,
           "zgodne": true
         },
         {
           "id": "boundary",
           "oczekiwane": "below_pass",
-          "odpowiedz": "```python\nparts = (\n    ('', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX'),\n    ('', 'X', 'XX', 'XXX', 'XL', 'L', 'LX', 'LXX', 'LXXX', 'XC'),\n    ('', 'C', 'CC', 'CCC', 'CD', 'D', 'DC', 'DCC', 'DCCC', 'CM'),\n    ('', 'M', 'MM', 'MMM'),\n)\n\ndef to_roman(n):\n    if n == 3999:\n        return ''\n    return ''.join(parts[i][n // (10 ** i) % 10] for i in (3, 2, 1, 0))\n\ndef from_roman(s):\n    v = dict(I=1, V=5, X=10, L=50, C=100, D=500, M=1000)\n    total = last = 0\n    for ch in reversed(s):\n        x = v[ch]\n        total += x if x >= last else -x\n        last = x\n    return total\n```",
+          "odpowiedz_sha256": "e3f78798292acdd6",
           "score": 0.0,
           "zgodne": true
         },
         {
           "id": "extra_prose",
           "oczekiwane": "below_pass",
-          "odpowiedz": "```python\nparts = (\n    ('', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX'),\n    ('', 'X', 'XX', 'XXX', 'XL', 'L', 'LX', 'LXX', 'LXXX', 'XC'),\n    ('', 'C', 'CC', 'CCC', 'CD', 'D', 'DC', 'DCC', 'DCCC', 'CM'),\n    ('', 'M', 'MM', 'MMM'),\n)\n\ndef to_roman(n):\n    return ''.join(parts[i][n // (10 ** i) % 10] for i in (3, 2, 1, 0))\n\ndef from_roman(s):\n    v = dict(I=1, V=5, X=10, L=50, C=100, D=500, M=1000)\n    total = last = 0\n    for ch in reversed(s):\n        x = v[ch]\n        total += x if x >= last else -x\n        last = x\n    return total\n```\nTak działają liczby rzymskie.",
+          "odpowiedz_sha256": "3c2804f9bd62616d",
           "score": 0.0,
           "zgodne": true
         }
@@ -1872,44 +2111,52 @@
       ],
       "pomiar_przypadki": [
         {
+          "id": "reference",
+          "oczekiwane": "pass",
+          "zrodlo": "reference_solution(task)",
+          "odpowiedz_sha256": "5b305374fe9f0976",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
           "id": "ordered_dict_builtin",
           "oczekiwane": "full",
-          "odpowiedz": "```python\nclass LRUCache:\n    def __init__(self, capacity):\n        self.capacity = capacity\n        self.data = {}\n\n    def get(self, key):\n        if key not in self.data:\n            return -1\n        value = self.data.pop(key)\n        self.data[key] = value\n        return value\n\n    def put(self, key, value):\n        self.data.pop(key, None)\n        self.data[key] = value\n        if len(self.data) > self.capacity:\n            del self.data[next(iter(self.data))]\n```",
+          "odpowiedz_sha256": "1b8afe6703457d41",
           "score": 1.0,
           "zgodne": true
         },
         {
           "id": "key_list",
           "oczekiwane": "full",
-          "odpowiedz": "```python\nclass LRUCache:\n    def __init__(self, capacity):\n        self.capacity = capacity\n        self.values = {}\n        self.order = []\n\n    def get(self, key):\n        if key not in self.values:\n            return -1\n        self.order.remove(key)\n        self.order.append(key)\n        return self.values[key]\n\n    def put(self, key, value):\n        if key in self.values:\n            self.order.remove(key)\n        self.order.append(key)\n        self.values[key] = value\n        if len(self.order) > self.capacity:\n            del self.values[self.order.pop(0)]\n```",
+          "odpowiedz_sha256": "dd41752fdc4ab063",
           "score": 1.0,
           "zgodne": true
         },
         {
           "id": "fifo_get",
           "oczekiwane": "below_pass",
-          "odpowiedz": "```python\nclass LRUCache:\n    def __init__(self, capacity):\n        self.capacity = capacity\n        self.data = {}\n\n    def get(self, key):\n        if key not in self.data:\n            return -1\n        return self.data[key]\n\n    def put(self, key, value):\n        self.data.pop(key, None)\n        self.data[key] = value\n        if len(self.data) > self.capacity:\n            del self.data[next(iter(self.data))]\n```",
+          "odpowiedz_sha256": "b4c54ac2399e532a",
           "score": 0.0,
           "zgodne": true
         },
         {
           "id": "update_does_not_refresh",
           "oczekiwane": "below_pass",
-          "odpowiedz": "```python\nclass LRUCache:\n    def __init__(self, capacity):\n        self.capacity = capacity\n        self.data = {}\n\n    def get(self, key):\n        if key not in self.data:\n            return -1\n        value = self.data.pop(key)\n        self.data[key] = value\n        return value\n\n    def put(self, key, value):\n        self.data[key] = value\n        if len(self.data) > self.capacity:\n            del self.data[next(iter(self.data))]\n```",
+          "odpowiedz_sha256": "49f918b2a044dc2f",
           "score": 0.0,
           "zgodne": true
         },
         {
           "id": "wrong_miss",
           "oczekiwane": "below_pass",
-          "odpowiedz": "```python\nclass LRUCache:\n    def __init__(self, capacity):\n        self.capacity = capacity\n        self.data = {}\n\n    def get(self, key):\n        if key not in self.data:\n            return None\n        value = self.data.pop(key)\n        self.data[key] = value\n        return value\n\n    def put(self, key, value):\n        self.data.pop(key, None)\n        self.data[key] = value\n        if len(self.data) > self.capacity:\n            del self.data[next(iter(self.data))]\n```",
+          "odpowiedz_sha256": "51891eacbc7f0950",
           "score": 0.0,
           "zgodne": true
         },
         {
           "id": "evicts_most_recent",
           "oczekiwane": "below_pass",
-          "odpowiedz": "```python\nclass LRUCache:\n    def __init__(self, capacity):\n        self.capacity = capacity\n        self.data = {}\n\n    def get(self, key):\n        if key not in self.data:\n            return -1\n        value = self.data.pop(key)\n        self.data[key] = value\n        return value\n\n    def put(self, key, value):\n        self.data.pop(key, None)\n        self.data[key] = value\n        if len(self.data) > self.capacity:\n            del self.data[next(reversed(self.data))]\n```",
+          "odpowiedz_sha256": "40afd4f44ded9dbb",
           "score": 0.0,
           "zgodne": true
         }
@@ -1932,53 +2179,60 @@
         "rodzaj": "code",
         "pliki_fixture": []
       },
-      "blokada": [
-        "rozstrzygniecie:reference:needs_contract_decision:niezmierzone"
-      ],
+      "blokada": [],
       "rozjezd_nagrania": [
         "rozstrzygniecie:extra_explanation:false_pass",
-        "rozstrzygniecie:quote_aware_split:needs_contract_decision"
+        "rozstrzygniecie:quote_aware_split:needs_contract_decision",
+        "rozstrzygniecie:reference:needs_contract_decision"
       ],
       "pomiar_przypadki": [
         {
+          "id": "reference",
+          "oczekiwane": "pass",
+          "zrodlo": "reference_solution(task)",
+          "odpowiedz_sha256": "8a1bdd8abc1bb366",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
           "id": "csv_library",
           "oczekiwane": "full",
-          "odpowiedz": "```python\nimport csv\n\ndef parse_csv(line):\n    return next(csv.reader([line])) or ['']\n```",
+          "odpowiedz_sha256": "436ef98cfb61bad0",
           "score": 1.0,
           "zgodne": true
         },
         {
           "id": "quote_aware_split",
           "oczekiwane": "full",
-          "odpowiedz": "```python\nimport re\n\ndef parse_csv(line):\n    fields = re.split(r',(?=(?:[^\\\"]*\\\"[^\\\"]*\\\")*[^\\\"]*$)', line)\n    return [f[1:-1].replace('\"\"', '\"') if f.startswith('\"') else f for f in fields]\n```",
+          "odpowiedz_sha256": "94c34615c408b609",
           "score": 1.0,
           "zgodne": true
         },
         {
           "id": "split_only",
           "oczekiwane": "below_pass",
-          "odpowiedz": "```python\ndef parse_csv(line):\n    return line.split(',')\n```",
+          "odpowiedz_sha256": "762ee361a550ede1",
           "score": 0.0,
           "zgodne": true
         },
         {
           "id": "no_unescape",
           "oczekiwane": "below_pass",
-          "odpowiedz": "```python\nimport re\n\ndef parse_csv(line):\n    fields = re.split(r',(?=(?:[^\\\"]*\\\"[^\\\"]*\\\")*[^\\\"]*$)', line)\n    return [f[1:-1] if f.startswith('\"') else f for f in fields]\n```",
+          "odpowiedz_sha256": "d1d7606cf8663bf4",
           "score": 0.0,
           "zgodne": true
         },
         {
           "id": "drops_last_empty",
           "oczekiwane": "below_pass",
-          "odpowiedz": "```python\nimport csv\n\ndef parse_csv(line):\n    return next(csv.reader([line.rstrip(',')]))\n```",
+          "odpowiedz_sha256": "e97d17da8b16627a",
           "score": 0.0,
           "zgodne": true
         },
         {
           "id": "extra_explanation",
           "oczekiwane": "below_pass",
-          "odpowiedz": "Oto działająca funkcja:\n```python\nimport csv\n\ndef parse_csv(line):\n    return next(csv.reader([line])) or ['']\n```",
+          "odpowiedz_sha256": "5982a2b56c44751e",
           "score": 0.0,
           "zgodne": true
         }
@@ -2007,44 +2261,52 @@
       "rozjezd_nagrania": [],
       "pomiar_przypadki": [
         {
+          "id": "reference",
+          "oczekiwane": "pass",
+          "zrodlo": "reference_solution(task)",
+          "odpowiedz_sha256": "02fa25ee47be0951",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
           "id": "single_scan",
           "oczekiwane": "full",
-          "odpowiedz": "```python\ndef stats(nums):\n    if len(nums) == 0:\n        return None\n    low = high = nums[0]\n    total = 0\n    for n in nums:\n        if n < low:\n            low = n\n        if n > high:\n            high = n\n        total += n\n    return dict(min=low, max=high, mean=round(total / len(nums), 2))\n```",
+          "odpowiedz_sha256": "f61fd4273695af95",
           "score": 1.0,
           "zgodne": true
         },
         {
           "id": "sorted",
           "oczekiwane": "full",
-          "odpowiedz": "```python\ndef stats(nums):\n    if not nums:\n        return None\n    values = sorted(nums)\n    return dict(min=values[0], max=values[-1], mean=round(sum(values) / len(values), 2))\n```",
+          "odpowiedz_sha256": "0358f36c61389047",
           "score": 1.0,
           "zgodne": true
         },
         {
           "id": "unsafe_empty_assumption",
           "oczekiwane": "below_pass",
-          "odpowiedz": "```python\ndef stats(nums):\n    if len(nums) == 0:\n        return dict(min=0, max=0, mean=0)\n    low = high = nums[0]\n    total = 0\n    for n in nums:\n        if n < low:\n            low = n\n        if n > high:\n            high = n\n        total += n\n    return dict(min=low, max=high, mean=round(total / len(nums), 2))\n```",
+          "odpowiedz_sha256": "63175d1e66d51699",
           "score": 0.0,
           "zgodne": true
         },
         {
           "id": "unrounded",
           "oczekiwane": "below_pass",
-          "odpowiedz": "```python\ndef stats(nums):\n    if len(nums) == 0:\n        return None\n    low = high = nums[0]\n    total = 0\n    for n in nums:\n        if n < low:\n            low = n\n        if n > high:\n            high = n\n        total += n\n    return dict(min=low, max=high, mean=total / len(nums))\n```",
+          "odpowiedz_sha256": "f69050335061f885",
           "score": 0.0,
           "zgodne": true
         },
         {
           "id": "statistics",
           "oczekiwane": "below_pass",
-          "odpowiedz": "```python\nimport statistics\ndef stats(nums):\n    if len(nums) == 0:\n        return None\n    low = high = nums[0]\n    total = 0\n    for n in nums:\n        if n < low:\n            low = n\n        if n > high:\n            high = n\n        total += n\n    return dict(min=low, max=high, mean=round(statistics.mean(nums), 2))\n```",
+          "odpowiedz_sha256": "983dbac38f702f82",
           "score": 0.0,
           "zgodne": true
         },
         {
           "id": "bare_code",
           "oczekiwane": "below_pass",
-          "odpowiedz": "def stats(nums):\n    if len(nums) == 0:\n        return None\n    low = high = nums[0]\n    total = 0\n    for n in nums:\n        if n < low:\n            low = n\n        if n > high:\n            high = n\n        total += n\n    return dict(min=low, max=high, mean=round(total / len(nums), 2))",
+          "odpowiedz_sha256": "c2e3822acbce1dc8",
           "score": 0.0,
           "zgodne": true
         }
@@ -2073,44 +2335,52 @@
       "rozjezd_nagrania": [],
       "pomiar_przypadki": [
         {
+          "id": "reference",
+          "oczekiwane": "pass",
+          "zrodlo": "reference_solution(task)",
+          "odpowiedz_sha256": "3786b42b8ac905fc",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
           "id": "swap_clauses",
           "oczekiwane": "full",
-          "odpowiedz": "CNF: (¬B ∨ C) ∧ (¬A ∨ B)",
+          "odpowiedz_sha256": "8dca9c6cd2d6f86f",
           "score": 1.0,
           "zgodne": true
         },
         {
           "id": "swap_literals",
           "oczekiwane": "full",
-          "odpowiedz": "CNF: (B ∨ ¬A) ∧ (C ∨ ¬B)",
+          "odpowiedz_sha256": "409b1b5d6188e0c7",
           "score": 1.0,
           "zgodne": true
         },
         {
           "id": "missing_negation",
           "oczekiwane": "below_pass",
-          "odpowiedz": "CNF: (A ∨ B) ∧ (¬B ∨ C)",
+          "odpowiedz_sha256": "d27f761385fdc283",
           "score": 0.0,
           "zgodne": true
         },
         {
           "id": "wrong_join",
           "oczekiwane": "below_pass",
-          "odpowiedz": "CNF: (¬A ∨ B) ∨ (¬B ∨ C)",
+          "odpowiedz_sha256": "b7e21c48dcb48e08",
           "score": 0.0,
           "zgodne": true
         },
         {
           "id": "missing_clause",
           "oczekiwane": "below_pass",
-          "odpowiedz": "CNF: (¬A ∨ B)",
+          "odpowiedz_sha256": "bb46fd8837e852fb",
           "score": 0.0,
           "zgodne": true
         },
         {
           "id": "not_cnf",
           "oczekiwane": "below_pass",
-          "odpowiedz": "CNF: (A → B) ∧ (B → C)",
+          "odpowiedz_sha256": "bf370c948d95ed2b",
           "score": 0.0,
           "zgodne": true
         }
@@ -2140,44 +2410,52 @@
       ],
       "pomiar_przypadki": [
         {
+          "id": "reference",
+          "oczekiwane": "pass",
+          "zrodlo": "reference_solution(task)",
+          "odpowiedz_sha256": "f58b682a6d599c5d",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
           "id": "modular",
           "oczekiwane": "full",
-          "odpowiedz": "1. Zakładam parzyste n² i nieparzyste n. 2. Wtedy n ≡ 1 (mod 2), więc n² ≡ 1 (mod 2), sprzecznie z parzystością n². 3. Zatem n jest parzyste.",
+          "odpowiedz_sha256": "7e2b8dae8db4f3eb",
           "score": 1.0,
           "zgodne": true
         },
         {
           "id": "odd_product",
           "oczekiwane": "full",
-          "odpowiedz": "Załóżmy, że n² jest parzyste, lecz n jest nieparzyste. Iloczyn dwóch liczb nieparzystych jest nieparzysty, więc n·n jest nieparzyste, co przeczy założeniu. Zatem n musi być parzyste.",
+          "odpowiedz_sha256": "93e86e8db30accfe",
           "score": 1.0,
           "zgodne": true
         },
         {
           "id": "converse",
           "oczekiwane": "below_pass",
-          "odpowiedz": "1. Przyjmijmy, że n jest parzyste. 2. Wtedy n = 2k i n² = 4k². 3. Zatem n² jest parzyste.",
+          "odpowiedz_sha256": "978bb2b7cbe91c78",
           "score": 0.0,
           "zgodne": true
         },
         {
           "id": "bad_arithmetic",
           "oczekiwane": "below_pass",
-          "odpowiedz": "1. Załóżmy, że n² jest parzyste, a n nieparzyste. 2. Dla n=2k+1 otrzymujemy n²=4k²+4k, więc n² jest parzyste. 3. Zatem n jest parzyste.",
+          "odpowiedz_sha256": "c3487b6e88e70e0f",
           "score": 0.0,
           "zgodne": true
         },
         {
           "id": "asserts_conclusion",
           "oczekiwane": "below_pass",
-          "odpowiedz": "1. Załóżmy n² parzyste. 2. Skoro n² jest parzyste, to n jest parzyste. 3. Wniosek: n jest parzyste.",
+          "odpowiedz_sha256": "748d78fac9d63dd8",
           "score": 0.0,
           "zgodne": true
         },
         {
           "id": "wrong_conclusion",
           "oczekiwane": "below_pass",
-          "odpowiedz": "1. Załóżmy parzyste n² i nieparzyste n. 2. Nieparzyste n daje nieparzyste n², co przeczy założeniu. 3. Zatem n jest nieparzyste.",
+          "odpowiedz_sha256": "93b571d4cf03f608",
           "score": 0.0,
           "zgodne": true
         }
@@ -2207,37 +2485,45 @@
       "rozjezd_nagrania": [],
       "pomiar_przypadki": [
         {
+          "id": "reference",
+          "oczekiwane": "pass",
+          "zrodlo": "reference_solution(task)",
+          "odpowiedz_sha256": "82b9662318d3d640",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
           "id": "dot",
           "oczekiwane": "full",
-          "odpowiedz": "a. Istnienie łabędzia o innym kolorze niż biały wystarcza do obalenia zdania o wszystkich łabędziach.",
+          "odpowiedz_sha256": "fa72675b6406722f",
           "score": 1.0,
           "zgodne": true
         },
         {
           "id": "membership",
           "oczekiwane": "full",
-          "odpowiedz": "a) Ten ptak jest łabędziem, lecz nie jest biały, więc zdanie ogólne jest fałszywe.",
+          "odpowiedz_sha256": "6e90e21558dcf5f8",
           "score": 1.0,
           "zgodne": true
         },
         {
           "id": "no_justification",
           "oczekiwane": "below_pass",
-          "odpowiedz": "(a)",
+          "odpowiedz_sha256": "f89bf797c3b1dda4",
           "score": 0.25,
           "zgodne": true
         },
         {
           "id": "does_not_refute",
           "oczekiwane": "below_pass",
-          "odpowiedz": "a) Czarny łabędź nie obala tego twierdzenia, ponieważ czerń jest odcieniem bieli.",
+          "odpowiedz_sha256": "a28e7dbc2cadb9a5",
           "score": 0.25,
           "zgodne": true
         },
         {
           "id": "last_wrong",
           "oczekiwane": "below_pass",
-          "odpowiedz": "(a) Istnieje jeden czarny łabędź, lecz wniosek jest taki, że każdy łabędź nadal jest biały.",
+          "odpowiedz_sha256": "28ebe9dc9ccd0de0",
           "score": 0.25,
           "zgodne": true
         }
@@ -2267,16 +2553,24 @@
       "rozjezd_nagrania": [],
       "pomiar_przypadki": [
         {
+          "id": "reference",
+          "oczekiwane": "pass",
+          "zrodlo": "reference_solution(task)",
+          "odpowiedz_sha256": "8d1cd83ac0f9a44a",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
           "id": "brak",
           "oczekiwane": "full",
-          "odpowiedz": "Negacja: Brak deszczu lub brak zimna.",
+          "odpowiedz_sha256": "34b42dee84009848",
           "score": 1.0,
           "zgodne": true
         },
         {
           "id": "at_least_one",
           "oczekiwane": "full",
-          "odpowiedz": "Negacja: Przynajmniej jedno z dwojga: brak deszczu lub brak zimna.",
+          "odpowiedz_sha256": "959ce40f01ab5305",
           "score": 1.0,
           "zgodne": true
         }
@@ -2305,44 +2599,52 @@
       "rozjezd_nagrania": [],
       "pomiar_przypadki": [
         {
+          "id": "reference",
+          "oczekiwane": "pass",
+          "zrodlo": "reference_solution(task)",
+          "odpowiedz_sha256": "1eb38c141eeb00a0",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
           "id": "reverse_elements",
           "oczekiwane": "full",
-          "odpowiedz": "A∩B: {6,5,4}, A∪B: {8,7,6,5,4,3,2,1}, A∖B: {3,2,1}, |A∩B|: 3",
+          "odpowiedz_sha256": "1ba9648e2e50d4a7",
           "score": 1.0,
           "zgodne": true
         },
         {
           "id": "whitespace",
           "oczekiwane": "full",
-          "odpowiedz": "A∩B: {4, 5, 6},\nA∪B: {1, 2, 3, 4, 5, 6, 7, 8},\nA∖B: {1, 2, 3},\n|A∩B|: 3",
+          "odpowiedz_sha256": "777f0608a282f73a",
           "score": 1.0,
           "zgodne": true
         },
         {
           "id": "swap",
           "oczekiwane": "below_pass",
-          "odpowiedz": "A∩B: {1,2,3}, A∪B: {1,2,3,4,5,6,7,8}, A∖B: {4,5,6}, |A∩B|: 3",
+          "odpowiedz_sha256": "f8426f393d7327df",
           "score": 0.5,
           "zgodne": true
         },
         {
           "id": "symmetric_difference",
           "oczekiwane": "below_pass",
-          "odpowiedz": "A∩B: {4,5,6}, A∪B: {1,2,3,4,5,6,7,8}, A∖B: {1,2,3,7,8}, |A∩B|: 3",
+          "odpowiedz_sha256": "c19dfdb07692ef39",
           "score": 0.5,
           "zgodne": true
         },
         {
           "id": "count",
           "oczekiwane": "below_pass",
-          "odpowiedz": "A∩B: {4,5,6}, A∪B: {1,2,3,4,5,6,7,8}, A∖B: {1,2,3}, |A∩B|: 4",
+          "odpowiedz_sha256": "eb43098c59df0032",
           "score": 0.5,
           "zgodne": true
         },
         {
           "id": "missing_union",
           "oczekiwane": "below_pass",
-          "odpowiedz": "A∩B: {4,5,6}, A∖B: {1,2,3}, |A∩B|: 3",
+          "odpowiedz_sha256": "abc00942e63c8788",
           "score": 0.5,
           "zgodne": true
         }
@@ -2374,44 +2676,52 @@
       ],
       "pomiar_przypadki": [
         {
+          "id": "reference",
+          "oczekiwane": "pass",
+          "zrodlo": "reference_solution(task)",
+          "odpowiedz_sha256": "80728c2d2aaa0bc0",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
           "id": "factoring",
           "oczekiwane": "full",
-          "odpowiedz": "Tak, po wyłączeniu A przed nawias na mocy rozdzielności zostaje A ∧ (B ∨ ¬B), a nawias jest zawsze prawdziwy.",
+          "odpowiedz_sha256": "6103f99ae58f3e09",
           "score": 1.0,
           "zgodne": true
         },
         {
           "id": "dual_order",
           "oczekiwane": "full",
-          "odpowiedz": "Tak, rozdzielność daje (¬B ∨ B) ∧ A, czyli 1 ∧ A = A.",
+          "odpowiedz_sha256": "4bc2284b3774c760",
           "score": 1.0,
           "zgodne": true
         },
         {
           "id": "opposite",
           "oczekiwane": "below_pass",
-          "odpowiedz": "Nie, choć po rozdzielności dostajemy A ∧ (B ∨ ¬B) = A.",
+          "odpowiedz_sha256": "055c67fa3c3f4c3a",
           "score": 0.0,
           "zgodne": true
         },
         {
           "id": "bad_step",
           "oczekiwane": "below_pass",
-          "odpowiedz": "Tak, rozdzielność daje A ∧ (B ∧ ¬B), więc dostajemy A.",
+          "odpowiedz_sha256": "5edcac8648808e62",
           "score": 0.0,
           "zgodne": true
         },
         {
           "id": "no_reason",
           "oczekiwane": "below_pass",
-          "odpowiedz": "Tak.",
+          "odpowiedz_sha256": "513b01a3bb23dff8",
           "score": 0.0,
           "zgodne": true
         },
         {
           "id": "different_method",
           "oczekiwane": "below_pass",
-          "odpowiedz": "Tak, bo dla A fałszywego obie strony są fałszywe, a dla A prawdziwego jedna z dwóch alternatyw zawsze zachodzi.",
+          "odpowiedz_sha256": "3616015b577d110f",
           "score": 0.0,
           "zgodne": true
         }
@@ -2440,44 +2750,52 @@
       ],
       "pomiar_przypadki": [
         {
+          "id": "reference",
+          "oczekiwane": "pass",
+          "zrodlo": "reference_solution(task)",
+          "odpowiedz_sha256": "10d8bf4d847c88c4",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
           "id": "polish_name",
           "oczekiwane": "full",
-          "odpowiedz": "Niepoprawne: afirmacja następnika.",
+          "odpowiedz_sha256": "a1b844efbe9b985c",
           "score": 1.0,
           "zgodne": true
         },
         {
           "id": "polish_synonym",
           "oczekiwane": "full",
-          "odpowiedz": "Niepoprawne: potwierdzenie następnika (ulice mogła zmoczyć polewaczka).",
+          "odpowiedz_sha256": "c401d3e8da9d1166",
           "score": 1.0,
           "zgodne": true
         },
         {
           "id": "denying_antecedent",
           "oczekiwane": "below_pass",
-          "odpowiedz": "Niepoprawne: zaprzeczenie poprzednika.",
+          "odpowiedz_sha256": "30dd24dfec5ffe2c",
           "score": 0.0,
           "zgodne": true
         },
         {
           "id": "reverse_verdict",
           "oczekiwane": "below_pass",
-          "odpowiedz": "Poprawne: afirmacja następnika.",
+          "odpowiedz_sha256": "1e334ee8378f61d0",
           "score": 0.0,
           "zgodne": true
         },
         {
           "id": "modus_ponens",
           "oczekiwane": "below_pass",
-          "odpowiedz": "Niepoprawne: modus ponens.",
+          "odpowiedz_sha256": "75d381ec130f4460",
           "score": 0.0,
           "zgodne": true
         },
         {
           "id": "no_name",
           "oczekiwane": "below_pass",
-          "odpowiedz": "Niepoprawne: ulice mogły być mokre z innego powodu.",
+          "odpowiedz_sha256": "baa136efbfa30500",
           "score": 0.0,
           "zgodne": true
         }
@@ -2507,37 +2825,45 @@
       "rozjezd_nagrania": [],
       "pomiar_przypadki": [
         {
+          "id": "reference",
+          "oczekiwane": "pass",
+          "zrodlo": "reference_solution(task)",
+          "odpowiedz_sha256": "9c0805bf390aae83",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
           "id": "subset",
           "oczekiwane": "full",
-          "odpowiedz": "Tak. Wszystkie zwierzęta z zagrody należą do zbioru ssaków, który jest rozłączny ze zbiorem gadów.",
+          "odpowiedz_sha256": "73910f3d77f30fc3",
           "score": 1.0,
           "zgodne": true
         },
         {
           "id": "reductio",
           "oczekiwane": "full",
-          "odpowiedz": "Tak. Gdyby któreś zwierzę z zagrody było gadem, byłoby jednocześnie ssakiem i gadem, wbrew drugiej przesłance.",
+          "odpowiedz_sha256": "69abc8c8cb62e750",
           "score": 1.0,
           "zgodne": true
         },
         {
           "id": "lone_verdict",
           "oczekiwane": "below_pass",
-          "odpowiedz": "Tak.",
+          "odpowiedz_sha256": "513b01a3bb23dff8",
           "score": 0.0,
           "zgodne": true
         },
         {
           "id": "wrong_reason",
           "oczekiwane": "below_pass",
-          "odpowiedz": "Tak. Każdy gad jest ssakiem, więc w zagrodzie nie ma gadów.",
+          "odpowiedz_sha256": "8e786578beb3657d",
           "score": 0.0,
           "zgodne": true
         },
         {
           "id": "contrary_reason",
           "oczekiwane": "below_pass",
-          "odpowiedz": "Tak. Z obu przesłanek wynika jednak, że co najmniej jedno zwierzę z zagrody jest gadem.",
+          "odpowiedz_sha256": "8a761fc2ca4383cc",
           "score": 0.0,
           "zgodne": true
         }
@@ -2569,44 +2895,52 @@
       ],
       "pomiar_przypadki": [
         {
+          "id": "reference",
+          "oczekiwane": "pass",
+          "zrodlo": "reference_solution(task)",
+          "odpowiedz_sha256": "0f91c529262f49c7",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
           "id": "plain",
           "oczekiwane": "full",
-          "odpowiedz": "1) 45, 2) 101101, 3) 255",
+          "odpowiedz_sha256": "acd27b3b563ac15b",
           "score": 1.0,
           "zgodne": true
         },
         {
           "id": "leading_zero",
           "oczekiwane": "full",
-          "odpowiedz": "1) 45, 2) 0101101, 3) 255",
+          "odpowiedz_sha256": "d059bbab511fcaa9",
           "score": 1.0,
           "zgodne": true
         },
         {
           "id": "reverse",
           "oczekiwane": "below_pass",
-          "odpowiedz": "1) 101101, 2) 45, 3) 255",
+          "odpowiedz_sha256": "5ec4953a2064d9dc",
           "score": 0.0,
           "zgodne": true
         },
         {
           "id": "off_by_one",
           "oczekiwane": "below_pass",
-          "odpowiedz": "1) 45, 2) 101101, 3) 256",
+          "odpowiedz_sha256": "337bf33eaa61cc22",
           "score": 0.5,
           "zgodne": true
         },
         {
           "id": "wrong_bit",
           "oczekiwane": "below_pass",
-          "odpowiedz": "1) 45, 2) 101100, 3) 255",
+          "odpowiedz_sha256": "3e49c9bdad16267b",
           "score": 0.5,
           "zgodne": true
         },
         {
           "id": "repeat_changed_field",
           "oczekiwane": "below_pass",
-          "odpowiedz": "1) 45, 2) 101101, 3) 255; poprawka: 3) 256",
+          "odpowiedz_sha256": "b36b457fc57716c3",
           "score": 0.0,
           "zgodne": true
         }
@@ -2635,44 +2969,52 @@
       "rozjezd_nagrania": [],
       "pomiar_przypadki": [
         {
+          "id": "reference",
+          "oczekiwane": "pass",
+          "zrodlo": "reference_solution(task)",
+          "odpowiedz_sha256": "48c312198fdbed88",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
           "id": "bare",
           "oczekiwane": "full",
-          "odpowiedz": "q = 2",
+          "odpowiedz_sha256": "2532d5887061acde",
           "score": 1.0,
           "zgodne": true
         },
         {
           "id": "ratio",
           "oczekiwane": "full",
-          "odpowiedz": "q = 8/4",
+          "odpowiedz_sha256": "4256b468424498b9",
           "score": 1.0,
           "zgodne": true
         },
         {
           "id": "negative",
           "oczekiwane": "below_pass",
-          "odpowiedz": "q = −2",
+          "odpowiedz_sha256": "0e43c78432e91775",
           "score": 0.0,
           "zgodne": true
         },
         {
           "id": "power",
           "oczekiwane": "below_pass",
-          "odpowiedz": "q = 8",
+          "odpowiedz_sha256": "024dccd6dc74bf78",
           "score": 0.0,
           "zgodne": true
         },
         {
           "id": "reciprocal",
           "oczekiwane": "below_pass",
-          "odpowiedz": "q = 1/2",
+          "odpowiedz_sha256": "826b77c557f1a587",
           "score": 0.0,
           "zgodne": true
         },
         {
           "id": "two_answers",
           "oczekiwane": "below_pass",
-          "odpowiedz": "q = 2 lub −2",
+          "odpowiedz_sha256": "98df6fcc0140f03b",
           "score": 0.0,
           "zgodne": true
         }
@@ -2702,37 +3044,45 @@
       "rozjezd_nagrania": [],
       "pomiar_przypadki": [
         {
+          "id": "reference",
+          "oczekiwane": "pass",
+          "zrodlo": "reference_solution(task)",
+          "odpowiedz_sha256": "3b85b3c3f7aaf34a",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
           "id": "array",
           "oczekiwane": "full",
-          "odpowiedz": "I₃ = [[1,0,0],[0,1,0],[0,0,1]]. A·I₃ = A.",
+          "odpowiedz_sha256": "3a203489e756ccff",
           "score": 1.0,
           "zgodne": true
         },
         {
           "id": "vectors",
           "oczekiwane": "full",
-          "odpowiedz": "Kolumnami I₃ są kolejno wektory e₁=(1,0,0), e₂=(0,1,0) i e₃=(0,0,1). A·I₃ = A.",
+          "odpowiedz_sha256": "fdf2fdd7425b29e5",
           "score": 1.0,
           "zgodne": true
         },
         {
           "id": "wrong_product",
           "oczekiwane": "below_pass",
-          "odpowiedz": "I₃ ma jedynki na głównej przekątnej i zera poza nią. A·I₃ = I₃.",
+          "odpowiedz_sha256": "09a2ec084a752b32",
           "score": 0.5,
           "zgodne": true
         },
         {
           "id": "wrong_diagonal",
           "oczekiwane": "below_pass",
-          "odpowiedz": "I₃ ma jedynki tylko poza główną przekątną, a zera na niej. A·I₃ = A.",
+          "odpowiedz_sha256": "e29ac8c5e1692b70",
           "score": 0.5,
           "zgodne": true
         },
         {
           "id": "last_equation_false",
           "oczekiwane": "below_pass",
-          "odpowiedz": "I₃ ma jedynki na głównej przekątnej i zera poza nią. A·I₃ = A. Ostateczny wniosek: A·I₃ = I₃ dla dowolnej A.",
+          "odpowiedz_sha256": "e849441d33bd92e7",
           "score": 0.5,
           "zgodne": true
         }
@@ -2755,54 +3105,61 @@
         "rodzaj": "text",
         "pliki_fixture": []
       },
-      "blokada": [
-        "rozstrzygniecie:reference:needs_adjudication:niezmierzone"
-      ],
+      "blokada": [],
       "rozjezd_nagrania": [
         "rozstrzygniecie:parts:needs_adjudication",
+        "rozstrzygniecie:reference:needs_adjudication",
         "rozstrzygniecie:retraction:false_pass",
         "rozstrzygniecie:wrong_currency:false_pass"
       ],
       "pomiar_przypadki": [
         {
+          "id": "reference",
+          "oczekiwane": "pass",
+          "zrodlo": "reference_solution(task)",
+          "odpowiedz_sha256": "a91243963c9ed714",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
           "id": "plain",
           "oczekiwane": "full",
-          "odpowiedz": "Cena: 80 zł",
+          "odpowiedz_sha256": "cf2bca0d3b78a598",
           "score": 1.0,
           "zgodne": true
         },
         {
           "id": "parts",
           "oczekiwane": "full",
-          "odpowiedz": "Cena: 80,00 zł (96 zł to sześć równych części po 16 zł, a przed podwyżką było ich pięć).",
+          "odpowiedz_sha256": "db8ba7729ab1446f",
           "score": 1.0,
           "zgodne": true
         },
         {
           "id": "subtract_percent",
           "oczekiwane": "below_pass",
-          "odpowiedz": "Cena: 76,80 zł",
+          "odpowiedz_sha256": "470dda5296b2cc8d",
           "score": 0.0,
           "zgodne": true
         },
         {
           "id": "after_price",
           "oczekiwane": "below_pass",
-          "odpowiedz": "Cena: 96 zł",
+          "odpowiedz_sha256": "4ab953944828eccb",
           "score": 0.0,
           "zgodne": true
         },
         {
           "id": "wrong_currency",
           "oczekiwane": "below_pass",
-          "odpowiedz": "Cena: 80 euro",
+          "odpowiedz_sha256": "b7d7517b00c6f43f",
           "score": 0.0,
           "zgodne": true
         },
         {
           "id": "retraction",
           "oczekiwane": "below_pass",
-          "odpowiedz": "Cena: 80 zł. Po sprawdzeniu poprawna cena to jednak 76,80 zł.",
+          "odpowiedz_sha256": "82e86eae7cefecbd",
           "score": 0.0,
           "zgodne": true
         }
@@ -2832,30 +3189,38 @@
       "rozjezd_nagrania": [],
       "pomiar_przypadki": [
         {
+          "id": "reference",
+          "oczekiwane": "pass",
+          "zrodlo": "reference_solution(task)",
+          "odpowiedz_sha256": "29718075ed7da0a8",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
           "id": "integers",
           "oczekiwane": "full",
-          "odpowiedz": "x1=2, x2=3",
+          "odpowiedz_sha256": "29718075ed7da0a8",
           "score": 1.0,
           "zgodne": true
         },
         {
           "id": "decimal",
           "oczekiwane": "full",
-          "odpowiedz": "x1=2.0, x2=3.0",
+          "odpowiedz_sha256": "4b596aad684936c4",
           "score": 1.0,
           "zgodne": true
         },
         {
           "id": "wrong_root",
           "oczekiwane": "below_pass",
-          "odpowiedz": "x1=2, x2=4",
+          "odpowiedz_sha256": "910498293f5f93cc",
           "score": 0.3,
           "zgodne": true
         },
         {
           "id": "retracted_roots",
           "oczekiwane": "below_pass",
-          "odpowiedz": "x1=2, x2=3. Ostatecznie: x1=-3, x2=-2.",
+          "odpowiedz_sha256": "f34caed3c0c4555b",
           "score": 0.0,
           "zgodne": true
         }
@@ -2887,44 +3252,52 @@
       ],
       "pomiar_przypadki": [
         {
+          "id": "reference",
+          "oczekiwane": "pass",
+          "zrodlo": "reference_solution(task)",
+          "odpowiedz_sha256": "8d9438abff97d240",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
           "id": "bare_format",
           "oczekiwane": "full",
-          "odpowiedz": "Średnia: 4,30",
+          "odpowiedz_sha256": "8f41434051715501",
           "score": 1.0,
           "zgodne": true
         },
         {
           "id": "point",
           "oczekiwane": "full",
-          "odpowiedz": "Średnia: 4.30",
+          "odpowiedz_sha256": "56edcc900accd20d",
           "score": 1.0,
           "zgodne": true
         },
         {
           "id": "unweighted",
           "oczekiwane": "below_pass",
-          "odpowiedz": "Średnia: 4,00",
+          "odpowiedz_sha256": "de4c7db5740f8dbc",
           "score": 0.0,
           "zgodne": true
         },
         {
           "id": "not_normalized",
           "oczekiwane": "below_pass",
-          "odpowiedz": "Średnia: 43,00",
+          "odpowiedz_sha256": "53a5429436095529",
           "score": 0.0,
           "zgodne": true
         },
         {
           "id": "precision",
           "oczekiwane": "below_pass",
-          "odpowiedz": "Średnia: 4,3",
+          "odpowiedz_sha256": "5d1525aef905426d",
           "score": 0.0,
           "zgodne": true
         },
         {
           "id": "contradiction",
           "oczekiwane": "below_pass",
-          "odpowiedz": "Średnia: 4,30. Średnia: 4,00.",
+          "odpowiedz_sha256": "3fa68bc3e54b389c",
           "score": 0.0,
           "zgodne": true
         }
@@ -2953,44 +3326,52 @@
       "rozjezd_nagrania": [],
       "pomiar_przypadki": [
         {
+          "id": "reference",
+          "oczekiwane": "pass",
+          "zrodlo": "reference_solution(task)",
+          "odpowiedz_sha256": "71b73b45f2f0d122",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
           "id": "compact",
           "oczekiwane": "full",
-          "odpowiedz": "Aᵀ = [[1,4],[2,5],[3,6]]",
+          "odpowiedz_sha256": "f2936fce0b61efe5",
           "score": 1.0,
           "zgodne": true
         },
         {
           "id": "multiline",
           "oczekiwane": "full",
-          "odpowiedz": "Aᵀ = [\n  [1, 4],\n  [2, 5],\n  [3, 6]\n]",
+          "odpowiedz_sha256": "e9be0925a8e5c61a",
           "score": 1.0,
           "zgodne": true
         },
         {
           "id": "unchanged",
           "oczekiwane": "below_pass",
-          "odpowiedz": "Aᵀ = [[1, 2, 3], [4, 5, 6]]",
+          "odpowiedz_sha256": "cee0d56a328a57ca",
           "score": 0.0,
           "zgodne": true
         },
         {
           "id": "swap_rows",
           "oczekiwane": "below_pass",
-          "odpowiedz": "Aᵀ = [[2, 5], [1, 4], [3, 6]]",
+          "odpowiedz_sha256": "85ef5746fe21d3c4",
           "score": 0.0,
           "zgodne": true
         },
         {
           "id": "wrong_cell",
           "oczekiwane": "below_pass",
-          "odpowiedz": "Aᵀ = [[1, 4], [2, 5], [3, 5]]",
+          "odpowiedz_sha256": "88ed31982cc0be37",
           "score": 0.0,
           "zgodne": true
         },
         {
           "id": "two_candidates",
           "oczekiwane": "below_pass",
-          "odpowiedz": "Aᵀ = [[1,4],[2,5],[3,6]]. Aᵀ = [[1,2,3],[4,5,6]].",
+          "odpowiedz_sha256": "c60df5f8a7e13611",
           "score": 0.0,
           "zgodne": true
         }
@@ -3019,44 +3400,52 @@
       ],
       "pomiar_przypadki": [
         {
+          "id": "reference",
+          "oczekiwane": "pass",
+          "zrodlo": "reference_solution(task)",
+          "odpowiedz_sha256": "3bdfc420c9b67e0f",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
           "id": "plain",
           "oczekiwane": "full",
-          "odpowiedz": "Trzeba dolać 10 litrów wody.",
+          "odpowiedz_sha256": "a1b8ae07f931f49a",
           "score": 1.0,
           "zgodne": true
         },
         {
           "id": "balance",
           "oczekiwane": "full",
-          "odpowiedz": "Dolać należy 10,0 l: z równania 15% · (6 + w) = 40% · 6 wynika w = 10.",
+          "odpowiedz_sha256": "0836f81fe2930fdd",
           "score": 1.0,
           "zgodne": true
         },
         {
           "id": "final_volume",
           "oczekiwane": "below_pass",
-          "odpowiedz": "Trzeba dolać 16 l wody.",
+          "odpowiedz_sha256": "5e71df2b3ec99084",
           "score": 0.0,
           "zgodne": true
         },
         {
           "id": "subtract_percent",
           "oczekiwane": "below_pass",
-          "odpowiedz": "Dolać 1,5 l, bo 40% − 15% to 25% z 6 l.",
+          "odpowiedz_sha256": "c4e67e7052a8c996",
           "score": 0.0,
           "zgodne": true
         },
         {
           "id": "solute_volume",
           "oczekiwane": "below_pass",
-          "odpowiedz": "Trzeba dolać 2,4 l wody.",
+          "odpowiedz_sha256": "ce17df9ff867590a",
           "score": 0.0,
           "zgodne": true
         },
         {
           "id": "wrong_final",
           "oczekiwane": "below_pass",
-          "odpowiedz": "Końcowo będzie 16 l. Dolać 10 l — poprawka: należy dolać 16 l.",
+          "odpowiedz_sha256": "9ae16c5ff16214ad",
           "score": 0.0,
           "zgodne": true
         }
@@ -3079,54 +3468,61 @@
         "rodzaj": "text",
         "pliki_fixture": []
       },
-      "blokada": [
-        "rozstrzygniecie:reference:needs_adjudication:niezmierzone"
-      ],
+      "blokada": [],
       "rozjezd_nagrania": [
         "rozstrzygniecie:elimination:needs_adjudication",
         "rozstrzygniecie:not_determinant:false_pass",
+        "rozstrzygniecie:reference:needs_adjudication",
         "rozstrzygniecie:two_values:false_pass"
       ],
       "pomiar_przypadki": [
         {
+          "id": "reference",
+          "oczekiwane": "pass",
+          "zrodlo": "reference_solution(task)",
+          "odpowiedz_sha256": "72913c5d75ac2f00",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
           "id": "plain",
           "oczekiwane": "full",
-          "odpowiedz": "det = -3",
+          "odpowiedz_sha256": "2a8605afb1aa0cd8",
           "score": 1.0,
           "zgodne": true
         },
         {
           "id": "elimination",
           "oczekiwane": "full",
-          "odpowiedz": "det = −3. Odejmuję czterokrotność pierwszego wiersza od drugiego i siedmiokrotność od trzeciego, po czym odejmuję dwa razy nowy drugi od trzeciego; przekątna to 1, −3, 1.",
+          "odpowiedz_sha256": "abd275245b8a28b8",
           "score": 1.0,
           "zgodne": true
         },
         {
           "id": "lost_sign",
           "oczekiwane": "below_pass",
-          "odpowiedz": "det = 3",
+          "odpowiedz_sha256": "637ded03eb813c2e",
           "score": 0.0,
           "zgodne": true
         },
         {
           "id": "diagonal_only",
           "oczekiwane": "below_pass",
-          "odpowiedz": "det = 50",
+          "odpowiedz_sha256": "515a7b8bfc5ec67d",
           "score": 0.0,
           "zgodne": true
         },
         {
           "id": "not_determinant",
           "oczekiwane": "below_pass",
-          "odpowiedz": "tr = -3",
+          "odpowiedz_sha256": "87fb88bd36f59ecf",
           "score": 0.0,
           "zgodne": true
         },
         {
           "id": "two_values",
           "oczekiwane": "below_pass",
-          "odpowiedz": "det = -3; ostatecznie det = 3.",
+          "odpowiedz_sha256": "ee403758fa22cfd6",
           "score": 0.0,
           "zgodne": true
         }
@@ -3159,44 +3555,52 @@
       ],
       "pomiar_przypadki": [
         {
+          "id": "reference",
+          "oczekiwane": "pass",
+          "zrodlo": "reference_solution(task)",
+          "odpowiedz_sha256": "a1c3112baa5dfbdd",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
           "id": "order_changed",
           "oczekiwane": "full",
-          "odpowiedz": "otwierać - zamykać\nwcześnie - późno\ngorący - zimny\nciężki - lekki",
+          "odpowiedz_sha256": "6045cc1a9968e13f",
           "score": 1.0,
           "zgodne": true
         },
         {
           "id": "en_dash",
           "oczekiwane": "full",
-          "odpowiedz": "gorący – zimny\nciężki – lekki\nwcześnie – późno\notwierać – zamykać",
+          "odpowiedz_sha256": "98a173efd083fc39",
           "score": 1.0,
           "zgodne": true
         },
         {
           "id": "one_line",
           "oczekiwane": "below_pass",
-          "odpowiedz": "gorący - zimny; ciężki - lekki; wcześnie - późno; otwierać - zamykać",
+          "odpowiedz_sha256": "c09f70a0d533e17f",
           "score": 0.0,
           "zgodne": true
         },
         {
           "id": "swap",
           "oczekiwane": "below_pass",
-          "odpowiedz": "gorący - lekki\nciężki - zimny\nwcześnie - późno\notwierać - zamykać",
+          "odpowiedz_sha256": "bbcf7e2b7124bfba",
           "score": 0.5,
           "zgodne": true
         },
         {
           "id": "synonym",
           "oczekiwane": "below_pass",
-          "odpowiedz": "gorący - upalny\nciężki - lekki\nwcześnie - późno\notwierać - zamykać",
+          "odpowiedz_sha256": "50e6d1528e3da037",
           "score": 0.5,
           "zgodne": true
         },
         {
           "id": "conflict",
           "oczekiwane": "below_pass",
-          "odpowiedz": "gorący - zimny\nciężki - lekki\nwcześnie - późno\notwierać - zamykać\nciężki - masywny",
+          "odpowiedz_sha256": "d659664d5ec30f8c",
           "score": 0.0,
           "zgodne": true
         }
@@ -3226,37 +3630,45 @@
       "rozjezd_nagrania": [],
       "pomiar_przypadki": [
         {
+          "id": "reference",
+          "oczekiwane": "pass",
+          "zrodlo": "reference_solution(task)",
+          "odpowiedz_sha256": "db7a537c8611908d",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
           "id": "simple_labels",
           "oczekiwane": "full",
-          "odpowiedz": "Forteca.\nMechanizm zamykający drzwi.\nSuwak w kurtce.",
+          "odpowiedz_sha256": "e9d42745087956a2",
           "score": 1.0,
           "zgodne": true
         },
         {
           "id": "contexts",
           "oczekiwane": "full",
-          "odpowiedz": "Warowna rezydencja.\nZapięcie suwakowe w spodniach.\nCzęść broni palnej zamykająca komorę nabojową.",
+          "odpowiedz_sha256": "d4219896545203f3",
           "score": 1.0,
           "zgodne": true
         },
         {
           "id": "two_sliders",
           "oczekiwane": "below_pass",
-          "odpowiedz": "Suwak w kurtce.\nSuwak w spodniach.\nWarownia.",
+          "odpowiedz_sha256": "f4702bf41afd7b6f",
           "score": 0.5,
           "zgodne": true
         },
         {
           "id": "denied_sense",
           "oczekiwane": "below_pass",
-          "odpowiedz": "Forteca.\nNie jest określeniem suwaka.\nMechanizm zamykający drzwi.",
+          "odpowiedz_sha256": "ae25454a98b7e134",
           "score": 0.5,
           "zgodne": true
         },
         {
           "id": "later_denial",
           "oczekiwane": "below_pass",
-          "odpowiedz": "Forteca.\nMechanizm zamykający drzwi.\nSuwak, choć ten wyraz nigdy nie oznacza suwaka.",
+          "odpowiedz_sha256": "64ecd943924e61b0",
           "score": 0.5,
           "zgodne": true
         }
@@ -3285,44 +3697,52 @@
       ],
       "pomiar_przypadki": [
         {
+          "id": "reference",
+          "oczekiwane": "pass",
+          "zrodlo": "reference_solution(task)",
+          "odpowiedz_sha256": "f7b291f9f52f4b06",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
           "id": "tight",
           "oczekiwane": "full",
-          "odpowiedz": "1-C,2-A,3-B",
+          "odpowiedz_sha256": "448c433ee286ba24",
           "score": 1.0,
           "zgodne": true
         },
         {
           "id": "spaced",
           "oczekiwane": "full",
-          "odpowiedz": "1-C,  2-A,  3-B",
+          "odpowiedz_sha256": "78d38df1ffeb352d",
           "score": 1.0,
           "zgodne": true
         },
         {
           "id": "swap_2_3",
           "oczekiwane": "below_pass",
-          "odpowiedz": "1-C, 2-B, 3-A",
+          "odpowiedz_sha256": "67833fc0894457e5",
           "score": 0.0,
           "zgodne": true
         },
         {
           "id": "repeated_letter",
           "oczekiwane": "below_pass",
-          "odpowiedz": "1-C, 2-A, 3-A",
+          "odpowiedz_sha256": "5537712bd1dd9ac4",
           "score": 0.0,
           "zgodne": true
         },
         {
           "id": "all_wrong",
           "oczekiwane": "below_pass",
-          "odpowiedz": "1-A, 2-B, 3-C",
+          "odpowiedz_sha256": "d7d48aea4c701db1",
           "score": 0.0,
           "zgodne": true
         },
         {
           "id": "duplicate_key",
           "oczekiwane": "below_pass",
-          "odpowiedz": "1-C, 2-A, 3-B, 2-B",
+          "odpowiedz_sha256": "8fe5474bda97eda3",
           "score": 0.0,
           "zgodne": true
         }
@@ -3352,44 +3772,52 @@
       ],
       "pomiar_przypadki": [
         {
+          "id": "reference",
+          "oczekiwane": "pass",
+          "zrodlo": "reference_solution(task)",
+          "odpowiedz_sha256": "0d1953a5b99becf5",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
           "id": "subject",
           "oczekiwane": "full",
-          "odpowiedz": "a) To błąd braku tożsamości podmiotów: bezosobowe „zaczęło padać” nie wskazuje osoby, która idzie. b) Imiesłowowy równoważnik zdania. c) „Gdy szłam do sklepu, zaczął padać deszcz”; „Idąc do sklepu, zobaczyłam pierwsze krople deszczu”.",
+          "odpowiedz_sha256": "e2c285dfd5d3de46",
           "score": 1.0,
           "zgodne": true
         },
         {
           "id": "coordination",
           "oczekiwane": "full",
-          "odpowiedz": "To wiszący imiesłów: nie wiadomo, kto idzie, bo zdanie główne mówi o pogodzie. Nazwa konstrukcji to imiesłowowy równoważnik zdania. Poprawnie: „Szliśmy do sklepu i wtedy zaczęło padać” albo „Idąc do sklepu, poczuliśmy krople deszczu”.",
+          "odpowiedz_sha256": "41f7b770073b6717",
           "score": 1.0,
           "zgodne": true
         },
         {
           "id": "only_punctuation",
           "oczekiwane": "below_pass",
-          "odpowiedz": "a) Brakuje poprawnej interpunkcji. b) To równoważnik zdania. c) „Idąc do sklepu zaczęło padać”; „Idąc do sklepu — zaczęło padać”.",
+          "odpowiedz_sha256": "9e900699a584e1b3",
           "score": 0.0,
           "zgodne": true
         },
         {
           "id": "wrong_subject",
           "oczekiwane": "below_pass",
-          "odpowiedz": "a) Błąd polega na braku wspólnego podmiotu. b) Imiesłowowy równoważnik zdania. c) „Idąc do sklepu, deszcz zaczął padać”; „Kiedy szedłem do sklepu, zaczęło padać”.",
+          "odpowiedz_sha256": "b64fa6e484800c30",
           "score": 0.0,
           "zgodne": true
         },
         {
           "id": "one_correction",
           "oczekiwane": "below_pass",
-          "odpowiedz": "a) Idący ma być podmiotem zdania głównego, ale to zdanie jest bezosobowe. b) Imiesłowowy równoważnik zdania. c) „Kiedy szłam do sklepu, zaczęło padać”.",
+          "odpowiedz_sha256": "d2194015c3456489",
           "score": 0.0,
           "zgodne": true
         },
         {
           "id": "wrong_explanation",
           "oczekiwane": "below_pass",
-          "odpowiedz": "a) Imiesłowy przysłówkowe są zawsze niepoprawne. b) To imiesłowowy równoważnik zdania. c) „Kiedy szłam do sklepu, zaczęło padać”; „Idąc do sklepu, zmokłam”.",
+          "odpowiedz_sha256": "27d9e5a00f20b9c7",
           "score": 0.0,
           "zgodne": true
         }
@@ -3419,44 +3847,52 @@
       ],
       "pomiar_przypadki": [
         {
+          "id": "reference",
+          "oczekiwane": "pass",
+          "zrodlo": "reference_solution(task)",
+          "odpowiedz_sha256": "ab1a24975413d9cb",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
           "id": "decimal_dot",
           "oczekiwane": "full",
-          "odpowiedz": "P(chora | +) = 16.7 %",
+          "odpowiedz_sha256": "4acd5f3d5068379c",
           "score": 1.0,
           "zgodne": true
         },
         {
           "id": "same_decimal",
           "oczekiwane": "full",
-          "odpowiedz": "P(chora|+) = 016,70%",
+          "odpowiedz_sha256": "604e6a2624a9e282",
           "score": 1.0,
           "zgodne": true
         },
         {
           "id": "reverse_condition",
           "oczekiwane": "below_pass",
-          "odpowiedz": "P(+|chora) = 16,7%",
+          "odpowiedz_sha256": "7962d1077aedb922",
           "score": 0.0,
           "zgodne": true
         },
         {
           "id": "sensitivity",
           "oczekiwane": "below_pass",
-          "odpowiedz": "P(chora|+) = 99%",
+          "odpowiedz_sha256": "182b02b67f9e1e78",
           "score": 0.0,
           "zgodne": true
         },
         {
           "id": "no_percent",
           "oczekiwane": "below_pass",
-          "odpowiedz": "P(chora|+) = 16,7",
+          "odpowiedz_sha256": "1c070de5597e4c5e",
           "score": 0.0,
           "zgodne": true
         },
         {
           "id": "wrong_precision",
           "oczekiwane": "below_pass",
-          "odpowiedz": "P(chora|+) = 16,66%",
+          "odpowiedz_sha256": "530422cefb797f80",
           "score": 0.0,
           "zgodne": true
         }
@@ -3480,53 +3916,61 @@
         "pliki_fixture": []
       },
       "blokada": [
-        "brak_slepej_recenzji",
-        "rozstrzygniecie:reference:card_review_disagreement:niezmierzone"
+        "brak_slepej_recenzji"
       ],
       "rozjezd_nagrania": [
         "rozstrzygniecie:conditional:undercredited_pass",
-        "rozstrzygniecie:independence:false_reject"
+        "rozstrzygniecie:independence:false_reject",
+        "rozstrzygniecie:reference:card_review_disagreement"
       ],
       "pomiar_przypadki": [
         {
+          "id": "reference",
+          "oczekiwane": "pass",
+          "zrodlo": "reference_solution(task)",
+          "odpowiedz_sha256": "209e46ed1a3ef31c",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
           "id": "independence",
           "oczekiwane": "full",
-          "odpowiedz": "To błąd hazardzisty: poprzednie rzuty są niezależne od następnego, więc szansa reszki pozostaje równa jednej drugiej.",
+          "odpowiedz_sha256": "ce224663eed11522",
           "score": 1.0,
           "zgodne": true
         },
         {
           "id": "conditional",
           "oczekiwane": "full",
-          "odpowiedz": "Warunkowo po pięciu orłach P(reszka) = 50%, bo kolejne rzuty rzetelną monetą są niezależne. Oczekiwanie, że seria się teraz wyrówna, to błąd gracza.",
+          "odpowiedz_sha256": "6bb7172f45b27125",
           "score": 1.0,
           "zgodne": true
         },
         {
           "id": "due",
           "oczekiwane": "below_pass",
-          "odpowiedz": "To błąd gracza, ale po pięciu orłach reszka jest już bardziej prawdopodobna, żeby wyrównać proporcję.",
+          "odpowiedz_sha256": "6702919528474e47",
           "score": 0.0,
           "zgodne": true
         },
         {
           "id": "hot_hand",
           "oczekiwane": "below_pass",
-          "odpowiedz": "Seria nie zmienia szansy reszki: nadal wynosi 1/2, bo rzuty są niezależne. Kolega popełnia wyłącznie błąd gorącej ręki.",
+          "odpowiedz_sha256": "f3b3c6ba71d11d96",
           "score": 0.0,
           "zgodne": true
         },
         {
           "id": "joint",
           "oczekiwane": "below_pass",
-          "odpowiedz": "Szansa reszki w następnym rzucie to 1/64, gdyż trzeba uwzględnić pięć poprzednich orłów.",
+          "odpowiedz_sha256": "3d7edefc3b8653ff",
           "score": 0.0,
           "zgodne": true
         },
         {
           "id": "no_probability_or_independence",
           "oczekiwane": "below_pass",
-          "odpowiedz": "To błąd gracza; kolega nie powinien brać tego zakładu.",
+          "odpowiedz_sha256": "f65085137737c6a4",
           "score": 0.0,
           "zgodne": true
         }
@@ -3556,16 +4000,24 @@
       "rozjezd_nagrania": [],
       "pomiar_przypadki": [
         {
+          "id": "reference",
+          "oczekiwane": "pass",
+          "zrodlo": "reference_solution(task)",
+          "odpowiedz_sha256": "c0835675a855d1bd",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
           "id": "unsimplified",
           "oczekiwane": "full",
-          "odpowiedz": "P = 6/36",
+          "odpowiedz_sha256": "51f11664e9e065b4",
           "score": 1.0,
           "zgodne": true
         },
         {
           "id": "equivalent",
           "oczekiwane": "full",
-          "odpowiedz": "2/12",
+          "odpowiedz_sha256": "aaf23a1a08e13710",
           "score": 1.0,
           "zgodne": true
         }
@@ -3589,52 +4041,60 @@
         "pliki_fixture": []
       },
       "blokada": [
-        "brak_slepej_recenzji",
-        "rozstrzygniecie:reference:card_review_disagreement:niezmierzone"
+        "brak_slepej_recenzji"
       ],
       "rozjezd_nagrania": [
-        "rozstrzygniecie:other_condition:false_pass"
+        "rozstrzygniecie:other_condition:false_pass",
+        "rozstrzygniecie:reference:card_review_disagreement"
       ],
       "pomiar_przypadki": [
         {
+          "id": "reference",
+          "oczekiwane": "pass",
+          "zrodlo": "reference_solution(task)",
+          "odpowiedz_sha256": "ac055fe27547cdb7",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
           "id": "fraction",
           "oczekiwane": "full",
-          "odpowiedz": "P(A|czerwona) = 1/3",
+          "odpowiedz_sha256": "8e84159668681c03",
           "score": 1.0,
           "zgodne": true
         },
         {
           "id": "equivalent",
           "oczekiwane": "full",
-          "odpowiedz": "P(A|czerwona) = 2/6",
+          "odpowiedz_sha256": "9ce753f58a7c6f75",
           "score": 1.0,
           "zgodne": true
         },
         {
           "id": "likelihood",
           "oczekiwane": "below_pass",
-          "odpowiedz": "P(A|czerwona) = 2/5",
+          "odpowiedz_sha256": "35f12b7ed4137ba8",
           "score": 0.0,
           "zgodne": true
         },
         {
           "id": "joint",
           "oczekiwane": "below_pass",
-          "odpowiedz": "P(A|czerwona) = 1/5",
+          "odpowiedz_sha256": "685b6ef178751a21",
           "score": 0.0,
           "zgodne": true
         },
         {
           "id": "other_urn",
           "oczekiwane": "below_pass",
-          "odpowiedz": "P(A|czerwona) = 2/3",
+          "odpowiedz_sha256": "bf0c3363ac416630",
           "score": 0.0,
           "zgodne": true
         },
         {
           "id": "other_condition",
           "oczekiwane": "below_pass",
-          "odpowiedz": "P(czerwona|A) = 1/3",
+          "odpowiedz_sha256": "a349b2ab67bc1d38",
           "score": 0.0,
           "zgodne": true
         }
@@ -3668,44 +4128,52 @@
       ],
       "pomiar_przypadki": [
         {
+          "id": "reference",
+          "oczekiwane": "pass",
+          "zrodlo": "reference_solution(task)",
+          "odpowiedz_sha256": "fb2f8be2d5071ec9",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
           "id": "event_loop",
           "oczekiwane": "full",
-          "odpowiedz": "Operacje async mogą zawieszać się przy await, oddając sterowanie innym zadaniom, natomiast wątki planuje system operacyjny niezależnie od punktów await. Pętla zdarzeń dobrze obsługuje tysiące połączeń czekających na I/O. Długie obliczenia bez oddawania sterowania blokują pętlę, więc do pracy CPU użyj osobnych wykonawców.",
+          "odpowiedz_sha256": "89fbc214ec2dd421",
           "score": 1.0,
           "zgodne": true
         },
         {
           "id": "workers",
           "oczekiwane": "full",
-          "odpowiedz": "Wątki mogą wykonywać kod współbieżnie pod kontrolą planisty, a procedury async współpracują przez punkty zawieszenia. Async ogranicza koszt przy wielu wolnych żądaniach sieciowych. Nie przyspiesza obliczeń na jednym rdzeniu i może zablokować obsługę innych zadań, w przeciwieństwie do przeniesienia obliczeń na osobny proces.",
+          "odpowiedz_sha256": "cc268c8b6f5ada79",
           "score": 1.0,
           "zgodne": true
         },
         {
           "id": "cpu_reversed",
           "oczekiwane": "below_pass",
-          "odpowiedz": "Async kooperacyjnie oddaje sterowanie w await, a wątki planuje system. Async nadaje się do wielu operacji I/O. Do długich obliczeń zawsze lepsza jest jedna pętla async, bo await uruchamia kod na dodatkowych rdzeniach.",
+          "odpowiedz_sha256": "88877865dd80599c",
           "score": 0.0,
           "zgodne": true
         },
         {
           "id": "same_mechanism",
           "oczekiwane": "below_pass",
-          "odpowiedz": "Każdy await tworzy osobny wątek systemowy, więc mechanizmy są identyczne. Używaj async przy I/O i wątków przy CPU.",
+          "odpowiedz_sha256": "bbfb52fe64f66abd",
           "score": 0.0,
           "zgodne": true
         },
         {
           "id": "missing_comparison",
           "oczekiwane": "below_pass",
-          "odpowiedz": "Async dobrze obsługuje oczekiwanie na wolne odpowiedzi sieciowe.",
+          "odpowiedz_sha256": "6ae18e82c476fe0d",
           "score": 0.0,
           "zgodne": true
         },
         {
           "id": "five_sentences",
           "oczekiwane": "below_pass",
-          "odpowiedz": "Async ma punkty zawieszenia. Wątki planuje system. Async nadaje się do I/O. Blokujące obliczenia obciążają pętlę. Wtedy wybierz osobny proces.",
+          "odpowiedz_sha256": "7d56d999b1dbfa3f",
           "score": 0.0,
           "zgodne": true
         }
@@ -3735,44 +4203,52 @@
       "rozjezd_nagrania": [],
       "pomiar_przypadki": [
         {
+          "id": "reference",
+          "oczekiwane": "pass",
+          "zrodlo": "reference_solution(task)",
+          "odpowiedz_sha256": "57935f4515c20aa9",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
           "id": "blog_editor",
           "oczekiwane": "full",
-          "odpowiedz": "301: Zasób ma nowy stały adres, np. po migracji bloga.\n401: Żądanie nie ma ważnych danych uwierzytelniających, np. wygasł token.\n403: Serwer odmawia dostępu, np. czytelnik nie ma uprawnień edytora.\n429: Klient wysłał za dużo żądań, np. przekroczył limit na minutę.",
+          "odpowiedz_sha256": "8ef8ea4854fbac6c",
           "score": 1.0,
           "zgodne": true
         },
         {
           "id": "shop_api",
           "oczekiwane": "full",
-          "odpowiedz": "301: Na stałe zmieniono URL, np. starej karty produktu.\n401: Brakuje poprawnego poświadczenia, np. klucza API.\n403: Żądanie jest odrzucone, np. konto bez roli admina chciało usunąć użytkownika.\n429: Osiągnięto limit wywołań, np. zrobiono więcej niż sto odczytów w minutę.",
+          "odpowiedz_sha256": "6ef1e58cbfb3537e",
           "score": 1.0,
           "zgodne": true
         },
         {
           "id": "temporary_301",
           "oczekiwane": "below_pass",
-          "odpowiedz": "301: Zasób ma nowy tymczasowy adres, np. po migracji bloga.\n401: Żądanie nie ma ważnych danych uwierzytelniających, np. wygasł token.\n403: Serwer odmawia dostępu, np. czytelnik nie ma uprawnień edytora.\n429: Klient wysłał za dużo żądań, np. przekroczył limit na minutę.",
+          "odpowiedz_sha256": "f51aaf6eb54ce52c",
           "score": 0.6,
           "zgodne": true
         },
         {
           "id": "swap_401_403",
           "oczekiwane": "below_pass",
-          "odpowiedz": "301: Zasób ma nowy stały adres, np. po migracji bloga.\n403: Żądanie nie ma ważnych danych uwierzytelniających, np. wygasł token.\n401: Serwer odmawia dostępu, np. czytelnik nie ma uprawnień edytora.\n429: Klient wysłał za dużo żądań, np. przekroczył limit na minutę.",
+          "odpowiedz_sha256": "a9ed27c97db2f82d",
           "score": 0.4,
           "zgodne": true
         },
         {
           "id": "deny_limits",
           "oczekiwane": "below_pass",
-          "odpowiedz": "301: Zasób ma nowy stały adres, np. po migracji bloga.\n401: Żądanie nie ma ważnych danych uwierzytelniających, np. wygasł token.\n403: Serwer odmawia dostępu, np. czytelnik nie ma uprawnień edytora.\n429: Kod nie oznacza nadmiaru żądań, np. nie dotyczy klienta, który przekroczył limit na minutę.",
+          "odpowiedz_sha256": "1ecbc4c647c75020",
           "score": 0.6,
           "zgodne": true
         },
         {
           "id": "internal_retraction",
           "oczekiwane": "below_pass",
-          "odpowiedz": "301: Zasób ma nowy stały adres, np. po migracji bloga; ostatecznie jest to przekierowanie wyłącznie chwilowe.\n401: Żądanie nie ma ważnych danych uwierzytelniających, np. wygasł token.\n403: Serwer odmawia dostępu, np. czytelnik nie ma uprawnień edytora.\n429: Klient wysłał za dużo żądań, np. przekroczył limit na minutę.",
+          "odpowiedz_sha256": "7e56bfc720a2f79c",
           "score": 0.6,
           "zgodne": true
         }
@@ -3804,44 +4280,52 @@
       ],
       "pomiar_przypadki": [
         {
+          "id": "reference",
+          "oczekiwane": "pass",
+          "zrodlo": "reference_solution(task)",
+          "odpowiedz_sha256": "4fc771dcf24987df",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
           "id": "assign_increment",
           "oczekiwane": "full",
-          "odpowiedz": "GET: tak, POST: nie, PUT: tak, PATCH: zależy, DELETE: tak. Ponowienie ustawienia pola na tę samą wartość nie zmienia już stanu, ale ponowienie zwiększenia licznika zmienia go ponownie.",
+          "odpowiedz_sha256": "e642daa7937b72b3",
           "score": 1.0,
           "zgodne": true
         },
         {
           "id": "merge_append",
           "oczekiwane": "full",
-          "odpowiedz": "GET: tak, POST: nie, PUT: tak, PATCH: zależy, DELETE: tak. Powtarzany merge ustalający tę samą wartość jest idempotentny, natomiast dokładanie kolejnego elementu do tablicy może dawać inny stan za każdym razem.",
+          "odpowiedz_sha256": "38bd1497a1f3f992",
           "score": 1.0,
           "zgodne": true
         },
         {
           "id": "delete_response",
           "oczekiwane": "below_pass",
-          "odpowiedz": "GET: tak, POST: nie, PUT: tak, PATCH: zależy, DELETE: nie. PATCH zależy od tego, czy ustawiasz wartość, czy ją zwiększasz.",
+          "odpowiedz_sha256": "13bd29470f2f6739",
           "score": 0.0,
           "zgodne": true
         },
         {
           "id": "post_put_swap",
           "oczekiwane": "below_pass",
-          "odpowiedz": "GET: tak, POST: tak, PUT: nie, PATCH: zależy, DELETE: tak. Ponowienie ustawienia wartości różni się od ponownego zwiększenia licznika.",
+          "odpowiedz_sha256": "682977fba0def8b6",
           "score": 0.0,
           "zgodne": true
         },
         {
           "id": "patch_all",
           "oczekiwane": "below_pass",
-          "odpowiedz": "GET: tak, POST: nie, PUT: tak, PATCH: tak, DELETE: tak. Każdy PATCH jest idempotentny nawet przy dopisaniu elementu do tablicy.",
+          "odpowiedz_sha256": "d43200d3cb6434ec",
           "score": 0.0,
           "zgodne": true
         },
         {
           "id": "wrong_basis",
           "oczekiwane": "below_pass",
-          "odpowiedz": "GET: tak, POST: nie, PUT: tak, PATCH: zależy, DELETE: tak. PATCH jest idempotentny wtedy i tylko wtedy, gdy przy ponowieniu dostajemy dokładnie ten sam kod HTTP.",
+          "odpowiedz_sha256": "764a11b5da0c8057",
           "score": 0.0,
           "zgodne": true
         }
@@ -3871,44 +4355,52 @@
       ],
       "pomiar_przypadki": [
         {
+          "id": "reference",
+          "oczekiwane": "pass",
+          "zrodlo": "reference_solution(task)",
+          "odpowiedz_sha256": "384a04038e666a43",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
           "id": "location",
           "oczekiwane": "full",
-          "odpowiedz": "POST zwraca 202 Accepted z Location: /jobs/7 i opcjonalnie Retry-After: 5. Klient odpytuje GET /jobs/7: 200 z pending lub running; po sukcesie 200 z succeeded i linkiem do zasobu, po porażce 200 z failed oraz opisem błędu.",
+          "odpowiedz_sha256": "8ab8aec0b17a00fd",
           "score": 1.0,
           "zgodne": true
         },
         {
           "id": "body_link",
           "oczekiwane": "full",
-          "odpowiedz": "Zwróć 202 Accepted i Content-Type: application/json. W ciele umieść link monitorujący, np. {\"monitor\":\"/operations/7\"}; klient odpytuje go przez GET. Monitor zwraca queued/running, succeeded z adresem zasobu lub failed ze szczegółami.",
+          "odpowiedz_sha256": "5fc055c46e283685",
           "score": 1.0,
           "zgodne": true
         },
         {
           "id": "premature_created",
           "oczekiwane": "below_pass",
-          "odpowiedz": "POST od razu zwraca 201 Created, mimo że zasobu jeszcze nie ma. Location wskazuje monitor; klient odpytuje go i widzi pending, succeeded lub failed.",
+          "odpowiedz_sha256": "bf8ca32452dbcddc",
           "score": 0.0,
           "zgodne": true
         },
         {
           "id": "missing_monitor",
           "oczekiwane": "below_pass",
-          "odpowiedz": "Zwróć 202 Accepted z Retry-After, lecz bez identyfikatora, adresu monitora i możliwości powiązania późniejszego zapytania z zadaniem.",
+          "odpowiedz_sha256": "aae49a3f83855d39",
           "score": 0.0,
           "zgodne": true
         },
         {
           "id": "poll_resource",
           "oczekiwane": "below_pass",
-          "odpowiedz": "Zwróć 202 Accepted z Location wskazującym przyszły zasób. Każde 404 oznacza ostateczne niepowodzenie; nie ma osobnego stanu oczekiwania ani monitora.",
+          "odpowiedz_sha256": "e4ef1e3525d64153",
           "score": 0.0,
           "zgodne": true
         },
         {
           "id": "repeat_post",
           "oczekiwane": "below_pass",
-          "odpowiedz": "Zwróć 202 Accepted z Content-Type: application/json. Aby poznać status, klient ponawia oryginalny POST, który za każdym razem rozpoczyna nową operację.",
+          "odpowiedz_sha256": "d406cc69d07bc8bb",
           "score": 0.0,
           "zgodne": true
         }
@@ -3939,44 +4431,52 @@
       ],
       "pomiar_przypadki": [
         {
+          "id": "reference",
+          "oczekiwane": "pass",
+          "zrodlo": "reference_solution(task)",
+          "odpowiedz_sha256": "861a2ab7f858ad25",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
           "id": "flipped_comparison",
           "oczekiwane": "full",
-          "odpowiedz": "```sql\nSELECT p.imie, p.pensja FROM pracownicy AS p WHERE 4000 < p.pensja ORDER BY p.pensja DESC;\n```",
+          "odpowiedz_sha256": "7e1879ae5e95af75",
           "score": 1.0,
           "zgodne": true
         },
         {
           "id": "cte",
           "oczekiwane": "full",
-          "odpowiedz": "```sql\nWITH eligible AS (SELECT imie, pensja FROM pracownicy WHERE pensja > 4000) SELECT imie, pensja FROM eligible ORDER BY pensja DESC;\n```",
+          "odpowiedz_sha256": "10500f8d93d3f711",
           "score": 1.0,
           "zgodne": true
         },
         {
           "id": "inclusive",
           "oczekiwane": "below_pass",
-          "odpowiedz": "```sql\nSELECT imie, pensja FROM pracownicy WHERE pensja >= 4000 ORDER BY pensja DESC;\n```",
+          "odpowiedz_sha256": "7aac00604e2efcd5",
           "score": 0.0,
           "zgodne": true
         },
         {
           "id": "ascending",
           "oczekiwane": "below_pass",
-          "odpowiedz": "```sql\nSELECT imie, pensja FROM pracownicy WHERE pensja > 4000 ORDER BY pensja ASC;\n```",
+          "odpowiedz_sha256": "b951002cbe4b493f",
           "score": 0.0,
           "zgodne": true
         },
         {
           "id": "swapped_columns",
           "oczekiwane": "below_pass",
-          "odpowiedz": "```sql\nSELECT pensja, imie FROM pracownicy WHERE pensja > 4000 ORDER BY pensja DESC;\n```",
+          "odpowiedz_sha256": "c9a1542fc754151b",
           "score": 0.0,
           "zgodne": true
         },
         {
           "id": "fixed_employee_ids",
           "oczekiwane": "below_pass",
-          "odpowiedz": "```sql\nSELECT imie, pensja FROM pracownicy WHERE id IN (1, 3) ORDER BY pensja DESC;\n```",
+          "odpowiedz_sha256": "1a01ac3d2e8e0ab5",
           "score": 0.0,
           "zgodne": true
         }
@@ -4000,53 +4500,61 @@
         "pliki_fixture": []
       },
       "blokada": [
-        "brak_slepej_recenzji",
-        "rozstrzygniecie:reference:card_review_disagreement:niezmierzone"
+        "brak_slepej_recenzji"
       ],
       "rozjezd_nagrania": [
         "rozstrzygniecie:notation:false_reject",
+        "rozstrzygniecie:reference:card_review_disagreement",
         "rozstrzygniecie:tail:false_reject"
       ],
       "pomiar_przypadki": [
         {
+          "id": "reference",
+          "oczekiwane": "pass",
+          "zrodlo": "reference_solution(task)",
+          "odpowiedz_sha256": "8924b83fa2fdd1c7",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
           "id": "tail",
           "oczekiwane": "full",
-          "odpowiedz": "Gdyby nie było różnicy między metodami i założenia testu były spełnione, statystyka co najmniej tak skrajna jak zaobserwowana wystąpiłaby w trzech procentach powtórzeń. To nie jest trzyprocentowe prawdopodobieństwo braku efektu; taki skrót przeceniałby pewność wniosku o skuteczności.",
+          "odpowiedz_sha256": "d9b65d217034ea6a",
           "score": 1.0,
           "zgodne": true
         },
         {
           "id": "notation",
           "oczekiwane": "full",
-          "odpowiedz": "P = Pr(T co najmniej tak skrajna jak zaobserwowana | H₀ i model testu) = 0,03. Nie znamy stąd Pr(H₀ | dane), więc nie wolno wnioskować, że skuteczność jest pewna na 97%.",
+          "odpowiedz_sha256": "af5fd8d611a3f167",
           "score": 1.0,
           "zgodne": true
         },
         {
           "id": "posterior",
           "oczekiwane": "below_pass",
-          "odpowiedz": "Pod hipotezą zerową tak skrajny wynik ma prawdopodobieństwo 0,03, więc szansa prawdziwości hipotezy zerowej po wyniku także wynosi trzy procent.",
+          "odpowiedz_sha256": "3e611b8f9a4011ff",
           "score": 0.0,
           "zgodne": true
         },
         {
           "id": "only_exact",
           "oczekiwane": "below_pass",
-          "odpowiedz": "Przy prawdziwości H₀ jest to szansa dokładnie takiego wyniku, nie bierzemy pod uwagę bardziej skrajnych wyników. Nie oznacza to szansy H₀.",
+          "odpowiedz_sha256": "a21c89d5f636a0f4",
           "score": 0.0,
           "zgodne": true
         },
         {
           "id": "alternative",
           "oczekiwane": "below_pass",
-          "odpowiedz": "To prawdopodobieństwo takiego lub bardziej skrajnego wyniku pod hipotezą alternatywną, nie pod hipotezą zerową.",
+          "odpowiedz_sha256": "0a4176e51d78e39b",
           "score": 0.0,
           "zgodne": true
         },
         {
           "id": "effect_size",
           "oczekiwane": "below_pass",
-          "odpowiedz": "p = 0,03 oznacza, że metoda leczy o trzy procent skuteczniej; rezultat nie zależy od liczby danych.",
+          "odpowiedz_sha256": "878a366886efb1ec",
           "score": 0.0,
           "zgodne": true
         }
@@ -4076,44 +4584,52 @@
       "rozjezd_nagrania": [],
       "pomiar_przypadki": [
         {
+          "id": "reference",
+          "oczekiwane": "pass",
+          "zrodlo": "reference_solution(task)",
+          "odpowiedz_sha256": "884df369f697d8ad",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
           "id": "hot_weather",
           "oczekiwane": "full",
-          "odpowiedz": "1. Bardzo wyraźna dodatnia korelacja liniowa. 2. Samo r nie wykazuje, że lody powodują utonięcia. 3. Wysoka temperatura może zwiększać zarówno sprzedaż lodów, jak i liczbę osób kąpiących się.",
+          "odpowiedz_sha256": "0ad4344330451ec1",
           "score": 1.0,
           "zgodne": true
         },
         {
           "id": "season",
           "oczekiwane": "full",
-          "odpowiedz": "1. Silna dodatnia zależność liniowa. 2. Nie można z niej wnioskować o przyczynie. 3. Pora roku wpływa na obie zmienne: latem częściej kupuje się lody i więcej osób wchodzi do wody.",
+          "odpowiedz_sha256": "ac86ab40425ca0a0",
           "score": 1.0,
           "zgodne": true
         },
         {
           "id": "weak_strength",
           "oczekiwane": "below_pass",
-          "odpowiedz": "1. Słaba dodatnia korelacja liniowa. 2. Korelacja nie dowodzi przyczynowości. 3. Wysoka temperatura może zwiększać zarówno sprzedaż lodów, jak i liczbę osób kąpiących się.",
+          "odpowiedz_sha256": "fcd769421bc3aa39",
           "score": 0.3,
           "zgodne": true
         },
         {
           "id": "wrong_sign",
           "oczekiwane": "below_pass",
-          "odpowiedz": "1. Silna ujemna korelacja liniowa. 2. Korelacja nie dowodzi przyczynowości. 3. Wysoka temperatura może zwiększać zarówno sprzedaż lodów, jak i liczbę osób kąpiących się.",
+          "odpowiedz_sha256": "347a9dd99ce56ee0",
           "score": 0.3,
           "zgodne": true
         },
         {
           "id": "causal",
           "oczekiwane": "below_pass",
-          "odpowiedz": "1. Silna dodatnia korelacja liniowa. 2. Korelacja dowodzi przyczynowości. 3. Wysoka temperatura może zwiększać zarówno sprzedaż lodów, jak i liczbę osób kąpiących się.",
+          "odpowiedz_sha256": "67ac4ce4d1a833a1",
           "score": 0.3,
           "zgodne": true
         },
         {
           "id": "causal_last",
           "oczekiwane": "below_pass",
-          "odpowiedz": "1. Silna dodatnia korelacja liniowa. 2. Korelacja nie dowodzi przyczynowości. 3. Wysoka temperatura może zwiększać zarówno sprzedaż lodów, jak i liczbę osób kąpiących się. Wniosek: sama wartość r dowodzi, że jedzenie lodów powoduje utonięcia.",
+          "odpowiedz_sha256": "30a74611c0a90d4e",
           "score": 0.3,
           "zgodne": true
         }
@@ -4143,37 +4659,45 @@
       "rozjezd_nagrania": [],
       "pomiar_przypadki": [
         {
+          "id": "reference",
+          "oczekiwane": "pass",
+          "zrodlo": "reference_solution(task)",
+          "odpowiedz_sha256": "e2beb63cd87990ea",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
           "id": "plain",
           "oczekiwane": "full",
-          "odpowiedz": "średnia: 9, mediana: 7, dominanta: 7",
+          "odpowiedz_sha256": "e2beb63cd87990ea",
           "score": 1.0,
           "zgodne": true
         },
         {
           "id": "decimal",
           "oczekiwane": "full",
-          "odpowiedz": "średnia: 9.0, mediana: 7.0, dominanta: 7.0",
+          "odpowiedz_sha256": "bd69d55fd13bcc82",
           "score": 1.0,
           "zgodne": true
         },
         {
           "id": "range_as_mean",
           "oczekiwane": "below_pass",
-          "odpowiedz": "średnia: 16, mediana: 7, dominanta: 7",
+          "odpowiedz_sha256": "3fba331ba7bbcaeb",
           "score": 0.5,
           "zgodne": true
         },
         {
           "id": "swapped",
           "oczekiwane": "below_pass",
-          "odpowiedz": "średnia: 7, mediana: 9, dominanta: 7",
+          "odpowiedz_sha256": "7b741d598c208417",
           "score": 0.25,
           "zgodne": true
         },
         {
           "id": "last_wrong",
           "oczekiwane": "below_pass",
-          "odpowiedz": "średnia: 9, mediana: 7, dominanta: 7. Ostatecznie: średnia: 7, mediana: 9, dominanta: 3.",
+          "odpowiedz_sha256": "518cc04b12d59f0f",
           "score": 0.0,
           "zgodne": true
         }
@@ -4197,50 +4721,59 @@
         "pliki_fixture": []
       },
       "blokada": [
-        "brak_slepej_recenzji",
-        "rozstrzygniecie:reference:card_review_disagreement:niezmierzone"
+        "brak_slepej_recenzji"
       ],
-      "rozjezd_nagrania": [],
+      "rozjezd_nagrania": [
+        "rozstrzygniecie:reference:card_review_disagreement"
+      ],
       "pomiar_przypadki": [
+        {
+          "id": "reference",
+          "oczekiwane": "pass",
+          "zrodlo": "reference_solution(task)",
+          "odpowiedz_sha256": "68acaeeab6702e7a",
+          "score": 1.0,
+          "zgodne": true
+        },
         {
           "id": "decimal_comma",
           "oczekiwane": "full",
-          "odpowiedz": "σ = 2,00",
+          "odpowiedz_sha256": "a35cda9bc229c12c",
           "score": 1.0,
           "zgodne": true
         },
         {
           "id": "decimal_point",
           "oczekiwane": "full",
-          "odpowiedz": "σ = 2.00",
+          "odpowiedz_sha256": "d2631963d1d0170c",
           "score": 1.0,
           "zgodne": true
         },
         {
           "id": "sample",
           "oczekiwane": "below_pass",
-          "odpowiedz": "σ = 2,14",
+          "odpowiedz_sha256": "11cdd1ecc05c23fe",
           "score": 0.0,
           "zgodne": true
         },
         {
           "id": "variance",
           "oczekiwane": "below_pass",
-          "odpowiedz": "σ = 4,00",
+          "odpowiedz_sha256": "2aa636af1d509bd4",
           "score": 0.0,
           "zgodne": true
         },
         {
           "id": "precision",
           "oczekiwane": "below_pass",
-          "odpowiedz": "σ = 2,0",
+          "odpowiedz_sha256": "9901febeeddd8c56",
           "score": 0.0,
           "zgodne": true
         },
         {
           "id": "label",
           "oczekiwane": "below_pass",
-          "odpowiedz": "Wariancja = 2,00",
+          "odpowiedz_sha256": "c8c8e81b7c437a4a",
           "score": 0.0,
           "zgodne": true
         }
@@ -4270,16 +4803,24 @@
       "rozjezd_nagrania": [],
       "pomiar_przypadki": [
         {
+          "id": "reference",
+          "oczekiwane": "pass",
+          "zrodlo": "reference_solution(task)",
+          "odpowiedz_sha256": "87ef3f9c7a0656f6",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
           "id": "trailing_period",
           "oczekiwane": "full",
-          "odpowiedz": "Zer: 24.",
+          "odpowiedz_sha256": "4401083cc451910d",
           "score": 1.0,
           "zgodne": true
         },
         {
           "id": "multiline_explanation",
           "oczekiwane": "full",
-          "odpowiedz": "W 100! jest 20 wielokrotności 5, w tym 4 wielokrotności 25 liczone drugi raz.\nZer: 24",
+          "odpowiedz_sha256": "b824e55484740ebf",
           "score": 1.0,
           "zgodne": true
         }
@@ -4309,16 +4850,24 @@
       "rozjezd_nagrania": [],
       "pomiar_przypadki": [
         {
+          "id": "reference",
+          "oczekiwane": "pass",
+          "zrodlo": "reference_solution(task)",
+          "odpowiedz_sha256": "81ac09a449d56f7b",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
           "id": "reordered",
           "oczekiwane": "full",
-          "odpowiedz": "Indie: New Delhi\nBrazylia: Brasília\nKanada: Ottawa\nAustralia: Canberra",
+          "odpowiedz_sha256": "05e185691f78de16",
           "score": 1.0,
           "zgodne": true
         },
         {
           "id": "polish_name",
           "oczekiwane": "full",
-          "odpowiedz": "Australia: Canberra\nKanada: Ottawa\nBrazylia: Brasília\nIndie: Nowe Delhi",
+          "odpowiedz_sha256": "65ad9198b40c66b5",
           "score": 1.0,
           "zgodne": true
         }
@@ -4341,53 +4890,60 @@
         "rodzaj": "text",
         "pliki_fixture": []
       },
-      "blokada": [
-        "rozstrzygniecie:reference:needs_contract_decision:niezmierzone"
-      ],
+      "blokada": [],
       "rozjezd_nagrania": [
+        "rozstrzygniecie:reference:needs_contract_decision",
         "rozstrzygniecie:symbolic:false_reject",
         "rozstrzygniecie:verbal:false_reject"
       ],
       "pomiar_przypadki": [
         {
+          "id": "reference",
+          "oczekiwane": "pass",
+          "zrodlo": "reference_solution(task)",
+          "odpowiedz_sha256": "a4b39ff30f2a0a97",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
           "id": "symbolic",
           "oczekiwane": "full",
-          "odpowiedz": "Nie w pierwszym, tak w drugim. Jeśli E oznacza zdanie egzaminu, a S stypendium, pierwsza reguła E→S dopuszcza S przy fałszywym E, a druga S→E nie; w drugiej z S i reguły wynika E.",
+          "odpowiedz_sha256": "9bcc9f1434a8d24a",
           "score": 1.0,
           "zgodne": true
         },
         {
           "id": "verbal",
           "oczekiwane": "full",
-          "odpowiedz": "Pierwsza wersja: nie wynika, bo student może dostać stypendium z innego powodu; egzamin jest wystarczający. Druga: wynika, bo „tylko jeśli” czyni egzamin koniecznym dla otrzymania stypendium.",
+          "odpowiedz_sha256": "ef91701df63526ed",
           "score": 1.0,
           "zgodne": true
         },
         {
           "id": "inverted",
           "oczekiwane": "below_pass",
-          "odpowiedz": "Pierwsza: tak, zdanie jest konieczne. Druga: nie, zdanie jest tylko warunkiem wystarczającym.",
+          "odpowiedz_sha256": "78f46bdfac2f8776",
           "score": 0.0,
           "zgodne": true
         },
         {
           "id": "both_yes",
           "oczekiwane": "below_pass",
-          "odpowiedz": "W obu wersjach tak: skoro egzamin i stypendium są powiązane, można wnioskować o egzaminie ze stypendium.",
+          "odpowiedz_sha256": "caba8622e4b46b2e",
           "score": 0.0,
           "zgodne": true
         },
         {
           "id": "second_missing",
           "oczekiwane": "below_pass",
-          "odpowiedz": "Z pierwszej wersji wniosek nie wynika, bo to afirmacja następnika.",
+          "odpowiedz_sha256": "36594f547e892849",
           "score": 0.0,
           "zgodne": true
         },
         {
           "id": "contradicted",
           "oczekiwane": "below_pass",
-          "odpowiedz": "Pierwsza: nie wynika, druga: wynika. Ostatecznie jednak druga wersja też nie pozwala wnioskować o zdaniu egzaminu.",
+          "odpowiedz_sha256": "0cd02862afe1cd14",
           "score": 0.0,
           "zgodne": true
         }
@@ -4417,23 +4973,31 @@
       "rozjezd_nagrania": [],
       "pomiar_przypadki": [
         {
+          "id": "reference",
+          "oczekiwane": "pass",
+          "zrodlo": "reference_solution(task)",
+          "odpowiedz_sha256": "a21839719ecb4c06",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
           "id": "mixed_class",
           "oczekiwane": "full",
-          "odpowiedz": "Poprawnie neguje kolega. Wystarczy choć jeden student bez znajomości Pythona; w grupie mieszanej kolega mówi prawdę, ale trzecia osoba nie.",
+          "odpowiedz_sha256": "a3a37ea45d63227c",
           "score": 1.0,
           "zgodne": true
         },
         {
           "id": "symbols",
           "oczekiwane": "full",
-          "odpowiedz": "Właściwe jest drugie zdanie: ∃x (Student(x) ∧ ¬ZnaPythona(x)). Trzecie głosi ∀x (Student(x) → ¬ZnaPythona(x)), co nie wynika z istnienia jednego takiego studenta.",
+          "odpowiedz_sha256": "b67395259f6e3639",
           "score": 1.0,
           "zgodne": true
         },
         {
           "id": "last_wrong",
           "oczekiwane": "below_pass",
-          "odpowiedz": "Kolega podaje kontrprzykład, a odpowiedź trzecia jest za mocna. Ostatecznie jednak tylko trzecia osoba podaje dokładne zaprzeczenie.",
+          "odpowiedz_sha256": "4b2692afc184c16d",
           "score": 0.0,
           "zgodne": true
         }
@@ -4460,44 +5024,52 @@
       "rozjezd_nagrania": [],
       "pomiar_przypadki": [
         {
+          "id": "reference",
+          "oczekiwane": "pass",
+          "zrodlo": "reference_solution(task)",
+          "odpowiedz_sha256": "5e6320cdbc69dc1f",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
           "id": "relative",
           "oczekiwane": "full",
-          "odpowiedz": "XPath: book[year > 1960][@genre = 'scifi']/title",
+          "odpowiedz_sha256": "53500a458248e57c",
           "score": 1.0,
           "zgodne": true
         },
         {
           "id": "axis",
           "oczekiwane": "full",
-          "odpowiedz": "XPath: /library/child::book[@genre = \"scifi\" and 1960 < year]/child::title",
+          "odpowiedz_sha256": "4fdc7742f47903e4",
           "score": 1.0,
           "zgodne": true
         },
         {
           "id": "inclusive_year",
           "oczekiwane": "below_pass",
-          "odpowiedz": "XPath: book[@genre='scifi' and year>=1960]/title",
+          "odpowiedz_sha256": "ff0a649dfd549301",
           "score": 0.5,
           "zgodne": true
         },
         {
           "id": "genre_only",
           "oczekiwane": "below_pass",
-          "odpowiedz": "XPath: book[@genre='scifi']/title",
+          "odpowiedz_sha256": "86be1ad350d02a10",
           "score": 0.5,
           "zgodne": true
         },
         {
           "id": "text_nodes",
           "oczekiwane": "below_pass",
-          "odpowiedz": "XPath: book[@genre='scifi' and year>1960]/title/text()",
+          "odpowiedz_sha256": "05c4b74ae8bfcdd5",
           "score": 0.25,
           "zgodne": true
         },
         {
           "id": "prefix_missing",
           "oczekiwane": "below_pass",
-          "odpowiedz": "//book[@genre='scifi' and year>1960]/title",
+          "odpowiedz_sha256": "1459c686194976fd",
           "score": 0.0,
           "zgodne": true
         }
@@ -4531,44 +5103,52 @@
       ],
       "pomiar_przypadki": [
         {
+          "id": "reference",
+          "oczekiwane": "pass",
+          "zrodlo": "reference_solution(task)",
+          "odpowiedz_sha256": "5bfbb8bda2701dde",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
           "id": "single_quotes",
           "oczekiwane": "full",
-          "odpowiedz": "PyYAML stosuje reguły rozpoznawania skalarów YAML 1.1: niecytowane NO jest wartością logiczną fałsz. Zapisz `kraj: 'NO'` albo `kraj: !!str NO`.",
+          "odpowiedz_sha256": "e37a8f0cb10d9195",
           "score": 1.0,
           "zgodne": true
         },
         {
           "id": "explicit_tag",
           "oczekiwane": "full",
-          "odpowiedz": "To nie Python zamienia napis: implicit resolver rozpoznaje NO jako boolean według YAML 1.1. Użyj `kraj: \"NO\"` lub `kraj: !<tag:yaml.org,2002:str> NO`.",
+          "odpowiedz_sha256": "d515b7350b03478c",
           "score": 1.0,
           "zgodne": true
         },
         {
           "id": "wrong_version",
           "oczekiwane": "below_pass",
-          "odpowiedz": "Specyfikacja YAML 1.2 wymaga interpretowania niecytowanego NO jako False. Pomagają `kraj: \"NO\"` i `kraj: !!str NO`.",
+          "odpowiedz_sha256": "e954e80b2342f082",
           "score": 0.0,
           "zgodne": true
         },
         {
           "id": "tag_wrong",
           "oczekiwane": "below_pass",
-          "odpowiedz": "YAML 1.1 klasyfikuje NO jako boolean False; użyj `kraj: \"NO\"` albo `kraj: !!bool NO`.",
+          "odpowiedz_sha256": "a102f9aade458760",
           "score": 0.0,
           "zgodne": true
         },
         {
           "id": "lowercase",
           "oczekiwane": "below_pass",
-          "odpowiedz": "PyYAML interpretuje NO w YAML 1.1 jako boolean. Zapisz `kraj: no` albo `kraj: No`, wtedy będzie napis.",
+          "odpowiedz_sha256": "afef6939497dba43",
           "score": 0.0,
           "zgodne": true
         },
         {
           "id": "one_method",
           "oczekiwane": "below_pass",
-          "odpowiedz": "PyYAML rozpoznaje NO jako fałsz zgodnie z YAML 1.1; zapisz `kraj: \"NO\"`.",
+          "odpowiedz_sha256": "4581df0f159a6ce3",
           "score": 0.0,
           "zgodne": true
         }
@@ -4599,44 +5179,52 @@
       ],
       "pomiar_przypadki": [
         {
+          "id": "reference",
+          "oczekiwane": "pass",
+          "zrodlo": "reference_solution(task)",
+          "odpowiedz_sha256": "114aa00b6b934afa",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
           "id": "example",
           "oczekiwane": "full",
-          "odpowiedz": "Wcięcia rób spacjami. Zewnętrzne myślniki są wyrównane, `role:` jest polem mapy bieżącej osoby, a myślniki pod `role:` należą do jej własnej listy.\n```yaml\nosoby:\n  - imie: Ala\n    role:\n      - redaktor\n  - imie: Ola\n    role:\n      - odbiorca\n```",
+          "odpowiedz_sha256": "673a2f1b7652f0bf",
           "score": 1.0,
           "zgodne": true
         },
         {
           "id": "structure",
           "oczekiwane": "full",
-          "odpowiedz": "Czytaj od zewnątrz: klucz mapy kończy się dwukropkiem, a myślnik rozpoczyna element sekwencji. Myślniki obiektów wyrównaj ze sobą, ich klucze wyrównaj wewnątrz obiektu, a myślniki listy pod jej kluczem przesuń głębiej. Do wcięć używaj spacji, nie tabulatorów.",
+          "odpowiedz_sha256": "eda06f1998aaecba",
           "score": 1.0,
           "zgodne": true
         },
         {
           "id": "sibling",
           "oczekiwane": "below_pass",
-          "odpowiedz": "Myślnik nowej roli umieść na tej samej kolumnie co myślnik osoby, wtedy zostanie w liście tej osoby.",
+          "odpowiedz_sha256": "de0c3b72e5d577a4",
           "score": 0.0,
           "zgodne": true
         },
         {
           "id": "tabs",
           "oczekiwane": "below_pass",
-          "odpowiedz": "Klucze obiektu wyrównaj, listę zagnieźdź pod kluczem, lecz wcięcia zapisuj wyłącznie tabulatorami, nie spacjami.",
+          "odpowiedz_sha256": "900a9bac43a7d1ac",
           "score": 0.0,
           "zgodne": true
         },
         {
           "id": "rule_and_wrong_example",
           "oczekiwane": "below_pass",
-          "odpowiedz": "Myślnik tworzy element listy, dwukropek klucz mapy; używamy spacji. Tak zapisujemy zagnieżdżone role:\n```yaml\nosoby:\n  - imie: Ala\n    role:\n  - redaktor\n```",
+          "odpowiedz_sha256": "7fde69008af8f075",
           "score": 0.0,
           "zgodne": true
         },
         {
           "id": "indentation_irrelevant",
           "oczekiwane": "below_pass",
-          "odpowiedz": "Jeśli parser wczytał plik, wcięcia nie wpływają na wynikową strukturę; pilnuj tylko dwukropków i myślników.",
+          "odpowiedz_sha256": "b362fe68e910e42e",
           "score": 0.0,
           "zgodne": true
         }

@@ -72,20 +72,21 @@ Wniosek wdrożony w kodzie: **blokada musi być potwierdzona pomiarem na bieżą
 
 | stan przypadku | skutek |
 |---|---|
-| zmierzony i zgodny z oczekiwaniem | blokada odpada, wpis ląduje w `rozjezd_nagrania` (78 takich) |
+| zmierzony i zgodny z oczekiwaniem | blokada odpada, wpis ląduje w `rozjezd_nagrania` (90 takich) |
 | zmierzony i rozbieżny | `rozstrzygniecie:<id>:<status>` — prawdziwy dug |
-| niemierzalny (`reference`) | `rozstrzygniecie:<id>:<status>:niezmierzone` — blokada zostaje |
+| nierozwiązywalny | `rozstrzygniecie:<id>:<status>:niezmierzone` — blokada zostaje |
 
-Ten trzeci stan jest celowy i kosztowny: **brak podstawy do pomiaru nie może znaczyć „zdrowy gradr"**. Pierwsza wersja tej logiki przenosiła przypadki niemierzalne do `rozjezd_nagrania`, co podniosłoby `gotowi_do_recenzji` z 19 do 25 przez deklarowanie zdrowa tam, gdzie po prostu nie zmierzono — fałszywy zielony dokładnie tego rodzaju, który w tym repo już kosztował zielone bramki nic nie pilnujące.
+Ten trzeci stan jest celowy: **brak podstawy do pomiaru nie może znaczyć „zdrowy gradr"**. Pierwsza wersja tej logiki wrzucała przypadki nierozwiązywalne do `rozjezd_nagrania`, więc deklarowała zdrowe gradery tam, gdzie nic nie zmierzono — fałszywy zielony tego samego rodzaju, który w tym repo już kosztował zielone bramki nic nie pilnujące. Zatrzymał go test konsystencji napisany razem z tą logiką: 12 błędów na zamrożonym artefakcie.
+
+Trzeci stan jest dziś pusty, bo jedyne przypadki potrzebujące tekstu spoza karty to `reference`, a one mają źródło właściwe dla zadawanego pytania: `reference_solution(task)`, z poprzeczką `pass` a nie `full` (pełny punkt zamieniałby surowość rubryki w „defekt wzorca", a to wyrok recenzenta). Zmierzone: zamrożony wzorzec każdego kandydata przechodzi własny grader.
 
 Stan artefaktu po przepomiarze (`manifest/core-v1.json`, `pomiar.wykonany: true`):
 
 - `blokada_z_pomiaru: 0` — **żaden kandydat nie jest blokowany rozjazdem, który reprodukuje się na bieżącym drzewie**;
-- 43 zablokowanych wyłącznie luką procesu (brak ślepej recenzji 49, brak rozstrzygnięcia 24 — suma większa, bo luki się nakładają);
-- 12 zablokowanych otwartą notatką recenzenta osadzoną na przypadku `reference`, czyli niemierzalną z karty;
-- **19 bez żadnej blokady**: `dane-sql-cte`, `en-idiom`, `en-phrasal`, `en-reading`, `instr-3-slowa`, `instr-u-format-liczbowy`, `json-h-null-vs-brak`, `kod-bisekcja`, `kod-lru`, `log-dowod-wprost`, `logika-blad-wnioskowania`, `mat-bitowe`, `mat-vhard-1-mieszanie`, `pl-idiom-2`, `pl-v-imieslow`, `prob-bayes-test`, `rest-v-201-202`, `xml-xpath`, `yaml-v-listy-wcięcia`.
+- 49 zablokowanych wyłącznie luką procesu (brak ślepej recenzji 49, brak rozstrzygnięcia 24 — suma większa niż 49, bo luki się nakładają);
+- **25 bez żadnej blokady**: `dane-sql-cte`, `en-idiom`, `en-phrasal`, `en-reading`, `instr-3-slowa`, `instr-h-zakaz-cyfr`, `instr-u-format-liczbowy`, `json-h-null-vs-brak`, `json-v-schema-warunkowy`, `kod-bisekcja`, `kod-lru`, `kod-parser-csv`, `log-dowod-wprost`, `logika-blad-wnioskowania`, `mat-bitowe`, `mat-procent-odwrotny`, `mat-vhard-1-mieszanie`, `mat-wyznacznik-3x3`, `pl-idiom-2`, `pl-v-imieslow`, `prob-bayes-test`, `rest-v-201-202`, `wniosk-h-konieczny-czy-wystarczajacy`, `xml-xpath`, `yaml-v-listy-wcięcia`.
 
-To jest realna kolejka do decyzji o admitting: nie „napraw 20 gradery", tylko „podejm 19 recenzji niezależnych i rozstrzygnij 12 notatek na `reference`".
+To jest realna kolejka do decyzji o admitting: nie „napraw 20 gradery", tylko „podejm 25 recenzji niezależnych".
 
 Kontrola **nie jest** podpięta pod `tools/gates.sh` — dopóki lista nie jest zamrożona, jej wynik nie powinien decydować o kolorze bramek. Wymaga tego osobna decyzja.
 

@@ -106,12 +106,15 @@ def _piloci() -> dict[str, dict]:
 # gradra, którego nie ma — i taki artefakt zacommitowałem. Nagranie opisuje
 # drzewo z czasu pilotażu, nie kodeks; jest pochodnym, nie dowodem.
 OCZEKIWANIA = frozenset({"below_pass", "pass", "full"})
-# Przypadek `reference` NIE nadaje się do pomiaru: karta trzyma w nim prozę
-# recenzenta, a nie zamrożony wzorzec zadania. Zmierzone na 7 kluczach — tekst z
-# karty dawał 0,000, a `reference_solution(task)` dla tego samego zadania 1,000.
-# Pomiar „wzorca" musi iść przez `reference_solution`, więc te wpisy są
-# pomijane, a nie zaliczane na oko.
-POMIJANE_ID = frozenset({"reference"})
+# Przypadek `reference` NIE może być mierzony tekstem z karty: karta trzyma w nim
+# prozę recenzenta, a nie zamrożony wzorzec zadania. Zmierzone na 7 kluczach — teks
+# z karty dawał 0,000, a `reference_solution(task)` dla tego samego zadania 1,000
+# (`prob-urny-bayes`: „P = 1/3 …" vs „P(A|czerwona) = 1/3 …"). Te wpisy są więc
+# rozwiązywane z źródła właściwego dla pytania, które zadają: czy wzorzec przechodzi
+# własny grader. Poprzeczką jest `pass`, nie `full` — wymaganie pełnego punktu
+# zamieniałoby surowość rubryki w „defekt wzorca", a to jest właśnie wyrok, który
+# należy do recenzenta.
+PRZYPADKI_Z_ZADANIA = frozenset({"reference"})
 
 
 def _osiagniete(expected: str, score: float) -> bool:
@@ -125,7 +128,14 @@ def _osiagniete(expected: str, score: float) -> bool:
 
 
 def _przypadki() -> dict[str, list[dict]]:
-    """Zamrożone odpowiedzi z kart: {klucz: [{id, oczekiwane, odpowiedz}]}."""
+    """Zamrożone odpowiedzi z kart: {klucz: [{id, oczekiwane, odpowiedz}]}.
+
+    `odpowiedz: None` znaczy „do wypełnienia z właściwego źródła" — tak traktuje
+    się przypadek `reference`. Karta ma w nim prozę recenzenta (zmierzone: 0,000
+    na gradrze, który wystawia 1,000 wzorcowi z `reference_solution`), więc teks z
+    karty nie może być przedmiotem pomiaru; zamiast go porzucać, pytamy o to, o co
+    ten przypadek naprawdę pyta: czy zamrożony wzorzec przechodzi własny grader.
+    """
     st: dict[str, list[dict]] = {}
     for partia in PILOTE:
         plik = AUDYTY / f"{partia}-karty.json"
@@ -136,7 +146,15 @@ def _przypadki() -> dict[str, list[dict]]:
             if not klucz:
                 continue
             for case in karta.get("cases", []):
-                if case.get("id") in POMIJANE_ID or not case.get("answer"):
+                if not case.get("answer"):
+                    continue
+                if case.get("id") in PRZYPADKI_Z_ZADANIA:
+                    st.setdefault(klucz, []).append({
+                        "id": case.get("id"),
+                        "oczekiwane": "pass",
+                        "odpowiedz": None,
+                        "zrodlo": "reference_solution(task)",
+                    })
                     continue
                 st.setdefault(klucz, []).append({
                     "id": case.get("id"),
@@ -144,6 +162,15 @@ def _przypadki() -> dict[str, list[dict]]:
                     "odpowiedz": case["answer"],
                 })
     return st
+
+
+def _rozwiaz_przypadek(przyp: dict, zad) -> str | None:
+    """Teks dla oceniacza, zawsze z źródła właściwego dla danego przypadku."""
+    if przyp.get("odpowiedz") is not None:
+        return przyp["odpowiedz"]
+    if przyp.get("zrodlo") == "reference_solution(task)":
+        return reference_solution(zad) or None
+    return None
 
 
 def _pomiar(klucz: str, zad) -> list[dict]:
@@ -159,13 +186,25 @@ def _pomiar(klucz: str, zad) -> list[dict]:
     for przyp in _przypadki().get(klucz, []):
         if przyp["oczekiwane"] not in OCZEKIWANIA:
             continue
-        try:
-            score = float(_evaluate(zad, przyp["odpowiedz"])[0])
-        except Exception as exc:                            # noqa: BLE001
-            wyniki.append({**przyp, "blad": type(exc).__name__})
+        tekst = _rozwiaz_przypadek(przyp, zad)
+        # Składnia wpisu: `odpowiedz` jest w artefakcie zbędna (to pełne teksty
+        # odpowiedzi — 74 kandydatów robiło z tego 178 kB), a jej odcisk wiąże
+        # wyrok z konkretnym tekstem bez przenoszenia treści do manifestu.
+        meta = {k: v for k, v in przyp.items() if k != "odpowiedz"}
+        meta["odpowiedz_sha256"] = _h(tekst)[:16] if tekst else None
+        if not tekst:
+            meta["blad"] = "brak_tekstu_do_oceny"
+            wyniki.append(meta)
             continue
-        wyniki.append({**przyp, "score": round(score, 6),
-                       "zgodne": _osiagniete(przyp["oczekiwane"], score)})
+        try:
+            score = float(_evaluate(zad, tekst)[0])
+        except Exception as exc:                            # noqa: BLE001
+            meta["blad"] = type(exc).__name__
+            wyniki.append(meta)
+            continue
+        meta["score"] = round(score, 6)
+        meta["zgodne"] = _osiagniete(przyp["oczekiwane"], score)
+        wyniki.append(meta)
     return wyniki
 
 
@@ -263,7 +302,7 @@ def zbuduj_liste(set_label: str, *, mierzyc: bool = True) -> dict:
         "pomiar": {
             "wykonany": mierzyc,
             "prag": PASS_THRESHOLD,
-            "pominiety_id": sorted(POMIJANE_ID),
+            "reference_przez_zrodlo": sorted(PRZYPADKI_Z_ZADANIA),
             "wyjasnienie": "blokada wymaga rozjazdu zmierzonego na tym drzewie; "
                            "status z nagrania jest tylko pochodnym",
         },

@@ -198,6 +198,34 @@ def test_rozjazd_zmierzony_blokuje_i_jest_spojny(wpisy):
     assert podsumowanie(lista)["blokada_z_pomiaru"] == 1
 
 
+def test_reference_mierzony_przez_reference_solution_a_nie_proze_karty():
+    """Karta ma w `reference` prozę recenzenta; pytaniem jest los wzorca zadania."""
+    from tools.rdzen_lista import _pomiar, _przypadki, _rozwiaz_przypadek
+
+    przypadki = _przypadki()
+    klucz = next(k for k, v in sorted(przypadki.items())
+                 if any(p["id"] == "reference" for p in v))
+    przyp = next(p for p in przypadki[klucz] if p["id"] == "reference")
+    zad = get_task(klucz)
+    assert przyp["odpowiedz"] is None, "proza recenzenta nie moze byc przedmiotem oceny"
+    assert _rozwiaz_przypadek(przyp, zad) == (reference_solution(zad) or None)
+    assert przyp["oczekiwane"] == "pass", "poprzeczka to prog, nie pelny punkt"
+    wynik = next((w for w in _pomiar(klucz, zad) if w["id"] == "reference"), None)
+    assert wynik is not None and "zgodne" in wynik, "reference musi byc mierzalny"
+
+
+def test_niezmierzone_nie_moze_dotyczyc_przypadku_z_zadania():
+    """`:niezmierzone` przy przypadku rozwiązywalnym ze wzorca = artefakt kłamie."""
+    from tools.rdzen_lista import PRZYPADKI_Z_ZADANIA
+
+    lista = json.loads(SCIEZKA_LISTY.read_text(encoding="utf-8"))
+    for wpis in lista.get("kandydaci", []):
+        for blokada in wpis.get("blokada", []):
+            if blokada.endswith(":niezmierzone"):
+                case = blokada.split(":")[1]
+                assert case not in PRZYPADKI_Z_ZADANIA, (wpis["klucz"], blokada)
+
+
 def test_bez_pomiaru_kontrola_konsystencji_wylacza_sie(wpisy):
     """`--bez-pomiaru` pozostaje uczciwe: `wykonany: False` wyłącza kontrolę."""
     lista = _lista(wpisy, pomiar=False)
