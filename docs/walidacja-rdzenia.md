@@ -38,11 +38,21 @@ Po trzech pilotażach lista obejmuje **74 różnych kandydatów**, nie 74 dopusz
 
 To nie jest jeszcze stabilna tożsamość rdzenia. W sondzie przygotowano prawdziwy plan dla `instr-json`, zmieniono **tylko w pamięci** treść niewybranego `logika-sylogizm` i przeliczono manifest. Klucze, efektywny prompt, model i ustawienia nie zmieniły się; zmieniły się globalny `content_hash` i `spec_id`, ponieważ [RunSpec pobiera globalny manifest](../localbench/runspec.py#L99-L121) po filtrowaniu zadań. Ten eksperyment dotyczy identyfikacji, nie dowodzi wpływu zadania spoza planu na punktację. Dodatkowo nagłówek raportu pokazuje metadane pełnego katalogu, nie liczbę zadań w filtrze.
 
-Proponowany kontrakt (niezaimplementowany):
+Proponowany kontrakt (pkt 1 ma implementację od `tools/rdzen_lista.py`, pkt 2 i 3 nadal nie):
 
 1. `core-v1` to jawna, wersjonowana lista kluczy. Akceptowana rewizja każdego klucza ma odciski efektywnego promptu, wzorca i rubryki wraz z zależnościami oraz numer polityki oceny. Lista nie może być pusta, zawierać duplikatów ani cicho przecinać się z innym filtrem. `experimental` jest dopełnieniem listy przy danej wersji rejestru, uruchamianym i raportowanym osobno.
 2. W wyniku rozdzielić globalny hash rejestru (pochodzenie) od identyfikatora i liczebności zestawu użytego w RunSpecie. Zmiana wyłącznie eksperymentu nie powinna zmieniać tożsamości rdzenia; zmiana jego członkostwa, kolejności, treści, użytej rubryki lub polityki musi być wykrywalna. Nie wyłączać wersjonowania współdzielonego kodu oceny. Sprawdzić `report`, `resume` i `merge`, nie tylko CLI.
 3. Podawać wynik z liczbą **ocenionych i zaplanowanych**. Na przykład w rzeczywistej funkcji `score_pct` dwa zadania o równych wagach z ocenami 1 i 0 dały 50%; przy oznaczeniu drugiego jako błąd infrastruktury ta sama funkcja dała 100% z jednego ocenionego. Wynik rdzenia z niepełnym pokryciem oznaczać jako niepełny, a nie porównywalny ranking. Nie zamieniać awarii infrastruktury w błąd modelu. Nie mieszać warstw `speed` lub `mini-SWE` z wynikiem rdzenia jakości.
+
+## Stan wdrożenia punktu 1
+
+`tools/rdzen_lista.py` + `manifest/core-v1.json` realizują jawną listę członkostwa. Odciski nie są wymyślone na nowo: efektywny prompt z `build_user_prompt` (z dyrektywą językową — patrz WADA #74), wzorzec z `localbench.v3.reference.reference_solution` (właściciel reguły ogrodzeń), CONTENT/RUBRIC z `tasks_version.sygnatura_zadania`, numer polityki z `runspec.GRADER_VERSION`. Dzięki temu walidator wykrywa rozjazd przyjęcia ze zmianą promptu, wzorca, rubryki albo polityki oceny, zamiast wymagać przepisania wpisów.
+
+Kandydatury (74) pochodzą z baterii pilotażu `pilot-rdzenia-24/25/25b` — z kart, rozstrzygnięć i ślepej recenzji — nie z heurystyki po rejestrze. `experimental` jest raportowane jako dopełnienie rejestru. `zamrozona` przy pustej liście admitowanych jest błędem; rozjazd `rejestr_set_label` jest ostrzeżeniem, bo inaczej każdy niespokrewniony bump rubryki czerwieniłby kontrolę bez decyzji do podjęcia.
+
+**Admitowanych: 0.** Dopuszczenie wymaga wpisu z `przywiazanie` (autor, recenzent, wersja recenzji, decyzja, dowody) oraz `autor != recenzent` — to punkt 3 planu w kodzie, więc zielony replay sam w niczym nie kwalifikuje. Wg stanu danych dwoje kandydatów nie ma żadnej blokady merytorycznej (`en-reading`, `xml-xpath`); pozostają kandydatami, dopóki ktoś nie podpisze recenzji niezależnej. Rozkład blokad: brak ślepej recenzji 49, brak rozstrzygnięcia 24, `false_pass` 20, `false_reject` 16, `undercredited_pass` 8, rozjazd karty z recenzją 6, `needs_adjudication` 4, `needs_contract_decision` 4, `ambiguous_contract` 2.
+
+Kontrola **nie jest** podpięta pod `tools/gates.sh` — dopóki lista nie jest zamrożona, jej wynik nie powinien decydować o kolorze bramek. Wymaga tego osobna decyzja.
 
 ## Plan dopuszczenia
 

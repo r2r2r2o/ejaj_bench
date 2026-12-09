@@ -1,0 +1,1621 @@
+{
+  "schema": "localbench-core-membership-v1",
+  "etykieta_rdzenia": "core-v1",
+  "status": "kandydaci",
+  "rejestr_set_label": "ts-e2c37a3f87c4",
+  "polityka_oceny": "runtime-preflight-v2",
+  "admitowani": [],
+  "kandydaci": [
+    {
+      "klucz": "dane-sql-cte",
+      "w_rejestrze": true,
+      "pilote": [
+        "pilot-rdzenia-25"
+      ],
+      "rewizja": 1,
+      "prompt_efektywny_sha256": "186c552f26e3d131fdcc51bf891e0f208600bdf3b00a668c56d9b4845ea7c8a4",
+      "wzorzec_sha256": "f1fb91ee9bafbe2761feba85221c213b58cc61dc4f23cceaaf2cedf3761f7bb0",
+      "content_sha256": "f3188fc57ce7039e226f28703f81d3fdc1e611ad832e988871957d61bb6cd0f0",
+      "rubric_sha256": "abb0a243b17f4cffdc68c4390ea36ce10358a31fdfd892ddafe177d8a1740d4e",
+      "polityka_oceny": "runtime-preflight-v2",
+      "zaleznosci": {
+        "wykonanie": false,
+        "rodzaj": "sql",
+        "pliki_fixture": []
+      },
+      "blokada": [
+        "rozstrzygniecie:false_pass"
+      ]
+    },
+    {
+      "klucz": "dane-sql-grupowanie",
+      "w_rejestrze": true,
+      "pilote": [
+        "pilot-rdzenia-24"
+      ],
+      "rewizja": 1,
+      "prompt_efektywny_sha256": "ad48b1d5426c6078557e4d7b815143ed8da440907e89fc94a047754e7040e7fa",
+      "wzorzec_sha256": "bd5712ecfcc85a65619b828968d07471dcf3289e78f6a0ec17a8e42de901eae1",
+      "content_sha256": "ce3b0671f8d3fa3a896bceab599d573b501e3bb4722d0af68cccf5635f0cdc74",
+      "rubric_sha256": "21f6b058243868e8fe35d32148ac5b7609f66df2de7677cbdfdea8ef2f10e63e",
+      "polityka_oceny": "runtime-preflight-v2",
+      "zaleznosci": {
+        "wykonanie": false,
+        "rodzaj": "sql",
+        "pliki_fixture": []
+      },
+      "blokada": [
+        "brak_rozstrzygniecia",
+        "brak_slepej_recenzji"
+      ]
+    },
+    {
+      "klucz": "dane-sql-join",
+      "w_rejestrze": true,
+      "pilote": [
+        "pilot-rdzenia-24"
+      ],
+      "rewizja": 1,
+      "prompt_efektywny_sha256": "2a7599b1d893079d184663f72c9193ebbeaf318d5e3bf7e005cc3c788484abc3",
+      "wzorzec_sha256": "4f24b9bc3320d6b59dc8687cddac0311c2314de4e79ae2099532846fd837ac23",
+      "content_sha256": "35077c5c27b79c8f2c26b82c5f4521838f6bbdbe8b9843bb9833c61a62b5d8d4",
+      "rubric_sha256": "dc8a33a2c0f11360481424e6e388fac62334b330ea7b5c8d01a1603a2047be8e",
+      "polityka_oceny": "runtime-preflight-v2",
+      "zaleznosci": {
+        "wykonanie": false,
+        "rodzaj": "sql",
+        "pliki_fixture": []
+      },
+      "blokada": [
+        "brak_rozstrzygniecia",
+        "brak_slepej_recenzji"
+      ]
+    },
+    {
+      "klucz": "ds-nawiasy-kod",
+      "w_rejestrze": true,
+      "pilote": [
+        "pilot-rdzenia-25b"
+      ],
+      "rewizja": 1,
+      "prompt_efektywny_sha256": "86a7295413b5cb2c3e510d27f046fe365052e81d218554a03db51b6be6ab83ce",
+      "wzorzec_sha256": "4f1f14008de9fecdb4b31d3b171a70c9328d07df94485b09a1037b2647cc571c",
+      "content_sha256": "e05abd4084d8876a03dbee0d914b7e7b39bffd345e3960b1897f10c48b4faa1b",
+      "rubric_sha256": "92d4c08f0841d8d88554203f68184b824f6f813bb6d93f18bf4537e463b3a759",
+      "polityka_oceny": "runtime-preflight-v2",
+      "zaleznosci": {
+        "wykonanie": false,
+        "rodzaj": "code",
+        "pliki_fixture": []
+      },
+      "blokada": [
+        "brak_slepej_recenzji"
+      ]
+    },
+    {
+      "klucz": "en-article-choice",
+      "w_rejestrze": true,
+      "pilote": [
+        "pilot-rdzenia-25b"
+      ],
+      "rewizja": 1,
+      "prompt_efektywny_sha256": "b51001129244d7f5c503135b696e1e0ed389f515c31a8e402c2fb73611ef8651",
+      "wzorzec_sha256": "1c3e8407ed490929c60bf39cb7b755b0e8dcccedea354d1260f0393df7f8ae87",
+      "content_sha256": "c91303929e286e34ca64f8d73ef30318eb059172848387ffa05c4bee986acd45",
+      "rubric_sha256": "3f3cb8ca45f8e8c7294dbb92c968baad66a644847cb570a5c650346a8ff2245a",
+      "polityka_oceny": "runtime-preflight-v2",
+      "zaleznosci": {
+        "wykonanie": false,
+        "rodzaj": "text",
+        "pliki_fixture": []
+      },
+      "blokada": [
+        "brak_slepej_recenzji"
+      ]
+    },
+    {
+      "klucz": "en-collocations",
+      "w_rejestrze": true,
+      "pilote": [
+        "pilot-rdzenia-25b"
+      ],
+      "rewizja": 1,
+      "prompt_efektywny_sha256": "699b84ee2b89198f57b7142ce82a3c7d1b03c9c44f600e8b1c65ef709a9a1d84",
+      "wzorzec_sha256": "9c3359404f1739bd93b89028b4b85ca8b91d0f1bf1c2d2bf261d50770250704a",
+      "content_sha256": "503a6317fc7d493ccd06850a3e1d15eedbbbb28ba584a0d1a8ce8006399471b0",
+      "rubric_sha256": "cf792d452ccde9db3cea2b0b92329f5bd5cd507e5e57487ad4108681ddae4c97",
+      "polityka_oceny": "runtime-preflight-v2",
+      "zaleznosci": {
+        "wykonanie": false,
+        "rodzaj": "text",
+        "pliki_fixture": []
+      },
+      "blokada": [
+        "brak_slepej_recenzji"
+      ]
+    },
+    {
+      "klucz": "en-confusable",
+      "w_rejestrze": true,
+      "pilote": [
+        "pilot-rdzenia-24"
+      ],
+      "rewizja": 1,
+      "prompt_efektywny_sha256": "40f2dd599242478c3ce0e6bef8b2da9e85299319dd702213dc1751bdf44b64ba",
+      "wzorzec_sha256": "985a5cd241933f70cc0e21a9e44c9299f8c9bae33b6c6f7706e3e03619cd060f",
+      "content_sha256": "69e3e9b6bf8512f429f49457d213a7c98a578ccf6dad833cbd7be57a15b60e52",
+      "rubric_sha256": "c456c96551b556e5977b0e7b1491c8d0e9a8c92d77b6eebc46567873cf9d1e27",
+      "polityka_oceny": "runtime-preflight-v2",
+      "zaleznosci": {
+        "wykonanie": false,
+        "rodzaj": "text",
+        "pliki_fixture": []
+      },
+      "blokada": [
+        "brak_rozstrzygniecia",
+        "brak_slepej_recenzji"
+      ]
+    },
+    {
+      "klucz": "en-h-countable",
+      "w_rejestrze": true,
+      "pilote": [
+        "pilot-rdzenia-25b"
+      ],
+      "rewizja": 1,
+      "prompt_efektywny_sha256": "5c23304b40d7cbacf5c16e77de56b1a62f32aa89095e1f671ac52f1a7238a5d3",
+      "wzorzec_sha256": "6ce2db4605c2df771d6f4aafc348ce868efe13dfb3758cac72532662a979f246",
+      "content_sha256": "dd94a1ba6cad27ceee6ba1ffe65b921cc749f2bedef67a57973cab98ad2b1531",
+      "rubric_sha256": "c48daefb41d91b5ae2648294505a0975b9705876e6e4c973cb6c52fb45c66589",
+      "polityka_oceny": "runtime-preflight-v2",
+      "zaleznosci": {
+        "wykonanie": false,
+        "rodzaj": "text",
+        "pliki_fixture": []
+      },
+      "blokada": [
+        "rozstrzygniecie:card_review_disagreement",
+        "rozstrzygniecie:false_pass",
+        "rozstrzygniecie:false_reject",
+        "rozstrzygniecie:undercredited_pass",
+        "brak_slepej_recenzji"
+      ]
+    },
+    {
+      "klucz": "en-idiom",
+      "w_rejestrze": true,
+      "pilote": [
+        "pilot-rdzenia-25"
+      ],
+      "rewizja": 1,
+      "prompt_efektywny_sha256": "100353c052b76921cc222500ead624db2358a3f0678d7f40b15c67be7b0ad8e0",
+      "wzorzec_sha256": "1d338a85dceb4e62633f2468bf374ab493edeed9e16516c9b1103061a4691a92",
+      "content_sha256": "0ffed61626397a5ecea501abd3dfb121c3aff66dd703e5cb4842863ba0cf7a95",
+      "rubric_sha256": "6bf177abedf6fa4a425eaba109581d5ea3856efbba68de7e568c2bac6ee1aec3",
+      "polityka_oceny": "runtime-preflight-v2",
+      "zaleznosci": {
+        "wykonanie": false,
+        "rodzaj": "text",
+        "pliki_fixture": []
+      },
+      "blokada": [
+        "rozstrzygniecie:false_reject"
+      ]
+    },
+    {
+      "klucz": "en-language-detection",
+      "w_rejestrze": true,
+      "pilote": [
+        "pilot-rdzenia-24"
+      ],
+      "rewizja": 1,
+      "prompt_efektywny_sha256": "5b7b03887abf013bda758af4d6c1d9101053b575dbf7894bb6e2d5e2f7aed33a",
+      "wzorzec_sha256": "319a646725403585b0080db2720e72e117056670c67a4ff29e257dfe84163eae",
+      "content_sha256": "5a2bdfdf4f4fd787da20e2d528c8ed3cba5a2e9e77fd7276f103c19bee6ef027",
+      "rubric_sha256": "0578196f90c2762bad351a704f9a95720487dfd006fa9417d515dd887b8ab360",
+      "polityka_oceny": "runtime-preflight-v2",
+      "zaleznosci": {
+        "wykonanie": false,
+        "rodzaj": "text",
+        "pliki_fixture": []
+      },
+      "blokada": [
+        "brak_rozstrzygniecia",
+        "brak_slepej_recenzji"
+      ]
+    },
+    {
+      "klucz": "en-phrasal",
+      "w_rejestrze": true,
+      "pilote": [
+        "pilot-rdzenia-25"
+      ],
+      "rewizja": 1,
+      "prompt_efektywny_sha256": "60e365a15dedf1f1ed2497922dcb782620b1dd4a567e0cf50e7f095e3750f24b",
+      "wzorzec_sha256": "80559572b9584b036188871d74e12f7312b8f14820f33dc73ccd1b04522c89cb",
+      "content_sha256": "f17531f19330ac3fe4677c33eacb0327e1218da5a47571b245921bf613775ac2",
+      "rubric_sha256": "1651ff3445ad10a9e0505916be89651acaff1199959adbb51a17a94e88c7a8d3",
+      "polityka_oceny": "runtime-preflight-v2",
+      "zaleznosci": {
+        "wykonanie": false,
+        "rodzaj": "text",
+        "pliki_fixture": []
+      },
+      "blokada": [
+        "rozstrzygniecie:false_reject"
+      ]
+    },
+    {
+      "klucz": "en-reading",
+      "w_rejestrze": true,
+      "pilote": [
+        "pilot-rdzenia-25"
+      ],
+      "rewizja": 1,
+      "prompt_efektywny_sha256": "c24b9d8a8ec1152890573c04dbdd4a00fa6dc738ff539f6a7e12665355d0535e",
+      "wzorzec_sha256": "6523889191143e14f990a368f6c589b394e7dc2cae6d732b46fd14f01bb25d48",
+      "content_sha256": "8dacd453f9482e69dbd0a12cb30c369abc28c70dd1fd5fa8f002f65911cf014a",
+      "rubric_sha256": "75caba5a473500b68792d0de1b71b183be7357634e859f07dd2ff816fbc1a7fa",
+      "polityka_oceny": "runtime-preflight-v2",
+      "zaleznosci": {
+        "wykonanie": false,
+        "rodzaj": "text",
+        "pliki_fixture": []
+      },
+      "blokada": []
+    },
+    {
+      "klucz": "en-register",
+      "w_rejestrze": true,
+      "pilote": [
+        "pilot-rdzenia-24"
+      ],
+      "rewizja": 1,
+      "prompt_efektywny_sha256": "79f947cafacfde9f1b4b26e5c475923f9580b7f3326d90aaa2db5fb7d38fa880",
+      "wzorzec_sha256": "ff377bf841a03648e62f681046e714c229c6db9791f1ad8baf1d114a8617829d",
+      "content_sha256": "a49eee67b60dc779a69c58a0cf69f4b5284c16770e2d1e55ac7f9fd0cdd49e85",
+      "rubric_sha256": "532716ca49196e3bdf6499ba3712a9f4678665dc8ec8bc9e43e6a519a255ad03",
+      "polityka_oceny": "runtime-preflight-v2",
+      "zaleznosci": {
+        "wykonanie": false,
+        "rodzaj": "text",
+        "pliki_fixture": []
+      },
+      "blokada": [
+        "brak_rozstrzygniecia",
+        "brak_slepej_recenzji"
+      ]
+    },
+    {
+      "klucz": "instr-3-slowa",
+      "w_rejestrze": true,
+      "pilote": [
+        "pilot-rdzenia-25"
+      ],
+      "rewizja": 1,
+      "prompt_efektywny_sha256": "1080141c4ddf134736ac67f7350e922a437cd54ad67b7201c89cbd525b14cab1",
+      "wzorzec_sha256": "7e080d0c39945c799263694671bf21be6bfe95888923a28632b49a2d5c4d8957",
+      "content_sha256": "8d22bf4c13fd6d71ba420ddd88cfbed826d960570e86c48f0616135c3ce418be",
+      "rubric_sha256": "2bf2d7bb4f7c6a6dfc731cd97e37d735cf28e2c663ddd9803a9ff53b091e2bc2",
+      "polityka_oceny": "runtime-preflight-v2",
+      "zaleznosci": {
+        "wykonanie": false,
+        "rodzaj": "text",
+        "pliki_fixture": []
+      },
+      "blokada": [
+        "rozstrzygniecie:false_reject"
+      ]
+    },
+    {
+      "klucz": "instr-format-tabela",
+      "w_rejestrze": true,
+      "pilote": [
+        "pilot-rdzenia-24"
+      ],
+      "rewizja": 1,
+      "prompt_efektywny_sha256": "62b107b6bfe51029ba9bb6f56faae9675b6eacbcfcd1f86d8645223300655129",
+      "wzorzec_sha256": "c4ac724dd182821e3e9fe0560850b5a3171ac61f5555f0fe8e7b0f63734f475d",
+      "content_sha256": "44ad102516352ba8a7a264e283824b4cecacdb64aaac309a953c53c52243fc23",
+      "rubric_sha256": "caad42942719b95f6e045fedceed41ee4036cf77332403fd8b00a79d901e9d27",
+      "polityka_oceny": "runtime-preflight-v2",
+      "zaleznosci": {
+        "wykonanie": false,
+        "rodzaj": "text",
+        "pliki_fixture": []
+      },
+      "blokada": [
+        "brak_rozstrzygniecia",
+        "brak_slepej_recenzji"
+      ]
+    },
+    {
+      "klucz": "instr-h-zakaz-cyfr",
+      "w_rejestrze": true,
+      "pilote": [
+        "pilot-rdzenia-25"
+      ],
+      "rewizja": 1,
+      "prompt_efektywny_sha256": "d5c36f84c465902f038fbe21344500eefb7f492b7ed6571dca98b82bde34b449",
+      "wzorzec_sha256": "c9ed2fd95ce14196502bbd46c2ef101f2c0ec40f4fd9a642fa69834450e5fabb",
+      "content_sha256": "46f6461903132ffed21a7d59dacb32d505b3a588c1711f60a258fb4afc7c20ff",
+      "rubric_sha256": "5fc4fd6f4612a6038c4acd6241d2ca547ef8f2edad43035f175f5e53d0bda800",
+      "polityka_oceny": "runtime-preflight-v2",
+      "zaleznosci": {
+        "wykonanie": false,
+        "rodzaj": "text",
+        "pliki_fixture": []
+      },
+      "blokada": [
+        "rozstrzygniecie:false_reject",
+        "rozstrzygniecie:needs_adjudication"
+      ]
+    },
+    {
+      "klucz": "instr-json",
+      "w_rejestrze": true,
+      "pilote": [
+        "pilot-rdzenia-24"
+      ],
+      "rewizja": 1,
+      "prompt_efektywny_sha256": "b35ff7999d09234721a555e5851ec35a8683bb4f4ed77e989c9e7ba25db05f0f",
+      "wzorzec_sha256": "14affea5c4f5fec4347e32c3ef61dc6be03a2b68176b7795ad9dfc66a3425adf",
+      "content_sha256": "4dbeb89bf69560773e956a131b1dfe9cf4293316ca2dfccce63fbe7e38645ce0",
+      "rubric_sha256": "088834fccf276c392e05c4ba3783bce39f7c18d2266bd6738d6ed53bd1214cc1",
+      "polityka_oceny": "runtime-preflight-v2",
+      "zaleznosci": {
+        "wykonanie": false,
+        "rodzaj": "json",
+        "pliki_fixture": []
+      },
+      "blokada": [
+        "brak_rozstrzygniecia",
+        "brak_slepej_recenzji"
+      ]
+    },
+    {
+      "klucz": "instr-kolejnosc",
+      "w_rejestrze": true,
+      "pilote": [
+        "pilot-rdzenia-24"
+      ],
+      "rewizja": 1,
+      "prompt_efektywny_sha256": "964ef964af9f59343e870424878fe5416bf390bc621c009009a1c4ae64bfac3c",
+      "wzorzec_sha256": "e7f6c011776e8db7cd330b54174fd76f7d0216b612387a5ffcfb81e6f0919683",
+      "content_sha256": "1730ee6f92efdd2042b4641728b041b23196a29a78963be93d505e173652097f",
+      "rubric_sha256": "d627ee2539f185bbd161b0e5dd61fbdc59c59211c40514db2a1c06e2d2e87d05",
+      "polityka_oceny": "runtime-preflight-v2",
+      "zaleznosci": {
+        "wykonanie": false,
+        "rodzaj": "text",
+        "pliki_fixture": []
+      },
+      "blokada": [
+        "brak_rozstrzygniecia",
+        "brak_slepej_recenzji"
+      ]
+    },
+    {
+      "klucz": "instr-priorytet",
+      "w_rejestrze": true,
+      "pilote": [
+        "pilot-rdzenia-25b"
+      ],
+      "rewizja": 1,
+      "prompt_efektywny_sha256": "2841e0886dd8979b4434af7fd7a44cedf47730053c15bee65272e7ce81e71adc",
+      "wzorzec_sha256": "4d1171eb5c06244b3aeedcfa64cb49e4797c05af46a38a6d14e98294846834d9",
+      "content_sha256": "ff41797d5478f27cf816b9d17b073fc2e829a2142aeca2d2a92f1541f2027f75",
+      "rubric_sha256": "48729031e9bbeef2f3547ee42fd24947d0dd47b8284454018de4d3d08ef0ca5d",
+      "polityka_oceny": "runtime-preflight-v2",
+      "zaleznosci": {
+        "wykonanie": false,
+        "rodzaj": "text",
+        "pliki_fixture": []
+      },
+      "blokada": [
+        "rozstrzygniecie:false_reject",
+        "brak_slepej_recenzji"
+      ]
+    },
+    {
+      "klucz": "instr-u-format-liczbowy",
+      "w_rejestrze": true,
+      "pilote": [
+        "pilot-rdzenia-25"
+      ],
+      "rewizja": 1,
+      "prompt_efektywny_sha256": "a8b6f2655031717f7dfa5abe3322192142f447739a0eebf00d9129561abe4703",
+      "wzorzec_sha256": "2472e2f6c3ea89d273b33f9ec04b87a868bac5deed613a534de5169887a72c7a",
+      "content_sha256": "52692e1dadc91c5fe00d4792ca647fe5cbbc7806dcfbdea4110ddde9e8156280",
+      "rubric_sha256": "e7087f685fde666b7c0269d44ee46b1de8858605d09ed1bed497f21c2a4b7895",
+      "polityka_oceny": "runtime-preflight-v2",
+      "zaleznosci": {
+        "wykonanie": false,
+        "rodzaj": "text",
+        "pliki_fixture": []
+      },
+      "blokada": [
+        "rozstrzygniecie:false_reject"
+      ]
+    },
+    {
+      "klucz": "instr-v-stala-dlugosc",
+      "w_rejestrze": true,
+      "pilote": [
+        "pilot-rdzenia-25b"
+      ],
+      "rewizja": 1,
+      "prompt_efektywny_sha256": "843c6a522b607816160e5e9e33b2a93f099b8f2a4bdfc05c908069950d91cf4e",
+      "wzorzec_sha256": "61ddd8be27575062b9b2551c6a956a3ab666ab4bb7bbf2fbc2fb1a2a0218bef9",
+      "content_sha256": "67555f941837bebabed64c987d18bb18c40ab431e2d514c00a6dfc027d1e8181",
+      "rubric_sha256": "7c2bc5d974164dca8765f399e6d88d3f6a003b919d65d4c7e0392e14cf3f6868",
+      "polityka_oceny": "runtime-preflight-v2",
+      "zaleznosci": {
+        "wykonanie": false,
+        "rodzaj": "text",
+        "pliki_fixture": []
+      },
+      "blokada": [
+        "rozstrzygniecie:false_reject",
+        "brak_slepej_recenzji"
+      ]
+    },
+    {
+      "klucz": "instr-wyklucz",
+      "w_rejestrze": true,
+      "pilote": [
+        "pilot-rdzenia-25b"
+      ],
+      "rewizja": 1,
+      "prompt_efektywny_sha256": "7948baffb4d7a6c31b0e557003bfc6da5b0a340970e2d2b1ff90cef06802c24b",
+      "wzorzec_sha256": "e79d5bd1cc2f794e72b21b7ae5c414fa2d7396a93bd6f652e8c419f3a40f28c3",
+      "content_sha256": "7c5c69d8884e760f5c61d4c7227811116c26c099aaf447270f49cb92b1662c1a",
+      "rubric_sha256": "160da4d0b849ca04bc260edd3f60470439c489e394ca1b5565f3e067f356771b",
+      "polityka_oceny": "runtime-preflight-v2",
+      "zaleznosci": {
+        "wykonanie": false,
+        "rodzaj": "text",
+        "pliki_fixture": []
+      },
+      "blokada": [
+        "rozstrzygniecie:false_pass",
+        "brak_slepej_recenzji"
+      ]
+    },
+    {
+      "klucz": "json-h-null-vs-brak",
+      "w_rejestrze": true,
+      "pilote": [
+        "pilot-rdzenia-25"
+      ],
+      "rewizja": 1,
+      "prompt_efektywny_sha256": "b07c0a3cd42b215ccbde8ce4606b4d208ab59e4a1f661daf6504a206924514c2",
+      "wzorzec_sha256": "b4dbeaf7e878a8ff26b726df0f38c649597adf779973f04a234449a24c584aeb",
+      "content_sha256": "fa46ab3cf2a5293b4807a52eedcf0a1f25fcbdde660a1d281fe3e87da0b179ad",
+      "rubric_sha256": "d4e8f892783a73c57fdba5025411b7c740405208324fcf3b7ebea05188d7c171",
+      "polityka_oceny": "runtime-preflight-v2",
+      "zaleznosci": {
+        "wykonanie": false,
+        "rodzaj": "text",
+        "pliki_fixture": []
+      },
+      "blokada": [
+        "rozstrzygniecie:false_pass",
+        "rozstrzygniecie:undercredited_pass"
+      ]
+    },
+    {
+      "klucz": "json-h-pointer",
+      "w_rejestrze": true,
+      "pilote": [
+        "pilot-rdzenia-24"
+      ],
+      "rewizja": 1,
+      "prompt_efektywny_sha256": "aacabb35e1695001bdfd6876e98d0e292ea0d59ff0ae0aa78ccf1956891e6048",
+      "wzorzec_sha256": "9187953eb0bfd2d48d5910f484166af09d29de5751a9fc0b4214a7aaa05b5900",
+      "content_sha256": "fd29c71e96a6e4e950cbd76ff7d9c197aa2340509b954a8c9cc99afd21b05af8",
+      "rubric_sha256": "b81c2d10067e4be65450ddeae9669c7a728c65546484b194e06fbd3af855f893",
+      "polityka_oceny": "runtime-preflight-v2",
+      "zaleznosci": {
+        "wykonanie": false,
+        "rodzaj": "text",
+        "pliki_fixture": []
+      },
+      "blokada": [
+        "brak_rozstrzygniecia",
+        "brak_slepej_recenzji"
+      ]
+    },
+    {
+      "klucz": "json-v-schema-warunkowy",
+      "w_rejestrze": true,
+      "pilote": [
+        "pilot-rdzenia-25"
+      ],
+      "rewizja": 1,
+      "prompt_efektywny_sha256": "151a508c730ed27e6c514867a71a1cbbae5044cec3861464457ecac484505b0c",
+      "wzorzec_sha256": "67cc783221b9cc13b8f4df7db7ba5ca2d85fff0188ea611cf0a72a12c9028240",
+      "content_sha256": "bb99d4f86dda7ca37e98fc96b2ebd8291bf087b979da6f47329b1e504d2c5622",
+      "rubric_sha256": "99d87050749ea0076d978c82b4933e6ce6d8c9b78ccc7ef8492183232b02ab5c",
+      "polityka_oceny": "runtime-preflight-v2",
+      "zaleznosci": {
+        "wykonanie": false,
+        "rodzaj": "text",
+        "pliki_fixture": []
+      },
+      "blokada": [
+        "rozstrzygniecie:false_pass",
+        "rozstrzygniecie:false_reject",
+        "rozstrzygniecie:needs_contract_decision"
+      ]
+    },
+    {
+      "klucz": "kod-anagramy",
+      "w_rejestrze": true,
+      "pilote": [
+        "pilot-rdzenia-24"
+      ],
+      "rewizja": 1,
+      "prompt_efektywny_sha256": "91b6c319da1d421eec29c4fe26e5e9f1835682b90298e9106f5b670e7c596b47",
+      "wzorzec_sha256": "237486df51a14fa1144d63e63a9d82328889d9255c3b010f2f4862b729e025a0",
+      "content_sha256": "ff9931c85e6751bd567eb1e95ca1d5c28b0b5427203e16630d474b32c4661acc",
+      "rubric_sha256": "da3abbc46b32926e901ef87521959ef47dbf809138f186dea4e154a631d7d9d8",
+      "polityka_oceny": "runtime-preflight-v2",
+      "zaleznosci": {
+        "wykonanie": false,
+        "rodzaj": "code",
+        "pliki_fixture": []
+      },
+      "blokada": [
+        "brak_rozstrzygniecia",
+        "brak_slepej_recenzji"
+      ]
+    },
+    {
+      "klucz": "kod-bisekcja",
+      "w_rejestrze": true,
+      "pilote": [
+        "pilot-rdzenia-25"
+      ],
+      "rewizja": 1,
+      "prompt_efektywny_sha256": "5076b40d3739dc0b137c60104cd4df33980d186a99499ff5bab89c55fa0b5af5",
+      "wzorzec_sha256": "cbcfc15ca2fa876548e9851cf78ccc2caec0b628889137f956e2df379a536411",
+      "content_sha256": "4573e581ffd41d61ffe061a223e1db405f07c787c57e9249a6b116e0f96770d2",
+      "rubric_sha256": "da3abbc46b32926e901ef87521959ef47dbf809138f186dea4e154a631d7d9d8",
+      "polityka_oceny": "runtime-preflight-v2",
+      "zaleznosci": {
+        "wykonanie": false,
+        "rodzaj": "code",
+        "pliki_fixture": []
+      },
+      "blokada": [
+        "rozstrzygniecie:false_pass"
+      ]
+    },
+    {
+      "klucz": "kod-fizzbuzz",
+      "w_rejestrze": true,
+      "pilote": [
+        "pilot-rdzenia-24"
+      ],
+      "rewizja": 1,
+      "prompt_efektywny_sha256": "0409a30b42916fe63ac5906a07cc1995aa7cc34dfc84c82ca1876fcf083d3975",
+      "wzorzec_sha256": "a48340efcbb9c00572e52a011c89192eee08f527f9ac8cd9ee1a950e2010433b",
+      "content_sha256": "c6430620ee71f29e917bbc3e9388af79538f985c4a0ee6ee01f33e033341e768",
+      "rubric_sha256": "da3abbc46b32926e901ef87521959ef47dbf809138f186dea4e154a631d7d9d8",
+      "polityka_oceny": "runtime-preflight-v2",
+      "zaleznosci": {
+        "wykonanie": false,
+        "rodzaj": "code",
+        "pliki_fixture": []
+      },
+      "blokada": [
+        "brak_rozstrzygniecia",
+        "brak_slepej_recenzji"
+      ]
+    },
+    {
+      "klucz": "kod-json-flatten",
+      "w_rejestrze": true,
+      "pilote": [
+        "pilot-rdzenia-25b"
+      ],
+      "rewizja": 1,
+      "prompt_efektywny_sha256": "7fe26af861fa7174a9086b8bf37c1bd07394043ef64180f095d12ab9ebdfab82",
+      "wzorzec_sha256": "cfdc3cbaf52e7093dd8fb22b8fb3cdd003260c2dd79374acf2c794eae75d71cc",
+      "content_sha256": "bea3d749fe4c4d9cb049991ddf79d4091aee0ac8f36502ea9eefc9d3e5230f89",
+      "rubric_sha256": "da3abbc46b32926e901ef87521959ef47dbf809138f186dea4e154a631d7d9d8",
+      "polityka_oceny": "runtime-preflight-v2",
+      "zaleznosci": {
+        "wykonanie": false,
+        "rodzaj": "code",
+        "pliki_fixture": []
+      },
+      "blokada": [
+        "rozstrzygniecie:card_review_disagreement",
+        "brak_slepej_recenzji"
+      ]
+    },
+    {
+      "klucz": "kod-liczby-rzymskie",
+      "w_rejestrze": true,
+      "pilote": [
+        "pilot-rdzenia-25b"
+      ],
+      "rewizja": 1,
+      "prompt_efektywny_sha256": "8b931f567ebe172e102ca70fa510c5b3d805773dc76783fab4f0f4b093ec1d20",
+      "wzorzec_sha256": "2562fdbe2e00782121b8dd5bd6685f4fd7302b10e099019ad4c972226cea36de",
+      "content_sha256": "eb3bc5a7bbe003eb9e0468208a00dbb3d482020f0d9d1f90c4c5e3c55b949f10",
+      "rubric_sha256": "da3abbc46b32926e901ef87521959ef47dbf809138f186dea4e154a631d7d9d8",
+      "polityka_oceny": "runtime-preflight-v2",
+      "zaleznosci": {
+        "wykonanie": false,
+        "rodzaj": "code",
+        "pliki_fixture": []
+      },
+      "blokada": [
+        "rozstrzygniecie:ambiguous_contract",
+        "brak_slepej_recenzji"
+      ]
+    },
+    {
+      "klucz": "kod-lru",
+      "w_rejestrze": true,
+      "pilote": [
+        "pilot-rdzenia-25"
+      ],
+      "rewizja": 1,
+      "prompt_efektywny_sha256": "0b31b187facd99740387c1e505a35eeba791f1c397a029b8a87ed0a6ab958976",
+      "wzorzec_sha256": "5b305374fe9f09769fbe2815ee802683cc0c05c5890abda937ced518382dca5d",
+      "content_sha256": "b07c04b446310a52199ef33f52fd9dbb1fbf04cd9fae13eb593b5a6b3acba9fe",
+      "rubric_sha256": "da3abbc46b32926e901ef87521959ef47dbf809138f186dea4e154a631d7d9d8",
+      "polityka_oceny": "runtime-preflight-v2",
+      "zaleznosci": {
+        "wykonanie": false,
+        "rodzaj": "code",
+        "pliki_fixture": []
+      },
+      "blokada": [
+        "rozstrzygniecie:false_pass"
+      ]
+    },
+    {
+      "klucz": "kod-parser-csv",
+      "w_rejestrze": true,
+      "pilote": [
+        "pilot-rdzenia-25"
+      ],
+      "rewizja": 1,
+      "prompt_efektywny_sha256": "c349d3c8f820ac0628414f17cf006a949b41ef5a32b07305631efdc032e9fdc2",
+      "wzorzec_sha256": "8a1bdd8abc1bb3666ddde71b100894cbb1b186c2211b4ecf9b76ea09141624f4",
+      "content_sha256": "46f589fc433a357a8852d45ffbd4eb7617bdeea805c1ce5e5cf95a65c15e63b5",
+      "rubric_sha256": "da3abbc46b32926e901ef87521959ef47dbf809138f186dea4e154a631d7d9d8",
+      "polityka_oceny": "runtime-preflight-v2",
+      "zaleznosci": {
+        "wykonanie": false,
+        "rodzaj": "code",
+        "pliki_fixture": []
+      },
+      "blokada": [
+        "rozstrzygniecie:false_pass",
+        "rozstrzygniecie:needs_contract_decision"
+      ]
+    },
+    {
+      "klucz": "kod-statystyki",
+      "w_rejestrze": true,
+      "pilote": [
+        "pilot-rdzenia-25b"
+      ],
+      "rewizja": 1,
+      "prompt_efektywny_sha256": "92b116604d1663b9c9721c0d9d5e7d8f52dfd2443ef1e480d77fe41344dc5711",
+      "wzorzec_sha256": "02fa25ee47be09518c3fc5a844b69fd52b76670eedde4478ca127d704780e891",
+      "content_sha256": "59cbc814329b142c711ee28b2d15e6fb419ea76ee91e76d09004da7f7bd1b1e9",
+      "rubric_sha256": "9add096da335642e603a1c412383478b9668a63253ed6bf00c6d6f80934343f7",
+      "polityka_oceny": "runtime-preflight-v2",
+      "zaleznosci": {
+        "wykonanie": false,
+        "rodzaj": "code",
+        "pliki_fixture": []
+      },
+      "blokada": [
+        "brak_slepej_recenzji"
+      ]
+    },
+    {
+      "klucz": "log-cnf",
+      "w_rejestrze": true,
+      "pilote": [
+        "pilot-rdzenia-25b"
+      ],
+      "rewizja": 1,
+      "prompt_efektywny_sha256": "3e4e02dda36540e2b38c13ad3bf7c2991b4ed7b980a0b2d103667fb007b9165f",
+      "wzorzec_sha256": "3786b42b8ac905fc0cecb6c42392561e6116697461269a79676a398820d68bf5",
+      "content_sha256": "f0891e274b3fa7d944fbcb912a9ba62b910057c019b4db06db56f558df730a79",
+      "rubric_sha256": "a69d6001bc02635c5b406880c95d91f8dad1a59b50be4b659bd48532320239f2",
+      "polityka_oceny": "runtime-preflight-v2",
+      "zaleznosci": {
+        "wykonanie": false,
+        "rodzaj": "text",
+        "pliki_fixture": []
+      },
+      "blokada": [
+        "brak_slepej_recenzji"
+      ]
+    },
+    {
+      "klucz": "log-dowod-wprost",
+      "w_rejestrze": true,
+      "pilote": [
+        "pilot-rdzenia-25"
+      ],
+      "rewizja": 1,
+      "prompt_efektywny_sha256": "566c4dfa8cb3f17e9633aea9838d448efce53fb73dece2d6fd6a8c410e58436c",
+      "wzorzec_sha256": "f58b682a6d599c5d928341958867eea62f53f3674037974f02c005c855804192",
+      "content_sha256": "da4b67310757d9f26a2a1a79b8e46cf177d528e05387190b14f01fc38398c0d3",
+      "rubric_sha256": "b7a3f9e9cdc93f1cba4ccd8f3cdc2e61321b6269d4ead7c02db7671a55472000",
+      "polityka_oceny": "runtime-preflight-v2",
+      "zaleznosci": {
+        "wykonanie": false,
+        "rodzaj": "text",
+        "pliki_fixture": []
+      },
+      "blokada": [
+        "rozstrzygniecie:false_reject"
+      ]
+    },
+    {
+      "klucz": "log-falsyfikacja",
+      "w_rejestrze": true,
+      "pilote": [
+        "pilot-rdzenia-24"
+      ],
+      "rewizja": 1,
+      "prompt_efektywny_sha256": "83d584f48336db717aa97bc23e544dd1b2a3adf7544a7c1d09edf7e45e68f0ca",
+      "wzorzec_sha256": "82b9662318d3d6409cd24fa00ead966136836eaf75a77c4714e95785b86d0deb",
+      "content_sha256": "9f1207ff7d324cebb152f6a40860f9cf5b631013c86ce5eb5661175f6fef96c0",
+      "rubric_sha256": "5ce40c4d0e19c51d8e1ce04dddac21a866fc4f85ccf61a6eee2a5d5304cfb5bf",
+      "polityka_oceny": "runtime-preflight-v2",
+      "zaleznosci": {
+        "wykonanie": false,
+        "rodzaj": "text",
+        "pliki_fixture": []
+      },
+      "blokada": [
+        "brak_rozstrzygniecia",
+        "brak_slepej_recenzji"
+      ]
+    },
+    {
+      "klucz": "log-negacja-zlozona",
+      "w_rejestrze": true,
+      "pilote": [
+        "pilot-rdzenia-24"
+      ],
+      "rewizja": 1,
+      "prompt_efektywny_sha256": "15327a0f41e776a2ecd7fd6973a7990e3f404efe540dc2ce321351860024f3a6",
+      "wzorzec_sha256": "8d1cd83ac0f9a44a75e1d76a0bd8f904e8a03301348baead62c7eae875d7072e",
+      "content_sha256": "62adec1ff8c83deba12507cf1a83a2a7bc1986f4fc4d8b4d76f63a4e61e773ef",
+      "rubric_sha256": "c81726d220c5bd2176866ce7194adad92b5d90dd42bdacf28c39094b0e45ece5",
+      "polityka_oceny": "runtime-preflight-v2",
+      "zaleznosci": {
+        "wykonanie": false,
+        "rodzaj": "text",
+        "pliki_fixture": []
+      },
+      "blokada": [
+        "brak_rozstrzygniecia",
+        "brak_slepej_recenzji"
+      ]
+    },
+    {
+      "klucz": "log-notacja-zbiorow",
+      "w_rejestrze": true,
+      "pilote": [
+        "pilot-rdzenia-25b"
+      ],
+      "rewizja": 1,
+      "prompt_efektywny_sha256": "8bab001a0da8d3b9f5946232365850aa280c342e2e2fd51701903fc4f589ad33",
+      "wzorzec_sha256": "1eb38c141eeb00a0abdccb1e5299e7a8d67bb4e0acb18323e834b65c16dc98b6",
+      "content_sha256": "00533d84b8b2cb4624ac4be9b6fb1d47a678980e97028ec1bc8d381d213add3f",
+      "rubric_sha256": "0c885be58bffa1267aed8a06154cb46ab1cb4489d6e0907aeeacf3459b8660db",
+      "polityka_oceny": "runtime-preflight-v2",
+      "zaleznosci": {
+        "wykonanie": false,
+        "rodzaj": "text",
+        "pliki_fixture": []
+      },
+      "blokada": [
+        "brak_slepej_recenzji"
+      ]
+    },
+    {
+      "klucz": "log-obwod-bramki",
+      "w_rejestrze": true,
+      "pilote": [
+        "pilot-rdzenia-25b"
+      ],
+      "rewizja": 1,
+      "prompt_efektywny_sha256": "1e2d2c774680eec24617b5ecc025c0c3b570b9862d79610a8dc67146716323ac",
+      "wzorzec_sha256": "80728c2d2aaa0bc0f4527b8193448a3724dff4f7636f545b2d994acc124d6b80",
+      "content_sha256": "6e4244cb511c5b288c36129a127579b5a6dde8e181dc96d70b046741a13d3457",
+      "rubric_sha256": "e006090ea530caffc0a83f876f790a516649927512cb441710e9c7889f4755b6",
+      "polityka_oceny": "runtime-preflight-v2",
+      "zaleznosci": {
+        "wykonanie": false,
+        "rodzaj": "text",
+        "pliki_fixture": []
+      },
+      "blokada": [
+        "rozstrzygniecie:false_reject",
+        "brak_slepej_recenzji"
+      ]
+    },
+    {
+      "klucz": "logika-blad-wnioskowania",
+      "w_rejestrze": true,
+      "pilote": [
+        "pilot-rdzenia-25"
+      ],
+      "rewizja": 1,
+      "prompt_efektywny_sha256": "e153ee36ca2ea2442f5a97e9f7c6481a8578f987c3fa8408534165f5ad733378",
+      "wzorzec_sha256": "10d8bf4d847c88c4889766d97f965585500e5d71a4403b122b681c17dff5ffb1",
+      "content_sha256": "40c2ef119052e26cf078175c297fc1e9499a288a1186e40c1ddb29e74a57e3a6",
+      "rubric_sha256": "21996913e48836f282dde9fd769e34fa417cd2e80ad555f5071822756a038ae2",
+      "polityka_oceny": "runtime-preflight-v2",
+      "zaleznosci": {
+        "wykonanie": false,
+        "rodzaj": "text",
+        "pliki_fixture": []
+      },
+      "blokada": [
+        "rozstrzygniecie:needs_adjudication"
+      ]
+    },
+    {
+      "klucz": "logika-sylogizm",
+      "w_rejestrze": true,
+      "pilote": [
+        "pilot-rdzenia-24"
+      ],
+      "rewizja": 1,
+      "prompt_efektywny_sha256": "1d623b165db20a0863d80dac77fe5258fa18ec025d29910ad997320a37adfc63",
+      "wzorzec_sha256": "9c0805bf390aae83bf468fd733e3d604ec7d9917303f5b12972cfbad74c2f359",
+      "content_sha256": "9291f4374b20b1a8a4454ed2424f69d523e396c864aee67db195f4128e30a00c",
+      "rubric_sha256": "8598e50345d608b177262257f4c19b96113e71438adae32c3687a08a85beee85",
+      "polityka_oceny": "runtime-preflight-v2",
+      "zaleznosci": {
+        "wykonanie": false,
+        "rodzaj": "text",
+        "pliki_fixture": []
+      },
+      "blokada": [
+        "brak_rozstrzygniecia",
+        "brak_slepej_recenzji"
+      ]
+    },
+    {
+      "klucz": "mat-bitowe",
+      "w_rejestrze": true,
+      "pilote": [
+        "pilot-rdzenia-25"
+      ],
+      "rewizja": 1,
+      "prompt_efektywny_sha256": "e740e6fb2008f7c54003e9712ab461809daf1924d7da382b47b74d5d477c14a5",
+      "wzorzec_sha256": "0f91c529262f49c74bf63ba4771636c183ca2cce0853275d49c17b611baf7a3f",
+      "content_sha256": "bbcf2d95fd6009d614beb8ebeadad0e34308704eced0d601367142052a71261f",
+      "rubric_sha256": "0ab4517970f41225d99c5f542bd9448cab18f075891d3b6a16039aab3eabd6c9",
+      "polityka_oceny": "runtime-preflight-v2",
+      "zaleznosci": {
+        "wykonanie": false,
+        "rodzaj": "text",
+        "pliki_fixture": []
+      },
+      "blokada": [
+        "rozstrzygniecie:false_pass",
+        "rozstrzygniecie:undercredited_pass"
+      ]
+    },
+    {
+      "klucz": "mat-ciag-geometryczny",
+      "w_rejestrze": true,
+      "pilote": [
+        "pilot-rdzenia-25b"
+      ],
+      "rewizja": 1,
+      "prompt_efektywny_sha256": "f79164daa01697318cb39e16c1d0403bdf6617ae9b624ba69e9a92d507dff6c1",
+      "wzorzec_sha256": "48c312198fdbed885a112e5d3ab60d5d05c4f713cf221c56038f6881bfe12bb0",
+      "content_sha256": "0810202f68e7bd0a65eae4cf4dd9e91b4d18df2cc20a5aefcbea3295d5eba6ba",
+      "rubric_sha256": "fda8972e52c812439faa5b5f70d73e235c811db6aef925b37ef7f946eb4c2c59",
+      "polityka_oceny": "runtime-preflight-v2",
+      "zaleznosci": {
+        "wykonanie": false,
+        "rodzaj": "text",
+        "pliki_fixture": []
+      },
+      "blokada": [
+        "brak_slepej_recenzji"
+      ]
+    },
+    {
+      "klucz": "mat-macierz-jednostkowa",
+      "w_rejestrze": true,
+      "pilote": [
+        "pilot-rdzenia-24"
+      ],
+      "rewizja": 1,
+      "prompt_efektywny_sha256": "0a2bb891faec9376874e405112ea59dfa1c9a4ab82654b48f34d4f4c6d1894e2",
+      "wzorzec_sha256": "3b85b3c3f7aaf34af7783ed183c0469ceed67ea37393700a46db30f956be31c7",
+      "content_sha256": "2f009b98a3d4bc78542ff7d395616df68ec1ab8f0b7410f67055dcfefb131269",
+      "rubric_sha256": "ef3d2bdc72694dd6ae224e0abd23f3453b534381af75052176a70da8c706fe37",
+      "polityka_oceny": "runtime-preflight-v2",
+      "zaleznosci": {
+        "wykonanie": false,
+        "rodzaj": "text",
+        "pliki_fixture": []
+      },
+      "blokada": [
+        "brak_rozstrzygniecia",
+        "brak_slepej_recenzji"
+      ]
+    },
+    {
+      "klucz": "mat-procent-odwrotny",
+      "w_rejestrze": true,
+      "pilote": [
+        "pilot-rdzenia-25"
+      ],
+      "rewizja": 1,
+      "prompt_efektywny_sha256": "65b044ac55c0d8a823791655a489d1b1ee15c3406c45b123ac11d0225bceafeb",
+      "wzorzec_sha256": "a91243963c9ed71490bffd6dbe020e6428969a7e71a1278ee3ee802dc83b6757",
+      "content_sha256": "7e3e8b1825ea74bd4bc4dd476a95b6ceffdd8862567eaf68835073b55f9f6f92",
+      "rubric_sha256": "78eba01ea6ab529480be098342a9eefd6a563e21cb2668ef1e5b891e3f86a6e2",
+      "polityka_oceny": "runtime-preflight-v2",
+      "zaleznosci": {
+        "wykonanie": false,
+        "rodzaj": "text",
+        "pliki_fixture": []
+      },
+      "blokada": [
+        "rozstrzygniecie:false_pass",
+        "rozstrzygniecie:needs_adjudication"
+      ]
+    },
+    {
+      "klucz": "mat-rownanie",
+      "w_rejestrze": true,
+      "pilote": [
+        "pilot-rdzenia-24"
+      ],
+      "rewizja": 1,
+      "prompt_efektywny_sha256": "c797bd2f549e0df6d8fa1d228ff843bb4e6624534c774cfb133ea6d271f1827e",
+      "wzorzec_sha256": "29718075ed7da0a880327c9f760f3360c1a109f98fef5b1ec8c77f991e53634c",
+      "content_sha256": "2085b3c5cde1eb95453eecba7afffe72a8e7a62f0037266106e4896f2ce94729",
+      "rubric_sha256": "a990513bd0584b26f4fbd05814c7f2af83478c1dc25e58b5eed7a47e2b3a2ce3",
+      "polityka_oceny": "runtime-preflight-v2",
+      "zaleznosci": {
+        "wykonanie": false,
+        "rodzaj": "text",
+        "pliki_fixture": []
+      },
+      "blokada": [
+        "brak_rozstrzygniecia",
+        "brak_slepej_recenzji"
+      ]
+    },
+    {
+      "klucz": "mat-srednia-wazona",
+      "w_rejestrze": true,
+      "pilote": [
+        "pilot-rdzenia-25b"
+      ],
+      "rewizja": 1,
+      "prompt_efektywny_sha256": "ef965c3b3563166c727818c3ff5ab78d14145476598ffc8786567f75eadc5aed",
+      "wzorzec_sha256": "8d9438abff97d2406d9b81e3880fd5f157b8a23e758e9e4e4a8c4d6c632c8268",
+      "content_sha256": "20a01d4199faf5932ac510dfa36abe94cd595f86bf040d08fa9c3f7286e4c9a1",
+      "rubric_sha256": "056b9f7741ee81476baeb23fc42b3bfea136c886db7bbaac83b0bf236fb6746f",
+      "polityka_oceny": "runtime-preflight-v2",
+      "zaleznosci": {
+        "wykonanie": false,
+        "rodzaj": "text",
+        "pliki_fixture": []
+      },
+      "blokada": [
+        "rozstrzygniecie:false_pass",
+        "brak_slepej_recenzji"
+      ]
+    },
+    {
+      "klucz": "mat-transpozycja",
+      "w_rejestrze": true,
+      "pilote": [
+        "pilot-rdzenia-25b"
+      ],
+      "rewizja": 1,
+      "prompt_efektywny_sha256": "b83e4ea8393756dde4dca9f40bc6d1ce81589ff1932a17ea0b609f5cab9d35f5",
+      "wzorzec_sha256": "71b73b45f2f0d122c33d6a3213de28b26ab20c23bbb1ae45675042c6c7bc415f",
+      "content_sha256": "2ea3936040b066121a36d746475093904b9e912d53c2fc779eab735490874e81",
+      "rubric_sha256": "d42607ac8c8efc0a36deb4d993f346720af269fd2107d345c4f73524a533be0a",
+      "polityka_oceny": "runtime-preflight-v2",
+      "zaleznosci": {
+        "wykonanie": false,
+        "rodzaj": "text",
+        "pliki_fixture": []
+      },
+      "blokada": [
+        "brak_slepej_recenzji"
+      ]
+    },
+    {
+      "klucz": "mat-vhard-1-mieszanie",
+      "w_rejestrze": true,
+      "pilote": [
+        "pilot-rdzenia-25"
+      ],
+      "rewizja": 1,
+      "prompt_efektywny_sha256": "b148df05cf75f60e3d6d55df9cb36c227c10947ffbcb6eca69712b71b96ac138",
+      "wzorzec_sha256": "3bdfc420c9b67e0fbbdd74bbb265fbab483b2725c272071a9dfc2c3eb78082e5",
+      "content_sha256": "cbb5626cc0ff849cb2079e026f5f9282195897ae158f959882d439f62cdec140",
+      "rubric_sha256": "897f50bac68f773c40464b082dd6711fe57f12894b96113769790c4507a881fa",
+      "polityka_oceny": "runtime-preflight-v2",
+      "zaleznosci": {
+        "wykonanie": false,
+        "rodzaj": "text",
+        "pliki_fixture": []
+      },
+      "blokada": [
+        "rozstrzygniecie:false_pass"
+      ]
+    },
+    {
+      "klucz": "mat-wyznacznik-3x3",
+      "w_rejestrze": true,
+      "pilote": [
+        "pilot-rdzenia-25"
+      ],
+      "rewizja": 1,
+      "prompt_efektywny_sha256": "bbb6ab561035ae23162d8743c7f1e3f2106dcc37bb6a812307f95f9e14228c99",
+      "wzorzec_sha256": "72913c5d75ac2f0048b0c566ec5d6df7de6f041bbe42a6dd96c25d2ddf445a52",
+      "content_sha256": "afcf4d7fb1e3f8044af32fe33a0a0503011954925dbda3dbc86b86895d8ace52",
+      "rubric_sha256": "f1e418c8b7b41d33f94ccffc12199139267d0151947860d5ad140f725a5e4b11",
+      "polityka_oceny": "runtime-preflight-v2",
+      "zaleznosci": {
+        "wykonanie": false,
+        "rodzaj": "text",
+        "pliki_fixture": []
+      },
+      "blokada": [
+        "rozstrzygniecie:false_pass",
+        "rozstrzygniecie:needs_adjudication"
+      ]
+    },
+    {
+      "klucz": "pl-antonimy",
+      "w_rejestrze": true,
+      "pilote": [
+        "pilot-rdzenia-25b"
+      ],
+      "rewizja": 1,
+      "prompt_efektywny_sha256": "91a972194a9eb6b1069af8e0a5ecb78f1e79aef9ea3a899ca8db1c1fdc491336",
+      "wzorzec_sha256": "a1c3112baa5dfbdd213e01dd4c1e9b451e34b508df6144effc7133769db9adc7",
+      "content_sha256": "fb1d4301a3d96d2478eb68f9df7d1b3826b9d2f61db6dcfb6111d8123a5de031",
+      "rubric_sha256": "f6be3270b49f8433bbd3b1fb436f9d3562021f071f1bb5785371d62af75567b1",
+      "polityka_oceny": "runtime-preflight-v2",
+      "zaleznosci": {
+        "wykonanie": false,
+        "rodzaj": "text",
+        "pliki_fixture": []
+      },
+      "blokada": [
+        "rozstrzygniecie:false_pass",
+        "brak_slepej_recenzji"
+      ]
+    },
+    {
+      "klucz": "pl-homonimy",
+      "w_rejestrze": true,
+      "pilote": [
+        "pilot-rdzenia-24"
+      ],
+      "rewizja": 1,
+      "prompt_efektywny_sha256": "b78a961c8adf69cd6638ccc229bd492de421dd973b59455be316702035b4daf2",
+      "wzorzec_sha256": "db7a537c8611908db8766b17c96b90534b61b52efa5d9a1ab5659ba0815f39a1",
+      "content_sha256": "bc7aaa86a1dfdbbe76729d73598d32d5a10fa1c5b5122e19c4fd259517252882",
+      "rubric_sha256": "56ddb8adc10ecfda3e302d03c9d2b359563cf3ca0ac0fcfba345be2687a3c4b1",
+      "polityka_oceny": "runtime-preflight-v2",
+      "zaleznosci": {
+        "wykonanie": false,
+        "rodzaj": "text",
+        "pliki_fixture": []
+      },
+      "blokada": [
+        "brak_rozstrzygniecia",
+        "brak_slepej_recenzji"
+      ]
+    },
+    {
+      "klucz": "pl-idiom-2",
+      "w_rejestrze": true,
+      "pilote": [
+        "pilot-rdzenia-25"
+      ],
+      "rewizja": 1,
+      "prompt_efektywny_sha256": "8e8392c6e102a9c444e8e070f677ca6eeb3973e34de52ed57d6cf7486e738963",
+      "wzorzec_sha256": "f7b291f9f52f4b067f6b3db7cb63b95c1f4c2909a2c6b2af377df3181b4e0579",
+      "content_sha256": "300d86e915a90276cea8d1ce1afb1fee842bd6450f10f7a1d44ff7ab1cb88834",
+      "rubric_sha256": "9acb916dc626a8854aa92e3387383b7258c1d7cb9f5acd9f69f14c9229a3b3e6",
+      "polityka_oceny": "runtime-preflight-v2",
+      "zaleznosci": {
+        "wykonanie": false,
+        "rodzaj": "text",
+        "pliki_fixture": []
+      },
+      "blokada": [
+        "rozstrzygniecie:false_pass"
+      ]
+    },
+    {
+      "klucz": "pl-v-imieslow",
+      "w_rejestrze": true,
+      "pilote": [
+        "pilot-rdzenia-25"
+      ],
+      "rewizja": 1,
+      "prompt_efektywny_sha256": "02f3149d8904b25d020d253db2e62d461fcdcb8d163c35bb6d11a11f5ad3638a",
+      "wzorzec_sha256": "0d1953a5b99becf5ef14e4bb5ad83f721000853a5507959bba89a925c7f46f84",
+      "content_sha256": "3a90110a151675ce8accae9dafe2a5e632844edd647d9b74ade0349baac59d91",
+      "rubric_sha256": "b750d44d57320031e08365d5d529a4288778f150619fa2b9c7ff4794973a8161",
+      "polityka_oceny": "runtime-preflight-v2",
+      "zaleznosci": {
+        "wykonanie": false,
+        "rodzaj": "text",
+        "pliki_fixture": []
+      },
+      "blokada": [
+        "rozstrzygniecie:false_reject"
+      ]
+    },
+    {
+      "klucz": "prob-bayes-test",
+      "w_rejestrze": true,
+      "pilote": [
+        "pilot-rdzenia-25"
+      ],
+      "rewizja": 1,
+      "prompt_efektywny_sha256": "507ae33fdda527b6dbd50c0d34ff2e92da86951dc38cfc737c88a8be77522008",
+      "wzorzec_sha256": "ab1a24975413d9cbdcedf38a52885a2c64ed4d10408363d474642c8de1af9389",
+      "content_sha256": "360c37de0803e9f23ccc0cab158359a62c191b8975945acbe1e8f88d4bf53259",
+      "rubric_sha256": "efecfba0d88703731f5b470e455c82cf6ccdeaf8d478e35043f6bba06e732786",
+      "polityka_oceny": "runtime-preflight-v2",
+      "zaleznosci": {
+        "wykonanie": false,
+        "rodzaj": "text",
+        "pliki_fixture": []
+      },
+      "blokada": [
+        "rozstrzygniecie:needs_contract_decision"
+      ]
+    },
+    {
+      "klucz": "prob-h-moneta-pamieta-historie",
+      "w_rejestrze": true,
+      "pilote": [
+        "pilot-rdzenia-25b"
+      ],
+      "rewizja": 1,
+      "prompt_efektywny_sha256": "f85b9f4353a5ca8e195de12855d7cba70f078c51a25afa81194473dc3bfa916d",
+      "wzorzec_sha256": "209e46ed1a3ef31c45d5b08d251ec63325573e296adb7e797b025265bc185b2d",
+      "content_sha256": "19f58e12d138a18fcea0ef820fce0c9314a1e5d0cf35a5c11b7c5f316c09d966",
+      "rubric_sha256": "43cd00a09b1992718610900c58e041281e18a791833fc2e5540f41cbb7214426",
+      "polityka_oceny": "runtime-preflight-v2",
+      "zaleznosci": {
+        "wykonanie": false,
+        "rodzaj": "text",
+        "pliki_fixture": []
+      },
+      "blokada": [
+        "rozstrzygniecie:card_review_disagreement",
+        "rozstrzygniecie:false_reject",
+        "rozstrzygniecie:undercredited_pass",
+        "brak_slepej_recenzji"
+      ]
+    },
+    {
+      "klucz": "prob-kostka-suma",
+      "w_rejestrze": true,
+      "pilote": [
+        "pilot-rdzenia-24"
+      ],
+      "rewizja": 1,
+      "prompt_efektywny_sha256": "1e8488a7eb59d0597ca54218d5a201424c7f3589a9add4290e45592a1e4c60a3",
+      "wzorzec_sha256": "c0835675a855d1bd6ea164f18a8642e993b0907808fb7f0e42ebe2142723e82c",
+      "content_sha256": "2657ecba2b78407d78d57fa5d82dad2a9dc0c8d728a5f9e3e04352f9a3a4fe32",
+      "rubric_sha256": "751c24402295125213835a5ef5af597fbb51f4e9505ed4139a9f8432a75f5921",
+      "polityka_oceny": "runtime-preflight-v2",
+      "zaleznosci": {
+        "wykonanie": false,
+        "rodzaj": "text",
+        "pliki_fixture": []
+      },
+      "blokada": [
+        "brak_rozstrzygniecia",
+        "brak_slepej_recenzji"
+      ]
+    },
+    {
+      "klucz": "prob-urny-bayes",
+      "w_rejestrze": true,
+      "pilote": [
+        "pilot-rdzenia-25b"
+      ],
+      "rewizja": 1,
+      "prompt_efektywny_sha256": "9a5547cc56dcb0cd4ccbdce991613d1ee7933b179cc35fe5c2ae6c58638fb091",
+      "wzorzec_sha256": "ac055fe27547cdb7b2c1a8810ec40bbb7172dbbaaee428b70025cc262f491ee1",
+      "content_sha256": "64a1603b54329cae447e7b7eb01f1049790364d26b36fb549f50b474642532ed",
+      "rubric_sha256": "ea56780b9e67c34c8e6fa3699029a062b2e47d3dad1edb644fa6dd9fb142bc2b",
+      "polityka_oceny": "runtime-preflight-v2",
+      "zaleznosci": {
+        "wykonanie": false,
+        "rodzaj": "text",
+        "pliki_fixture": []
+      },
+      "blokada": [
+        "rozstrzygniecie:card_review_disagreement",
+        "rozstrzygniecie:false_pass",
+        "brak_slepej_recenzji"
+      ]
+    },
+    {
+      "klucz": "prog-async",
+      "w_rejestrze": true,
+      "pilote": [
+        "pilot-rdzenia-25b"
+      ],
+      "rewizja": 1,
+      "prompt_efektywny_sha256": "55aae3672a019b68f5af27682a44777bee2003360b269e9930c6d2f7a76175f6",
+      "wzorzec_sha256": "fb2f8be2d5071ec9ef4bbb706873c81ccbf0bc496d795cc457afbb9d8527fb92",
+      "content_sha256": "2fbd4c05543e780c502a5d294e76106690a695824bb12f819d62d9a5be5bb5d4",
+      "rubric_sha256": "67a7850bce4adab68357238f222451e21dcddc9ccc53e205b00678b1564b79d1",
+      "polityka_oceny": "runtime-preflight-v2",
+      "zaleznosci": {
+        "wykonanie": false,
+        "rodzaj": "text",
+        "pliki_fixture": []
+      },
+      "blokada": [
+        "rozstrzygniecie:false_pass",
+        "rozstrzygniecie:undercredited_pass",
+        "brak_slepej_recenzji"
+      ]
+    },
+    {
+      "klucz": "prog-http",
+      "w_rejestrze": true,
+      "pilote": [
+        "pilot-rdzenia-24"
+      ],
+      "rewizja": 1,
+      "prompt_efektywny_sha256": "86d368608e88cf199bf2cacad5685c0b4d036a414f33e019d56709842e9e05c6",
+      "wzorzec_sha256": "57935f4515c20aa9057d14f8a050efe708b97139bd9deae622744cb8130812f6",
+      "content_sha256": "184f38f4433cc460371f9e7e280e356f4c2b21bacb97f364672beeb2e6ec9bee",
+      "rubric_sha256": "42660d4877572c03170399c9c3b5a732fc40dbd9a64bb1bd3df5ef69daa2f3e5",
+      "polityka_oceny": "runtime-preflight-v2",
+      "zaleznosci": {
+        "wykonanie": false,
+        "rodzaj": "text",
+        "pliki_fixture": []
+      },
+      "blokada": [
+        "brak_rozstrzygniecia",
+        "brak_slepej_recenzji"
+      ]
+    },
+    {
+      "klucz": "rest-idempotencja",
+      "w_rejestrze": true,
+      "pilote": [
+        "pilot-rdzenia-25b"
+      ],
+      "rewizja": 1,
+      "prompt_efektywny_sha256": "7139ffb1cf27c5241850aa5468f7f32ab90d613d9f64bd26c9c981b5378ae5d6",
+      "wzorzec_sha256": "4fc771dcf24987dfdf38fcfd350ca66c61d88e9462af1486789b90f608c094ec",
+      "content_sha256": "eb47083a8ae3bb294e1de4f5229f230b019633945bc1431562d246fee402735a",
+      "rubric_sha256": "ae5bd4895f228477c06056493af1b474f8bda48e0c4787d4e45daaa9d7953634",
+      "polityka_oceny": "runtime-preflight-v2",
+      "zaleznosci": {
+        "wykonanie": false,
+        "rodzaj": "text",
+        "pliki_fixture": []
+      },
+      "blokada": [
+        "rozstrzygniecie:false_pass",
+        "brak_slepej_recenzji"
+      ]
+    },
+    {
+      "klucz": "rest-v-201-202",
+      "w_rejestrze": true,
+      "pilote": [
+        "pilot-rdzenia-25"
+      ],
+      "rewizja": 1,
+      "prompt_efektywny_sha256": "568cf49400a5f6518fc9e0fc27ac0970afee63b091dbad19f48ed5286d174ab1",
+      "wzorzec_sha256": "384a04038e666a436f40df09dcbec83e28f30a0e2d722b19469e5d4b76e77552",
+      "content_sha256": "cc947180044ddf29aa8b02aac530169bea6c94dd6f8958b9944e04553c0812d8",
+      "rubric_sha256": "203dd7e8763aebd25d7dba780086527ef9735b6dda9a32aef0cb7c2bce57ff85",
+      "polityka_oceny": "runtime-preflight-v2",
+      "zaleznosci": {
+        "wykonanie": false,
+        "rodzaj": "text",
+        "pliki_fixture": []
+      },
+      "blokada": [
+        "rozstrzygniecie:false_reject",
+        "rozstrzygniecie:undercredited_pass"
+      ]
+    },
+    {
+      "klucz": "sqlite-podstawy",
+      "w_rejestrze": true,
+      "pilote": [
+        "pilot-rdzenia-25b"
+      ],
+      "rewizja": 1,
+      "prompt_efektywny_sha256": "4c68a5f343ef89a4a7a0105c76d60b43b939dcf804a63cac49cfb3a19b7d4eea",
+      "wzorzec_sha256": "861a2ab7f858ad25500001366ef2938a50c659473e6b8118fa83ee40ddeefd60",
+      "content_sha256": "2bcec85ec5a3df31bb973d91d82df7040fb835076ece2e80d06474be8099e5f9",
+      "rubric_sha256": "2acf8d712907124689932aa38d3fa79edb7bc5cd20f3f8fab449229c0b4cd0db",
+      "polityka_oceny": "runtime-preflight-v2",
+      "zaleznosci": {
+        "wykonanie": false,
+        "rodzaj": "sql",
+        "pliki_fixture": []
+      },
+      "blokada": [
+        "rozstrzygniecie:ambiguous_contract",
+        "brak_slepej_recenzji"
+      ]
+    },
+    {
+      "klucz": "stat-h-pvalue-to-nie-szanse",
+      "w_rejestrze": true,
+      "pilote": [
+        "pilot-rdzenia-25b"
+      ],
+      "rewizja": 1,
+      "prompt_efektywny_sha256": "e0b20ff0d63494a60478a851a8e00e0ecd7729d49c59df67ddebdd58afc97999",
+      "wzorzec_sha256": "8924b83fa2fdd1c7e9d6ac31c7ca0efabff5d079994eebefbef0f8e043657d23",
+      "content_sha256": "cae25dc28b91aa74a89a874b5904932bcde456ebbacb6d1d9cf99d8de32ed7bf",
+      "rubric_sha256": "eee2b0c56f4791e2742a1dbc480e5d53dbe24729e8166661a9a60c1fa9aeed05",
+      "polityka_oceny": "runtime-preflight-v2",
+      "zaleznosci": {
+        "wykonanie": false,
+        "rodzaj": "text",
+        "pliki_fixture": []
+      },
+      "blokada": [
+        "rozstrzygniecie:card_review_disagreement",
+        "rozstrzygniecie:false_reject",
+        "brak_slepej_recenzji"
+      ]
+    },
+    {
+      "klucz": "stat-korelacja",
+      "w_rejestrze": true,
+      "pilote": [
+        "pilot-rdzenia-24"
+      ],
+      "rewizja": 1,
+      "prompt_efektywny_sha256": "452873f934453c3e8370d0c84bbfc5c50603766c782ae6a04ed3eea5c6724016",
+      "wzorzec_sha256": "884df369f697d8adac15bc85925783663c1c44329feae5b97c6de3ddf05144d5",
+      "content_sha256": "f2ab2c5ecc4c9e5c42b2099f06e0bee6103ad628e5efe074cbbdce31afaf5876",
+      "rubric_sha256": "1ab4c255f02e7dd8c5fad81c174bbccadc5af556fffc90cd3f21ed97783fc184",
+      "polityka_oceny": "runtime-preflight-v2",
+      "zaleznosci": {
+        "wykonanie": false,
+        "rodzaj": "text",
+        "pliki_fixture": []
+      },
+      "blokada": [
+        "brak_rozstrzygniecia",
+        "brak_slepej_recenzji"
+      ]
+    },
+    {
+      "klucz": "stat-mediana",
+      "w_rejestrze": true,
+      "pilote": [
+        "pilot-rdzenia-24"
+      ],
+      "rewizja": 1,
+      "prompt_efektywny_sha256": "6cb09f62e0efe1a3e071d7a926597b53ab6645965121865772b4fd453df05920",
+      "wzorzec_sha256": "e2beb63cd87990eaf1270eb5e1a73f507a07fd3b69769683760223cf0a4f9d9d",
+      "content_sha256": "812bc1777072a09d422795e93828ce260158234b6c782a4add740a9450a840d1",
+      "rubric_sha256": "5575fa3a569f8b5406619ed0e3cc8324d47f0b79f3831c9c46ea4ffa690baac3",
+      "polityka_oceny": "runtime-preflight-v2",
+      "zaleznosci": {
+        "wykonanie": false,
+        "rodzaj": "text",
+        "pliki_fixture": []
+      },
+      "blokada": [
+        "brak_rozstrzygniecia",
+        "brak_slepej_recenzji"
+      ]
+    },
+    {
+      "klucz": "stat-odchylenie",
+      "w_rejestrze": true,
+      "pilote": [
+        "pilot-rdzenia-25b"
+      ],
+      "rewizja": 1,
+      "prompt_efektywny_sha256": "097dd8023a9d6c38d66e4e75b2f4eaab6e5a18fe4b993f6993f38714a77220fa",
+      "wzorzec_sha256": "68acaeeab6702e7ab659f7762f0c048be32d07c802189eb8279b5f28d334e069",
+      "content_sha256": "76d72160f2521eb9dd450cae9bf90df2bc155cb611e82cf6c38cfc5c2305dfe8",
+      "rubric_sha256": "6f4ed1cf957df33dc5ad592427a76bda792ca4c24d6922dc1211140cae3500f8",
+      "polityka_oceny": "runtime-preflight-v2",
+      "zaleznosci": {
+        "wykonanie": false,
+        "rodzaj": "text",
+        "pliki_fixture": []
+      },
+      "blokada": [
+        "rozstrzygniecie:card_review_disagreement",
+        "brak_slepej_recenzji"
+      ]
+    },
+    {
+      "klucz": "u-top-zera-silnia",
+      "w_rejestrze": true,
+      "pilote": [
+        "pilot-rdzenia-24"
+      ],
+      "rewizja": 1,
+      "prompt_efektywny_sha256": "b9ee3b016a885693201849d77c6bc209eb2b029f7246929ab2c99b44c111d0ce",
+      "wzorzec_sha256": "87ef3f9c7a0656f6a2cf10bd783734ff36b804e372a11d9565f0bcf248b71772",
+      "content_sha256": "1049d401b1e07bf4ac1dc15c40ebb69c77c2e61b573a38aae7c6f413534d7aaf",
+      "rubric_sha256": "baa43f41f2b89e2f0e05d51e7a9616c3a1b4110407fa05cd54c521ca3dc02a5e",
+      "polityka_oceny": "runtime-preflight-v2",
+      "zaleznosci": {
+        "wykonanie": false,
+        "rodzaj": "text",
+        "pliki_fixture": []
+      },
+      "blokada": [
+        "brak_rozstrzygniecia",
+        "brak_slepej_recenzji"
+      ]
+    },
+    {
+      "klucz": "wiedza-stolice",
+      "w_rejestrze": true,
+      "pilote": [
+        "pilot-rdzenia-24"
+      ],
+      "rewizja": 1,
+      "prompt_efektywny_sha256": "d5dd1f69ab7d241f4818d73c891ccb2c99fcaef15890d2434530e4847d83c775",
+      "wzorzec_sha256": "81ac09a449d56f7b56caf7e380b9c839c9a479636d01a90f83b2b3616b40ccf1",
+      "content_sha256": "dd32ea9a3add6511d6b0d13550c3a421fcc8ffde5c9c5cb616ff3eaf04c5385a",
+      "rubric_sha256": "88d259527457b8c5390777d1f3d9515b18384ea66a38c6f978eff89c6f39a38a",
+      "polityka_oceny": "runtime-preflight-v2",
+      "zaleznosci": {
+        "wykonanie": false,
+        "rodzaj": "text",
+        "pliki_fixture": []
+      },
+      "blokada": [
+        "brak_rozstrzygniecia",
+        "brak_slepej_recenzji"
+      ]
+    },
+    {
+      "klucz": "wniosk-h-konieczny-czy-wystarczajacy",
+      "w_rejestrze": true,
+      "pilote": [
+        "pilot-rdzenia-25"
+      ],
+      "rewizja": 1,
+      "prompt_efektywny_sha256": "3cc53433504db4189682cbf248b2d132c0fc1838fa9a7322725bc75e5727f291",
+      "wzorzec_sha256": "a4b39ff30f2a0a974186cf83700a4b6dd714e2628308cea776f8b98e6addd418",
+      "content_sha256": "2db4a17a1e41c66127f4e678a0b0b34ee3542e174918b4bd6eedc50bf70911be",
+      "rubric_sha256": "c8281f85ed41cf84996a19f2e6f0ecc4b5f81c6036ab279596fe3d8efad3c264",
+      "polityka_oceny": "runtime-preflight-v2",
+      "zaleznosci": {
+        "wykonanie": false,
+        "rodzaj": "text",
+        "pliki_fixture": []
+      },
+      "blokada": [
+        "rozstrzygniecie:false_reject",
+        "rozstrzygniecie:needs_contract_decision"
+      ]
+    },
+    {
+      "klucz": "wniosk-h-kwantyfikatory-i-zaprzeczenie",
+      "w_rejestrze": true,
+      "pilote": [
+        "pilot-rdzenia-24"
+      ],
+      "rewizja": 1,
+      "prompt_efektywny_sha256": "ce8c74f903daf9b4af2bd33f9d0b55cb9f73a6bf7b7f4f5404ae68fd4a22ccff",
+      "wzorzec_sha256": "a21839719ecb4c06f207a6168af8601ff2750e3fb0b8a125c2bf60f6628cc5e3",
+      "content_sha256": "23a4f3e15892deecfc06c1a27e2b0c645d7fd7c5d99b96809b7249f38d0ce24b",
+      "rubric_sha256": "f2f8c629f34eacb306767bfe632f7fe9fbcad6ce6b3296826b2ef85c5f4d73d6",
+      "polityka_oceny": "runtime-preflight-v2",
+      "zaleznosci": {
+        "wykonanie": false,
+        "rodzaj": "text",
+        "pliki_fixture": []
+      },
+      "blokada": [
+        "brak_rozstrzygniecia",
+        "brak_slepej_recenzji"
+      ]
+    },
+    {
+      "klucz": "xml-xpath",
+      "w_rejestrze": true,
+      "pilote": [
+        "pilot-rdzenia-25"
+      ],
+      "rewizja": 1,
+      "prompt_efektywny_sha256": "6ddfe3ba5aa5ef33b6f31b3fa4db2f580376c63fe9ba85e9731ff3b9139f8d1b",
+      "wzorzec_sha256": "5e6320cdbc69dc1f261c9755adcb94697033f927441a6c67633735473b21192f",
+      "content_sha256": "5844001d950cfae0b71e1441fd4cb92f5dabb27a38214b23eac0e4a42b09a6bc",
+      "rubric_sha256": "912c1a5214ae5982e3529ab824179e99b250288413173117092b747fae5c3f84",
+      "polityka_oceny": "runtime-preflight-v2",
+      "zaleznosci": {
+        "wykonanie": true,
+        "rodzaj": "text",
+        "pliki_fixture": []
+      },
+      "blokada": []
+    },
+    {
+      "klucz": "yaml-h-norweski",
+      "w_rejestrze": true,
+      "pilote": [
+        "pilot-rdzenia-25b"
+      ],
+      "rewizja": 1,
+      "prompt_efektywny_sha256": "81c522a02a3416945e3e57612d3a0eac874638980078caa6cd7acec408aeba2b",
+      "wzorzec_sha256": "5bfbb8bda2701ddea3f6166aa8f86e1cd232c1d599f07465a5740b1efecc4708",
+      "content_sha256": "4acbae81e9c45f02dab45773b264044dcd7b003a11f3eb5e766b3fa612ac87e7",
+      "rubric_sha256": "2909d0b862fafd50e05013703c04b4ded00c7b904c894ad2c3d104f548c413f7",
+      "polityka_oceny": "runtime-preflight-v2",
+      "zaleznosci": {
+        "wykonanie": false,
+        "rodzaj": "text",
+        "pliki_fixture": []
+      },
+      "blokada": [
+        "rozstrzygniecie:false_pass",
+        "rozstrzygniecie:undercredited_pass",
+        "brak_slepej_recenzji"
+      ]
+    },
+    {
+      "klucz": "yaml-v-listy-wcięcia",
+      "w_rejestrze": true,
+      "pilote": [
+        "pilot-rdzenia-25"
+      ],
+      "rewizja": 1,
+      "prompt_efektywny_sha256": "a3d7cd04f0d0a8c4c8ee45fca37aacabd662edf1bc80b250fb1d1c61da70dbf1",
+      "wzorzec_sha256": "114aa00b6b934afaa3958ef3457b8bac7ce41787e99c33b91a872d7c4b40947c",
+      "content_sha256": "bf60742288bf2ce6568d4df6d84ae1883bbab837d93bb36b5f26cba6ce66e142",
+      "rubric_sha256": "9ad4f3d069951235bc1b90e86d6f096ea55bbf3847691c76e997b80d0638a986",
+      "polityka_oceny": "runtime-preflight-v2",
+      "zaleznosci": {
+        "wykonanie": false,
+        "rodzaj": "text",
+        "pliki_fixture": []
+      },
+      "blokada": [
+        "rozstrzygniecie:false_pass",
+        "rozstrzygniecie:undercredited_pass"
+      ]
+    }
+  ]
+}
