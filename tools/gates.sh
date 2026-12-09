@@ -14,8 +14,16 @@
 #   bash tools/gates.sh --quick    # platform-independent (~10-12 min):
 #                                 # AST + pytest -m "not toolchain"
 #                                 # + sandbox + list + manifest
+#   bash tools/gates.sh --fast PLIK [PLIK...]
+#                                 # pętla wewnętrzna: AST + sandbox + list +
+#                                 # manifest + v3 + WYBRANE testy. NIE uruchamia
+#                                 # pełnego pytesta, więc NIE jest przejściem
+#                                 # bramki — służy do iteracji przed `--quick`.
 #
-# Kody wyjścia: 0 = wszystko OK, 1 = co najmniej jedna bramka zawiodła.
+# Krok 1 dostaje `--durations=25`, żeby każdy przebieg zostawiał profil bez
+# dodatkowego kosztu: 43 minuty z ~44 minut bramek `quick` to sam pytest, więc
+# bez wskazania najdroższych testów nie da się skrócić tej liczby inaczej niż
+# przez zgadywanie.
 #
 # P0 (2026-11-26) — dwie zmiany w krokach 5/6:
 #   * `validate_tasks.py` wypisuje `INFRA_POMINIECIA: N`. Brak narzędzia
@@ -43,12 +51,19 @@ case "${UNSAFE_FLAG,,}" in
 esac
 
 QUICK=0
+FAST=0
+TESTY=()
 case "${1:-}" in
     --quick) QUICK=1 ;;
-    -h|--help) sed -n '2,22p' "$0"; exit 0 ;;
+    --fast)  FAST=1; TESTY=("${@:2}") ;;
+    -h|--help) sed -n '2,31p' "$0"; exit 0 ;;
     "") ;;
-    *) echo "NIEZNANA OPCJA: $1 (dozwolone: --quick, --help)" >&2; exit 2 ;;
+    *) echo "NIEZNANA OPCJA: $1 (dozwolone: --quick, --fast PLIK..., --help)" >&2; exit 2 ;;
 esac
+if [ "$FAST" -eq 1 ] && [ "${#TESTY[@]}" -eq 0 ]; then
+    echo "BŁĄD: --fast wymaga listy testów, np. --fast tests/test_rdzen_lista_core_v1.py" >&2
+    exit 2
+fi
 
 # Nie uruchamiaj nawet części bramki nieobsługiwanym interpreterem.
 if ! "$PY" -c 'import sys; sys.exit(sys.version_info < (3, 13))' >/dev/null 2>&1; then
@@ -98,12 +113,25 @@ PY
 if [ $? -eq 0 ]; then ok "$(tail -1 "$TMP/ast.out")"; else zle "AST: $(cat "$TMP/ast.out" "$TMP/ast.err")"; fi
 
 krok "1. pytest (SZEREGOWO, bez innych procesow)"
-if [ "$QUICK" -eq 1 ]; then
+if [ "$FAST" -eq 1 ]; then
+    # Wybór jawnie podany przez osobę pracującą. Nie ma tu domyślnej „reprezentatywnej
+    # próbki": próbka wymyślona przez narzędzie wyglądałaby jak przejście bramki, a
+    # nie jest. Ścieżki są sprawdzane przed startem, bo `pytest` na nieistniejącej
+    # ścieżce zwraca błąd, ale na istniejącym pliku bez testów — zero, czyli zielono.
+    for t in "${TESTY[@]}"; do
+        if [ ! -f "$t" ]; then zle "--fast: nie ma pliku $t"; fi
+    done
+    if [ "$BLADY" -ne 0 ]; then
+        printf '\n=== PODSUMOWANIE: %s bledow ===\n' "$BLADY"; exit 1
+    fi
+    DESC="pytest (WYBRANE ${#TESTY[@]} plikow)"
+    "$PY" -m pytest -q --durations=25 "${TESTY[@]}" > "$TMP/pytest.out" 2> "$TMP/pytest.err"
+elif [ "$QUICK" -eq 1 ]; then
     DESC='pytest -m "not toolchain"'
-    "$PY" -m pytest -m "not toolchain" -q > "$TMP/pytest.out" 2> "$TMP/pytest.err"
+    "$PY" -m pytest -m "not toolchain" -q --durations=25 > "$TMP/pytest.out" 2> "$TMP/pytest.err"
 else
     DESC='pytest tests -q'
-    "$PY" -m pytest tests -q > "$TMP/pytest.out" 2> "$TMP/pytest.err"
+    "$PY" -m pytest tests -q --durations=25 > "$TMP/pytest.out" 2> "$TMP/pytest.err"
 fi
 RC=$?
 if [ "$RC" -eq 0 ]; then ok "$DESC -> $(tail -1 "$TMP/pytest.out")"
@@ -159,7 +187,7 @@ LOCALBENCH_NOTES= "$PY" tools/v3_audyt.py > "$TMP/v3.out" 2> "$TMP/v3.err"
 if [ $? -eq 0 ]; then ok "TaskSpec v3: $(head -1 "$TMP/v3.out")"
 else zle "TaskSpec v3: $(cat "$TMP/v3.out" "$TMP/v3.err")"; fi
 
-if [ "$QUICK" -eq 0 ]; then
+if [ "$QUICK" -eq 0 ] && [ "$FAST" -eq 0 ]; then
     krok "5. tools/validate_tasks.py (wzorce; INFRA = pominiecie, nie regresja)"
     "$PY" tools/validate_tasks.py > "$TMP/val.out" 2> "$TMP/val.err"
     RC=$?
@@ -194,9 +222,20 @@ if [ "$QUICK" -eq 0 ]; then
 fi
 
 printf '\n=== PODSUMOWANIE: %s bledow ===\n' "$BLADY"
+if [ "$FAST" -eq 1 ]; then
+    printf 'UWAGA: tryb --fast. Pelny pytest NIE zostal uruchomiony, wiec to NIE jest\n'
+    printf 'przejscie bramki. Przed push: bash tools/gates.sh --quick\n'
+fi
 if [ "$BLADY" -ne 0 ]; then
     printf 'Ustaw GATES_KEEP_LOGS=1, aby zachowac logi z %s\n' "$TMP" >&2
     exit 1
 fi
-echo "WSZYSTKIE BRAMKI PRZESZLY ($([ "$QUICK" -eq 1 ] && echo quick || echo full))"
+if [ "$FAST" -eq 1 ]; then
+    TRYB=fast
+elif [ "$QUICK" -eq 1 ]; then
+    TRYB=quick
+else
+    TRYB=full
+fi
+echo "WSZYSTKIE BRAMKI PRZESZLY ($TRYB)"
 exit 0
