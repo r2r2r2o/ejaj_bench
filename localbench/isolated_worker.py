@@ -17,6 +17,7 @@ import atexit
 import ctypes
 import ctypes.util
 import errno
+import itertools
 import json
 import os
 import platform
@@ -408,36 +409,161 @@ def clean_env(env: dict[str, str] | None = None) -> dict[str, str]:
 
 # A preexec_fn can deadlock before exec in a multithreaded parent. Run this
 # trusted bootstrap in a clean interpreter, then replace it with the launcher.
+#
+# argv: 1=memory_mb 2=single_cpu 3=nproc_limit 4=cpu_index(-1 = first allowed)
+#       5..=candidate command
+#
+# `nproc_limit` nie jest już stałą 64. RLIMIT_NPROC jest rozliczany na realne
+# UID hosta w skali wszystkich jego procesów, więc limit jednego workera jest
+# jednocześnie sufitem dla WSZYSTKICH robotów tego UID: kernel porównuje
+# liczbę zadań UID z limitem procesu, który wykonuje fork. Stąd dwie rzeczy,
+# które trzeba powiedzieć wprost (patrz `worker_slots()`):
+#   * wartość musi rosnąć razem z liczbą slotów — przy N slotach i wartości 64
+#     N robotów konkuruje o tę samą pulę i pierwszy `fork` ponad próg dostaje
+#     EAGAIN, czyli `INFRASTRUKTURA` w środku oceny;
+#   * przy N slotach KAŻDY worker ma limit 64×N, a nie 64. Bez osobnej
+#     przestrzeni nazw użytkownika nie da się podzielić budżetu UID na
+#     pule prywatne, więc zagwarantowane jest tylko `UID ≤ 64×N`. Pojedynczy
+#     robot może zużyć cały ten budżet; przy jednym slocie (wartość domyślna)
+#     64×1 oznaczało jednocześnie limit robota i limit UID. To jest realna
+#     cena równoległości i dlatego `worker_slots()` odmawia bez sprawdzenia
+#     budżetu.
 _LIMIT_LAUNCHER = r'''
 import os, resource, sys
 
 if sys.argv[2] == "1" and sys.platform == "linux":
-    os.sched_setaffinity(0, {min(os.sched_getaffinity(0))})
+    allowed = sorted(os.sched_getaffinity(0))
+    index = int(sys.argv[4])
+    # Zawsze dokładnie jeden CPU: `nproc` pozostaje 1, czyli semantyka zadań
+    # opisujacych liczbe rdzeni sie nie zmienia. Wybór CPU przesuwa sie o slot,
+    # zeby N robotow nie ukladalo sie w kolejce na tym samym rdzeniu.
+    os.sched_setaffinity(0, {allowed[index % len(allowed)]})
 for name, value in (("RLIMIT_AS", int(sys.argv[1]) * 1024 * 1024),
-                    ("RLIMIT_NPROC", 64), ("RLIMIT_FSIZE", 32 * 1024 * 1024),
+                    ("RLIMIT_NPROC", int(sys.argv[3])),
+                    ("RLIMIT_FSIZE", 32 * 1024 * 1024),
                     ("RLIMIT_CORE", 0)):
     limit = getattr(resource, name, None)
     if limit is not None:
         soft, hard = resource.getrlimit(limit)
         value = min(v for v in (value, soft, hard) if v != resource.RLIM_INFINITY)
-        resource.setrlimit(limit, (value, value))
-os.execvpe(sys.argv[3], sys.argv[3:], os.environ)
+        try:
+            resource.setrlimit(limit, (value, value))
+        except (OSError, ValueError):
+            # Obnizenie ponizej biezacej liczby procesow UID wymaga
+            # CAP_SYS_RESOURCE. Sygnalizuj przyczyna — rodzic i tak traktuje
+            # brak potwierdzenia gotowosci jako infrastrukturze.
+            raise SystemExit(f"launcher: nie mozna ustawic {name}={value}")
+os.execvpe(sys.argv[5], sys.argv[5:], os.environ)
 '''
 
 
-def _limited_command(command: Sequence[str], limits: tuple[int, bool] | None) -> list[str]:
+def _limited_command(command: Sequence[str], limits: tuple[int, bool] | None,
+                     *, nproc_limit: int | None = None, cpu_index: int = -1) -> list[str]:
     if limits is None:
         return list(command)
     memory_mb, single_cpu = limits
     return [sys.executable, "-I", "-S", "-B", "-c", _LIMIT_LAUNCHER,
-            str(memory_mb), str(int(single_cpu)), *command]
+            str(memory_mb), str(int(single_cpu)),
+            str(WORKER_NPROC_BASE if nproc_limit is None else nproc_limit),
+            str(cpu_index), *command]
 
 
-def _reserve_slot(timeout: float = 60.0) -> int:
-    """Share the small Linux worker budget across threads and CLI/pytest processes."""
+WORKER_NPROC_BASE = 64
+# Rotacja startowa dla `_acquire_slot`: bez niej każdy proces startuje od
+# slot-0 i wszyscy kandydaci budzą się na tym samym zamku. `itertools.count()`
+# jest tu wystarczający — `next()` na nim jest operacją C, a jawne blokowanie
+# w ścieżce Zajmowania slotu wprowadziłoby kolejkę przed kolejką.
+_slot_rotation = itertools.count()
+# Sufit dla `LOCALBENCH_WORKER_SLOTS`. Nie jest to wartość „wygodna": każdy
+# slot to osobny robot, a każdy robot może rozkręcić `WORKER_NPROC_BASE`
+# wątków w budżecie jednego UID. 16 to sufit rozsądny dla maszyn, na których
+# ten benchmark biega; podniesienie go wymaga ponownego sprawdzenia budżetu UID.
+MAX_WORKER_SLOTS = 16
+
+
+def worker_slots() -> int:
+    """Ilu izolowanych robotów może biegać równolegle w budżecie tego UID.
+
+    Domyślnie **1** — dokładnie takie zachowanie jak przed wprowadzeniem tego
+    suwaka, więc domyślne drzewo nie zmienia się ani o wątek. Wyższa wartość
+    jest świadomym poluzowaniem izolacji: patrz `docs/CI.md`, sekcja o
+    równoległości.
+    """
+    raw = os.environ.get("LOCALBENCH_WORKER_SLOTS", "1")
+    try:
+        slots = int(raw)
+    except ValueError:
+        raise WorkerUnavailable(f"LOCALBENCH_WORKER_SLOTS musi być liczbą (dostałem {raw!r})")
+    if slots < 1:
+        raise WorkerUnavailable(f"LOCALBENCH_WORKER_SLOTS >= 1 (dostałem {slots})")
+    if slots > MAX_WORKER_SLOTS:
+        raise WorkerUnavailable(
+            f"LOCALBENCH_WORKER_SLOTS={slots} przekracza dopuszczalny limit {MAX_WORKER_SLOTS}")
+    return slots
+
+
+def _read_first_int(path: str) -> int | None:
+    """Liczba z pliku limitu cgroup albo None, gdy pliku nie ma / wartość to 'max'."""
+    try:
+        with open(path, encoding="utf-8") as fh:
+            text = fh.read().strip()
+    except OSError:
+        return None
+    if text in ("", "max"):
+        return None
+    try:
+        return int(text.split()[0])
+    except ValueError:
+        return None
+
+
+def _check_nproc_budget(slots: int) -> None:
+    """Odmów, jeśli 64×slotów wykracza poza znany budżet procesów tego UID.
+
+    Fail-closed dotyczy wyłącznie jawnego podniesienia liczby slotów. Przy
+    wartości domyślnej nie badamy niczego: dzisiejsze zachowanie nie może
+    zależeć od tego, czy host eksponuje `pids.max`.
+    """
+    if slots == 1:
+        return
+    import resource
+
+    needed = WORKER_NPROC_BASE * slots
+    bounds = []
+    soft, hard = resource.getrlimit(resource.RLIMIT_NPROC)
+    if hard != resource.RLIM_INFINITY:
+        bounds.append(("RLIMIT_NPROC(hard)", hard))
+    for path in ("/sys/fs/cgroup/pids.max", "/sys/fs/cgroup/pids/pids.max"):
+        limit = _read_first_int(path)
+        if limit is not None:
+            bounds.append((path, limit))
+            break
+    else:
+        if soft != resource.RLIM_INFINITY:
+            bounds.append(("RLIMIT_NPROC(soft)", soft))
+    if not bounds:
+        raise WorkerUnavailable(
+            f"LOCALBENCH_WORKER_SLOTS={slots} bez znanego budżetu procesów UID "
+            "(RLIMIT_NPROC i pids.max są bez limitu) — najpierw ustaw limit")
+    for name, limit in bounds:
+        if needed > limit:
+            raise WorkerUnavailable(
+                f"LOCALBENCH_WORKER_SLOTS={slots} wymaga {needed} miejsc na wątki "
+                f"({WORKER_NPROC_BASE}/robota), a {name} wynosi {limit}")
+
+
+def _acquire_slot(timeout: float = 60.0) -> tuple[int, int]:
+    """Zajmuje wolny slot i zwraca (deskryptor, numer slotu).
+
+    Numer jest potrzebny launcherowi, żeby przypiąć robota do innego rdzenia:
+    bez tego N robotów z `single_cpu` stałoby w kolejce na tym samym CPU.
+    """
     if sys.platform != "linux":
         raise WorkerUnavailable("limit slotów wymaga Linuksa")
     import fcntl
+
+    slots = worker_slots()
+    _check_nproc_budget(slots)
 
     # RLIMIT_NPROC is charged to the real host UID, not per worker. TMPDIR may
     # differ between callers, so all processes for the UID use one lock domain.
@@ -447,34 +573,48 @@ def _reserve_slot(timeout: float = 60.0) -> int:
         os.mkdir(path, 0o700)
     except FileExistsError:
         pass
-    # One lease covers the complete execution: a single JVM, shell pipeline
-    # or other runtime can already use much of the host UID's thread budget.
     directory = os.open(path, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
     try:
         info = os.fstat(directory)
         if info.st_uid != uid or stat.S_IMODE(info.st_mode) != 0o700:
             raise WorkerUnavailable("nieprywatny katalog limitu workerów")
-        deadline = time.monotonic() + timeout
         flags = os.O_RDWR | os.O_CREAT | os.O_NOFOLLOW | os.O_NONBLOCK
-        fd = os.open("slot-0", flags, 0o600, dir_fd=directory)
-        try:
-            if not stat.S_ISREG(os.fstat(fd).st_mode):
-                raise WorkerUnavailable("nieprawidłowy plik blokady workerów")
-            while True:
+        deadline = time.monotonic() + timeout
+        # Start od rotującego slotu: bez tego każdy proces startuje od slot-0
+        # i wszyscy kandydaci budzą się na tym samym zamku.
+        start = next(_slot_rotation) % slots
+        while True:
+            for offset in range(slots):
+                index = (start + offset) % slots
+                fd = os.open(f"slot-{index}", flags, 0o600, dir_fd=directory)
                 try:
-                    fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
-                except BlockingIOError:
-                    left = deadline - time.monotonic()
-                    if left <= 0:
-                        raise WorkerUnavailable("brak wolnego slotu workera przed limitem czasu")
-                    time.sleep(min(left, 0.025))
-                else:
-                    return fd
-        except BaseException:
-            os.close(fd)
-            raise
+                    if not stat.S_ISREG(os.fstat(fd).st_mode):
+                        raise WorkerUnavailable("nieprawidłowy plik blokady workerów")
+                    try:
+                        fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                    except BlockingIOError:
+                        os.close(fd)
+                        continue
+                    return fd, index
+                except BaseException:
+                    os.close(fd)
+                    raise
+            left = deadline - time.monotonic()
+            if left <= 0:
+                raise WorkerUnavailable("brak wolnego slotu workera przed limitem czasu")
+            time.sleep(min(left, 0.025))
     finally:
         os.close(directory)
+
+
+def _reserve_slot(timeout: float = 60.0) -> int:
+    """Utrzymana umowa wywołujących: zwraca deskryptor lease'u.
+
+    Zob. `tests/test_parallel_grading.py` — test trzyma ten deskryptor i
+    sprawdza, że drugi proces zobaczy pula zajęte.
+    """
+    fd, _index = _acquire_slot(timeout)
+    return fd
 
 
 def spawn(cmd: Sequence[str], *, cwd: str, env: dict[str, str] | None = None,
@@ -507,12 +647,17 @@ def spawn(cmd: Sequence[str], *, cwd: str, env: dict[str, str] | None = None,
         raise WorkerUnavailable("ten backend wymaga Linuksa")
     if "pass_fds" in kwargs:
         raise WorkerUnavailable("zewnętrzne pass_fds nie jest dozwolone")
-    slot = _reserve_slot()
+    slot, slot_index = _acquire_slot()
     try:
         rfd, wfd = os.pipe()
         try:
             command = _limited_command(
                 _command(cmd, cwd, wfd, readonly, prefer_gnu_sort=prefer_gnu_sort), resource_limits,
+                # Limit wątków robota rośnie razem z liczbą slotów, bo RLIMIT_NPROC
+                # jest rozliczany na całe UID: bez tego dwa roboty konkurują o tę
+                # samą pulę 64 i pierwszy fork powyżej progu dostaje EAGAIN.
+                nproc_limit=WORKER_NPROC_BASE * worker_slots(),
+                cpu_index=slot_index,
             )
             # unshare keeps the lease until it exits. The trusted helper
             # uses close_fds=True so the candidate never receives it.

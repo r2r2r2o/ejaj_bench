@@ -10,10 +10,11 @@
 # produkować fałszywych alarmów, więc NIE równoleglimy ciężkich kroków.
 #
 # Użycie:
-#   bash tools/gates.sh            # pełna bramka (~25-30 min)
-#   bash tools/gates.sh --quick    # platform-independent (~10-12 min):
-#                                 # AST + pytest -m "not toolchain"
-#                                 # + sandbox + list + manifest
+#   bash tools/gates.sh            # pełna bramka (CZAS BEZ POMIARU — job `full`
+#                                 # w CI ma 60 min i ten limit tez nie ma pomiaru)
+#   bash tools/gates.sh --quick    # platform-independent: AST + pytest
+#                                 # -m "not toolchain" + sandbox + list +
+#                                 # manifest + v3. Szeregowa, najwolniejsza.
 #   bash tools/gates.sh --fast PLIK [PLIK...]
 #                                 # pętla wewnętrzna: AST + sandbox + list +
 #                                 # manifest + v3 + WYBRANE testy. NIE uruchamia
@@ -22,17 +23,33 @@
 #   bash tools/gates.sh --parallel=N
 #                                 # to samo co --quick, ale pytest -n N
 #                                 # --dist loadscope (plik trzyma sie jednego
-#                                 # workera). Opty-in: rownoleglosc nie jest tu
-#                                 # udowodniona dla calej selekcji (patrz wyzej
-#                                 # i `docs/CI.md`), wiec nie ma domyslnej wartosci.
+#                                 # workera) ORAZ LOCALBENCH_WORKER_SLOTS=N.
+#                                 # Te dwie liczby sa sparowane swiadomie: bez
+#                                 # tego N robotow gloduje w jednej puli 64
+#                                 # watkow UID i dostaje EAGAIN w srodku oceny.
+#                                 # Zmierzone i dzialajace: N=4 (12:23, rc=0).
+#                                 # N > 4 odrzuca start z rc=2 — to sufit rdzeni
+#                                 # badanej maszyny, nie wartosc do podnoszenia
+#                                 # bez pomiaru na wiekszej.
+#                                 # Brak wartosci domyslnej — patrz `docs/CI.md`.
 #
-# Zmierzone czasy (WSL Debian, 4 rdzenie, 7,7 GB, drzewo 2026-12-10):
-#   --quick    szeregowa 44:57 samego pytesta (7640 passed) — NIE ~10-12 min,
-#              jak twierdzil ten naglowek; dokumentacja `docs/CI.md` powtarzala
-#              te liczbe bez pomiaru, a job `quick` w CI ma `timeout-minutes: 30`.
-#   --parallel=2      35:54 (1,25x)  rc=0
-#   --parallel=4      27:19 (1,64x)  rc=0 po naprawie watchdogow (wczesniej 1 flake)
-#   --fast (4 pliki)  148 s (~18x)   — nie jest przejsciem bramki
+# Zmierzone czasy (WSL Debian, 4 rdzenie, 7,7 GB, drzewo 2026-12-10). Przy kazdej
+# liczbie jest identyfikator przebiegu, bo wczesniejsze wiersze tej tabeli byly
+# z roznych drzew i przez to bezwartosciowe:
+#   --quick             45:22 pytesta (2722,81 s), 7650 passed, rc=0
+#                       ~/gate-runs/20261210T033055Z  (drzewo po watchdogach)
+#   --quick             44:57 (7640 passed, rc=0) — drzewo PRZED watchdogami,
+#                       20261209T221222Z; nie porownywac z powyzszym
+#   --parallel=2        35:54 (1,25x) rc=0, pula JEDEN slot, 20261209T233901Z
+#   --parallel=4        27:19 (1,64x) rc=1, pula jeden slot: 1 failed = "brak
+#                       wolnego slotu workera" — 20261210T024628Z
+#   --parallel=4        12:23 (743,26 s = 3,67x) rc=0, 7672 passed, pula 4 sloty
+#                       ~/gate-runs/20261210T043341Z  <- to jest tryb uzywany
+#   --fast (4 pliki)    148 s (~18x)  — nie jest przejsciem bramki
+#
+# Naglowek tej bramki dawal dawno temu "~10-12 min" dla --quick bez pomiaru i
+# `docs/CI.md` to powtarzala; konsekwencja byla konkretna — job `quick` w CI mial
+# `timeout-minutes: 30` i GitHub zabijal go niezaleznie od sprawnosci kodu.
 #
 # Krok 1 dostaje `--durations=25`, a blok najdrozszych pozycji jest WYPISYWANY do
 # logu bramki (nie gnil w kasowanym $TMP): bez wskazania najdrozszych testow
@@ -96,19 +113,45 @@ for ARG in "${@+"$@"}"; do
            fi ;;
     esac
 done
-# `--parallel=N` to przyspieszony `--quick`, nie nowy zestaw bramek. Ostrzejsza
-# granica: nie ma tu wartosci domyslnej, bo rownolegly pytest nie jest tu jeszcze
-# udowodniony dla calej selekcji (patrz naglowek: #86 dal falszywe TIMEOUT na
-# postgres pod obciazeniem; `docs/CI.md` opisuje limity watkow na WSL). Wejscie na
-# domyslne = trzy zielone przebiegi z rzedu, nie odczucie.
+# `--parallel=N` to przyspieszony `--quick`, nie nowy zestaw bramek. Nie ma tu
+# wartosci domyslnej: bramka domyslna pozostaje szeregowa, bo przebieg rownolegly
+# udowodnilem na jednym czystym pomiarze (12:23, rc=0), a trzy zielone z rzedu to
+# warunek, ktory sam sobie postawilem, zeby ktos zamienil domysle „od czegos
+# wiadomo". Zmienione 2026-12-10 — wczesniej ten komentarz tlumaczyl odmowe
+# #86 i falszywymi TIMEOUT-ami postgresa, co bylo prawdziwe dla drzewa bez
+# skalowanej puli slotow, a nie dla tego.
 if [ "$PARALEL" != "0" ] && ! printf '%s' "$PARALEL" | grep -qE '^[1-9][0-9]*$'; then
     echo "BŁĄD: --parallel=N wymaga liczby calkowitej >= 1 (dostalem: '$PARALEL')." >&2
     exit 2
 fi
-if [ "$PARALEL" -gt 8 ]; then
-    echo "BŁĄD: --parallel > 8 nie jest tu uzasadnione: kazdy worker to osobny" >&2
-    echo "      interpreter placacy ~12 s (rejestr + compute_manifest)." >&2
+if [ "$PARALEL" -gt 4 ]; then
+    # Sufit = liczba rdzeni zmierzonej maszyny (4), NIE dowolna wartosc.
+    # Historyjka jest tu cala argumentacja:
+    #  * wczesniej `isolated_worker` trzymal JEDEN zamek `slot-0` na cale UID,
+    #    bo RLIMIT_NPROC rozlicza sie na UID hosta. Zmierzone 2026-12-10:
+    #    -n 4 = 27:19 ale rc=1 (1 failed: „brak wolnego slotu workera"), bo
+    #    cztery workery stają w kolejce i przekraczaja 60 s czekania, a w tescie
+    #    brak slotu jest czerwona asercja, nie pominieciem;
+    #  * teraz pula jest skalowana: `LOCALBENCH_WORKER_SLOTS=N` = N zamków.
+    #    Koszt jest realny i trzeba go nazywac: limit RLIMIT_NPROC kazdego
+    #    robota to 64 × N, nie 64 — bez user namespace nie da sie podzielic
+    #    budżetu UID na pule prywatne, więc zagwarantowane jest tylko
+    #    `UID ≤ 64 × N`. Szczegóły i pilnujące tego testy: `docs/CI.md`.
+    # Powyzej 4 nie ma uzasadnienia na tej maszynie. Rachunek z czystego
+    # przebiegu: ideał to 2722,81/4 = 680,7 s, zmierzone 743,26 s — narzut
+    # 62,6 s na cala czwórke workerów (kolekcja i import rejestru w każdym).
+    # Skracanie bramki nie będzie więc równoległością, tylko mniejszą pracą.
+    echo "BŁĄD: --parallel > 4 nie jest tu uzasadnione (sufit = rdzenie maszyny," >&2
+    echo "      a pula slotów jest skalowana razem z nim; zob. docs/CI.md)." >&2
     exit 2
+fi
+if [ "$PARALEL" -gt 0 ]; then
+    # Robot izolowany dostaje 64 watki × liczba slotów (RLIMIT_NPROC jest
+    # naliczany na cale UID). To musi byc powiazane z -n: inaczej N workery
+    # konkuruja o te sama pule 64 i pierwszy fork powyzej progu dostaje EAGAIN,
+    # czyli INFRASTRUKTURA w srodku oceny. Warunkiem wpisania tej linii byl
+    # pomiar: bez niej -n 4 dawalo rc=1.
+    export LOCALBENCH_WORKER_SLOTS="$PARALEL"
 fi
 if [ "$FAST" -eq 1 ] && [ "$PARALEL" -gt 0 ]; then
     # Kazdy worker to osobny interpreter budujacy rejestr 1786 zadan od zera.

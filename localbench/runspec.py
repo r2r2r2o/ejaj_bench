@@ -107,10 +107,11 @@ def _manifest_snapshot() -> tuple[tuple[str, Any], ...]:
     `rubric_hash` i `spec_id` nie dowodzi identycznej funkcji oceniania.
     Także ponowne obliczenie manifestu bada skończone sondy, nie pełną funkcję.
     """
+    from .isolated_worker import WORKER_NPROC_BASE, worker_slots
     from .tasks_version import compute_manifest
     from .v3.spec import INTERFACE_VERSION
     m = compute_manifest()
-    return (
+    ident = [
         ("task_count", m["task_count"]),
         ("interface_version", INTERFACE_VERSION),
         ("content_hash", m["content_hash"]),
@@ -118,7 +119,18 @@ def _manifest_snapshot() -> tuple[tuple[str, Any], ...]:
         ("set_hash", m["set_hash"]),
         ("set_label", m["set_label"]),
         ("grader_version", GRADER_VERSION),
-    )
+    ]
+    # Liczba równoległych robotów izolowanych zmienia zachowanie oceny kodu
+    # (limit wątków robota = 64 × liczba slotów), więc musi być widoczna w
+    # tożsamości. Wartość DOMYŚLNA celowo NIE dopisuje niczego: inaczej samo
+    # wprowadzenie suwaka unieważniłoby każdy zapisany `spec_id` i replay,
+    # mimo że nikt nie zmienił zachowania. Suwak włączony -> tożsamość się
+    # przesuwa, zgodnie z tezą repo.
+    slots = worker_slots()
+    if slots != 1:
+        ident.append(("worker_slots", slots))
+        ident.append(("worker_nproc", WORKER_NPROC_BASE * slots))
+    return tuple(ident)
 
 
 def _copy_builtin_containers(value: Any) -> Any:

@@ -15,19 +15,55 @@ GATES_KEEP_LOGS=1 bash tools/gates.sh   # zachowaj logi kroków (przy awarii rob
 Zmierzone 2026-12-10 na WSL Debian, 4 rdzenie, 7,7 GB RAM, drzewo z `set_label`
 `ts-af40bd735d71`:
 
-| tryb | czas | wynik |
-|---|---|---|
-| `--quick` (szeregowa) | 44:57 samego pytesta, ~46 min całość | 7640 passed, rc=0 |
-| `--parallel=2` | 35:54 (1,25×) | rc=0 |
-| `--parallel=4` | 27:19 i 27:42 (1,64×) | rc=0 ×2 |
-| `--fast` (4 pliki, 55 testów) | 148 s (~18×) | rc=0, bez pełnego pytesta |
+| tryb | czas pytesta | wynik | przebieg |
+|---|---|---|---|
+| `--quick` (szeregowa) | 44:57 | 7640 passed, rc=0 | `20261209T221222Z` |
+| `--quick` (szeregowa, po naprawie watchdogów) | 45:22 (2722,81 s) | **7650 passed, 248 skipped, rc=0** | `20261210T033055Z` |
+| `--parallel=2` (pula 1 slot) | 35:54 (1,25×) | 7640 passed, rc=0 | `20261209T233901Z` |
+| `--parallel=4` (pula 1 slot) | 27:19 (1,64×) | **rc=1** — 1 failed: brak wolnego slotu workera | `20261210T024628Z` |
+| `--parallel=4` (pula 4 sloty) | **12:23 (743,26 s) = 3,67×** | **7672 passed, 249 skipped, 1 xfailed, rc=0** | `20261210T043341Z` |
+| `--fast` (4 pliki, 55 testów) | 148 s | rc=0, ale nie jest przejściem bramki | — |
+
+Całość przebiegu szeregowego to 2773 s ≈ 46 min (sam manifest w kroku 4 liczy
+13 s). Przeliczniki powyżej są zawsze względem szeregu na tym samym drzewie.
+
+**Historia jednego zakazu, który przestał obowiązywać.** Przez cały dzień
+obowiązywała tu reguła „`--parallel=4` się nie nadaje", a jej podstawą była
+odmowa zasobów piaskownicy, nie kod ani watchdogi:
+
+```
+localbench.client.LLMError: INFRASTRUKTURA: izolowany worker:
+brak wolnego slotu workera przed limitem czasu
+```
+
+`test_1419_safe_script_uses_argument_and_handles_missing_directory` (i każdy
+inny test oceniający przez worker izolowany) płacił o pulę jednego slotu, a w
+teście brak slotu **nie jest** `skip`, tylko czerwoną asercją. Równoległość
+zamieniała więc niedobór zasobów w fałszywy alarm bramki — i to była słuszna
+przyczyna, żeby `-n 4` wyłączyć.
+
+Zakaz został zniesiony dopiero wtedy, gdy usunięto jego przyczynę, a nie gdy
+udało się ją przeklamać: pula robotów jest teraz skalowana jawnie
+(`LOCALBENCH_WORKER_SLOTS`, sekcja niżej), a `--parallel=N` ustawia ją razem z
+liczbą workerów. **Zakaz w mocy pozostaje dla każdej innej kombinacji**: jeśli
+liczba workerów i pula slotów rozejdą się w którąkolwiek stronę, bramka znowu
+będzie czerwona z powodu zasobów, nie kodu.
+
+Wiersze mają różne drzewa i to ma znaczenie: `--quick` z 9 grudnia,
+`--parallel=2` i pierwsze `--parallel=4` zmierzono **przed** naprawą watchdogów
+podprocesów (skali `zegar()` jeszcze nie było), ostatnią szeregową **po** niej.
+Bramka kłamie, jeśli miesza takie liczby w jedno „przyspieszyliśmy o X", bo
+równoległość zmienia tu też limit czasu dziecka. Stąd kolumna z identyfikatorem
+przebiegu: bez niej nie da się powtórzyć liczby ani sprawdzić, co było drzewem.
 
 Poprzednia tabela w tym pliku i nagłówek `gates.sh` obiecywały „~10–12 min" dla
 `--quick`. Liczba nie miała pomiaru, a konsekwencja jest konkretna: job `quick`
-w `.github/workflows/ci.yml` ma **`timeout-minutes: 30`**, czyli GitHub zabija go
-niezależnie od tego, czy kod jest sprawny. Albo CI przechodzi na `--parallel=4`
-(runner `ubuntu-latest` ma 4 rdzenie), albo limit idzie w górę. To decyzja, nie
-fakt techniczny — dlatego nie została podjęta w tym commicie.
+w `.github/workflows/ci.yml` miał **`timeout-minutes: 30`**, czyli GitHub zabijał
+go niezależnie od tego, czy kod jest sprawny. Obejście przez `--parallel=4` jest
+wykluczone (powyżej), a `--parallel=2` daje 1,25× — nadal za wolno na 30 minut.
+**Decyzja podjęta: limit `quick` idzie do 75** (pomiar × 1,6), a nie do 60, bo
+46 min to pomiar na maszynie z czterema rdzeniami i szybkim dyskiem lokalnym.
+Zmiana jest w `.github/workflows/ci.yml` z komentarzem pokazującym ten pomiar.
 
 `tools/gates.sh` jest **jedyną** bramką. Nie dokładaj własnych skryptów CI
 odpalających `validate_tasks.py` i `audit_answers.py` obok niej. Krok AST
@@ -41,16 +77,130 @@ fałszywych timeoutów (m.in. PGlite). Nie uruchamiaj kroków bramki w tle.
 
 ### Równoległość wewnątrz pytest
 
-To osobna decyzja niż współbieżne uruchamianie kroków bramki. Lokalny test
-wybranych, niezależnych plików można uruchomić przez opcjonalne `pytest-xdist`
-z `-n 2 --dist loadfile`, a po lokalnym pomiarze zwiększyć limit np. do 4.
-Nie ustawiaj `-n auto` globalnie. Każdy worker zbiera komplet wskazanych testów, więc
-koszt kolekcji nie dzieli się przez liczbę workerów. Na porównanie trybów
-użyj niezmienionego drzewa, tej samej selekcji i osobnych katalogów tymczasowych;
-porównaj rezultaty konkretnych testów, nie tylko liczbę zielonych.
-Domyślna bramka oraz testy toolchainów i wrażliwe na timeout pozostają
-szeregowe; wynik wybranego podzbioru nie zastępuje pełnej bramki. Wynik
-regresji na 12 workerach: [stan wdrożenia v3](wdrozenie-v3.md#weryfikacja).
+To osobna decyzja niż współbieżne uruchamianie kroków bramki. Tryb włączają
+`tools/gates.sh --parallel=N`; mierzonym ustawieniem jest **`--parallel=4`**, a
+tabela i historia są w sekcji „Ile to naprawdę trwa". Warunek, od którego ten tryb
+przestał być czerwony: pula slotów workera izolowanego musi iść w parze z liczbą
+workerów (skrypt eksportuje `LOCALBENCH_WORKER_SLOTS=N`), a przyczyna leży w
+sekcji „Jeden zamek…".
+
+Zasady, które nie zależą od pomiaru:
+
+* nie ustawiaj `-n auto` globalnie — przy większej liczbie rdzeni niż zbadana
+  (4) suwak slotów też by rósł, a jego budżet jest sprawdzany dopiero przy
+  starcie robota;
+* `--dist loadscope`, nie `load` (rozbija pary setup/test i sadza dwa taskery na
+  jednym pliku) i nie `loadgroup` (kolekcja skupia się w jednym workerze);
+* na porównanie trybów użyj niezmienionego drzewa, tej samej selekcji i osobnych
+  katalogów tymczasowych; porównuj rezultaty konkretnych testów, nie tylko liczbę
+  zielonych;
+* **nie odpalaj dwóch przebiegów na tej samej maszynie, jeśli mierzysz czas.**
+  Straciłem w ten sposób dwie próbki: diagnostyka A/B uruchomiona w trakcie
+  serii bramek unieważniła pomiary obu, choć ich `rc` nadal znaczy tyle samo.
+* wynik wybranego podzbioru nie zastępuje pełnej bramki; regresja na 12
+  workerach: [stan wdrożenia v3](wdrozenie-v3.md#weryfikacja).
+
+### Jeden zamek, dwa objawienia i dwie odrzucone hipotezy po drodze
+
+Warto to czytać jako historię pomiaru, bo każdy etap „oczywistej" przyczyny
+okazał się nieprawdą i każdy kosztował inny błąd w raporcie.
+
+**Objaw 1: `-n 4` jest czerwone.** Przyczyna udowodniona bezpośrednio:
+`isolated_worker._reserve_slot()` trzymał **jeden** plik blokady na UID hosta
+(`/tmp/localbench-worker-slots-<uid>/slot-0`, `fcntl.flock` LOCK_EX, odpytywanie
+co 25 ms, limit czekania 60 s). Celowo, bo `RLIMIT_NPROC=64` jest rozliczany na
+realne UID, nie na proces. Przy `-n 4` ktoś przekracza 60 s, a
+`WorkerUnavailable` w teście jest czerwoną asercją, nie pominięciem:
+
+```
+localbench.client.LLMError: INFRASTRUKTURA: izolowany worker:
+brak wolnego slotu workera przed limitem czasu
+```
+
+Dowód: traceback `test_1419_safe_script_uses_argument_and_handles_missing_directory`
+(`~/gate-logs/20261210T024628Z/pytest.out`) — 100,59 s w profilu, w przeważającej
+części na czekaniu. To jedyna odmowa całego przebiegu.
+
+**Objaw 2: `-n 4` jest wolniejsze dla najdroższych testów.** Tu pierwsza
+odpowiedź brzmiała „stoją w kolejce po zamek". Odpowiedź była odrzucona przez
+profil: `test_0762` wykonuje ~14 000 wywołań `quality._evaluate` w 97 s, czyli
+~7 ms na ewaluację — rund-trip przez robota to sekundy. Wtedy postawiłem drugą
+hipotezę: **podsterowanie CPU**.
+
+**Obie hipotezy były niepełne i druga jest fałszywa.** Po skalowaniu puli slotów
+(`LOCALBENCH_WORKER_SLOTS`, niżej) te same cztery rdzenie i te same testy dają
+czasy szeregowe. Skoro zmieniła się tylko pula zamków, a nie liczba rdzeni,
+spowolnienie nie mogło brać się z CPU:
+
+| test | szereg | `-n 4`, 1 zamek | `-n 4`, 4 zamki |
+|---|---|---|---|
+| `test_0762_zaden_wzorzec_nie_dostaje_punktu_za_smiec` | 97,33 s | 485,17 s | 96,50 s |
+| `test_0759_odmowa_nie_zbiera_punktow_czastkowych` | 41,36 s | 201,21 s | 41,45 s |
+| `test_0857_wzorzec_regex_dopasowujacy_pustke_nie_zbiera_punktow` | 129,47 s | 468,30 s | 128,77 s |
+| `test_0760_wymagania_nie_placa_za_nieobecnosc` | 58,09 s | 221,36 s | 59,07 s |
+| `test_0856_numery_punktow_listy_nie_sa_odpowiedzia` | 126,68 s | 309,29 s | 132,21 s |
+| `test_0821_smiec_nie_przepycha_wielu_zadan_przez_prog` | 82,94 s | 189,73 s | 84,59 s |
+| **razem** | **535,87 s** | **1875,06 s** (3,5× wolniej) | **542,59 s** (1,01×) |
+
+Wnioskowanie, które tu zawiodło, warte zanotowania: z faktu „większość ewaluacji
+liczy 7 ms" wyciągnąłem „żadna nie idzie przez workera". To nie wynika — mniejszość
+wykonań przez robota i tak może dominować czas, jeśli reszta liczy milisekundy.
+Ile dokładnie wykonań rejestru przechodzi przez robota izolowanego, mierzy osobna
+sonda (`licznik` `spawn` na pełnym `for t in TASKS`); do czasu jej wyniku ta
+sekcja opisuje **zależność** od zamka, a nie jej wewnętrzny mechanizm.
+
+#### Co zmieniło skalowanie puli slotów (2026-12-10)
+
+`LOCALBENCH_WORKER_SLOTS=N` (domyślnie **1**, czyli zachowanie bez zmian) daje N
+zamków zamiast jednego, a `RLIMIT_NPROC` robota wynosi `64 × N`. Trzeba to
+nazwać po imieniu: **limit jednego robota też rośnie do `64 × N`**, nie pozostaje
+64. `RLIMIT_NPROC` jest rozliczany na całe UID, więc kernel sprawdza liczbę
+zadań UID z limitem tego procesu, który wykonuje `fork` — bez osobnej
+przestrzeni nazw użytkownika nie da się wydzielić N prywatnych pul po 64.
+Zagwarantowane jest więc `UID ≤ 64 × N`, a pojedynczy robot może zużyć cały
+ten budżet. Przy wartości domyślnej `64 × 1` limit robota i limit UID były tą
+samą liczbą — to właśnie znika razem z suwakiem.
+
+Skoro to realne poluzowanie izolacji, towarzyszą mu cztery warunki:
+
+* start odmawia, jeśli `64 × N` przekracza znany budżet (`RLIMIT_NPROC` hard
+  tego procesu albo `pids.max` cgroup). Na badanej maszynie: `31 516` i
+  `pids.max = max`, więc 4 sloty (256) mają zapas ~120-krotny;
+* przy `N = 1` budżet nie jest nawet badany — domyślne drzewo nie może zależeć
+  od tego, czy host eksponuje `pids.max`;
+* tożsamość RunSpecu dostaje `worker_slots` i `worker_nproc` **tylko gdy N ≠ 1**.
+  Przy wartości domyślnej nie dopisuje się nic, bo samo wprowadzenie suwaka
+  unieważniłoby każdy zapisany `spec_id` i replay, choć nikt nie zmienił
+  zachowania. Suwak włączony → tożsamość idzie w górę.
+* robot `single_cpu` jest przypinany do CPU o indeksie numeru slotu, a nie
+  zawsze do pierwszego: bez tego N robotów bash stałoby w kolejce na jednym
+  rdzeniu. `nproc` nadal wynosi 1, więc semantyka zadań o liczbie rdzeni się
+  nie zmienia (pilnuje tego `test_bash_worker_bounds_cpu_visibility_…`).
+
+`tools/gates.sh --parallel=N` eksportuje `LOCALBENCH_WORKER_SLOTS=N`. Powiązanie
+jest wymuszone: osobna regulacja tych dwóch liczb to albo kolejka i `EAGAIN`
+w środku oceny, albo dawka wątków bezużytecznie większa niż zapotrzebowanie.
+
+**Na czym teraz polega sufit.** Skalowalne sloty nie dodają rdzeni, więc więcej
+niż liczba rdzeni nie będzie. Rachunek ze zmierzonych przebiegów: praca
+szeregowa `2722,81 s`, przy czterech workerach ideał to `680,7 s` ściany, a
+zmierzone `743,26 s` daje **92% wydajności ideału**. Równoległość jest więc tu
+prawie darmowa i **nie ma z czego wycisnąć więcej niż ~8%** dalszym skalowaniem.
+Dalsze skracanie bramki to już nie równoległość, tylko **mniej pracy**.
+
+Największa pojedyncza porcja tej pracy: siedem testów przelatających cały rejestr
+przez śmieciowe odpowiedzi (`test_0755/0759/0760/0762/0821/0856/0857`) to
+`585,60 s` z `2722,81 s`, czyli 21,5% czasu zbiorczego (49,73 + 41,36 + 58,09 +
+97,33 + 82,94 + 126,68 + 129,47 — wszystkie siedem pozycje są w profilu
+przebiegu `20261210T033055Z`). Wspólne obliczenia
+(memoizacja per `klucz zadania + tekst odpowiedzi`) są jedynym kierunkiem, który
+nie dotyka izolacji. Gdyby zadziałały idealnie: `2722,81 − 585,60 = 2137,21 s`
+pracy, `/4` workerów `= 534,3 s`, przy tej samej sprawności 91,6% `≈ 583 s`
+ściany, czyli **~9:43 zamiast 12:23**. To arytmetyka na rozkładzie zmierzonym,
+**nie pomiar** — nie wiemy, ile z tych 585,60 s to praca faktycznie powtarzalna.
+**Memoizacja nie została zrobiona i wymaga decyzji**, bo cache w module testowym
+potrafi zamaskować zmianę zachowania gradery, a to jest dokładnie ta zmienna,
+którą ten rejestr ma pilnować.
 
 ### `--parallel=N`: dlaczego `loadscope` i dlaczego watchdog musi rosnąć
 
@@ -87,6 +237,12 @@ gdzie dzieckiem jest `sys.executable` odpalający `localbench`/`tools/`; snippet
 `-c '…'` (~0,3 s) zostały przy swoim limicie. Regresję pilnuje
 `tests/test_proc_zegar.py`, w tym inwarianta AST: dziecko płacące ~12 s nie może
 mieć `timeout=<literal>`.
+
+Skuteczność tej naprawy jest zmierzona, ale **tylko na podzbiorze**: trzy
+przebiegi `-n 4 --dist loadscope` na zbiorze `test_resume_sprzeczne_ref` +
+`test_stream_blad_sse_charakterystyka` + `test_result_reader_brak_models` +
+`test_proc_zegar` dały 136 passed, 1 skipped, 0 failed za każdym razem. Pełna
+selekcja na `-n 4` nadal odmawia — z innego powodu (sloty izolowanego workera).
 
 **Wersje.** `pyproject.toml` ma extra `parallel-test = ["pytest>=8.4,<9.2",
 "pytest-xdist==3.8.0"]`, bo xdist 3.8 na pytest 9.2 po cichu ignoruje
@@ -275,6 +431,17 @@ Node 20 (tylko `full`). `tools/pg/node_modules` oraz pobierane lokalnie toolchai
 `tools/jdk/`, `tools/node/`, `tools/mingw64/`) są w `.gitignore`; bez `npm ci`
 zadania `postgres` zgłaszają `INFRASTRUKTURA` i `validate_tasks.py` spada
 poniżej 1786/1786 — to brak zależności, nie regresja kodu.
+
+**Limity czasu jobów.** `quick` miał `timeout-minutes: 30`, podczas gdy mierzone
+`--quick` to ~46 min — taki job nie mógł przejść niezależnie od stanu kodu
+(`Timeout exceeded` bez przyczyny w zmianie). Podniesiony do 75 (pomiar × 1,6).
+`full` zostaje przy 60 bez pomiaru i jest oznaczony w pliku jako prawdopodobnie
+za niski: ten job i tak kończy się na kroku 6 (`audit_answers.py` jest czerwony
+z założenia), więc Timeout niczego tam obecnie nie zaciera.
+
+Żaden test nie pilnuje `timeout-minutes`, więc jedyną ochroną przed powrotem
+starej wartości jest ten akapit plus komentarz w `ci.yml`. Jeśli ma być
+strażnik, miejscem jest `tests/test_0970_89_ci_jest_spojny_a_joby_sa_wykonywalne_lokalnie.py`.
 
 Wyzwalanie ręczne: Actions → „localbench gates” → Run workflow.
 

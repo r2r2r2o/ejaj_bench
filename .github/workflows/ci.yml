@@ -23,7 +23,13 @@ jobs:
     # kolejno 359 / 384 / 399 i nazwa kłamała o stanie bramki.
     name: Platform-independent (AST + pytest 'not toolchain' + packaging)
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    # Zmierzone 2026-12-10 (WSL Debian, 4 rdzenie, 7,7 GB): `gates.sh --quick`
+    # = 44:57 samego pytesta, ~46 min całość. Poprzedni limit 30 gwarantował
+    # Timeout exceeded niezależnie od tego, czy kod jest sprawny — czyli czerwone
+    # CI bez przyczyny w kodzie. Nie da się tego odzyskać przez `--parallel=4`:
+    # ocena liczy się przez JEDEN globalny slot workera izolowanego, więc wyżej
+    # niż ~1,25x nie ma (szczegóły: `docs/CI.md`). Limit = pomiar x 1,6.
+    timeout-minutes: 75
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6
@@ -117,6 +123,11 @@ jobs:
     name: Pełna bramka szeregowa (pytest + validate + audit)
     needs: [quick, packaging]
     runs-on: ubuntu-latest
+    # UWAGA (2026-12-10): ten limit NIE ma pomiaru i jest prawdopodobnie za niski.
+    # Sam `--quick` (podzbiór tego, co robi `full`) mierzy 46 min, a `full` dokłada
+    # testy `toolchain` i `npm ci`. Nie podnoszę tego sufitu bez pomiaru, bo ten
+    # job i tak jest czerwony z założenia (krok 6 `audit_answers.py` — patrz niżej),
+    # więc Timeout nie jest tu obecnie traconą informacją.
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v5

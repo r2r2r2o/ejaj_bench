@@ -33,3 +33,27 @@ def test_87_gates_sh_jest_poprawny_i_szeregowy():
                                     "audit_answers.py", "localbench.cli")):
             assert not linia.rstrip().endswith("&"), f"równoległa bramka: {linia}"
 
+
+def test_87_tryb_rownolegly_nie_omija_globalnego_slotu_workera():
+    """Obejście „szeregowości" musi mieć sufit, inaczej bramka kłamie (#86 powraca).
+
+    Poprzedni test sprawdza tekst i przechodzi, nawet gdy `--parallel` istnieje:
+    szuka napisu `SZEREGOWO`, który zostaje w gałęzi `else`. Sama obecność trybu
+    równoległego nie jest problemem — problemem jest tryb bez limitu i bez
+    powiązania z pulą zasobów. Zmierzone 2026-12-10: `-n 4` przy JEDNYM zamku
+    dawało rc=1 (`brak wolnego slotu workera`), a sześć testów oceniających
+    spowalniało 2,3–5,0×, bo stało w kolejce.
+    """
+    root = _87_korzen()
+    skrypt = (root / "tools" / "gates.sh").read_text(encoding="utf-8")
+    assert "--parallel" in skrypt, "sprzęgło równoległe zniknęło bez aktualizacji testu"
+    assert "-gt 4" in skrypt, "sufit --parallel zmienił się bez ponownego pomiaru"
+    assert "slot" in skrypt.lower(), "sufit bez wskazania przyczyny (slot workera)"
+    # Kluczowe powiązanie: liczba workerów musi iść w parze z pulą slotów.
+    # RLIMIT_NPROC robota jest rozliczany na całe UID, więc `N` workerów bez
+    # `LOCALBENCH_WORKER_SLOTS=N` to kolejka i `EAGAIN` w środku oceny.
+    assert "LOCALBENCH_WORKER_SLOTS" in skrypt, (
+        "bramka równoległa bez powiązania z pulą slotów workera izolowanego")
+    assert '"$PARALEL"' in skrypt or "'$PARALEL'" in skrypt, (
+        "pula slotów nie jest pobierana z liczby workerów")
+
