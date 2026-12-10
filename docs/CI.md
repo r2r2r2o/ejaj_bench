@@ -22,6 +22,13 @@ Zmierzone 2026-12-10 na WSL Debian, 4 rdzenie, 7,7 GB RAM, drzewo z `set_label`
 | `--parallel=2` (pula 1 slot) | 35:54 (1,25×) | 7640 passed, rc=0 | `20261209T233901Z` |
 | `--parallel=4` (pula 1 slot) | 27:19 (1,64×) | **rc=1** — 1 failed: brak wolnego slotu workera | `20261210T024628Z` |
 | `--parallel=4` (pula 4 sloty) | **12:23 (743,26 s) = 3,67×** | **7672 passed, 249 skipped, 1 xfailed, rc=0** | `20261210T043341Z` |
+| `--parallel=4` (pula 4 sloty) | 12:35 (755,97 s) | 7672 passed, 249 skipped, 1 xfailed, rc=0 | `20261210T044836Z` |
+| `--parallel=4` (pula 4 sloty) | 12:12 (732,48 s) | 7672 passed, 249 skipped, 1 xfailed, rc=0 | `20261210T050200Z` |
+
+Trzy przebiegi z rzędu zielone — to warunek, który sam sobie postawiłem. Uwaga
+o czystości: `20261210T044836Z` i `20261210T050200Z` nachodziły na moją
+diagnostykę A/B (patrz zasada poniżej), więc ich **czasy są zawyżone**, a `rc`
+znaczy tyle samo. Do przeliczeń używam wyłącznie `20261210T043341Z`.
 | `--fast` (4 pliki, 55 testów) | 148 s | rc=0, ale nie jest przejściem bramki | — |
 
 Całość przebiegu szeregowego to 2773 s ≈ 46 min (sam manifest w kroku 4 liczy
@@ -79,7 +86,14 @@ fałszywych timeoutów (m.in. PGlite). Nie uruchamiaj kroków bramki w tle.
 
 To osobna decyzja niż współbieżne uruchamianie kroków bramki. Tryb włączają
 `tools/gates.sh --parallel=N`; mierzonym ustawieniem jest **`--parallel=4`**, a
-tabela i historia są w sekcji „Ile to naprawdę trwa". Warunek, od którego ten tryb
+tabela i historia są w sekcji „Ile to naprawdę trwa". Trzy zielone przebiegi z
+rzędu są zdane, więc tryb jest udowodniony na całej selekcji. **Domyślna bramka
+wciąż jest szeregowa, także w CI** — i to jest decyzja człowieka, nie skryptu:
+tryb równoległy podnosi `RLIMIT_NPROC` robota z 64 do `64 × N`, czyli zmienia
+postawę izolacji, a nie tylko czas. Przełączenie CI na `--parallel=4` dodatkowo
+wymaga pomiaru *na runnerze* (4 vCPU GitHuba to nie to samo co zbadane WSL), a
+jego brak jest tu jedynym powstrzymującym argumentem — nie niewiedza o kodzie.
+Warunek, od którego ten tryb
 przestał być czerwony: pula slotów workera izolowanego musi iść w parze z liczbą
 workerów (skrypt eksportuje `LOCALBENCH_WORKER_SLOTS=N`), a przyczyna leży w
 sekcji „Jeden zamek…".
@@ -145,9 +159,23 @@ spowolnienie nie mogło brać się z CPU:
 Wnioskowanie, które tu zawiodło, warte zanotowania: z faktu „większość ewaluacji
 liczy 7 ms" wyciągnąłem „żadna nie idzie przez workera". To nie wynika — mniejszość
 wykonań przez robota i tak może dominować czas, jeśli reszta liczy milisekundy.
-Ile dokładnie wykonań rejestru przechodzi przez robota izolowanego, mierzy osobna
-sonda (`licznik` `spawn` na pełnym `for t in TASKS`); do czasu jej wyniku ta
-sekcja opisuje **zależność** od zamka, a nie jej wewnętrzny mechanizm.
+**Mechanizm zmierzony osobno.** Sonda patchująca `isolated_worker.spawn` i
+`sandbox.worker_run` liczy, ile wykonań pełnego przelotu rejestru naprawdę idzie
+przez robota (drzewo `ec6001b`, jeden proces, bez xdist):
+
+```
+wywolan _evaluate: 1786
+przez robota izolowanego: 20 (1.12%)
+czas spawan: 7.77 s        czas calosci: 9.2 s
+```
+
+To zamyka sprawę i pokazuje, gdzie rozumowanie zawiodło po raz drugi: **1,12%
+wywołań zajmuje 84% czasu**. Czysty rachunek w procesie to ~0,8 ms na ewaluację,
+rund-trip przez workera ~390 ms. `test_0762` robi osiem takich przelotów, czyli
+~160 wykonań robota na ~62 s z 97 s — i to jest dokładnie ta liczba, która
+czekała w kolejce po jeden zamek, gdy workery były cztery. Z tego samego powodu
+memoizacja ma sens wyłącznie na **wykonaniu robota**, nie na `quality._evaluate`:
+to pierwsze jest drogie i powtarzalne, to drugie jest tanie.
 
 #### Co zmieniło skalowanie puli slotów (2026-12-10)
 

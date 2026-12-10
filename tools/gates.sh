@@ -114,12 +114,14 @@ for ARG in "${@+"$@"}"; do
     esac
 done
 # `--parallel=N` to przyspieszony `--quick`, nie nowy zestaw bramek. Nie ma tu
-# wartosci domyslnej: bramka domyslna pozostaje szeregowa, bo przebieg rownolegly
-# udowodnilem na jednym czystym pomiarze (12:23, rc=0), a trzy zielone z rzedu to
-# warunek, ktory sam sobie postawilem, zeby ktos zamienil domysle „od czegos
-# wiadomo". Zmienione 2026-12-10 — wczesniej ten komentarz tlumaczyl odmowe
-# #86 i falszywymi TIMEOUT-ami postgresa, co bylo prawdziwe dla drzewa bez
-# skalowanej puli slotow, a nie dla tego.
+# wartosci domyslnej: bramka domyslna pozostaje szeregowa, bo domyslenie trybu
+# rownoleglego podnosi takze RLIMIT_NPROC robota (64 -> 64 x N) i to jest zmiana
+# izolacji, nie tylko tempa. Trzy zielone przebiegi z rzedu sa zdane
+# (12:23, 12:35, 12:12 — 20261210T043341Z / 044836Z / 050200Z), wiec wyboru
+# mozna uzyc swiadomie; decyzja o domysle (takze w `.github/workflows/ci.yml`,
+# gdzie `quick` wywoluje `--quick`) nalezy do czlowieka, nie do tego skryptu.
+# Wczesniej ten komentarz tlumaczyl odmowe #86 i falszywymi TIMEOUT-ami
+# postgresa — prawdziwe dla drzewa bez skalowanej puli slotow, nie dla tego.
 if [ "$PARALEL" != "0" ] && ! printf '%s' "$PARALEL" | grep -qE '^[1-9][0-9]*$'; then
     echo "BŁĄD: --parallel=N wymaga liczby calkowitej >= 1 (dostalem: '$PARALEL')." >&2
     exit 2
