@@ -7,6 +7,7 @@ from copy import deepcopy
 import pytest
 
 from localbench import cli, sandbox_stamp
+from proc_zegar import zegar
 
 
 def _model(name, records):
@@ -51,7 +52,7 @@ def test_rzeczywisty_cli_odmawia_agregatu_przed_zapisem(tmp_path):
     out.write_text("JSON_SENTINEL"); md.write_text("MD_SENTINEL")
     proc = subprocess.run([sys.executable, "-m", "localbench", "resume", str(a), str(b),
                            "--out", str(out), "--report", str(md)],
-                          capture_output=True, text=True, timeout=30)
+                          capture_output=True, text=True, timeout=zegar(30))
     assert proc.returncode == 2 and "skończon" in proc.stdout
     assert "Traceback" not in proc.stderr
     assert out.read_text() == "JSON_SENTINEL" and md.read_text() == "MD_SENTINEL"

@@ -7,6 +7,7 @@ from __future__ import annotations
 import subprocess
 import os
 import sys
+from proc_zegar import zegar
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
@@ -30,7 +31,7 @@ def test_81_i_82_komenda_sandbox_nie_pada_i_uzywa_prawdziwej_asercji():
     env["PYTHONPATH"] = str(korzen)
     p = subprocess.run(
         [sys.executable, "-B", "-m", "localbench.cli", "sandbox"],
-        cwd=korzen, env=env, capture_output=True, text=True, timeout=120,
+        cwd=korzen, env=env, capture_output=True, text=True, timeout=zegar(120),
     )
     assert p.returncode == 0, p.stdout + p.stderr
     assert "KeyError" not in p.stderr, p.stderr

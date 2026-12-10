@@ -8,6 +8,7 @@ from pathlib import Path
 import pytest
 from localbench.scoring import summarize
 from tools.audits.self_grade_levels_audit import audit_self_grade_levels
+from proc_zegar import zegar
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -46,6 +47,6 @@ def test_cli_pusta_lista_zwraca_2_bez_sciezki(tmp_path):
     path = tmp_path / 'private-file.json'
     path.write_text(json.dumps({'models': [{'quality': summarize([])}]}), encoding='utf-8')
     proc = subprocess.run([sys.executable, str(ROOT / 'tools/audyt_samooceny_poziomow.py'), str(path)],
-                          capture_output=True, text=True, timeout=20)
+                          capture_output=True, text=True, timeout=zegar(20))
     assert proc.returncode == 2 and not proc.stderr and 'private-file' not in proc.stdout
     assert json.loads(proc.stdout)['status'] == 'niepelne_dane'

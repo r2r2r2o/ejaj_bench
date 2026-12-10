@@ -6,6 +6,7 @@ from copy import deepcopy
 
 import pytest
 from localbench import cli, sandbox_stamp
+from proc_zegar import zegar
 
 
 BASE = {'models': [{'name': 'fake', 'quality': {'run_spec_id': 'fake-id',
@@ -85,6 +86,6 @@ def test_rzeczywisty_cli_nie_ignoruje_false_w_tasks(tmp_path):
     p = deepcopy(PATCH); p['models'][0]['quality']['tasks'] = False
     patch.write_text(json.dumps(p), encoding='utf-8')
     proc = subprocess.run([sys.executable, '-m', 'localbench', 'resume', str(base), str(patch),
-                           '--out', str(out)], capture_output=True, text=True, timeout=40)
+                           '--out', str(out)], capture_output=True, text=True, timeout=zegar(40))
     assert proc.returncode == 2 and str(patch) in proc.stdout and 'tasks' in proc.stdout
     assert 'Traceback' not in proc.stderr and not out.exists()

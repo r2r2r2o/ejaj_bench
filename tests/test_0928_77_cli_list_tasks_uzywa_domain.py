@@ -7,6 +7,7 @@ from __future__ import annotations
 import subprocess
 import os
 import sys
+from proc_zegar import zegar
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
@@ -24,7 +25,7 @@ def test_77_cli_list_tasks_uzywa_domain():
     p = subprocess.run(
         [sys.executable, "-B", "-m", "localbench.cli", "--models-file",
          "models.demo.yaml", "list", "--tasks"],
-        cwd=korzen, env=env, capture_output=True, text=True, timeout=90,
+        cwd=korzen, env=env, capture_output=True, text=True, timeout=zegar(90),
     )
     assert p.returncode == 0, p.stderr
     assert "AttributeError" not in p.stderr, p.stderr

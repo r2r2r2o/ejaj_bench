@@ -5,6 +5,7 @@ import sys
 
 import pytest
 from localbench import cli
+from proc_zegar import zegar
 
 
 @pytest.mark.parametrize('field,wrong', [
@@ -45,7 +46,7 @@ def test_rzeczywisty_cli_odmawia_nieprawidlowych_models(tmp_path):
     source = tmp_path / 'bad.json'; source.write_text('{"models": false}', encoding='utf-8')
     out = tmp_path / 'report.md'
     proc = subprocess.run([sys.executable, '-m', 'localbench', 'merge', str(source), '--out', str(out)],
-                          capture_output=True, text=True, timeout=40)
+                          capture_output=True, text=True, timeout=zegar(40))
     assert proc.returncode == 2 and str(source) in proc.stdout and 'models' in proc.stdout
     assert 'Traceback' not in proc.stderr and not out.exists()
     assert source.read_text(encoding='utf-8') == '{"models": false}'

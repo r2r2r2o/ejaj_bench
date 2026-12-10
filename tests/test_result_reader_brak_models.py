@@ -2,6 +2,7 @@
 import json
 import pytest
 from localbench import cli
+from proc_zegar import zegar
 
 
 @pytest.mark.parametrize('command', ['report', 'answers'])
@@ -47,7 +48,7 @@ def test_plik_z_blednym_meta_przez_faktyczne_cli(command, tmp_path):
     source = tmp_path / 'bad.json'
     source.write_text('{"models": [], "meta": null}', encoding='utf-8')
     proc = subprocess.run([sys.executable, '-m', 'localbench', command, str(source)],
-                          capture_output=True, text=True, timeout=30)
+                          capture_output=True, text=True, timeout=zegar(30))
     assert proc.returncode == 2
     assert 'meta' in proc.stdout and 'Traceback' not in proc.stderr
     assert not list(tmp_path.glob('*.md')) and not list(tmp_path.glob('*.csv'))
@@ -100,7 +101,7 @@ def test_answers_odmawia_kolizji_dwoch_wyjsc_zanim_powstana(tmp_path, alias):
         except (OSError, NotImplementedError) as exc: pytest.skip(str(exc))
     initial = md.read_bytes() if md.exists() else None
     p = subprocess.run([sys.executable, '-m', 'localbench', 'answers', str(source),
-                        '--out', str(md), '--csv', str(csv)], capture_output=True, text=True, timeout=30)
+                        '--out', str(md), '--csv', str(csv)], capture_output=True, text=True, timeout=zegar(30))
     assert p.returncode == 2, (p.stdout, p.stderr)
     assert 'koliz' in p.stdout.lower() and 'Traceback' not in p.stderr
     assert (md.read_bytes() if md.exists() else None) == initial
@@ -193,7 +194,7 @@ def test_wadliwa_zlozonosc_json_wskazuje_plik_bez_tracebacku(tmp_path, command, 
         source.write_text('{"models": [], "nested":' + '1' * 5000 + '}', encoding='utf-8')
     env = {**os.environ, 'PYTHONINTMAXSTRDIGITS': '4300'}
     p = subprocess.run([sys.executable, '-m', 'localbench', command[0], str(source), *command[1:]],
-                       capture_output=True, text=True, timeout=30, env=env)
+                       capture_output=True, text=True, timeout=zegar(30), env=env)
     assert p.returncode == 2, (p.stdout, p.stderr[-500:])
     assert 'BŁĄD' in p.stdout and str(source) in p.stdout
     assert 'Traceback' not in p.stderr and '1' * 100 not in p.stdout
@@ -282,6 +283,6 @@ def test_merge_kolizja_w_rzeczywistym_cli_nie_nadpisuje_pliku(tmp_path):
     source = tmp_path / 'wejscie.json'; source.write_text('{"models": []}', encoding='utf-8')
     md = tmp_path / 'report.md'
     p = subprocess.run([sys.executable, '-m', 'localbench', 'merge', str(source), '--allow-legacy',
-                        '--out', str(md), '--json-out', str(source)], capture_output=True, text=True, timeout=40)
+                        '--out', str(md), '--json-out', str(source)], capture_output=True, text=True, timeout=zegar(40))
     assert p.returncode == 2 and 'koliz' in p.stdout.lower() and 'Traceback' not in p.stderr
     assert source.read_text(encoding='utf-8') == '{"models": []}' and not md.exists()

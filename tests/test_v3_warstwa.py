@@ -9,6 +9,7 @@ import sys
 from pathlib import Path
 
 import pytest
+from proc_zegar import zegar
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
@@ -321,7 +322,7 @@ def test_migracja_dry_run_nie_mutuje_stanu(tmp_path, v3_notes_documents):
     task_before = task_path.read_bytes()
     proc = subprocess.run(
         [sys.executable, "tools/v3_migracja.py", "--notes", str(tmp_path), "--dry-run"],
-        cwd=ROOT, capture_output=True, text=True, timeout=90, check=True)
+        cwd=ROOT, capture_output=True, text=True, timeout=zegar(90), check=True)
     out = json.loads(proc.stdout)
     assert out["dry_run"] is True
     assert out["total"] == 1786

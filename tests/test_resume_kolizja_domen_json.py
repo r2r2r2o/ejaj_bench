@@ -4,6 +4,7 @@ import subprocess
 import sys
 
 import pytest
+from proc_zegar import zegar
 
 
 @pytest.mark.parametrize('with_report', [False, True])
@@ -54,6 +55,6 @@ def test_kolizja_domen_drugiego_modelu_odmowa_calego_scalenia(tmp_path):
     b, p, out = [tmp_path / n for n in ('base.json', 'patch.json', 'out.json')]
     b.write_text(json.dumps(doc)); p.write_text(json.dumps(doc)); out.write_text('SAFE')
     proc = subprocess.run([sys.executable, '-m', 'localbench', 'resume', str(b), str(p),
-                           '--out', str(out)], capture_output=True, text=True, timeout=30)
+                           '--out', str(out)], capture_output=True, text=True, timeout=zegar(30))
     assert proc.returncode == 2 and 'kolizja kluczy' in proc.stdout
     assert 'Traceback' not in proc.stderr and out.read_text() == 'SAFE'

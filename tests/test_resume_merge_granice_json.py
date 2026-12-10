@@ -5,6 +5,7 @@ import subprocess
 import sys
 
 import pytest
+from proc_zegar import zegar
 
 
 @pytest.mark.parametrize('command, bad_slot', [('resume', 'base'), ('resume', 'patch'),
@@ -31,7 +32,7 @@ def test_blad_dekodera_wskazuje_wejscie_bez_zapisu(tmp_path, command, bad_slot, 
         args = ['merge', str(first), str(second), '--allow-legacy', '--out', str(report), '--json-out', str(out)]
     env = {**os.environ, 'PYTHONINTMAXSTRDIGITS': '4300'}
     p = subprocess.run([sys.executable, '-m', 'localbench', *args], env=env, capture_output=True,
-                       text=True, timeout=40)
+                       text=True, timeout=zegar(40))
     assert p.returncode == 2, (p.stdout, p.stderr[-500:])
     assert str(bad) in p.stdout and 'BŁĄD' in p.stdout
     assert 'Traceback' not in p.stderr and '7' * 100 not in p.stdout

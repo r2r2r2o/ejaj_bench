@@ -6,6 +6,7 @@ import sys
 
 import pytest
 from tools import v3_audyt
+from proc_zegar import zegar
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -23,7 +24,7 @@ def test_audyt_przyjmuje_sam_jawny_plik_trudnosci(tmp_path, monkeypatch, v3_note
     run = subprocess.run(
         [sys.executable, '-B', str(ROOT / 'tools/v3_audyt.py'), '--difficulty', str(source),
          '--output', str(output)],
-        cwd=tmp_path, capture_output=True, text=True, encoding='utf-8', timeout=60,
+        cwd=tmp_path, capture_output=True, text=True, encoding='utf-8', timeout=zegar(60),
     )
     assert run.returncode == 0, run.stderr or run.stdout
     report = json.loads(output.read_text(encoding='utf-8'))

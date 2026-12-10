@@ -8,6 +8,7 @@ import subprocess
 import pathlib
 import os
 import sys
+from proc_zegar import zegar
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
@@ -24,7 +25,7 @@ def test_90_cmd_sandbox_raportuje_polityke_nie_udaje_sukcesu():
     root = str(_89_korzen())
     env = {**os.environ, "LOCALBENCH_FORCE_NO_ISOLATION": "1"}
     r = subprocess.run([sys.executable, "-m", "localbench.cli", "sandbox"],
-                       cwd=root, capture_output=True, text=True, timeout=120,
+                       cwd=root, capture_output=True, text=True, timeout=zegar(120),
                        env=env)
     assert r.returncode == 0, r.stderr[-400:]
     assert "ocena wykonawcza ZABLOKOWANA (fail-closed)" in r.stdout

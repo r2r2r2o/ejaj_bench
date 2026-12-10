@@ -9,6 +9,7 @@ import pathlib
 import os
 import re
 import sys
+from proc_zegar import zegar
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
@@ -68,6 +69,6 @@ def test_89_ci_jest_spojny_a_joby_sa_wykonywalne_lokalnie(tmp_path):
                         "from localbench.config import settings_snapshot; "
                         "assert hasattr(t, '__path__'); assert len(t.TASKS) == 1786; "
                         "print('OK', localbench.__version__, len(t.TASKS))"],
-                       cwd="/tmp", env=env, capture_output=True, text=True, timeout=120)
+                       cwd="/tmp", env=env, capture_output=True, text=True, timeout=zegar(120))
     assert r.returncode == 0 and "OK 1.0.0 1786" in r.stdout, r.stderr[-400:]
 

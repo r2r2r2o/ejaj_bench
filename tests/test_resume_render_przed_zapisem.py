@@ -6,6 +6,7 @@ from copy import deepcopy
 
 from localbench import cli, sandbox_stamp
 from localbench.report import render_markdown, write_markdown
+from proc_zegar import zegar
 
 
 def _payload():
@@ -31,7 +32,7 @@ def test_rzeczywisty_cli_nie_nadpisuje_plikow_przy_bledzie_raportu(tmp_path):
     base.write_text(json.dumps(_payload())); patch.write_text(json.dumps(_payload()))
     out.write_text('JSON_SENTINEL'); md.write_text('MD_SENTINEL')
     proc = subprocess.run([sys.executable, '-m', 'localbench', 'resume', str(base), str(patch),
-                           '--out', str(out), '--report', str(md)], capture_output=True, text=True, timeout=30)
+                           '--out', str(out), '--report', str(md)], capture_output=True, text=True, timeout=zegar(30))
     assert proc.returncode == 2 and 'raport' in proc.stdout.lower()
     assert 'Traceback' not in proc.stderr
     assert out.read_text() == 'JSON_SENTINEL' and md.read_text() == 'MD_SENTINEL'

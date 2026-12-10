@@ -6,6 +6,7 @@ from pathlib import Path
 import pytest
 
 from tools.audits.order_audit import audit_order
+from proc_zegar import zegar
 
 ROOT=Path(__file__).resolve().parents[1]
 
@@ -46,7 +47,7 @@ def test_empty_rows_are_incomplete_not_proof_of_balance():
 def test_cli_explicit_bench_file_and_no_leaking_input(tmp_path):
     doc={'models':[{'name':'model-secret','quality':{'tasks':[{'key':'task-secret','self_grade_answer_order':['wlasna','wzorzec','kontrola']}]}}]}
     f=tmp_path/'sensitive-path.json';f.write_text(json.dumps(doc))
-    p=subprocess.run([sys.executable,str(ROOT/'tools/audyt_kolejnosci_selfgrade.py'),str(f)],text=True,capture_output=True,timeout=20)
+    p=subprocess.run([sys.executable,str(ROOT/'tools/audyt_kolejnosci_selfgrade.py'),str(f)],text=True,capture_output=True,timeout=zegar(20))
     assert p.returncode==0
     r=json.loads(p.stdout);assert r['status']=='ograniczony' and r['modele'][0]['poprawne']==1
     assert 'secret' not in p.stdout and 'sensitive' not in p.stdout
@@ -55,6 +56,6 @@ def test_cli_explicit_bench_file_and_no_leaking_input(tmp_path):
 @pytest.mark.parametrize('bad',['{"models":[],"models":[]}', '{"models":[{"quality":{"tasks":[NaN]}}]}','[', '"x"'])
 def test_cli_rejects_malformed_or_duplicate_json_without_echo(tmp_path,bad):
     f=tmp_path/'secret-path.json';f.write_text(bad)
-    p=subprocess.run([sys.executable,str(ROOT/'tools/audyt_kolejnosci_selfgrade.py'),str(f)],text=True,capture_output=True,timeout=20)
+    p=subprocess.run([sys.executable,str(ROOT/'tools/audyt_kolejnosci_selfgrade.py'),str(f)],text=True,capture_output=True,timeout=zegar(20))
     assert p.returncode==2 and json.loads(p.stdout)['status']=='nieznany'
     assert 'secret' not in p.stdout and 'Traceback' not in p.stderr

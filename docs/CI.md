@@ -3,10 +3,31 @@
 ## Jedna komenda
 
 ```bash
-bash tools/gates.sh            # pełna bramka (~25–30 min)
-bash tools/gates.sh --quick    # bez opcjonalnych toolchainów (~10–12 min)
-GATES_KEEP_LOGS=1 bash tools/gates.sh   # zachowaj logi kroków w $TMP przy awarii
+bash tools/gates.sh                     # pełna bramka
+bash tools/gates.sh --quick             # bez opcjonalnych toolchainów
+bash tools/gates.sh --parallel=N        # jak --quick, ale pytest -n N --dist loadscope
+bash tools/gates.sh --fast PLIK [PLIK...]  # pętla wewnętrzna, NIE jest przejściem bramki
+GATES_KEEP_LOGS=1 bash tools/gates.sh   # zachowaj logi kroków (przy awarii robią się same)
 ```
+
+### Ile to naprawdę trwa (pomiar, nie szacunek)
+
+Zmierzone 2026-12-10 na WSL Debian, 4 rdzenie, 7,7 GB RAM, drzewo z `set_label`
+`ts-af40bd735d71`:
+
+| tryb | czas | wynik |
+|---|---|---|
+| `--quick` (szeregowa) | 44:57 samego pytesta, ~46 min całość | 7640 passed, rc=0 |
+| `--parallel=2` | 35:54 (1,25×) | rc=0 |
+| `--parallel=4` | 27:19 i 27:42 (1,64×) | rc=0 ×2 |
+| `--fast` (4 pliki, 55 testów) | 148 s (~18×) | rc=0, bez pełnego pytesta |
+
+Poprzednia tabela w tym pliku i nagłówek `gates.sh` obiecywały „~10–12 min" dla
+`--quick`. Liczba nie miała pomiaru, a konsekwencja jest konkretna: job `quick`
+w `.github/workflows/ci.yml` ma **`timeout-minutes: 30`**, czyli GitHub zabija go
+niezależnie od tego, czy kod jest sprawny. Albo CI przechodzi na `--parallel=4`
+(runner `ubuntu-latest` ma 4 rdzenie), albo limit idzie w górę. To decyzja, nie
+fakt techniczny — dlatego nie została podjęta w tym commicie.
 
 `tools/gates.sh` jest **jedyną** bramką. Nie dokładaj własnych skryptów CI
 odpalających `validate_tasks.py` i `audit_answers.py` obok niej. Krok AST
@@ -30,6 +51,50 @@ porównaj rezultaty konkretnych testów, nie tylko liczbę zielonych.
 Domyślna bramka oraz testy toolchainów i wrażliwe na timeout pozostają
 szeregowe; wynik wybranego podzbioru nie zastępuje pełnej bramki. Wynik
 regresji na 12 workerach: [stan wdrożenia v3](wdrozenie-v3.md#weryfikacja).
+
+### `--parallel=N`: dlaczego `loadscope` i dlaczego watchdog musi rosnąć
+
+`tools/gates.sh --parallel=N` dokłada do kroku pytest `pytest -n N --dist
+loadscope`. Wybór dystrybucji nie jest ozdobny:
+
+* `load` rozbija moduł między workerów, a część testów ma spójność *wewnątrz*
+  modułu (np. `test_0944_*` celowo rozgrzewa snapshot manifestu przed podmianą
+  `_evaluate`) — rozbity moduł to flake, nie regresja;
+* `loadgroup` respektuje `@pytest.mark.xdist_group`, ale oznaczenie ma 5 plików
+  na ~700, więc reszta i tak byłaby rzucana losowo. Oba przypadki z
+  `xdist_group` (`test_parallel_grading.py`, `test_1497_*`) mają dodatkowo
+  `toolchain`, czyli **nie wchodzą do `--quick`** — tam, gdzie działa
+  `--parallel`, ryzyko depczących sobie wątków graderek po prostu nie występuje;
+* `loadscope` trzyma plik na jednym workerzu: kolejność wewnątrz pliku zostaje,
+  równoległość idzie między plikami.
+
+Skalowanie watchdoga to nie upiększenie, tylko warunek poprawności. Pierwszy
+przebieg `-n 4` odmówił jednym testem i nie był to błąd produktu:
+
+```
+tests/test_resume_sprzeczne_ref.py::test_brak_opcjonalnych_pol_i_roznice_sciezek…
+subprocess.TimeoutExpired   (watchdog 30 s)
+```
+
+Pomiar tego samego podprocesu (`python -m localbench resume`) poza pytest:
+11,8–13,0 s bez obciążenia, 16,2–18,6 s gdy cztery rdzenie zaprzątnięte pętlimi,
+> 30 s przy czterech workerach startujących jednocześnie. Stałe 30 s dawało
+margin 2,3× na operację kosztującą ~12 s, a przy `-n 4` startuje czternaście
+takich interpreterów naraz. Stąd `tests/proc_zegar.py`: `zegar(30)` zwraca 30
+poza xdistem (szeregowa bramka nie zmienia się o sekundę) i `30 × liczba
+workerów` pod xdistem. Przeskalowano 47 wywołań w 32 plikach — tylko tych,
+gdzie dzieckiem jest `sys.executable` odpalający `localbench`/`tools/`; snippety
+`-c '…'` (~0,3 s) zostały przy swoim limicie. Regresję pilnuje
+`tests/test_proc_zegar.py`, w tym inwarianta AST: dziecko płacące ~12 s nie może
+mieć `timeout=<literal>`.
+
+**Wersje.** `pyproject.toml` ma extra `parallel-test = ["pytest>=8.4,<9.2",
+"pytest-xdist==3.8.0"]`, bo xdist 3.8 na pytest 9.2 po cichu ignoruje
+`xdist_group`. Zmierzone wyżej `--parallel` zrobiono na **pytest 9.2.0 +
+xdist 3.8.0**, czyli poza tym extra. Dla `--quick` jest to obojętne (żaden test
+z `xdist_group` tam nie biega), ale przed użyciem `--parallel` w CI należy
+zainstalować `pip install -e '.[parallel-test]'` i powtórzyć pomiar — nie wolno
+przenosić wyniku z jednej kombinacji wersji na drugą.
 
 `tests/test_parallel_grading.py` sprawdza rzeczywiste oceny RPC, Bash i SQLite
 przy `--jobs` niezależnie od trybu pytest. Na WSL zacznij od `pytest -n 2
@@ -91,7 +156,7 @@ Nie jest to wynik pełnej bramki ani potwierdzenie całej selekcji przy `-n 4`.
 | krok | pełna | `--quick` | oczekiwany wynik |
 |---|---|---|---|
 | AST `localbench/`, `tests/`, aktywne `tools/` | ✔ | ✔ | 0 błędów |
-| `pytest` | `tests -q` | `-m "not toolchain" -q` | rc=0 |
+| `pytest` | `tests -q` | `-m "not toolchain" -q` (`--durations=25`, `--parallel=N` dodaje `-n N --dist loadscope`) | rc=0 |
 | `python -m localbench.cli sandbox` | ✔ | ✔ | rc=0; akceptowane frazy: `wszystkie testy izolacji przeszły` albo `ocena wykonawcza ZABLOKOWANA (fail-closed)` |
 | `localbench list --tasks` | ✔ | ✔ | rc=0, >100 linii |
 | `compute_manifest()` vs `manifest/tasks-manifest.json` | ✔ | ✔ | `ZGODNY True` (wymaga: `set_label`, `content_hash`, `rubric_hash`, `task_count`) |
@@ -111,6 +176,17 @@ mylony ze złym wzorcem ani z awarią ewaluatora. Krok 2 (`sandbox`) jest świad
 fail-closed: na maszynie bez zweryfikowanej izolacji poprawna brama raportuje
 ODMOWĘ i też jest zielona; natomiast pełny `pytest` wtedy **nie przejdzie**
 (zadania wykonawcze odmawiają). To zamierzone.
+
+### Logi przebiegu
+
+Kroki piszą do katalogu tymczasowego. Od tej zmiany log **przeżywa** przebieg,
+jeżeli cokolwiek odmówiło — `cleanup()` kopiuje go do
+`${GATES_LOG_DIR:-$HOME/gate-logs}/<timestamp>/` i wypisuje ścieżkę. Wcześniej
+`rm -rf $TMP` biegł także przy porażce (chyba że `GATES_KEEP_LOGS=1`),
+czyli dokładnie wtedy, gdy dowód jest potrzebny: pierwszy `-n 4` miał jedną
+odmowę i zero informacji o niej, bo krok pytest wypisywał tylko `tail -12`, a
+tymi dwunastoma liniami był blok `slowest N durations`. Ślad tracebacku ginął.
+Teraz krok pytest wypisa całą sekcję `FAILURES`, a duracje osobno.
 
 Kody wyjścia: `0` — wszystko OK, `1` — co najmniej jedna bramka zawiodła.
 

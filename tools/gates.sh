@@ -19,11 +19,27 @@
 #                                 # manifest + v3 + WYBRANE testy. NIE uruchamia
 #                                 # pełnego pytesta, więc NIE jest przejściem
 #                                 # bramki — służy do iteracji przed `--quick`.
+#   bash tools/gates.sh --parallel=N
+#                                 # to samo co --quick, ale pytest -n N
+#                                 # --dist loadscope (plik trzyma sie jednego
+#                                 # workera). Opty-in: rownoleglosc nie jest tu
+#                                 # udowodniona dla calej selekcji (patrz wyzej
+#                                 # i `docs/CI.md`), wiec nie ma domyslnej wartosci.
 #
-# Krok 1 dostaje `--durations=25`, żeby każdy przebieg zostawiał profil bez
-# dodatkowego kosztu: 43 minuty z ~44 minut bramek `quick` to sam pytest, więc
-# bez wskazania najdroższych testów nie da się skrócić tej liczby inaczej niż
-# przez zgadywanie.
+# Zmierzone czasy (WSL Debian, 4 rdzenie, 7,7 GB, drzewo 2026-12-10):
+#   --quick    szeregowa 44:57 samego pytesta (7640 passed) — NIE ~10-12 min,
+#              jak twierdzil ten naglowek; dokumentacja `docs/CI.md` powtarzala
+#              te liczbe bez pomiaru, a job `quick` w CI ma `timeout-minutes: 30`.
+#   --parallel=2      35:54 (1,25x)  rc=0
+#   --parallel=4      27:19 (1,64x)  rc=0 po naprawie watchdogow (wczesniej 1 flake)
+#   --fast (4 pliki)  148 s (~18x)   — nie jest przejsciem bramki
+#
+# Krok 1 dostaje `--durations=25`, a blok najdrozszych pozycji jest WYPISYWANY do
+# logu bramki (nie gnil w kasowanym $TMP): bez wskazania najdrozszych testow
+# skracanie tej liczby byloby zgadywanka.
+#
+# `--fast` i `--parallel` NIE lacza sie (odmowa z rc=2): przy kilku plikach start
+# workera placacego ~12 s przewyzsza robote, ktora by rownoleglil.
 #
 # P0 (2026-11-26) — dwie zmiany w krokach 5/6:
 #   * `validate_tasks.py` wypisuje `INFRA_POMINIECIA: N`. Brak narzędzia
@@ -52,14 +68,55 @@ esac
 
 QUICK=0
 FAST=0
+PARALEL=0
 TESTY=()
-case "${1:-}" in
-    --quick) QUICK=1 ;;
-    --fast)  FAST=1; TESTY=("${@:2}") ;;
-    -h|--help) sed -n '2,31p' "$0"; exit 0 ;;
-    "") ;;
-    *) echo "NIEZNANA OPCJA: $1 (dozwolone: --quick, --fast PLIK..., --help)" >&2; exit 2 ;;
-esac
+# Parsowanie po WSZYSTKICH argumentach, nie tylko po `$1`. Wczesniejszy szkic
+# (`case "${1:-}"`) traktowal `--fast --parallel=4` jako "tryb fast z plikiem
+# testu o nazwie --parallel=4": guarda o laczeniu trybow byla martwym kodem,
+# a odmowa przychodzila pozniej i z innego powodu (nie ma takiego pliku).
+for ARG in "${@+"$@"}"; do
+    case "$ARG" in
+        --quick) QUICK=1 ;;
+        --parallel=*) QUICK=1; PARALEL="${ARG#--parallel=}" ;;
+        --fast) FAST=1 ;;
+        -h|--help)
+            # Okno = caly naglowek az PRZED historia zmian (`# P0 ...`), liczone
+            # dynamicznie. Sztywne `2,36p` rozjezdzalo sie przy kazdej edycji
+            # komentarza i help ucil rzetelnych liczb.
+            KONIEC=$(grep -n '^# P0 ' "$0" | head -1 | cut -d: -f1)
+            sed -n "2,${KONIEC:-43}p" "$0"
+            exit 0 ;;
+        --*) echo "NIEZNANA OPCJA: $ARG (dozwolone: --quick, --parallel=N, --fast PLIK..., --help)" >&2
+             exit 2 ;;
+        *) if [ "$FAST" -eq 1 ]; then
+               TESTY+=("$ARG")
+           else
+               echo "ZBEDNY ARGUMENT: $ARG — sciezki testow przyjmuje tylko --fast" >&2
+               exit 2
+           fi ;;
+    esac
+done
+# `--parallel=N` to przyspieszony `--quick`, nie nowy zestaw bramek. Ostrzejsza
+# granica: nie ma tu wartosci domyslnej, bo rownolegly pytest nie jest tu jeszcze
+# udowodniony dla calej selekcji (patrz naglowek: #86 dal falszywe TIMEOUT na
+# postgres pod obciazeniem; `docs/CI.md` opisuje limity watkow na WSL). Wejscie na
+# domyslne = trzy zielone przebiegi z rzedu, nie odczucie.
+if [ "$PARALEL" != "0" ] && ! printf '%s' "$PARALEL" | grep -qE '^[1-9][0-9]*$'; then
+    echo "BŁĄD: --parallel=N wymaga liczby calkowitej >= 1 (dostalem: '$PARALEL')." >&2
+    exit 2
+fi
+if [ "$PARALEL" -gt 8 ]; then
+    echo "BŁĄD: --parallel > 8 nie jest tu uzasadnione: kazdy worker to osobny" >&2
+    echo "      interpreter placacy ~12 s (rejestr + compute_manifest)." >&2
+    exit 2
+fi
+if [ "$FAST" -eq 1 ] && [ "$PARALEL" -gt 0 ]; then
+    # Kazdy worker to osobny interpreter budujacy rejestr 1786 zadan od zera.
+    # Przy kilku plikach koszt startu workerow przewyzsza robot, wiec `--fast`
+    # celowo nie przyjmuje `-n`.
+    echo "BŁĄD: --fast nie laczy sie z --parallel (koszt workera > robota)." >&2
+    exit 2
+fi
 if [ "$FAST" -eq 1 ] && [ "${#TESTY[@]}" -eq 0 ]; then
     echo "BŁĄD: --fast wymaga listy testów, np. --fast tests/test_rdzen_lista_core_v1.py" >&2
     exit 2
@@ -76,12 +133,22 @@ if ! "$PY" -c 'import sys; sys.exit(sys.version_info < (3, 13))' >/dev/null 2>&1
 fi
 
 TMP="$(mktemp -d)"
+GATKI_CAS="$(date -u +%Y%m%dT%H%M%SZ)"
 cleanup() {
-    if [ "${GATES_KEEP_LOGS:-0}" = "1" ]; then
-        printf 'Logi zachowane: %s\n' "$TMP"
-    else
-        rm -rf "$TMP"
+    # Logi przezywaja przebieg TAKZE wtedy, gdy nic nie ustawiono, ale cos odmowilo.
+    # Wczesniej przy porazce zostawalo `rm -rf $TMP`, o ile nie GATES_KEEP_LOGS=1 —
+    # czyli wlasnie wowczas, gdy dowod jest potrzebny, trzeba go bylo odzyskiwac
+    # ze skrawka `tail -12`. /tmp to w WSL tmpfs, wiec kopia idzie pod $HOME.
+    if [ "${BLADY:-0}" -ne 0 ] || [ "${GATES_KEEP_LOGS:-0}" = "1" ]; then
+        ZACHOW="${GATES_LOG_DIR:-$HOME/gate-logs}/$GATKI_CAS"
+        if mkdir -p "$ZACHOW" 2>/dev/null && cp -a "$TMP/." "$ZACHOW/" 2>/dev/null; then
+            printf 'Logi zachowane: %s\n' "$ZACHOW"
+        else
+            printf 'Logi NIE skopiowane, zostaja w %s\n' "$TMP"
+            return
+        fi
     fi
+    rm -rf "$TMP"
 }
 trap cleanup EXIT
 
@@ -112,7 +179,11 @@ sys.exit(1 if bledy else 0)
 PY
 if [ $? -eq 0 ]; then ok "$(tail -1 "$TMP/ast.out")"; else zle "AST: $(cat "$TMP/ast.out" "$TMP/ast.err")"; fi
 
-krok "1. pytest (SZEREGOWO, bez innych procesow)"
+if [ "$PARALEL" -gt 0 ]; then
+    krok "1. pytest (ROWNOLEGLE -n $PARALEL, grupy zasobów przypiete do workera)"
+else
+    krok "1. pytest (SZEREGOWO, bez innych procesow)"
+fi
 if [ "$FAST" -eq 1 ]; then
     # Wybór jawnie podany przez osobę pracującą. Nie ma tu domyślnej „reprezentatywnej
     # próbki": próbka wymyślona przez narzędzie wyglądałaby jak przejście bramki, a
@@ -127,15 +198,46 @@ if [ "$FAST" -eq 1 ]; then
     DESC="pytest (WYBRANE ${#TESTY[@]} plikow)"
     "$PY" -m pytest -q --durations=25 "${TESTY[@]}" > "$TMP/pytest.out" 2> "$TMP/pytest.err"
 elif [ "$QUICK" -eq 1 ]; then
-    DESC='pytest -m "not toolchain"'
-    "$PY" -m pytest -m "not toolchain" -q --durations=25 > "$TMP/pytest.out" 2> "$TMP/pytest.err"
+    # `--dist loadscope`, nie `load` i nie `loadgroup`:
+    #  * `load` rozbija moduły między workerów, a tu część testów ma spójność
+    #    wewnatrz modulu (np. test_0944 celowo rozgrzewa cache manifestu PRZED
+    #    podmiana `_evaluate`) — rozbity modul to flake, nie regresja;
+    #  * `loadgroup` szanowalby @pytest.mark.xdist_group, ale wtedy caly modul
+    #    trafilby do workera tylko przez marker, a marker ma 5 z ~700 plikow.
+    # loadscope grupuje po module: kolejnosc wewnatrz pliku zostaje, fixture o
+    # zasiegu modulu nie liczy sie ponownie, rowolegnosc idzie miedzy plikami.
+    XD=()
+    if [ "$PARALEL" -gt 0 ]; then
+        XD=(-n "$PARALEL" --dist loadscope)
+        DESC="pytest -m \"not toolchain\" [-n $PARALEL --dist loadscope]"
+    else
+        DESC='pytest -m "not toolchain"'
+    fi
+    "$PY" -m pytest -m "not toolchain" -q "${XD[@]}" --durations=25 > "$TMP/pytest.out" 2> "$TMP/pytest.err"
 else
     DESC='pytest tests -q'
     "$PY" -m pytest tests -q --durations=25 > "$TMP/pytest.out" 2> "$TMP/pytest.err"
 fi
 RC=$?
 if [ "$RC" -eq 0 ]; then ok "$DESC -> $(tail -1 "$TMP/pytest.out")"
-else zle "$DESC (rc=$RC): $(tail -12 "$TMP/pytest.out") $(tail -12 "$TMP/pytest.err")"; fi
+else
+    # `tail -12` tu NIE wystarcza: przy porazce ostatnie linie pytesta to blok
+    # `slowest N durations` + short summary, wiec dowod (traceback) byl kasowany
+    # razem z $TMP. Zmierzone: przebieg -n 4 mial 1 odmowe i zero informacji
+    # o niej. Wypisujemy sekcje FAILURES cala, a duracje dolaczamy osobno.
+    sed -n '/= FAILURES =/,/short test summary/p' "$TMP/pytest.out" | head -120 | sed 's/^/  | /'
+    tail -12 "$TMP/pytest.err" | sed 's/^/  | /'
+    zle "$DESC (rc=$RC) — szczegoly powyzej; log: $(tail -1 "$TMP/pytest.out")"
+fi
+
+# Profil zostaje WYPUISANY do stdout bramki, inaczej `--durations` bezuzytecznie
+# gnilo w kasowanym $TMP (zmierzone: pierwszy profil wyszedl pusty, bo krok 1
+# echo wal tylko `tail -1`). Prefiks `| ` utrzymuje go w jednym strumieniu z
+# logiem bramki, ktory i tak trafia do pliku przebiegu.
+if grep -qE "slowest [0-9]+ durations" "$TMP/pytest.out" 2>/dev/null; then
+    echo "  profil pytesta (najdrozsze pozycje):"
+    grep -A 26 -E "slowest [0-9]+ durations" "$TMP/pytest.out" | tail -26 | sed 's/^/  | /'
+fi
 
 krok "2. localbench sandbox"
 "$PY" -m localbench.cli sandbox > "$TMP/sb.out" 2> "$TMP/sb.err"

@@ -6,6 +6,7 @@ import sys
 import pytest
 from localbench import autobench, cli, runner
 from localbench.config import ModelConfig
+from proc_zegar import zegar
 
 
 @pytest.mark.parametrize('command', ['run', 'autobench'])
@@ -41,7 +42,7 @@ def test_rzeczywisty_cli_sucha_proba_ostrzega_i_nie_uruchamia_modelu(tmp_path):
     env = {k:v for k,v in os.environ.items() if not k.startswith('BENCH_')}
     proc = subprocess.run([sys.executable, '-m', 'localbench', 'run', '--models-file', str(models),
                            '--settings-file', str(missing), '--layers', 'speed', '--dry-run'],
-                          capture_output=True, text=True, timeout=40, env=env)
+                          capture_output=True, text=True, timeout=zegar(40), env=env)
     assert proc.returncode == 0 and 'PLAN (dry-run)' in proc.stdout
     assert 'UWAGA' in proc.stderr and str(missing) in proc.stderr and 'ustaw' in proc.stderr.lower()
     assert not missing.exists()

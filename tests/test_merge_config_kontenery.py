@@ -4,6 +4,7 @@ import subprocess
 import sys
 import pytest
 from localbench import cli
+from proc_zegar import zegar
 
 
 @pytest.mark.parametrize('bad', [False, 0, 4, '', 'sensitive-value', [], [1]])
@@ -40,6 +41,6 @@ def test_prawidlowe_lub_brak_config(config, tmp_path, monkeypatch):
 def test_config_rzeczywisty_cli(tmp_path):
     source = tmp_path/'input.json'; source.write_text('{"models":[{"name":"a","config":"bad"}]}')
     md = tmp_path/'out.md'
-    p = subprocess.run([sys.executable, '-m', 'localbench', 'merge', str(source), '--out', str(md)], capture_output=True, text=True, timeout=30)
+    p = subprocess.run([sys.executable, '-m', 'localbench', 'merge', str(source), '--out', str(md)], capture_output=True, text=True, timeout=zegar(30))
     assert p.returncode == 2 and str(source) in p.stdout and 'config' in p.stdout
     assert 'Traceback' not in p.stderr and not md.exists()

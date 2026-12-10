@@ -5,6 +5,7 @@ import sys
 
 import pytest
 from localbench import cli
+from proc_zegar import zegar
 
 
 @pytest.mark.parametrize('field', ['run_spec_ids', 'run_specs'])
@@ -41,7 +42,7 @@ def test_prawdziwy_cli_podaje_plik_i_pole(tmp_path):
     source = tmp_path / 'bad.json'; source.write_text('{"models": [], "meta": {"run_spec_ids": 3}}')
     md = tmp_path / 'report.md'
     p = subprocess.run([sys.executable, '-m', 'localbench', 'merge', str(source), '--out', str(md)],
-                       capture_output=True, text=True, timeout=40)
+                       capture_output=True, text=True, timeout=zegar(40))
     assert p.returncode == 2 and str(source) in p.stdout and 'run_spec_ids' in p.stdout
     assert 'Traceback' not in p.stderr and not md.exists()
 

@@ -5,6 +5,7 @@ import sys
 from pathlib import Path
 
 import pytest
+from proc_zegar import zegar
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -31,7 +32,7 @@ def test_audit_cli_deep_json_is_unknown_not_traceback(tool, tmp_path):
     path = tmp_path / 'synthetic.json'
     path.write_text('[' * 10000 + '0' + ']' * 10000, encoding='utf-8')
     completed = subprocess.run([sys.executable, str(ROOT / 'tools' / tool), str(path)],
-                               text=True, capture_output=True, check=False, timeout=30)
+                               text=True, capture_output=True, check=False, timeout=zegar(30))
     assert completed.returncode == 2
     assert json.loads(completed.stdout)['status'] == 'nieznany'
     assert 'Traceback' not in completed.stderr

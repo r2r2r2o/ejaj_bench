@@ -8,6 +8,7 @@ import subprocess
 import pathlib
 import os
 import sys
+from proc_zegar import zegar
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
@@ -34,7 +35,7 @@ def test_90_unsafe_exec_jest_jawny_i_nigdy_nie_mowi_safe(monkeypatch, tmp_path):
         # Bramka CI/CLI ma odmowic zielonego wyniku w trybie unsafe.
         proc = subprocess.run([sys.executable, "-m", "localbench.cli", "sandbox"],
                              cwd=str(_89_korzen()), capture_output=True, text=True,
-                             timeout=90, env={**os.environ,
+                             timeout=zegar(90), env={**os.environ,
                                               "LOCALBENCH_FORCE_NO_ISOLATION": "1"})
         assert proc.returncode == 1 and "tryb UNSAFE" in proc.stdout
 

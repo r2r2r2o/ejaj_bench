@@ -10,6 +10,7 @@ from localbench.config import ModelConfig, Settings
 from localbench.quality import _run_one_task
 from localbench.scoring import summarize
 from localbench.tasks import TASKS
+from proc_zegar import zegar
 
 
 @pytest.mark.parametrize('content', ['', 'Wynik: 43'])
@@ -236,7 +237,7 @@ def test_answers_errors_only_ostrzega_o_sygnale_nie_dodajac_go_do_listy(tmp_path
         ]}},
     ]}), encoding='utf-8')
     p = subprocess.run([sys.executable, '-m', 'localbench', 'answers', str(source), '--errors-only'],
-                       capture_output=True, text=True, timeout=30)
+                       capture_output=True, text=True, timeout=zegar(30))
     assert p.returncode == 0, p.stderr
     assert 'SSE' in p.stdout and '2' in p.stdout and 'rekord' in p.stdout
     assert 'nie jest' in p.stdout.lower() or 'nie oznacza' in p.stdout.lower()
@@ -252,7 +253,7 @@ def test_answers_errors_only_sygnal_bez_infra_nie_dodaje_zadania(tmp_path):
     source.write_text(json.dumps({'models': [{'quality': {'tasks': [
         {'key': 'tylko-sygnal', 'channel_b_sse_error_event': True}]}}]}), encoding='utf-8')
     p = subprocess.run([sys.executable, '-m', 'localbench', 'answers', str(source), '--errors-only'],
-                       capture_output=True, text=True, timeout=30)
+                       capture_output=True, text=True, timeout=zegar(30))
     assert p.returncode == 0 and 'SSE' in p.stdout
     assert 'Brak zadań sklasyfikowanych z błędem infrastruktury' in p.stdout
     assert 'nic do dokończenia' not in p.stdout
@@ -267,7 +268,7 @@ def test_answers_errors_only_nie_rozpoznaje_innych_typow_jako_true(tmp_path, fla
     source.write_text(json.dumps({'models': [{'quality': {'tasks': [
         {'key': 'z', 'channel_b_sse_error_event': flag}]}}]}), encoding='utf-8')
     p = subprocess.run([sys.executable, '-m', 'localbench', 'answers', str(source), '--errors-only'],
-                       capture_output=True, text=True, timeout=30)
+                       capture_output=True, text=True, timeout=zegar(30))
     assert p.returncode == 0 and 'SSE' not in p.stdout
     assert 'Brak zadań z błędem infrastruktury' in p.stdout
 
@@ -295,7 +296,7 @@ def test_resume_konflikt_sygnalu_sse_ostrzega_nie_zmienia_reguly(
     base.write_text(json.dumps(document(base_flag, base_error, 'stara', 0)), encoding='utf-8')
     patch.write_text(json.dumps(document(patch_flag, False, 'nowa', 1)), encoding='utf-8')
     p = subprocess.run([sys.executable, '-m', 'localbench', 'resume', str(base), str(patch),
-                        '--out', str(output)], capture_output=True, text=True, timeout=40)
+                        '--out', str(output)], capture_output=True, text=True, timeout=zegar(40))
     assert p.returncode == 0, (p.stdout, p.stderr)
     record = json.loads(output.read_text(encoding='utf-8'))['models'][0]['quality']['tasks'][0]
     assert record['answer'] == expected_answer
@@ -319,7 +320,7 @@ def test_resume_liczy_proby_kolizji_sse_a_nie_liczbe_kluczy(tmp_path):
     p1.write_text(json.dumps(doc([r('x', False), r('y', 1), r('z', True)], [r('x', False)])), encoding='utf-8')
     p2.write_text(json.dumps(doc([r('x', False)], [])), encoding='utf-8')
     p = subprocess.run([sys.executable, '-m', 'localbench', 'resume', str(base), str(p1), str(p2),
-                        '--out', str(out)], capture_output=True, text=True, timeout=40)
+                        '--out', str(out)], capture_output=True, text=True, timeout=zegar(40))
     assert p.returncode == 0, (p.stdout, p.stderr)
     assert '3 konfliktów rekordów z sygnałem SSE' in p.stdout
     data = json.loads(out.read_text(encoding='utf-8'))
@@ -339,7 +340,7 @@ def test_resume_bez_konfliktu_flaga_nie_daje_ostrzezenia_kolizji(tmp_path):
     base.write_text(json.dumps(doc('x')), encoding='utf-8')
     patch.write_text(json.dumps(doc('y')), encoding='utf-8')
     p = subprocess.run([sys.executable, '-m', 'localbench', 'resume', str(base), str(patch),
-                        '--out', str(out)], capture_output=True, text=True, timeout=40)
+                        '--out', str(out)], capture_output=True, text=True, timeout=zegar(40))
     assert p.returncode == 0, (p.stdout, p.stderr)
     assert 'konfliktów rekordów z sygnałem SSE' not in p.stdout
     assert len(json.loads(out.read_text(encoding='utf-8'))['models'][0]['quality']['tasks']) == 2
@@ -410,7 +411,7 @@ def test_prawdziwe_cli_answers_zapisuje_odrebne_md_i_csv_z_sygnalem(tmp_path):
          'answer': 'Wynik: 43', 'channel_b_sse_error_event': True}]}}]}), encoding='utf-8')
     p = subprocess.run([sys.executable, '-m', 'localbench', 'answers', str(source),
                         '--out', str(md), '--csv', str(csv_path)],
-                       capture_output=True, text=True, timeout=40)
+                       capture_output=True, text=True, timeout=zegar(40))
     assert p.returncode == 0, (p.stdout, p.stderr)
     assert 'SSE' in md.read_text(encoding='utf-8')
     with csv_path.open(encoding='utf-8-sig', newline='') as fh:
@@ -429,7 +430,7 @@ def test_errors_only_nie_generuje_polecenia_dla_niebezpiecznego_klucza(tmp_path,
     source.write_text(json.dumps({'models': [{'quality': {'tasks': [
         {'key': 'valid-task', 'error': True}, {'key': key, 'error': True}]}}]}), encoding='utf-8')
     p = subprocess.run([sys.executable, '-m', 'localbench', 'answers', str(source), '--errors-only'],
-                       capture_output=True, text=True, timeout=30)
+                       capture_output=True, text=True, timeout=zegar(30))
     assert p.returncode == 2, (p.stdout, p.stderr)
     assert 'Traceback' not in p.stderr and '\x1b' not in p.stdout
     assert 'python -m localbench run --layers' not in p.stdout
@@ -449,7 +450,7 @@ def test_errors_only_dopuszcza_biezace_klucze_unicode_i_zachowuje_argumenty(tmp_
     source.write_text(json.dumps({'models': [{'quality': {'tasks': [
         {'key': k, 'error': True} for k in keys]}}]}, ensure_ascii=False), encoding='utf-8')
     p = subprocess.run([sys.executable, '-m', 'localbench', 'answers', str(source), '--errors-only'],
-                       capture_output=True, text=True, timeout=30)
+                       capture_output=True, text=True, timeout=zegar(30))
     assert p.returncode == 0, (p.stdout, p.stderr)
     command = next(line.strip() for line in p.stdout.splitlines() if line.strip().startswith('python -m localbench run'))
     assert shlex.split(command)[-len(keys):] == keys

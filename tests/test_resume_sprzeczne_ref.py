@@ -5,6 +5,7 @@ import subprocess
 import sys
 
 import pytest
+from proc_zegar import zegar
 
 
 def model_ref():
@@ -37,7 +38,7 @@ def test_sprzeczna_deklaracja_ref_odmowa_przed_zapisem(tmp_path, field, value, w
     out.write_text("JSON_SAFE"); md.write_text("MD_SAFE")
     proc = subprocess.run([sys.executable, "-m", "localbench", "resume", str(b), str(p),
                            "--out", str(out), "--report", str(md)], capture_output=True, text=True,
-                          timeout=30)
+                          timeout=zegar(30))
     assert proc.returncode == 2, (proc.stdout, proc.stderr)
     assert "BŁĄD" in proc.stdout and "Traceback" not in proc.stderr
     assert out.read_text() == "JSON_SAFE" and md.read_text() == "MD_SAFE"
@@ -52,7 +53,7 @@ def test_brak_opcjonalnych_pol_i_roznice_sciezek_nie_sa_sprzecznoscia(tmp_path):
     b, p, out = [tmp_path / n for n in ("base.json", "patch.json", "out.json")]
     b.write_text(json.dumps(base)); p.write_text(json.dumps(patch))
     proc = subprocess.run([sys.executable, "-m", "localbench", "resume", str(b), str(p),
-                           "--out", str(out)], capture_output=True, text=True, timeout=30)
+                           "--out", str(out)], capture_output=True, text=True, timeout=zegar(30))
     assert proc.returncode == 0, (proc.stdout, proc.stderr)
     q = json.loads(out.read_text())["models"][0]["quality"]
     assert q["coverage_policy"]["authenticated"] is False

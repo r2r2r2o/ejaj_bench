@@ -8,6 +8,7 @@ from pathlib import Path
 
 import pytest
 from localbench import cli, sandbox_stamp
+from proc_zegar import zegar
 
 
 def _payload(score=.5):
@@ -78,7 +79,7 @@ def test_rzeczywisty_cli_odmawia_aliasu_latki(tmp_path):
     out = tmp_path / 'out.json'
     p = subprocess.run([sys.executable, '-m', 'localbench', 'resume', str(base), str(patch),
                         '--out', str(out), '--report', str(patch)], capture_output=True,
-                       text=True, timeout=40)
+                       text=True, timeout=zegar(40))
     assert p.returncode == 2 and 'koliz' in p.stdout.lower() and 'Traceback' not in p.stderr
     assert (base.read_bytes(), patch.read_bytes()) == before and not out.exists()
 

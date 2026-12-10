@@ -4,6 +4,7 @@ import subprocess
 import sys
 import pytest
 from localbench import cli
+from proc_zegar import zegar
 
 
 @pytest.mark.parametrize('bad', [[1], {'private': 'value'}])
@@ -37,7 +38,7 @@ def test_rzeczywisty_proces_wskazuje_plik_i_pole(tmp_path):
     source = tmp_path/'input.json'; source.write_text('{"models":[{"name":"m","quality":{"tasks":[{"key":["sensitive"]}]}}]}')
     md, csv = tmp_path/'out.md', tmp_path/'out.csv'
     p = subprocess.run([sys.executable, '-m', 'localbench', 'answers', str(source), '--out', str(md), '--csv', str(csv)],
-                       capture_output=True, text=True, timeout=40)
+                       capture_output=True, text=True, timeout=zegar(40))
     assert p.returncode == 2 and str(source) in p.stdout and 'key' in p.stdout
     assert 'sensitive' not in p.stdout and 'Traceback' not in p.stderr
     assert not md.exists() and not csv.exists()

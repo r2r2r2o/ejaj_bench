@@ -6,6 +6,7 @@ import subprocess
 import sys
 
 import pytest
+from proc_zegar import zegar
 
 ROOT=Path(__file__).resolve().parents[1]
 TOOLS=['audyt_licznikow_pokrycia.py','audyt_podsumowania_jakosci.py']
@@ -27,7 +28,7 @@ def call(script, input_path, output_path):
     # następnie podproces dziedziczy stdout. Bez zależności od wariantu Bash.
     with output_path.open('wb') as stdout:
         return subprocess.run([sys.executable, str(ROOT/'tools'/script), str(input_path)],
-                              stdout=stdout, stderr=subprocess.PIPE, timeout=20)
+                              stdout=stdout, stderr=subprocess.PIPE, timeout=zegar(20))
 
 
 @pytest.mark.parametrize('script',TOOLS)

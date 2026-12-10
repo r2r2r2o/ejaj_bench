@@ -5,6 +5,7 @@ import subprocess
 import sys
 
 import pytest
+from proc_zegar import zegar
 
 
 def _rec():
@@ -27,7 +28,7 @@ def test_odmowa_uszkodzonego_pola_przed_zapisem(tmp_path, model_index, field, va
     out.write_text('JSON_SENTINEL'); md.write_text('MD_SENTINEL')
     p = subprocess.run([sys.executable, '-m', 'localbench', 'resume', str(a), str(b),
                         '--out', str(out), '--report', str(md)], capture_output=True,
-                       text=True, timeout=30)
+                       text=True, timeout=zegar(30))
     assert p.returncode == 2 and 'BŁĄD' in p.stdout and 'podsumowan' in p.stdout.lower()
     assert 'Traceback' not in p.stderr
     assert out.read_text() == 'JSON_SENTINEL' and md.read_text() == 'MD_SENTINEL'

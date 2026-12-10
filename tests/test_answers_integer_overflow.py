@@ -4,6 +4,7 @@ import subprocess
 import sys
 import pytest
 from localbench import cli
+from proc_zegar import zegar
 
 
 @pytest.mark.parametrize('field',['score','self_grade_pct','self_grade_cumulative_pct'])
@@ -38,6 +39,6 @@ def test_niepotrzebny_rekord_jest_pomijany(tmp_path):
 def test_wielki_integer_jest_odrzucony_rzeczywiste_cli(tmp_path):
     source, md, csv = tmp_path/'in.json', tmp_path/'out.md', tmp_path/'out.csv'
     source.write_text(json.dumps({'models':[{'name':'m','quality':{'tasks':[{'key':'fake','score':10**350}]}}]}))
-    p=subprocess.run([sys.executable,'-m','localbench','answers',str(source),'--out',str(md),'--csv',str(csv)],capture_output=True,text=True,timeout=40)
+    p=subprocess.run([sys.executable,'-m','localbench','answers',str(source),'--out',str(md),'--csv',str(csv)],capture_output=True,text=True,timeout=zegar(40))
     assert p.returncode==2 and str(source) in p.stdout and 'score' in p.stdout
     assert 'Traceback' not in p.stderr and not md.exists() and not csv.exists()

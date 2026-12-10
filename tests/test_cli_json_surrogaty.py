@@ -4,6 +4,7 @@ import subprocess
 import sys
 import pytest
 from localbench import cli
+from proc_zegar import zegar
 
 
 def doc():
@@ -43,7 +44,7 @@ def test_prawdziwy_cli_odmawia_bez_tracebacku(tmp_path):
     d=doc(); d['models'][0]['quality']['tasks'][0]['answer']='\ud800'
     source,out,csv=tmp_path/'in.json',tmp_path/'out.md',tmp_path/'out.csv'
     source.write_text(json.dumps(d,ensure_ascii=True))
-    p=subprocess.run([sys.executable,'-m','localbench','answers',str(source),'--out',str(out),'--csv',str(csv)],capture_output=True,text=True,timeout=40)
+    p=subprocess.run([sys.executable,'-m','localbench','answers',str(source),'--out',str(out),'--csv',str(csv)],capture_output=True,text=True,timeout=zegar(40))
     assert p.returncode==2 and str(source) in p.stdout and 'surogat' in p.stdout.lower()
     assert 'Traceback' not in p.stderr and not out.exists() and not csv.exists()
 

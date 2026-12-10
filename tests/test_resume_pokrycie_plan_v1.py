@@ -8,6 +8,7 @@ import pytest
 
 from localbench import cli, sandbox_stamp
 from localbench import quality
+from proc_zegar import zegar
 
 
 def rec(key, score=1.0, error=False):
@@ -122,7 +123,7 @@ def test_odmowa_rzeczywiste_cli_brak_planu(tmp_path):
     a,b,out=(tmp_path/x for x in ('a.json','b.json','out.json'))
     a.write_text(json.dumps(base));b.write_text(json.dumps(patch));out.write_text('SAFE')
     proc=subprocess.run([sys.executable,'-m','localbench','resume',str(a),str(b),
-                         '--out',str(out),'--allow-legacy'],capture_output=True,text=True,timeout=30)
+                         '--out',str(out),'--allow-legacy'],capture_output=True,text=True,timeout=zegar(30))
     assert proc.returncode==2 and 'BŁĄD' in proc.stdout and 'Traceback' not in proc.stderr
     assert out.read_text()=='SAFE'
 
@@ -168,7 +169,7 @@ def test_duplikat_pola_json_odmowa(tmp_path):
     a.write_text(json.dumps(base));b.write_text('{"models": [], "models": '+json.dumps(patch['models'])+'}')
     out.write_text('SAFE')
     proc=subprocess.run([sys.executable,'-m','localbench','resume',str(a),str(b),'--out',str(out)],
-                        capture_output=True,text=True,timeout=30)
+                        capture_output=True,text=True,timeout=zegar(30))
     assert proc.returncode==2 and 'powtórzony klucz' in proc.stdout and out.read_text()=='SAFE'
 
 

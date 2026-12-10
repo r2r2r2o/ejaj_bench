@@ -2,13 +2,14 @@
 import json,subprocess,sys
 from pathlib import Path
 import pytest
+from proc_zegar import zegar
 ROOT=Path(__file__).resolve().parents[1]
 TOOLS=['audyt_runspec_integrity.py','audyt_resume_metadata.py']
 
 
 def cli(tool,path):
     return subprocess.run([sys.executable,str(ROOT/'tools'/tool),str(path)],
-                          capture_output=True,text=True,timeout=20)
+                          capture_output=True,text=True,timeout=zegar(20))
 
 
 @pytest.mark.parametrize('tool',TOOLS)

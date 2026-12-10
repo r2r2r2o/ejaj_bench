@@ -3,6 +3,7 @@ import json
 from pathlib import Path
 import subprocess
 import sys
+from proc_zegar import zegar
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -13,7 +14,7 @@ def test_audyt_katalogu_bez_artefaktow_sesji(monkeypatch, tmp_path):
     target = tmp_path / 'audit.json'
     run = subprocess.run(
         [sys.executable, '-B', str(ROOT / 'tools/v3_audyt.py'), '--output', str(target)],
-        cwd=tmp_path, capture_output=True, text=True, encoding='utf-8', timeout=60,
+        cwd=tmp_path, capture_output=True, text=True, encoding='utf-8', timeout=zegar(60),
     )
     assert run.returncode == 0, run.stderr or run.stdout
     report = json.loads(target.read_text(encoding='utf-8'))
@@ -30,7 +31,7 @@ def test_generator_sprawdza_aktualny_manifest_bez_zapisu(monkeypatch, tmp_path):
     before = manifest.read_bytes()
     run = subprocess.run(
         [sys.executable, '-B', str(ROOT / 'tools/v3_migracja.py'), '--check'],
-        cwd=tmp_path, capture_output=True, text=True, encoding='utf-8', timeout=60,
+        cwd=tmp_path, capture_output=True, text=True, encoding='utf-8', timeout=zegar(60),
     )
     assert run.returncode == 0, run.stderr or run.stdout
     assert json.loads(run.stdout)['zgodny'] is True
