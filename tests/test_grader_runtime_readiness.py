@@ -193,9 +193,19 @@ def test_bash_grader_preserves_launcher_diagnostics(monkeypatch):
 
 
 @pytest.mark.toolchain
-def test_bash_worker_bounds_cpu_visibility_without_raising_process_limit():
+def test_bash_worker_bounds_cpu_visibility_without_raising_process_limit(monkeypatch):
     if sys.platform != 'linux' or sandbox.exec_policy()['mode'] != 'isolated':
         pytest.skip('requires isolated Linux worker')
+    # Teza tego testu to POSTAWA DOMYSLNA: robot widzi jeden rdzen i dostaje
+    # dawke 64 watki. Suwak `LOCALBENCH_WORKER_SLOTS` swiadomie podnosi dawke do
+    # 64 × N (patrz `docs/CI.md`), wiec test przypina wartosc domyslna — inaczej
+    # zielona bramka rownolegla zaleztaby od tego, czy ktos ustawil suwak w
+    # powloce. Droge „suwak podniesiony" pilnuje tests/test_worker_slots.py:
+    # `test_limit_watkow_rosnie_razem_z_liczba_slotow` (liczba trafia do argv)
+    # oraz `test_launcher_ustawia_limit_watkow_z_argumentu` (limit dociera do
+    # procesu, nie zostaje w kodzie). Widocznosc CPU NIE szerzy sie nigdy — to
+    # ponizsze „1" obowiazuje przy kazdej wartosci suwaka.
+    monkeypatch.setenv("LOCALBENCH_WORKER_SLOTS", "1")
     host_affinity = os.sched_getaffinity(0)
     score, detail = sandbox.run_bash_sandboxed(
         'nproc; ulimit -u', checks=[('stdout_exact', '1\n64\n'), ('exit_zero', '0')],

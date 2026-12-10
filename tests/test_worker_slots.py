@@ -10,6 +10,7 @@ muszą wykonać `cache_clear()` przed i po zmianie `LOCALBENCH_WORKER_SLOTS`.
 """
 from __future__ import annotations
 
+import ast
 import os
 import sys
 
@@ -157,6 +158,32 @@ def test_launcher_nie_podnosi_limitu_ponad_twardy_sufit_hosta():
     absurdalna liczba daje sufity hosta, nie brak limitu.
     """
     assert _uruchom_launcher(2 ** 80) == str(_TWARDE)
+
+
+@pytest.mark.skipif(sys.platform != "linux", reason="sched_setaffinity to Linux")
+@pytest.mark.parametrize("cpu_index", [0, 1, 3])
+def test_przypiecie_cpu_nie_szerzy_widocznosci_rdzeni_niezaleznie_od_slotu(cpu_index):
+    """N robotów to N różnych rdzeni, ale KAŻDY robot wciąż widzi dokładnie jeden.
+
+    To jest semantyka zadań opisujących liczbę rdzeni. Zmiana `cpu_index` na numer
+    slotu przesunęła wybór rdzenia; gdyby przy okazji przesunęła ich liczbę,
+    `nproc` w robocie przestałby być 1 i część zadań zaczęłaby mierzyć coś
+    innego, bez jakiejkolwiek decyzji w rubryce.
+    """
+    import subprocess
+
+    dozwolone = sorted(os.sched_getaffinity(0))
+    argv = iw._limited_command(
+        [sys.executable, "-c", "import os; print(sorted(os.sched_getaffinity(0)))"],
+        (512, True), nproc_limit=iw.WORKER_NPROC_BASE, cpu_index=cpu_index)
+    result = subprocess.run(argv, capture_output=True, text=True, timeout=10)
+    assert result.returncode == 0, (result.returncode, result.stderr[-400:])
+    widoczne = ast.literal_eval(result.stdout.strip())
+    assert len(widoczne) == 1, f"robot widzi {widoczne}, miało być jeden rdzeń"
+    assert widoczne[0] in dozwolone, f"rdzeń {widoczne[0]} spoza dozwolonych {dozwolone}"
+    assert widoczne[0] == dozwolone[cpu_index % len(dozwolone)], (
+        f"slot {cpu_index} miał przypiąć {dozwolone[cpu_index % len(dozwolone)]}, "
+        f"dostał {widoczne[0]} — rotacja nie działa, a to kolejka na jednym rdzeniu")
 
 
 def test_tozsamosc_runspec_bez_suwalka_jest_niezmienna(monkeypatch):

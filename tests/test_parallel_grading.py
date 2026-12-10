@@ -107,7 +107,16 @@ def test_quality_parallel_grades_mixed_routes_and_preserves_order(monkeypatch, t
 def test_worker_slots_are_shared_across_processes_and_released(tmp_path):
     if sys.platform != 'linux' or sandbox.exec_policy()['mode'] != 'isolated':
         pytest.skip('requires isolated Linux worker')
-    from localbench.isolated_worker import terminate
+    from localbench.isolated_worker import terminate, worker_slots
+
+    # Pula jest suwakiem (LOCALBENCH_WORKER_SLOTS), wiec „pelno" znaczy
+    # „zajete wszystkie N", a nie „jeden trzeci". Wczesniejsza wersja tego testu
+    # trzymala JEDNEGO robota i oczekiwala odmowy — przy N > 1 byloby to zielne
+    # klamstwo albo czerwiens bez winy kodu, w zaleznosci od srodowiska.
+    try:
+        slots = worker_slots()
+    except Exception as exc:                       # nieprawidlowy suwak => nie badamy dalej
+        pytest.skip(f'LOCALBENCH_WORKER_SLOTS odrzucony: {exc}')
 
     cmd = [sys.executable, '-I', '-c', 'input()']
     check_slot = '''
@@ -125,16 +134,21 @@ else:
 '''
     cwd = tmp_path / 'held'
     cwd.mkdir()
-    proc = sandbox.worker_spawn(cmd, cwd=cwd, stdin=subprocess.PIPE)
+    trzymane = []
     try:
+        for _ in range(slots):
+            trzymane.append(sandbox.worker_spawn(cmd, cwd=cwd, stdin=subprocess.PIPE))
         result = subprocess.run([sys.executable, '-B', '-c', check_slot], text=True,
                                 check=True, capture_output=True, timeout=10)
-        assert result.stdout.strip() == 'full'
+        assert result.stdout.strip() == 'full', (
+            f'zajete {slots} z {slots} slotow, a wiec wniosek o nastepny musi byc „full"; '
+            'dostal „available" — pula nie dziala lub liczba robotow nie zgadza sie z suwakiem')
     finally:
-        terminate(proc)
-        proc.wait(timeout=10)
-        if proc.stdin is not None:
-            proc.stdin.close()
+        for proc in trzymane:
+            terminate(proc)
+            proc.wait(timeout=10)
+            if proc.stdin is not None:
+                proc.stdin.close()
     # This request must still complete after the previous launcher was reaped.
     result = sandbox.worker_run([sys.executable, '-I', '-c', 'print(42)'], cwd=tmp_path,
                                 timeout=5)
