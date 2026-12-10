@@ -64,13 +64,23 @@ def audit_runspec_result(spec: Any, document: Any, *, model_index: int | None = 
     compare(quality.get("run_spec_id"), spec["spec_id"], str)
     ref = quality.get("run_spec_ref")
     if isinstance(ref, dict):
+        # schema_version 3: referencja nosi tożsamość ZESTAWU UŻYTEGO
+        # (`plan_set_*`) oraz POCHODZENIE rejestru (`registry_*`). Dawniej
+        # jedno pole `tasks_set_label` znaczyło „globalny skrót katalogu",
+        # przez co przebieg rdzenia z niezmienionym planem, ale z ruchu
+        # eksperymentów, wyglądał na inny pomiar.
         expected = {"run_spec_id": spec["spec_id"], "schema_version": spec["schema_version"],
-                    "planned_count": len(keys), "tasks_set_label": spec["scoring"]["set_label"],
+                    "planned_count": len(keys),
+                    "plan_set_label": spec["scoring"]["plan_set_label"],
+                    "plan_set_hash": spec["scoring"]["plan_set_hash"],
                     "grader_version": spec["scoring"]["grader_version"]}
+        etykieta = (spec.get("registry") or {}).get("set_label")
+        if isinstance(etykieta, str) and etykieta.strip():
+            expected["registry_set_label"] = etykieta
         for field, value in expected.items():
             compare(ref.get(field), value, type(value))
     else:
-        counts["braki_deklaracji"] += 5
+        counts["braki_deklaracji"] += 6
     plan = quality.get("planned_keys")
     if not isinstance(plan, list) or not all(isinstance(k, str) and k for k in plan):
         counts["braki_deklaracji"] += 1

@@ -196,6 +196,8 @@ Wybierz modele, plan i budżet **przed** obejrzeniem wyników. Utrzymaj tę sam�
 
 Sprawdź `tasks_set_label`, `tasks_content_hash` i `tasks_rubric_hash` w `meta`, ale również wybrane zadania, protokół i RunSpec. Etykieta identyfikuje wersję **rejestru**, nie filtr przebiegu. Manifest opisuje treść oraz sygnaturę rubryk (częściowo z prób zachowania); równe hashe nie dowodzą równoważności oceny ani faktycznego wykonania.
 
+`RunSpec` od `schema_version = 3` rozdziela te dwa zdania wprost: `scoring.plan_set_label` (`ps-…`) razem ze `scoring.planned_task_count` opisują zbiór zadań **użyty w planie** i wchodzą do `spec_id`, natomiast `registry.set_label` (`ts-…`) mówi, z jakiego katalogu te zadania pochodzą, i spod `spec_id` jest świadomie wyłączone. Zmiana zadania spoza planu nie przesuwa więc `spec_id` przebiegu; zmiana członkostwa, treści, rubryki, kolejności planu albo wersji gradera przesuwa. Raport markdown podaje obie wartości w osobnych liniach, a `verify_runspec_integrity` wymienia `registry` wśród pól niechronionych.
+
 ```bash
 python tools/tasks_version.py --check results/bench.json
 python tools/tasks_version.py --runs results/bench-a.json results/bench-b.json

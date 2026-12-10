@@ -15,7 +15,8 @@ def rehash(s):s['spec_id']=hashlib.sha256(json.dumps({k:s[k] for k in CORE},sort
 
 @pytest.fixture
 def spec(monkeypatch):
- monkeypatch.setattr(runspec,'_manifest_snapshot',lambda:tuple({'task_count':2,'interface_version':'task-spec-v3','content_hash':'a'*64,'rubric_hash':'b'*64,'set_hash':'c'*64,'set_label':'FAKE','grader_version':'FAKE'}.items()))
+ monkeypatch.setattr(runspec,'_registry_snapshot',lambda:{'task_count':2,'interface_version':'task-spec-v3','content_hash':'a'*64,'rubric_hash':'b'*64,'set_hash':'c'*64,'set_label':'FAKE','grader_version':'FAKE',
+ 'tasks':{k:{'content':'a'*64,'rubric':'b'*64} for k in ('wiedza-stolice','mat-godzina')}})
  return runspec.build_runspec(model=ModelConfig(name='SEKRET_MODEL'),settings=Settings(),tasks=[get_task('wiedza-stolice'),get_task('mat-godzina')],cs_compile=False,max_tokens_cap=1000,concurrency=1,shuffle=False).as_dict()
 
 

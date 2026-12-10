@@ -20,8 +20,8 @@ def test_88_scheduling_rozroznia_kolejnosc_i_concurrency(tmp_path):
     from localbench.tasks import get_tasks
 
     # Rozgrzej cache manifestu raz (compute_manifest trwa ~18 s).
-    from localbench.runspec import _manifest_snapshot
-    _manifest_snapshot()
+    from localbench.runspec import _registry_snapshot
+    _registry_snapshot()
     klucze = [t.key for t in get_tasks()[:6]]
     baza = dict(model=ModelConfig(name="m"), settings=Settings(),
                 categories=None, keys=klucze, domains=None, cs_compile=False,

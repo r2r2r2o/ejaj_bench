@@ -48,6 +48,7 @@ def test_86_checkpoint_ma_pelny_plan_stany_i_tozsamosc(tmp_path):
     import json as _json
     from localbench import quality
     from localbench.config import ModelConfig
+    from localbench.runspec import SCHEMA_VERSION
 
     klucze = [t.key for t in _86_zadania()]
     ckpt = str(tmp_path / "checkpoint.json")
@@ -55,7 +56,7 @@ def test_86_checkpoint_ma_pelny_plan_stany_i_tozsamosc(tmp_path):
                               keys=klucze, progress=False, shuffle=False,
                               checkpoint_path=ckpt)
     dane = _json.load(open(ckpt, encoding="utf-8"))
-    assert dane["schema_version"] == 2
+    assert dane["schema_version"] == SCHEMA_VERSION
     assert dane["states_schema"] == list(out["states_schema"])
     assert dane["planned_keys"] == klucze, "checkpoint zgubił plan (#86)"
     assert dane["run_spec_id"] == out["run_spec_id"]

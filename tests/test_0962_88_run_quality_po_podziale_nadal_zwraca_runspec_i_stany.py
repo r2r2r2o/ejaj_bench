@@ -54,7 +54,12 @@ def test_88_run_quality_po_podziale_nadal_zwraca_runspec_i_stany():
     assert out["planned_keys"] == klucze
     assert set(out["states"]) == set(klucze)
     assert set(out["states"].values()) <= {"scored", "error", "skipped"}
-    assert out["schema_version"] == 2
+    from localbench.runspec import SCHEMA_VERSION
+    assert out["schema_version"] == SCHEMA_VERSION
     assert out["run_spec_ref"]["grader_version"] == "runtime-preflight-v2"
+    # pkt 2: odsyłacz z produkcyjnego `run_quality` musi nosić tożsamość zestawu
+    # użytego w planie, nie skrót katalogu.
+    assert out["run_spec_ref"]["plan_set_label"].startswith("ps-")
+    assert len(out["run_spec_ref"]["plan_set_hash"]) == 64
     assert out["expected_tasks"] == len(klucze)
 

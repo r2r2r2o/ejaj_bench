@@ -24,12 +24,26 @@ Zmierzone 2026-12-10 na WSL Debian, 4 rdzenie, 7,7 GB RAM, drzewo z `set_label`
 | `--parallel=4` (pula 4 sloty) | **12:23 (743,26 s) = 3,67×** | **7672 passed, 249 skipped, 1 xfailed, rc=0** | `20261210T043341Z` |
 | `--parallel=4` (pula 4 sloty) | 12:35 (755,97 s) | 7672 passed, 249 skipped, 1 xfailed, rc=0 | `20261210T044836Z` |
 | `--parallel=4` (pula 4 sloty) | 12:12 (732,48 s) | 7672 passed, 249 skipped, 1 xfailed, rc=0 | `20261210T050200Z` |
+| `--parallel=4` (pula 4 sloty, **domknięcie bazy**) | 11:50 (710,75 s) | **7675 passed, 249 skipped, 1 xfailed, rc=0** | `20261210T052523Z-parallel4-final` (commit `7bbf87f`) |
+| `--parallel=4` (pula 4 sloty, **po pkt 2**) | 13:00 (780,91 s) | **7702 passed, 249 skipped, 1 xfailed, rc=0** | `20261210T135055Z` |
 
 Trzy przebiegi z rzędu zielone — to warunek, który sam sobie postawiłem. Uwaga
 o czystości: `20261210T044836Z` i `20261210T050200Z` nachodziły na moją
 diagnostykę A/B (patrz zasada poniżej), więc ich **czasy są zawyżone**, a `rc`
 znaczy tyle samo. Do przeliczeń używam wyłącznie `20261210T043341Z`.
 | `--fast` (4 pliki, 55 testów) | 148 s | rc=0, ale nie jest przejściem bramki | — |
+
+**Ostatni wiersz nie jest claimsem o tempie.** Bramka po pkt 2 ma 27 testów
+więcej (`7675 → 7702`, `249 skipped` bez zmian), więc 780,91 s nie jest
+porównywalne z 710,75 s tej samej maszyny i tego samego `-n 4` co do sekundy.
+Przyrost jest policzony, nie odgadnięty: `git archive 7bbf87f` obok drzewa
+roboczego, `pytest --collect-only` per plik — `+15` w dziewiętnastu już
+istniejących plikach (najwięcej w `test_resume_sprzeczne_ref.py` 20→29,
+`test_v3_blok13_runspec_wynik_audit.py` 44→48) i `+12` w nowym strażniku
+`tests/test_runspec_pochodzenie_rejestru_nie_jest_tozsamoscia_zestawu.py`.
+Żeby nie było pułapki z bazą: pierwsze podejście do tego liczenia wzięło
+`HEAD` repozytorium WSL, które jest **przodkiem** (`8a3209a` z 4 grudnia, bez
+dziewięciu lokalnych commitów) i dało fałszywe +52.
 
 Całość przebiegu szeregowego to 2773 s ≈ 46 min (sam manifest w kroku 4 liczy
 13 s). Przeliczniki powyżej są zawsze względem szeregu na tym samym drzewie.
@@ -86,13 +100,21 @@ fałszywych timeoutów (m.in. PGlite). Nie uruchamiaj kroków bramki w tle.
 
 To osobna decyzja niż współbieżne uruchamianie kroków bramki. Tryb włączają
 `tools/gates.sh --parallel=N`; mierzonym ustawieniem jest **`--parallel=4`**, a
-tabela i historia są w sekcji „Ile to naprawdę trwa". Trzy zielone przebiegi z
-rzędu są zdane, więc tryb jest udowodniony na całej selekcji. **Domyślna bramka
-wciąż jest szeregowa, także w CI** — i to jest decyzja człowieka, nie skryptu:
-tryb równoległy podnosi `RLIMIT_NPROC` robota z 64 do `64 × N`, czyli zmienia
-postawę izolacji, a nie tylko czas. Przełączenie CI na `--parallel=4` dodatkowo
-wymaga pomiaru *na runnerze* (4 vCPU GitHuba to nie to samo co zbadane WSL), a
-jego brak jest tu jedynym powstrzymującym argumentem — nie niewiedza o kodzie.
+tabela i historia są w sekcji „Ile to naprawdę trwa". Cztery zielone przebiegi z
+rzędu są zdane (`20261210T043341Z`, `044836Z`, `050200Z`, `052523Z`), więc tryb
+jest udowodniony na całej selekcji.
+
+**Co to znaczy dla CI po podjęciu decyzji.** Job `quick` wywołuje
+`bash tools/gates.sh --quick --parallel=4` (decyzja człowieka z 2026-12-10), a
+`full` **nadal jest szeregowy**. Suwak równoległości nie jest zmianą tylko
+tempa: `gates.sh` eksportuje `LOCALBENCH_WORKER_SLOTS=N`, więc `RLIMIT_NPROC`
+robota idzie z 64 do `64 × N`, od `SCHEMA_VERSION = 3` dopisuje to do `scoring`
+`worker_slots` i `worker_nproc`, a więc artefakt z `--parallel=4` ma **inny
+`spec_id`** niż artefakt szeregowy. Nie wolno więc porównywać `spec_id` z CI z
+`spec_id` z bramki szeregowej i nie wolno nazywać tego rozjazdu przypadkiem.
+Czego nadal **nie** mierzyliśmy: `--quick --parallel=4` ani na tym WSL, ani na
+`ubuntu-latest` — limit 75 min jest wnioskiem z dwóch zmierzonych liczb, nie
+wynikiem przebiegu (szczegóły w sekcji „GitHub Actions").
 Warunek, od którego ten tryb
 przestał być czerwony: pula slotów workera izolowanego musi iść w parze z liczbą
 workerów (skrypt eksportuje `LOCALBENCH_WORKER_SLOTS=N`), a przyczyna leży w
@@ -450,8 +472,8 @@ błędem, a uszkodzony raport jest błędem w obu trybach.
 
 | job | co robi | zależy od |
 |---|---|---|
-| `quick` | `pip install -e .` (jawnie `setuptools>=68`), asercja `pyproject.toml`, `pytest --collect-only`, `localbench --help`, krok `exec_policy()` (przerywa przy `unsafe`/`LOCALBENCH_UNSAFE_EXEC`), `bash tools/gates.sh --quick` | — |
-| `packaging` | `pip install -e .`, import `localbench.tasks` z `/tmp` (poza repo) — wymagane `TASKS == 1786`, `SCHEMA_VERSION == 2`, brak `localbench/tasks.py` | — |
+| `quick` | `pip install -e .` (jawnie `setuptools>=68`) + `pytest-xdist==3.8.0`, asercja `pyproject.toml`, `pytest --collect-only`, `localbench --help`, krok `exec_policy()` (przerywa przy `unsafe`/`LOCALBENCH_UNSAFE_EXEC`), `bash tools/gates.sh --quick --parallel=4` | — |
+| `packaging` | `pip install -e .`, import `localbench.tasks` z `/tmp` (poza repo) — wymagane `TASKS == 1786`, `SCHEMA_VERSION == 3` oraz rozdzielenie `scoring.plan_*` od `registry.*` na zbudowanym RunSpecie, brak `localbench/tasks.py` | — |
 | `full` | `npm ci` w `tools/pg` (PGlite), krok `exec_policy()`, `bash tools/gates.sh` z `GATES_KEEP_LOGS=1`, przy awarii upload `gates.log` (7 dni) | `quick`, `packaging` |
 
 `concurrency: cancel-in-progress` na gałęzi. Runner: `ubuntu-latest`, Python 3.13,
@@ -466,6 +488,37 @@ poniżej 1786/1786 — to brak zależności, nie regresja kodu.
 `full` zostaje przy 60 bez pomiaru i jest oznaczony w pliku jako prawdopodobnie
 za niski: ten job i tak kończy się na kroku 6 (`audit_answers.py` jest czerwony
 z założenia), więc Timeout niczego tam obecnie nie zaciera.
+
+**`quick` chodzi teraz na `--parallel=4`.** Uczciwie o tym, co jest zmierzone, a
+co nie:
+
+* zmierzone na tej maszynie (WSL Debian, 4 rdzenie): pełna bramka seryjnie
+  2722,81 s oraz `--parallel=4` 743,26 / 755,97 / 732,48 / 710,75 s, czyli
+  **3,7×**; `--quick` seryjnie ~46 min;
+* **NIE zmierzone**: `--quick --parallel=4`. Nie ma pomiaru tej kombinacji, ani
+  tu, ani na `ubuntu-latest`. Limit 75 min jest wnioskiem z dwóch powyższych
+  liczb (`--quick` jest podzbiorem pełnej bramki, a równoległość dała 3,7×),
+  nie wynikiem przebiegu.
+* `pytest-xdist` nie wchodzi w `pip install -e .` (jest w extra
+  `parallel-test`), więc job instaluje go osobno. Gdyby jednak zniknął, `gates.sh`
+  odmawia **przed** pytestem: `BŁĄD: --parallel=4 wymaga pytest-xdist …` z `rc=2`
+  (sprawdzone sztucznym interpreterem kłamiącym na `import xdist`). Asercja w
+  `tests/test_0970_*` pilnuje, żeby instalacja nie zniknęła z workflowu.
+* Kombinacja, na której mierzono `--parallel`, to **pytest 9.2.0 +
+  pytest-xdist 3.8.0** — czyli poza extra `parallel-test`, które przypina
+  `pytest<9.2`. Celowo instalujemy sam xdist 3.8.0, żeby CI nie przeskoczyło na
+  wersję, której nie mierzyliśmy. Znaną wadą tej pary jest ciche ignorowanie
+  `@pytest.mark.xdist_group`; w `--quick` nie ma ona zastosowania, bo oba testy
+  z tym oznaczeniem mają marker `toolchain` i są poza selekcją.
+
+**Równoległość zmienia tożsamość przebiegu — i tak ma być.** `gates.sh
+--parallel=N` eksportuje `LOCALBENCH_WORKER_SLOTS=N`, a od `SCHEMA_VERSION = 3`
+`scoring` dopisuje `worker_slots` i `worker_nproc`, jeśli `N ≠ 1` (domyślnie
+nic nie dopisuje, żeby samo wprowadzenie suwaka nie unieważniało zapisanych
+`spec_id`). Efekt: artefakt z `--parallel=4` ma inny `spec_id` niż artefakt
+seryjny z tego samego wywołania. To nie błąd — `RLIMIT_NPROC` robota to
+`64 × N`, więc zachowanie oceny kodu naprawdę jest inne. Trzeba o tym pamiętać
+przy porównywaniu wyników CI z lokalnymi, a nie uznawać rozjazdu za przypadkowy.
 
 Żaden test nie pilnuje `timeout-minutes`, więc jedyną ochroną przed powrotem
 starej wartości jest ten akapit plus komentarz w `ci.yml`. Jeśli ma być

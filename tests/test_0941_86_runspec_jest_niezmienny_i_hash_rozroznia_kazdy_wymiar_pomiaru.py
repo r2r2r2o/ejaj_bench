@@ -41,7 +41,7 @@ def test_86_runspec_jest_niezmienny_i_hash_rozroznia_kazdy_wymiar_pomiaru():
     # (a) determinizm: ten sam plan → ten sam identyfikator
     assert build_runspec(**kwargs).spec_id == s0.spec_id
     assert len(s0.spec_id) == 64
-    assert s0.schema_version == 2
+    assert s0.schema_version == rs.SCHEMA_VERSION
     assert tuple(s0.planned_keys) == tuple(t.key for t in kwargs["tasks"])
     # (b) frozen: nie wolno podmienić planu po fakcie
     with pytest.raises(FrozenInstanceError):
@@ -67,9 +67,10 @@ def test_86_runspec_jest_niezmienny_i_hash_rozroznia_kazdy_wymiar_pomiaru():
         assert build_runspec(**kw).spec_id != s0.spec_id, f"hash NIE widzi: {opis}"
 
     # (d) evaluator / scoring identity też wchodzi do hasha. `GRADER_VERSION`
-    # jest częścią zamrożonego manifestu — zmiana mechanizmu oceniania to
-    # inny pomiar, nawet przy identycznych promptach (casus #85).
-    rs._manifest_snapshot.cache_clear()
+    # jest wersją współdzielonego kodu oceny i musi być w tożsamości — zmiana
+    # mechanizmu oceniania to inny pomiar, nawet przy identycznych promptach
+    # (casus #85). pkt 2 zabraniał tylko jednego: globalnego skrótu rejestru.
+    rs.czysc_migawke_rejestru()
     pierwotny = rs.GRADER_VERSION
     try:
         rs.GRADER_VERSION = "inny-grader-v9"
@@ -78,13 +79,17 @@ def test_86_runspec_jest_niezmienny_i_hash_rozroznia_kazdy_wymiar_pomiaru():
         assert s_grader.scoring["grader_version"] == "inny-grader-v9"
     finally:
         rs.GRADER_VERSION = pierwotny
-        rs._manifest_snapshot.cache_clear()
+        rs.czysc_migawke_rejestru()
 
     # (e) komplet pól tożsamości, bez sekretu
     assert "api_key" not in s0.model
     assert s0.model["name"] == "m"
     assert "temperature" in s0.settings and "concurrency" in s0.settings
     assert "shuffle_seed" in s0.settings and "answer_chars" in s0.settings
-    assert "content_hash" in s0.scoring and "rubric_hash" in s0.scoring
+    # Tożsamość ZESTAWU UŻYTEGO w planie (pkt 2). Globalne skróty rejestru są
+    # w `s0.registry` i NIE w `scoring` — patrz nowy plik
+    # `test_runspec_pochodzenie_rejestru_nie_jest_tozsamoscia_zestawu.py`.
+    assert "plan_content_hash" in s0.scoring and "plan_rubric_hash" in s0.scoring
+    assert s0.scoring["planned_task_count"] == len(s0.planned_keys)
     assert set(s0.states) == {"pending", "running", "scored", "error", "skipped"}
 

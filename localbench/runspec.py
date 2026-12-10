@@ -28,6 +28,21 @@ promptów oznaczałoby gigabajty I/O. Dlatego:
 modelu, ustawień, planu i promptów. `states` nie jest w rdzeniu. Hash nie
 obejmuje wszystkich możliwych czynników pomiaru, nie jest podpisem i nie
 zapewnia niezmienności obiektów ani zgodności późniejszego wykonania z planem.
+
+SCHEMA_VERSION 3 (kontrakt pkt 2 z `docs/walidacja-rdzenia.md`)
+    Skróty GLOBALNEGO rejestru (1786 zadań) wyszły z hashowanego rdzenia i
+    wróciły jako osobne, niehashowane pole `registry` = POCHODZENIE. W rdzeniu
+    został `scoring` liczony z ZESTAWU UŻYTEGO w planie (`plan_set_hash`,
+    `plan_content_hash`, `plan_rubric_hash`, `planned_task_count`) plus wersje
+    współdzielonego kodu oceny. Powód: dotąd zmiana treści zadania, którego w
+    planie nie było, przesuwała `spec_id` przebiegu rdzenia — dwa przebiegi
+    tego samego planu miały różne identyfikatory bez żadnej decyzji pomiarowej.
+    Konsekwencja: `spec_id` z wersji 2 NIE jest odtwarzalny i nie jest
+    tym samym twierdzeniem co `spec_id` z wersji 3. `verify_runspec_integrity`
+    odmawia więc dokumentom v2 (status `nieznany`, powód wskazuje wersję),
+    a `resume`/`merge` nie scalą przebiegu v2 z v3 po `schema_version`.
+    Świadomie: starsze artefakty pozostają czytelne, tylko nie jako ten sam
+    identyfikator.
 Wynik automatycznej detekcji endpointu klienta nie jest częścią obecnego RunSpec;
 równe ID nie poświadcza tej samej ścieżki transportu. Różnych identyfikatorów
 nie wolno po cichu scalać, a zgodność identyfikatorów sama nie dowodzi
@@ -46,7 +61,7 @@ import json
 import os
 from typing import Any
 
-SCHEMA_VERSION = 2
+SCHEMA_VERSION = 3
 GRADER_VERSION = "runtime-preflight-v2"  # RPC i pozostałe rubryki wersjonuje tasks_version
 STANY = ("pending", "running", "scored", "error", "skipped")
 
@@ -97,29 +112,132 @@ from functools import lru_cache
 
 
 @lru_cache(maxsize=1)
-def _manifest_snapshot() -> tuple[tuple[str, Any], ...]:
-    """Wersja zestawu + grader. Cachowane: compute_manifest() trwa ~18 s.
+def _registry_snapshot() -> dict[str, Any]:
+    """Migawka PEŁNEGO rejestru zadań — POCHODZENIE wyniku, nie jego tożsamość.
 
-    Zwracamy krotkę (hashable), żeby `lru_cache` działało między wywołaniami
-    `build_runspec()`. `run_quality()` jest w testach wołane 9× — bez cache
-    każde dokładałoby 18 s liczenia 1786 sygnatur. Pierwszy snapshot pozostaje
-    w pamięci procesu także po zmianie ewaluatora lub środowiska: zgodność
-    `rubric_hash` i `spec_id` nie dowodzi identycznej funkcji oceniania.
-    Także ponowne obliczenie manifestu bada skończone sondy, nie pełną funkcję.
+    Kontrakt pkt 2 z `docs/walidacja-rdzenia.md`: globalny skrót rejestru mówi,
+    SKĄD wzięto zadania. Wcześniej trafiał do hashowanego rdzenia, więc zmiana
+    treści zadania, którego w planie NIE BYŁO, przesuwała `spec_id` całego
+    przebiegu rdzenia (zmierzone i opisane w tym dokumencie: `instr-json` plan,
+    mutacja niewybranego `logika-sylogizm`).
+
+    `compute_manifest()` kosztuje ~18 s, bo liczy sygnatury wszystkich 1786
+    zadań — stąd cache. Ostrzeżenie aktualne także po tej zmianie: pierwszy
+    snapshot zostaje w pamięci procesu, więc zgodność `plan_set_hash` NIE
+    dowodzi, że rejestr ani ewaluator nie zmieniły się w trakcie działania.
+    """
+    from .tasks_version import compute_manifest
+    return compute_manifest()
+
+
+def czysc_migawke_rejestru() -> None:
+    """Zapomnij migawkę rejestru.
+
+    Potrzebne wszędzie tam, gdzie TEN proces zmienił rejestr, wersję gradera
+    albo suwak `LOCALBENCH_WORKER_SLOTS` i chce zobaczyć skutek, a nie stary
+    cache. Testy, pilotaż `tools/rdzen_lista.py`.
+
+    `cache_clear` ma tylko dekorator `lru_cache`. Jeśli produkujący funkcję
+    obiekt został podmieniany na zwykłą funkcję (testy), żadnego cache nie ma —
+    czyścić nie czego i nie jest to błąd: podmiana zastępuje CAŁE źródło, więc
+    nic starego nie może z niej wrócić. Właściwa migawka wraca sama razem z
+    przywróceniem dekorowanego obiektu przez `monkeypatch`.
+    """
+    czysc = getattr(_registry_snapshot, "cache_clear", None)
+    if callable(czysc):
+        czysc()
+
+
+def sygnatury_rejestru() -> dict[str, dict[str, str]]:
+    """`{klucz: {content, rubric}}` całego rejestru — jedyne źródło skrótu zadania."""
+    zadania = _registry_snapshot().get("tasks")
+    if not isinstance(zadania, dict):
+        raise ValueError(
+            "manifest rejestru nie ma pola `tasks` — tożsamość użytego zestawu nie "
+            "da się policzyć. RunSpec NIE wolno budować w ciemno: bez tej tabeli "
+            "wszystkie zadania wyglądałyby identycznie.")
+    return zadania
+
+
+def tozsamosc_zestawu(planned_keys) -> dict[str, Any]:
+    """Identyfikator i liczebność ZESTAWU UŻYTEGO w planie (kontrakt pkt 2).
+
+    Liczony z sygnatur per zadanie, ograniczonych do planu. Dlatego:
+
+    * zmiana zadania SPOZA planu → `plan_*` bez zmian, czyli `spec_id` rdzenia
+      zostaje (to jest cała istota punktu 2);
+    * zmiana członkostwa, treści albo rubryki zadania W PLANIE → skrót tego
+      zadania się zmienia, więc `plan_*` i `spec_id` się przesuwają;
+    * kolejność NIE wchodzi do `plan_*` — tożsamość ZBIORU ma być odporna na
+      przetasowanie. Za kolejność odpowiada `planned_keys`, które jest w rdzeniu
+      i jest wrażliwe na kolejność (pilnuje tego `test_0941_86_*`).
+
+    Fail-closed: jeśli któregoś klucza nie ma w rejestrze, podnosimy wyjątek.
+    Ciche pominięcie dałoby tożsamość, w której zadanie w planie nie istnieje.
+    """
+    from .tasks_version import hash_zestawu
+
+    klucze = tuple(planned_keys)
+    if not klucze:
+        raise ValueError("tozsamosc_zestawu: pusty plan — przebieg bez zadań nie ma "
+                         "tożsamości zestawu i nie powinien być oznaczany jako mierzalny")
+    if len(set(klucze)) != len(klucze):
+        raise ValueError("tozsamosc_zestawu: duplikaty w planie — ten sam klucz dwa razy "
+                         "oznaczałby dwa różne pomiary w jednym `spec_id`")
+    rejestr = sygnatury_rejestru()
+    nieznane = sorted(set(klucze) - set(rejestr))
+    if nieznane:
+        przyklady = ", ".join(nieznane[:5])
+        raise KeyError(
+            f"tozsamosc_zestawu: {len(nieznane)} kluczy planu poza rejestrem "
+            f"(np. {przyklady}) — nie ma ich sygnatur, więc nie można policzyć "
+            "tożsamości zestawu")
+    posortowane = sorted(klucze)
+    tresc = hash_zestawu(*(f"{k}:{rejestr[k]['content']}" for k in posortowane))
+    rubryka = hash_zestawu(*(f"{k}:{rejestr[k]['rubric']}" for k in posortowane))
+    zbior = hash_zestawu(tresc, rubryka, len(posortowane))
+    return {
+        "planned_task_count": len(posortowane),
+        "plan_content_hash": tresc,
+        "plan_rubric_hash": rubryka,
+        "plan_set_hash": zbior,
+        "plan_set_label": f"ps-{zbior[:12]}",
+    }
+
+
+def pochodzenie_rejestru() -> dict[str, Any]:
+    """Globalne skróty rejestru — POCHODZENIE, świadomie POZA hashowanym rdzeniem.
+
+    To nie jest martwy pasek: `verify_runspec_integrity` wymienia to jako pole
+    niechronione, bo `spec_id` go nie obejmuje. Ma sens dopiero razem z nim —
+    pozwala odpowiedzieć na pytanie „z jakiego katalogu pochodziły te zadania”,
+    na które tożsamość zestawu celowo nie odpowiada.
+    """
+    m = _registry_snapshot()
+    return {
+        "task_count": m["task_count"],
+        "content_hash": m["content_hash"],
+        "rubric_hash": m["rubric_hash"],
+        "set_hash": m["set_hash"],
+        "set_label": m["set_label"],
+    }
+
+
+def scoring_przebiegu(planned_keys) -> dict[str, Any]:
+    """To, co wchodzi do `spec_id` w miejscu wersji oceniania.
+
+    Zawiera tożsamość ZESTAWU UŻYTEGO, wersje współdzielonego kodu oceny
+    (`interface_version`, `grader_version` — pkt 2: „nie wyłączać wersjonowania
+    współdzielonego kodu oceny") oraz świadome odchylenia mechanizmu.
+
+    Globalnych skrótów rejestru tu NIE MA — są w `RunSpec.registry`.
     """
     from .isolated_worker import WORKER_NPROC_BASE, worker_slots
-    from .tasks_version import compute_manifest
     from .v3.spec import INTERFACE_VERSION
-    m = compute_manifest()
-    ident = [
-        ("task_count", m["task_count"]),
-        ("interface_version", INTERFACE_VERSION),
-        ("content_hash", m["content_hash"]),
-        ("rubric_hash", m["rubric_hash"]),
-        ("set_hash", m["set_hash"]),
-        ("set_label", m["set_label"]),
-        ("grader_version", GRADER_VERSION),
-    ]
+
+    ident = dict(tozsamosc_zestawu(planned_keys))
+    ident["interface_version"] = INTERFACE_VERSION
+    ident["grader_version"] = GRADER_VERSION
     # Liczba równoległych robotów izolowanych zmienia zachowanie oceny kodu
     # (limit wątków robota = 64 × liczba slotów), więc musi być widoczna w
     # tożsamości. Wartość DOMYŚLNA celowo NIE dopisuje niczego: inaczej samo
@@ -128,9 +246,10 @@ def _manifest_snapshot() -> tuple[tuple[str, Any], ...]:
     # przesuwa, zgodnie z tezą repo.
     slots = worker_slots()
     if slots != 1:
-        ident.append(("worker_slots", slots))
-        ident.append(("worker_nproc", WORKER_NPROC_BASE * slots))
-    return tuple(ident)
+        ident["worker_slots"] = slots
+        ident["worker_nproc"] = WORKER_NPROC_BASE * slots
+    return ident
+
 
 
 def _copy_builtin_containers(value: Any) -> Any:
@@ -172,6 +291,10 @@ class RunSpec:
     planned_keys: tuple[str, ...]
     prompts: dict[str, dict[str, Any]]
     states: tuple[str, ...] = STANY
+    # POCHODZENIE (globalne skróty rejestru). Świadomie POZA `spec_id`: patrz
+    # nagłówek modułu, SCHEMA_VERSION 3. To pole nie jest podpisane ani
+    # chronione — `verify_runspec_integrity` wykazuje je jako niechronione.
+    registry: dict[str, Any] = dataclasses.field(default_factory=dict)
 
     def as_dict(self) -> dict[str, Any]:
         """Eksport bez aliasów wbudowanych kontenerów; obce obiekty bez kopii."""
@@ -185,16 +308,27 @@ class RunSpec:
             "planned_keys": list(self.planned_keys),
             "prompts": self.prompts,
             "states": list(self.states),
+            "registry": dict(self.registry),
         })
 
     def ref(self, path: str | None = None) -> dict[str, Any]:
-        """Mały odsyłacz do meta / checkpointu (bez 1,5 MB promptów)."""
+        """Mały odsyłacz do meta / checkpointu (bez 1,5 MB promptów).
+
+        `plan_set_label` / `plan_set_hash` to tożsamość ZESTAWU UŻYTEGO — te
+        dwa pola `resume_coverage` porównuje i na ich sprzeczność odmawia.
+        `registry_*` to POCHODZENIE: opisowe, nie warunek zgodności (pkt 2).
+        Rozjazd pochodzenia przy identycznym zestawie nie jest powodem, żeby
+        odmówić scalenia dwóch przebiegów tego samego planu.
+        """
         out = {
             "schema_version": self.schema_version,
             "run_spec_id": self.spec_id,
             "planned_count": len(self.planned_keys),
-            "tasks_set_label": self.scoring.get("set_label"),
+            "plan_set_label": self.scoring.get("plan_set_label"),
+            "plan_set_hash": self.scoring.get("plan_set_hash"),
             "grader_version": self.scoring.get("grader_version"),
+            "registry_set_label": (self.registry or {}).get("set_label"),
+            "registry_set_hash": (self.registry or {}).get("set_hash"),
         }
         if path:
             out["runspec_path"] = path
@@ -214,7 +348,7 @@ def build_runspec(*, model, settings, tasks, cs_compile: bool,
     from .tasks import build_user_prompt
     from .v3.spec import TaskSpec, channel_a_schema
 
-    scoring = dict(_manifest_snapshot())
+    scoring = scoring_przebiegu(tuple(t.key for t in tasks))
     ident = model_identity(model)
     ustawienia = settings_snapshot(
         settings, cs_compile=bool(cs_compile), max_tokens_cap=int(max_tokens_cap),
@@ -253,6 +387,8 @@ def build_runspec(*, model, settings, tasks, cs_compile: bool,
         schema_version=SCHEMA_VERSION, spec_id=spec_id, app_version=__version__,
         scoring=scoring, model=ident, settings=ustawienia,
         planned_keys=tuple(t.key for t in tasks), prompts=prompty,
+        # Ten sam cache co `scoring`, więc na pewno ten sam snapshot rejestru.
+        registry=pochodzenie_rejestru(),
     )
 
 
@@ -261,14 +397,24 @@ def verify_runspec_integrity(document: Any) -> dict[str, Any]:
 
     Dopasowanie wykrywa przypadkowe zmiany rdzenia, NIE potwierdza pochodzenia
     ani autentyczności (hash może być podmieniony razem z treścią). Pola poza
-    rdzeniem, np. `states`, nie są przez `spec_id` chronione. Nie decyduje o
-    resume ani rankingu i nigdy nie wyprowadza brakujących danych z rejestru.
+    rdzeniem, np. `states` i `registry`, nie są przez `spec_id` chronione —
+    to drugie jest POCHODZENIEM z definicji (pkt 2), więc jego podmiana NIE
+    jest wykrywana przez ten audyt i nie może być tak przedstawiana.
+    Nie decyduje o resume ani rankingu i nigdy nie wyprowadza brakujących danych z rejestru.
     """
     fields = ("schema_version", "app_version", "scoring", "model", "settings",
               "planned_keys", "prompts")
     if not isinstance(document, dict):
         return {"status": "nieznany", "powod": "RunSpec nie jest obiektem"}
     if type(document.get("schema_version")) is not int or document["schema_version"] != SCHEMA_VERSION:
+        wersja = document.get("schema_version")
+        if wersja == 2:
+            # Nie jest to „uszkodzony plik". Dokument v2 miał w rdzeniu globalny
+            # skrót rejestru, więc jego identyfikator znaczy CO INNEGO i nie da
+            # się go odtworzyć obecnym kodem. Odmowa jest celowa, nie leniwa.
+            return {"status": "nieznany",
+                    "powod": "RunSpec schema_version 2 — tożsamość liczona z globalnego "
+                             "skrótu rejestru; nieodtwarzalna od schema_version 3 (pkt 2)"}
         return {"status": "nieznany", "powod": "nieobslugiwana lub brak wersji RunSpec"}
     missing = [name for name in (*fields, "spec_id") if name not in document]
     if missing:

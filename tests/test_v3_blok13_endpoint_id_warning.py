@@ -16,8 +16,9 @@ def _warn_mentions_endpoint_and_detection(text):
 
 def test_audit_warns_about_endpoint_not_in_plan(monkeypatch):
     fake={'task_count':1786,'interface_version':'task-spec-v3','content_hash':'a'*64,
-          'rubric_hash':'b'*64,'set_hash':'c'*64,'set_label':'fake','grader_version':'fake'}
-    monkeypatch.setattr(runspec,'_manifest_snapshot',lambda:tuple(fake.items()))
+          'rubric_hash':'b'*64,'set_hash':'c'*64,'set_label':'fake','grader_version':'fake',
+          'tasks':{'mat-godzina':{'content':'d'*64,'rubric':'e'*64}}}
+    monkeypatch.setattr(runspec,'_registry_snapshot',lambda:fake)
     spec=runspec.build_runspec(model=ModelConfig(name='fikcyjny'),settings=Settings(),
          tasks=[get_task('mat-godzina')],cs_compile=False,max_tokens_cap=1000,concurrency=1,shuffle=False).as_dict()
     result=audit_runspec_pair(spec,deepcopy(spec))

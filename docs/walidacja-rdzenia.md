@@ -38,7 +38,9 @@ Po trzech pilotażach lista obejmuje **74 różnych kandydatów**, nie 74 dopusz
 
 To nie jest jeszcze stabilna tożsamość rdzenia. W sondzie przygotowano prawdziwy plan dla `instr-json`, zmieniono **tylko w pamięci** treść niewybranego `logika-sylogizm` i przeliczono manifest. Klucze, efektywny prompt, model i ustawienia nie zmieniły się; zmieniły się globalny `content_hash` i `spec_id`, ponieważ [RunSpec pobiera globalny manifest](../localbench/runspec.py#L99-L121) po filtrowaniu zadań. Ten eksperyment dotyczy identyfikacji, nie dowodzi wpływu zadania spoza planu na punktację. Dodatkowo nagłówek raportu pokazuje metadane pełnego katalogu, nie liczbę zadań w filtrze.
 
-Proponowany kontrakt (pkt 1 ma implementację od `tools/rdzen_lista.py`, pkt 2 i 3 nadal nie):
+**Obie te wady są naprawione** — od `SCHEMA_VERSION = 3` (`localbench/runspec.py`). Opis wyżej zostaje jako przyczyna, bo bez niej nie widać, po co istnieją nowe pola. Szczegóły, liczby i konsekwencje dla plików v2: „Stan wdrożenia punktu 2".
+
+Proponowany kontrakt (pkt 1 i 2 mają implementację, pkt 3 nadal nie):
 
 1. `core-v1` to jawna, wersjonowana lista kluczy. Akceptowana rewizja każdego klucza ma odciski efektywnego promptu, wzorca i rubryki wraz z zależnościami oraz numer polityki oceny. Lista nie może być pusta, zawierać duplikatów ani cicho przecinać się z innym filtrem. `experimental` jest dopełnieniem listy przy danej wersji rejestru, uruchamianym i raportowanym osobno.
 2. W wyniku rozdzielić globalny hash rejestru (pochodzenie) od identyfikatora i liczebności zestawu użytego w RunSpecie. Zmiana wyłącznie eksperymentu nie powinna zmieniać tożsamości rdzenia; zmiana jego członkostwa, kolejności, treści, użytej rubryki lub polityki musi być wykrywalna. Nie wyłączać wersjonowania współdzielonego kodu oceny. Sprawdzić `report`, `resume` i `merge`, nie tylko CLI.
@@ -89,6 +91,43 @@ Stan artefaktu po przepomiarze (`manifest/core-v1.json`, `pomiar.wykonany: true`
 To jest realna kolejka do decyzji o admitting: nie „napraw 20 gradery", tylko „podejm 25 recenzji niezależnych".
 
 Kontrola **nie jest** podpięta pod `tools/gates.sh` — dopóki lista nie jest zamrożona, jej wynik nie powinien decydować o kolorze bramek. Wymaga tego osobna decyzja.
+
+## Stan wdrożenia punktu 2
+
+Od `SCHEMA_VERSION = 3` w `localbench/runspec.py` hashowany rdzeń przebiegu nie zawiera już globalnego skrótu rejestru. Podział jest taki:
+
+| pole | co twierdzi | w `spec_id`? |
+| --- | --- | --- |
+| `scoring.planned_task_count`, `scoring.plan_content_hash`, `scoring.plan_rubric_hash`, `scoring.plan_set_hash`, `scoring.plan_set_label` (`ps-<12>`) | tożsamość i liczebność **zbioru zadań użytego w planie**, liczone z sygnatur per zadanie | tak |
+| `scoring.interface_version`, `scoring.grader_version` | wersje współdzielonego kodu oceny i formatu zadania | tak |
+| `scoring.worker_slots`, `scoring.worker_nproc` | odchylenie mechanizmu: dopisywane **tylko gdy** `LOCALBENCH_WORKER_SLOTS ≠ 1` | tak |
+| `registry.task_count`, `registry.content_hash`, `registry.rubric_hash`, `registry.set_hash`, `registry.set_label` (`ts-<12>`) | **pochodzenie**: z jakiego katalogu zadań wzięto te pozycje | **nie** |
+| `planned_keys` | plan razem z **kolejnością** | tak |
+
+Kolejność jest osobno od tożsamości zbioru: `plan_set_hash` jest liczony po posortowanych kluczach, więc przetasowanie planu nie zmienia `ps-…`, a zmienia `spec_id` — bo `planned_keys` też jest w rdzeniu. To rozdzielenie jest zamierzone: „ten sam zestaw" i „ten sam plan" to dwa różne zdania.
+
+Zmierzone na żywym rejestrze (WSL Debian, `pytest` 9.2.0, log `~/pkt2c-20261210T133758Z.log`):
+
+| przebieg | `plan_set_label` | `plan_content_hash` | `spec_id` |
+| --- | --- | --- | --- |
+| plan `instr-json` + `logika-sylogizm` | `ps-3132950bdc5d` | `506b69afd3a4` | `e1e9dc96323a…` |
+| plan `instr-json` | `ps-d6f26fd23d2f` | `883b9e99d221` | `a553ef71bc2c…` |
+
+Pochodzenie w obu jednakowe: `ts-af40bd735d71`, treść `8c7826f3aee6`, rubryka `f4803d0447af`, 1786 zadań. Dawniej tymi samymi trzema skrótami opisywano i katalog, i przebieg.
+
+`verify_runspec_integrity` nazywa po imieniu to, czego **nie** pilnuje: dla przebiegu v3 zwraca `niechronione_pola: ["registry", "states"]`. Warstwa pochodzenia jest więc celowo poza ochroną — i nie wolno przedstawiać jej podmiany jako wykrytej przez ten audyt.
+
+**Konsekwencje dla artefaktów v2.** `spec_id` dokumentu `schema_version 2` był liczony z globalnego skrótu rejestru, czyli znaczy co innego i **nie da się go odtworzyć obecnym kodem**. `verify_runspec_integrity` mówi to wprost zamiast chować się za „nieznany format": `RunSpec schema_version 2 — tożsamość liczona z globalnego skrótu rejestru; nieodtwarzalna od schema_version 3 (pkt 2)`. Nie jest to migracja wsteczna ani tym bardziej uwierzytelnienie — pliki v2 zostają tym, czym są, a ich `spec_id` nie jest równoważny z v3.
+
+Zachowanie trzech konsumentów, które kontrakt kazał sprawdzić, nie tylko CLI:
+
+* **`resume`** (`localbench/resume_coverage.py`): sprzeczność `plan_set_label` / `plan_set_hash` / `grader_version` / `schema_version` → odmowa przed zapisem. Rozjazd `registry_*` albo `tasks_*` (nazwa ze schema 2) jest tylko sprawdzony co do typu i **nie blokuje** — to dokładnie ta wada, którą punkt 2 usuwa. `POLICY_VERSION` zostaje `declared-plan-v1`: opisuje arytmetykę pokrycia, a nie walidację referencji, i przesunięcie jej przy tej zmianie byłoby kłamstwem.
+* **`merge`** (`localbench/merge_utils.py`): odrzuca po `plan_set_hash` („różny ZESTAW UŻYTY W PLANIE"), a rozjazd pochodzenia **zapisuje** jako `pochodzenie_rejestru_rozbiezne: true` bez odmowy. Dokument bez `plan_set_hash` (v2) nie dostaje tej ulgi — dla niego zostaje dawne, ostrożniejsze porównanie skrótów, bo nie ma czym się powołać na identyczny zestaw.
+* **`report`** (`localbench/report.py`): nagłówek ma dwa zdania — „Katalog pytań (pochodzenie)" mówi o rejestrze (`ts-…`, 1786), „Zestaw w planie" o tym, na czym policzono liczby (`ps-…`, 2). Bez tożsamości zestawu raport pokazuje liczebność planu i jawnie przyznaje, że jej nie zna, zamiast milczeć.
+
+Całość pilnuje `tests/test_runspec_pochodzenie_rejestru_nie_jest_tozsamoscia_zestawu.py` (12 przypadków): reprodukcja eksperymentu z tego dokumentu (mutacja poza planem nie rusza `spec_id`, a pochodzenie musi się ruszyć, bo test nie może udawać, że czegoś dotknął), wrażliwość na członkostwo, treść, rubrykę, liczebność i kolejność, wersjonowanie współdzielonego kodu oceny, trzy odmowy fail-closed (pusty plan, duplikaty, klucz planu poza rejestrem) oraz po jednym przejściu przez `merge` i `report`. Przebieg partii docelowej: 373 testów w 9 grupach, każda `rc=0`, ten sam log.
+
+Czego punkt 2 **nie** robi: nie memoizuje pełnych przejść rejestru (to osobna decyzja, bo cache może zamaskować zmianę gradera), nie rusza `manifest/core-v1.json` ani polityki admitowania, i nie czyni artefaktów v2 porównywalnymi z v3.
 
 ## Plan dopuszczenia
 

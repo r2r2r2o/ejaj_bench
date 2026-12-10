@@ -43,6 +43,11 @@ def test_89_ci_jest_spojny_a_joby_sa_wykonywalne_lokalnie(tmp_path):
     szybki = str(wf["jobs"]["quick"]["steps"])
     pelny = str(wf["jobs"]["full"]["steps"])
     assert "tools/gates.sh --quick" in szybki and "pip install -e ." in szybki
+    # `quick` wywołuje `--parallel=4`, a `pip install -e .` NIE ciągnie xdista
+    # (jest w extra `parallel-test`). Bez jawnej instalacji job odpaliłby
+    # `gates.sh`, który słusznie odmawia rc=2 — czyli CI czerwone bez przyczyny
+    # w kodzie. Pilnujemy tego tu, a nie dopiero na runnerze.
+    assert "pytest-xdist" in szybki, "quick z --parallel=4 bez zainstalowanego pytest-xdist"
     assert "setuptools>=68" in szybki and "setuptools>=68" in pelny, \
         "--no-build-isolation na czystym runnerze Python 3.13 wymaga setuptools"
     assert "set -o pipefail" in szybki, "collect-only | tail połyka rc"

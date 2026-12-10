@@ -52,8 +52,8 @@ def test_86_stany_jawne_pending_running_error_skipped(tmp_path, monkeypatch):
 
     # Rozgrzej cache manifestu PRZED podmianą `_evaluate` (compute_manifest()
     # też go używa przez sygnaturę zadania).
-    from localbench.runspec import _manifest_snapshot
-    _manifest_snapshot()
+    from localbench.runspec import _registry_snapshot
+    _registry_snapshot()
     klucze = [t.key for t in _86_zadania()]
     ckpt = str(tmp_path / "ckpt.json")
 

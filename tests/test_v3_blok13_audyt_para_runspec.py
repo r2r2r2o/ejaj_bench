@@ -15,9 +15,13 @@ def rehash(doc):
     doc['spec_id']=hashlib.sha256(json.dumps({k:doc[k] for k in CORE},sort_keys=True,ensure_ascii=False,default=str).encode('utf8')).hexdigest()
     return doc
 
+MANIFEST_FIKCYJNY={'task_count':2,'interface_version':'task-spec-v3','content_hash':'a'*64,'rubric_hash':'b'*64,
+ 'set_hash':'c'*64,'set_label':'ts-fake','grader_version':'FAKE',
+ 'tasks':{k:{'content':'a'*64,'rubric':'b'*64} for k in ('wiedza-stolice','mat-godzina')}}
+
 @pytest.fixture
 def pair(monkeypatch):
-    monkeypatch.setattr(runspec,'_manifest_snapshot',lambda:tuple({'task_count':2,'interface_version':'task-spec-v3','content_hash':'a'*64,'rubric_hash':'b'*64,'set_hash':'c'*64,'set_label':'ts-fake','grader_version':'FAKE'}.items()))
+    monkeypatch.setattr(runspec,'_registry_snapshot',lambda:MANIFEST_FIKCYJNY)
     ts=[get_task('wiedza-stolice'),get_task('mat-godzina')]
     def make(model):return runspec.build_runspec(model=ModelConfig(name=model,base_url='http://SEKRET'),settings=Settings(),tasks=ts,cs_compile=False,max_tokens_cap=1000,concurrency=1,shuffle=False,shuffle_seed=17).as_dict()
     return make('model-A-SEKRET'),make('model-B-SEKRET')
@@ -39,7 +43,7 @@ def test_rozne_zgodne_plany_sa_sygnalami(pair,kind):
     a,b=pair; key=b['planned_keys'][0]
     if kind=='settings':b['settings']['v3_protocol']=('two-channel-default'
         if a['settings']['v3_protocol']=='legacy-single-channel' else 'legacy-single-channel')
-    if kind=='scoring':b['scoring']['rubric_hash']='f'*64
+    if kind=='scoring':b['scoring']['plan_rubric_hash']='f'*64
     if kind=='app_version':b['app_version']+='-inna'
     if kind=='order':b['planned_keys'].reverse()
     if kind=='prompt':b['prompts'][key]['user']+=' zmieniony'

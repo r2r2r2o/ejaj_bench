@@ -53,7 +53,8 @@ def test_90_run_quality_bez_izolacji_pomija_zadania_wykonawcze():
     assert stany["kod-fizzbuzz"] == "skipped", stany
     assert all(stany[k] == "scored" for k in klucze[1:]), stany
     assert out["infra_skips"] >= 1, out.get("infra_skips")
-    assert out["run_spec_id"] and out["schema_version"] == 2, \
+    from localbench.runspec import SCHEMA_VERSION
+    assert out["run_spec_id"] and out["schema_version"] == SCHEMA_VERSION, \
         "odmowa izolacji nie moze zniszczyc kontraktu RunSpec (#86)"
     rec = next(r for r in out["tasks"] if r["key"] == "kod-fizzbuzz")
     assert "POMINIĘTO" in rec["detail"] and "izolacji" in rec["detail"]

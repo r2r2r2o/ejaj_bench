@@ -9,8 +9,12 @@ from proc_zegar import zegar
 
 
 def model_ref():
+    # `plan_set_*` = tożsamość ZESTAWU UŻYTEGO (porównywana). `tasks_set_label`
+    # = POCHODZENIE katalogu (typ sprawdzany, zgodność NIE wymagana) — pole ze
+    # schema_version 2, tolerowane, bo starsze dokumenty je niosą.
     return {"run_spec_id": "id-A", "planned_count": 2,
-            "schema_version": 2, "tasks_set_label": "set-a", "grader_version": "grader-a"}
+            "schema_version": 3, "tasks_set_label": "set-a", "grader_version": "grader-a",
+            "plan_set_label": "ps-aaaa", "plan_set_hash": "a" * 64}
 
 
 def document():
@@ -22,7 +26,9 @@ def document():
                 "tasks": [{"key": "a", "score": 1.0, "level": 1, "domain": "fake"}]}}]}
 
 
-@pytest.mark.parametrize("field,value", [("schema_version", 3), ("tasks_set_label", "set-b"),
+@pytest.mark.parametrize("field,value", [("schema_version", 999),
+                                         ("plan_set_label", "ps-inny"),
+                                         ("plan_set_hash", "b" * 64),
                                          ("grader_version", "grader-b")])
 @pytest.mark.parametrize("where", ["meta", "patch"])
 def test_sprzeczna_deklaracja_ref_odmowa_przed_zapisem(tmp_path, field, value, where):
@@ -42,6 +48,28 @@ def test_sprzeczna_deklaracja_ref_odmowa_przed_zapisem(tmp_path, field, value, w
     assert proc.returncode == 2, (proc.stdout, proc.stderr)
     assert "BŁĄD" in proc.stdout and "Traceback" not in proc.stderr
     assert out.read_text() == "JSON_SAFE" and md.read_text() == "MD_SAFE"
+
+
+@pytest.mark.parametrize("field", ["tasks_set_label", "registry_set_label"])
+def test_rozne_pochodzenie_rejestru_przy_tym_samym_zespole_nie_odmawia(tmp_path, field):
+    """Kontrakt pkt 2 w ścieżce resume.
+
+    Dwa przebiegi tego samego planu rdzenia, zapisane z różnego stanu katalogu
+    eksperymentów, mają różne POCHODZENIE rejestru i identyczny zestaw użyty.
+    Wcześniejsza reguła („sprzeczne tasks_set_label") odrzucała taki merge, więc
+    tożsamość globalnego rejestru decydowała o przebiegu, którego nie dotyczy.
+    """
+    base = document()
+    patch = deepcopy(base)
+    for ref in (patch["models"][0]["quality"]["run_spec_ref"], patch["meta"]["run_specs"][0]):
+        ref[field] = "pochodzenie-inne-niz-w-bazie"
+    b, p, out = [tmp_path / n for n in ("base.json", "patch.json", "out.json")]
+    b.write_text(json.dumps(base)); p.write_text(json.dumps(patch))
+    proc = subprocess.run([sys.executable, "-m", "localbench", "resume", str(b), str(p),
+                           "--out", str(out)], capture_output=True, text=True, timeout=zegar(30))
+    assert proc.returncode == 0, (proc.stdout, proc.stderr)
+    q = json.loads(out.read_text())["models"][0]["quality"]
+    assert q["coverage_policy"]["authenticated"] is False
 
 
 def test_brak_opcjonalnych_pol_i_roznice_sciezek_nie_sa_sprzecznoscia(tmp_path):
@@ -89,7 +117,10 @@ def test_jednakowy_id_i_rozne_modele_wspoldziela_kontrolowane_deklaracje():
 
 @pytest.mark.parametrize('field,value', [
     ('schema_version', True), ('schema_version', '2'),
-    ('tasks_set_label', []), ('tasks_set_label', '  '), ('grader_version', {})])
+    ('tasks_set_label', []), ('tasks_set_label', '  '), ('grader_version', {}),
+    # Tożsamość zestawu i pochodzenie — ta sama kontrola typu po obu stronach.
+    ('plan_set_label', []), ('plan_set_label', ' '), ('plan_set_hash', 7),
+    ('registry_set_label', ''), ('registry_set_hash', ['a'])])
 def test_podane_pola_referencji_musza_miec_wlasciwy_typ(field, value):
     from localbench.resume_coverage import validate_document
     doc = document()
@@ -140,7 +171,10 @@ def test_referencja_producenta_quality_i_checkpoint_sa_akceptowane(tmp_path, mon
                             runspec_dir=str(tmp_path))
     ref = q['run_spec_ref']
     assert ref['run_spec_id'] == q['run_spec_id']
-    assert ref['schema_version'] == 2 and ref['grader_version']
+    assert ref['schema_version'] == 3 and ref['grader_version']
+    # pkt 2: referencja z prawdziwego producenta musi nieść tożsamość zestawu.
+    assert ref['plan_set_label'] and len(ref['plan_set_hash']) == 64
+    assert ref['registry_set_label']
     base = {'models': [{'name': 'synthetic', 'quality': q}],
             'meta': {'run_spec_ids': [q['run_spec_id']], 'run_specs': [deepcopy(ref)]}}
     source, out = tmp_path / 'base.json', tmp_path / 'merged.json'

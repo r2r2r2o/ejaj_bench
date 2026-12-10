@@ -91,8 +91,8 @@ def test_podpis_ci_i_ostrzezenie_o_korekcie_nie_udaja_gwarancji():
 
 def test_hash_runspec_diagnostyka_wykrywa_mutacje_bez_udawania_autentycznosci():
     import hashlib,json
-    from localbench.runspec import verify_runspec_integrity
-    core={'schema_version':2,'app_version':'1','scoring':{'v':1},
+    from localbench.runspec import verify_runspec_integrity, SCHEMA_VERSION
+    core={'schema_version':SCHEMA_VERSION,'app_version':'1','scoring':{'v':1},
           'model':{'name':'A'},'settings':{},'planned_keys':['k'],
           'prompts':{'k':{'user':'zadanie'}}}
     digest=hashlib.sha256(json.dumps(core,sort_keys=True,ensure_ascii=False,default=str).encode()).hexdigest()
@@ -107,12 +107,17 @@ def test_hash_runspec_diagnostyka_wykrywa_mutacje_bez_udawania_autentycznosci():
     assert verify_runspec_integrity(changed)['status']=='zgodny'
     assert verify_runspec_integrity({})['status']=='nieznany'
     assert verify_runspec_integrity({**doc,'schema_version':1})['status']=='nieznany'
+    # schema_version 2 to NIE uszkodzony plik: jego `spec_id` liczył się z
+    # globalnego skrótu rejestru, więc nie da się go odtworzyć obecnym kodem.
+    # Odmowa musi to mówić wprost, a nie chować się za „nieznany format".
+    v2 = verify_runspec_integrity({**doc, 'schema_version': 2})
+    assert v2['status'] == 'nieznany' and 'schema_version 2' in v2['powod']
 
 
 def test_zamrozony_dataclass_nie_zamraza_zagniezdzonych_danych():
-    from localbench.runspec import RunSpec, verify_runspec_integrity
+    from localbench.runspec import RunSpec, verify_runspec_integrity, SCHEMA_VERSION
     import hashlib,json
-    core={'schema_version':2,'app_version':'1','scoring':{},'model':{},'settings':{},
+    core={'schema_version':SCHEMA_VERSION,'app_version':'1','scoring':{},'model':{},'settings':{},
           'planned_keys':['k'],'prompts':{'k':{'user':'original'}}}
     digest=hashlib.sha256(json.dumps(core,sort_keys=True,ensure_ascii=False,default=str).encode()).hexdigest()
     spec=RunSpec(spec_id=digest,**{**core,'planned_keys':tuple(core['planned_keys'])})
@@ -129,7 +134,8 @@ def test_zamrozony_dataclass_nie_zamraza_zagniezdzonych_danych():
 def test_narzedzie_runspec_odrzuca_duplikaty_json_i_raportuje_bledy(tmp_path):
     import json,hashlib,subprocess,sys
     from pathlib import Path
-    core={'schema_version':2,'app_version':'1','scoring':{},'model':{},'settings':{},
+    from localbench.runspec import SCHEMA_VERSION
+    core={'schema_version':SCHEMA_VERSION,'app_version':'1','scoring':{},'model':{},'settings':{},
           'planned_keys':[],'prompts':{}}
     core['spec_id']=hashlib.sha256(json.dumps(core,sort_keys=True,ensure_ascii=False,default=str).encode()).hexdigest()
     p=tmp_path/'run.json';p.write_text(json.dumps(core))
@@ -138,7 +144,7 @@ def test_narzedzie_runspec_odrzuca_duplikaty_json_i_raportuje_bledy(tmp_path):
     ok=run();assert ok.returncode==0 and json.loads(ok.stdout)['status']=='zgodny'
     core['app_version']='2';p.write_text(json.dumps(core));bad=run()
     assert bad.returncode==1 and json.loads(bad.stdout)['status']=='niezgodny'
-    p.write_text('{"schema_version":2,"schema_version":2}')
+    p.write_text('{"schema_version":%d,"schema_version":%d}' % (SCHEMA_VERSION, SCHEMA_VERSION))
     dup=run();assert dup.returncode==2 and json.loads(dup.stdout)['status']=='nieznany'
     assert 'duplikat' in json.loads(dup.stdout)['powod']
 
@@ -147,7 +153,10 @@ def test_integrity_hash_z_rzeczywistego_buildera_bez_modyfikacji_rankingu(monkey
     from types import SimpleNamespace
     import localbench.runspec as rs
     from localbench.tasks import get_task
-    monkeypatch.setattr(rs,'_manifest_snapshot',lambda: (('task_count',1),('grader_version','test')))
+    monkeypatch.setattr(rs,'_registry_snapshot',lambda:{
+        'task_count':1,'content_hash':'a'*64,'rubric_hash':'b'*64,'set_hash':'c'*64,
+        'set_label':'ts-fikcyjny',
+        'tasks':{'wiedza-stolice':{'content':'d'*64,'rubric':'e'*64}}})
     spec=rs.build_runspec(model=SimpleNamespace(name='syntetyczny'),
                           settings=SimpleNamespace(seed=7,temperature=0.0),
                           tasks=[get_task('wiedza-stolice')],cs_compile=False,max_tokens_cap=128)

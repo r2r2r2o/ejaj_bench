@@ -31,6 +31,10 @@
 #                                 # N > 4 odrzuca start z rc=2 — to sufit rdzeni
 #                                 # badanej maszyny, nie wartosc do podnoszenia
 #                                 # bez pomiaru na wiekszej.
+#                                 # Wymaga pytest-xdist (w extra `parallel-test`,
+#                                 # wiec `pip install -e .` go NIE daje). Bez
+#                                 #niego odmowa z rc=2 i podana komenda instalacji,
+#                                 # zamiast czerwieni na `unrecognized arguments: -n`.
 #                                 # Brak wartosci domyslnej — patrz `docs/CI.md`.
 #
 # Zmierzone czasy (WSL Debian, 4 rdzenie, 7,7 GB, drzewo 2026-12-10). Przy kazdej
@@ -44,7 +48,12 @@
 #   --parallel=4        27:19 (1,64x) rc=1, pula jeden slot: 1 failed = "brak
 #                       wolnego slotu workera" — 20261210T024628Z
 #   --parallel=4        12:23 (743,26 s = 3,67x) rc=0, 7672 passed, pula 4 sloty
-#                       ~/gate-runs/20261210T043341Z  <- to jest tryb uzywany
+#                       ~/gate-runs/20261210T043341Z-parallel4-slots  <- tryb uzywany
+#   --parallel=4        11:50 (710,75 s) rc=0, 7675 passed — domkniecie bazy,
+#                       ~/gate-runs/20261210T052523Z-parallel4-final (commit 7bbf87f)
+#   --parallel=4        13:00 (780,91 s) rc=0, 7702 passed — POZ pkt 2 (schema 3,
+#                       +27 testow); nie porownywac co do sekundy z 710,75 s
+#                       ~/gate-logs/20261210T135055Z
 #   --fast (4 pliki)    148 s (~18x)  — nie jest przejsciem bramki
 #
 # Naglowek tej bramki dawal dawno temu "~10-12 min" dla --quick bez pomiaru i
@@ -116,10 +125,12 @@ done
 # `--parallel=N` to przyspieszony `--quick`, nie nowy zestaw bramek. Nie ma tu
 # wartosci domyslnej: bramka domyslna pozostaje szeregowa, bo domyslenie trybu
 # rownoleglego podnosi takze RLIMIT_NPROC robota (64 -> 64 x N) i to jest zmiana
-# izolacji, nie tylko tempa. Trzy zielone przebiegi z rzedu sa zdane
-# (12:23, 12:35, 12:12 — 20261210T043341Z / 044836Z / 050200Z), wiec wyboru
-# mozna uzyc swiadomie; decyzja o domysle (takze w `.github/workflows/ci.yml`,
-# gdzie `quick` wywoluje `--quick`) nalezy do czlowieka, nie do tego skryptu.
+# izolacji, nie tylko tempa. Cztery zielone przebiegi z rzedu sa zdane
+# (12:23, 12:35, 12:12, 11:50 — 20261210T043341Z / 044836Z / 050200Z / 052523Z),
+# wiec wyboru mozna uzyc swiadomie. Czlowiek juz go podjal dla CI: `quick`
+# w `.github/workflows/ci.yml` wywoluje `--quick --parallel=4`, `full` zostal
+# szeregowy. Ten skrypt nadal niczego nie domysla — zeby sam nie zmieniac
+# izolacji kazdemu, kto odpala `bash tools/gates.sh` bez swiadomego `-n`.
 # Wczesniej ten komentarz tlumaczyl odmowe #86 i falszywymi TIMEOUT-ami
 # postgresa — prawdziwe dla drzewa bez skalowanej puli slotow, nie dla tego.
 if [ "$PARALEL" != "0" ] && ! printf '%s' "$PARALEL" | grep -qE '^[1-9][0-9]*$'; then
@@ -175,6 +186,16 @@ if ! "$PY" -c 'import sys; sys.exit(sys.version_info < (3, 13))' >/dev/null 2>&1
         echo "BŁĄD: bramka wymaga Pythona 3.13 lub nowszego (ustaw PYTHON)." >&2
         exit 1
     fi
+fi
+
+# `--parallel=N` bez pytest-xdist NIE moze skonczyc sie czerwania „unrecognized
+# arguments: -n". To nie regresja kodu, tylko brak zaleznosci — a w CI `pip
+# install -e .` jej NIE instaluje (patrz `pyproject.toml`: xdist jest w extra
+# `parallel-test`). Odmowa jest wczesna i mowi, co zainstalowac.
+if [ "$PARALEL" -gt 0 ] && ! "$PY" -c 'import xdist' >/dev/null 2>&1; then
+    echo "BŁĄD: --parallel=$PARALEL wymaga pytest-xdist, a interpreter $PY go nie ma." >&2
+    echo "      Zainstaluj: $PY -m pip install -e '.[parallel-test]'" >&2
+    exit 2
 fi
 
 TMP="$(mktemp -d)"

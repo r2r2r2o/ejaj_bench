@@ -6,14 +6,14 @@ import os
 from threading import Barrier, Event, Thread
 import pytest
 from localbench import result_store
-from localbench.runspec import RunSpec, save_runspec, verify_runspec_integrity
+from localbench.runspec import RunSpec, save_runspec, verify_runspec_integrity, SCHEMA_VERSION
 
 
 def _specs():
-    core={'schema_version':2,'app_version':'fake','scoring':{},'model':{},'settings':{},
+    core={'schema_version':SCHEMA_VERSION,'app_version':'fake','scoring':{},'model':{},'settings':{},
           'planned_keys':['one'],'prompts':{'one':{'user':'syntetyczny'}}}
     h=hashlib.sha256(json.dumps(core,sort_keys=True,ensure_ascii=False).encode()).hexdigest()
-    a=RunSpec(spec_id=h,states=('A'*1000,),schema_version=2,app_version='fake',
+    a=RunSpec(spec_id=h,states=('A'*1000,),schema_version=SCHEMA_VERSION,app_version='fake',
               scoring={},model={},settings={},planned_keys=('one',),prompts=core['prompts'])
     return a,dataclasses.replace(a,states=('B'*1000,))
 

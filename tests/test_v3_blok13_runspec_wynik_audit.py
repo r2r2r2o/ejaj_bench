@@ -13,9 +13,16 @@ CORE=('schema_version','app_version','scoring','model','settings','planned_keys'
 def rehash(spec):
  spec['spec_id']=hashlib.sha256(json.dumps({k:spec[k] for k in CORE},sort_keys=True,ensure_ascii=False,default=str).encode()).hexdigest()
 
+# Migawka rejestru (POCHODZENIE + sygnatury per zadanie). Od schema_version 3
+# `build_runspec` liczy tożsamość ZESTAWU UŻYTEGO z `tasks`, więc sama etykieta
+# zbioru już nie wystarcza — bez tej tabeli RunSpec odmawiałby budowania.
+MANIFEST_FIKCYJNY={'task_count':2,'interface_version':'task-spec-v3','content_hash':'a'*64,
+ 'rubric_hash':'b'*64,'set_hash':'c'*64,'set_label':'FAKE','grader_version':'FAKE',
+ 'tasks':{k:{'content':'a'*64,'rubric':'b'*64} for k in ('wiedza-stolice','mat-godzina')}}
+
 @pytest.fixture
 def valid(monkeypatch):
- monkeypatch.setattr(runspec,'_manifest_snapshot',lambda:tuple({'task_count':2,'interface_version':'task-spec-v3','content_hash':'a'*64,'rubric_hash':'b'*64,'set_hash':'c'*64,'set_label':'FAKE','grader_version':'FAKE'}.items()))
+ monkeypatch.setattr(runspec,'_registry_snapshot',lambda:MANIFEST_FIKCYJNY)
  built=runspec.build_runspec(model=ModelConfig(name='SEKRET_MODEL',base_url='http://SEKRET'),settings=Settings(),tasks=[get_task('wiedza-stolice'),get_task('mat-godzina')],cs_compile=False,max_tokens_cap=1000,concurrency=1,shuffle=False,shuffle_seed=17)
  spec=built.as_dict(); rows=[{'key':k,'score':.5,'level':spec['prompts'][k]['v3']['level']} for k in spec['planned_keys']]
  result={'models':[{'name':'SEKRET_MODEL','quality':{'run_spec_id':spec['spec_id'],'run_spec_ref':built.ref('SEKRET_SCIEZKA'),'planned_keys':list(spec['planned_keys']),'tasks':rows}}]}
@@ -28,12 +35,14 @@ def test_zgodne_deklaracje_nie_dowodza_pochodzenia(valid):
  assert valid==before
  assert 'SEKRET' not in json.dumps(out,ensure_ascii=False) and all(k not in json.dumps(out) for k in spec['planned_keys'])
 
-@pytest.mark.parametrize('field',['run_spec_id','schema_version','planned_count','tasks_set_label','grader_version'])
+@pytest.mark.parametrize('field',['run_spec_id','schema_version','planned_count',
+ 'plan_set_label','plan_set_hash','grader_version','registry_set_label'])
 def test_konflikt_ref(valid,field):
  spec,result=valid;ref=result['models'][0]['quality']['run_spec_ref'];ref[field]='Inna' if field not in ('schema_version','planned_count') else 999
  assert audit_runspec_result(spec,result)['status']=='roznice'
 
-@pytest.mark.parametrize('field',['run_spec_id','schema_version','planned_count','tasks_set_label','grader_version'])
+@pytest.mark.parametrize('field',['run_spec_id','schema_version','planned_count',
+ 'plan_set_label','plan_set_hash','grader_version','registry_set_label'])
 def test_brak_ref(valid,field):
  spec,result=valid;result['models'][0]['quality']['run_spec_ref'].pop(field)
  assert audit_runspec_result(spec,result)['status']=='niepelne_dane'

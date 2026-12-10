@@ -5,8 +5,9 @@ rozliczany na realne UID hosta, więc liczba slotów zmienia zachowanie oceny
 zadań kodowych, a nie tylko szybkość. Jeśli poniższe asercje przestaną trzymać,
 to znaczy, że izolacja została poluzowana albo zaostrzona bez ponownego pomiaru.
 
-Uwaga o środowisku: `runspec._manifest_snapshot()` jest `lru_cache`, więc testy
-muszą wykonać `cache_clear()` przed i po zmianie `LOCALBENCH_WORKER_SLOTS`.
+Uwaga o środowisku: migawka rejestru (`runspec._registry_snapshot()`) jest
+`lru_cache`, więc testy muszą wykonać `runspec.czysc_migawke_rejestru()` przed i
+po zmianie `LOCALBENCH_WORKER_SLOTS` — inaczej zobaczą stary cache, nie suwak.
 """
 from __future__ import annotations
 
@@ -194,16 +195,18 @@ def test_tozsamosc_runspec_bez_suwalka_jest_niezmienna(monkeypatch):
 
     def fake_manifest():
         return {"task_count": 1786, "content_hash": "a" * 64,
-                "rubric_hash": "b" * 64, "set_hash": "c" * 64, "set_label": "ts-fake"}
+                "rubric_hash": "b" * 64, "set_hash": "c" * 64, "set_label": "ts-fake",
+                "tasks": {k: {"content": "d" * 64, "rubric": "e" * 64}
+                          for k in ("wiedza-stolice", "mat-godzina")}}
 
     monkeypatch.setattr("localbench.tasks_version.compute_manifest", fake_manifest)
-    rs._manifest_snapshot.cache_clear()
+    rs.czysc_migawke_rejestru()
     try:
-        ident = dict(rs._manifest_snapshot())
+        ident = rs.scoring_przebiegu(("wiedza-stolice", "mat-godzina"))
         assert "worker_slots" not in ident and "worker_nproc" not in ident
-        assert ident["task_count"] == 1786
+        assert ident["planned_task_count"] == 2
     finally:
-        rs._manifest_snapshot.cache_clear()
+        rs.czysc_migawke_rejestru()
 
 
 def test_wlaczony_suwak_przesuwa_tozsamosc(monkeypatch):
@@ -212,17 +215,19 @@ def test_wlaczony_suwak_przesuwa_tozsamosc(monkeypatch):
 
     def fake_manifest():
         return {"task_count": 1786, "content_hash": "a" * 64,
-                "rubric_hash": "b" * 64, "set_hash": "c" * 64, "set_label": "ts-fake"}
+                "rubric_hash": "b" * 64, "set_hash": "c" * 64, "set_label": "ts-fake",
+                "tasks": {k: {"content": "d" * 64, "rubric": "e" * 64}
+                          for k in ("wiedza-stolice", "mat-godzina")}}
 
     monkeypatch.setattr("localbench.tasks_version.compute_manifest", fake_manifest)
     monkeypatch.setenv("LOCALBENCH_WORKER_SLOTS", "2")
-    rs._manifest_snapshot.cache_clear()
+    rs.czysc_migawke_rejestru()
     try:
-        ident = dict(rs._manifest_snapshot())
+        ident = rs.scoring_przebiegu(("wiedza-stolice", "mat-godzina"))
         assert ident["worker_slots"] == 2
         assert ident["worker_nproc"] == 128
     finally:
-        rs._manifest_snapshot.cache_clear()
+        rs.czysc_migawke_rejestru()
 
 
 @pytest.mark.skipif(os.name != "posix" or sys.platform != "linux",

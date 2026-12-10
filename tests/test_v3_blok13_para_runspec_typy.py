@@ -21,11 +21,17 @@ def rehash(doc):
     return doc
 
 
+# Od schema_version 3 tożsamość ZESTAWU UŻYTEGO liczy się z `tasks`, dlatego
+# fikcyjna migawka rejestru musi nosić sygnatury per zadanie, nie tylko etykietę.
+MANIFEST_FIKCYJNY={'task_count':1786,'interface_version':'task-spec-v3','content_hash':'a'*64,
+                   'rubric_hash':'b'*64,'set_hash':'c'*64,'set_label':'FIKCYJNY','grader_version':'FAKE',
+                   'tasks':{k:{'content':'a'*64,'rubric':'b'*64}
+                            for k in ('wiedza-stolice','mat-godzina')}}
+
+
 @pytest.fixture
 def valid(monkeypatch):
-    manifest={'task_count':1786,'interface_version':'task-spec-v3','content_hash':'a'*64,'rubric_hash':'b'*64,
-              'set_hash':'c'*64,'set_label':'FIKCYJNY','grader_version':'FAKE'}
-    monkeypatch.setattr(runspec,'_manifest_snapshot',lambda:tuple(manifest.items()))
+    monkeypatch.setattr(runspec,'_registry_snapshot',lambda:MANIFEST_FIKCYJNY)
     return runspec.build_runspec(model=ModelConfig(name='SEKRET_MODEL',base_url='http://SEKRET'),
         settings=Settings(),tasks=[get_task('wiedza-stolice'),get_task('mat-godzina')],
         cs_compile=False,max_tokens_cap=1000,concurrency=1,shuffle=False,shuffle_seed=17).as_dict()
@@ -34,10 +40,13 @@ def valid(monkeypatch):
 @pytest.mark.parametrize('location,value',[
     ('app_version',None), ('app_version',''),
     ('model.name',None),('model.name','  '),
-    ('scoring.task_count',None),('scoring.task_count',True),('scoring.task_count',0),
-    ('scoring.rubric_hash',None),('scoring.rubric_hash','not-a-hash'),
-    ('scoring.content_hash','A'*64),('scoring.set_hash',8),
-    ('scoring.interface_version',None),('scoring.set_label',''),('scoring.grader_version',False),
+    ('scoring.planned_task_count',None),('scoring.planned_task_count',True),('scoring.planned_task_count',0),
+    ('scoring.plan_rubric_hash',None),('scoring.plan_rubric_hash','not-a-hash'),
+    ('scoring.plan_content_hash','A'*64),('scoring.plan_set_hash',8),
+    ('scoring.interface_version',None),('scoring.plan_set_label',''),('scoring.grader_version',False),
+    # POCHODZENIE nie jest w rdzeniu (nie da się go „naprawić" rehashem), ale
+    # jeśli już jest w dokumencie, musi być pełne i poprawnego typu.
+    ('registry.task_count',0),('registry.set_hash','nie-skrot'),
     ('settings.v3_protocol',None),('settings.v3_protocol','future-unknown'),
     ('settings.v3_interface_version','inny'),('settings.execution_mode',''),
     ('settings.v3_calibration_status',None),('settings.v3_parallel_policy',[]),
@@ -72,7 +81,7 @@ def test_null_moze_byc_prawidlowy_dla_pomocniczych_pol(valid):
 
 
 def test_cli_odmawia_null_w_polu_krytycznym_bez_tresci(valid,tmp_path):
-    doc=deepcopy(valid);doc['scoring']['rubric_hash']=None;rehash(doc)
+    doc=deepcopy(valid);doc['scoring']['plan_rubric_hash']=None;rehash(doc)
     a=tmp_path/'SEKRET_A';b=tmp_path/'SEKRET_B'
     for p in (a,b):p.write_text(json.dumps(doc),encoding='utf8')
     r=subprocess.run([sys.executable,str(CLI),str(a),str(b)],capture_output=True,text=True,timeout=20)

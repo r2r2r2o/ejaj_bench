@@ -23,12 +23,20 @@ jobs:
     # kolejno 359 / 384 / 399 i nazwa kłamała o stanie bramki.
     name: Platform-independent (AST + pytest 'not toolchain' + packaging)
     runs-on: ubuntu-latest
-    # Zmierzone 2026-12-10 (WSL Debian, 4 rdzenie, 7,7 GB): `gates.sh --quick`
-    # = 44:57 samego pytesta, ~46 min całość. Poprzedni limit 30 gwarantował
-    # Timeout exceeded niezależnie od tego, czy kod jest sprawny — czyli czerwone
-    # CI bez przyczyny w kodzie. Nie da się tego odzyskać przez `--parallel=4`:
-    # ocena liczy się przez JEDEN globalny slot workera izolowanego, więc wyżej
-    # niż ~1,25x nie ma (szczegóły: `docs/CI.md`). Limit = pomiar x 1,6.
+    # Zmierzone 2026-12-10 na WSL Debian (4 rdzenie, 7,7 GB), ten sam `gates.sh`:
+    #   seryjnie:      2722,81 s rc=0  (id 20261210T033055Z)
+    #   --parallel=4:  743,26 / 755,97 / 732,48 / 710,75 s rc=0
+    #                  (id 20261210T043341Z / 044836Z / 050200Z / 052523Z-parallel4-final)
+    #   czyli ~3,8x przy 4 workerach, w tym trzy przebiegi pod współdzielonym
+    #   obciążeniem (patrz `docs/CI.md`).
+    # Dawniej `--parallel=4` NIE DZIAŁAŁO: ocena kodu przechodziła przez JEDEN
+    # globalny slot workera na UID (limit procesów jest naliczany UID-owi, nie
+    # procesowi), więc workerze czekały na siebie ~8 s każda. Odblokowane
+    # pulą slotów `LOCALBENCH_WORKER_SLOTS` (domyślnie 1 = zachowanie stare);
+    # `gates.sh --parallel=N` eksportuje ten suwak.
+    # UWAGA: tego NIE mierzyłem na `ubuntu-latest` — liczby są z mojej maszyny.
+    # Limit 75 min zostaje z zapasem: serialna ścieżka `--quick` to ~46 min,
+    # a przy 4 workerach nie powinno być gorzej.
     timeout-minutes: 75
     steps:
       - uses: actions/checkout@v5
@@ -40,10 +48,22 @@ jobs:
         # (#89) build-system wymaga setuptools>=68, a test #89 i lokalna bramka
         # używają --no-build-isolation. Na czystym runnerze Python 3.13 nie ma
         # setuptools w głównym środowisku, więc instalujemy go JAWNIE.
+        #
+        # xdist JEST tu potrzebny, bo krok niżej bramka idzie na `--parallel=4`,
+        # a `pip install -e .` go NIE ciągnie (jest w extra `parallel-test`).
+        # `gates.sh` odmawia z rc=2, jeśli go nie ma — nie czerwienieje bez sensu.
+        # Celowo instalujemy SAM xdist w wersji 3.8.0, nie całe extra: extra
+        # przypina `pytest<9.2`, a `--parallel=4` zmierzono na
+        # pytest 9.2.0 + xdist 3.8.0. Znamy wadę tej pary (xdist cicho ignoruje
+        # `xdist_group` na pytest 9.2) i dla `--quick` jest ona bez znaczenia:
+        # oba testy z tym oznaczeniem mają marker `toolchain`, więc są poza
+        # selekcją. Nie przenosimy więc wyniku na kombinację, której nie mierzyliśmy.
         run: |
           python -m pip install --upgrade pip
           python -m pip install "setuptools>=68"
           python -m pip install -e .
+          python -m pip install "pytest-xdist==3.8.0"
+          python -m pytest --version
       - name: Walidacja pyproject.toml i konfiguracji pytest
         run: |
           # (#89) Bez pipefail `| tail -2` połykało kod wyjścia collect-only.
@@ -81,7 +101,10 @@ jobs:
         # PGlite/rg/kompilatorów są odselekcjonowane, więc ten job nie potrzebuje
         # npm, ripgrep ani kotlinc — jest naprawdę platform-independent.
         # Pełna bramka (job `full`) odpala je wszystkie i ma `npm ci` + apt.
-        run: bash tools/gates.sh --quick
+        # `--parallel=4` = 4 procesy pytesta + pula 4 slotów workera izolowanego.
+        # Na 4-rdzeniowym VM-ie to mniej więcej liczba rdzeni; więcej nie ma
+        # sensu bez pomiaru (koszty: `docs/CI.md`).
+        run: bash tools/gates.sh --quick --parallel=4
 
   # --------------------------------------------------------------- packaging
   packaging:
@@ -105,8 +128,21 @@ jobs:
           assert len(t.TASKS) == 1786, len(t.TASKS)
           from localbench.result_store import zapisz_json_atomowo
           from localbench.runspec import SCHEMA_VERSION
-          assert SCHEMA_VERSION == 2
-          print("pakiet OK:", localbench.__version__, len(t.TASKS), "zadań")
+          assert SCHEMA_VERSION == 3, SCHEMA_VERSION
+          # pkt 2: tożsamość ZESTAWU UŻYTEGO w planie i POCHODZENIE rejestru to
+          # dwa różne twierdzenia. Instalacja z pipa musi liczyć oba i nie mylić.
+          from localbench.config import ModelConfig, Settings
+          from localbench.runspec import build_runspec
+          from localbench.tasks import get_task
+          spec = build_runspec(model=ModelConfig(name="m"), settings=Settings(),
+                               tasks=[get_task("wiedza-stolice")], cs_compile=False,
+                               max_tokens_cap=1000, concurrency=1, shuffle=False)
+          assert spec.scoring["planned_task_count"] == 1, spec.scoring
+          assert spec.scoring["plan_set_label"].startswith("ps-"), spec.scoring
+          assert spec.registry["set_label"].startswith("ts-"), spec.registry
+          assert len(spec.registry) and spec.scoring["plan_content_hash"] != spec.registry["content_hash"]
+          print("pakiet OK:", localbench.__version__, len(t.TASKS), "zadań",
+                "| plan", spec.scoring["plan_set_label"], "| katalog", spec.registry["set_label"])
           PY
       - name: Nie ma już martwego localbench/tasks.py
         # (#P0 2026-11-26) `archive/legacy/*` zostało usunięte w commicie 05fd509

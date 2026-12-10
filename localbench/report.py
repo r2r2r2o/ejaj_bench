@@ -401,14 +401,58 @@ def render_markdown(results: dict, *, comparison_pair: tuple[str, str] | None = 
     # policzone na różnej liczbie pytań — a to zmienia wniosek (zmierzone:
     # 0,8 vs 4,7 pkt proc. na tych samych dwóch modelach).
     if meta.get("tasks_set_label"):
-        add(f"**Zestaw pytań:** `{meta['tasks_set_label']}` — {meta.get('tasks_count', '?')} zadań "
+        add(f"**Katalog pytań (pochodzenie):** `{meta['tasks_set_label']}` — {meta.get('tasks_count', '?')} zadań "
             f"(treść `{str(meta.get('tasks_content_hash', ''))[:12]}`, "
             f"ocena `{str(meta.get('tasks_rubric_hash', ''))[:12]}`)  ")
     elif meta.get("tasks_version_error"):
-        add(f"**Zestaw pytań:** wersja niedostępna ({meta['tasks_version_error']})  ")
+        add(f"**Katalog pytań (pochodzenie):** wersja niedostępna ({meta['tasks_version_error']})  ")
     else:
-        add("**Zestaw pytań:** ⚠️ brak wersji — wynik ze starszego formatu, "
+        add("**Katalog pytań (pochodzenie):** ⚠️ brak wersji — wynik ze starszego formatu, "
             "nie porównuj go z nowszymi bez zawężenia do wspólnych zadań  ")
+    # pkt 2: odrębnie liczebność i identyczność ZESTAWU UŻYTEGO w planie.
+    # Powyżej jest katalog, z którego zadania POCHODZĄ — raport pokazywał
+    # 1786 także dla kilkunastozadaniowego planu rdzenia. To prawdziwe
+    # zdanie, ale nie o tym, na czym liczby policzono.
+    plany = []
+    for m in (results.get("models") or []):
+        q = m.get("quality") if isinstance(m, dict) else None
+        ref = q.get("run_spec_ref") if isinstance(q, dict) else None
+        if isinstance(ref, dict) and ref.get("plan_set_label"):
+            plany.append((str(ref["plan_set_label"]),
+                          ref.get("planned_count") if isinstance(ref.get("planned_count"), int) else None))
+    if plany:
+        etykiety = sorted({etykieta for etykieta, _ in plany})
+        liczebnosci = sorted({liczba for _, liczba in plany if liczba is not None})
+        if len(etykiety) == 1:
+            ile = str(liczebnosci[0]) if len(liczebnosci) == 1 else "?"
+            add(f"**Zestaw w planie:** `{etykiety[0]}` — {ile} zadań policzonych "
+                f"z katalogu powyżej  ")
+        else:
+            add(f"**Zestaw w planie:** ⚠️ {len(etykiety)} wariantów "
+                f"({', '.join(etykiety[:3])}{'…' if len(etykiety) > 3 else ''}) — "
+                "tablica zestawia liczby z różnych zestawów zadań  ")
+    else:
+        # Żaden wpis nie ma tożsamości zestawu (schema_version 2 albo plik bez
+        # RunSpecu). Liczebność planu i tak trzeba pokazać: bez tego nagłówek
+        # mówi wyłącznie o katalogu, a liczby w tabeli policzono na węższym
+        # zbiorze. Nazwy po imieniu — nie udajemy, że mamy `plan_set_hash`.
+        liczebnosci = []
+        for m in (results.get("models") or []):
+            q = m.get("quality") if isinstance(m, dict) else None
+            if not isinstance(q, dict):
+                continue
+            plan_klucze = q.get("planned_keys")
+            ile = (len(plan_klucze) if isinstance(plan_klucze, list)
+                   else q.get("expected_tasks") if isinstance(q.get("expected_tasks"), int)
+                   else None)
+            if ile:
+                liczebnosci.append(ile)
+        if liczebnosci:
+            ile = (str(liczebnosci[0]) if len(set(liczebnosci)) == 1
+                   else "różna liczba")
+            add(f"**Zestaw w planie:** ⚠️ {ile} zadań policzonych z katalogu powyżej, "
+                "ale bez tożsamości zestawu (dokument bez `plan_set_hash`) — "
+                "porównuj po `run_spec_id`, nie po nazwie katalogu  ")
     # (#10) Jawny `sandbox_status` w KAŻDYM raporcie Markdown. Funkcja czyta
     # tylko `meta` — nigdy nie odpala sondy izolacji przy renderowaniu cudzego
     # pliku, więc brak statusu (starszy format) jest pokazany uczciwie.

@@ -2,11 +2,14 @@
 import hashlib
 import json
 import threading
-from localbench.runspec import RunSpec, verify_runspec_integrity
+from localbench.runspec import RunSpec, SCHEMA_VERSION, verify_runspec_integrity
 
 
 def make():
-    core={'schema_version':2,'app_version':'1','scoring':{'nested':{'x':[1]}},
+    # SCHEMA_VERSION, nie literał: `verify_runspec_integrity` odmawia orzekania
+    # o dokumentach v2 (ich `spec_id` liczono z globalnego skrótu rejestru), a
+    # tu chodzi o kopię zagnieżdżonych kontenerów, nie o wersję schematu.
+    core={'schema_version':SCHEMA_VERSION,'app_version':'1','scoring':{'nested':{'x':[1]}},
           'model':{'nested':{'x':[2]}},'settings':{'nested':{'x':[3]}},
           'planned_keys':['k'],'prompts':{'k':{'user':'start','schema':{'list':[4]}}}}
     h=hashlib.sha256(json.dumps(core,sort_keys=True,ensure_ascii=False,default=str).encode()).hexdigest()

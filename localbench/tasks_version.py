@@ -31,6 +31,17 @@ def _h(*czesci: object) -> str:
     return m.hexdigest()
 
 
+def hash_zestawu(*czesci: object) -> str:
+    """Publiczne wejście do TEJ SAMEJ konstrukcji skrótu co w sygnaturach.
+
+    Istnieje tylko po to, żeby `runspec.tozsamosc_zestawu` nie liczył skrótów
+    drugim, własnym kodem. Dwie definicje SHA-256 rozjeżdżają się po cichu —
+    a wtedy `plan_rubric_hash` przestaje być porównywalny z `rubric_hash`
+    poszczególnych zadań, mimo że wygląda identycznie.
+    """
+    return _h(*czesci)
+
+
 PROBKI = {
     "pusta": "",
     "wzorzec": None,          # uzupełniane z zadania

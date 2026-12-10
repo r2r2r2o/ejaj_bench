@@ -197,6 +197,7 @@ def tozsamosc_pliku(sciezka: str, dokument: dict) -> dict:
     gradery: set[str] = set()
     schematy: set[int] = set()
     plany: set[str] = set()
+    plan_set: str | None = None
     modele: dict[tuple, set[str]] = {}
     for m in wpisy:
         q = m.get("quality")
@@ -213,6 +214,14 @@ def tozsamosc_pliku(sciezka: str, dokument: dict) -> dict:
             schematy.add(q["schema_version"])
         if isinstance(q.get("planned_keys"), list):
             plany.add(_kanoniczny(q["planned_keys"]))
+        # pkt 2: identyczność ZESTAWU UŻYTEGO, nie całego katalogu. Bierzemy ją
+        # z referencji RunSpec; plik bez referencji (schema 2) zostaje z `None`,
+        # a gate traktuje to jako brak dowodu, nie jako zgodność.
+        if plan_set is None:
+            for zrodlo in (ref.get("plan_set_hash"), q.get("plan_set_hash")):
+                if isinstance(zrodlo, str) and zrodlo.strip():
+                    plan_set = zrodlo
+                    break
     for sid in (meta.get("run_spec_ids") or []):
         if isinstance(sid, str) and sid:
             ids.add(sid)
@@ -255,6 +264,7 @@ def tozsamosc_pliku(sciezka: str, dokument: dict) -> dict:
         "gradery": gradery,
         "schematy": schematy,
         "plany": plany,
+        "plan_set": plan_set,
         "skroty": skroty,
         "ustawienia": ustawienia,
         "sandbox_status_id": sandbox_status_id,
@@ -282,6 +292,9 @@ def sprawdz_tozsamosc_merge(dokumenty: list[tuple[str, dict]] | None = None, *,
              else [tozsamosc_pliku(p, d) for p, d in (dokumenty or [])])
     jakosciowe = [f for f in pliki if f["has_quality"]]
     naruszenia: list[tuple[str, str]] = []       # (opis, nazwa_flaga)
+    # POCHODZENIE rejestru różni się, ale zestaw użyty w planie jest ten sam.
+    # To informacja dla człowieka, nie powód odmowy — patrz niżej.
+    pochodzenie_rozbiezne = False
 
     for f in pliki:
         if f["status"] == "partial":
@@ -328,7 +341,18 @@ def sprawdz_tozsamosc_merge(dokumenty: list[tuple[str, dict]] | None = None, *,
                     naruszenia.append((f"{opis} w plikach: {nazwy}", "allow_mixed"))
 
             _rozne("ustawienia", "różne EFEKTYWNE ustawienia pomiaru")
-            _rozne("skroty", "różny zestaw zadań (CONTENT / RUBRIC / SET)")
+            # pkt 2: porównujemy tożsamość ZESTAWU UŻYTEGO. Globalny skrót
+            # rejestru (skroty) jest POCHODZENIEM — jego rozjazd przy
+            # identycznym zestawie nie może blokować zestawienia, bo inaczej
+            # każdy niespokrewniony bump katalogu czerwieniłby merge rdzenia.
+            # Dokument bez `plan_set_hash` (schema 2) NIE dostaje tej ulgi:
+            # bez tożsamości zestawu zostaje dawne, ostrożniejsze porównanie.
+            if all(f["plan_set"] for f in jakosciowe):
+                _rozne("plan_set", "różny ZESTAW UŻYTY W PLANIE (plan_set_hash)")
+                warianty_pochodzenia = {f["skroty"] for f in jakosciowe if f["skroty"]}
+                pochodzenie_rozbiezne = len(warianty_pochodzenia) > 1
+            else:
+                _rozne("skroty", "różny zestaw zadań (CONTENT / RUBRIC / SET)")
             _rozne("gradery", "różne wersje gradera")
             _rozne("schematy", "różne wersje schematu wyniku")
             _rozne("plany", "różny plan zadań (planned_keys)")
@@ -372,6 +396,9 @@ def sprawdz_tozsamosc_merge(dokumenty: list[tuple[str, dict]] | None = None, *,
         "allow_legacy": bool(allow_legacy),
         "allow_mixed": bool(allow_mixed),
         "wyjatki": omijane,
+        "pochodzenie_rejestru_rozbiezne": pochodzenie_rozbiezne,
         "zasada": ("jeden zweryfikowany plan/gradera/ustawienia na raport; "
-                   "warstwy speed/swe mogą pochodzić z osobnych przebiegów"),
+                   "warstwy speed/swe mogą pochodzić z osobnych przebiegów; "
+                   "pochodzenie rejestru (globalny skrót katalogu) nie jest "
+                   "kryterium zgodności, o ile identyczny jest zestaw użyty w planie"),
     }

@@ -9,7 +9,22 @@ import math
 from typing import Any
 
 
+# Wersja POLITYKI POKRYCIA (jak liczyć procent pokrycia planu), nie wersji
+# walidacji referencji. Zmiana w `_validate_ref` (pkt 2: pochodzenie rejestru
+# nie jest już warunkiem zgodności) NIE przesuwa tego licznika, więc zostaje
+# v1 — przeskoczenie oznaczałoby inną arytmetykę pokrycia, a tego nie zrobiliśmy.
 POLICY_VERSION = "declared-plan-v1"
+
+# `plan_set_*` to tożsamość ZESTAWU UŻYTEGO w planie — na ich sprzeczność
+# odmawiamy. `registry_*`/`tasks_*` to POCHODZENIE (globalny skrót rejestru,
+# kontrakt pkt 2): sprawdzamy typ, ale NIE porównujemy jako warunku zgodności.
+# Inaczej dwa przebiegi tego samego planu rdzenia, zarejestrowane z innego
+# stanu katalogu eksperymentów, byłyby odrzucane — dokładnie ta wada, którą
+# pkt 2 usuwa. Nazwy `tasks_*` zostają dla dokumentów schema_version 2.
+_KRYTYCZNE = (("schema_version", int), ("plan_set_label", str),
+              ("plan_set_hash", str), ("grader_version", str))
+_POCHODZENIE = (("registry_set_label", str), ("registry_set_hash", str),
+                ("tasks_set_label", str), ("tasks_set_hash", str))
 
 
 def _validate_ref(ref: Any, spec: str, count: int, path: str,
@@ -21,8 +36,7 @@ def _validate_ref(ref: Any, spec: str, count: int, path: str,
     # mogą sobie przeczyć, także pomiędzy kolejnymi dokumentami. Brak/null nie
     # jest twierdzeniem; zgodne deklaracje nadal nie są uwierzytelnieniem.
     known = known_refs.setdefault(spec, {})
-    for field, kind in (("schema_version", int), ("tasks_set_label", str),
-                        ("grader_version", str)):
+    for field, kind in _KRYTYCZNE:
         value = ref.get(field)
         if value is None:
             continue
@@ -31,6 +45,14 @@ def _validate_ref(ref: Any, spec: str, count: int, path: str,
         if field in known and known[field] != value:
             raise ValueError(f"{path}: sprzeczne {field} w referencjach RunSpec")
         known[field] = value
+    for field, kind in _POCHODZENIE:
+        value = ref.get(field)
+        if value is None:
+            continue
+        if type(value) is not kind or (kind is str and not value.strip()):
+            raise ValueError(f"{path}: niepoprawne {field} w referencji RunSpec")
+        # Bez sprawdzenia zgodności — i bez udawania, że go dokonaliśmy.
+        known.setdefault(field, value)
 
 
 def validate_document(document: dict, path: str, base: dict | None = None,
