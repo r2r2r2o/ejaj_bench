@@ -40,7 +40,7 @@ To nie jest jeszcze stabilna tożsamość rdzenia. W sondzie przygotowano prawdz
 
 **Obie te wady są naprawione** — od `SCHEMA_VERSION = 3` (`localbench/runspec.py`). Opis wyżej zostaje jako przyczyna, bo bez niej nie widać, po co istnieją nowe pola. Szczegóły, liczby i konsekwencje dla plików v2: „Stan wdrożenia punktu 2".
 
-Proponowany kontrakt (pkt 1 i 2 mają implementację, pkt 3 nadal nie):
+Proponowany kontrakt (pkt 1, 2 i 3 mają implementację; szczegóły w sekcjach „Stan wdrożenia” poniżej):
 
 1. `core-v1` to jawna, wersjonowana lista kluczy. Akceptowana rewizja każdego klucza ma odciski efektywnego promptu, wzorca i rubryki wraz z zależnościami oraz numer polityki oceny. Lista nie może być pusta, zawierać duplikatów ani cicho przecinać się z innym filtrem. `experimental` jest dopełnieniem listy przy danej wersji rejestru, uruchamianym i raportowanym osobno.
 2. W wyniku rozdzielić globalny hash rejestru (pochodzenie) od identyfikatora i liczebności zestawu użytego w RunSpecie. Zmiana wyłącznie eksperymentu nie powinna zmieniać tożsamości rdzenia; zmiana jego członkostwa, kolejności, treści, użytej rubryki lub polityki musi być wykrywalna. Nie wyłączać wersjonowania współdzielonego kodu oceny. Sprawdzić `report`, `resume` i `merge`, nie tylko CLI.
@@ -128,6 +128,89 @@ Zachowanie trzech konsumentów, które kontrakt kazał sprawdzić, nie tylko CLI
 Całość pilnuje `tests/test_runspec_pochodzenie_rejestru_nie_jest_tozsamoscia_zestawu.py` (12 przypadków): reprodukcja eksperymentu z tego dokumentu (mutacja poza planem nie rusza `spec_id`, a pochodzenie musi się ruszyć, bo test nie może udawać, że czegoś dotknął), wrażliwość na członkostwo, treść, rubrykę, liczebność i kolejność, wersjonowanie współdzielonego kodu oceny, trzy odmowy fail-closed (pusty plan, duplikaty, klucz planu poza rejestrem) oraz po jednym przejściu przez `merge` i `report`. Przebieg partii docelowej: 373 testów w 9 grupach, każda `rc=0`, ten sam log.
 
 Czego punkt 2 **nie** robi: nie memoizuje pełnych przejść rejestru (to osobna decyzja, bo cache może zamaskować zmianę gradera), nie rusza `manifest/core-v1.json` ani polityki admitowania, i nie czyni artefaktów v2 porównywalnymi z v3.
+
+## Stan wdrożenia punktu 3
+
+Od tej wersji mianownik wyniku ma nazwę, a pokrycie niepełne jest podpisane jako niepełne. Zmienione miejsca to wyłącznie **znakowanie**: kolejność rankingu ani liczby punktowe nie zostały przestawione.
+
+### Jedna definicja, nie cztery kopie progu
+
+`localbench/pokrycie.py` jest właścicielem progu (`PROG_POKRYCIA = 90,0`), nazw mianownika i stanów. Dawniej ta sama liczba żyła osobno w trzech miejscach `report.py` (sort tabeli konsoli, sort tabeli Markdown, wybór `winner()`) i czwarty raz w audycie liczników — podniesienie progu rozjeżdżało definicje po cichu. Moduł jest osobny, a nie dołożony do `scoring`, z powodów praktycznych: `report.py` bywa uruchamiany poza repozytorium i na świeżym checkoutcie, a `from .scoring import ...` wciąga `localbench.tasks`, czyli budowę rejestru 1786 zadań. `pokrycie.py` nie importuje niczego z pakietu.
+
+| stan | kiedy | jak wygląda w raporcie |
+| --- | --- | --- |
+| `pelne` | mianownikiem jest plan, a `coverage_pct ≥ 90` | bez etykiety — oznaczamy niepełne, nie normalne |
+| `niepelne` | mianownikiem jest plan, pokrycie pod progiem | `· NIEPEŁNY`, adnotacja „wynik NIEPEŁNY (pokrycie pod progiem), nieporównywalny z pełnym” |
+| `nieznane` | brak deklaracji planu albo dokument starszy niż pole | `· mianownik bez planu`, „pokrycie NIEZNANE (brak deklaracji planu)” |
+
+Trzeci stan nie jest ostrożnością stylistyczną: `scoring.summarize()` bez argumentu `planned` przyjmuje mianownik „ile zapisaliśmy”, więc `coverage_pct == 100,00` znaczyło tyle co „każda znana odpowiedź ma ocenę”, a nie „każde zaplanowane zadanie wysłano”. Teraz ta różnica jest w dokumencie, nie w domyśle czytającego: `coverage_basis` to `plan`, `zapisane` albo `nieznana`.
+
+Podstawa to pomiar przytoczony w kontrakcie, odtworzony od nowa na prawdziwej `score_pct` w `tests/test_pokrycie_para_ocenione_i_zaplanowane.py`: dwa zadania o równych wagach z ocenami 1 i 0 dają **50,00%**, a po oznaczeniu drugiego jako awarię infrastruktury ta sama funkcja daje **100,00%** z jednego ocenionego. Obie liczby są prawdziwe; bez pary ocenionych i zaplanowanych nie da się ich od siebie odróżnić.
+
+### Gdzie stoi mianownik
+
+| miejsce | jak wygląda po zmianie |
+| --- | --- |
+| tabela Markdown | kolumna `Pokrycie (ocen./plan.)`, komórka `50.00% 5/10 · NIEPEŁNY` |
+| podsumowanie konsoli | tabela konsoli **nie ma** kolumny pokrycia, więc dostaje dopisek `NIEPEŁNE POKRYCIE — …` z wyliczeniem wierszy: `#1 m 5/10 (50.00%, NIEPEŁNY)` |
+| werdykt raportu | `… pkt ważonych, ocenionych 3/5)` + adnotacja o stanie |
+| `run` (runner) | linia warstwy jakości i linia mini-SWE dostają parę oraz adnotację stanu |
+| `merge`/`resume` w CLI | linia `WYNIK:` z parą i adnotacją stanu |
+| mini-SWE w raporcie | komórka `100.00% 2/2 · plan 5 · NIEPEŁNY`, bullet „… repo, zaplanowanych 5” |
+
+### Nowe pola — tylko dodane
+
+Warstwa jakości: `coverage_basis`, `coverage_state`. Warstwa mini-SWE: `planned_repos`, `scored_repos`, `coverage_basis`, `coverage_pct`, `coverage_state`. `SCHEMA_VERSION` się nie zmienia, bo pola nie ruszają tożsamości przebiegu (hashowany rdzeń to RunSpec, nie podsumowanie) ani formatu dokumentu, a wszyscy konsumenci czytają je przez `.get()`.
+
+`total` mini-SWE **pozostaje** mianownikiem wyniku, czyli repo bez awarii infrastruktury (wada #52) — to nie jest plan. Celowo te dwie liczby mogą się różnić: `coverage_pct` warstwy liczy repo, które wróciły z oceną, względem wszystkich wybranych. Przy pustym wyborze `coverage_pct` to `null`, a nie `0,00` — zero repozytoriów to brak pomiaru, nie pokrycie zerowe.
+
+### Audyt liczników
+
+`tools/audits/coverage_counter_audit.py` dostał licznik `niezgodny_stan`: jeśli plik deklaruje `coverage_state`, audyt sprawdza, czy nie przeczy własnemu procentowi i własnemu mianownikowi (`pelne` przy 40%, `pelne` bez nazwanego `coverage_basis`). Dokument starszy niż pole nie dostaje sygnału za jego brak. Audyt nadal nie ustala, która z liczb jest prawdziwa — tylko czy plik nie twierdzi dwóch naraz.
+
+### Czego punkt 3 nie robi
+
+Nie przestawia rankingu: spychanie wierszy z pokryciem pod progiem na koniec tabeli i preferencja `winner()` działają jak wcześniej, zmieniło się tylko źródło progu. Nie zamienia awarii infrastruktury w błąd modelu (`infra_skips` osobno, `model_errors` osobno). Nie miesza warstw — `speed` i mini-SWE mają własne pary i nie wchodzą do procentu jakości. Nie dowodzi prawdziwości planu: po `resume` `not_sent_tasks` nadal jest `null`, bo brak rekordu nie dowodzi, że zadania nie wysłano. Nie migruje artefaktów dawnych przebiegów — one po prostu nie mają nowego pola i dostają stan `nieznane`.
+
+### Pomiary
+
+WSL Debian (4 rdzenie, Python 3.13, `pytest` 9.2.0 + `pytest-xdist` 3.8.0).
+
+Pełna bramka `bash tools/gates.sh --parallel=4` na drzewie z punktem 3: **rc=0**,
+`7723 passed, 249 skipped, 1 xfailed in 760,95 s`, manifest
+`ts-af40bd735d71 8c7826f3aee6 f4803d0447af 1786 ZGODNY True`, TaskSpec v3
+`{"ok": 5, "checks": 5, "bledy": 0, "wszystkie_ok": true}`, log
+`~/gate-logs/20261210T153134Z`. Powtórka kilka minut wcześniej, na drzewie
+różniącym się jedną zdublowaną linią importu w `mini_swe.py`: `rc=0`,
+`7723 passed … in 740,69 s`, `~/gate-logs/20261210T151756Z`. Przyrost wobec
+pkt 2 to `7702 → 7723`, czyli dokładnie strażnik: `21 passed in 2,41 s`
+(`~/pkt3check-20261210T151329Z.log`).
+
+Grupy celowe, dwie partie (`~/pkt3-20261210T145955Z.log`,
+`~/pkt3b-20261210T150523Z.log`). Tych wierszy **nie wolno sumować** — pliki
+dobierane globami zachodzą na siebie (ten sam plik bywa w grupie mini-SWE
+i w grupie merge):
+
+| grupa | plików | wynik |
+| --- | --- | --- |
+| pokrycie-semantyka | 8 | 21 passed, 3 skipped |
+| `resume` i pokrycie | 7 | 106 passed |
+| raport Markdown | 9 | 62 passed, 1 skipped |
+| raport konsoli | 3 | 31 passed |
+| audyty liczników | 2 | 68 passed |
+| mini-SWE (+globy) | 65 | 778 passed, 15 skipped, **1 failed** |
+| merge i CLI (+globy) | 42 | 229 passed, 6 skipped, **1 failed** |
+| postęp (progress) | 38 | 21 passed |
+| podsumowania i jakość | 14 | 82 passed |
+| strażnik pkt 3 | 1 | 21 passed |
+
+Te dwie czerwienie nie pochodzą z tego drzewa. `test_0607_reference_answers_score_high`
+i `test_1230_0194_duplicate_client_names_group_by_client` padają identycznie na
+czystym `a3ecef5` bez punktu 3 (`2 failed in 122,81 s` tam i `2 failed in 120,00 s`
+tu — log `~/pkt3check-20261210T151329Z.log`), a bramka je odselekcjonowuje
+(`2 deselected` przy `-m "not toolchain"`). Przyczyny: na tej maszynie brak
+node/PGlite oraz odpowiedzi wzorcowe części zadań, które nie przechodzą własnych
+ewaluatorów statycznych. To osobna sprawa do decyzji, nie element punktu 3.
 
 ## Plan dopuszczenia
 

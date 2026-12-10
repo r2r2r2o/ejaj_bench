@@ -14,7 +14,7 @@ plików; jednorazowa kontrola nie chroni przed wyścigiem/podmianą ścieżek.
 |---|---|---|
 | `python tools/audyt_score_wynikow.py wynik.json` | Klasy wartości score w rekordach, błędy, duplikaty i wybrane sygnały pominięć. | Semantyczna poprawność oceny, spójność sum i grup, kompletność względem planu. |
 | `python tools/audyt_podsumowania_jakosci.py wynik.json` | Spójność globalnych `score`, `max`, `pct` z aktywnymi rekordami; `coverage_pct` tylko typ i zakres. | Klucze/duplikaty, faktyczne pokrycie planu, wartości w grupach. |
-| `python tools/audyt_licznikow_pokrycia.py wynik.json` | Arytmetyka trzech zadeklarowanych pól i potencjalna różnica progu 90% po zaokrągleniu. | Rzeczywiste rekordy, plan, poprawność licznika, pochodzenie i wybór zwycięzcy. |
+| `python tools/audyt_licznikow_pokrycia.py wynik.json` | Arytmetyka trzech zadeklarowanych pól i potencjalna różnica progu 90% po zaokrągleniu; jeśli plik deklaruje też `coverage_state`, jego zgodność z własnym procentem i mianownikiem. | Rzeczywiste rekordy, plan, poprawność licznika, pochodzenie i wybór zwycięzcy. |
 | `python tools/audyt_grup_jakosci.py wynik.json` | Obecność grup `by_domain`/`by_level` oraz ich `score`, `max`, `pct`, `count` względem aktywnych rekordów. | Klucze/duplikaty, globalne sumy, grupy kompetencji, poprawność ocen. |
 | `python tools/audyt_samooceny_poziomow.py wynik.json` | Siedem wybranych pól samooceny per poziom względem aktualnego scorera. | Poprawność samooceny, niezależny cross-grade, kalibracja, score jakości. |
 
@@ -53,6 +53,11 @@ Audyt liczników nie patrzy w rekordy ani plan i nie wchodzi do powyższej macie
 fikcyjnych przykładów. Dla 1808/2009=89,995…% i deklaracji 90,00% może
 zgłosić różnicę progów, mimo zgodności z zaokrągleniem. To różnica warunkowa
 na deklaracjach, nie dowód o faktycznym wykonaniu lub zwycięzcy.
+Jeżeli plik deklaruje `coverage_state`, audyt dokłada licznik `niezgodny_stan`:
+sygnał pojawia się, gdy stan przeczy własnemu procentowi albo mianownikowi
+(`pelne` przy 40%, `pelne` bez nazwanego `coverage_basis`). Dokument starszy niż
+to pole nie dostaje sygnału za jego brak. Definicja progu i stanów jest jedna,
+w `localbench/pokrycie.py` — audyt nie ma własnej kopii liczby.
 Wszystkie powyższe ograniczają plik do 20 MiB; dalsze limity zależą od
 audytu. CLI mogą różnie formatować błędy argumentów. Nie podawaj sekretów
 jako argumentów: nazwy i ścieżki mogą trafić do historii powłoki, listy

@@ -20,6 +20,7 @@ from dataclasses import dataclass, field
 from .client import LLMClient, LLMError
 from .config import ModelConfig, Settings
 from .mini_repos import MiniRepo, get_repos
+from .pokrycie import BAZA_PLAN, stan_pokrycia
 from .util import extract_code, first_json, safe_join, truncate
 
 SYSTEM_PROMPT = """Jesteś agentem programistycznym pracującym w repozytorium. Twoim zadaniem jest \
@@ -614,6 +615,13 @@ def run_swe(
     niezmierzone = [r["repo"] for r in ocenione if not r["grade"].get("zmierzone", True)]
     from .sandbox import exec_policy
     policy = exec_policy()
+    # Para pokrycia warstwy mini-SWE (pkt 3 kontraktu). `coverage_pct` liczy
+    # repo, które wróciły z oceną, względem wszystkich wybranych; `total` dalej
+    # pozostaje mianownikiem WYNIKU — te dwie liczby różnią się celowo.
+    # `None` przy pustym wyborze, nie 0,00 — zero repozytoriów to NIE JEST
+    # „pokrycie zerowe”, tylko brak pomiaru (to samo rozróżnienie co w wadzie #52).
+    pokrycie_swe = round(100.0 * len(ocenione) / len(picked), 2) if picked else None
+    deklaracja_pokrycia = {"coverage_basis": BAZA_PLAN, "coverage_pct": pokrycie_swe}
     return {
         "ok": True,
         "execution_mode": policy["mode"], "unsafe_exec": policy["unsafe"],
@@ -621,6 +629,15 @@ def run_swe(
         "solved": solved,
         "total": len(ocenione),
         "pct": round(100.0 * solved / len(ocenione), 1) if ocenione else 0.0,
+        # PUNKT 3 KONTRAKTU: `total` jest mianownikiem WYNIKU (tylko repo bez
+        # awarii infrastruktury — wada #52), więc bez planu nie widać, ile
+        # repozytoriów w ogóle nie wróciło. Para `solved/total` przy 5 zaplanowanych
+        # i 2 ocenionych znaczy co innego niż przy 5 ocenionych.
+        "planned_repos": len(picked),
+        "scored_repos": len(ocenione),
+        "coverage_basis": BAZA_PLAN,
+        "coverage_pct": pokrycie_swe,
+        "coverage_state": stan_pokrycia(deklaracja_pokrycia),
         "tests_passed": tests_passed,
         "tests_total": tests_total,
         # repozytoria wyłączone z mianownika + powód (widoczne w raporcie)

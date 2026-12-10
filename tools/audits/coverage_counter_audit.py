@@ -13,9 +13,12 @@ _MAX_COUNT = 10_000_000
 _NOTE = (
     "Porównano wyłącznie trzy deklaracje: answered_tasks, expected_tasks i "
     "coverage_pct. Próg 90% ułamka porównano warunkowo na tych licznikach; "
-    "rozbieżność nie dowodzi faktycznego błędu rankingu. Nie sprawdzono "
-    "rekordów, kluczy, planu, pochodzenia, jakości ani decyzji winner. "
-    "Brak sygnałów nie potwierdza ich poprawności. Liczniki mogą ujawniać informacje."
+    "rozbieżność nie dowodzi faktycznego błędu rankingu. Jeżeli plik deklaruje "
+    "też `coverage_state`, sprawdzamy tylko, czy nie przeczy własnemu procentowi "
+    "i własnemu mianownikowi — nie sprawdzamy, czy którykolwiek z nich jest "
+    "prawdziwy. Nie sprawdzono rekordów, kluczy, planu, pochodzenia, jakości ani "
+    "decyzji winner. Brak sygnałów nie potwierdza ich poprawności. Liczniki mogą "
+    "ujawniać informacje."
 )
 
 
@@ -31,7 +34,8 @@ def audit_coverage_counters(document: Any) -> dict[str, Any]:
     """Zbiorczo porównuje deklarowane liczniki i procent, nie zmieniając wejścia."""
     keys = ('modele', 'modele_nieobiektowe', 'modele_bez_quality', 'brak_pol',
             'bledne_pola', 'zerowy_mianownik', 'licznik_wiekszy_od_mianownika',
-            'porownane', 'rozne_coverage', 'rozny_prog', 'rozny_prog_po_round')
+            'porownane', 'rozne_coverage', 'rozny_prog', 'rozny_prog_po_round',
+            'niezgodny_stan')
     counts = dict.fromkeys(keys, 0)
     result = {'status': 'niepelne_dane', 'niepelne_dane': True,
               'liczniki': counts, 'uwaga': _NOTE}
@@ -65,6 +69,14 @@ def audit_coverage_counters(document: Any) -> dict[str, Any]:
                 incomplete = True
             else:
                 valid[name] = True
+        # PUNKT 3 KONTRAKTU: deklarowany STAN pokrycia nie moze przeczyc wlasnemu
+        # procentowi. Audyt nie ustala, ktora z liczb jest prawdziwa — tylko czy
+        # plik nie twierdzi dwoch naraz (np. `pelne` przy 40%). Bez tej linii
+        # recznie poprawiony wynik mógłby oglosic pelne pokrycie bez konsekwencji.
+        if 'coverage_state' in quality:
+            from localbench.pokrycie import stan_pokrycia
+            if stan_pokrycia(quality) != quality['coverage_state']:
+                counts['niezgodny_stan'] += 1
         if valid['expected_tasks'] and quality['expected_tasks'] == 0:
             counts['zerowy_mianownik'] += 1
             incomplete = True
@@ -87,7 +99,7 @@ def audit_coverage_counters(document: Any) -> dict[str, Any]:
             if coverage == calculated:
                 counts['rozny_prog_po_round'] += 1
     warnings = any(counts[k] for k in ('bledne_pola', 'licznik_wiekszy_od_mianownika',
-                                       'rozne_coverage', 'rozny_prog'))
+                                       'rozne_coverage', 'rozny_prog', 'niezgodny_stan'))
     result['niepelne_dane'] = bool(incomplete)
     result['status'] = 'sygnaly' if warnings else 'niepelne_dane' if incomplete else 'ograniczony'
     return result

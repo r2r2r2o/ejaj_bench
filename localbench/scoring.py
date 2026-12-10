@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import math
 
+from .pokrycie import BAZA_PLAN, BAZA_ZAPISANE, stan_pokrycia
 from .tasks import CODING_DOMAINS, LANGUAGE_DOMAINS
 
 
@@ -333,7 +334,7 @@ def summarize(records: list[dict], model_errors: int | None = None,
     # to zaproszenie do pomyłki przy porównywaniu modeli i przy publikacji.
     # Teraz `score`/`max` to sumy WAŻONE (te same, z których powstaje `pct`),
     # a wynik nieważony zostaje wyłącznie jako pole porównawcze z archiwum.
-    return {
+    wynik = {
         "ok": True,
         "score": round(total, 3),
         "max": round(max_w, 3),
@@ -388,6 +389,12 @@ def summarize(records: list[dict], model_errors: int | None = None,
         # ile zadań w ogóle NIE ZOSTAŁO WYSŁANYCH (przerwanie, błąd) — tego brakowało:
         "not_sent_tasks": max(0, _expected - _zapisane),
         "planned_tasks": planned,
+        # PUNKT 3 KONTRAKTU: NAZWISKO mianownika. `planned` od wołającego to
+        # deklaracja planu; bez niego `_expected` to tylko to, co zapisaliśmy,
+        # a `coverage_pct == 100,00` znaczy „każda znana odpowiedź ma ocenę”,
+        # a NIE „każde zaplanowane zadanie wysłano”. Raport i audyt czytają to
+        # pole przez `localbench.pokrycie.stan_pokrycia` — jedno miejsce.
+        "coverage_basis": BAZA_PLAN if planned else BAZA_ZAPISANE,
         "by_domain": by_domain,
         "by_category": by_domain,           # zgodnosc ze starym raportem
         # Liczniki zapisanych flag, nie niezależna weryfikacja czystości KV.
@@ -420,6 +427,10 @@ def summarize(records: list[dict], model_errors: int | None = None,
                   - sum(1 for r in answered if PASS_THRESHOLD <= _score_of(r) < 0.999),
         "duration_s": round(sum(r.get("wall_s") or 0 for r in records), 1),
     }
+    # Stan liczony Z TEJ SAMEJ definicji co w raporcie, CLI i audycie
+    # (`localbench.pokrycie`) — nie druga, równoległa interpretacja progu.
+    wynik["coverage_state"] = stan_pokrycia(wynik)
+    return wynik
 
 
 def _avg(values: list) -> float | None:

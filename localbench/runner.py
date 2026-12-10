@@ -454,7 +454,19 @@ def run_all(
                 )
                 entry["quality"]["checkpoint"] = _ckpt
                 q = entry["quality"]
-                say(f"     {q['score']:.2f}/{q['max']:.2f} pkt ważonych ({q['pct']:.2f}%)")
+                # PUNKT 3 KONTRAKTU: przy wyniku warstwy jakości stoi para
+                # ocenionych i zaplanowanych. `pct` liczy się tylko z ocenionych,
+                # więc bez mianownika ta sama liczba bywa pełnym wynikiem i
+                # jednym zdaniem z przerwanego przebiegu.
+                from .pokrycie import para_ocenione_zaplanowane, stan_pokrycia
+
+                _ocen, _plan = para_ocenione_zaplanowane(q)
+                _para = (f", ocenionych {_ocen}/{_plan}"
+                         if _ocen is not None and _plan is not None else "")
+                _adnotacja = {"niepelne": " — pokrycie NIEPEŁNE",
+                              "nieznane": " — pokrycie NIEZNANE"}.get(stan_pokrycia(q), "")
+                say(f"     {q['score']:.2f}/{q['max']:.2f} pkt ważonych ({q['pct']:.2f}%)"
+                    f"{_para}{_adnotacja}")
                 # v3: samoocena jest raportowana OSOBNO i nie zmienia q['pct'].
                 if q.get("self_grade_pct") is not None or q.get("self_grade_weighted_pct") is not None:
                     sr = q.get("self_grade_pct")
@@ -491,8 +503,15 @@ def run_all(
                     client, model, settings, repos=repos, max_steps=swe_steps, verbose=verbose
                 )
                 s = entry["swe"]
+                # PUNKT 3 KONTRAKTU: `total` to repo OCENIONE (bez awarii
+                # infrastruktury), więc bez planu nie widać, ile w ogóle nie wróciło.
+                _plan_swe = s.get("planned_repos")
+                _adnot_swe = (f", zaplanowanych {_plan_swe}"
+                              + (" (pokrycie NIEPEŁNE)"
+                                 if isinstance(_plan_swe, int) and _plan_swe != s["total"] else "")
+                              if isinstance(_plan_swe, int) and _plan_swe else "")
                 say(
-                    f"     rozwiązane {s['solved']}/{s['total']} ({s['pct']:.2f}%), "
+                    f"     rozwiązane {s['solved']}/{s['total']} ({s['pct']:.2f}%){_adnot_swe}, "
                     f"testy {s['tests_passed']}/{s['tests_total']} ({s['tests_pct']:.2f}%)" +
                     (f" [nie zmierzono: {', '.join(s['niezmierzone'])}]" if s.get("niezmierzone") else "")
                 )

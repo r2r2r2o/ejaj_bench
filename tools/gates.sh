@@ -33,7 +33,7 @@
 #                                 # bez pomiaru na wiekszej.
 #                                 # Wymaga pytest-xdist (w extra `parallel-test`,
 #                                 # wiec `pip install -e .` go NIE daje). Bez
-#                                 #niego odmowa z rc=2 i podana komenda instalacji,
+#                                 # niego odmowa z rc=2 i podana komenda instalacji,
 #                                 # zamiast czerwieni na `unrecognized arguments: -n`.
 #                                 # Brak wartosci domyslnej — patrz `docs/CI.md`.
 #
@@ -54,6 +54,12 @@
 #   --parallel=4        13:00 (780,91 s) rc=0, 7702 passed — POZ pkt 2 (schema 3,
 #                       +27 testow); nie porownywac co do sekundy z 710,75 s
 #                       ~/gate-logs/20261210T135055Z
+#   --parallel=4        12:40 (760,95 s) rc=0, 7723 passed — POZ pkt 3 (para
+#                       ocenione/zaplanowane, +21 testow), drzewo finalne
+#                       ~/gate-logs/20261210T153134Z
+#                       (poprzedni przebieg 12:20 / 740,69 s, rc=0, ten sam
+#                       zestaw plikow z jedna zdublowana linia importu w
+#                       mini_swe.py — ~/gate-logs/20261210T151756Z)
 #   --fast (4 pliki)    148 s (~18x)  — nie jest przejsciem bramki
 #
 # Naglowek tej bramki dawal dawno temu "~10-12 min" dla --quick bez pomiaru i

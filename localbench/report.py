@@ -7,6 +7,52 @@ from typing import Any
 
 from .util import human_ms, now_stamp
 from .sandbox_stamp import sandbox_status_lines
+from .pokrycie import (PROG_POKRYCIA, etykieta_stanu, para_ocenione_zaplanowane,
+                       stan_pokrycia)
+
+
+def _komorka_pokrycia(q: dict) -> str:
+    """Komórka „Pokrycie”: procent, para ocenione/zaplanowane i jawny stan.
+
+    Sam procent jest zaproszeniem do porównania, którego nie uzasadnia:
+    `score_pct` liczy się tylko z zadań ocenionych, więc dwa zadania z ocenami
+    1 i 0 dają 50%, a po oznaczeniu drugiego jako awarię infrastruktury — 100%
+    z jednego. Mianownik musi stać obok liczby.
+    """
+    wartosc = q.get("coverage_pct")
+    tekst = "—" if wartosc is None else f"{_fmt(wartosc, '.2f')}%"
+    ocen, plan = para_ocenione_zaplanowane(q)
+    if ocen is not None and plan is not None:
+        tekst += f" {ocen}/{plan}"
+    stan = etykieta_stanu(stan_pokrycia(q))
+    return f"{tekst} · {stan}" if stan else tekst
+
+
+def _komorka_swe(s: dict) -> str:
+    """mini-SWE: wynik z repo ocenionych (wada #52), ale plan musi stać obok.
+
+    `total` jest celowo mianownikiem WYNIKU, nie planu — repo, które padło z
+    awarii infrastruktury, nie jest porażką modelu. Bez liczby zaplanowanych
+    `100,00%` z dwóch repo znaczyłoby to samo co `100,00%` z pięciu, czyli
+    pełne zwycięstwo na jednej piątej zadania.
+    """
+    if s.get("pct") is None or not (s.get("total") or 0):
+        return "-"
+    tekst = _fmt(s.get("pct")) + "%"
+    solved, scored = s.get("solved"), s.get("total")
+
+    def _cała(v) -> bool:
+        return isinstance(v, int) and not isinstance(v, bool)
+
+    if _cała(solved) and _cała(scored):
+        tekst += f" {solved}/{scored}"
+    plan = s.get("planned_repos")
+    if _cała(plan) and plan > 0:
+        if _cała(scored) and scored != plan:
+            tekst += f" · plan {plan} · NIEPEŁNY"
+    else:
+        tekst += " · plan nieznany"
+    return tekst
 
 
 # B8: jedyne, jawne nazwy sekcji v3. Wstrzykiwanie jest STRUKTURALNE (add()
@@ -201,7 +247,7 @@ def console_summary(results: dict) -> str:
     def _klucz(m: dict) -> tuple:
         q = _obiekt(m.get("quality"))
         pokrycie = q.get("coverage_pct")
-        niepelny = pokrycie is not None and _liczba(pokrycie, 100.0) < 90.0
+        niepelny = pokrycie is not None and _liczba(pokrycie, 100.0) < PROG_POKRYCIA
         return (1 if niepelny else 0, -_liczba(q.get("pct")), -_liczba(_obiekt(m.get("swe")).get("pct")))
 
     ranked = sorted(models, key=_klucz)
@@ -246,8 +292,7 @@ def console_summary(results: dict) -> str:
                 _jakosc_komorka(q),
                 # „0.00%” przy ZERO ocenionych repozytoriów to nie wynik modelu
                 # (wada #52) — wtedy uczciwie „-”.
-                (_fmt(s.get("pct")) + "%" if (s.get("pct") is not None
-                                              and (s.get("total") or 0) > 0) else "-"),
+                _komorka_swe(s),
                 _predkosc("decode_tps", ".1f"),
                 _predkosc("prefill_tps", ".0f"),
                 _predkosc("ttft_s", ".0f", 1000.0, " ms"),
@@ -261,6 +306,24 @@ def console_summary(results: dict) -> str:
     headers = ["#", "Model", "Jakość", "mini-SWE", "decode t/s", "prefill t/s", "TTFT", "Czas", "Status",
                "Samoocena", "Sam.waż."]
     tabela = _table(headers, rows) if rows else "(brak wyników)"
+    # PUNKT 3 KONTRAKTU: w tabeli konsoli nie ma kolumny pokrycia, więc bez tego
+    # dopisku model oceniony na 30 z 50 wygląda tak samo jak model 1489 z 1489.
+    # Nazwa warstwy jest wprost: `Jakość` to warstwa jakości, bez speed i mini-SWE.
+    def _opis_pokrycia(m: dict) -> str:
+        q = _obiekt(m.get("quality"))
+        ocen, plan = para_ocenione_zaplanowane(q)
+        proc = q.get("coverage_pct")
+        para = f"{ocen}/{plan}" if ocen is not None and plan is not None else "?"
+        proc = _fmt(proc, ".2f") + "%" if proc is not None else "brak danych"
+        return f"{para} ({proc}, {etykieta_stanu(stan_pokrycia(q)) or 'pelne'})"
+
+    niepelne_konsola = [(i, m) for i, m in enumerate(ranked, 1)
+                        if stan_pokrycia(_obiekt(m.get("quality"))) in ("niepelne", "nieznane")]
+    if niepelne_konsola:
+        tabela += ("\nNIEPEŁNE POKRYCIE — procent liczony jest z zadań ocenionych, więc "
+                   "nie porównuj tych wierszy z wierszami pełnymi: "
+                   + "; ".join(f"#{i} {m.get('name') or '?'} {_opis_pokrycia(m)}"
+                               for i, m in niepelne_konsola) + ".")
     if uzyto_jakosci:
         tabela += ("\n≈ decode t/s, prefill t/s i TTFT uzupełnione z pomiarów warstwy jakości "
                    "(średnia po zadaniach) — to NIE mediana z powtórzeń warstwy speed.")
@@ -333,7 +396,7 @@ def winner(models: list[dict], key: str, sub: str = "pct") -> dict | None:
         except (TypeError, ValueError):
             return -1.0
 
-    pelne = [(m, s) for m, s in scored if _pokrycie_znane(m) >= 90.0]
+    pelne = [(m, s) for m, s in scored if _pokrycie_znane(m) >= PROG_POKRYCIA]
     return max(pelne or scored, key=lambda t: t[1])[0]
 
 
@@ -524,7 +587,7 @@ def render_markdown(results: dict, *, comparison_pair: tuple[str, str] | None = 
     def _klucz_md(m: dict) -> tuple:
         q = _obiekt(m.get("quality"))
         pokrycie = q.get("coverage_pct")
-        niepelny = pokrycie is not None and _liczba(pokrycie, 100.0) < 90.0
+        niepelny = pokrycie is not None and _liczba(pokrycie, 100.0) < PROG_POKRYCIA
         return (1 if niepelny else 0, -_liczba(q.get("pct")), -_liczba(_obiekt(m.get("swe")).get("pct")))
 
     def _sg_md(q: dict, key: str) -> str:
@@ -597,8 +660,7 @@ def render_markdown(results: dict, *, comparison_pair: tuple[str, str] | None = 
                 _fmt(q.get("pct")) + "%" if q.get("pct") is not None else "-",
                 # „0.00%” przy ZERO ocenionych repozytoriów to nie wynik modelu
                 # (wada #52) — wtedy uczciwie „-”.
-                (_fmt(s.get("pct")) + "%" if (s.get("pct") is not None
-                                              and (s.get("total") or 0) > 0) else "-"),
+                _komorka_swe(s),
                 (_fmt(sp.get("decode_tps"), ".1f") + ("*" if "decode_tps" in z_j else ""))
                 if sp.get("decode_tps") else "-",
                 (_fmt(sp.get("prefill_tps"), ".0f") + ("*" if "prefill_tps" in z_j else ""))
@@ -617,15 +679,15 @@ def render_markdown(results: dict, *, comparison_pair: tuple[str, str] | None = 
                 # Wcześniej warunek `is not None and < 100` wstawiał sztywne
                 # „100.00%" także wtedy, gdy pole nie istniało — model, którego
                 # zadania oceniono na 33%, wyglądał na w pełni pokryty.
-                ("—" if q.get("coverage_pct") is None
-                 else f"{_fmt(q.get('coverage_pct'), '.2f')}%"),
+                _komorka_pokrycia(q),
                 _sg_md(q, "self_grade_pct"),
                 _sg_md(q, "self_grade_weighted_pct"),
             ]
         )
     add(_md_table(
         ["#", "Model", "Jakość", "mini-SWE", "decode tok/s", "prefill tok/s", "TTFT", "Czas całkowity",
-         "Start serwera", "Status", "Kod+debug+C#", "PL+EN", "Pokrycie", "Samoocena", "Sam.waż."],
+         "Start serwera", "Status", "Kod+debug+C#", "PL+EN", "Pokrycie (ocen./plan.)",
+         "Samoocena", "Sam.waż."],
         rows,
     ))
     add("")
@@ -701,10 +763,22 @@ def render_markdown(results: dict, *, comparison_pair: tuple[str, str] | None = 
         # `score`/`max` to teraz sumy WAŻONE — dzielenie daje ten sam procent co `pct`.
         # Wcześniej stały tu sumy bez wag, więc wiersz pokazywał dwa różne wyniki
         # (np. 326/1076 = 30,3% obok 27,9%).
-        bullets.append(f"- **Wskazanie opisowe jakości ogólnej:** `{wq['name']}` — {_fmt(_obiekt(wq.get('quality')).get('pct'))}% "
-                       f"({_fmt(_obiekt(wq.get('quality')).get('score'))}/{_fmt(_obiekt(wq.get('quality')).get('max'))} pkt ważonych)"
+        qk = _obiekt(wq.get("quality"))
+        # PUNKT 3 KONTRAKTU: przy wyniku musi stać, ile było ocenionych i ile
+        # zaplanowanych. Procent liczony z ocenionych bywa prawdziwy i jednocześnie
+        # nieporównywalny — bez pary nie da się tego rozpoznać.
+        ocen_k, plan_k = para_ocenione_zaplanowane(qk)
+        para = (f", ocenionych {ocen_k}/{plan_k}"
+                if ocen_k is not None and plan_k is not None else "")
+        adnotacja = {
+            "niepelne": " — wynik NIEPEŁNY (pokrycie pod progiem), nieporównywalny z pełnym",
+            "nieznane": " — pokrycie NIEZNANE (brak deklaracji planu), procent z samych zapisanych odpowiedzi",
+        }.get(stan_pokrycia(qk), "")
+        bullets.append(f"- **Wskazanie opisowe jakości ogólnej:** `{wq['name']}` — {_fmt(qk.get('pct'))}% "
+                       f"({_fmt(qk.get('score'))}/{_fmt(qk.get('max'))} pkt ważonych{para})"
                        " — wybór według dostępnych deklaracji, nie dowód porównywalności ani przewagi; "
-                       "przy braku kandydata z pokryciem ≥90% obejmuje również wyniki częściowe lub o nieznanym pokryciu.")
+                       "przy braku kandydata z pokryciem ≥90% obejmuje również wyniki częściowe lub o nieznanym pokryciu."
+                       + adnotacja)
 
     ws = None
     # Wada #47: `max()` dostawał SUROWE wartości. W pliku wynikowym pole bywa
@@ -732,9 +806,16 @@ def render_markdown(results: dict, *, comparison_pair: tuple[str, str] | None = 
     scored = [(m, s) for m, s in scored if s is not None]
     if scored:
         ws = max(scored, key=lambda t: t[1])[0]
-        bullets.append(f"- **Najlepszy w mini-SWE (kod agentowy):** `{ws['name']}` — {_fmt(_obiekt(ws.get('swe')).get('pct'))}% "
-                       f"({_obiekt(ws.get('swe')).get('solved')}/{_obiekt(ws.get('swe')).get('total')} repo, "
-                       f"testy {_fmt(_obiekt(ws.get('swe')).get('tests_pct'))}%)"
+        swe_w = _obiekt(ws.get("swe"))
+        # PUNKT 3 KONTRAKTU: przy wyniku mini-SWE musi być widać, ile repo było
+        # zaplanowanych — `total` jest mianownikiem wyniku (bez awarii
+        # infrastruktury), a nie planem.
+        plan_swe = swe_w.get("planned_repos")
+        para_swe = (f", zaplanowanych {plan_swe}"
+                    if isinstance(plan_swe, int) and not isinstance(plan_swe, bool) else "")
+        bullets.append(f"- **Najlepszy w mini-SWE (kod agentowy):** `{ws['name']}` — {_fmt(swe_w.get('pct'))}% "
+                       f"({swe_w.get('solved')}/{swe_w.get('total')} repo{para_swe}, "
+                       f"testy {_fmt(swe_w.get('tests_pct'))}%)"
                        + (f" — {len(_obiekt(ws.get('swe')).get('infra_error_repos') or [])} repo pominięte "
                           f"(błąd infrastruktury)"
                           if _obiekt(ws.get('swe')).get('infra_error_repos') else ""))

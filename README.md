@@ -172,11 +172,13 @@ Ocena `score` zadania mieści się w zakresie 0–1. Punkty to ocena pomnożona 
 
 Czytaj `answered_tasks`, `expected_tasks`, `coverage_pct`, `model_errors` i `infra_skips` razem. Błędy serwera i pominięcia infrastrukturalne nie wchodzą do mianownika punktacji. Wysoki odsetek przy niskim pokryciu nie świadczy o jakości na pełnym planie. `by_domain` i `by_level` pozwalają zajrzeć w wyniki poszczególnych dziedzin i poziomów. `stat.` oznacza ocenę statyczną wszystkich ocenionych zadań w dziedzinie, `stat. częściowo` tryb mieszany. Nie myl trybu oceniania z dostępnością narzędzi.
 
+`coverage_basis` nazywa mianownik procentu: `plan` (deklaracja planu, np. z RunSpecu lub `--task`), `zapisane` (tylko tyle, ile zapisano w rekordach) albo `nieznana` (plik starszy niż to pole). `coverage_state` ma trzy wartości — `pelne`, `niepelne` (poniżej progu 90%), `nieznane`. Ten trzeci stan nie jest ozdobnikiem: bez deklaracji planu `coverage_pct == 100,00` znaczy tylko „każda znana odpowiedź ma ocenę”, a nie „każde zaplanowane zadanie wysłano”. Raport i CLI podpisują oba stany jawnie i w tabeli pokazują parę ocenione/zaplanowane; `pelne` jest bez etykiety. Definicja progu i stanów jest jedna, w `localbench/pokrycie.py`.
+
 `finish_reason=length` wskazuje zakończenie przypisane przez serwer limitowi generacji, a flagi obcięcia zapisu dotyczą tego, co zapisano lub przekazano między kanałami. To różne zdarzenia. `channel_b_sse_error_event=true` ostrzega o sygnale błędu SSE, ale sam nie zmienia `error`, punktacji ani decyzji `resume` o wyborze rekordu. Przy pustych lub urwanych odpowiedziach sprawdź też logi serwera.
 
 ### mini-SWE
 
-`swe.pct` to odsetek rozwiązanych repozytoriów wśród ocenionych, a `swe.tests_pct` to odsetek zaliczonych testów. Wyniki mogą się różnić, bo repozytoria mają różną liczbę testów. Sprawdź `infra_error_repos`: te repozytoria nie wchodzą do mianownika; `total=0` oznacza brak oceny.
+`swe.pct` to odsetek rozwiązanych repozytoriów wśród ocenionych, a `swe.tests_pct` to odsetek zaliczonych testów. Wyniki mogą się różnić, bo repozytoria mają różną liczbę testów. Sprawdź `infra_error_repos`: te repozytoria nie wchodzą do mianownika; `total=0` oznacza brak oceny. Liczniki planu są osobno: `planned_repos` to ile repozytoriów wybrano, `scored_repos` ile wróciło z oceną (`total` pozostaje mianownikiem wyniku, nie planu). `coverage_pct` tej warstwy liczy `scored_repos/planned_repos`, a przy zerowym wyborze jest `null`, nie `0,00` — brak pomiaru to nie pokrycie zerowe. W raporcie komórka mini-SWE dopisuje `· plan N · NIEPEŁNY`, gdy liczby się różnią.
 
 ### Ograniczenia ewaluatorów
 
@@ -229,7 +231,7 @@ python -m localbench merge results/bench-a.json results/bench-b.json --out resul
 
 `merge` zestawia wyniki w jednym raporcie. Przy niezgodnych deklaracjach wymaga `--allow-mixed`, a gdy brakuje RunSpecu, wymaga `--allow-legacy`. Te flagi pozwalają zestawić pliki, ale nie przywracają porównywalności.
 
-`resume` odrzuca zduplikowane lub nieplanowane rekordy. `error`, jeśli podano, musi być wartością logiczną; rekord bez błędu musi mieć skończoną liczbę `score` w zakresie 0–1. Poprawna łatka może zastąpić rekord z `error: true`, nie nadpisuje poprawnego rekordu tylko dlatego, że ma wyższy wynik. Przy polityce `declared-plan-v1` pokrycie po scaleniu liczy się względem całego deklarowanego planu (2 z 6 to 33,33%). Zgodne deklaracje nie uwierzytelniają danych. Brak rekordu nie dowodzi, że zadania nie wysłano; `not_sent_tasks` pozostaje nieznane, a liczniki wcześniejszych przerwań mogą pozostać w metadanych. Pomocnicza kontrola: `python tools/audyt_resume_metadata.py wyniki.json`.
+`resume` odrzuca zduplikowane lub nieplanowane rekordy. `error`, jeśli podano, musi być wartością logiczną; rekord bez błędu musi mieć skończoną liczbę `score` w zakresie 0–1. Poprawna łatka może zastąpić rekord z `error: true`, nie nadpisuje poprawnego rekordu tylko dlatego, że ma wyższy wynik. Przy polityce `declared-plan-v1` pokrycie po scaleniu liczy się względem całego deklarowanego planu (2 z 6 to 33,33%), a scalony dokument dostaje `coverage_basis: plan` i `coverage_state` policzone z tego pokrycia. Zgodne deklaracje nie uwierzytelniają danych. Brak rekordu nie dowodzi, że zadania nie wysłano; `not_sent_tasks` pozostaje nieznane, a liczniki wcześniejszych przerwań mogą pozostać w metadanych. Pomocnicza kontrola: `python tools/audyt_resume_metadata.py wyniki.json`.
 
 Przy szeregowym przebiegu bez `--continue-on-errors` po trzecim kolejnym błędzie modelu rekord wyzwalający przerwanie może nie trafić do checkpointu. Porównaj stan końcowy, log i ostatni zapis.
 

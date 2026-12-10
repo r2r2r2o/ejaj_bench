@@ -26,6 +26,7 @@ Zmierzone 2026-12-10 na WSL Debian, 4 rdzenie, 7,7 GB RAM, drzewo z `set_label`
 | `--parallel=4` (pula 4 sloty) | 12:12 (732,48 s) | 7672 passed, 249 skipped, 1 xfailed, rc=0 | `20261210T050200Z` |
 | `--parallel=4` (pula 4 sloty, **domknięcie bazy**) | 11:50 (710,75 s) | **7675 passed, 249 skipped, 1 xfailed, rc=0** | `20261210T052523Z-parallel4-final` (commit `7bbf87f`) |
 | `--parallel=4` (pula 4 sloty, **po pkt 2**) | 13:00 (780,91 s) | **7702 passed, 249 skipped, 1 xfailed, rc=0** | `20261210T135055Z` |
+| `--parallel=4` (pula 4 sloty, **po pkt 3**) | 12:40 (760,95 s) | **7723 passed, 249 skipped, 1 xfailed, rc=0** | `20261210T153134Z` |
 
 Trzy przebiegi z rzędu zielone — to warunek, który sam sobie postawiłem. Uwaga
 o czystości: `20261210T044836Z` i `20261210T050200Z` nachodziły na moją
@@ -44,6 +45,13 @@ istniejących plikach (najwięcej w `test_resume_sprzeczne_ref.py` 20→29,
 Żeby nie było pułapki z bazą: pierwsze podejście do tego liczenia wzięło
 `HEAD` repozytorium WSL, które jest **przodkiem** (`8a3209a` z 4 grudnia, bez
 dziewięciu lokalnych commitów) i dało fałszywe +52.
+
+Bramka po pkt 3 (`7702 → 7723`) rośnie o 21 testów i to też jest liczba z logu,
+nie rachunek: tyle dokładnie zbiera nowy strażnik
+`tests/test_pokrycie_para_ocenione_i_zaplanowane.py` — `21 passed in 2,41 s`
+(`~/pkt3check-20261210T151329Z.log`). Dwa przebiegi tego drzewa, 740,69 s i
+760,95 s, mieszczą się w rozrzucie wcześniejszych (`710,75…780,91 s`), więc
+`--parallel=4` nie jest tu żadną przestrogą co do czasu.
 
 Całość przebiegu szeregowego to 2773 s ≈ 46 min (sam manifest w kroku 4 liczy
 13 s). Przeliczniki powyżej są zawsze względem szeregu na tym samym drzewie.
@@ -488,6 +496,18 @@ poniżej 1786/1786 — to brak zależności, nie regresja kodu.
 `full` zostaje przy 60 bez pomiaru i jest oznaczony w pliku jako prawdopodobnie
 za niski: ten job i tak kończy się na kroku 6 (`audit_answers.py` jest czerwony
 z założenia), więc Timeout niczego tam obecnie nie zaciera.
+
+Zastrzeżenie do „kończy się na kroku 6": `full` uruchamia `pytest tests -q` **bez**
+filtra markerów, którego używają `--quick` i `--parallel` (`-m "not toolchain"`).
+Na zmierzonej maszynie (WSL Debian) dwa przypadki z tym markerem są czerwone i
+spadłyby wcześniej, na kroku 1: `test_0607_reference_answers_score_high`
+(odpowiedzi wzorcowe części zadań dają `0,00` — m.in. `instr-v-stala-dlugosc`,
+`pl-idiom-2`, `en-collocations`) oraz
+`test_1230_0194_duplicate_client_names_group_by_client` (na tej maszynie brak
+node/PGlite → `INFRASTRUKTURA`). To nie regresja ostatnich zmian, co zmierzono
+porównawczo: identyczne dwie czerwienie na czystym `a3ecef5` i na drzewie
+roboczym, log `~/pkt3check-20261210T151329Z.log`. Czy padają na runnerze GitHuba
+— nie zmierzono, bo job `full` nie miał tam zielonego przebiegu.
 
 **`quick` chodzi teraz na `--parallel=4`.** Uczciwie o tym, co jest zmierzone, a
 co nie:

@@ -220,6 +220,8 @@ def preserve_ref_declarations(summary: dict, spec: str, plan: list[str],
 
 def apply_coverage(summary: dict, records: list[dict], plan: list[str]) -> None:
     """Zastąp tylko pochodne pola pokrycia; score i wybór rekordów bez zmian."""
+    from .pokrycie import BAZA_PLAN, stan_pokrycia
+
     count = sum(not r.get("error") for r in records)
     summary["expected_tasks"] = len(plan)
     summary["planned_tasks"] = len(plan)
@@ -232,3 +234,8 @@ def apply_coverage(summary: dict, records: list[dict], plan: list[str]) -> None:
         "numerator": "unique_records_without_truthy_error",
         "authenticated": False,
     }
+    # Tutaj mianownik JEST deklaracją planu — jako jedyny taki przypadek ma
+    # prawo ogłosić `pelne`/`niepelne`. Wszędzie indziej, jeśli `planned` nie
+    # było znane, stan musi zostać `nieznane` (patrz `localbench/pokrycie.py`).
+    summary["coverage_basis"] = BAZA_PLAN
+    summary["coverage_state"] = stan_pokrycia(summary)

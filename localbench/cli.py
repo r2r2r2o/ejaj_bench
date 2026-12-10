@@ -1030,7 +1030,19 @@ def cmd_resume(args) -> int:
               f"(+ {scalone_inne} innych modeli)")
     else:
         print(f"Scalono {len(tasks)} zadań ({len(scored)} ocenionych) -> {args.out}")
-    print(f"WYNIK: {q_new['pct']:.2f}%  ({q_new['score']:.2f}/{q_new['max']:.2f} pkt ważonych)")
+    # PUNKT 3 KONTRAKTU: przy wyniku musi stać liczba ocenionych i zaplanowanych,
+    # a przy niepełnym pokryciu — że to nie jest porównywalny ranking. `pct` liczy
+    # się wyłącznie z ocenionych, więc samo w sobie tego nie mówi.
+    from .pokrycie import para_ocenione_zaplanowane, stan_pokrycia
+
+    _ocen, _plan = para_ocenione_zaplanowane(q_new)
+    _para = (f", ocenionych {_ocen}/{_plan}"
+             if _ocen is not None and _plan is not None else "")
+    _stan = stan_pokrycia(q_new)
+    _adnotacja = {"niepelne": " — wynik NIEPEŁNY, nieporównywalny z pełnym",
+                  "nieznane": " — pokrycie NIEZNANE (brak deklaracji planu)"}.get(_stan, "")
+    print(f"WYNIK: {q_new['pct']:.2f}%  ({q_new['score']:.2f}/{q_new['max']:.2f} pkt ważonych"
+          f"{_para}){_adnotacja}")
     for dom, v in sorted(q_new["by_domain"].items(), key=lambda kv: -kv[1]["pct"]):
         print(f"  {dom:18} {v['pct']:6.2f}%  n={v['count']}")
     if args.report:
