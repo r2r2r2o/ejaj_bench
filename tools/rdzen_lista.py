@@ -230,6 +230,33 @@ def _przypadki() -> dict[str, list[dict]]:
     return st
 
 
+@lru_cache(maxsize=1)
+def _prompty_z_kart() -> dict[str, str]:
+    """Polecenie zamrożone w karcie pilotażu: `{klucz: odcisk pełny}`.
+
+    Artefakt pinuje DZISIEJSZY odcisk promptu, więc po zmianie polecenia nie da się
+    z niego odczytać, pod jakim tekstem powstały dowody (werdykt ślepy,
+    rozstrzygnięcie). Zmierzone na bieżącym drzewie: dotyczy to 10 z 74 kandydatów
+    i 6 z 20 otwartych decyzji. Bez tego pinu `sprawdz` nie mógłby ostrzec, że
+    recenzent dopinający brakującą recenzję dostaje werdykt o innym zadaniu niż to,
+    które wchodzi na listę.
+    """
+    prompty: dict[str, str] = {}
+    for partia in PILOTE:
+        plik = AUDYTY / f"{partia}-karty.json"
+        if not plik.exists():
+            continue
+        for karta in json.loads(plik.read_text(encoding="utf-8")).get("cards", []):
+            klucz, prompt = karta.get("key"), karta.get("prompt")
+            if not klucz or prompt is None:
+                continue
+            if klucz in prompty and prompty[klucz] != _h(prompt):
+                raise SystemExit(f"{klucz}: dwie karty z różnym poleceniem — "
+                                 "nie ma czego spinać, rozstrzygnij to ręcznie")
+            prompty[klucz] = _h(prompt)
+    return prompty
+
+
 def _rozwiaz_przypadek(przyp: dict, zad) -> str | None:
     """Teks dla oceniacza, zawsze z źródła właściwego dla danego przypadku."""
     if przyp.get("odpowiedz") is not None:
@@ -293,6 +320,7 @@ def zbuduj_liste(set_label: str, *, mierzyc: bool = True) -> dict:
 
     rejestry = {zad.key: zad for zad in get_tasks()}
     pil = _piloci()
+    prompty = _prompty_z_kart()
     kandydaci = []
     for klucz in sorted(pil):
         zad = rejestry.get(klucz)
@@ -374,6 +402,10 @@ def zbuduj_liste(set_label: str, *, mierzyc: bool = True) -> dict:
             "pilote": sorted(pil[klucz]["pilote"]),
             "rewizja": 1,
             "prompt_efektywny_sha256": _h(build_user_prompt(zad)),
+            # Osobny pin dla tekstu, pod ktorym powstaly DOWODY. Bez tego artefakt
+            # po zmianie polecenia pokazuje „zgoda z kartą”, a ta zgoda dotyczy
+            # innego zdania niż to, które jest na liście.
+            "prompt_z_karty_sha256": prompty.get(klucz),
             "wzorzec_sha256": _h(reference_solution(zad) or ""),
             "content_sha256": sygn["content"],
             "rubric_sha256": sygn["rubric"],
@@ -472,6 +504,20 @@ def sprawdz(lista: dict) -> tuple[list[str], list[str]]:
                 bledy.append(f"{klucz}: {pole} niezgodny z rejestrem "
                              f"(lista {str(wpis.get(pole))[:12]}, "
                              f"rejestr {wart[:12]})")
+        # OSTRZEŻENIE, nie błąd — i świadomie nie blokada. Decyzja, czy zmiana
+        # polecenia unieważnia dowody z pilotażu, należy do człowieka; narzędzie
+        # nie ma prawa jej podejmować w ciszy. Zmierzone: 10 z 74 kandydatów ma
+        # dziś inne polecenie niż w zamrożonej karcie, w tym 5 z otwartą decyzją
+        # (oni są zablokowani i tak) oraz 5 tylko luką procesu
+        # (`brak_rozstrzygniecia` + `brak_slepej_recenzji`) — ci drudzy są
+        # realnym ryzykiem, bo recenzent domykający im lukę dostałby werdykt
+        # wystawiony pod tamtym, nie tym tekstem.
+        dawny_prompt = wpis.get("prompt_z_karty_sha256")
+        if dawny_prompt and dawny_prompt != oczekiwane["prompt_efektywny_sha256"]:
+            ostrzezenia.append(
+                f"{klucz}: dowody z pilotażu zebrane pod innym poleceniem "
+                f"(karta {dawny_prompt[:12]}, dziś "
+                f"{oczekiwane['prompt_efektywny_sha256'][:12]})")
         # Blokada dotyczaca oceny musi iść w parze z przypadkiem, którego pomiar
         # na tym drzewie jej NIE obalił. Zmierzone: wszystkie 34 przypadki
         # `false_pass` i 25 `false_reject` z nagrań są dziś zgodne z oczekiwaniem,
@@ -558,6 +604,12 @@ def podsumowanie(lista: dict) -> dict:
         # utrzymywany ręcznie, tylko reszta rejestru po odjęciu rdzenia.
         "eksperymentalne": len(get_tasks()) - len(admitowani),
         "gotowi_do_recenzji": sum(1 for w in kandydaci if not w.get("blokada")),
+        # Ilu kandydatów ma dziś inne polecenie niż to, pod którym zebrano dowody.
+        # Nie jest to blokada ani powód — jest to ostrzeżenie o jakości materiału.
+        "z_inna_karta_promptu": sum(
+            1 for w in kandydaci
+            if w.get("prompt_z_karty_sha256")
+            and w["prompt_z_karty_sha256"] != w.get("prompt_efektywny_sha256")),
         # Ile blokad przestałoby istnieć, gdyby ufać nagranemu statusowi zamiast
         # drzewa. Różnica tych dwóch liczb to dokładnie dug, którego nie ma.
         "blokada_z_pomiaru": sum(1 for w in kandydaci
@@ -596,6 +648,7 @@ def kolejka_decyzji(lista: dict) -> list[dict]:
                 "score_dzis": o.get("score"),
                 "wzorzec_sha256": wpis.get("wzorzec_sha256"),
                 "prompt_efektywny_sha256": wpis.get("prompt_efektywny_sha256"),
+                "prompt_z_karty_sha256": wpis.get("prompt_z_karty_sha256"),
                 "pilote": wpis.get("pilote", []),
             })
     return sorted(pozycje, key=lambda p: (p["klucz"], str(p["przypadek"])))
@@ -701,6 +754,10 @@ def material_recenzji(lista: dict) -> list[dict]:
     pozycje = []
     for p in kolejka_decyzji(lista):
         wpis = dict(p)
+        dawny = p.get("prompt_z_karty_sha256")
+        dzisiejszy = p.get("prompt_efektywny_sha256")
+        wpis["polecenie_z_karty"] = ("brak karty" if not dawny
+                                     else "identyczne" if dawny == dzisiejszy else "INNE")
         zad = rejestry.get(p["klucz"])
         if zad is None:
             wpis["blad"] = "klucz_nie_w_rejestrze"
@@ -739,6 +796,7 @@ def renderuj_material(pozycje: list[dict], meta: dict) -> str:
                if p.get("score_zywo") is not None and p.get("score_dzis") is not None
                and abs(float(p["score_zywo"]) - float(p["score_dzis"])) > 1e-9]
     braki = [p for p in pozycje if p.get("blad")]
+    inna = [p for p in pozycje if p.get("polecenie_z_karty") == "INNE"]
     linie = [
         "# Materiał recenzji `core-v1` — pozycje z otwartą decyzją",
         "",
@@ -757,6 +815,12 @@ def renderuj_material(pozycje: list[dict], meta: dict) -> str:
         "(liczby w `docs/kolejka-recenzji-core-v1.md`). Zgodność z kartą nie jest "
         "więc wyrokiem o dzisiejszym poleceniu — jest wyrokiem na tamtym tekście, "
         "pod dzisiejszym ewaluatorem.",
+        "",
+        f"**Polecenie a tekst, pod którym powstał werdykt:** {len(inna)} z "
+        f"{len(pozycje)} pozycji dotyczy zadania, którego polecenie zmieniło się od "
+        "zamrożenia karty (`prompt_z_karty_sha256` ≠ `prompt_efektywny_sha256`). "
+        "Dla nich ślepy werdykt jest zdaniem o tamtym brzmieniu: "
+        + (", ".join(f"`{p['klucz']}/{p['przypadek']}`" for p in inna) or "brak"),
         "",
     ]
     if rozjazd:
@@ -784,6 +848,7 @@ def renderuj_material(pozycje: list[dict], meta: dict) -> str:
             f"| źródło tekstu | `{p.get('zrodlo_tekstu', '—')}` |",
             f"| odcisk promptu | `{p.get('prompt_efektywny_sha256')}` |",
             f"| odcisk wzorca | `{p.get('wzorzec_sha256')}` |",
+            f"| polecenie w karcie vs dziś | **{p.get('polecenie_z_karty', '—')}** |",
             "",
             "### Polecenie, które widzi model (dzisiejsze)",
             "",

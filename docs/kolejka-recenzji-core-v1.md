@@ -15,7 +15,8 @@ python tools/rdzen_lista.py --material  # + treść: polecenie, odpowiedź, moty
 Liczniki z tego samego przebiegu co `manifest/core-v1.json`: `kandydaci: 74`,
 `admitowani: 0`, `gotowi_do_recenzji: 34`, `blokada_z_pomiaru: 0`,
 `rozjezd_nagrania: 70`, `decyzje_otwarte: 20`, `kandydaci_z_decyzja: 16`,
-`brak_rozstrzygniecia: 24`, `brak_slepej_recenzji: 24`.
+`brak_rozstrzygniecia: 24`, `brak_slepej_recenzji: 24`,
+`z_inna_karta_promptu: 10` (patrz sekcja o pochodzeniu).
 
 ## Materiał recenzji (`--material`) — tabela kolejki nie mówi, o co spór
 
@@ -56,12 +57,46 @@ ucina materiał recenzenta bez ostrzeżenia (to samo rozróżnienie co w `test_0
 | `set_label` rozstrzygnięć 25b | `ts-0d217e3662f1` |
 | rejestr na dzisiejszym drzewie | `ts-af40bd735d71` |
 
-Żadna z tych wartości nie jest dzisiaj aktualna. Werdykt ślepego recenzenta
-przypisany do `ts-567e034ddf1c` nie jest więc zdaniem o zadaniu, tylko zdaniem o
-*tej wersji rubryki*. Uchwyt warstw to `sha256(f"{key}:{case_id}")[:16]`
+Żadna z tych wartości nie jest dzisiaj aktualna — ale to liczba **zbiorcza** i w
+takiej postaci mówiła za dużo, więc jest tu poprawiona na liczbę per zadanie. Dla
+werdyktu recenzenta liczy się bowiem jedno: czy polecenie *tego* zadania jest tym,
+pod którym recenzent orzekał.
+
+| porównanie `prompt` z karty z `build_user_prompt(task)` dziś | n |
+|---|---|
+| kandydaci pilotażu | 74 |
+| — polecenie identyczne | 64 |
+| — polecenie **zmienione** | **10** |
+| pozycje w kolejce decyzji | 20 |
+| — polecenie identyczne | 14 |
+| — polecenie **zmienione** | **6** |
+
+Te sześć to `instr-h-zakaz-cyfr/reference`, `json-v-schema-warunkowy/reference`,
+`kod-liczby-rzymskie/wrong_four`, `kod-parser-csv/reference`,
+`kod-parser-csv/quote_aware_split`, `sqlite-podstawy/swapped_columns`. Dla nich ślepy
+werdykt jest zdaniem o tamtym brzmieniu i nie da się ich rozstrzygnąć bez przeczytania
+zadania na nowo. Pozostałe czternaście porównanie dotyczy **co do bajtu tego samego
+tekstu** — czyli aggregate `set_label` nie unieważnia tam werdyktu; unieważnić go może
+tylko zmiana ewaluatora, a ta leży poza tym porównaniem.
+
+Artefakt nosi od teraz oba odciski: `prompt_efektywny_sha256` (dziś) i
+`prompt_z_karty_sha256` (zamrożony w karcie). Rozjazd jest **ostrzeżeniem** walidatora,
+nie blokadą — i to świadomie: decyzję, czy zmiana polecenia kasuje dowody z pilotażu,
+podejmuje człowiek, a narzędzie nie ma prawa jej podjąć po cichu.
+
+Zmierzone przy tej okazji: **żaden z tej dziesiątki nie jest `gotowy_do_recenzji`**,
+więc dzisiejsze 34 nie opiera się na starym tekście. Ale piątkę z nich blokuje
+**tylko** `brak_rozstrzygniecia` + `brak_slepej_recenzji`: `log-negacja-zlozona`,
+`mat-rownanie`, `stat-mediana`, `u-top-zera-silnia`,
+`wniosk-h-kwantyfikatory-i-zaprzeczenie`. Nie mają otwartej decyzji, więc recenzent,
+który domknie im lukę, nie dostanie niczego o tym, że przenoszony werdykt powstał pod
+innym poleceniem — chyba że przeczyta ostrzeżenie z `--check`. To jedyny punkt w tym pliku, gdzie widzę sens zmiany w narzędziu (podnieść
+ostrzeżenie do rangi blokady) i świadomie jej **nie** wprowadziłem.
+
+Uchwyt warstw to `sha256(f"{key}:{case_id}")[:16]`
 (`tools/audyt_pilot_rdzenia.py:104`): w partiach 25 i 25b jest po **175 uchwytów,
-wszystkie osiągalne z kart, zero obcych** — powiązać się da, ale powiązanie nie
-przenosi poprawności werdyktu na dzisiejszy tekst zadania.
+wszystkie osiągalne z kart, zero obcych** — powiązać warstwy da się bezbłędnie, ale
+bezbłędne powiązanie nie przenosi poprawności werdyktu na inny tekst zadania.
 
 ## Tabela kolejki
 
@@ -181,6 +216,16 @@ jednego zdania o tym, czego recenzentowi zabrakło**.
 Dla nich „podejm decyzję" nie jest poleceniem wykonalnym: przedmiot sporu trzeba
 doprowadzić do postaci zdania, czyli zmierzyć z kartą w ręku. Wcześniejsza
 propozycja „25 recenzji do podjęcia" była o te osiem pozycji zbyt hojna.
+
+Po zmierzeniu porównania promptu ta ósemka rozwarstwia się na dwa różne kłopoty:
+**dwie pozycje są podwójnie zamrożone** — `kod-liczby-rzymskie/wrong_four` i
+`sqlite-podstawy/swapped_columns` nie mają ani zdania o sporze i dodatkowo mają
+polecenie inne niż w karcie, więc nie ma nawet czego porównywać z dzisiejszym
+tekstem; **sześć pozostałych** ma polecenie identyczne co dziś, więc `--material`
+daje recenzentowi pełną podstawę do sformułowania sporu od nowa (dzisiejsze
+polecenie, zamrożoną odpowiedź i motywację oceny). To pierwsza liczba w tym pliku,
+która mówi, ile pracy jest do wykonania teraz, a ile wymaga odtworzenia tamtego
+stanu.
 
 ## Osiem pozycji, gdzie autor stanął po stronie gradra
 

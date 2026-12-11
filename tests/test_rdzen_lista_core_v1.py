@@ -503,3 +503,67 @@ def test_material_rendruje_pochodzenie_i_nie_wystawia_werdyktu(material):
     # Samoocena nie jest recenzentem (pkt 3) — narzędzie nie ma prawa wystawiać
     # rekomendacji, nawet „z oczywistych względów".
     assert "rekomendacj" not in markdown.lower()
+
+
+ZMIENIONE_POLECENIE = ["instr-h-zakaz-cyfr", "json-v-schema-warunkowy",
+                       "kod-liczby-rzymskie", "kod-parser-csv", "log-negacja-zlozona",
+                       "mat-rownanie", "sqlite-podstawy", "stat-mediana",
+                       "u-top-zera-silnia", "wniosk-h-kwantyfikatory-i-zaprzeczenie"]
+
+
+def test_dowody_z_pilotaazu_pod_innym_poleceniem_sa_ostrzezeniem():
+    """Artefakt musi mówić, pod jakim tekstem powstał dowód, nie tylko jaki jest dziś.
+
+    Pinuje się `prompt_efektywny_sha256` (dzisiejszy), więc po edycji polecenia
+    wpis wyglądałby na zdrowy, a cała jego dowodowa historia (ślepy werdykt,
+    rozstrzygnięcie) dotyczyłaby tamtego brzmienia. Zmierzone 2026-12-11: 10 z 74
+    kandydatów, żaden z nich nie jest `gotowy_do_recenzji`, więc zmiana tekstu NIE
+    może być blokadą — dziś byłaby nią dla zera przypadków, a czy miałaby być nią
+    kiedyś, rozstrzyga człowiek, nie narzędzie w ciszy.
+    """
+    lista = json.loads(SCIEZKA_LISTY.read_text(encoding="utf-8"))
+    flaga = sorted(w["klucz"] for w in lista["kandydaci"]
+                   if w.get("prompt_z_karty_sha256")
+                   and w["prompt_z_karty_sha256"] != w.get("prompt_efektywny_sha256"))
+    assert flaga == sorted(ZMIENIONE_POLECENIE), flaga
+    assert podsumowanie(lista)["z_inna_karta_promptu"] == 10
+    bledy, ostrzezenia = sprawdz(lista)
+    assert bledy == [], bledy
+    assert sorted(o.split(":")[0] for o in ostrzezenia if "innym poleceniem" in o) \
+        == sorted(ZMIENIONE_POLECENIE), ostrzezenia
+    gotowi = {w["klucz"] for w in lista["kandydaci"] if not w.get("blokada")}
+    assert not (gotowi & set(flaga)), gotowi & set(flaga)
+
+
+def test_luka_procesu_nie_wspomina_o_zmianie_polecenia():
+    """Tam leży prawdziwe ryzyko: pięciu kandydatów blokuje TYLKO luka procesu.
+
+    Oni nie mają otwartej decyzji, więc recenzent dopinający `brak_slepej_recenzji`
+    może przenieść werdykt wystawiony pod tamtym brzmieniem i artefakt ogłosi go
+    gotowym. Test nie tego zabrania — on pilnuje, żeby to nie zniknęło z widoku
+    razem z ostrzeżeniem.
+    """
+    lista = json.loads(SCIEZKA_LISTY.read_text(encoding="utf-8"))
+    wpisy = {w["klucz"]: w for w in lista["kandydaci"]}
+    tylko_luka = [k for k in ZMIENIONE_POLECENIE
+                  if set(wpisy[k].get("blokada", []))
+                  == {"brak_rozstrzygniecia", "brak_slepej_recenzji"}]
+    assert len(tylko_luka) == 5, tylko_luka
+    for klucz in tylko_luka:
+        assert not any("poleceniem" in b for b in wpisy[klucz]["blokada"]), klucz
+
+
+def test_material_oznacza_werdykty_wystawione_pod_innym_tekstem(material):
+    """Ślepy `reject` o tamtym brzmieniu nie jest zdaniem o tym zadaniu."""
+    from tools.rdzen_lista import renderuj_material
+
+    lista = json.loads(SCIEZKA_LISTY.read_text(encoding="utf-8"))
+    inna = sorted(f"{p['klucz']}/{p['przypadek']}" for p in material
+                  if p["polecenie_z_karty"] == "INNE")
+    assert inna == ["instr-h-zakaz-cyfr/reference", "json-v-schema-warunkowy/reference",
+                    "kod-liczby-rzymskie/wrong_four",
+                    "kod-parser-csv/quote_aware_split", "kod-parser-csv/reference",
+                    "sqlite-podstawy/swapped_columns"], inna
+    assert sum(1 for p in material if p["polecenie_z_karty"] == "identyczne") == 14
+    markdown = renderuj_material(material, lista)
+    assert "**Polecenie a tekst, pod którym powstał werdykt:** 6 z 20" in markdown

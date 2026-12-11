@@ -120,13 +120,14 @@ ostrzeżenia, a kandydaci recenzowani tylko w 25b dostawali
 ślepą recenzją jest po **175 uchwytów, wszystkie osiągalne z kart, zero obcych**
 (próba zbiegania warstw po odcisku odpowiedzi dawała 175/175 pudel).
 
-Stan artefaktu po obu poprawkach (`manifest/core-v1.json`, `pomiar.wykonany: true`,
-`tools/rdzen_lista.py --wpisz`, czas 76 s):
+Stan artefaktu po kolejnym przeliczeniu (`manifest/core-v1.json`, `pomiar.wykonany: true`,
+`tools/rdzen_lista.py --wpisz`, czas 85 s):
 
 - `blokada_z_pomiaru: 0` — **żaden kandydat nie jest blokowany rozjazdem, który reprodukuje się na bieżącym drzewie**;
 - `rozjezd_nagrania: 70` (34 `false_pass` + 25 `false_reject` + 11 `undercredited_pass`; wcześniej 90, bo wchodziło w to 20 decyzji);
 - `decyzje_otwarte: 20` w `kandydaci_z_decyzja: 16`, w tym **12 na przypadku `reference`**, czyli na wzorcu własnym zadania; werdykty ślepe: `reject` 12, `uncertain` 8; wszystkie `zgodne: True`;
 - luki procesu: `brak_rozstrzygniecia` 24, `brak_slepej_recenzji` **24** (było 49, dopóki partia 25b była niewidoczna);
+- `z_inna_karta_promptu: 10` — tyle kandydatów ma dziś polecenie inne niż w zamrożonej karcie; **zero** z nich jest w `gotowi_do_recenzji`, więc liczba 34 poniżej nie dotknęła tej wady (patrz akapit o trzecim odcisku);
 - **34 bez żadnej blokady**: `dane-sql-cte`, `ds-nawiasy-kod`, `en-article-choice`, `en-collocations`, `en-idiom`, `en-phrasal`, `en-reading`, `instr-3-slowa`, `instr-priorytet`, `instr-u-format-liczbowy`, `instr-v-stala-dlugosc`, `instr-wyklucz`, `json-h-null-vs-brak`, `kod-bisekcja`, `kod-lru`, `kod-statystyki`, `log-cnf`, `log-dowod-wprost`, `log-notacja-zbiorow`, `log-obwod-bramki`, `mat-bitowe`, `mat-ciag-geometryczny`, `mat-srednia-wazona`, `mat-transpozycja`, `mat-vhard-1-mieszanie`, `pl-antonimy`, `pl-idiom-2`, `pl-v-imieslow`, `prog-async`, `rest-idempotencja`, `rest-v-201-202`, `xml-xpath`, `yaml-h-norweski`, `yaml-v-listy-wcięcia`.
 
 Ścieżka liczb: 25 (ogłoszone wcześniej) → 17 (po wyjęciu 8 z otwartą decyzją) →
@@ -166,6 +167,17 @@ równa się tym z artefaktu**, więc materiał nie rozmija się z zamrożonym li
 motywację oceny ma wszystkie 20. Materiał nie zawiera werdyktu ani rekomendacji —
 to samo, co wymusza pkt 3 na autorze listy, obowiązuje narzędzie, które dorzuca
 treść. Szczegóły i tabela: [kolejka recenzji](kolejka-recenzji-core-v1.md).
+
+Trzeci odcisk w wpisie: `prompt_z_karty_sha256`. Artefakt pinował do tej pory tylko
+dzisiejszy prompt, więc po edycji polecenia wpis mógł wyglądać na zdrowy, podczas gdy
+cała jego dowodowa historia (ślepy werdykt, rozstrzygnięcie) dotyczyła tamtego
+brzmienia. Zmierzone: **10 z 74 kandydatów** i **6 z 20 otwartych pozycji** ma dziś
+polecenie inne niż w zamrożonej karcie. Rozjazd jest **ostrzeżeniem** walidatora, nie
+blokadą — świadomie, bo decyzja „czy zmiana polecenia kasuje dowody\" jest merytoryczna
+i należy do człowieka. Zmierzone też: **żaden** z tej dziesiątki nie jest
+`gotowy_do_recenzji`, więc obecne 34 nie opiera się na starym tekście; ryzyko jest
+przeniesione w czas — piątkę z nich blokuje wyłącznie `brak_rozstrzygniecia` +
+`brak_slepej_recenzji` i to przy ich domykaniu ktoś musi przeczytać ostrzeżenie.
 
 Kontrola **nie jest** podpięta pod `tools/gates.sh` — dopóki lista nie jest zamrożona, jej wynik nie powinien decydować o kolorze bramek. Wymaga tego osobna decyzja.
 
