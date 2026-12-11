@@ -8,11 +8,28 @@ from localbench.client import LLMClient
 from localbench.config import ModelConfig, Settings
 from localbench.quality import run_quality
 
+FENCE={"code":"python","sql":"sql","cs":"csharp","postgres":"sql","kotlin":"kotlin",
+       "c":"c","cpp":"cpp","java":"java","ts":"typescript","tf":"hcl","json":"json"}
+BEZ_OGRODZENIA={"text"}   # proza: grader licza slowa albo kotwicza od pierwszego znaku
+# Te same klucze, ktore wyjmuje test_0607: ich grader ocenia uklad podanego tekstu,
+# wiec jakakolwiek oprawa kodu jest bledna niezaleznie od `kind`.
+WYJATKI_KLUCZY={"instrukcje-h-liczba-od-tylu","instr-json","instr-format-tabela",
+                "adv-h-srednia-z-niczego","algorytmika-h-zachlanne-nie-optymalne",
+                "logika-u-zdanie-o-sobie","llm-json-out","fil-v-kwant-istnienie"}
+
 def opakuj(t):
+    # To samo rozstrzygniecie co w tests/test_0607_reference_answers_score_high.py.
+    # Dawniej `.get(t.kind,"python")` — czyli „proza" i „nie mam pojecia" znaczyly
+    # to samo, a ten skrypt (atrapa „wzorcowego" przebiegu) doklejal ogrodzenie
+    # Pythona do 1648 odpowiedzi rejestru i potem nazywal rozjazd wynikami modelu.
+    # Zmierzono 2026-12-11: 11 rozjazdow, wszystkie `kind="text"`, bez ogrodzenia
+    # kazde 1,00 (log ~/triage0607-20261211T020857Z.log).
     s=(t.solution or "").strip()
     if s.lstrip().startswith("```"): return s
-    fence={"code":"python","sql":"sql","cs":"csharp","postgres":"sql","kotlin":"kotlin",
-           "c":"c","cpp":"cpp","java":"java"}.get(t.kind,"python")
+    if t.kind in BEZ_OGRODZENIA or t.key in WYJATKI_KLUCZY: return s
+    fence=FENCE.get(t.kind)
+    if fence is None:
+        raise SystemExit(f"kind bez decyzji o ogrodzeniu: {t.kind!r} (zadanie {t.key})")
     return f"```{fence}\n{s}\n```"
 
 # najdłuższy prompt wygrywa (prompt może być opakowany instrukcją czyszczenia kontekstu)

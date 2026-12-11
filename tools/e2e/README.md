@@ -27,6 +27,17 @@ ze zasięgu tych skryptów. `przebieg_pozytywny.py` dopasowuje odpowiedź po **t
 ostatniej wiadomości użytkownika**, nie po kolejności — `run_quality` tasuje zadania,
 a atrapa odpowiadająca „po kolei" podstawiałaby odpowiedzi innych zadań.
 
+Dobór ogrodzenia ``` w `opakuj()` to **decyzja, nie domyślny „python"**: `kind`
+spoza mapy (`text`, a kiedyś też inne) dostaje odpowiedź bez ogrodzenia, bo
+grader liczy słowa albo kotwiczy wynik od pierwszego znaku. Dawniej
+`.get(t.kind,"python")` doklejał ogrodzenie Pythona do 1648 odpowiedzi rejestru,
+czyli ten skrypt mierzył własną mutację i nie mógł osiągnąć deklarowanego
+100,00%. Zmierzone 2026-12-11: 11 rozjazdów, wszystkie `kind="text"`, bez
+ogrodzenia każdy `1,00` (log `~/triage0607-20261211T020857Z.log`). Ten sam wybór
+jest w `tests/test_0607_reference_answers_score_high.py`; nowy `kind` bez decyzji
+przystopuje oba miejsca (w teście asercją, tu `SystemExit`), zamiast prześlizgnąć
+się z fałszywym ogrodzeniem.
+
 Uwaga: skrypty wykonują ocenę wykonawczą (kod/SQL/Logo w piaskownicy), więc wymagają
 środowiska, w którym sonda izolacji przechodzi (`python -m localbench sandbox`) —
 w przeciwnym razie zadania wykonawcze zostaną pominięte jako INFRASTRUKTURA i procent

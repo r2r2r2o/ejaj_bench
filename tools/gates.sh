@@ -60,6 +60,19 @@
 #                       (poprzedni przebieg 12:20 / 740,69 s, rc=0, ten sam
 #                       zestaw plikow z jedna zdublowana linia importu w
 #                       mini_swe.py — ~/gate-logs/20261210T151756Z)
+#   --parallel=4        18:21 (1101,99 s) rc=0, 7844 passed, 128 skipped — od
+#                       `npm ci` w tools/pg PGlite dziala, wiec 121 testow
+#                       przeszlo ze skipped do passed (7723/249 → 7844/128; suma
+#                       pozycji bez zmian 7973). Nie porownywac tego czasu z
+#                       760,95 s — to inna ilosc roboty.
+#                       ~/gate-logs/20261211T022650Z
+#   --parallel=4        16:48 (1008,95 s) rc=0, 7844 passed, 128 skipped, 1
+#                       xfailed — powtorka, identyczne liczniki, drzewo commitu
+#                       749e29e. ~/gate-logs/20261211T025233Z
+#                       UWAGA o nazwach wierszy: `--parallel=N` to PODZBIOR
+#                       `--quick` (parser ustawia QUICK=1, linia 112), wiec
+#                       wszystkie wiersze `--parallel=` ponizej `--quick` sa
+#                       rowniez `--quick --parallel=4`.
 #   --fast (4 pliki)    148 s (~18x)  — nie jest przejsciem bramki
 #
 # Naglowek tej bramki dawal dawno temu "~10-12 min" dla --quick bez pomiaru i
