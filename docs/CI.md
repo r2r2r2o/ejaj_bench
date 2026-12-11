@@ -109,14 +109,22 @@ kroku, a nie w „reszcie bramki". Sama część `toolchain` kosztuje ~1033 s
 
 Dwa zastrzeżenia do tego wiersza, żeby nikt go nie przeczytał za dużo:
 
-* **Sumy liczników z linii końcowej nie stawiam obok `--collect-only`.** Linia
-  końcowa tego przebiegu daje 8024 + 134 + 1 = **8159** pozycji, a
-  `pytest tests -q --collect-only` na tym samym drzewie i tej samej maszynie
-  mówi **8147 tests collected** (z tego `-m "not toolchain"` zostawia 7961,
-  odrzucając 186). Rozbieżności 12 pozycji **nie wyjaśniłem** i nie używam
-  sumy 8159 jako liczby testów. Nie wolno też sumować pozycji między drzewami:
-  `249 → 128 skipped` (akapit wyżej) pokazuje, że liczby przeskakują między
-  kategoriami razem z zależnościami.
+* **Suma liczników z linii końcowej NIE równa się „N tests collected" — i to jest
+  wyjaśnione, nie tolerowane.** Linia końcowa tamtego przebiegu daje
+  8024 + 134 + 1 = **8159** pozycji, a `pytest tests -q --collect-only` na tym
+  samym drzewie mówi **8147 tests collected** (`-m "not toolchain"` zostawia z
+  tego 7961, odrzucając 186). Różnica to **12 modułów pominiętych na poziomie
+  importu**: liczą się jako `skipped` w podsumowaniu, ale nie wchodzą w „items
+  collected". Widać to wyłącznie w nagłówku bez `-q` — na drzewie `653a0fb`
+  (10 testów więcej w `tests/test_rdzen_lista_core_v1.py`, policzone z diffa)
+  brzmi on **`collected 8157 items / 12 skipped`**, czyli 8157 + 12 = 8169, a
+  `-q --collect-only` ten dopisek ` / 12 skipped` pomija. Na drzewie przebiegu
+  (`6031c90`) 12 jest wyliczone arytmetycznie z 8159 − 8147, nie zaobserwowane w
+ prostym wywołaniu; nazw tych dwunastu modułów nie zapisałem.
+  Praktyczna konsekwencja: **porównuj „items collected" z „items collected", a
+  nie z sumą wyników**, i nie sumuj pozycji między drzewami — `249 → 128 skipped`
+  (akapit wyżej) pokazuje, że liczby przeskakują między kategoriami razem z
+  zależnościami.
 * **Limit `timeout-minutes: 60` joba `full` jest tym pomiarem przekroczony.**
   4276 s > 3600 s. Wcześniejszy tekst w tym pliku twierdził, że Timeout niczego
   tam nie zaciera, bo „i tak kończy się na kroku 6" — to nieprawda: jeśli
@@ -644,9 +652,13 @@ seryjny z tego samego wywołania. To nie błąd — `RLIMIT_NPROC` robota to
 `64 × N`, więc zachowanie oceny kodu naprawdę jest inne. Trzeba o tym pamiętać
 przy porównywaniu wyników CI z lokalnymi, a nie uznawać rozjazdu za przypadkowy.
 
-Żaden test nie pilnuje `timeout-minutes`, więc jedyną ochroną przed powrotem
-starej wartości jest ten akapit plus komentarz w `ci.yml`. Jeśli ma być
-strażnik, miejscem jest `tests/test_0970_89_ci_jest_spojny_a_joby_sa_wykonywalne_lokalnie.py`.
+**Strażnik limitów istnieje od 2026-12-11.** `tests/test_0970_89_ci_jest_spojny_a_joby_sa_wykonywalne_lokalnie.py::test_89_limity_czasu_jobow_mieszcza_zmierzony_przebieg`
+asertuje dla `quick` i `full`, że `timeout-minutes × 60 ≥ zmierzony czas × 1,15`,
+a dla wszystkich trzech jobów — że limit w ogóle jest i jest dodatni (bez niego
+GitHub daje 6 godzin, czyli brak limitu). Obniżenie sufitu poniżej pomiaru z
+zapasem czerwieni kontrolkę, więc jedyną drogą jest wpisanie tu nowego pomiaru —
+tak, jak ten akapit musiał zostać przepisany, gdy `full` przestał być „60 minut
+bez pomiaru".
 
 Wyzwalanie ręczne: Actions → „localbench gates” → Run workflow.
 

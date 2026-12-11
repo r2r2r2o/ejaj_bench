@@ -77,3 +77,42 @@ def test_89_ci_jest_spojny_a_joby_sa_wykonywalne_lokalnie(tmp_path):
                        cwd="/tmp", env=env, capture_output=True, text=True, timeout=zegar(120))
     assert r.returncode == 0 and "OK 1.0.0 1786" in r.stdout, r.stderr[-400:]
 
+
+def test_89_limity_czasu_jobow_mieszcza_zmierzony_przebieg():
+    """`timeout-minutes` nie może być niższy niż ZMIERZONY czas tego samego joba.
+
+    `docs/CI.md` twierdził, że żaden test tego nie pilnuje, i pierwszym skutkiem
+    była realna dziura: `full` miał 60 minut, a zmierzony 2026-12-11 czas pełnej
+    bramki szeregowej to **4276 s = 71 min 16 s** (`~/gate-logs/20261211T092835Z`,
+    WSL Debian, 4 rdzenie, drzewo `6031c90` przeniesione `git archive HEAD` —
+    4640 ścieżek, 0 różnych blobów, PGlite z `npm ci`). Limit był przekroczony o
+    ~12 min, a dokumentacja tłumaczyła to „job i tak kończy się na kroku 6, więc
+    Timeout niczego nie zaciera" — fałsz w swoją szkodę: zabity w 60 min job nie
+    dojeżdża do kroku 6 i gubi jedyny sygnał, który ten job produkuje (czerwony
+    `audit_answers.py`). Współczynnik 1,15 to zapas na maszynę wolniejszą niż
+    pomiarowa, liczony z tego samego pomiaru, nie z powietrza.
+
+    `packaging` nie ma własnego pomiaru czasu, więc dostaje tylko wymóg obecnego i
+    dodatniego limitu — bez `timeout-minutes` GitHub daje 6 godzin, a to nie jest
+    limit, tylko jego brak.
+    """
+    import yaml
+    wf = yaml.safe_load((_89_korzen() / ".github/workflows/ci.yml").read_text(encoding="utf-8"))
+    ZMIERZONE = {
+        # `--quick --parallel=4`: 1101,99 s pytesta + kroki setupu (~19 min),
+        # ~/gate-logs/20261211T022650Z.
+        "quick": 1140,
+        # `bash tools/gates.sh` w całości, szeregowo, ~/gate-logs/20261211T092835Z.
+        "full": 4276,
+    }
+    for job, sekundy in ZMIERZONE.items():
+        limit = wf["jobs"][job].get("timeout-minutes")
+        assert isinstance(limit, int) and limit > 0, f"{job}: brak dodatniego timeout-minutes"
+        assert limit * 60 >= sekundy * 1.15, (
+            f"{job}: timeout-minutes={limit} nie mieści zmierzonego przebiegu "
+            f"{sekundy} s powiększonego o 15% zapasu — jeśli obniżasz limit, "
+            "podaj nowy pomiar w docs/CI.md")
+    for job in wf["jobs"]:
+        limit = wf["jobs"][job].get("timeout-minutes")
+        assert isinstance(limit, int) and limit > 0, f"{job}: brak dodatniego timeout-minutes"
+
