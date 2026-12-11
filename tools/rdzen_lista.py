@@ -39,6 +39,7 @@ import argparse
 import hashlib
 import json
 import pathlib
+import re
 import sys
 from functools import lru_cache
 
@@ -637,6 +638,177 @@ def renderuj_kolejke(pozycje: list[dict]) -> str:
     return "\n".join(linie) + "\n"
 
 
+def _stan_autora() -> dict[tuple[str, str], dict]:
+    """Stanowiska autora stanu z nagrań: `(klucz, przypadek) → wpis`.
+
+    Autor orzeka `full` (albo `pending`) i podaje `reason`. To nie jest wyrocznia
+    — dla ośmiu pozycji to jedyne zdanie o przedmiocie sporu, jakie w ogóle
+    zapisano, więc recenzent bez tego dostaje samą etykietę statusu.
+    """
+    st: dict[tuple[str, str], dict] = {}
+    for plik in sorted(AUDYTY.glob("pilot-rdzenia-*-decyzje-autora*.json")):
+        for d in json.loads(plik.read_text(encoding="utf-8")).get("decisions", []):
+            if d.get("key") and d.get("id"):
+                st[(d["key"], d["id"])] = d
+    return st
+
+
+def _notka_recenzenta() -> dict[tuple[str, str], str]:
+    """Notka ślepego recenzenta przy wpisie rozstrzygnięcia, o ile ją zapisano."""
+    st: dict[tuple[str, str], str] = {}
+    for partia in PILOTE:
+        for plik in sorted(AUDYTY.glob(f"{partia}-rozstrzygniecia*.json")):
+            znalezione: list[dict] = []
+            _wejdz(json.loads(plik.read_text(encoding="utf-8")), "status", znalezione)
+            for e in znalezione:
+                note = e.get("review_note")
+                if e.get("key") and e.get("id") and isinstance(note, str) and note.strip():
+                    st[(e["key"], e["id"])] = note.strip()
+    return st
+
+
+def _plotno(tekst: str) -> str:
+    """Blok ```, który nie może przebić się treścią.
+
+    Długość ogrodzenia dobierana pod najdłuższy ciąg backticków w środku — to
+    samo rozróżnienie, które kosztowało `test_0607`: treść odpowiedzi bywa kodem
+    python i zawiera własne ```.
+    """
+    najd = max((len(m) for m in re.findall(r"`+", tekst)), default=0)
+    ogrodzenie = "`" * max(3, najd + 1)
+    return f"{ogrodzenie}\n{tekst}\n{ogrodzenie}"
+
+
+def material_recenzji(lista: dict) -> list[dict]:
+    """Obie strony sporu policzone na BIEŻCYM drzewie, z treścią.
+
+    Czym różni się od `--kolejka`: tu jest pełny tekst — polecenie, odpowiedź
+    będąca przedmiotem sporu i uzasadnienie oceny (`detail` z `_evaluate`), a
+    artefakt celowo ich nie nosi (`odpowiedz` wypadła z manifestu, bo 74
+    kandydatów robiło z niej 178 kB). Liczone na żywo, więc ten widoczek NIE jest
+    artefaktem i nie może być: jego rolą jest pokazać, co grader robi dziś.
+
+    Zawarcie oceny własnej byłoby tu oszustwem kontraktowym (pkt 3: samoocena
+    modelu nie jest niezależnym recenzentem), więc narzędzie pokazuje fakty i
+    milczy co do werdyktu.
+    """
+    from localbench.quality import _evaluate
+
+    rejestry = {zad.key: zad for zad in get_tasks()}
+    przypadki = _przypadki()
+    autor = _stan_autora()
+    notki = _notka_recenzenta()
+    pozycje = []
+    for p in kolejka_decyzji(lista):
+        wpis = dict(p)
+        zad = rejestry.get(p["klucz"])
+        if zad is None:
+            wpis["blad"] = "klucz_nie_w_rejestrze"
+            pozycje.append(wpis)
+            continue
+        przyp = next((c for c in przypadki.get(p["klucz"], [])
+                      if c.get("id") == p["przypadek"]), None)
+        if przyp is None:
+            wpis["blad"] = "przypadek_nie_w_karcie"
+            pozycje.append(wpis)
+            continue
+        tekst = _rozwiaz_przypadek(przyp, zad)
+        wpis["zrodlo_tekstu"] = (przyp.get("zrodlo") or "karta (zamrożona odpowiedź)")
+        wpis["polecenie"] = build_user_prompt(zad)
+        wpis["odpowiedz"] = tekst
+        if not tekst:
+            wpis["blad"] = "brak_tekstu_do_oceny"
+        else:
+            try:
+                score, detail = _evaluate(zad, tekst)
+                wpis["score_zywo"] = round(float(score), 6)
+                wpis["detail"] = str(detail)
+            except Exception as exc:                                        # noqa: BLE001
+                wpis["blad"] = f"oceniacz: {type(exc).__name__}: {exc}"
+        klucz_pary = (p["klucz"], p["przypadek"])
+        wpis["notka_recenzenta"] = notki.get(klucz_pary)
+        wpis["decyzja_autora"] = (autor.get(klucz_pary) or {}).get("decision")
+        wpis["uzasadnienie_autora"] = (autor.get(klucz_pary) or {}).get("reason")
+        pozycje.append(wpis)
+    return pozycje
+
+
+def renderuj_material(pozycje: list[dict], meta: dict) -> str:
+    """Markdown do druku dla recenzenta; jedna sekcja na sporną pozycję."""
+    rozjazd = [p for p in pozycje
+               if p.get("score_zywo") is not None and p.get("score_dzis") is not None
+               and abs(float(p["score_zywo"]) - float(p["score_dzis"])) > 1e-9]
+    braki = [p for p in pozycje if p.get("blad")]
+    linie = [
+        "# Materiał recenzji `core-v1` — pozycje z otwartą decyzją",
+        "",
+        f"Pozycji: {len(pozycje)} w {len({p['klucz'] for p in pozycje})} kandydatach. "
+        f"Rejestr materiału: `{meta.get('rejestr_set_label')}`, polityka oceny "
+        f"`{meta.get('polityka_oceny')}`.",
+        "",
+        "To NIE jest recenzja i nie zawiera żadnej oceny — kontrakt pkt 3 w "
+        "`docs/walidacja-rdzenia.md` nie pozwala, żeby samoocena modelu była "
+        "niezależnym recenzentem. Narzędzie dokłada tylko to, czego artefakt nie "
+        "nosi celowo: treść polecenia, treść odpowiedzi będącej przedmiotem sporu "
+        "i uzasadnienie, które grader wystawia DZIŚ.",
+        "",
+        "**Ostrzeżenie o pochodzeniu:** odpowiedzi są zamrożone w kartach "
+        "pilotażu, a te zamrożono na innej wersji zestawu niż dzisiejszy rejestr "
+        "(liczby w `docs/kolejka-recenzji-core-v1.md`). Zgodność z kartą nie jest "
+        "więc wyrokiem o dzisiejszym poleceniu — jest wyrokiem na tamtym tekście, "
+        "pod dzisiejszym ewaluatorem.",
+        "",
+    ]
+    if rozjazd:
+        linie += ["**ROZJAZD z artefaktem:** dla poniższych pozycji żywy pomiar "
+                  "wyszedł inaczej niż zamrożony w `manifest/core-v1.json` — "
+                  "drzewo zmieniło się od `--wpisz` i materiał trzeba przeliczyć: "
+                  + ", ".join(f"`{p['klucz']}/{p['przypadek']}`" for p in rozjazd), ""]
+    if braki:
+        linie += ["**Niezmierzone:** " + ", ".join(
+            f"`{p['klucz']}/{p['przypadek']}` ({p['blad']})" for p in braki), ""]
+    for p in pozycje:
+        zgodnosc = ("—" if p.get("score_zywo") is None or p.get("score_dzis") is None
+                    else ("ta sama" if abs(float(p["score_zywo"]) - float(p["score_dzis"])) <= 1e-9
+                          else "INNA"))
+        linie += [
+            f"## `{p['klucz']}` / `{p['przypadek']}`",
+            "",
+            "| pole | wartość |",
+            "| --- | --- |",
+            f"| status z nagrania | `{p['status']}` |",
+            f"| ślepy recenzent | {p['slepy_recenzent']} |",
+            f"| oczekiwane (bariera narzędzia) | `{p['oczekiwane_z_karty']}` |",
+            f"| grader dziś (artefakt) | {p['score_dzis']} |",
+            f"| grader dziś (żywo) | {p.get('score_zywo', '—')} — {zgodnosc} |",
+            f"| źródło tekstu | `{p.get('zrodlo_tekstu', '—')}` |",
+            f"| odcisk promptu | `{p.get('prompt_efektywny_sha256')}` |",
+            f"| odcisk wzorca | `{p.get('wzorzec_sha256')}` |",
+            "",
+            "### Polecenie, które widzi model (dzisiejsze)",
+            "",
+            _plotno(p.get("polecenie", "(brak)")),
+            "",
+            "### Przedmiot sporu: zamrożona odpowiedź",
+            "",
+            _plotno(p.get("odpowiedz") or f"(brak — {p.get('blad', 'nieznany')})"),
+            "",
+        ]
+        if p.get("detail"):
+            linie += ["### Uzasadnienie oceny, które grader wystawił DZIŚ", "",
+                      _plotno(p["detail"]), ""]
+        if p.get("blad"):
+            linie += [f"> Nie zmierzono: `{p['blad']}`", ""]
+        linie += [
+            f"Notka ślepego recenzenta: {p['notka_recenzenta'] or '**brak**'}",
+            "",
+            f"Stanowisko autora stanu: `{p['decyzja_autora'] or 'brak wpisu'}`"
+            + (f" — {p['uzasadnienie_autora']}" if p.get("uzasadnienie_autora") else ""),
+            "",
+        ]
+    return "\n".join(linie) + "\n"
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description="Członkostwo rdzenia core-v1")
     ap.add_argument("--wpisz", action="store_true",
@@ -645,6 +817,9 @@ def main() -> int:
                     help="waliduj istniejący plik przeciw rejestrowi")
     ap.add_argument("--kolejka", action="store_true",
                     help="wypisz kolejke decyzji recenzenta (markdown, bez oceniania)")
+    ap.add_argument("--material", action="store_true",
+                    help="wypisz material recenzji: polecenie, zamrozona odpowiedz i "
+                         "uzasadnienie oceny z dzisiejszego gradra (bez werdyktu)")
     ap.add_argument("--bez-pomiaru", action="store_true",
                     help="nie wywołuj oceniaczy; blokada liczona z nagrań (historyczne)")
     args = ap.parse_args()
@@ -663,6 +838,14 @@ def main() -> int:
         lista = json.loads(SCIEZKA_LISTY.read_text(encoding="utf-8"))
         pozycje = kolejka_decyzji(lista)
         print(renderuj_kolejke(pozycje))
+        return 0
+
+    if args.material:
+        if not SCIEZKA_LISTY.exists():
+            print("BŁĄD: brak manifest/core-v1.json", file=sys.stderr)
+            return 1
+        lista = json.loads(SCIEZKA_LISTY.read_text(encoding="utf-8"))
+        print(renderuj_material(material_recenzji(lista), lista))
         return 0
 
     if args.check:

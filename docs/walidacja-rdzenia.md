@@ -133,7 +133,7 @@ Stan artefaktu po obu poprawkach (`manifest/core-v1.json`, `pomiar.wykonany: tru
 **34** (po odzyskaniu ślepej recenzji 25b). Żadna z tych trzech liczb nie jest
 admisją: `admitowani: 0` bez zmian.
 
-### Kolejka decyzji (`tools/rdzen_lista.py --kolejka`)
+### Kolejka decyzji (`--kolejka`) i materiał dla recenzenta (`--material`)
 
 Sama blokada `decyzja:reference:needs_adjudication` nie mówi recenzentowi, o co
 idzie spór, więc artefakt oddaje teraz materiał: `--kolejka` renderuje 20 pozycji
@@ -157,6 +157,15 @@ sporu** — to dokładnie te bez wpisu autora: `en-h-countable/reference`,
 `stat-odchylenie/reference` (6 × `card_review_disagreement` + 2 ×
 `ambiguous_contract`). Dla nich „podejm decyzję" znaczyłoby wymyślenie przedmiotu
 sporu od nowa: trzeba go zmierzyć z kartą w ręku, a nie wyciągnąć z etykiety.
+
+Żeby dało się to zrobić bez odtwarzania sporu z pamięci, to samo narzędzie ma
+`--material`: dla każdej z 20 pozycji wypisuje dzisiejsze polecenie, zamrożoną
+odpowiedź będącą przedmiotem sporu i motywację oceny z bieżącego gradra (to, co
+artefakt odrzuca, trzymając tylko `score`). Zmierzone: **20 z 20 żywych `score`
+równa się tym z artefaktu**, więc materiał nie rozmija się z zamrożonym liczeniem;
+motywację oceny ma wszystkie 20. Materiał nie zawiera werdyktu ani rekomendacji —
+to samo, co wymusza pkt 3 na autorze listy, obowiązuje narzędzie, które dorzuca
+treść. Szczegóły i tabela: [kolejka recenzji](kolejka-recenzji-core-v1.md).
 
 Kontrola **nie jest** podpięta pod `tools/gates.sh` — dopóki lista nie jest zamrożona, jej wynik nie powinien decydować o kolorze bramek. Wymaga tego osobna decyzja.
 

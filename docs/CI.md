@@ -109,18 +109,25 @@ kroku, a nie w „reszcie bramki". Sama część `toolchain` kosztuje ~1033 s
 
 Dwa zastrzeżenia do tego wiersza, żeby nikt go nie przeczytał za dużo:
 
-* **Suma liczników z linii końcowej NIE równa się „N tests collected" — i to jest
-  wyjaśnione, nie tolerowane.** Linia końcowa tamtego przebiegu daje
+* **Suma liczników z linii końcowej NIE równa się „N tests collected" — i ma
+  wyjaśnienie z nazwami plików.** Linia końcowa tamtego przebiegu daje
   8024 + 134 + 1 = **8159** pozycji, a `pytest tests -q --collect-only` na tym
   samym drzewie mówi **8147 tests collected** (`-m "not toolchain"` zostawia z
-  tego 7961, odrzucając 186). Różnica to **12 modułów pominiętych na poziomie
-  importu**: liczą się jako `skipped` w podsumowaniu, ale nie wchodzą w „items
-  collected". Widać to wyłącznie w nagłówku bez `-q` — na drzewie `653a0fb`
-  (10 testów więcej w `tests/test_rdzen_lista_core_v1.py`, policzone z diffa)
-  brzmi on **`collected 8157 items / 12 skipped`**, czyli 8157 + 12 = 8169, a
-  `-q --collect-only` ten dopisek ` / 12 skipped` pomija. Na drzewie przebiegu
-  (`6031c90`) 12 jest wyliczone arytmetycznie z 8159 − 8147, nie zaobserwowane w
- prostym wywołaniu; nazw tych dwunastu modułów nie zapisałem.
+  tego 7961, odrzucając 186). Te **12** to nie zagadka, tylko dwanaście modułów
+  pominiętych przy imporcie: `pytest tests --collect-only -rs` wypisuje je z
+  nazwą i przyczyną, a wszystkie mają tę samą — `opcjonalny sterownik psycopg 3`.
+  Są to `tests/test_2285_f0173_*` … `tests/test_2296_f0171_*`, po **jednym teście
+  w module, razem 12 testów** (policzone `grep -c '^def test_'`). Skip na poziomie
+  modułu liczy się do `skipped`, a nie do „items collected".
+  Nagłówek bez `-q` pokazuje obie liczby naraz: na drzewie `f9780bd` brzmi
+  **`collected 8158 items / 12 skipped`**, a arytmetyka domyka się co jednego
+  testu: **8147** (`6031c90`, drzewo pomiaru bramki) + **10** (`653a0fb`, nowe
+  testy `rdzen_lista`) + **1** (`f9780bd`, strażnik limitów) = **8158**.
+  `-q --collect-only` ten dopisek „ / 12 skipped" pomija — właśnie dlatego pierwsze
+  podejście skończyło się na „rozbieżności nie wyjaśniłem".
+  Wnioskiem, nie pomiarem: `psycopg` nie występuje w `pyproject.toml` w ogóle,
+  więc `pip install -e .` go nie instaluje i w CI te same 12 modułów też powinno
+  być pomijane — nie mam przebiegu CI, żeby to potwierdzić.
   Praktyczna konsekwencja: **porównuj „items collected" z „items collected", a
   nie z sumą wyników**, i nie sumuj pozycji między drzewami — `249 → 128 skipped`
   (akapit wyżej) pokazuje, że liczby przeskakują między kategoriami razem z

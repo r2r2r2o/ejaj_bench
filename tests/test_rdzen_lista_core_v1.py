@@ -415,3 +415,91 @@ def test_osiem_kandydatow_nie_uda_juz_gotowych_do_recenzji():
                   "mat-wyznacznik-3x3", "prob-bayes-test",
                   "wniosk-h-konieczny-czy-wystarczajacy"):
         assert klucz not in gotowi, klucz
+
+
+@pytest.fixture(scope="module")
+def material():
+    """Jeden przeliczony materiał na moduł — `--material` woła oceniaczy 20 razy."""
+    from tools.rdzen_lista import material_recenzji
+
+    lista = json.loads(SCIEZKA_LISTY.read_text(encoding="utf-8"))
+    return material_recenzji(lista)
+
+
+def test_material_recenzji_daje_tekst_ktorego_artefakt_nie_nosi(material):
+    """Bez treści odpowiedzi „podejm 20 decyzji" jest poleceniem o etykiecie statusu.
+
+    Artefakt celowo nie nosi `odpowiedz` (74 kandydatów to 178 kB), więc materiał
+    musi brać treść z karty i z dzisiejszego ewaluatora, a nie z manifestu.
+    """
+    from tools.rdzen_lista import kolejka_decyzji
+
+    lista = json.loads(SCIEZKA_LISTY.read_text(encoding="utf-8"))
+    assert [(p["klucz"], p["przypadek"]) for p in material] == \
+           [(p["klucz"], p["przypadek"]) for p in kolejka_decyzji(lista)]
+    assert len(material) == 20, len(material)
+    for p in material:
+        assert not p.get("blad"), p
+        assert len(p["polecenie"]) > 20, p["klucz"]
+        assert p["odpowiedz"], p["klucz"]
+        assert p["detail"], p["klucz"]
+        assert p["zrodlo_tekstu"] in {"reference_solution(task)",
+                                      "karta (zamrożona odpowiedź)"}, p["klucz"]
+
+
+def test_material_liczony_na_zywo_zgadza_sie_z_zamrozonym_artefaktem(material):
+    """Rozjazd żywego pomiaru z artefaktem znaczy, że drzewo uciekło od `--wpisz`.
+
+    Materiał nie jest artefaktem i nie może być — pokazuje DZIŚ. Jeśli więc liczby
+    przestaną się zgadzać, to materiał kłamie albo manifest jest nieświeży; oba
+    przypadki muszą czerwienieć, a nie być „do sprawdzenia ręcznie".
+    """
+    for p in material:
+        assert abs(float(p["score_zywo"]) - float(p["score_dzis"])) < 1e-9, p["klucz"]
+    # Census z nagrań: 12 stanowisk autora (8 `full` + 4 `pending`), 6 notek
+    # recenzenta, 8 pozycji bez żadnego wpisu. To dowód, że dane autora realnie
+    # docierają do materiału, a nie tylko pole istnieje.
+    assert sum(1 for p in material if p["decyzja_autora"]) == 12
+    assert sum(1 for p in material if p["decyzja_autora"] == "pending") == 4
+    assert sum(1 for p in material if p["notka_recenzenta"]) == 6
+
+
+def test_plotno_nie_pozwala_tresci_przebic_ogrodzenia():
+    """Ogrodzenie musi być dłuższe niż cokolwiek w środku — lekcja `test_0607`.
+
+    Odpowiedzi bywają kodem python z własnymi ```; blok, który otwiera się treścią,
+    jest gorszy niż brak bloku, bo recenzent czyta ucięty materiał.
+    """
+    import re
+
+    from tools.rdzen_lista import _plotno
+
+    for tresc in ("prosty tekst",
+                  "kod:\n```python\nx = 1\n```\nkoniec",
+                  "podwójne: ````a```` i piętrowe `````b`````"):
+        blok = _plotno(tresc)
+        linie = blok.splitlines()
+        ogrodzenie = linie[0]
+        assert len(ogrodzenie) >= 3
+        assert linie[-1] == ogrodzenie, tresc
+        assert all(not l.startswith(ogrodzenie) for l in linie[1:-1]), tresc
+        najd = max((len(m) for m in re.findall(r"`+", tresc)), default=0)
+        assert len(ogrodzenie) > najd, (tresc, ogrodzenie)
+
+
+def test_material_rendruje_pochodzenie_i_nie_wystawia_werdyktu(material):
+    """Sam materiał jest bezstronny; ostrzeżenie o pochodzeniu jest w nim obowiązkowe."""
+    from tools.rdzen_lista import renderuj_material
+
+    lista = json.loads(SCIEZKA_LISTY.read_text(encoding="utf-8"))
+    markdown = renderuj_material(material, lista)
+    assert "Ostrzeżenie o pochodzeniu" in markdown
+    assert sum(1 for l in markdown.splitlines()
+               if l.startswith("### Uzasadnienie oceny")) == 20
+    assert sum(1 for l in markdown.splitlines()
+               if l.startswith("### Przedmiot sporu")) == 20
+    assert markdown.count("Stanowisko autora stanu: `brak wpisu`") == 8
+    assert "ROZJAZD z artefaktem" not in markdown
+    # Samoocena nie jest recenzentem (pkt 3) — narzędzie nie ma prawa wystawiać
+    # rekomendacji, nawet „z oczywistych względów".
+    assert "rekomendacj" not in markdown.lower()

@@ -9,12 +9,42 @@ Odtworzenie:
 ```bash
 python tools/rdzen_lista.py --wpisz     # przelicza manifest (76 s, pomiar włączony)
 python tools/rdzen_lista.py --kolejka   # te 20 pozycji w 16 sekcjach, bez oceniania
+python tools/rdzen_lista.py --material  # + treść: polecenie, odpowiedź, motywacja oceny
 ```
 
 Liczniki z tego samego przebiegu co `manifest/core-v1.json`: `kandydaci: 74`,
 `admitowani: 0`, `gotowi_do_recenzji: 34`, `blokada_z_pomiaru: 0`,
 `rozjezd_nagrania: 70`, `decyzje_otwarte: 20`, `kandydaci_z_decyzja: 16`,
 `brak_rozstrzygniecia: 24`, `brak_slepej_recenzji: 24`.
+
+## Materiał recenzji (`--material`) — tabela kolejki nie mówi, o co spór
+
+`--kolejka` podaje, że ślepy recenzent powiedział `reject`, ale nie podaje, czego
+mu zabrakło, a dla ośmiu pozycji nie podaje tego nikt. `--material` dokłada to,
+czego artefakt celowo nie nosi: **pełne dzisiejsze polecenie**, **zamrożoną
+odpowiedź będącą przedmiotem sporu** i **motywację oceny, którą grader wystawia
+dziś** — `detail` z `localbench.quality._evaluate`, z którego artefakt bierze
+tylko `score`, bo pełne teksty odpowiedzi przy 74 kandydatach to 178 kB.
+
+Zmierzone na bieżącym drzewie (`--material`, 28 718 B, 20 sekcji, `rc=0`):
+
+| ile | co |
+|---|---|
+| 20 z 20 | żywy `score` **równy** temu z `manifest/core-v1.json` — drzewo nie uciekło od `--wpisz`; rozjazd ma czerwienić w teście, nie w uwadze recenzenta |
+| 20 z 20 | grader wystawił czytelną motywację oceny — dla ośmiu pozycji bez zapisanego sporu to jedyny tekst meritum do wytworzenia decyzji |
+| 6 z 20 | notka ślepego recenzenta |
+| 12 z 20 | stanowisko autora: `full` 8, `pending` 4 (z uzasadnieniem) |
+| 8 z 20 | brak wpisu autora — zostaje werdykt bez uzasadnienia plus motywacja gradra |
+
+Materiał nie zawiera oceny ani rekomendacji. To nie przeoczenie, tylko egzekwowanie
+pkt 3: samoocena modelu nie jest niezależnym recenzentem, więc narzędzie, które
+dorzuca treść, musi milczeć co do werdyktu. Jedynym dopuszczalnym głosem są
+sygnały sprzeczności, wypisane na starcie pliku: `ROZJAZD z artefaktem` i
+`Nie zmierzono`.
+
+Ogrodzenia bloków są dobierane pod najdłuższy ciąg backticków w treści —
+odpowiedzi bywają kodem z własnym ` ``` `, a blok, który otwiera się treścią,
+ucina materiał recenzenta bez ostrzeżenia (to samo rozróżnienie co w `test_0607`).
 
 ## Nagranie opisuje inne drzewo niż dzisiejsze — i to jest liczba, nie ostrzeżenie
 
@@ -173,7 +203,8 @@ nie wchodzi do `gotowi_do_recenzji`.
 ## Sources
 
 - `manifest/core-v1.json` → `recenzja_otwarta`, `blokada`, `rozjezd_nagrania`
-- `tools/rdzen_lista.py` → `_werdykty_slepe`, `_chwyt`, `kolejka_decyzji`, `podsumowanie`
+- `tools/rdzen_lista.py` → `_werdykty_slepe`, `_chwyt`, `kolejka_decyzji`, `material_recenzji`, `podsumowanie`
+- `localbench/quality.py::_evaluate` → motywacja oceny cytowana w materiale
 - `JSONdata/audit_data/pilot-rdzenia-{24,25,25b}-{karty,rozstrzygniecia,slepa-recenzja}.json`
 - `JSONdata/audit_data/pilot-rdzenia-25-decyzje-autora.json`
 - `tools/audyt_pilot_rdzenia.py:104` — receptura uchwytu przypadku
