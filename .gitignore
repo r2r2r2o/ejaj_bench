@@ -9,6 +9,15 @@ results-demo/
 # list --tasks`. W świeżym checkoutcie ignorowany plik → ConfigError → rc=2.
 # (Wcześniej był tu wpis `models.demo.yaml`; usunięty, plik trafia do repo.)
 
+# models.strata.yaml trzyma `api_key` w jawnej postaci, bo `localbench/config.py`
+# NIE rozwija zmiennych środowiskowych w plikach modeli — jedyne `os.environ` są tu
+# nadpisaniem ustawień (config.py:302-304), a nie szablonem wartości. Token wpisany
+# do gita zostaje w historii na zawsze, więc plik pozostaje poza indeksem.
+# Świadomie reguła nazwana, nie `models.*.yaml`: `models.demo.yaml` MUSI być w repo
+# (fixture, patrz #87 wyżej), a `test_0880` iteruje po jawnej liście plików
+# projektowych, więc nowy plik nie wejdzie do testów przez przypadek.
+models.strata.yaml
+
 __pycache__/
 *.pyc
 .pytest_cache/
