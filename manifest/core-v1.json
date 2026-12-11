@@ -35,6 +35,7 @@
       "rozjezd_nagrania": [
         "rozstrzygniecie:no_fence:false_pass"
       ],
+      "recenzja_otwarta": [],
       "pomiar_przypadki": [
         {
           "id": "reference",
@@ -110,6 +111,7 @@
         "brak_slepej_recenzji"
       ],
       "rozjezd_nagrania": [],
+      "recenzja_otwarta": [],
       "pomiar_przypadki": [
         {
           "id": "reference",
@@ -157,6 +159,7 @@
         "brak_slepej_recenzji"
       ],
       "rozjezd_nagrania": [],
+      "recenzja_otwarta": [],
       "pomiar_przypadki": [
         {
           "id": "reference",
@@ -199,10 +202,9 @@
         "rodzaj": "code",
         "pliki_fixture": []
       },
-      "blokada": [
-        "brak_slepej_recenzji"
-      ],
+      "blokada": [],
       "rozjezd_nagrania": [],
+      "recenzja_otwarta": [],
       "pomiar_przypadki": [
         {
           "id": "reference",
@@ -273,10 +275,9 @@
         "rodzaj": "text",
         "pliki_fixture": []
       },
-      "blokada": [
-        "brak_slepej_recenzji"
-      ],
+      "blokada": [],
       "rozjezd_nagrania": [],
+      "recenzja_otwarta": [],
       "pomiar_przypadki": [
         {
           "id": "reference",
@@ -347,10 +348,9 @@
         "rodzaj": "text",
         "pliki_fixture": []
       },
-      "blokada": [
-        "brak_slepej_recenzji"
-      ],
+      "blokada": [],
       "rozjezd_nagrania": [],
+      "recenzja_otwarta": [],
       "pomiar_przypadki": [
         {
           "id": "reference",
@@ -426,6 +426,7 @@
         "brak_slepej_recenzji"
       ],
       "rozjezd_nagrania": [],
+      "recenzja_otwarta": [],
       "pomiar_przypadki": [
         {
           "id": "reference",
@@ -476,13 +477,22 @@
         "pliki_fixture": []
       },
       "blokada": [
-        "brak_slepej_recenzji"
+        "decyzja:reference:card_review_disagreement"
       ],
       "rozjezd_nagrania": [
         "rozstrzygniecie:counted_pieces:false_reject",
         "rozstrzygniecie:much_little:undercredited_pass",
-        "rozstrzygniecie:reference:card_review_disagreement",
         "rozstrzygniecie:swapped_quantity:false_pass"
+      ],
+      "recenzja_otwarta": [
+        {
+          "przypadek": "reference",
+          "status": "card_review_disagreement",
+          "slepy": "reject",
+          "oczekiwane": "pass",
+          "score": 1.0,
+          "zgodne": true
+        }
       ],
       "pomiar_przypadki": [
         {
@@ -558,6 +568,7 @@
       "rozjezd_nagrania": [
         "rozstrzygniecie:migration:false_reject"
       ],
+      "recenzja_otwarta": [],
       "pomiar_przypadki": [
         {
           "id": "reference",
@@ -633,6 +644,7 @@
         "brak_slepej_recenzji"
       ],
       "rozjezd_nagrania": [],
+      "recenzja_otwarta": [],
       "pomiar_przypadki": [
         {
           "id": "reference",
@@ -700,6 +712,7 @@
       "rozjezd_nagrania": [
         "rozstrzygniecie:identify:false_reject"
       ],
+      "recenzja_otwarta": [],
       "pomiar_przypadki": [
         {
           "id": "reference",
@@ -772,6 +785,7 @@
       },
       "blokada": [],
       "rozjezd_nagrania": [],
+      "recenzja_otwarta": [],
       "pomiar_przypadki": [
         {
           "id": "reference",
@@ -847,6 +861,7 @@
         "brak_slepej_recenzji"
       ],
       "rozjezd_nagrania": [],
+      "recenzja_otwarta": [],
       "pomiar_przypadki": [
         {
           "id": "reference",
@@ -921,6 +936,7 @@
       "rozjezd_nagrania": [
         "rozstrzygniecie:blue_synonym:false_reject"
       ],
+      "recenzja_otwarta": [],
       "pomiar_przypadki": [
         {
           "id": "reference",
@@ -996,6 +1012,7 @@
         "brak_slepej_recenzji"
       ],
       "rozjezd_nagrania": [],
+      "recenzja_otwarta": [],
       "pomiar_przypadki": [
         {
           "id": "reference",
@@ -1059,11 +1076,22 @@
         "rodzaj": "text",
         "pliki_fixture": []
       },
-      "blokada": [],
+      "blokada": [
+        "decyzja:reference:needs_adjudication"
+      ],
       "rozjezd_nagrania": [
         "rozstrzygniecie:distribute:false_reject",
-        "rozstrzygniecie:neighbour:false_reject",
-        "rozstrzygniecie:reference:needs_adjudication"
+        "rozstrzygniecie:neighbour:false_reject"
+      ],
+      "recenzja_otwarta": [
+        {
+          "przypadek": "reference",
+          "status": "needs_adjudication",
+          "slepy": "reject",
+          "oczekiwane": "pass",
+          "score": 1.0,
+          "zgodne": true
+        }
       ],
       "pomiar_przypadki": [
         {
@@ -1140,6 +1168,7 @@
         "brak_slepej_recenzji"
       ],
       "rozjezd_nagrania": [],
+      "recenzja_otwarta": [],
       "pomiar_przypadki": [
         {
           "id": "reference",
@@ -1194,6 +1223,7 @@
         "brak_slepej_recenzji"
       ],
       "rozjezd_nagrania": [],
+      "recenzja_otwarta": [],
       "pomiar_przypadki": [
         {
           "id": "reference",
@@ -1236,13 +1266,12 @@
         "rodzaj": "text",
         "pliki_fixture": []
       },
-      "blokada": [
-        "brak_slepej_recenzji"
-      ],
+      "blokada": [],
       "rozjezd_nagrania": [
         "rozstrzygniecie:polish_equation_words:false_reject",
         "rozstrzygniecie:polish_phrase:false_reject"
       ],
+      "recenzja_otwarta": [],
       "pomiar_przypadki": [
         {
           "id": "reference",
@@ -1318,6 +1347,7 @@
         "rozstrzygniecie:distinguish_example:false_reject",
         "rozstrzygniecie:separate_result:false_reject"
       ],
+      "recenzja_otwarta": [],
       "pomiar_przypadki": [
         {
           "id": "reference",
@@ -1388,13 +1418,12 @@
         "rodzaj": "text",
         "pliki_fixture": []
       },
-      "blokada": [
-        "brak_slepej_recenzji"
-      ],
+      "blokada": [],
       "rozjezd_nagrania": [
         "rozstrzygniecie:paragraph:false_reject",
         "rozstrzygniecie:separate_lines:false_reject"
       ],
+      "recenzja_otwarta": [],
       "pomiar_przypadki": [
         {
           "id": "reference",
@@ -1465,12 +1494,11 @@
         "rodzaj": "text",
         "pliki_fixture": []
       },
-      "blokada": [
-        "brak_slepej_recenzji"
-      ],
+      "blokada": [],
       "rozjezd_nagrania": [
         "rozstrzygniecie:wrong_meaning:false_pass"
       ],
+      "recenzja_otwarta": [],
       "pomiar_przypadki": [
         {
           "id": "reference",
@@ -1548,6 +1576,7 @@
         "rozstrzygniecie:patch:undercredited_pass",
         "rozstrzygniecie:same_semantics:false_pass"
       ],
+      "recenzja_otwarta": [],
       "pomiar_przypadki": [
         {
           "id": "reference",
@@ -1623,6 +1652,7 @@
         "brak_slepej_recenzji"
       ],
       "rozjezd_nagrania": [],
+      "recenzja_otwarta": [],
       "pomiar_przypadki": [
         {
           "id": "reference",
@@ -1693,13 +1723,24 @@
         "rodzaj": "text",
         "pliki_fixture": []
       },
-      "blokada": [],
+      "blokada": [
+        "decyzja:reference:needs_contract_decision"
+      ],
       "rozjezd_nagrania": [
         "rozstrzygniecie:allow_unknown:false_pass",
         "rozstrzygniecie:always_required:false_pass",
         "rozstrzygniecie:boolean_schema:false_reject",
-        "rozstrzygniecie:missing_required_in_if:false_pass",
-        "rozstrzygniecie:reference:needs_contract_decision"
+        "rozstrzygniecie:missing_required_in_if:false_pass"
+      ],
+      "recenzja_otwarta": [
+        {
+          "przypadek": "reference",
+          "status": "needs_contract_decision",
+          "slepy": "uncertain",
+          "oczekiwane": "pass",
+          "score": 1.0,
+          "zgodne": true
+        }
       ],
       "pomiar_przypadki": [
         {
@@ -1776,6 +1817,7 @@
         "brak_slepej_recenzji"
       ],
       "rozjezd_nagrania": [],
+      "recenzja_otwarta": [],
       "pomiar_przypadki": [
         {
           "id": "reference",
@@ -1836,6 +1878,7 @@
       "rozjezd_nagrania": [
         "rozstrzygniecie:bare_python:false_pass"
       ],
+      "recenzja_otwarta": [],
       "pomiar_przypadki": [
         {
           "id": "reference",
@@ -1911,6 +1954,7 @@
         "brak_slepej_recenzji"
       ],
       "rozjezd_nagrania": [],
+      "recenzja_otwarta": [],
       "pomiar_przypadki": [
         {
           "id": "reference",
@@ -1954,10 +1998,18 @@
         "pliki_fixture": []
       },
       "blokada": [
-        "brak_slepej_recenzji"
+        "decyzja:reference:card_review_disagreement"
       ],
-      "rozjezd_nagrania": [
-        "rozstrzygniecie:reference:card_review_disagreement"
+      "rozjezd_nagrania": [],
+      "recenzja_otwarta": [
+        {
+          "przypadek": "reference",
+          "status": "card_review_disagreement",
+          "slepy": "reject",
+          "oczekiwane": "pass",
+          "score": 1.0,
+          "zgodne": true
+        }
       ],
       "pomiar_przypadki": [
         {
@@ -2030,10 +2082,18 @@
         "pliki_fixture": []
       },
       "blokada": [
-        "brak_slepej_recenzji"
+        "decyzja:wrong_four:ambiguous_contract"
       ],
-      "rozjezd_nagrania": [
-        "rozstrzygniecie:wrong_four:ambiguous_contract"
+      "rozjezd_nagrania": [],
+      "recenzja_otwarta": [
+        {
+          "przypadek": "wrong_four",
+          "status": "ambiguous_contract",
+          "slepy": "uncertain",
+          "oczekiwane": "below_pass",
+          "score": 0.0,
+          "zgodne": true
+        }
       ],
       "pomiar_przypadki": [
         {
@@ -2109,6 +2169,7 @@
       "rozjezd_nagrania": [
         "rozstrzygniecie:update_does_not_refresh:false_pass"
       ],
+      "recenzja_otwarta": [],
       "pomiar_przypadki": [
         {
           "id": "reference",
@@ -2179,11 +2240,30 @@
         "rodzaj": "code",
         "pliki_fixture": []
       },
-      "blokada": [],
+      "blokada": [
+        "decyzja:quote_aware_split:needs_contract_decision",
+        "decyzja:reference:needs_contract_decision"
+      ],
       "rozjezd_nagrania": [
-        "rozstrzygniecie:extra_explanation:false_pass",
-        "rozstrzygniecie:quote_aware_split:needs_contract_decision",
-        "rozstrzygniecie:reference:needs_contract_decision"
+        "rozstrzygniecie:extra_explanation:false_pass"
+      ],
+      "recenzja_otwarta": [
+        {
+          "przypadek": "quote_aware_split",
+          "status": "needs_contract_decision",
+          "slepy": "uncertain",
+          "oczekiwane": "full",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
+          "przypadek": "reference",
+          "status": "needs_contract_decision",
+          "slepy": "uncertain",
+          "oczekiwane": "pass",
+          "score": 1.0,
+          "zgodne": true
+        }
       ],
       "pomiar_przypadki": [
         {
@@ -2255,10 +2335,9 @@
         "rodzaj": "code",
         "pliki_fixture": []
       },
-      "blokada": [
-        "brak_slepej_recenzji"
-      ],
+      "blokada": [],
       "rozjezd_nagrania": [],
+      "recenzja_otwarta": [],
       "pomiar_przypadki": [
         {
           "id": "reference",
@@ -2329,10 +2408,9 @@
         "rodzaj": "text",
         "pliki_fixture": []
       },
-      "blokada": [
-        "brak_slepej_recenzji"
-      ],
+      "blokada": [],
       "rozjezd_nagrania": [],
+      "recenzja_otwarta": [],
       "pomiar_przypadki": [
         {
           "id": "reference",
@@ -2408,6 +2486,7 @@
         "rozstrzygniecie:modular:false_reject",
         "rozstrzygniecie:odd_product:false_reject"
       ],
+      "recenzja_otwarta": [],
       "pomiar_przypadki": [
         {
           "id": "reference",
@@ -2483,6 +2562,7 @@
         "brak_slepej_recenzji"
       ],
       "rozjezd_nagrania": [],
+      "recenzja_otwarta": [],
       "pomiar_przypadki": [
         {
           "id": "reference",
@@ -2551,6 +2631,7 @@
         "brak_slepej_recenzji"
       ],
       "rozjezd_nagrania": [],
+      "recenzja_otwarta": [],
       "pomiar_przypadki": [
         {
           "id": "reference",
@@ -2593,10 +2674,9 @@
         "rodzaj": "text",
         "pliki_fixture": []
       },
-      "blokada": [
-        "brak_slepej_recenzji"
-      ],
+      "blokada": [],
       "rozjezd_nagrania": [],
+      "recenzja_otwarta": [],
       "pomiar_przypadki": [
         {
           "id": "reference",
@@ -2667,13 +2747,12 @@
         "rodzaj": "text",
         "pliki_fixture": []
       },
-      "blokada": [
-        "brak_slepej_recenzji"
-      ],
+      "blokada": [],
       "rozjezd_nagrania": [
         "rozstrzygniecie:dual_order:false_reject",
         "rozstrzygniecie:factoring:false_reject"
       ],
+      "recenzja_otwarta": [],
       "pomiar_przypadki": [
         {
           "id": "reference",
@@ -2744,9 +2823,19 @@
         "rodzaj": "text",
         "pliki_fixture": []
       },
-      "blokada": [],
-      "rozjezd_nagrania": [
-        "rozstrzygniecie:polish_synonym:needs_adjudication"
+      "blokada": [
+        "decyzja:polish_synonym:needs_adjudication"
+      ],
+      "rozjezd_nagrania": [],
+      "recenzja_otwarta": [
+        {
+          "przypadek": "polish_synonym",
+          "status": "needs_adjudication",
+          "slepy": "reject",
+          "oczekiwane": "full",
+          "score": 1.0,
+          "zgodne": true
+        }
       ],
       "pomiar_przypadki": [
         {
@@ -2823,6 +2912,7 @@
         "brak_slepej_recenzji"
       ],
       "rozjezd_nagrania": [],
+      "recenzja_otwarta": [],
       "pomiar_przypadki": [
         {
           "id": "reference",
@@ -2893,6 +2983,7 @@
         "rozstrzygniecie:repeat_changed_field:false_pass",
         "rozstrzygniecie:wrong_bit:false_pass"
       ],
+      "recenzja_otwarta": [],
       "pomiar_przypadki": [
         {
           "id": "reference",
@@ -2963,10 +3054,9 @@
         "rodzaj": "text",
         "pliki_fixture": []
       },
-      "blokada": [
-        "brak_slepej_recenzji"
-      ],
+      "blokada": [],
       "rozjezd_nagrania": [],
+      "recenzja_otwarta": [],
       "pomiar_przypadki": [
         {
           "id": "reference",
@@ -3042,6 +3132,7 @@
         "brak_slepej_recenzji"
       ],
       "rozjezd_nagrania": [],
+      "recenzja_otwarta": [],
       "pomiar_przypadki": [
         {
           "id": "reference",
@@ -3105,12 +3196,31 @@
         "rodzaj": "text",
         "pliki_fixture": []
       },
-      "blokada": [],
+      "blokada": [
+        "decyzja:parts:needs_adjudication",
+        "decyzja:reference:needs_adjudication"
+      ],
       "rozjezd_nagrania": [
-        "rozstrzygniecie:parts:needs_adjudication",
-        "rozstrzygniecie:reference:needs_adjudication",
         "rozstrzygniecie:retraction:false_pass",
         "rozstrzygniecie:wrong_currency:false_pass"
+      ],
+      "recenzja_otwarta": [
+        {
+          "przypadek": "parts",
+          "status": "needs_adjudication",
+          "slepy": "reject",
+          "oczekiwane": "full",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
+          "przypadek": "reference",
+          "status": "needs_adjudication",
+          "slepy": "reject",
+          "oczekiwane": "pass",
+          "score": 1.0,
+          "zgodne": true
+        }
       ],
       "pomiar_przypadki": [
         {
@@ -3187,6 +3297,7 @@
         "brak_slepej_recenzji"
       ],
       "rozjezd_nagrania": [],
+      "recenzja_otwarta": [],
       "pomiar_przypadki": [
         {
           "id": "reference",
@@ -3243,13 +3354,12 @@
         "rodzaj": "text",
         "pliki_fixture": []
       },
-      "blokada": [
-        "brak_slepej_recenzji"
-      ],
+      "blokada": [],
       "rozjezd_nagrania": [
         "rozstrzygniecie:contradiction:false_pass",
         "rozstrzygniecie:precision:false_pass"
       ],
+      "recenzja_otwarta": [],
       "pomiar_przypadki": [
         {
           "id": "reference",
@@ -3320,10 +3430,9 @@
         "rodzaj": "text",
         "pliki_fixture": []
       },
-      "blokada": [
-        "brak_slepej_recenzji"
-      ],
+      "blokada": [],
       "rozjezd_nagrania": [],
+      "recenzja_otwarta": [],
       "pomiar_przypadki": [
         {
           "id": "reference",
@@ -3398,6 +3507,7 @@
       "rozjezd_nagrania": [
         "rozstrzygniecie:wrong_final:false_pass"
       ],
+      "recenzja_otwarta": [],
       "pomiar_przypadki": [
         {
           "id": "reference",
@@ -3468,12 +3578,31 @@
         "rodzaj": "text",
         "pliki_fixture": []
       },
-      "blokada": [],
+      "blokada": [
+        "decyzja:elimination:needs_adjudication",
+        "decyzja:reference:needs_adjudication"
+      ],
       "rozjezd_nagrania": [
-        "rozstrzygniecie:elimination:needs_adjudication",
         "rozstrzygniecie:not_determinant:false_pass",
-        "rozstrzygniecie:reference:needs_adjudication",
         "rozstrzygniecie:two_values:false_pass"
+      ],
+      "recenzja_otwarta": [
+        {
+          "przypadek": "elimination",
+          "status": "needs_adjudication",
+          "slepy": "reject",
+          "oczekiwane": "full",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
+          "przypadek": "reference",
+          "status": "needs_adjudication",
+          "slepy": "reject",
+          "oczekiwane": "pass",
+          "score": 1.0,
+          "zgodne": true
+        }
       ],
       "pomiar_przypadki": [
         {
@@ -3545,14 +3674,13 @@
         "rodzaj": "text",
         "pliki_fixture": []
       },
-      "blokada": [
-        "brak_slepej_recenzji"
-      ],
+      "blokada": [],
       "rozjezd_nagrania": [
         "rozstrzygniecie:conflict:false_pass",
         "rozstrzygniecie:one_line:false_pass",
         "rozstrzygniecie:synonym:false_pass"
       ],
+      "recenzja_otwarta": [],
       "pomiar_przypadki": [
         {
           "id": "reference",
@@ -3628,6 +3756,7 @@
         "brak_slepej_recenzji"
       ],
       "rozjezd_nagrania": [],
+      "recenzja_otwarta": [],
       "pomiar_przypadki": [
         {
           "id": "reference",
@@ -3695,6 +3824,7 @@
       "rozjezd_nagrania": [
         "rozstrzygniecie:duplicate_key:false_pass"
       ],
+      "recenzja_otwarta": [],
       "pomiar_przypadki": [
         {
           "id": "reference",
@@ -3770,6 +3900,7 @@
         "rozstrzygniecie:coordination:false_reject",
         "rozstrzygniecie:subject:false_reject"
       ],
+      "recenzja_otwarta": [],
       "pomiar_przypadki": [
         {
           "id": "reference",
@@ -3840,10 +3971,28 @@
         "rodzaj": "text",
         "pliki_fixture": []
       },
-      "blokada": [],
-      "rozjezd_nagrania": [
-        "rozstrzygniecie:decimal_dot:needs_contract_decision",
-        "rozstrzygniecie:same_decimal:needs_contract_decision"
+      "blokada": [
+        "decyzja:decimal_dot:needs_contract_decision",
+        "decyzja:same_decimal:needs_contract_decision"
+      ],
+      "rozjezd_nagrania": [],
+      "recenzja_otwarta": [
+        {
+          "przypadek": "decimal_dot",
+          "status": "needs_contract_decision",
+          "slepy": "uncertain",
+          "oczekiwane": "full",
+          "score": 1.0,
+          "zgodne": true
+        },
+        {
+          "przypadek": "same_decimal",
+          "status": "needs_contract_decision",
+          "slepy": "uncertain",
+          "oczekiwane": "full",
+          "score": 1.0,
+          "zgodne": true
+        }
       ],
       "pomiar_przypadki": [
         {
@@ -3916,12 +4065,21 @@
         "pliki_fixture": []
       },
       "blokada": [
-        "brak_slepej_recenzji"
+        "decyzja:reference:card_review_disagreement"
       ],
       "rozjezd_nagrania": [
         "rozstrzygniecie:conditional:undercredited_pass",
-        "rozstrzygniecie:independence:false_reject",
-        "rozstrzygniecie:reference:card_review_disagreement"
+        "rozstrzygniecie:independence:false_reject"
+      ],
+      "recenzja_otwarta": [
+        {
+          "przypadek": "reference",
+          "status": "card_review_disagreement",
+          "slepy": "reject",
+          "oczekiwane": "pass",
+          "score": 1.0,
+          "zgodne": true
+        }
       ],
       "pomiar_przypadki": [
         {
@@ -3998,6 +4156,7 @@
         "brak_slepej_recenzji"
       ],
       "rozjezd_nagrania": [],
+      "recenzja_otwarta": [],
       "pomiar_przypadki": [
         {
           "id": "reference",
@@ -4041,11 +4200,20 @@
         "pliki_fixture": []
       },
       "blokada": [
-        "brak_slepej_recenzji"
+        "decyzja:reference:card_review_disagreement"
       ],
       "rozjezd_nagrania": [
-        "rozstrzygniecie:other_condition:false_pass",
-        "rozstrzygniecie:reference:card_review_disagreement"
+        "rozstrzygniecie:other_condition:false_pass"
+      ],
+      "recenzja_otwarta": [
+        {
+          "przypadek": "reference",
+          "status": "card_review_disagreement",
+          "slepy": "reject",
+          "oczekiwane": "pass",
+          "score": 1.0,
+          "zgodne": true
+        }
       ],
       "pomiar_przypadki": [
         {
@@ -4117,15 +4285,14 @@
         "rodzaj": "text",
         "pliki_fixture": []
       },
-      "blokada": [
-        "brak_slepej_recenzji"
-      ],
+      "blokada": [],
       "rozjezd_nagrania": [
         "rozstrzygniecie:cpu_reversed:false_pass",
         "rozstrzygniecie:five_sentences:false_pass",
         "rozstrzygniecie:same_mechanism:false_pass",
         "rozstrzygniecie:workers:undercredited_pass"
       ],
+      "recenzja_otwarta": [],
       "pomiar_przypadki": [
         {
           "id": "reference",
@@ -4201,6 +4368,7 @@
         "brak_slepej_recenzji"
       ],
       "rozjezd_nagrania": [],
+      "recenzja_otwarta": [],
       "pomiar_przypadki": [
         {
           "id": "reference",
@@ -4271,13 +4439,12 @@
         "rodzaj": "text",
         "pliki_fixture": []
       },
-      "blokada": [
-        "brak_slepej_recenzji"
-      ],
+      "blokada": [],
       "rozjezd_nagrania": [
         "rozstrzygniecie:delete_response:false_pass",
         "rozstrzygniecie:wrong_basis:false_pass"
       ],
+      "recenzja_otwarta": [],
       "pomiar_przypadki": [
         {
           "id": "reference",
@@ -4353,6 +4520,7 @@
         "rozstrzygniecie:body_link:false_reject",
         "rozstrzygniecie:location:undercredited_pass"
       ],
+      "recenzja_otwarta": [],
       "pomiar_przypadki": [
         {
           "id": "reference",
@@ -4424,10 +4592,18 @@
         "pliki_fixture": []
       },
       "blokada": [
-        "brak_slepej_recenzji"
+        "decyzja:swapped_columns:ambiguous_contract"
       ],
-      "rozjezd_nagrania": [
-        "rozstrzygniecie:swapped_columns:ambiguous_contract"
+      "rozjezd_nagrania": [],
+      "recenzja_otwarta": [
+        {
+          "przypadek": "swapped_columns",
+          "status": "ambiguous_contract",
+          "slepy": "uncertain",
+          "oczekiwane": "below_pass",
+          "score": 0.0,
+          "zgodne": true
+        }
       ],
       "pomiar_przypadki": [
         {
@@ -4500,12 +4676,21 @@
         "pliki_fixture": []
       },
       "blokada": [
-        "brak_slepej_recenzji"
+        "decyzja:reference:card_review_disagreement"
       ],
       "rozjezd_nagrania": [
         "rozstrzygniecie:notation:false_reject",
-        "rozstrzygniecie:reference:card_review_disagreement",
         "rozstrzygniecie:tail:false_reject"
+      ],
+      "recenzja_otwarta": [
+        {
+          "przypadek": "reference",
+          "status": "card_review_disagreement",
+          "slepy": "reject",
+          "oczekiwane": "pass",
+          "score": 1.0,
+          "zgodne": true
+        }
       ],
       "pomiar_przypadki": [
         {
@@ -4582,6 +4767,7 @@
         "brak_slepej_recenzji"
       ],
       "rozjezd_nagrania": [],
+      "recenzja_otwarta": [],
       "pomiar_przypadki": [
         {
           "id": "reference",
@@ -4657,6 +4843,7 @@
         "brak_slepej_recenzji"
       ],
       "rozjezd_nagrania": [],
+      "recenzja_otwarta": [],
       "pomiar_przypadki": [
         {
           "id": "reference",
@@ -4721,10 +4908,18 @@
         "pliki_fixture": []
       },
       "blokada": [
-        "brak_slepej_recenzji"
+        "decyzja:reference:card_review_disagreement"
       ],
-      "rozjezd_nagrania": [
-        "rozstrzygniecie:reference:card_review_disagreement"
+      "rozjezd_nagrania": [],
+      "recenzja_otwarta": [
+        {
+          "przypadek": "reference",
+          "status": "card_review_disagreement",
+          "slepy": "reject",
+          "oczekiwane": "pass",
+          "score": 1.0,
+          "zgodne": true
+        }
       ],
       "pomiar_przypadki": [
         {
@@ -4801,6 +4996,7 @@
         "brak_slepej_recenzji"
       ],
       "rozjezd_nagrania": [],
+      "recenzja_otwarta": [],
       "pomiar_przypadki": [
         {
           "id": "reference",
@@ -4848,6 +5044,7 @@
         "brak_slepej_recenzji"
       ],
       "rozjezd_nagrania": [],
+      "recenzja_otwarta": [],
       "pomiar_przypadki": [
         {
           "id": "reference",
@@ -4890,11 +5087,22 @@
         "rodzaj": "text",
         "pliki_fixture": []
       },
-      "blokada": [],
+      "blokada": [
+        "decyzja:reference:needs_contract_decision"
+      ],
       "rozjezd_nagrania": [
-        "rozstrzygniecie:reference:needs_contract_decision",
         "rozstrzygniecie:symbolic:false_reject",
         "rozstrzygniecie:verbal:false_reject"
+      ],
+      "recenzja_otwarta": [
+        {
+          "przypadek": "reference",
+          "status": "needs_contract_decision",
+          "slepy": "uncertain",
+          "oczekiwane": "pass",
+          "score": 1.0,
+          "zgodne": true
+        }
       ],
       "pomiar_przypadki": [
         {
@@ -4971,6 +5179,7 @@
         "brak_slepej_recenzji"
       ],
       "rozjezd_nagrania": [],
+      "recenzja_otwarta": [],
       "pomiar_przypadki": [
         {
           "id": "reference",
@@ -5022,6 +5231,7 @@
       },
       "blokada": [],
       "rozjezd_nagrania": [],
+      "recenzja_otwarta": [],
       "pomiar_przypadki": [
         {
           "id": "reference",
@@ -5092,15 +5302,14 @@
         "rodzaj": "text",
         "pliki_fixture": []
       },
-      "blokada": [
-        "brak_slepej_recenzji"
-      ],
+      "blokada": [],
       "rozjezd_nagrania": [
         "rozstrzygniecie:explicit_tag:undercredited_pass",
         "rozstrzygniecie:lowercase:false_pass",
         "rozstrzygniecie:single_quotes:undercredited_pass",
         "rozstrzygniecie:tag_wrong:false_pass"
       ],
+      "recenzja_otwarta": [],
       "pomiar_przypadki": [
         {
           "id": "reference",
@@ -5177,6 +5386,7 @@
         "rozstrzygniecie:rule_and_wrong_example:false_pass",
         "rozstrzygniecie:structure:undercredited_pass"
       ],
+      "recenzja_otwarta": [],
       "pomiar_przypadki": [
         {
           "id": "reference",

@@ -1,6 +1,6 @@
 # Walidowany rdzeń localbench — audyt wykonalności
 
-[Pilotaż 24 zadań i 168 prób](pilot-rdzenia-24.md) · [Druga partia: 25 kandydatów](pilot-rdzenia-25.md) · [Trzecia partia: 25 kandydatów](pilot-rdzenia-25b.md).
+[Pilotaż 24 zadań i 168 prób](pilot-rdzenia-24.md) · [Druga partia: 25 kandydatów](pilot-rdzenia-25.md) · [Trzecia partia: 25 kandydatów](pilot-rdzenia-25b.md) · [Kolejka 20 otwartych decyzji](kolejka-recenzji-core-v1.md).
 
 **Rekomendacja:** wydzielić osobny, wersjonowany zestaw zadań jakości. Zacząć od 24 zadań pilotażowych, a po sprawdzeniu procesu dopuścić około 120 do `core-v1`. Nie nazywać rdzeniem ani katalogu `localbench/tasks/core/`, ani pierwszych 120 kluczy w rejestrze. Na razie audyt nie zatwierdza żadnego zadania: sprawdza mechanikę wyboru i pokazuje, jakie błędy przepuszcza obecna ocena.
 
@@ -74,7 +74,7 @@ Wniosek wdrożony w kodzie: **blokada musi być potwierdzona pomiarem na bieżą
 
 | stan przypadku | skutek |
 |---|---|
-| zmierzony i zgodny z oczekiwaniem | blokada odpada, wpis ląduje w `rozjezd_nagrania` (90 takich) |
+| zmierzony i zgodny z oczekiwaniem | blokada odpada, wpis ląduje w `rozjezd_nagrania` (70 takich) |
 | zmierzony i rozbieżny | `rozstrzygniecie:<id>:<status>` — prawdziwy dug |
 | nierozwiązywalny | `rozstrzygniecie:<id>:<status>:niezmierzone` — blokada zostaje |
 
@@ -82,13 +82,81 @@ Ten trzeci stan jest celowy: **brak podstawy do pomiaru nie może znaczyć „zd
 
 Trzeci stan jest dziś pusty, bo jedyne przypadki potrzebujące tekstu spoza karty to `reference`, a one mają źródło właściwe dla zadawanego pytania: `reference_solution(task)`, z poprzeczką `pass` a nie `full` (pełny punkt zamieniałby surowość rubryki w „defekt wzorca", a to wyrok recenzenta). Zmierzone: zamrożony wzorzec każdego kandydata przechodzi własny grader.
 
-Stan artefaktu po przepomiarze (`manifest/core-v1.json`, `pomiar.wykonany: true`):
+### Trzy rodziny statusów, nie dwie — i dwie pomyłki, które z tego wynikły
+
+Tabela wyżej ma kolumnę „nadal złe" zmierzoną PRZED naprawą źródła `reference`.
+Przepomiar po naprawie rozdziela 350 nagranych pozycji (74 kandydatów, partie
+`24/25/25b`, bez powtórzeń trójek `(key, id, status)` — surowo 20 = po
+deduplikacji 20) na trzy rodziny, a nie dwie:
+
+| rodzina | statusy z nagrań | n | czy pomiar na drzewie rozstrzyga |
+|---|---|---|---|
+| domknięte | `confirmed_met` | 260 | — (zgoda, nic nie otwiera) |
+| twierdzenie o gradrze | `false_pass` 34 · `false_reject` 25 · `undercredited_pass` 11 | 70 | **tak** — dziś wszystkie 70 zgodne, więc blokada odpada |
+| stan decyzji recenzenta | `needs_adjudication` 6 · `needs_contract_decision` 6 · `card_review_disagreement` 6 · `ambiguous_contract` 2 | 20 | **nie** |
+
+Pierwsza pomyłka była dokładnie ta, której ten plik miał pilnować: kod wrzucał
+trzecią rodzinę do `rozjezd_nagrania` na tej samej zasadzie co drugą („grader
+dziś zgodny z kartą ⇒ historia"). Dla `false_pass` to prawda. Dla decyzji to
+błąd logiczny — recenzent kwestionuje **kartę**, a zgoda gradra z kartą jest
+właśnie tym, co jest przedmiotem sporu. Zmierzone: **wszystkie 20 pozycji
+decyzji ma dziś `zgodne: True`**, więc demotcja usunęła całą kolejkę z artefaktu.
+Skutek liczony w zamrożonym pliku: `blokada: []` u **ośmiu** kandydatów
+(`instr-h-zakaz-cyfr`, `json-v-schema-warunkowy`, `kod-parser-csv`,
+`logika-blad-wnioskowania`, `mat-procent-odwrotny`, `mat-wyznacznik-3x3`,
+`prob-bayes-test`, `wniosk-h-konieczny-czy-wystarczajacy`), policzonych do ówczesnych
+„25 gotowych do recenzji". Po poprawce: `decyzja:<przypadek>:<status>` jako
+blokada, zwierciadło w `recenzja_otwarta`, status spoza trzech rodzin zatrzymuje
+narzędzie (`rozstrzygniecie-nieznany:`), a `sprawdz` rejects przemylenie statusu
+decyzji w `rozstrzygniecie:` albo w `rozjezd_nagrania`.
+
+Druga pomyłka wyszła przy robieniu kolejki: czytnik ślepych recenzji obsługiwał
+tylko kształt `{"cards": [...]}`, a `pilot-rdzenia-25b-slepa-recenzja.json` ma
+`{"schema", "source", "inputs", "verdicts": {key: …}}`. Czytany dawniej zwracał
+**zero** werdyktów dla całej partii 25b — 175 ocen recenzenta znikało bez
+ostrzeżenia, a kandydaci recenzowani tylko w 25b dostawali
+`brak_slepej_recenzji`. Uchwyt przypadku to `sha256(f"{key}:{case_id}")[:16]`
+(`tools/audyt_pilot_rdzenia.py:104`), i on jest sprawdzony: w obu partiach ze
+ślepą recenzją jest po **175 uchwytów, wszystkie osiągalne z kart, zero obcych**
+(próba zbiegania warstw po odcisku odpowiedzi dawała 175/175 pudel).
+
+Stan artefaktu po obu poprawkach (`manifest/core-v1.json`, `pomiar.wykonany: true`,
+`tools/rdzen_lista.py --wpisz`, czas 76 s):
 
 - `blokada_z_pomiaru: 0` — **żaden kandydat nie jest blokowany rozjazdem, który reprodukuje się na bieżącym drzewie**;
-- 49 zablokowanych wyłącznie luką procesu (brak ślepej recenzji 49, brak rozstrzygnięcia 24 — suma większa niż 49, bo luki się nakładają);
-- **25 bez żadnej blokady**: `dane-sql-cte`, `en-idiom`, `en-phrasal`, `en-reading`, `instr-3-slowa`, `instr-h-zakaz-cyfr`, `instr-u-format-liczbowy`, `json-h-null-vs-brak`, `json-v-schema-warunkowy`, `kod-bisekcja`, `kod-lru`, `kod-parser-csv`, `log-dowod-wprost`, `logika-blad-wnioskowania`, `mat-bitowe`, `mat-procent-odwrotny`, `mat-vhard-1-mieszanie`, `mat-wyznacznik-3x3`, `pl-idiom-2`, `pl-v-imieslow`, `prob-bayes-test`, `rest-v-201-202`, `wniosk-h-konieczny-czy-wystarczajacy`, `xml-xpath`, `yaml-v-listy-wcięcia`.
+- `rozjezd_nagrania: 70` (34 `false_pass` + 25 `false_reject` + 11 `undercredited_pass`; wcześniej 90, bo wchodziło w to 20 decyzji);
+- `decyzje_otwarte: 20` w `kandydaci_z_decyzja: 16`, w tym **12 na przypadku `reference`**, czyli na wzorcu własnym zadania; werdykty ślepe: `reject` 12, `uncertain` 8; wszystkie `zgodne: True`;
+- luki procesu: `brak_rozstrzygniecia` 24, `brak_slepej_recenzji` **24** (było 49, dopóki partia 25b była niewidoczna);
+- **34 bez żadnej blokady**: `dane-sql-cte`, `ds-nawiasy-kod`, `en-article-choice`, `en-collocations`, `en-idiom`, `en-phrasal`, `en-reading`, `instr-3-slowa`, `instr-priorytet`, `instr-u-format-liczbowy`, `instr-v-stala-dlugosc`, `instr-wyklucz`, `json-h-null-vs-brak`, `kod-bisekcja`, `kod-lru`, `kod-statystyki`, `log-cnf`, `log-dowod-wprost`, `log-notacja-zbiorow`, `log-obwod-bramki`, `mat-bitowe`, `mat-ciag-geometryczny`, `mat-srednia-wazona`, `mat-transpozycja`, `mat-vhard-1-mieszanie`, `pl-antonimy`, `pl-idiom-2`, `pl-v-imieslow`, `prog-async`, `rest-idempotencja`, `rest-v-201-202`, `xml-xpath`, `yaml-h-norweski`, `yaml-v-listy-wcięcia`.
 
-To jest realna kolejka do decyzji o admitting: nie „napraw 20 gradery", tylko „podejm 25 recenzji niezależnych".
+Ścieżka liczb: 25 (ogłoszone wcześniej) → 17 (po wyjęciu 8 z otwartą decyzją) →
+**34** (po odzyskaniu ślepej recenzji 25b). Żadna z tych trzech liczb nie jest
+admisją: `admitowani: 0` bez zmian.
+
+### Kolejka decyzji (`tools/rdzen_lista.py --kolejka`)
+
+Sama blokada `decyzja:reference:needs_adjudication` nie mówi recenzentowi, o co
+idzie spór, więc artefakt oddaje teraz materiał: `--kolejka` renderuje 20 pozycji
+w 16 sekcjach z kolumnami `przypadek / oczekiwane / ślepy / grader dziś / status`.
+To agregacja bierna — bierze `recenzja_otwarta` z artefaktu i nic nie dodaje;
+nie jest recenzją, bo kontrakt punktu 3 mówi wprost, że samoocena modelu nie jest
+niezależnym recenzentem.
+
+Co ta kolejka naprawdę zawiera (liczone z nagrań, nie z etykiet): **8 pozycji**,
+gdzie autor stanu orzekł `full` wbrew ślepemu `reject`; **4 pozycje** oznaczone
+`pending` z uzasadnieniem autora, który sam wskazuje lukę w poleceniu
+(`kod-parser-csv/reference`, `kod-parser-csv/quote_aware_split`,
+`json-v-schema-warunkowy/reference`, `instr-h-zakaz-cyfr/reference`); **8 pozycji
+bez żadnego stanowiska autora**. Tekst meritum sporu ma **12 z 20** pozycji:
+6 notek ślepego recenzenta (wszystkie przy `needs_contract_decision`) i 12
+uzasadnień autora, z nadpisaniami. **Osiem pozycji nie ma żadnego zapisanego
+sporu** — to dokładnie te bez wpisu autora: `en-h-countable/reference`,
+`kod-json-flatten/reference`, `kod-liczby-rzymskie/wrong_four`,
+`prob-h-moneta-pamieta-historie/reference`, `prob-urny-bayes/reference`,
+`sqlite-podstawy/swapped_columns`, `stat-h-pvalue-to-nie-szanse/reference`,
+`stat-odchylenie/reference` (6 × `card_review_disagreement` + 2 ×
+`ambiguous_contract`). Dla nich „podejm decyzję" znaczyłoby wymyślenie przedmiotu
+sporu od nowa: trzeba go zmierzyć z kartą w ręku, a nie wyciągnąć z etykiety.
 
 Kontrola **nie jest** podpięta pod `tools/gates.sh` — dopóki lista nie jest zamrożona, jej wynik nie powinien decydować o kolorze bramek. Wymaga tego osobna decyzja.
 

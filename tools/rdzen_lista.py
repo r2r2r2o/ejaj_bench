@@ -24,6 +24,14 @@ recenzja), NIE z heurystyki po rejestrze. Dopuszczenie (`admitowani`) wymaga
 recenzji niezależnej zgodnie z pkt 3 planu — ta lista tego nie stwierdza, więc
 `admitowani` pozostaje pusty, a `status` to `kandydaci`. Walidator pilnuje, żeby
 `zamrozona` nie mogła być ogłoszona przy pustej liście.
+
+Statusy z nagrań rozstrzygnięć są rozłączane na trzy rodziny, bo nie są tym samym:
+`confirmed_met` domyka wpis, `false_pass` / `false_reject` / `undercredited_pass`
+twierdzą coś o gradrze i tylko te rozstrzyga pomiar na tym drzewie, a
+`needs_adjudication` / `needs_contract_decision` / `card_review_disagreement` /
+`ambiguous_contract` są stanem decyzji — pomiar ich nie obala (gradr daje 1,000
+właśnie dlatego, że rubryka jest tak napisana, jak ją kwestionuje recenzent), więc
+blokują etykietą `decyzja:` i są pokazane recenzentowi w `recenzja_otwarta`.
 """
 from __future__ import annotations
 
@@ -51,6 +59,25 @@ SCHEMA = "localbench-core-membership-v1"
 # że rubryka nadal myli się na zamrożonej odpowiedzi.
 DOMKNIETE = frozenset({"confirmed_met"})
 
+# Statusy spoza `DOMKNIETE` to nie jest jedna rodzina. Myliłem je ze sobą i artefakt
+# kłamał: wszystkie 20 stanów decyzji lądowało w `rozjezd_nagrania` jako „historia”,
+# a 8 kandydatów miało `blokada: []`, czyli było liczonych do `gotowi_do_recenzji`.
+#
+# `OBRALNE_Z_POMIARU` — status twierdzi coś o gradrze na zamrożonej odpowiedzi, więc
+# rozstrzyga go bieg: dzisiejszy wyrok zgodny z oczekiwaniem znaczy, że nagranie
+# opisywało dawne drzewo. Zmierzone: wszystkie 34 `false_pass`, 25 `false_reject` i
+# 11 `undercredited_pass` są na obecnym drzewie zgodne z oczekiwaniem.
+#
+# `DECYZJE` — status nie twierdzi NIC o gradrze. Mówi, że decyzja recenzenta nie
+# zapadła albo że recenzent i karta nie zgadzają się co do kontraktu. Pomiar go nie
+# obali i nie wolno go zdejmować biegiem: gradr wystawia 1,000 właśnie dlatego, że
+# rubryka jest napisana tak, jak ją kwestionuje recenzent. Zmierzone: wszystkich 20
+# takich statusów ma dziś `zgodne: True`, a 12 z 20 dotyczy samego wzorca
+# (`reference`) — więc zielony pomiar przy nich dowodziłby tylko, że nikt nie spojrzał.
+OBRALNE_Z_POMIARU = frozenset({"false_pass", "false_reject", "undercredited_pass"})
+DECYZJE = frozenset({"needs_adjudication", "needs_contract_decision",
+                     "card_review_disagreement", "ambiguous_contract"})
+
 
 def _h(text: str) -> str:
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
@@ -66,6 +93,31 @@ def _wejdz(node, szukany: str, wypl: list) -> None:
     elif isinstance(node, list):
         for wart in node:
             _wejdz(wart, szukany, wypl)
+
+
+def _werdykty_slepe(dane: dict) -> dict[str, dict]:
+    """Werdyty ślepego recenzenta pogrupowane po kluczu zadania.
+
+    Nagrania mają DWA kształty, oba prawdziwe i żaden nie jest błędem:
+    `pilot-rdzenia-25-slepa-recenzja.json` to `{"cards": [{"key", "full",
+    "reject", "uncertain", "notes"}]}`, a `pilot-rdzenia-25b-…json` to
+    `{"schema", "source", "inputs", "verdicts": {key: {full, reject,
+    uncertain}}}`. Czytanie wyłącznie `cards` (tak było) cicho pomijało całą
+    partię 25b — 175 werdyktów recenzenta znikało, a kandydaci z tej partii
+    dostawali `brak_slepej_recenzji`. Kształt nieznany zatrzymuje narzędzie.
+    """
+    if "cards" in dane:
+        wyj = {}
+        for karta in dane["cards"]:
+            klucz = karta.get("key")
+            if klucz:
+                wyj[klucz] = karta
+        return wyj
+    if "verdicts" in dane and isinstance(dane["verdicts"], dict):
+        return {k: v for k, v in dane["verdicts"].items() if isinstance(v, dict)}
+    raise SystemExit(
+        "nieznany kształt ślepej recenzji: "
+        f"{sorted(dane)[:6]} — wymagane `cards` albo `verdicts`")
 
 
 def _piloci() -> dict[str, dict]:
@@ -89,13 +141,26 @@ def _piloci() -> dict[str, dict]:
                 st.setdefault(klucz, {"pilote": set()}).setdefault("statusy", []).append(
                     (e.get("id"), e.get("status")))
 
-        rec = []
         for plik in sorted(AUDYTY.glob(f"{partia}-slepa-recenzja*.json")):
-            _wejdz(json.loads(plik.read_text(encoding="utf-8")), "full", rec)
-        for e in rec:
-            if e.get("key"):
-                st.setdefault(e["key"], {"pilote": set()})["recenzja"] = True
+            for klucz, werdykty in _werdykty_slepe(
+                    json.loads(plik.read_text(encoding="utf-8"))).items():
+                wpis = st.setdefault(klucz, {"pilote": set()})
+                wpis["recenzja"] = True
+                for werdykt in ("full", "reject", "uncertain"):
+                    for chwyt in werdykty.get(werdykt, []):
+                        wpis.setdefault("slepe", {})[chwyt] = werdykt
     return st
+
+
+def _chwyt(klucz: str, przypadek: str) -> str:
+    """Uchwyt przypadku w ślepej recenzji — receptura generatora kart, nie moja.
+
+    `tools/audyt_pilot_rdzenia.py:104` numeruje odpowiedzi `sha256(f"{key}:{id}")[:16]`
+    i sortuje je, żeby kolejność nie zdradzała oczekiwanej oceny. Odcisk odpowiedzi
+    (`odpowiedz_sha256`, też 16 hex) to INNA przestrzeń i nie da się nim zbiegać
+    warstw — zmierzone: 175/175 pudel, zanim to przeczytałem.
+    """
+    return hashlib.sha256(f"{klucz}:{przypadek}".encode("utf-8")).hexdigest()[:16]
 
 
 # ── pomiar: blokada musi być potwierdzona na obecnym drzewie ──────────────────
@@ -244,8 +309,35 @@ def zbuduj_liste(set_label: str, *, mierzyc: bool = True) -> dict:
         znane_id = {cid for cid, _st in statusy}
         blokady: list[str] = []
         z_nagrania: list[str] = []
+        otwarte_map: dict[tuple[str, str], dict] = {}
         for cid, st in statusy:
             if st in DOMKNIETE:
+                continue
+            # Stan decyzji NIE przechodzi przez pomiar (patrz komentarz przy
+            # `DECYZJE`): „zgodne: True” znaczy tu tylko, że gradr jest zgodny z
+            # kartą, a to właśnie jest pod recenzją. Etykieta `decyzja:` nie może
+            # więc trafić do `rozjezd_nagrania` i `sprawdz` jej nie obala.
+            if st in DECYZJE:
+                blokady.append(f"decyzja:{cid}:{st}")
+                # Kluczem jest (przypadek, status), bo to samo rozstrzygniecie bywa
+                # zapisane w kilku plikach partii — mapa, nie lista, zeby licznik
+                # `decyzje_otwarte` nie zależał od tego, ile razy coś przepisano.
+                otwarte_map[(cid, st)] = {
+                    "przypadek": cid,
+                    "status": st,
+                    "slepy": (pil[klucz].get("slepe") or {}).get(_chwyt(klucz, cid)),
+                    "oczekiwane": next((w.get("oczekiwane") for w in mierz
+                                        if w.get("id") == cid), None),
+                    "score": next((w.get("score") for w in mierz
+                                   if w.get("id") == cid), None),
+                    "zgodne": next((w.get("zgodne") for w in mierz
+                                    if w.get("id") == cid), None),
+                }
+                continue
+            if st not in OBRALNE_Z_POMIARU:
+                # Status spoza trzech znanych rodzin nie wolno przepuscic cicho —
+                # tak samo, jak nie przechodzi nieznany `kind` w `test_0607`.
+                blokady.append(f"rozstrzygniecie-nieznany:{st}")
                 continue
             # Trzy stany, nie dwa. Tylko „zmierzone i zgodne” zwalnia blokadę;
             # „nie zmierzone” (np. `reference`, gdzie karta trzyma prozę
@@ -288,6 +380,10 @@ def zbuduj_liste(set_label: str, *, mierzyc: bool = True) -> dict:
             "zaleznosci": _zaleznosci(zad),
             "blokada": sorted(set(blokady)),
             "rozjezd_nagrania": sorted(set(z_nagrania)),
+            # Druga strona tej samej monety: `blokada` mówi, że coś nie domknięte, a
+            # to pole pokazuje recenzentowi, CZEGO dotyczy i co na dany temat mówią
+            # obie warstwy — werdykt ślepej recenzji oraz dzisiezy pomiar.
+            "recenzja_otwarta": [otwarte_map[k] for k in sorted(otwarte_map)],
             "pomiar_przypadki": mierz,
         })
     return {
@@ -392,6 +488,36 @@ def sprawdz(lista: dict) -> tuple[list[str], list[str]]:
                 if case is not None and case.get("zgodne"):
                     bledy.append(f"{klucz}: blokada `{blokada}` obalona pomiarem "
                                  f"przypadku {czesci[1]!r}")
+
+        # Rodziny etykiet nie mogą się przenikać. Status decyzji wcisnięty w
+        # `rozstrzygniecie:` albo w `rozjezd_nagrania` znika przy pierwszym zielonym
+        # pomiarze — to dokładnie ten mechanizm, który ukrył 20 otwartych decyzji.
+        # Kontrola jest lokalna (na stringu), bo `sprawdz` nie doczytuje nagrań i nie
+        # może zależeć od artefaktu, którego uczciwość właśnie bada.
+        etykiety = list(wpis.get("blokada", []))
+        decyzje = {b.split(":")[1] for b in etykiety if b.startswith("decyzja:")}
+        for blokada in etykiety:
+            czesci = blokada.split(":")
+            if blokada.startswith("decyzja:") and len(czesci) != 3:
+                bledy.append(f"{klucz}: etykieta decyzji ma postać {blokada!r} "
+                             f"(oczekiwano `decyzja:<przypadek>:<status>`)")
+            elif czesci[0] in {"rozstrzygniecie", "pomiar"} and czesci[-1] in DECYZJE:
+                bledy.append(f"{klucz}: `{blokada}` to status decyzji — nie wolno go "
+                             f"zdejmować biegiem; ma etykietę `decyzja:`")
+        for rozj in wpis.get("rozjezd_nagrania", []):
+            if rozj.split(":")[-1] in DECYZJE:
+                bledy.append(f"{klucz}: decyzja recenzji `{rozj}` nie może leżeć "
+                             f"w `rozjezd_nagrania` jako obalona pomiarem")
+        otwarte = wpis.get("recenzja_otwarta") or []
+        if {o.get("przypadek") for o in otwarte} != decyzje:
+            bledy.append(f"{klucz}: `recenzja_otwarta` "
+                         f"{sorted(str(o.get('przypadek')) for o in otwarte)} nie pokrywa "
+                         f"sie z blokadami `decyzja:` {sorted(decyzje)}")
+        for o in otwarte:
+            if "slepy" not in o:
+                bledy.append(f"{klucz}: przypadek {o.get('przypadek')!r} w "
+                             f"`recenzja_otwarta` bez pola `slepy` (werdykt moze byc "
+                             f"`null` — jego brak nie moze)")
     if lista.get("rejestr_set_label") and lista["rejestr_set_label"] != biezacy_set:
         # Inna wersja rejestru nie jest błędem samym w sobie — lista może zamrażać
         # miniony zestaw. Zgłaszamy to jednak zawsze, bo ciche trzymanie starego
@@ -437,11 +563,78 @@ def podsumowanie(lista: dict) -> dict:
                                  for b in w.get("blokada", [])
                                  if b.startswith("pomiar:")),
         "rozjezd_nagrania": sum(len(w.get("rozjezd_nagrania", [])) for w in kandydaci),
+        # Dwie liczby, ktore trzeba czytac razem: `rozjezd_nagrania` to statusy
+        # obralne pomiarem (historia dawnej rubryki), `decyzje_otwarte` to stan
+        # recenzji, ktorego zaden bieg nie zdjema.
+        "decyzje_otwarte": sum(len(w.get("recenzja_otwarta", [])) for w in kandydaci),
+        "kandydaci_z_decyzja": sum(1 for w in kandydaci if w.get("recenzja_otwarta")),
         "pomiar_wykonany": lista.get("pomiar", {}).get("wykonany"),
         "powody_blokady": dict(sorted(powody.items(), key=lambda kv: (-kv[1], kv[0]))),
         "rejestr_set_label": lista.get("rejestr_set_label"),
         "polityka_oceny": lista.get("polityka_oceny"),
     }
+
+
+def kolejka_decyzji(lista: dict) -> list[dict]:
+    """Pozycje do decyzji recenzenta — bez gradów, z obu stranami sporu.
+
+    Bierna agregacja: bierze `recenzja_otwarta` z artefaktu niczego nie dodajac.
+    Nie jest to recenzja — kontrakt w `docs/walidacja-rdzenia.md` pkt 3 mowi wprost,
+    ze samoocena modelu nie jest niezaleznym recenzentem. To material, zeby decyzja
+    nie opierala sie na samej etykiecie statusu.
+    """
+    pozycje = []
+    for wpis in lista.get("kandydaci", []):
+        for o in wpis.get("recenzja_otwarta", []):
+            pozycje.append({
+                "klucz": wpis["klucz"],
+                "przypadek": o.get("przypadek"),
+                "status": o.get("status"),
+                "slepy_recenzent": o.get("slepy"),
+                "oczekiwane_z_karty": o.get("oczekiwane"),
+                "score_dzis": o.get("score"),
+                "wzorzec_sha256": wpis.get("wzorzec_sha256"),
+                "prompt_efektywny_sha256": wpis.get("prompt_efektywny_sha256"),
+                "pilote": wpis.get("pilote", []),
+            })
+    return sorted(pozycje, key=lambda p: (p["klucz"], str(p["przypadek"])))
+
+
+def renderuj_kolejke(pozycje: list[dict]) -> str:
+    """Markdown do odczytu przez recenzenta; jedna sekcja na kandydata."""
+    po_kluczu: dict[str, list[dict]] = {}
+    for p in pozycje:
+        po_kluczu.setdefault(p["klucz"], []).append(p)
+    linie = [
+        "# Kolejka decyzji `core-v1`",
+        "",
+        f"Pozycji: {len(pozycje)} w {len(po_kluczu)} kandydatach. Zródło: "
+        "`manifest/core-v1.json` → `recenzja_otwarta`; werdykt ślepy po uchwycie "
+        "`sha256(f\"{key}:{case_id}\")[:16]` (`tools/audyt_pilot_rdzenia.py:104`).",
+        "",
+        "Pomiar NIE zdejmuje tych pozycji: we wszystkich dzisiejszy grader jest "
+        "zgodny z kartą, a kartę właśnie kwestionuje recenzent.",
+        "",
+        "Kolumna `oczekiwane` to bariera, którą stosuje NARZĘDZIE: przypadek "
+        "`reference` jest mierzony przez `reference_solution(task)` z progiem "
+        "`pass`, a nie tekstem z karty (nagranie potrafi dla niego pisać "
+        "`expected: full`). Werdykt ślepy liczony uchwytem przypadku, więc nie "
+        "da się go pomylić z inną odpowiedzią tego samego zadania.",
+        "",
+    ]
+    for klucz in sorted(po_kluczu):
+        pozycje_klucza = po_kluczu[klucz]
+        linie += [f"## `{klucz}`", "",
+                  "| przypadek | oczekiwane | ślepy | grader dziś | status |",
+                  "| --- | --- | --- | --- | --- |"]
+        for p in pozycje_klucza:
+            score = p["score_dzis"]
+            linie.append(
+                f"| `{p['przypadek']}` | {p['oczekiwane_z_karty']} | {p['slepy_recenzent']} "
+                f"| {score if score is not None else '—'} | `{p['status']}` |")
+        pil = sorted({x for p in pozycje_klucza for x in p.get("pilote", [])})
+        linie += ["", "Pilotaże: " + (", ".join(f"`{x}`" for x in pil) or "brak"), ""]
+    return "\n".join(linie) + "\n"
 
 
 def main() -> int:
@@ -450,6 +643,8 @@ def main() -> int:
                     help="przelicz i zapisz manifest/core-v1.json")
     ap.add_argument("--check", action="store_true",
                     help="waliduj istniejący plik przeciw rejestrowi")
+    ap.add_argument("--kolejka", action="store_true",
+                    help="wypisz kolejke decyzji recenzenta (markdown, bez oceniania)")
     ap.add_argument("--bez-pomiaru", action="store_true",
                     help="nie wywołuj oceniaczy; blokada liczona z nagrań (historyczne)")
     args = ap.parse_args()
@@ -459,6 +654,15 @@ def main() -> int:
         SCIEZKA_LISTY.write_text(json.dumps(lista, ensure_ascii=False, indent=2) + "\n",
                                  encoding="utf-8")
         print(json.dumps(podsumowanie(lista), ensure_ascii=False))
+        return 0
+
+    if args.kolejka:
+        if not SCIEZKA_LISTY.exists():
+            print("BŁĄD: brak manifest/core-v1.json", file=sys.stderr)
+            return 1
+        lista = json.loads(SCIEZKA_LISTY.read_text(encoding="utf-8"))
+        pozycje = kolejka_decyzji(lista)
+        print(renderuj_kolejke(pozycje))
         return 0
 
     if args.check:

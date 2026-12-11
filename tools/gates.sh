@@ -73,6 +73,20 @@
 #                       `--quick` (parser ustawia QUICK=1, linia 112), wiec
 #                       wszystkie wiersze `--parallel=` ponizej `--quick` sa
 #                       rowniez `--quick --parallel=4`.
+#   BEZ OPCJI (pelna)   **4276 s = 71 min 16 s calej bramki, rc=1** — pierwszy
+#                       pomiar biegu szeregowego bez zadnego filtra, drzewo
+#                       6031c90 przeniesione `git archive HEAD` (4640 sciezek,
+#                       0 roznych blobow), PGlite z `npm ci`. Krok 1:
+#                       `8024 passed, 134 skipped, 1 xfailed in 3755,75 s`
+#                       (zero failures) = 87,8% calej bramki; kroki 0,2-5 zielone
+#                       (`validate_tasks.py`: 1771 OK, INFRASTRUKTURA=15); krok 6
+#                       czerwony Z POMIARU: zaprzeczenie 93,35% (1403/1503),
+#                       keyword-dump 0,986 (999/1004), 355 czystych / 1786.
+#                       ~/gate-logs/20261211T092835Z
+#                       Implikacja dla CI: limit `timeout-minutes` joba `full`
+#                       wynosil 60 i byl tym pomiarem przekroczony — zabity w
+#                       60 min job nie dojezdza do kroku 6, czyli gubi jedyny
+#                       sygnal, ktory ten job daje. Sufit idzie do 90.
 #   --fast (4 pliki)    148 s (~18x)  — nie jest przejsciem bramki
 #
 # Naglowek tej bramki dawal dawno temu "~10-12 min" dla --quick bez pomiaru i

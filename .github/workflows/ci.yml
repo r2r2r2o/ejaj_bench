@@ -159,12 +159,16 @@ jobs:
     name: Pełna bramka szeregowa (pytest + validate + audit)
     needs: [quick, packaging]
     runs-on: ubuntu-latest
-    # UWAGA (2026-12-10): ten limit NIE ma pomiaru i jest prawdopodobnie za niski.
-    # Sam `--quick` (podzbiór tego, co robi `full`) mierzy 46 min, a `full` dokłada
-    # testy `toolchain` i `npm ci`. Nie podnoszę tego sufitu bez pomiaru, bo ten
-    # job i tak jest czerwony z założenia (krok 6 `audit_answers.py` — patrz niżej),
-    # więc Timeout nie jest tu obecnie traconą informacją.
-    timeout-minutes: 60
+    # ZMIERZONE 2026-12-11 (`~/gate-logs/20261211T092835Z`, drzewo `6031c90`
+    # przeniesione `git archive HEAD` — 4640 sciezek, 0 roznych blobow): pelna
+    # bramka SZEREGOWO na WSL Debian (4 rdzenie, 7,7 GB, PGlite z `npm ci`) to
+    # **4276 s = 71 min 16 s**, w tym `pytest tests -q` 3755,75 s (8024 passed,
+    # 134 skipped, 1 xfailed — zero failures). Wczesniej bylo tu 60 bez pomiaru,
+    # wiec porównywalny runner zabijał ten job W 60 MIN, przed krokiem 5 i 6 —
+    # a krokiem 6 jest jedyny sygnał, który ten job daje (twarda bramka
+    # `audit_answers.py`: zmierzone zaprzeczenie 93,35%, keyword-dump 0,986).
+    # Stad 90 = pomiar × 1,26. Nadal NIE zmierzone na `ubuntu-latest`.
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6
@@ -207,12 +211,16 @@ jobs:
       - name: Pełna bramka (SZEREGOWO)
         # (#89) `tee` + pipefail zachowują rc bramki ORAZ jej pełny stdout.
         # `GATES_KEEP_LOGS=1` zostawia logi kroków w $TMP przy awarii.
-        # (#P0 2026-11-26) UWAGA: krok 6 (`audit_answers.py`) jest teraz TWARDĄ
-        # bramką semantyki i na obecnym rejestrze jest CZERWONY z założenia
-        # (zaprzeczenie ~94%, keyword-dump ~0.99). To nie regresja CI, lecz
+        # (#P0 2026-12-11) Krok 6 (`audit_answers.py`) jest TWARDĄ bramką
+        # semantyki i na obecnym rejestrze jest CZERWONY — to nie domysł, lecz
+        # pomiar `~/gate-logs/20261211T092835Z`: zaprzeczenie 93,35%
+        # (1403/1503 zadań nadal daje 1,0; próg < 5%), keyword-dump średnio 0,986
+        # (999/1004 zadań >= 0,34; próg < 0,34), 355 zadań czystych ze 1786.
+        # Kroki 0-4b i 5 są zielone (pytest 8024 passed / 134 skipped / 1 xfailed,
+        # `validate_tasks.py` 1771 OK, INFRASTRUKTURA=15). To nie regresja CI, lecz
         # sygnał, że wyników `quality` nie wolno używać do rankingu modeli.
         # Job `quick` i `packaging` są zielone; `full` zacznie przechodzić
-        # dopiero po wymianie ewaluatorów frazowych (README „Ograniczenia ewaluatorów”).
+        # dopiero po wymianie ewaluatorów frazowych (README „Ograniczenia ewaluatorów").
         env:
           GATES_KEEP_LOGS: "1"
         run: |

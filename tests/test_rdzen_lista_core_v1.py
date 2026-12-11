@@ -18,8 +18,9 @@ from localbench.runspec import GRADER_VERSION
 from localbench.tasks import build_user_prompt, get_task, get_tasks
 from localbench.tasks_version import sygnatura_zadania
 from localbench.v3.reference import reference_solution
-from tools.rdzen_lista import (SCHEMA, SCIEZKA_LISTY, compute_set_label, podsumowanie,
-                               sprawdz)
+from tools.rdzen_lista import (AUDYTY, DECYZJE, DOMKNIETE, OBRALNE_Z_POMIARU, PILOTE,
+                               SCHEMA, SCIEZKA_LISTY, _chwyt, compute_set_label,
+                               podsumowanie, sprawdz)
 
 KLUCZE = ("instr-u-format-liczbowy", "kod-fizzbuzz")
 
@@ -234,3 +235,183 @@ def test_bez_pomiaru_kontrola_konsystencji_wylacza_sie(wpisy):
     wpis["pomiar_przypadki"] = [
         {"id": "off_by_one", "oczekiwane": "below_pass", "score": 0.5, "zgodne": True}]
     assert sprawdz(lista)[0] == []
+
+
+# ── stany decyzji NIE są statusami obalnymi pomiarem ──────────────────────────
+# Zmierzone na trzech partiach pilotażu: 20 rozstrzygnięć ma status decyzji
+# (`needs_adjudication`, `needs_contract_decision`, `card_review_disagreement`,
+# `ambiguous_contract`) i wszystkie 20 mają dziś `zgodne: True` — bo gradr jest
+# zgodny z kartą, czyli z tym właśnie, co recenzent kwestionuje. Wcześniejszy kod
+# wrzucał je do `rozjezd_nagrania` razem z `false_pass`, więc 8 kandydatów
+# świeciło `blokada: []` i było liczonych do `gotowi_do_recenzji`.
+
+
+def _wpis_z_decyzja(wpis, przypadek="reference", status="needs_contract_decision",
+                    werdykt="uncertain"):
+    wpis["blokada"] = [f"decyzja:{przypadek}:{status}"]
+    wpis["rozjezd_nagrania"] = []
+    wpis["pomiar_przypadki"] = [
+        {"id": przypadek, "oczekiwane": "pass", "score": 1.0, "zgodne": True}]
+    wpis["recenzja_otwarta"] = [
+        {"przypadek": przypadek, "status": status, "slepy": werdykt,
+         "oczekiwane": "pass", "score": 1.0, "zgodne": True}]
+    return wpis
+
+
+def test_statusu_decyzji_nie_obala_zielony_pomiar(wpisy):
+    lista = _lista(wpisy)
+    _wpis_z_decyzja(lista["kandydaci"][0])
+    assert sprawdz(lista)[0] == []
+    licznik = podsumowanie(lista)
+    assert licznik["decyzje_otwarte"] == 1
+    assert licznik["kandydaci_z_decyzja"] == 1
+
+
+def test_decyzja_we_etykiecie_obralnej_jest_bledem(wpisy):
+    """`false_pass` i `needs_adjudication` to różne rodziny — nie zamiennie."""
+    lista = _lista(wpisy)
+    lista["kandydaci"][0]["blokada"] = ["rozstrzygniecie:reference:needs_adjudication"]
+    assert any("status decyzji" in b for b in sprawdz(lista)[0])
+
+
+def test_decyzja_w_rozjezdzie_nagrania_jest_bledem(wpisy):
+    lista = _lista(wpisy)
+    wpis = _wpis_z_decyzja(lista["kandydaci"][0])
+    wpis["rozjezd_nagrania"] = ["rozstrzygniecie:reference:needs_contract_decision"]
+    assert any("rozjezd_nagrania" in b for b in sprawdz(lista)[0])
+
+
+def test_recenzja_otwarta_musi_odzwierciedlic_blokady_decyzji(wpisy):
+    """Blokada bez lustra w `recenzja_otwarta` — recenzent nie wie, czego dotyczy."""
+    lista = _lista(wpisy)
+    wpis = lista["kandydaci"][0]
+    wpis["blokada"] = ["decyzja:reference:ambiguous_contract"]
+    wpis["pomiar_przypadki"] = [
+        {"id": "inne", "oczekiwane": "below_pass", "score": 0.5, "zgodne": True}]
+    assert any("recenzja_otwarta" in b for b in sprawdz(lista)[0])
+
+
+def test_kazdy_status_nagra_ma_miejsce_w_jednej_z_trzech_rodzin():
+    """Status spoza trzech rodzin musi zatrzymać narzędzie, nie przejść cicho."""
+    from tools.rdzen_lista import _wejdz
+
+    spotkane = set()
+    for partia in PILOTE:
+        for plik in sorted(AUDYTY.glob(f"{partia}-rozstrzygniecia*.json")):
+            znalezione = []
+            _wejdz(json.loads(plik.read_text(encoding="utf-8")), "status", znalezione)
+            spotkane |= {e["status"] for e in znalezione if e.get("status")}
+    assert spotkane, "brak statusów w nagraniach — test nic nie sprawdza"
+    assert spotkane - (DOMKNIETE | OBRALNE_Z_POMIARU | DECYZJE) == set()
+
+
+def _szesnastki(node, wynik):
+    """Wszystkie napisy 16-hex w dokumencie — bez zakładania kształtu pliku."""
+    if isinstance(node, str) and len(node) == 16 and all(c in "0123456789abcdef" for c in node):
+        wynik.add(node)
+    elif isinstance(node, dict):
+        for v in node.values():
+            _szesnastki(v, wynik)
+    elif isinstance(node, list):
+        for v in node:
+            _szesnastki(v, wynik)
+
+
+def test_uchwyt_przypadka_zgadza_sie_z_generatorem_kart():
+    """Ślepe recenzje są kluczone uchwytem z `audyt_pilot_rdzenia.py:104`.
+
+    To nie drobiazg: zbieganie warstw po odcisku odpowiedzi dało 175/175 pudel,
+    a werdyktu recenzenta, którego nie da się powiązać z przypadkiem, artefakt
+    nie może użyć jako dowodu. Test celowo NIE zna kształtu pliku recenzji —
+    zbiera wszystkie napisy 16-hex i sprawdza, że każdy jest osiągalny z kart.
+    Inaczej powtórzyłby błąd czytnika, który dla partii 25b nie znalazł nic.
+    """
+    for partia in PILOTE:
+        karty_plik = AUDYTY / f"{partia}-karty.json"
+        recenzja = sorted(AUDYTY.glob(f"{partia}-slepa-recenzja*.json"))
+        if not (karty_plik.exists() and recenzja):
+            continue
+        osiagalne = set()
+        for karta in json.loads(karty_plik.read_text(encoding="utf-8"))["cards"]:
+            for case in karta["cases"]:
+                osiagalne.add(_chwyt(karta["key"], case["id"]))
+        znalezione = set()
+        for plik in recenzja:
+            _szesnastki(json.loads(plik.read_text(encoding="utf-8")), znalezione)
+        assert znalezione, (partia, "brak uchwytów — test nic nie sprawdza")
+        obce = znalezione - osiagalne
+        assert obce == set(), (partia, sorted(obce)[:3])
+        # 175 przypadków w partiach 25 i 25b; liczba z nagrania, nie z fantazji.
+        assert len(znalezione) == 175, (partia, len(znalezione))
+
+
+def test_narzedzie_czyta_oba_ksztalty_slepej_recenzji():
+    """Regresja: `verdicts` (partia 25b) zamiast `cards` znikało bez ostrzeżenia.
+
+    Skutek nie był kosmetyczny: kandydaci recenzowani tylko w 25b dostawali
+    `brak_slepej_recenzji`, a `recenzja_otwarta` traciła werdykt recenzenta.
+    """
+    from tools.rdzen_lista import _piloci
+
+    pil = _piloci()
+    for partia in PILOTE:
+        for plik in sorted(AUDYTY.glob(f"{partia}-slepa-recenzja*.json")):
+            dane = json.loads(plik.read_text(encoding="utf-8"))
+            po_kluczu = {}
+            if "cards" in dane:
+                po_kluczu = {k["key"]: k for k in dane["cards"]}
+            else:
+                po_kluczu = dane["verdicts"]
+            assert po_kluczu, (plik.name, sorted(dane)[:4])
+            for klucz, werdykty in po_kluczu.items():
+                wpis = pil.get(klucz)
+                assert wpis is not None, (plik.name, klucz)
+                assert wpis.get("recenzja") is True, (plik.name, klucz)
+                oczekiwane = set()
+                for werdykt in ("full", "reject", "uncertain"):
+                    oczekiwane |= set(werdykty.get(werdykt, []))
+                widoczne = {ch for ch, w in (wpis.get("slepe") or {}).items()}
+                assert oczekiwane <= widoczne, (plik.name, klucz,
+                                                sorted(oczekiwane - widoczne)[:3])
+
+
+def test_zamrozony_artefakt_pokazuje_otwarte_decyzje_a_nie_historie():
+    """Liczniki zmierzone na trzech partiach: 20 decyzji, w tym 12 na wzorcu."""
+    lista = json.loads(SCIEZKA_LISTY.read_text(encoding="utf-8"))
+    licznik = podsumowanie(lista)
+    assert licznik["decyzje_otwarte"] == 20, licznik
+    assert licznik["kandydaci_z_decyzja"] == 16, licznik
+    otwarte = [o for w in lista["kandydaci"] for o in w.get("recenzja_otwarta", [])]
+    assert sum(1 for o in otwarte if o["przypadek"] == "reference") == 12
+    # Cała dwudziestka ma dziś `zgodne: True`. Gdyby blokada miała zależeć od
+    # biegu, zniknęłaby cala dwudziestka — to jest dowód, że nie może.
+    assert all(o["zgodne"] is True for o in otwarte)
+    for wpis in lista["kandydaci"]:
+        for rozj in wpis.get("rozjezd_nagrania", []):
+            assert rozj.split(":")[-1] not in DECYZJE, (wpis["klucz"], rozj)
+
+
+def test_kolejka_decyzji_pokazuje_obie_strony_sporu():
+    """Bez materialu „podejm 20 decyzji” jest poleceniem nie do wykonania."""
+    from tools.rdzen_lista import kolejka_decyzji, renderuj_kolejke
+
+    lista = json.loads(SCIEZKA_LISTY.read_text(encoding="utf-8"))
+    pozycje = kolejka_decyzji(lista)
+    assert len(pozycje) == 20, len(pozycje)
+    wymagane = {"klucz", "przypadek", "status", "slepy_recenzent",
+                "oczekiwane_z_karty", "wzorzec_sha256", "prompt_efektywny_sha256"}
+    assert all(wymagane <= set(p) for p in pozycje)
+    markdown = renderuj_kolejke(pozycje)
+    assert markdown.count("\n## ") == 16, markdown.count("\n## ")
+    assert "Pozycji: 20 w 16 kandydatach" in markdown
+
+
+def test_osiem_kandydatow_nie_uda_juz_gotowych_do_recenzji():
+    """Recesja tej poprawki: poniżsi mieli `blokada: []` przy otwartej decyzji."""
+    lista = json.loads(SCIEZKA_LISTY.read_text(encoding="utf-8"))
+    gotowi = {w["klucz"] for w in lista["kandydaci"] if not w.get("blokada")}
+    for klucz in ("instr-h-zakaz-cyfr", "json-v-schema-warunkowy", "kod-parser-csv",
+                  "logika-blad-wnioskowania", "mat-procent-odwrotny",
+                  "mat-wyznacznik-3x3", "prob-bayes-test",
+                  "wniosk-h-konieczny-czy-wystarczajacy"):
+        assert klucz not in gotowi, klucz

@@ -29,6 +29,7 @@ Zmierzone 2026-12-10 na WSL Debian, 4 rdzenie, 7,7 GB RAM, drzewo z `set_label`
 | `--parallel=4` (pula 4 sloty, **po pkt 3**) | 12:40 (760,95 s) | **7723 passed, 249 skipped, 1 xfailed, rc=0** | `20261210T153134Z` |
 | `--parallel=4` (pula 4 sloty, **z PGlite od `npm ci`**) | 18:21 (1101,99 s) | **7844 passed, 128 skipped, 1 xfailed, rc=0** | `20261211T022650Z` |
 | `--parallel=4` (ten sam drzewo, **powtórka**) | 16:48 (1008,95 s) | **7844 passed, 128 skipped, 1 xfailed, rc=0** | `20261211T025233Z` |
+| **pełna bramka szeregowa** (`bash tools/gates.sh`, **bez** filtra markerów) | **1:02:35 (3755,75 s)** | **8024 passed, 134 skipped, 1 xfailed**; cała bramka **rc=1** (krok 6) | `20261211T092835Z` |
 
 Trzy przebiegi z rzędu zielone — to warunek, który sam sobie postawiłem. Uwaga
 o czystości: `20261210T044836Z` i `20261210T050200Z` nachodziły na moją
@@ -78,8 +79,52 @@ Nieprawda — parser `gates.sh` (`--parallel=*) QUICK=1`, linia 112) ustawia
 kombinacją. Rzeczywiście nowe w `20261211T022650Z` jest tylko to, że PGlite
 działa (`npm ci`), a wraz z nim 121 testów, które wcześniej się tylko pomijało.
 
-Całość przebiegu szeregowego to 2773 s ≈ 46 min (sam manifest w kroku 4 liczy
-13 s). Przeliczniki powyżej są zawsze względem szeregu na tym samym drzewie.
+Całość przebiegu **szeregowego `--quick`** to 2773 s ≈ 46 min (sam manifest w
+kroku 4 liczy 13 s). Przeliczniki powyżej są zawsze względem szeregu na tym
+samym drzewie.
+
+**Pełna bramka szeregowa — pierwszy pomiar, nie szacunek.** Przebieg
+`20261211T092835Z`, ta sama maszyna (WSL Debian, 4 rdzenie, 7,7 GB), drzewo
+`6031c90` przeniesione przez `git archive HEAD` i sprawdzone co do bitu:
+**4640 ścieżek, 0 różnych blobów** względem `HEAD` Windows; PGlite odtworzone
+(`npm ci`). **Całość: 4276 s = 71 min 16 s, `rc=1`**, logi
+`~/gate-logs/20261211T092835Z`:
+
+| krok | to, co wypisał przebieg |
+|---|---|
+| 0 AST | OK — 4456 plików, błędów 0 |
+| 1 `pytest tests -q` (bez filtra markerów) | **8024 passed, 134 skipped, 1 xfailed w 3755,75 s (1:02:35)** — zero failures |
+| 2 sandbox | OK — „wszystkie testy izolacji przeszły" |
+| 3 `localbench list --tasks` | OK — 1810 linii |
+| 4 manifest CONTENT/RUBRIC/SET | `ts-af40bd735d71 8c7826f3aee6 f4803d0447af 1786 ZGODNY True` |
+| 4b TaskSpec v3 | `{"zgodny": true, "task_count": 1786}` oraz `{"ok": 5, "checks": 5, "bledy": 0, "wszystkie_ok": true}` |
+| 5 `validate_tasks.py` | Zadan 1786, zwalidowanych 1771, OK 1771, problemów 0, `INFRASTRUKTURA=15` |
+| 6 `audit_answers.py` | **rc=1** — `zaprzeczenie_pct=93,35` (1403/1503 zadań nadal daje 1,0), `keyword_dump_mean=0,986` (999/1004 zadań ≥ 0,34); Zadan 1786, czystych 355, z problemami 1431, próbek 11894, `INFRASTRUKTURA=18` |
+
+Trik, który wynika z tych liczb: pytest to **87,8%** całej bramki (3755,75 z
+4276 s), a kroki 0, 2, 3, 4, 4b, 5 i 6 razem to tylko ~520 s. Cały rozmach
+różnicy między `--quick --parallel=4` a pełnym szeregjem siedzi więc w jednym
+kroku, a nie w „reszcie bramki". Sama część `toolchain` kosztuje ~1033 s
+(3755,75 s bez filtra minus 2722,81 s `--quick` szeregowo) i jest zielona.
+
+Dwa zastrzeżenia do tego wiersza, żeby nikt go nie przeczytał za dużo:
+
+* **Sumy liczników z linii końcowej nie stawiam obok `--collect-only`.** Linia
+  końcowa tego przebiegu daje 8024 + 134 + 1 = **8159** pozycji, a
+  `pytest tests -q --collect-only` na tym samym drzewie i tej samej maszynie
+  mówi **8147 tests collected** (z tego `-m "not toolchain"` zostawia 7961,
+  odrzucając 186). Rozbieżności 12 pozycji **nie wyjaśniłem** i nie używam
+  sumy 8159 jako liczby testów. Nie wolno też sumować pozycji między drzewami:
+  `249 → 128 skipped` (akapit wyżej) pokazuje, że liczby przeskakują między
+  kategoriami razem z zależnościami.
+* **Limit `timeout-minutes: 60` joba `full` jest tym pomiarem przekroczony.**
+  4276 s > 3600 s. Wcześniejszy tekst w tym pliku twierdził, że Timeout niczego
+  tam nie zaciera, bo „i tak kończy się na kroku 6" — to nieprawda: jeśli
+  runner porównywalny z tą maszyną zabije job w 60 min, nie dojdzie ani do
+  kroku 5, ani do 6, a jedyny sygnał, który ten job produkuje (czerwony
+  `audit_answers.py`), zniknie jako `Timeout exceeded`. Dlatego sufit idzie do
+  90 (pomiar × 1,26); porównania z `ubuntu-latest` nadal **nie mam** — patrz
+  akapit o limitach poniżej.
 
 **Historia jednego zakazu, który przestał obowiązywać.** Przez cały dzień
 obowiązywała tu reguła „`--parallel=4` się nie nadaje", a jej podstawą była
@@ -518,9 +563,12 @@ poniżej 1786/1786 — to brak zależności, nie regresja kodu.
 **Limity czasu jobów.** `quick` miał `timeout-minutes: 30`, podczas gdy mierzone
 `--quick` to ~46 min — taki job nie mógł przejść niezależnie od stanu kodu
 (`Timeout exceeded` bez przyczyny w zmianie). Podniesiony do 75 (pomiar × 1,6).
-`full` zostaje przy 60 bez pomiaru i jest oznaczony w pliku jako prawdopodobnie
-za niski: ten job i tak kończy się na kroku 6 (`audit_answers.py` jest czerwony
-z założenia), więc Timeout niczego tam obecnie nie zaciera.
+`full` miał 60 **bez pomiaru** i ten pomiar przyszedł 2026-12-11: pełna bramka
+szeregowo to **4276 s = 71 min 16 s** (`20261211T092835Z`), czyli limit był za
+niski o ~12 min. Poprzednie uzasadnienie („ten job i tak kończy się na kroku 6,
+więc Timeout niczego nie zaciera") było błędne w swoją szkodę: zabity w 60 min
+job nie dochodzi do kroku 6, więc tracimy jedyny sygnał, jaki `full` daje.
+Sufit idzie do **90** z komentarzem pokazującym pomiar.
 
 Zastrzeżenie do „kończy się na kroku 6": `full` uruchamia `pytest tests -q` **bez**
 filtra markerów, którego używają `--quick` i `--parallel` (`-m "not toolchain"`),
@@ -550,11 +598,14 @@ są zamknięte 2026-12-11:
 W partii były jeszcze 15 pozycji `INFRA` (java/kotlin) — to brak toolchainu na
 tej maszynie, a nie wynik; test sam je pomija.
 
-Zmieriona po raz pierwszy cała część `toolchain`, bo wcześniej nie dało się jej
-uruchomić: `-m "toolchain"` → **`179 passed, 19 skipped, 7961 deselected in
-439,06 s`, rc=0** (`~/0607fix-20261211T021315Z.log`). Krok 1 pełnej bramki jest
-więc lokalnie zielony — `full` nadal kończy się na kroku 6, bo `audit_answers.py`
-jest twardą bramką i jest czerwony z założenia.
+Zmierzoną całością, a nie rachunkiem: `-m "toolchain"` → **`179 passed,
+19 skipped, 7961 deselected in 439,06 s`, rc=0**
+(`~/0607fix-20261211T021315Z.log`), a **krok 1 pełnej bramki na pełnym zbiorze
+(tego samego `bash tools/gates.sh`) jest zielony — 8024 passed, 134 skipped,
+1 xfailed w 3755,75 s** (`20261211T092835Z`). `full` zatrzymuje się na kroku 6
+i nie jest to już „czerwony z założenia", lecz zmierzone:
+`zaprzeczenie_pct=93,35` (1403/1503 zadań daje 1,0) i `keyword_dump_mean=0,986`
+(999/1004 zadań ≥ 0,34) przy progach < 5% oraz < 0,34.
 
 Uwaga metodologiczna, bo sama prawie zepsuła ten zapis: pierwsza wersja komentarza
 w teście cytowała „67 zadań" z `grep` po plikach, a rejestr mówi 1648 — licznik
@@ -563,9 +614,10 @@ należy brać z `TASKS`, nie z liczby plików.
 **`quick` chodzi teraz na `--parallel=4`.** Uczciwie o tym, co jest zmierzone, a
 co nie:
 
-* zmierzone na tej maszynie (WSL Debian, 4 rdzenie): pełna bramka seryjnie
-  2722,81 s oraz `--parallel=4` 743,26 / 755,97 / 732,48 / 710,75 s, czyli
-  **3,7×**; `--quick` seryjnie ~46 min; `--quick --parallel=4` 1101,99 s pytesta
+* zmierzone na tej maszynie (WSL Debian, 4 rdzenie): **pełna bramka szeregowa
+  4276 s całości, w tym pytest 3755,75 s**, `--quick` szeregowa 2722,81 s
+  pytesta (2773 s całości) oraz `--parallel=4` 743,26 / 755,97 / 732,48 /
+  710,75 s, czyli **3,7×**; `--quick --parallel=4` 1101,99 s pytesta
   (19 min całego przebiegu), ale UWAGA: z działającym PGlite, więc z inną ilością
   roboty niż wiersze bez `npm ci` (patrz akapit o `249 → 128 skipped`);
 * **NIE zmierzone**: żadna z tych liczb na `ubuntu-latest`. Limit 75 min dla
