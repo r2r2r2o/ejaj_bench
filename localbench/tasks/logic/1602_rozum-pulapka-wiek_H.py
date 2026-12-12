@@ -22,7 +22,54 @@ Poziom H (hard). Plik wygenerowany w podziale P3
 """
 from __future__ import annotations
 
-from localbench.tasks import number_is, Task, register
+import re
+
+from localbench.answer_fields import presentation_text, scalar
+from localbench.tasks import Task, register
+from localbench.util import fold_diacritics
+
+
+_NUMBER = r'[+-]?\d{1,20}(?:[.,]\d{1,20})?'
+_AGE = rf'({_NUMBER}|dziesiec|piec)'
+_DAUGHTER = re.compile(
+    rf'\b(?:corka\s+(?:ma\s+(?:teraz\s+|obecnie\s+)?|(?:teraz|obecnie)\s+ma\s+)?'
+    rf'|wiek corki (?:to|wynosi)\s+)\(?{_AGE}\)?\s+lat\b'
+)
+_BARE = re.compile(rf'{_AGE}(?:\s+lat)?\.?')
+_CANDIDATE = re.compile(r'(?<![\w+\-])(?:4([a-z])\+20|2(?:\(([a-z])\+20\)|([a-z])\+40))='
+                        r'(?:4([a-z])\+20|2(?:\(([a-z])\+20\)|([a-z])\+40))(?![\w+\-])')
+_AGES_TODAY = re.compile(r'(?<![+\-\w])(?:([a-z])=4([a-z])|4([a-z])=([a-z]))(?![+\-\w])')
+_VARIABLE_AGE = re.compile(rf'(?<![\w+*/\-])([a-z])\s*=\s*{_AGE}(?!\w|[.,]\d|\s*[%+\-*/])')
+
+
+def _age_problem(text: str, _ref: str = '') -> tuple[float, str]:
+    body = fold_diacritics(presentation_text(text)).casefold()
+    formula = re.sub(r'\\(?:left|right)', '', body)
+    formula = re.sub(r'\\(?:cdot|times)|[·×]', '*', formula)
+    formula = re.sub(r'(?<=\d)(?:[ \t]*\*[ \t]*|[ \t]+)(?=[a-z]\b|\()', '', formula)
+    compact = re.sub(r'[ \t]*([+=])[ \t]*|(?<=\()[ \t]+|[ \t]+(?=\))', r'\1', formula)
+    variables = set()
+    for match in _CANDIDATE.finditer(compact):
+        if bool(match[1]) != bool(match[4]) and len(set(filter(None, match.groups()))) == 1:
+            variables.add(next(value for value in match.groups() if value))
+    for mother, child, reverse_child, reverse_mother in _AGES_TODAY.findall(compact):
+        mother, child = (mother, child) if mother else (reverse_mother, reverse_child)
+        if mother == child:
+            continue
+        older, younger = f'{mother}+20', f'2({child}+20)'
+        for younger in (younger, f'2{child}+40'):
+            if re.search(rf'(?<![\w+\-])(?:{re.escape(older)}={re.escape(younger)}|'
+                         rf'{re.escape(younger)}={re.escape(older)})(?![\w+\-])', compact):
+                variables.add(child)
+    claims = _DAUGHTER.findall(body)
+    if bare := _BARE.fullmatch(body):
+        claims.append(bare[1])
+    if not claims:
+        claims.extend(value for variable, value in _VARIABLE_AGE.findall(body + ' ')
+                      if variable in variables)
+    age_ok = bool(claims) and all(value == 'dziesiec' or scalar(value) == 10 for value in claims)
+    equation_ok = bool(variables)
+    return (age_ok + equation_ok) / 2, f'wiek córki teraz: {age_ok}; równanie wieku: {equation_ok}'
 
 _T: list[Task] = [
     Task(key="rozum-pulapka-wiek", domain="rozumowanie", level=4,
@@ -31,7 +78,7 @@ _T: list[Task] = [
                      "Ile lat ma córka TERAZ? Uwaga: odpowiedź „5” jest pułapką — sprawdź, "
                      "jakie równanie naprawdę wynika z treści."),
              max_tokens=700,
-             evaluator=number_is(10.0, tol=0.01),
+              evaluator=_age_problem,
              expect="Córka ma 10 lat. Równanie: m = 4c oraz m + 20 = 2(c + 20). Po podstawieniu "
                     "4c + 20 = 2c + 40 → 2c = 20 → c = 10, m = 40. Sprawdzenie: za 20 lat 60 i 30 — "
                     "zgadza się. Dla c = 5 otrzymalibyśmy po 20 latach 40 i 25, a to nie jest stosunek 2:1.",

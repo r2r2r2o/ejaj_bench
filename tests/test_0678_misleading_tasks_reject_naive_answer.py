@@ -32,7 +32,7 @@ def test_misleading_tasks_reject_naive_answer():
          "Średnia 14 550 zł, mediana 4500 zł — mediana jest odporna na wartości skrajne"),
         ("stat-hard-1-bayes-medyczny", "99%", "1,94%"),
         ("stat-hard-3-wartosc-oczekiwana", "wygrana 50 zł", "-1,67 zł"),
-        ("rozum-pulapka-wiek", "5 lat", "10 lat"),
+        ("rozum-pulapka-wiek", "5 lat", "Córka ma 10 lat, bo 4c + 20 = 2(c + 20)."),
     ]
     for key, naiwna, poprawna in przypadki:
         task = get_tasks(keys=[key])[0]

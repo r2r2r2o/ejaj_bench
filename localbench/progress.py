@@ -217,6 +217,7 @@ PROGRESS_COLUMNS = [
     # kolumna 2 = skumulowany wynik wg skali trudności (sqrt(LEVEL_WEIGHT)).
     ("samoocena", 10, ">"),
     ("sam.waż.", 10, ">"),
+    ("pew.", 4, ">"),
 ]
 
 
@@ -368,6 +369,12 @@ def _progress_line(index: int, total: int, task, records: list[dict],
     sg_txt = f"{sg_last:.1f}%" if sg_last is not None else ""
     sgc_txt = f"{sg_cum:.1f}%" if sg_cum is not None else ""
 
+    # Pewność deklarowana w kanale A, w skali 0–1.
+    confidence = rec.get("channel_a_confidence")
+    confidence_txt = "—"
+    if type(confidence) in (int, float) and 0 <= confidence <= 1:
+        confidence_txt = f"{confidence:.0%}"
+
     print(_progress_render([
         num_txt,
         letter,
@@ -382,6 +389,7 @@ def _progress_line(index: int, total: int, task, records: list[dict],
         (_fmt_eta(eta_s) if left else "—"),
         sg_txt,
         sgc_txt,
+        confidence_txt,
     ]), flush=True)
 
 

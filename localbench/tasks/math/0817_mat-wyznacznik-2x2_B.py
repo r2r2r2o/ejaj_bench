@@ -22,16 +22,29 @@ Poziom B (basic). Plik wygenerowany w podziale P3
 """
 from __future__ import annotations
 
+from localbench.answer_fields import single_labelled_scalar
 from localbench.tasks import Task, register
-from localbench.tasks._internal.ext import has_num
+
+
+_VALUE = -14
+
+
+def _determinant(text: str, _ref: str = '') -> tuple[float, str]:
+    result = single_labelled_scalar(text.replace('{,}', ','), r'(?:\\?det)[ \t]*=')
+    return float('%' not in text and result == _VALUE), 'oczekiwano jednego wyniku: det = -14'
+
+
+_determinant.kind = 'numeric'  # type: ignore[attr-defined]
+_determinant.expected = _VALUE  # type: ignore[attr-defined]
+_determinant.tolerance = 0  # type: ignore[attr-defined]
 
 _T: list[Task] = [
     Task(key="mat-wyznacznik-2x2", domain="macierze", level=1, lang="pl",
          title="Macierze: wyznacznik 2×2",
          prompt="Podaj wyznacznik macierzy [[3, 8], [4, 6]]. Format: `det = <liczba>`.",
          max_tokens=250,
-         evaluator=has_num(-14, 1e-9, ["det", "wyznacznik"]),
-         expect="det = 3·6 − 8·4 = −14.")
+          evaluator=_determinant,
+          expect="det = -14")
 ]
 
 

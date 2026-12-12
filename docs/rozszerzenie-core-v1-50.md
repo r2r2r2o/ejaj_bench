@@ -1,6 +1,6 @@
 # Rozszerzenie `core-v1`: 50 kandydatów
 
-**Postęp: 38/50 kart sprawdzonych; 0 przyjęć do rdzenia.** Kolejka poniżej ustala kolejność pracy. Po każdym zadaniu zapisujemy wynik, kryteria częściowe i dowody. Status „sprawdzony” oznacza test autora, przed niezależną recenzją.
+**Postęp: 50/50 kart sprawdzonych; 0 przyjęć do rdzenia.** Kolejka poniżej ustala kolejność pracy. Po każdym zadaniu zapisujemy wynik, kryteria częściowe i dowody. Status „sprawdzony” oznacza test autora, przed niezależną recenzją.
 
 ## Dobór
 
@@ -60,18 +60,18 @@ Praca rotuje między pięcioma grupami. Dla każdej karty: ustalić wymagania z 
 | 36 | Liczby | `u-top-urodziny-23` | 5 | sprawdzony; poprawiono rubrykę |
 | 37 | Logika | `wniosk-u-rozklad-nie-wynika-ze-zbioru` | 6 | sprawdzony; poprawiono rubrykę |
 | 38 | Język | `instr-u-lancuch-przeksztalcen` | 6 | sprawdzony; poprawiono rubrykę |
-| 39 | Struktury | `csv-v-przecinek-w-polu` | 5 | kolejka |
-| 40 | Wykonanie | `sqlite-indeksy` | 2 | kolejka |
-| 41 | Liczby | `mat-wyznacznik-2x2` | 1 | kolejka |
-| 42 | Logika | `rozum-h-ryczalt-czy-godziny` | 4 | kolejka |
-| 43 | Język | `instr-u-kazde-zdanie-inne` | 6 | kolejka |
-| 44 | Struktury | `csv-h-bom-utf8` | 4 | kolejka |
-| 45 | Wykonanie | `sqlite-v-plan-zapytania` | 5 | kolejka |
-| 46 | Liczby | `mat-mnozenie-nieprzemienne` | 4 | kolejka |
-| 47 | Logika | `rozum-pulapka-wiek` | 4 | kolejka |
-| 48 | Język | `instr-u-wielopoziomowy-warunek` | 6 | kolejka |
-| 49 | Struktury | `csv-h-newline-w-polu` | 4 | kolejka |
-| 50 | Wykonanie | `sqlite-u-wybor-silnika` | 6 | kolejka |
+| 39 | Struktury | `csv-v-przecinek-w-polu` | 5 | sprawdzony; poprawiono rubrykę |
+| 40 | Wykonanie | `sqlite-indeksy` | 2 | sprawdzony; dodano drugą bazę testową |
+| 41 | Liczby | `mat-wyznacznik-2x2` | 1 | sprawdzony; poprawiono rubrykę |
+| 42 | Logika | `rozum-h-ryczalt-czy-godziny` | 4 | sprawdzony; poprawiono rubrykę |
+| 43 | Język | `instr-u-kazde-zdanie-inne` | 6 | sprawdzony; poprawiono rubrykę |
+| 44 | Struktury | `csv-h-bom-utf8` | 4 | sprawdzony; poprawiono rubrykę |
+| 45 | Wykonanie | `sqlite-v-plan-zapytania` | 5 | sprawdzony; dodano drugą bazę testową |
+| 46 | Liczby | `mat-mnozenie-nieprzemienne` | 4 | sprawdzony; poprawiono rubrykę |
+| 47 | Logika | `rozum-pulapka-wiek` | 4 | sprawdzony; poprawiono rubrykę |
+| 48 | Język | `instr-u-wielopoziomowy-warunek` | 6 | sprawdzony; poprawiono rubrykę |
+| 49 | Struktury | `csv-h-newline-w-polu` | 4 | sprawdzony; poprawiono rubrykę |
+| 50 | Wykonanie | `sqlite-u-wybor-silnika` | 6 | sprawdzony; dodano drugą bazę testową |
 
 ## Karty i dowody
 
@@ -303,6 +303,78 @@ Praca rotuje między pięcioma grupami. Dla każdej karty: ustalić wymagania z 
 - **Błąd:** dotychczasowe kryterium grupowało oba ciągi, odrzucało jawnie oznaczone etapy w odwrotnej kolejności prezentacji i przepuszczało alternatywy oraz sprzeczne powtórzenie wyniku.
 - **Zmiana i dowód:** rozpoznajemy nazwane etapy lub zapis ze strzałką; ocena każdego wyniku jest niezależna. Błąd w jednym kroku daje 0,75, gdy pozostałe trzy odpowiedzi są poprawne. Przeszło 12 kontroli karty i istniejący test. Zapis Qwen pozostaje na 1.
 
+### 39. `csv-v-przecinek-w-polu` — sprawdzony
+
+- **Kontrakt:** 0,5 za wyjaśnienie, że przecinek w niecytowanym opisie rozdziela pola; 0,5 za wiersz, który zachowuje trzy wartości `7`, `Ala` i `miła,spokojna`.
+- **Błąd:** dotychczasowe słowa-klucze nie sprawdzały struktury i wartości poprawionego wiersza; nie rozpoznawały części poprawnych opisów separatora.
+- **Zmiana i dowód:** poprawiony wiersz sprawdza parser CSV, a przyczyna ma odrębne kryterium. Przeszło 13 kontroli łącznie z istniejącą regresją. Zapis Qwen: 0,8 → 1.
+
+### 40. `sqlite-indeksy` — sprawdzony
+
+- **Kontrakt:** zapytanie zwraca jedną kolumnę z identyfikatorami trzech najnowszych wpisów, malejąco po czasie, niezależnie od poziomu. Wynik ma skalę 0/1.
+- **Błąd:** pierwotna baza przepuszczała sortowanie po `id`, dodatkowy warunek `czas >= 400` i zapytanie zwracające stałe `6, 5, 4`.
+- **Zmiana i dowód:** druga izolowana baza rozdziela kolejność czasów od kolejności identyfikatorów i zawiera inne czasy oraz identyfikatory. Przeszło 10 prób karty i 4 istniejące regresje SQLite. Zapis Qwen pozostaje na 1.
+
+### 41. `mat-wyznacznik-2x2` — sprawdzony
+
+- **Kontrakt:** `3·6 − 8·4 = −14`; jeden wynik w formacie `det = <liczba>`, skala 0/1.
+- **Błąd:** stary grader przepuszczał sprzeczne wyniki i procent, dawał ułamek punktu za samą liczbę oraz odrzucał zapis dziesiętny LaTeX z `{,}`.
+- **Zmiana i dowód:** sprawdzamy jedno podpisane pole i dokładną wartość; zachowano metadane o liczbie dla sondy TaskSpec. Przeszło 11 kontroli karty i 8 istniejących prób. Zapis Qwen pozostaje na 1.
+
+### 42. `rozum-h-ryczalt-czy-godziny` — sprawdzony
+
+- **Kontrakt:** 0,5 za równość kosztów po 5 godzinach, bo `200h = 120h + 400`; 0,5 za wskazanie pierwszej firmy przy krótkiej pracy. Podanie ceny w punkcie przecięcia nie jest wymagane.
+- **Błąd:** zestaw słów-kluczy przepuszczał hasła bez obu rozstrzygnięć, a zaniżał prawidłowe odpowiedzi bez dodatkowych rachunków.
+- **Zmiana i dowód:** oceniamy oddzielnie czas związany z równością i wybór związany z krótką pracą. Przeszło 15 kontroli karty i 26 związanych z poleceniami i wzorcami. Zapis Qwen: 0,25 → 1.
+
+### 43. `instr-u-kazde-zdanie-inne` — sprawdzony
+
+- **Kontrakt:** po 0,2 za temat elastycznej organizacji obowiązków, cztery zdania, różne litery początkowe, brak `w` i ostatnie słowo `efekty`.
+- **Błąd:** dotychczasowe 0/1 pomijało temat i odrzucało poprawny tekst z Markdown.
+- **Zmiana i dowód:** format oceniamy osobno od tematu. Zgodność z tematem sprawdza heurystyka wiążąca elastyczność z organizacją zadań w zdaniu; nie rozstrzyga wszystkich parafraz. Przeszło 11 kontroli karty i zaktualizowana regresja skali. Zapis Qwen pozostaje na 1.
+
+### 44. `csv-h-bom-utf8` — sprawdzony
+
+- **Kontrakt:** po 1/3 za przyczynę, zmianę nazwy kolumny oraz adekwatną poprawkę. Dla BOM zwykły dekoder UTF-8 może zostawić `U+FEFF`; pomaga `utf-8-sig` przy odczycie lub usunięcie znacznika.
+- **Błąd:** dotychczasowe słowa-klucze premiowały wzmiankę o niewidoczności i nie odróżniały odczytu od zapisu. Sam objaw w poleceniu dopuszcza też inne przyczyny.
+- **Zmiana i dowód:** rubryka sprawdza spójność diagnozy dla BOM, niezgodnego separatora i nadmiarowych spacji. Nie sumuje przesłanek z różnych diagnoz. Przeszło 16 kontroli. Zapis Qwen pozostaje na 1.
+
+### 45. `sqlite-v-plan-zapytania` — sprawdzony
+
+- **Kontrakt:** jedna rosnąca lista identyfikatorów kont o saldzie różnym od sumy operacji; bez operacji suma wynosi zero. Zapytanie ma ocenę 0/1.
+- **Błąd:** dotychczasowe dane przepuszczały porównanie `<`, `SUM(DISTINCT ...)`, uznawanie każdego pustego konta za niezgodne i identyfikatory wpisane na stałe.
+- **Zmiana i dowód:** druga izolowana baza zawiera rozbieżności w obie strony, powtórzone kwoty, kwoty ułamkowe i puste konta z saldem zerowym oraz niezerowym. Przeszło 10 prób karty i 2 istniejące regresje. Zapis Qwen pozostaje na 1.
+
+### 46. `mat-mnozenie-nieprzemienne` — sprawdzony
+
+- **Kontrakt:** po 0,5 za `A·B = [[2,1],[4,3]]` i `B·A = [[3,4],[1,2]]`, każde pod właściwą etykietą.
+- **Błąd:** dotychczasowe wiązanie potrafiło wziąć dowolną późniejszą macierz zamiast wyniku; odrzucało `×` oraz ponowienie poprawnej wartości.
+- **Zmiana i dowód:** oceniamy dwa jawne wyniki 2×2, akceptując równoważne symbole iloczynu i powtórzenia zgodnych wartości. Sprzeczność wpływa na odpowiednią połowę oceny. Przeszło 13 kontroli karty i 12 istniejących prób. Zapis Qwen pozostaje na 1.
+
+### 47. `rozum-pulapka-wiek` — sprawdzony
+
+- **Kontrakt:** 0,5 za aktualny wiek córki (10 lat) i 0,5 za poprawne równanie z treści, np. `4c + 20 = 2(c + 20)`.
+- **Błąd:** dotychczasowe szukanie liczby przepuszczało 10 dotyczące matki, przyszłości lub innej jednostki. Nie wyodrębniało wymaganego równania.
+- **Zmiana i dowód:** wiążemy wiek z córką i rozpoznajemy poprawny układ lub równanie po podstawieniu, w tym zapis po rozwinięciu nawiasu. Przeszło 12 kontroli karty i 3 istniejące regresje. Zapis Qwen pozostaje na 1.
+
+### 48. `instr-u-wielopoziomowy-warunek` — sprawdzony
+
+- **Kontrakt:** po 0,25 za liczbę liter `3`, stwierdzenie nieparzystości, gałąź `NIE` i konkretny błąd w liczeniu lub zastosowaniu warunku.
+- **Błąd:** stary grader zwracał wyłącznie 0 lub 1, uznawał samo „odwrócenie” za wyjaśnienie i nie wykrywał przeciwnej gałęzi dopisanej do odpowiedzi.
+- **Zmiana i dowód:** oceniamy cztery kroki oddzielnie i odróżniamy przytoczenie błędnej gałęzi od własnej odpowiedzi. Przeszło 14 kontroli karty i istniejąca regresja. Zapis Qwen: 0 → 1.
+
+### 49. `csv-h-newline-w-polu` — sprawdzony
+
+- **Kontrakt:** 0,5 za wyjaśnienie, że nowa linia w cytowanym polu jest częścią wartości i fizyczne linie nie odpowiadają rekordom; 0,5 za parser CSV lub regułę rozpoznawania granic rekordów poza cudzysłowem.
+- **Błąd:** dotychczasowe słowa-klucze wymagały nazwy standardu i wzmianki o dzieleniu tekstu; nie odróżniały poprawki od polecenia wstępnego podziału na linie.
+- **Zmiana i dowód:** oceniamy oddzielnie mechanizm i poprawkę; cytowanie RFC nie jest obowiązkowe. Przeszło 14 kontroli. Zapis Qwen: 0,75 → 1.
+
+### 50. `sqlite-u-wybor-silnika` — sprawdzony
+
+- **Kontrakt:** zwrócić `konto` i sumę jako `stan` dla operacji z `ts <= 40`, bez kont niemających operacji w tym zakresie, rosnąco po `konto`. Zapytanie ma ocenę 0/1.
+- **Błąd:** dotychczasowe dane przepuszczały `ts <= 41`, `SUM(DISTINCT ...)`, dodawanie kont z samymi późniejszymi operacjami i wynik wpisany na stałe.
+- **Zmiana i dowód:** druga izolowana baza zawiera operacje w chwilach 40 i 41, powtórzone kwoty, saldo ujemne, ułamkowe i zerowe oraz konto z samymi późniejszymi operacjami. Przeszło 11 prób karty i 11 istniejących prób SQLite. Zapis Qwen pozostaje na 1.
+
 ## Sprawdzenia zbiorcze
 
 ### Po pierwszych pięciu kartach
@@ -316,3 +388,13 @@ Zestaw 139 testów w izolowanym WSL przeszedł, a TaskSpec v3 jest zgodny dla 17
 ### Po trzydziestu kartach
 
 Zestaw 453 prób z kart i powiązanych regresji przeszedł w izolowanym WSL. TaskSpec v3 sprawdzono dla 1786 zadań. Pomiar manifestu `ts-f0df3c82e0e2` utrzymał 74 dotychczasowych kandydatów i 0 przyjęć. Porównanie całej zamrożonej kolejki z pierwotnym przebiegiem potwierdziło zgodność wszystkich 50 efektywnych poleceń.
+
+### Po czterdziestu kartach
+
+Odświeżono manifesty dla `ts-46201a4d42f7`; zmienione odciski dotyczą dziewięciu kart od poprzedniego pomiaru. Sprawdzenie TaskSpec v3 objęło 1786 zadań. Pomiar i kontrola `core-v1` potwierdziły 74 dotychczasowych kandydatów, 0 przyjęć i aktualną etykietę rejestru. Kontrola nadal zgłasza 10 wcześniejszych różnic między poleceniami z kart pilotażu i rejestrem. Wszystkie 50 efektywnych poleceń z tej kolejki zgadza się z pierwotnym przebiegiem.
+
+### Po pięćdziesięciu kartach
+
+W izolowanym WSL przeszło wszystkich 620 prób z `tests/test_core_extension_50.py`. Rejestr `ts-ce7a363235df` obejmuje 1786 zadań; kontrola TaskSpec v3 jest zgodna. Zmiany wpisów w obu manifestach dotyczą wyłącznie kluczy z zamrożonej kolejki. Porównanie z `results/runspec-9e0a390d7cb4.json` potwierdziło zgodność wszystkich 50 efektywnych poleceń. Każda karta ma próby wykonane przez autora i wynik diagnostycznego odtworzenia zapisanej odpowiedzi; przyjęcie do rdzenia wymaga niezależnej recenzji.
+
+Pomiar i kontrola manifestu `core-v1` w WSL potwierdziły bieżącą etykietę `ts-ce7a363235df`, 74 dotychczasowych kandydatów i 0 przyjęć. Pozostało 10 znanych ostrzeżeń o historycznych poleceniach z wcześniejszego pilotażu.

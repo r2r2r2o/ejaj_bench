@@ -20,7 +20,7 @@ from typing import Any
 from localbench.util import truncate
 from localbench.client import context_reset_confirmed
 
-from .config import v3_enabled, v3_status
+from .config import SELF_GRADE_ANSWER_TOKENS, SELF_GRADE_DEFAULT_REASONING_BUDGET, v3_enabled, v3_status
 from .spec import TaskSpec, channel_a_schema, leakage_probe, SelfGradeGate
 from .verifiers import ConsistencyVerifier, DefaultMutationSuite
 
@@ -317,7 +317,8 @@ def run_self_grade(client: Any, model: Any, settings: Any, spec: TaskSpec,
             getattr(model, "served_model_name", None) or getattr(model, "name", "model"),
             [{"role": "system", "content": V3_SELF_GRADE_SYSTEM},
              {"role": "user", "content": prompt}],
-            max_tokens=180,
+            max_tokens=SELF_GRADE_ANSWER_TOKENS,
+            default_reasoning_budget_tokens=SELF_GRADE_DEFAULT_REASONING_BUDGET,
             temperature=0.0,
             seed=getattr(settings, "seed", None),
             json_schema=schema,

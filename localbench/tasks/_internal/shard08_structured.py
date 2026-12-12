@@ -304,8 +304,8 @@ def identity(text, _=''):
                       for part in re.split(r'[;.!?\n]', definition))
     return score([identity_ok, bool(products) and all(products) and not zero_result])
 
-def labeled_matrices(text,_='',mode='both'):
- s=norm(text).replace('ᵀ','t');labels={'ab':r'a\s*[·*]?\s*b\s*=\s*','ba':r'b\s*[·*]?\s*a\s*=\s*','at':r'a\s*(?:t|\^t|transpose)\s*=\s*'}
+def labeled_matrices(text,_='',mode='mul'):
+ s=norm(text).replace('ᵀ','t');labels={'ab':r'a\s*[·*]?\s*b\s*=\s*','at':r'a\s*(?:t|\^t|transpose)\s*=\s*'}
  def get(label):
   matches=list(re.finditer(labels[label],s))
   if len(matches)!=1:return None
@@ -319,7 +319,6 @@ def labeled_matrices(text,_='',mode='both'):
    try: values.append(ast.literal_eval(candidate))
    except (ValueError,SyntaxError): pass
   return values[-1] if values else None
- if mode=='both':return score([get('ab')==[[2,1],[4,3]],get('ba')==[[3,4],[1,2]]])
  if mode=='mul':return score([get('ab')==[[19,22],[43,50]]])
  return score([get('at')==[[1,4],[2,5],[3,6]]])
 

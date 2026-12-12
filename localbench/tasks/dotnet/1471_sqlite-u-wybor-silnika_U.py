@@ -40,6 +40,12 @@ CREATE TABLE operacje (id INTEGER PRIMARY KEY, konto TEXT, kwota NUMERIC, ts INT
 INSERT INTO operacje VALUES (1,'A',100,10),(2,'A',-30,20),(3,'B',50,15),(4,'A',20,40),(5,'B',-5,45),(6,'A',-60,50),(7,'B',10,60);
 """,
              sql_expected=[("A", 90), ("B", 50)],
+             sql_fixtures=(("""
+CREATE TABLE operacje (id INTEGER PRIMARY KEY, konto TEXT, kwota NUMERIC, ts INTEGER);
+INSERT INTO operacje VALUES (1,'Zeta',4.5,40),(2,'Delta',-7.5,15),(3,'Delta',-7.5,15),
+                            (4,'Zeta',-2,41),(5,'Gamma',99,41),(6,'Beta',2,5),
+                            (7,'Beta',-2,40),(8,'Zeta',-1,39);
+""", [("Beta", 0), ("Delta", -15), ("Zeta", 3.5)]),),
              expect="SELECT konto, SUM(kwota) AS stan FROM operacje WHERE ts <= 40 GROUP BY konto ORDER BY konto;",
              solution="SELECT konto, SUM(kwota) AS stan FROM operacje WHERE ts <= 40 GROUP BY konto ORDER BY konto")
 ]

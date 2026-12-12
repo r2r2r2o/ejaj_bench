@@ -36,6 +36,11 @@ CREATE TABLE logi (id INTEGER PRIMARY KEY, poziom TEXT, czas INTEGER);
 INSERT INTO logi VALUES (1,'INFO',100), (2,'ERROR',300), (3,'ERROR',200), (4,'WARN',400), (5,'ERROR',500), (6,'INFO',600);
 """,
              sql_expected=[(6,), (5,), (4,)],
+             sql_fixtures=(("""
+CREATE TABLE logi (id INTEGER PRIMARY KEY, poziom TEXT, czas INTEGER);
+INSERT INTO logi VALUES (11,'ERROR',-20), (17,'INFO',90), (23,'WARN',40),
+                        (31,'ERROR',120), (49,'INFO',10);
+""", [(31,), (17,), (23,)]),),
              expect="SELECT id FROM logi ORDER BY czas DESC LIMIT 3;",
              solution="SELECT id FROM logi ORDER BY czas DESC LIMIT 3")
 ]

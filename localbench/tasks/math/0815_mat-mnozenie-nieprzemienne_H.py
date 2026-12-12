@@ -22,27 +22,34 @@ Poziom H (hard). Plik wygenerowany w podziale P3
 """
 from __future__ import annotations
 
-from localbench.tasks import Task, register
 import re
 
-def _both_products(text: str) -> tuple[float, str]:
-    """A·B = [[2,1],[4,3]] oraz B·A = [[3,4],[1,2]] — kolejność ma znaczenie."""
-    import re
+from localbench.answer_fields import presentation_text, scalar
+from localbench.tasks import Task, register
 
-    body = (text or "").replace(" ", "")
-    if len(body) < 5:
-        return 0.0, "pusta odpowiedź"
-    matrices = [[float(x) for x in re.findall(r"-?\d+(?:\.\d+)?", g)]
-                for g in re.findall(r"\[\[[^\[\]]*\]\s*,\s*\[[^\[\]]*\]\]", body)]
-    has_ab = [2, 1, 4, 3] in matrices
-    has_ba = [3, 4, 1, 2] in matrices
-    if has_ab and has_ba:
-        return 1.0, "poprawnie: A·B = [[2,1],[4,3]], B·A = [[3,4],[1,2]]"
-    if has_ab or has_ba:
-        return 0.5, "podano tylko jeden z iloczynów (lub jeden jest błędny)"
-    if not matrices:
-        return 0.0, "nie rozpoznano macierzy w odpowiedzi"
-    return 0.0, f"błędne macierze: {matrices[:2]}"
+
+_LABEL = re.compile(r'\b(a)\s*[·×*]?\s*b\s*=|\b(b)\s*[·×*]?\s*a\s*=', re.I)
+_NUMBER = r'([+-]?\d{1,40}(?:\.\d{1,40})?)'
+_ROW = rf'\[\s*{_NUMBER}\s*,\s*{_NUMBER}\s*\]'
+_MATRIX = rf'\[\s*{_ROW}\s*,\s*{_ROW}\s*\]'
+_RESULT = re.compile(
+    rf'\s*(?:(?:{_MATRIX})\s*[·×*]\s*(?:{_MATRIX})\s*=\s*)?{_MATRIX}'
+    r'(?!\s*(?:lub\b|albo\b|czy\b|[=×*·+\-\[]))', re.I,
+)
+
+
+def _both_products(text: str, _ref: str = '') -> tuple[float, str]:
+    body = presentation_text(text).replace(r'\cdot', '·').replace(r'\times', '×')
+    labels = list(_LABEL.finditer(body))
+    products: dict[str, set] = {'a': set(), 'b': set()}
+    for index, label in enumerate(labels):
+        end = labels[index + 1].start() if index + 1 < len(labels) else len(body)
+        match = _RESULT.match(body[label.end():end])
+        values = tuple(scalar(value) for value in match.groups()[-4:]) if match else None
+        products[(label[1] or label[2]).lower()].add(values)
+    ab = products['a'] == {(2, 1, 4, 3)}
+    ba = products['b'] == {(3, 4, 1, 2)}
+    return (ab + ba) / 2, f'iloczyn A·B: {ab}; iloczyn B·A: {ba}'
 
 _T: list[Task] = [
     Task(key="mat-mnozenie-nieprzemienne", domain="macierze", level=4, lang="pl", tags=["edge"],
@@ -50,7 +57,7 @@ _T: list[Task] = [
          prompt=("A = [[1, 2], [3, 4]], B = [[0, 1], [1, 0]]. Podaj A·B oraz B·A. "
                  "Format: `A·B = [[..],[..]], B·A = [[..],[..]]`."),
          max_tokens=350,
-         evaluator=lambda t, _=(""): _both_products(t),
+          evaluator=_both_products,
          expect="A·B = [[2, 1], [4, 3]], B·A = [[3, 4], [1, 2]] — iloczyn macierzy nie jest przemienny.")
 ]
 

@@ -44,7 +44,7 @@ def test_89_meta_settings_to_pelny_efektywny_obraz_nie_szesciopolowy():
     # Jedna definicja dla RunSpecu, runnera i autobencha (ALIAS, nie kopia).
     assert runspec.settings_snapshot is config.settings_snapshot
     s = Settings(max_tokens_quality=64, concurrency=3, shuffle_seed=7,
-                 continue_on_errors=True, answer_chars=123)
+                 continue_on_errors=True, answer_chars=123, reasoning_effort="medium")
     pola = {f.name for f in dataclasses.fields(Settings)} - {"models"}
     d = runner._settings_dict(s, cs_compile=True)
     assert pola <= set(d), f"zginęły pola: {sorted(pola - set(d))}"
@@ -53,6 +53,7 @@ def test_89_meta_settings_to_pelny_efektywny_obraz_nie_szesciopolowy():
     assert d["shuffle_seed"] == 7 and d["continue_on_errors"] is True
     assert d["answer_chars"] == 123 and d["cs_compile"] is True
     assert d["max_tokens_cap"] == 2400 and d["reset_context_per_task"] is True
+    assert d["reasoning_effort"] == "medium" and d["reasoning_budget_tokens"] == 1024
     assert list(d) == sorted(d), "snapshot musi być deterministyczny"
     assert d == config.settings_snapshot(s, cs_compile=True)
 
@@ -73,6 +74,7 @@ def test_89_meta_settings_to_pelny_efektywny_obraz_nie_szesciopolowy():
     assert spec.settings == efektywne
     assert spec.settings["shuffle"] is False
     assert "sandbox_memory_mb" in spec.settings
+    assert "reasoning_effort" not in spec.settings  # brak nadpisania jest celowo pomijany
     # `runner.run_all()` musi przekazywać `cs_compile` do meta.
     zrodlo = (_89_korzen() / "localbench" / "runner.py").read_text(encoding="utf-8")
     assert "_settings_dict(settings, cs_compile=bool(cs_compile))" in zrodlo

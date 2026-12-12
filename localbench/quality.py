@@ -396,7 +396,16 @@ def _evaluate(task: Task, text: str, cs_compile: bool = False) -> tuple[float, s
                         raise LLMError("INFRASTRUKTURA: " + extra["output"])
                     if not extra["passed"]:
                         return 0.0, "dodatkowy przypadek mediany: " + extra["output"][:500]
-            return (1.0 if result["passed"] else 0.0), result["output"][:600]
+            if not result["passed"]:
+                return 0.0, result["output"][:600]
+            for index, (setup, expected) in enumerate(task.sql_fixtures, start=1):
+                extra = _run_sql(query, setup, expected, ordered=task.sql_ordered,
+                                 required_columns=task.sql_required_columns)
+                if extra.get("blocked"):
+                    raise LLMError("INFRASTRUKTURA: " + extra["output"])
+                if not extra["passed"]:
+                    return 0.0, f"dodatkowy przypadek SQLite {index}: " + extra["output"][:500]
+            return 1.0, result["output"][:600]
 
         from .native_ext import ToolchainMissing as ExtMissing, run_postgres
 

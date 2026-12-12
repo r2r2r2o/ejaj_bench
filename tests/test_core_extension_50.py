@@ -1059,3 +1059,241 @@ def test_sqlite_latest_three_uses_time_and_all_levels_on_different_tables(query,
     if require_host_isolation():
         pytest.skip('brak izolacji wymaganej do oceny SQL')
     _check('sqlite-indeksy', None if query is None else f'```sql\n{query}\n```', expected)
+
+
+@pytest.mark.parametrize(('answer', 'expected'), [
+    (None, 1),
+    ('**det = −14**', 1),
+    (r'\(\det = -14{,}0\)', 1),
+    ('det = -14 (3·6 − 8·4)', 1),
+    ('det = 14', 0),
+    ('det = -14,5', 0),
+    ('det = 14, a nie -14', 0),
+    ('det = -14; det = 14', 0),
+    ('Wyznacznik to -14', 0),
+    ('-14', 0),
+    ('det = -14%', 0),
+])
+def test_determinant_checks_one_signed_labelled_result(answer, expected):
+    _check('mat-wyznacznik-2x2', answer, expected)
+
+
+@pytest.mark.parametrize(('answer', 'expected'), [
+    (None, 1),
+    ('Koszty zrównają się po 5 godzinach. Przy krótkiej pracy tańsza jest pierwsza firma.', 1),
+    ('Po pięciu godzinach koszt jest równy. Na krótki czas tańsza jest pierwsza oferta.', 1),
+    ('Po pięciu godzinach zapłacimy tyle samo; poniżej 5 h mniej kosztuje oferta bez opłaty stałej.', 1),
+    ('200h = 120h + 400 ⇒ h = 5. Dla h < 5 pierwsza firma jest tańsza.', 1),
+    ('Równość po 5 godzinach.', 0.5),
+    ('Przy krótkiej pracy pierwsza firma jest tańsza.', 0.5),
+    ('Równość przy 6 godzinach. Przy krótkiej pracy pierwsza firma jest tańsza.', 0.5),
+    ('Równość przy 5 godzinach. Przy krótkiej pracy druga firma jest tańsza.', 0.5),
+    ('Równość przy 5 godzinach. Przy krótkiej pracy tańsza jest pierwsza albo druga firma.', 0.5),
+    ('Równość przy 5 godzinach albo 6 godzinach. Przy krótkiej pracy tańsza jest pierwsza firma.', 0.5),
+    ('Równość przy 5 minutach. Przy krótkiej pracy tańsza jest druga firma.', 0),
+    ('Równość przy -5 godzinach.', 0),
+    ('Koszt nie jest równy przy 5 godzinach.', 0),
+    ('5 godzin, 1000 zł, stawka godzinowa, bez opłaty stałej.', 0),
+])
+def test_renovation_rates_scores_break_even_and_short_job_separately(answer, expected):
+    _check('rozum-h-ryczalt-czy-godziny', answer, expected)
+
+
+_FLEXIBLE_DUTIES = (
+    'Elastyczny grafik pomaga łączyć zadania. Rano można przyjąć pilne zlecenia. '
+    'Potem da się zmienić plan dnia. Jasne cele przynoszą efekty.'
+)
+
+
+@pytest.mark.parametrize(('answer', 'expected'), [
+    (None, 1),
+    (_FLEXIBLE_DUTIES, 1),
+    ('**Plany da się zmieniać zależnie od zadań.** Elastyczny grafik ułatnia życie! '
+     'Rano ustalam priorytety. Jasne cele przynoszą efekty.', 1),
+    (_FLEXIBLE_DUTIES.replace('Rano można', 'Elastycznie można'), 0.8),
+    (_FLEXIBLE_DUTIES.replace('Rano można', 'Rano warto'), 0.8),
+    (_FLEXIBLE_DUTIES.replace('przynoszą efekty', 'dają rezultat'), 0.8),
+    (_FLEXIBLE_DUTIES + ' Nadmiar daje efekty.', 0.8),
+    ('Ala piecze chleb. Eryk je ser. Pies hasa. Ruch daje efekty.', 0.8),
+    ('Elastyczny grafik pomaga. Elastyczny plan daje czas. Elastyczny tryb upraszcza zadania. Elastyczny rytm daje spokój.', 0.6),
+    ('W pracy.', 0),
+    ('', 0),
+])
+def test_flexible_duties_scores_topic_and_each_sentence_constraint(answer, expected):
+    _check('instr-u-kazde-zdanie-inne', answer, expected)
+
+
+_CSV_BOM_CAUSE = 'Plik zaczyna się od znacznika BOM.'
+_CSV_BOM_EFFECT = r'Po zwykłym dekodowaniu nazwa pierwszej kolumny to \ufeffid zamiast id.'
+_CSV_BOM_FIX = "Odczytaj plik z encoding='utf-8-sig'."
+
+
+@pytest.mark.parametrize(('answer', 'expected'), [
+    (None, 1),
+    (f'{_CSV_BOM_CAUSE} {_CSV_BOM_EFFECT} {_CSV_BOM_FIX}', 1),
+    ('Nagłówek pliku poprzedza Byte Order Mark. Znak U+FEFF pozostaje w nazwie pierwszej kolumny; '
+     r'usuń początkowe `\ufeff` z nazwy nagłówka.', 1),
+    ('Plik zaczyna się od bajtów EF BB BF. Przy prostym dekodowaniu znak jest dołączony do nazwy pierwszej '
+     'kolumny. Ustaw kodowanie odczytu na UTF-8-SIG.', 1),
+    ("CSV zawiera średniki, a skrypt używa przecinków. Cały nagłówek trafia do jednej kolumny "
+     'o nazwie id;nazwa. Wczytaj z `sep=";"`.', 1),
+    ("Nagłówek ma końcową spację. Nazwa kolumny to `id ` zamiast `id`. "
+     'Usuń spacje z nazw przez `df.columns.str.strip()`.', 1),
+    (_CSV_BOM_CAUSE, 1 / 3),
+    (_CSV_BOM_EFFECT, 1 / 3),
+    (_CSV_BOM_FIX, 1 / 3),
+    (f'{_CSV_BOM_CAUSE} {_CSV_BOM_EFFECT} Odczytaj w standardowym UTF-8.', 2 / 3),
+    (f'{_CSV_BOM_CAUSE} BOM nie zmienia nagłówka. {_CSV_BOM_FIX}', 2 / 3),
+    (f'{_CSV_BOM_CAUSE} {_CSV_BOM_EFFECT} Zapisz plik z encoding="utf-8-sig".', 2 / 3),
+    ('BOM, nagłówek, niewidoczny, encoding.', 0),
+    ('To przecinek w nagłówku. Odczytaj z kodowaniem CP1250.', 0),
+    ('Nie używaj utf-8-sig do odczytu.', 0),
+    ('W CSV są średniki, ale skrypt szuka przecinków. Odczytaj z UTF-8-SIG.', 1 / 3),
+])
+def test_csv_bom_separates_file_marker_header_effect_and_fix(answer, expected):
+    _check('csv-h-bom-utf8', answer, expected)
+
+
+_RECONCILE = (
+    'SELECT k.id FROM konta k LEFT JOIN operacje o ON o.id_konta = k.id '
+    'GROUP BY k.id, k.saldo HAVING k.saldo <> COALESCE(SUM(o.kwota), 0) ORDER BY k.id'
+)
+
+
+@pytest.mark.parametrize(('query', 'expected'), [
+    (None, 1),
+    ('SELECT k.id FROM konta k WHERE k.saldo <> IFNULL('
+     '(SELECT SUM(o.kwota) FROM operacje o WHERE o.id_konta = k.id), 0) ORDER BY 1', 1),
+    ('WITH s AS (SELECT id_konta, SUM(kwota) AS suma FROM operacje GROUP BY id_konta) '
+     'SELECT k.id FROM konta k LEFT JOIN s ON s.id_konta = k.id '
+     'WHERE COALESCE(s.suma, 0) != k.saldo ORDER BY k.id ASC', 1),
+    (_RECONCILE.replace(' <> ', ' < '), 0),
+    (_RECONCILE.replace('SUM(o.kwota)', 'SUM(DISTINCT o.kwota)'), 0),
+    (_RECONCILE.replace(' ORDER BY', ' OR COUNT(o.id) = 0 ORDER BY'), 0),
+    ('SELECT id FROM konta WHERE id IN (3, 4) ORDER BY id', 0),
+    (_RECONCILE.replace('LEFT JOIN', 'JOIN'), 0),
+    (_RECONCILE.replace('SELECT k.id', 'SELECT k.id, k.saldo'), 0),
+    (_RECONCILE + ' DESC', 0),
+])
+def test_sqlite_reconciliation_checks_both_directions_duplicates_and_empty_accounts(query, expected):
+    if require_host_isolation():
+        pytest.skip('brak izolacji wymaganej do oceny SQL')
+    _check('sqlite-v-plan-zapytania', query, expected)
+
+
+_AB = 'A·B = [[2,1],[4,3]]'
+_BA = 'B·A = [[3,4],[1,2]]'
+
+
+@pytest.mark.parametrize(('answer', 'expected'), [
+    (None, 1),
+    (f'**{_BA}**\n**{_AB}**', 1),
+    ('A × B = [[2.0,1],[4,3]]; B * A = [[3,4],[1,2]]', 1),
+    (_AB, 0.5),
+    (_BA, 0.5),
+    (f'A·B = [[2,1],[4,9]]\n{_BA}', 0.5),
+    (f'{_AB}\n{_BA}\nA·B = [[9,1],[4,3]]', 0.5),
+    (f'{_AB}\n{_BA}\n{_AB}', 1),
+    (f'{_AB} albo [[9,1],[4,3]]\n{_BA}', 0.5),
+    ('A·B = [[3,4],[1,2]], B·A = [[2,1],[4,3]]', 0),
+    ('[[2,1],[4,3]], [[3,4],[1,2]]', 0),
+    ('A·B = [[2,1],[4,3],[9,9]], B·A = [[3,4,1,2]]', 0),
+    ('A·B = 99. Macierz przykładowa [[2,1],[4,3]]. B·A = 99. Przykład [[3,4],[1,2]].', 0),
+])
+def test_matrix_products_bind_each_explicit_two_by_two_result(answer, expected):
+    _check('mat-mnozenie-nieprzemienne', answer, expected)
+
+
+@pytest.mark.parametrize(('answer', 'expected'), [
+    (None, 1),
+    ('Wiek córki to 10 lat, bo 4x + 20 = 2(x + 20), więc x = 10.', 1),
+    (r'Jeśli córka ma \(d\) lat, to \(2(d+20)=4d+20\). Córka ma dziesięć lat.', 1),
+    ('Niech x oznacza obecny wiek córki. 4x + 20 = 2x + 40, więc x = 10.', 1),
+    ('10 lat', 0.5),
+    ('Córka ma 10 lat. Równanie: 4c + 20 = 2c + 20.', 0.5),
+    ('Córka ma 5 lat. Równanie: 4c + 20 = 2(c + 20).', 0.5),
+    ('Mama ma 10 lat, córka 5 lat.', 0),
+    ('Córka za 20 lat będzie miała 10 lat.', 0),
+    ('Córka ma 10 albo 5 lat. 4c + 20 = 2c + 20.', 0),
+    ('Córka ma 10 lat. Córka ma teraz 5 lat.', 0),
+    ('Córka ma 10 miesięcy.', 0),
+])
+def test_daughters_current_age_and_equation_score_independently(answer, expected):
+    _check('rozum-pulapka-wiek', answer, expected)
+
+
+_KOT = 'KOT ma 3 litery. 3 jest nieparzyste. Wynik: NIE. Błąd to pominięcie liczenia liter.'
+
+
+@pytest.mark.parametrize(('answer', 'expected'), [
+    (None, 1),
+    (_KOT, 1),
+    ('K–O–T: trzy znaki → liczba nie jest parzysta → **NIE**. Można omyłkowo policzyć dwie litery.', 1),
+    ('Liczba liter: 3\nParzystość: nieparzysta\nNIE\nPułapka: zamiana gałęzi TAK i NIE.', 1),
+    ('Litery: K, O, T ⇒ 3.\nCzy liczba 3 jest parzysta? Nie.\nOdpowiadam: NIE.\n'
+     'Częsty błąd to liczenie wyrazów zamiast liter.', 1),
+    (_KOT.replace('ma 3 litery', 'ma 4 litery'), 0.75),
+    (_KOT.replace('3 jest nieparzyste', '3 jest parzyste'), 0.75),
+    (_KOT.replace('Wynik: NIE', 'Wynik: TAK'), 0.75),
+    (_KOT.replace('Błąd to pominięcie liczenia liter.', ''), 0.75),
+    (_KOT + ' Wynik: TAK.', 0.75),
+    (_KOT.replace('Wynik: NIE', 'Wynik: NIE albo TAK'), 0.75),
+    ('KOT ma 3 litery. 3 jest nieparzyste. Pułapka: odwrócenie strony kartki.', 0.5),
+    ('KOT ma pięć liter. Jest parzyste. Wynik: TAK. Pułapka: odwrócenie kartki.', 0),
+    ('NIE', 0.25),
+])
+def test_cat_instruction_checks_count_parity_branch_and_concrete_pitfall(answer, expected):
+    _check('instr-u-wielopoziomowy-warunek', answer, expected)
+
+
+_CSV_NEWLINE_REASON = (
+    'W cytowanym polu znak nowej linii jest częścią wartości i nie kończy rekordu. '
+    '`wc -l` liczy fizyczne linie, nie rekordy CSV.'
+)
+_CSV_NEWLINE_FIX = 'Przekaż otwarty plik do `csv.reader`, bez uprzedniego dzielenia na linie.'
+
+
+@pytest.mark.parametrize(('answer', 'expected'), [
+    (None, 1),
+    (f'{_CSV_NEWLINE_REASON} {_CSV_NEWLINE_FIX}', 1),
+    ('Wielowierszowe pole ujmuje się w cudzysłów; `wc -l` widzi fizyczne wiersze niezależnie od granic '
+     'rekordów. Użyj `pandas.read_csv("dane.csv")`.', 1),
+    ('Koniec wiersza w polu w cudzysłowie jest danymi. Parser powinien buforować następne linie i '
+     'kończyć rekord dopiero poza cudzysłowem.', 1),
+    ('Nowej linii nie należy uznawać za koniec rekordu wewnątrz cytowanego pola. Do odczytu użyj csv.reader.', 1),
+    (f'{_CSV_NEWLINE_REASON} `splitlines()` nie wystarcza. Przekaż plik wprost do `csv.reader`.', 1),
+    (_CSV_NEWLINE_REASON, 0.5),
+    (_CSV_NEWLINE_FIX, 0.5),
+    ('`wc -l` liczy fizyczne linie, a nie rekordy.', 0),
+    (f'{_CSV_NEWLINE_REASON} Podziel plik przez `splitlines()` i każdy wiersz parsuj osobno.', 0.5),
+    ('Cudzysłów nie pozwala na nową linię. Użyj `csv.reader` na otwartym pliku.', 0.5),
+    ('Najpierw `splitlines()`, potem `csv.reader`.', 0),
+    ('RFC 4180, cudzysłów, nowa linia, splitlines.', 0),
+    ('Wyłącz obsługę cudzysłowów i dziel po każdej nowej linii.', 0),
+])
+def test_csv_newline_separates_record_explanation_and_quote_aware_reading(answer, expected):
+    _check('csv-h-newline-w-polu', answer, expected)
+
+
+_BALANCES = 'SELECT konto, SUM(kwota) AS stan FROM operacje WHERE ts <= 40 GROUP BY konto ORDER BY konto'
+
+
+@pytest.mark.parametrize(('query', 'expected'), [
+    (None, 1),
+    ('SELECT konto, TOTAL(kwota) AS "stan" FROM operacje WHERE 40 >= ts GROUP BY konto ORDER BY 1', 1),
+    ('WITH zakres AS (SELECT konto, kwota FROM operacje WHERE ts <= 40) '
+     'SELECT konto, SUM(kwota) stan FROM zakres GROUP BY konto ORDER BY konto ASC', 1),
+    (_BALANCES.replace('<=', '<'), 0),
+    (_BALANCES.replace('<= 40', '<= 41'), 0),
+    (_BALANCES.replace('SUM(kwota)', 'SUM(DISTINCT kwota)'), 0),
+    ('SELECT konto, SUM(CASE WHEN ts <= 40 THEN kwota ELSE 0 END) AS stan '
+     'FROM operacje GROUP BY konto ORDER BY konto', 0),
+    (_BALANCES.replace('AS stan', 'AS saldo'), 0),
+    (_BALANCES + ' DESC', 0),
+    ('SELECT \'A\' AS konto, 90 AS stan UNION ALL SELECT \'B\', 50 ORDER BY konto', 0),
+    (_BALANCES.replace('FROM operacje', ', COUNT(*) FROM operacje'), 0),
+])
+def test_sqlite_balance_checks_cutoff_scope_alias_and_repeated_operations(query, expected):
+    if require_host_isolation():
+        pytest.skip('brak izolacji wymaganej do oceny SQL')
+    _check('sqlite-u-wybor-silnika', query, expected)

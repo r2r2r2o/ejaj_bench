@@ -58,7 +58,6 @@ STRUCTURED={
  'prog-big-o':_shard08_structured.complexity,
  'mat-rzad':_shard08_structured.rank,
  'mat-macierz-jednostkowa':_shard08_structured.identity,
- 'mat-mnozenie-nieprzemienne':_shard08_structured.labeled_matrices,
  'mat-mnozenie':lambda a,r='':_shard08_structured.labeled_matrices(a,r,'mul'),
  'mat-transpozycja':lambda a,r='':_shard08_structured.labeled_matrices(a,r,'transpose'),
  'basic-planety':_shard08_structured.planets,

@@ -23,9 +23,6 @@ def guard(base,kind):
             vertical=bool(re.search(r'\b(?:trzy|3)\s+ciec\w*\s+pionow\w*',body) and re.search(r'\bdwa\s+rownoleg\w*',body))
             every=bool(re.search(r'\bkazd\w*\s+ciec\w*[^.;\n]{0,45}\bpodwaj\w*',body) and not re.search(r'\bnie\s+kazd\w*\s+ciec\w*',body))
             bad=vertical or every
-        elif kind=='age':
-            compact=re.sub(r'\s+','',body)
-            bad=bool(re.search(r'(?:5|piec)[^.;\n]{0,70}(?:bledn\w*|rownan\w*)',body) and 'm+20=2c+20' in compact)
         elif kind=='witness':
             bad=bool(re.search(r'(?:rozni\w*|odrozn\w*|np\.)[^.;\n]{0,180}klamc\w*\s+nie\s+jest\s+sprawc\w*',body))
         elif kind=='sampling':

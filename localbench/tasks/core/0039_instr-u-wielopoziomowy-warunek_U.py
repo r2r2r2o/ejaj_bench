@@ -22,21 +22,58 @@ Poziom U (ultra hard). Plik wygenerowany w podziale P3
 """
 from __future__ import annotations
 
-from localbench.tasks import Task, register
-from localbench.util import fold_diacritics
 import re
 
+from localbench.answer_fields import presentation_text
+from localbench.tasks import Task, register
+from localbench.util import fold_diacritics
+
+
+_NUMBER = r'(?:\d{1,20}|dwie|trzy|cztery|piec|szesc)'
+_COUNT = re.compile(rf'\b(?:({_NUMBER})\s+(?:liter\w*|znak\w*)|liczba liter\s*[:=]\s*({_NUMBER}))\b')
+_LETTER_LIST = re.compile(rf'\bk\s*,\s*o\s*,\s*t\s*(?:[→⇒=]|->)\s*({_NUMBER})\b')
+_PARITY = re.compile(r'\b(nie\s+(?:jest\s+)?parzyst\w*|nieparzyst\w*|parzyst(?!osc\b)\w*)\b')
+_BRANCH = re.compile(
+    r'\b(?:odpowiedz|odpowiadam|wynik|galaz|czyli|wypada|daje|piszemy|zgodnie z poleceniem)'
+    r'\s*[:—=-]?\s*[„"«]?(tak|nie)\b'
+    r'|^\s*[„"«]?(tak|nie)[”"»]?\s*$'
+)
+_ALTERNATIVE = re.compile(r'\b(?:tak|nie)\b[”"»]?\s*(?:albo|lub|/)\s*[„"«]?(?:tak|nie)\b')
+_PITFALL = re.compile(
+    r'\b(?:pomin\w*|przeskak\w*|pomij\w*|blad)\b[^.;\n]{0,40}\b(?:liczen\w*|policzen\w*)\b'
+    r'|\b(?:odwroc\w*|zamian\w*|zamien\w*|myli\w*|pomyli\w*|pomij\w*)\b[^.;\n]{0,40}\b(?:warun\w*|gal\w*|parzyst\w* z nieparzyst\w*)\b'
+    r'|\b(?:bledn\w*|omylkow\w*|zle)\b[^.;\n]{0,30}\b(?:policz\w*|zlicz\w*|ocen\w* parzystosc)\b'
+    r'|\blicz\w* (?:wyraz\w*|slow\w*) zamiast liter\b'
+    r'|\bbledn\w*\s+uzna\w*[^.;\n]{0,35}\b(?:3|trzy)\s+za parzyst\w*\b'
+)
+_ERROR_CUE = re.compile(r'\b(?:blad|bledn\w*|omylk\w*|pomylk\w*|pulap\w*|myl\w*|pomin\w*)\b')
+
+
 def _warunek_kot(text: str, _reference: str = '') -> tuple[float, str]:
-    """Wymaga liczby, parzystości, odpowiedzi i przykładu pomyłki."""
-    import re
-    from localbench.util import fold_diacritics
-    body = fold_diacritics((text or '').lower())
-    count = bool(re.search(r'\b(?:3|trzy)\s*(?:litery|liter|znaki)', body))
-    odd = bool(re.search(r'\b(?:nieparzyst\w*|nie\s+jest\s+parzyst\w*)', body))
-    answer = bool(re.search(r'(?:odpowiedz|wynik|galaz|czyli|wypada|daje)\s*[:—=-]?\s*[„"`]?nie\b', body))
-    pitfall = bool(re.search(r'pominieci|przeskak|odwroceni|odwracaj|blad\s+w\s+liczeni', body))
-    good = count and odd and answer and pitfall
-    return (1.0 if good else 0.0), f'liczba={count}, nieparzysta={odd}, odpowiedz={answer}, pulapka={pitfall}'
+    body = fold_diacritics(presentation_text(text)).casefold()
+    body = re.sub(r'\bczy [^?\n]{0,35}\bjest parzyst\w*\?\s*nie\b', 'liczba nie jest parzysta', body)
+    counts = set(_LETTER_LIST.findall(body))
+    parities = set()
+    branches = set()
+    pitfall = False
+    for step in re.split(r'[.;!?\n→⇒]|->', body):
+        error = _PITFALL.search(step)
+        if error:
+            pitfall = True
+        if _ERROR_CUE.search(step) and error:
+            continue
+        counts.update(left or right for left, right in _COUNT.findall(step))
+        parity_step = re.split(r'\b(?:warunek|jesli|jezeli)\b', step, maxsplit=1)[0]
+        parities.update(value.startswith('nie') for value in _PARITY.findall(parity_step))
+        branches.update(labelled or bare for labelled, bare in _BRANCH.findall(step))
+        if _ALTERNATIVE.search(step):
+            branches.update(('tak', 'nie'))
+    count = bool(counts) and counts <= {'3', 'trzy'}
+    odd = parities == {True}
+    answer = branches == {'nie'}
+    return (count + odd + answer + pitfall) / 4, (
+        f'liczba liter: {count}; nieparzystość: {odd}; gałąź NIE: {answer}; konkretna pułapka: {pitfall}'
+    )
 
 _T: list[Task] = [
     Task(key="instr-u-wielopoziomowy-warunek", domain="instrukcje", level=6, tags=["statyczna"],

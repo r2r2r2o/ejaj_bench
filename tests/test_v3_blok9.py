@@ -1,5 +1,8 @@
 """Celowane regresje bloku 9: diagnostyka bez wpływu na scoring/ranking."""
 from copy import deepcopy
+from typing import Any
+
+import pytest
 
 
 def test_diagnostyka_protokolu_ujawnia_mozliwe_nadpisanie_po_resume_bez_zmiany_porownania():
@@ -75,6 +78,66 @@ def test_flagi_obciecia_nie_zmieniaja_ocen_i_odzwierciedlaja_zapytanie():
     assert not sg.error and sg.self_grade_pct is not None and sg.weight_in_ranking==0
     assert sg.as_record()['self_grade_input_truncated']==sg.input_truncated
     assert c.prompts[1].count('obcieto')>=2
+
+
+@pytest.mark.parametrize(
+    ("server_kind", "effort", "expected_regular", "expected_self_grade", "expected_budget"),
+    [
+        ("llama.cpp", None, (180, None), (692, 512), 512),
+        ("openai", None, (180, None), (692, None), 512),
+        ("llama.cpp", "medium", (1204, 1024), (1204, 1024), 1024),
+        ("llama.cpp", "none", (180, None), (180, None), 0),
+    ],
+)
+def test_samoocena_ma_osobna_rezerwe_domyslna(
+    monkeypatch: pytest.MonkeyPatch,
+    server_kind: str,
+    effort: str | None,
+    expected_regular: tuple[int, int | None],
+    expected_self_grade: tuple[int, int | None],
+    expected_budget: int,
+) -> None:
+    from types import SimpleNamespace
+
+    from localbench.client import LLMClient
+    from localbench.config import ModelConfig, Settings, settings_snapshot
+    from localbench.tasks import get_task
+    from localbench.v3.self_grade import V3_SELF_GRADE_SYSTEM, run_v3_layer
+    from localbench.v3.spec import TaskSpec
+
+    monkeypatch.setenv("LOCALBENCH_V3", "1")
+    client = LLMClient("http://localhost:8080", reasoning_effort=effort)
+    monkeypatch.setattr(client, "_server_kind", server_kind)
+    monkeypatch.setattr(client, "use_v0", False)
+    monkeypatch.setattr(client, "reset_context", lambda: {})
+    payloads: list[dict[str, Any]] = []
+
+    def post(url: str, *, json: dict[str, Any], **_kwargs: Any) -> SimpleNamespace:
+        assert url.endswith("/v1/chat/completions")
+        payloads.append(json)
+        if json["messages"][0]["content"] == V3_SELF_GRADE_SYSTEM:
+            answer = '{"ocena_1":100,"ocena_2":100,"ocena_3":100}'
+        else:
+            answer = '{"wynik":43,"pewnosc":1}'
+        return SimpleNamespace(
+            status_code=200,
+            json=lambda: {"choices": [{"message": {"content": answer}, "finish_reason": "stop"}]},
+        )
+
+    monkeypatch.setattr(client._session, "post", post)
+    settings = Settings(reasoning_effort=effort)
+    client.chat("mock", [{"role": "user", "content": "Podaj wynik"}], max_tokens=180, stream=False)
+    spec = TaskSpec.from_task(get_task("basic-dodawanie"))
+    result = run_v3_layer(client, ModelConfig(name="mock"), settings, spec, "43")
+    assert result["self_grade_pct"] == 100
+    assert result["self_grade_weight_in_ranking"] == 0
+    assert [(p["max_tokens"], p.get("reasoning_budget_tokens")) for p in payloads] == [
+        expected_regular, expected_regular, expected_self_grade,
+    ]
+    assert [p.get("reasoning_effort") for p in payloads] == [effort] * 3
+    snapshot = settings_snapshot(settings)
+    assert snapshot["v3_self_grade_max_tokens"] == expected_self_grade[0]
+    assert snapshot["v3_self_grade_reasoning_budget_tokens"] == expected_budget
 
 
 def test_podpis_ci_i_ostrzezenie_o_korekcie_nie_udaja_gwarancji():

@@ -223,8 +223,9 @@ class LLMClient:
         use_v0: bool | None = None,      # None = decyduj po `self.use_v0`
         cache_prompt: bool = False,
         clear_before: bool = False,
+        default_reasoning_budget_tokens: int = 0,
     ) -> LLMResponse:
-        """Jedno zapytanie; jawny poziom może dołożyć rozumowanie do `max_tokens`."""
+        """Jedno zapytanie; jawny poziom rozumowania ma pierwszeństwo przed domyślną rezerwą."""
         if model is None:
             raise LLMError("Brak nazwy modelu.")
         if self.reasoning_effort is not None:
@@ -233,17 +234,27 @@ class LLMClient:
             use_v0 = False  # LM Studio dokumentuje reasoning_effort dla /v1, nie /api/v0.
         if clear_before:
             self.reset_context()
+        limits = completion_limits(
+            max_tokens, self.reasoning_effort,
+            default_reasoning_budget_tokens=default_reasoning_budget_tokens,
+        )
         if use_completion_endpoint:
-            return self._completion_raw(model, messages, max_tokens, temperature, seed, stop)
+            return self._completion_raw(model, messages, limits["max_tokens"], temperature, seed, stop)
         if use_v0 is None:
             use_v0 = self._tryb_v0()
         if use_v0:
-            return self._v0_chat(model, messages, max_tokens, temperature, seed, stop, json_schema)
+            return self._v0_chat(model, messages, limits["max_tokens"], temperature, seed, stop, json_schema)
+
+        # Domyślną rezerwę doliczamy wszędzie, ale rozszerzenie llama.cpp/Strata
+        # wysyłamy automatycznie tylko do serwerów wykrytych przez /props.
+        if (self.reasoning_effort is None and default_reasoning_budget_tokens
+                and self._rodzaj_serwera() != "llama.cpp"):
+            limits.pop("reasoning_budget_tokens", None)
 
         payload: dict[str, Any] = {
             "model": model,
             "messages": messages,
-            **completion_limits(max_tokens, self.reasoning_effort),
+            **limits,
             "temperature": temperature,
             "stream": stream,
             # Żądanie bez cache; jego obsługa i rzeczywista izolacja zależą od serwera.

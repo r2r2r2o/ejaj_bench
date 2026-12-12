@@ -22,24 +22,60 @@ Poziom H (hard). Plik wygenerowany w podziale P3
 """
 from __future__ import annotations
 
+import re
+
+from localbench.answer_fields import presentation_text, scalar
 from localbench.tasks import Task, register
-from localbench.static_eval import must_have
+from localbench.util import fold_diacritics
+
+
+_NUMBER = r'[+-]?\d{1,20}(?:[.,]\d{1,20})?'
+_HOURS = re.compile(rf'(?<![\w.,+-])({_NUMBER}|piec|pieciu)\s*(?:godz\w*|h)\b')
+_VALUE = re.compile(rf'\bh\s*=\s*({_NUMBER})\b')
+_EQUAL = re.compile(r'\b(?:rownosc|rown[ey]|rownaja|zrown\w*|remis|tyle samo|punkt przeciecia)\b')
+_NOT_EQUAL = re.compile(r'\bnie\s+(?:(?:jest|sa|bedzie|beda)\s+)?(?:rown\w*|zrown\w*)\b')
+_SHORT = re.compile(
+    r'\b(?:krotk\w* (?:prac\w*|zlecen\w*|czas\w*)|(?:ponizej|mniej niz|przed)\s+'
+    r'(?:5|piec|pieciu)(?:\s*(?:godz\w*|h))?)\b(?![.,]\d)|\bh\s*<\s*5\b(?![.,]\d)'
+    r'|(?<!\d)5\s*>\s*h\b'
+)
+_FIRST = re.compile(r'\b(?:pierwsz\w*|firma\s*(?:1|i)|bez oplaty stalej|200\s*(?:zl\s*)?/\s*h)\b')
+_SECOND = re.compile(r'\b(?:drug\w*|firma\s*(?:2|ii))\b')
+_CHEAPER = re.compile(r'\b(?:tansz\w*|oplaca sie|mniej koszt\w*|koszt\w* mniej|wygrywa|korzystniejsz\w*)\b')
+_NEGATION = re.compile(r'\b(?:nie|wcale nie)\s+(?:jest\s+)?(?:tansz\w*|oplaca sie|wygrywa)\b')
+_REFERENCE = (
+    'Koszty są równe przy 5 godzinach: 200·5 = 120·5 + 400 = 1000 zł. '
+    'Przy krótkiej pracy tańsza jest pierwsza firma, bo nie pobiera opłaty stałej.'
+)
+
+
+def _compare_offers(text: str, _ref: str = '') -> tuple[float, str]:
+    body = fold_diacritics(presentation_text(text)).casefold().replace(r'\cdot', '·')
+    times = set()
+    winners = set()
+    for clause in re.split(r'[;\n!?]|\.(?!\d)|,\s*(?=(?:a|natomiast)\b)', body):
+        equal_claim = _EQUAL.search(clause) and not _NOT_EQUAL.search(clause)
+        if equal_claim:
+            times.update(5 if value in {'piec', 'pieciu'} else scalar(value) for value in _HOURS.findall(clause))
+        if equal_claim or re.search(r'\b200\s*[·*]?\s*h\s*=\s*120', clause):
+            times.update(scalar(value) for value in _VALUE.findall(clause))
+        if _SHORT.search(clause) and _CHEAPER.search(clause):
+            if _FIRST.search(clause) and not _NEGATION.search(clause):
+                winners.add(1)
+            if _SECOND.search(clause) or _NEGATION.search(clause):
+                winners.add(2)
+    equal_at_five = times == {5}
+    first_is_cheaper = winners == {1}
+    return (equal_at_five + first_is_cheaper) / 2, (
+        f'równość po 5 h: {equal_at_five}; pierwsza tańsza przy krótkiej pracy: {first_is_cheaper}'
+    )
 
 _T: list[Task] = [
     Task(key='rozum-h-ryczalt-czy-godziny', domain='rozumowanie', level=4, tags=["edge"],
              title='Rozumowanie: ryczałt a koszt godzin (H)',
              prompt='Dwie firmy remontowe. Pierwsza bierze 200 zł za roboczogodzinę i 0 zł opłaty stałej. Druga bierze 120 zł za roboczogodzinę plus 400 zł opłaty stałej. Przy jakiej liczbie godzin koszt jest równy i która firma jest tańsza przy krótkiej pracy?',
              max_tokens=900,
-             evaluator=must_have([
-                 ['pięć godzin', 'pieciu godzin', '5 godzin', '5 godz', 'pięciu godzin'],
-                 ['bez opłaty stałej', 'bez oplaty stalej', 'nie płaci się', 'nie placi sie'],
-                 ['stawka godzinowa', 'rozkłada', 'rozkłada'],
-                 ['1000 zł', '600 zł', 'punkt przecięcia', 'punkt przeciecia'],
-             ]),
-             solution='Oba koszty to funkcje liniowe: pierwsza firma 200·h, druga 120·h + 400. Równość: 200·h = 120·h + 400, czyli 80·h = 400, więc h = 5 PIĘĆ GODZIN — wtedy obie faktury wynoszą po 1000 zł (200·5 = 120·5 + 400 = 1000). PRZY KRÓTKIEJ PRACY tańsza jest PIERWSZA firma, bo nie płaci się OPŁATY STAŁEJ: przy 3 godzinach 600 zł kontra 760 zł. DRUGA firma wygrywa dopiero powyżej pięciu godzin, bo jej stawka godzinowa jest niższa i rozkłada 400 zł opłaty stałej na więcej godzin. Wniosek ogólny: przy porównywaniu ofert nie wystarczy porównać stawek — trzeba znać przewidywany wolumen, bo punkt przecięcia leży w innym miejscu dla innych kwot.',
-             expect="""Równość przy 5 godzinach (1000 zł). Przy krótkiej pracy tańsza pierwsza firma (brak opłaty stałej); druga wygrywa powyżej 5 godzin.
-
-Dodatkowo, pojęcia kluczowe w tej odpowiedzi: bez opłaty stałej, bez oplaty stalej, nie płaci się, nie placi sie, stawka godzinowa, rozkłada, rozkłada.""")
+              evaluator=_compare_offers, solution=_REFERENCE, expect=_REFERENCE)
 ]
 
 

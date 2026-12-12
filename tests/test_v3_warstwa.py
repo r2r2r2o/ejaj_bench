@@ -118,7 +118,9 @@ def test_samoocena_nie_zmienia_jakosci_i_jest_wazona_poziomem():
     assert q1["by_level"]["6"]["pct"] == 100.0
 
 
-def test_progress_ma_dwie_kolumny_samooceny(monkeypatch, capsys):
+def test_progress_ma_kolumny_samooceny_i_pewnosci(
+        monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str],
+) -> None:
     from localbench import quality
     from localbench.progress import PROGRESS_HEADER, _progress_header, _progress_line
 
@@ -130,15 +132,22 @@ def test_progress_ma_dwie_kolumny_samooceny(monkeypatch, capsys):
         level = 2
 
     r1 = {"key": "a", "score": 1.0, "level": 1, "self_grade_pct": 50.0,
+          "channel_a_confidence": 0.924,
           "decode_tps": 10.0, "tokens_out": 10, "wall_s": 1.0, "detail": "ok"}
     r2 = {"key": "b", "score": 1.0, "level": 6, "self_grade_pct": 100.0,
+          "channel_a_confidence": 1,
           "decode_tps": 10.0, "tokens_out": 10, "wall_s": 1.0, "detail": "ok"}
+    r3 = {"key": "c", "score": 0.0, "channel_a_confidence": 0}
+    r4 = {"key": "d", "score": 0.0}
     _progress_header()
-    _progress_line(1, 2, T(), [r1], 0.0, 1.0, last=r1)
-    _progress_line(2, 2, T(), [r1, r2], 1.0, 1.0, last=r2)
-    out = capsys.readouterr().out
+    records = [r1, r2, r3, r4]
+    for index, record in enumerate(records, 1):
+        _progress_line(index, len(records), T(), records[:index], 0.0, 1.0, last=record)
+    lines = capsys.readouterr().out.splitlines()
     assert "samoocena" in PROGRESS_HEADER and "sam.waż." in PROGRESS_HEADER
-    assert "50.0%" in out and "83.3%" in out
+    assert "50.0%" in lines[1] and "83.3%" in lines[2]
+    assert {len(line) for line in lines} == {len(PROGRESS_HEADER)}
+    assert [line[-4:] for line in lines] == ["pew.", " 92%", "100%", "  0%", "   —"]
 
 
 def test_raport_koncowy_i_pliki_sledzace_niosa_samoocene(tmp_path):

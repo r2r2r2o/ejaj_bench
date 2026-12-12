@@ -22,8 +22,66 @@ Poziom H (hard). Plik wygenerowany w podziale P3
 """
 from __future__ import annotations
 
+import re
+
+from localbench.answer_fields import presentation_text
 from localbench.tasks import Task, register
-from localbench.static_eval import must_have
+from localbench.util import fold_diacritics
+
+
+_MARK = r'(?:\bbom\b|\bbyte order mark\b|\bu\+feff\b|\\ufeff(?![\da-f])|\bef[\s-]+bb[\s-]+bf\b|\ufeff)'
+_START = re.compile(r'\b(?:pocz[ae]\w*|zaczyna\w*|poprzedz\w*|na wstepie|przed naglow\w*)\b')
+_IN_FILE = re.compile(r'\b(?:w pliku|plik zawiera|plik ma|dopis\w* (?:przez|go)|dodal\w*|dodaje)\b')
+_HEADER = re.compile(r'\b(?:naglow\w*|nazw\w* (?:pierwszej )?kolumn\w*|pierwsz\w* (?:pole|kolumn\w*))\b')
+_ATTACHED = re.compile(r'\b(?:zostaj\w*|pozostaj\w*|dolacz\w*|doklej\w*|przylep\w*|prefiks\w*|czesci\w*|traf\w*|wchodzi)\b')
+_EXAMPLE = re.compile(r'(?:\\ufeff|\ufeff)id\b')
+_SIG = re.compile(r'\butf-?8[- ]sig\b')
+_USE = re.compile(r'\b(?:encoding\s*=|odczy\w*|czyta\w*|wczy\w*|dekod\w*|read_csv|open\(|uzy\w*|ustaw\w*)')
+_WRITING = re.compile(r'\b(?:zapisz|zapisu|zapisac|eksportuj|to_csv)\b')
+_NEGATION = re.compile(r'\bnie\s+(?:uzy\w*|czyta\w*|wczyt\w*|odczyt\w*|dekod\w*|stosuj\w*)\b')
+_REMOVE = re.compile(r'\b(?:usun\w*|pomin\w*|odetnij|obci\w*|removeprefix|lstrip)\b')
+_ONE_COLUMN = re.compile(r'\b(?:cal\w* naglow\w*|wszystk\w* naglow\w*)[^.!?\n]*\bjedn\w* (?:pole|kolumn\w*)\b')
+_SET_SEMICOLON = re.compile(r'\bsep\s*=\s*[\'"];[\'"]|\b(?:ustaw|uzyj|wczytaj)\b[^.!?\n]*\bsrednik\w*')
+_SPACE = re.compile(r'\b(?:spacj\w*|bial\w* znak\w*)\b')
+_ID_WITH_SPACE = re.compile(r'(?:\bid[ \t]+[\'”"]|[\'„"][ \t]+id\b)[^.!?\n]{0,20}\bzamiast\b')
+_REFERENCE = (
+    'Plik zaczyna się od znacznika UTF-8 BOM. Dekoder zwykłego UTF-8 zostawia U+FEFF w nazwie '
+    r'pierwszej kolumny (`\ufeffid` zamiast `id`). Odczytaj plik z `encoding="utf-8-sig"`. '
+    'Można też usunąć znacznik z początku pliku lub nazwy nagłówka.'
+)
+
+
+def _csv_bom(text: str, _ref: str = '') -> tuple[float, str]:
+    body = fold_diacritics(presentation_text(text)).casefold()
+    cause = mechanism = fix = False
+    for clause in re.split(r'[;\n!?]|\.(?=\s|$)', body):
+        marker = bool(re.search(_MARK, clause))
+        removal = _REMOVE.search(clause)
+        cause |= marker and not removal and bool(_IN_FILE.search(clause) or _START.search(clause))
+        mechanism |= bool(_EXAMPLE.search(clause) or (
+            (marker or (cause and re.search(r'\b(?:znak|znacznik)\b', clause)))
+            and _HEADER.search(clause) and _ATTACHED.search(clause)
+        ))
+        fix |= bool(not _NEGATION.search(clause) and (
+            (_SIG.search(clause) and _USE.search(clause) and not _WRITING.search(clause))
+            or (marker and removal and (_HEADER.search(clause) or _START.search(clause)))
+        ))
+    delimiter = (
+        bool(re.search(r'\bsrednik\w*\b', body) and re.search(r'\bprzecin\w*\b', body)),
+        bool(_ONE_COLUMN.search(body)),
+        bool(_SET_SEMICOLON.search(body)),
+    )
+    whitespace = (
+        bool(_HEADER.search(body) and re.search(r'\b(?:koncow\w*|poczatkow\w*|dodatkow\w*) ' + _SPACE.pattern, body)),
+        bool(_ID_WITH_SPACE.search(text.casefold().replace('`', '"'))),
+        bool(re.search(r'\bcolumns\.str\.strip\(', body)
+             or (_SPACE.search(body) and _HEADER.search(body) and _REMOVE.search(body))),
+    )
+    diagnosis, criteria = max(
+        [('BOM', (cause, mechanism, fix)), ('separator', delimiter), ('spacje w nagłówku', whitespace)],
+        key=lambda item: sum(item[1]),
+    )
+    return sum(criteria) / 3, f'{diagnosis}: przyczyna, mechanizm, poprawka = {criteria}'
 
 _T: list[Task] = [
     Task(key="csv-h-bom-utf8", domain="csv", level=4, tags=["edge", "statyczna"],
@@ -34,21 +92,7 @@ _T: list[Task] = [
                  "Podaj przyczynę, mechanizm i poprawkę."
              ),
              max_tokens=900,
-             evaluator=must_have([
-                 ["bom", "byte order mark", "feff"],
-                 ["pierwsz", "nagłówek", "naglowek", "pierwszej kolumn"],
-                 ["utf-8-sig", "utf8-sig", "utf-8 sig", "encoding"],
-                 ["niewidocz", "ukryty", "nie drukuje", "zero width", "nie widac", "nie widać"],
-             ]),
-             solution=(
-                 "W pliku jest BOM (Byte Order Mark, U+FEFF) dopisany przez Excela. Przy czytaniu "
-                 "jako `utf-8` znak zostaje w nazwie pierwszej kolumny — wygląda jak `id`, ale "
-                 "to `\\ufeffid`, więc dopasowanie nie działa. Poprawka: czytać z `encoding='utf-8-sig'`, "
-                 "albo usunąć BOM po wczytaniu. To znak niewidoczny, dlatego błąd jest mylący."
-             ),
-             expect="""BOM doklejony do nazwy pierwszej kolumny; leczy to encoding='utf-8-sig'.
-
-Dodatkowo, pojęcia kluczowe w tej odpowiedzi: niewidocz, ukryty, nie drukuje, zero width, nie widac, nie widać.""")
+              evaluator=_csv_bom, solution=_REFERENCE, expect=_REFERENCE)
 ]
 
 

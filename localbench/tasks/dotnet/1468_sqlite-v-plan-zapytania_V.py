@@ -41,6 +41,13 @@ INSERT INTO konta VALUES (1,150),(2,0),(3,40),(4,-5);
 INSERT INTO operacje VALUES (1,1,100),(2,1,50),(3,2,-10),(4,2,10),(5,3,50);
 """,
              sql_expected=[(3,), (4,)],
+             sql_fixtures=(("""
+CREATE TABLE konta (id INTEGER PRIMARY KEY, saldo NUMERIC);
+CREATE TABLE operacje (id INTEGER PRIMARY KEY, id_konta INTEGER, kwota NUMERIC);
+INSERT INTO konta VALUES (12,7.5),(19,0),(26,60),(31,-6),(45,0),(57,-3);
+INSERT INTO operacje VALUES (1,12,2.25),(2,12,2.25),(3,26,30),(4,26,30),
+                            (5,31,-10),(6,31,2),(7,45,11),(8,45,-11);
+""", [(12,), (31,), (57,)]),),
              expect="SELECT k.id FROM konta k LEFT JOIN operacje o ON o.id_konta = k.id GROUP BY k.id, k.saldo HAVING k.saldo <> COALESCE(SUM(o.kwota), 0) ORDER BY k.id;",
              solution="SELECT k.id FROM konta k LEFT JOIN operacje o ON o.id_konta = k.id GROUP BY k.id, k.saldo HAVING k.saldo <> COALESCE(SUM(o.kwota), 0) ORDER BY k.id")
 ]

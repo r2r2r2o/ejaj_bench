@@ -116,6 +116,7 @@ class Task:
     data_files: dict[str, str] | None = None   # pliki danych dla kind="code"/"sql"
     sql_setup: str | None = None               # DDL + dane dla kind="sql"
     sql_expected: list[tuple] | None = None    # oczekiwany wynik zapytania
+    sql_fixtures: tuple[tuple[str, list[tuple]], ...] = field(default=(), kw_only=True)
     sql_ordered: bool = False                  # kolejność wierszy jest wymagana
     sql_required_columns: dict[int, str] = field(default_factory=dict)  # indeks -> wymagany alias
     sql_require_single_block: bool = False    # tylko jeden kompletny blok ```sql

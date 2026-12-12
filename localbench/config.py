@@ -81,9 +81,11 @@ class Settings:
     reasoning_effort: str | None = None  # None = nie wysyłaj nadpisania do serwera
 
 
-def completion_limits(answer_tokens: int, effort: str | None) -> dict[str, int]:
+def completion_limits(
+    answer_tokens: int, effort: str | None, *, default_reasoning_budget_tokens: int = 0,
+) -> dict[str, int]:
     """Limity żądania czatu: budżet odpowiedzi plus miejsce na rozumowanie."""
-    budget = REASONING_BUDGETS.get(effort, 0)
+    budget = default_reasoning_budget_tokens if effort is None else REASONING_BUDGETS.get(effort, 0)
     limits = {"max_tokens": answer_tokens + budget}
     if budget:
         limits["reasoning_budget_tokens"] = budget
@@ -143,12 +145,19 @@ def settings_snapshot(settings, **ekstra) -> dict[str, Any]:
     out["unsafe_override"] = bool(policy["unsafe_override"])
     # v3: protokół dwukanałowy i brak kalibracji MUSZĄ wejść do spec_id.
     # Bez tego przebieg P0 i P1 miałyby identyczny zamrożony plan.
-    from .v3.config import v3_status
+    from .v3.config import SELF_GRADE_ANSWER_TOKENS, SELF_GRADE_DEFAULT_REASONING_BUDGET, v3_status
     st = v3_status()
     out["v3_protocol"] = st["protocol"]
     out["v3_interface_version"] = st["interface_version"]
     out["v3_calibration_status"] = st["calibration_status"]
     out["v3_self_grade_protocol"] = "masked-v2"
+    if st["self_grade_enabled"]:
+        limits = completion_limits(
+            SELF_GRADE_ANSWER_TOKENS, out.get("reasoning_effort"),
+            default_reasoning_budget_tokens=SELF_GRADE_DEFAULT_REASONING_BUDGET,
+        )
+        out["v3_self_grade_max_tokens"] = limits["max_tokens"]
+        out["v3_self_grade_reasoning_budget_tokens"] = limits.get("reasoning_budget_tokens", 0)
     # A7: te progi są założeniami; muszą być odtwarzalne wraz z RunSpec.
     from .v3.calibration import gate_thresholds_snapshot
     for name, value in gate_thresholds_snapshot().items():

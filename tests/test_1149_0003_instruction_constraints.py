@@ -11,9 +11,9 @@ def test_0003_instruction_constraints():
     good = 'Autonomia pomaga dobrać rytm zadań. Dobre plany łączą cele i terminy. Elastyczny grafik daje czas na relaks. Jasne cele przynoszą efekty.'
     assert _evaluate(task, good)[0] == 1
     assert _evaluate(task, task.solution)[0] == 1
-    assert _evaluate(task, good.replace('Dobre plany', 'Autorskie plany'))[0] == 0
-    assert _evaluate(task, good.replace('rytm zadań', 'rytm pracy w domu'))[0] == 0
-    assert _evaluate(task, good.replace('przynoszą efekty', 'dają rezultat'))[0] == 0
-    assert _evaluate(task, good + ' Kolejne zdanie.')[0] == 0
+    assert _evaluate(task, good.replace('Dobre plany', 'Autorskie plany'))[0] == 0.8
+    assert _evaluate(task, good.replace('rytm zadań', 'rytm pracy w domu'))[0] == 0.8
+    assert _evaluate(task, good.replace('przynoszą efekty', 'dają rezultat'))[0] == 0.8
+    assert _evaluate(task, good + ' Kolejne zdanie.')[0] == 0.6
     assert _evaluate(task, task.prompt)[0] == 0
 

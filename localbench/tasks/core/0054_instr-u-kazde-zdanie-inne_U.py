@@ -22,36 +22,46 @@ Poziom U (ultra hard). Plik wygenerowany w podziale P3
 """
 from __future__ import annotations
 
-from localbench.tasks import Task, register
 import re
+import unicodedata
+
+from localbench.answer_fields import presentation_text
+from localbench.tasks import Task, register
+from localbench.util import fold_diacritics
+
+
+_PROMPT = 'Napisz cztery zdania o elastycznej organizacji obowiązków. Każde zdanie musi zaczynać się inną literą, żadne nie może zawierać litery „w”, a ostatnie musi kończyć się słowem „efekty”.'
+_FLEXIBLE = re.compile(r'\b(?:elastycz\w*|autonomi\w*|zmien\w*|zmian\w*|dostos\w*|dopas\w*|regul\w*)\b')
+_DUTIES = re.compile(r'\b(?:plan\w*|grafik\w*|zadan\w*|obowiazk\w*|priorytet\w*|harmonogram\w*)\b')
+_SENTENCE = re.compile(r'[^.!?]+[.!?]+[”’"»)]*')
+_ENDING = re.compile(r'(?i)\befekty[”’"»)]*[.!?]+[”’"»)]*$')
+
 
 def _cztery_zdania(text: str, _reference: str = '') -> tuple[float, str]:
-    """Kontrola wymienionych warunków formatu, bez oceny semantycznej tematu."""
-    import re
-    body = (text or '').strip()
-    fenced = re.fullmatch(r'```(?:python|text)?\s*\n(.*?)\n```', body, re.I | re.S)
-    if fenced:
-        body = fenced.group(1).strip()
-    sentences = re.findall(r'[^.!?]+[.!?]', body)
-    complete = bool(sentences) and ''.join(sentences).strip() == body
-    if not complete or len(sentences) != 4:
-        return 0.0, 'wymagane dokładnie cztery zakończone zdania'
-    cleaned = [s.strip() for s in sentences]
+    body = unicodedata.normalize('NFC', presentation_text(text))
+    if not body or body == _PROMPT:
+        return 0.0, 'brak samodzielnej odpowiedzi'
+    sentences = _SENTENCE.findall(body)
+    complete = ''.join(sentences).strip() == body
+    cleaned = [sentence.strip().lstrip('„«“"(') for sentence in sentences]
     initials = [s[0].casefold() for s in cleaned if s and s[0].isalpha()]
-    if len(initials) != 4 or len(set(initials)) != 4:
-        return 0.0, 'zdania muszą zaczynać się różnymi literami'
-    if 'w' in body.casefold():
-        return 0.0, 'niedozwolona litera w'
-    if not re.search(r'(?i)\befekty[.!?]$', cleaned[-1]):
-        return 0.0, 'ostatnie zdanie musi kończyć się słowem efekty'
-    return 1.0, 'spełniono cztery wymagania strukturalne'
+    four = complete and len(cleaned) == 4 and len(initials) == 4
+    distinct = len(initials) >= 2 and len(set(initials)) == len(cleaned)
+    no_w = bool(initials) and 'w' not in body.casefold()
+    ending = bool(complete and cleaned and _ENDING.search(cleaned[-1]))
+    plain_sentences = [fold_diacritics(sentence).casefold() for sentence in cleaned]
+    topic = any(_FLEXIBLE.search(sentence) and _DUTIES.search(sentence) for sentence in plain_sentences)
+    return (four + distinct + no_w + ending + topic) / 5, (
+        f'temat: {topic}; cztery zdania: {four}; różne początki: {distinct}; bez w: {no_w}; '
+        f'ostatnie słowo „efekty”: {ending}'
+    )
 
 _T: list[Task] = [
     Task(key='instr-u-kazde-zdanie-inne', domain='instrukcje',
              level=6,
              tags=[],
              title='Instrukcje: każde zdanie z innym początkiem (U)',
-             prompt='Napisz cztery zdania o elastycznej organizacji obowiązków. Każde zdanie musi zaczynać się inną literą, żadne nie może zawierać litery „w”, a ostatnie musi kończyć się słowem „efekty”.',
+             prompt=_PROMPT,
              max_tokens=1100,
              evaluator=_cztery_zdania,
              solution='Autonomia pomaga dobrać rytm zadań. Dobre plany łączą cele i terminy. Elastyczny grafik daje czas na relaks. Jasne cele przynoszą efekty.', expect="""Autonomia pomaga dobrać rytm zadań. Dobre plany łączą cele i terminy. Elastyczny grafik daje czas na relaks. Jasne cele przynoszą efekty.""")

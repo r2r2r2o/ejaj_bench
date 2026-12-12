@@ -491,6 +491,8 @@ def sygnatura_zadania(zad, oceniacz, *, grader_behaviour=None) -> dict:
         content = _h(content, "kotlin-test-v1", zad.kotlin_test_code)
     if getattr(zad, "sql_setup", None):
         content = _h(content, "sql-setup-v1", zad.sql_setup)
+    if zad.sql_fixtures:
+        content = _h(content, "sqlite-extra-fixtures-v1", zad.sql_fixtures)
 
     # ZACHOWANIE oceniacza, nie jego kod. Wywołujemy go na stałych próbkach.
     #
@@ -656,6 +658,12 @@ def sygnatura_zadania(zad, oceniacz, *, grader_behaviour=None) -> dict:
             'stat-odchylenie': 'math:bound-sigma-with-two-places-v2',
             'prob-urny-bayes': 'math:exact-bound-urn-posterior-v2',
             'mat-srednia-wazona': 'math:bound-weighted-mean-with-two-places-v2',
+            'mat-wyznacznik-2x2': 'math:one-labelled-signed-determinant-v1',
+            'mat-mnozenie-nieprzemienne': 'math:two-bound-matrix-products-with-conflict-check-v1',
+            'rozum-h-ryczalt-czy-godziny': 'reasoning:break-even-hours-and-short-job-choice-v2',
+            'rozum-pulapka-wiek': 'reasoning:current-daughter-age-and-equation-v1',
+            'instr-u-kazde-zdanie-inne': 'instructions:topic-and-four-independent-sentence-constraints-v1',
+            'instr-u-wielopoziomowy-warunek': 'instructions:count-parity-branch-and-pitfall-v1',
             'instr-priorytet': 'polish:short-polish-result-phrases-v2',
             'instr-v-stala-dlugosc': 'polish:count-three-waste-sentences-and-separate-advice-v2',
             'log-obwod-bramki': 'logic:asserted-distributive-factoring-and-identity-v3',
@@ -666,6 +674,8 @@ def sygnatura_zadania(zad, oceniacz, *, grader_behaviour=None) -> dict:
             'xml-u-mieszany-model': 'xml:interleaved-text-mixed-type-repeatable-elements-and-order-v1',
             'xml-h-cdata-vs-escape': 'xml:cdata-escaped-characters-and-parser-effect-v1',
             'csv-v-przecinek-w-polu': 'csv:parsed-corrected-row-and-delimiter-explanation-v1',
+            'csv-h-bom-utf8': 'csv:bom-file-header-mechanism-and-reading-fix-v1',
+            'csv-h-newline-w-polu': 'csv:physical-lines-and-quote-aware-record-reading-v2',
             'stat-pulapka-ekstrapolacja': 'statistics:distinct-forecast-failure-causes-and-safeguard-v1',
             'u-top-urodziny-23': 'statistics:exact-birthday-percentage-field-v1',
             'rest-idempotencja': 'http:complete-verdicts-and-conditional-idempotence-v3',
@@ -764,7 +774,7 @@ def sygnatura_zadania(zad, oceniacz, *, grader_behaviour=None) -> dict:
             beh.append('shard08:more-explicit-contradictions-v2')
         if getattr(zad.evaluator, 'checks', None):
             beh.append('git:postconditions-v2-mandatory-cmd-and-rc:' + repr(zad.evaluator.checks))
-        if zad.key in {'rozum-ciag', 'rozum-pulapka-ilosc-krokow', 'rozum-pulapka-wiek',
+        if zad.key in {'rozum-ciag', 'rozum-pulapka-ilosc-krokow',
                        'rozum-u-trzej-swiadkowie', 'rozum-u-paradoks-ktory-nie-jest-paradoksem',
                        'gcp-h-rola-podstawowa', 'gcp-v-iam-dziedziczenie', 'gcp-v-prywatne-polaczenie',
                        'gcp-v-limity-kwoty', 'gcp-h-klucz-konta-serwisowego', 'kt-h-zakres-null',
