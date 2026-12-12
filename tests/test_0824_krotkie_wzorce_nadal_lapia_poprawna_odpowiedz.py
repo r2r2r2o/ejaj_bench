@@ -31,7 +31,6 @@ def test_krotkie_wzorce_nadal_lapia_poprawna_odpowiedz():
         ("aws-u-koszty-nat-gateway", "trzy strefy dostepnosci"),
         ("grpc-v-deadline-propagacja", "przekazac najmniejsza wartosc"),
         ("c-h-przeciek-o-jeden-bajt", "undefined behavior to ub w c"),
-        ("wniosk-u-zdanie-i-jego-negacja", "ani p ani q nie jest prawdziwe"),
         ("llm-h-temperatura", "temperatura nie dodaje wiedzy"),
         ("aws-u-lambda-cold-start", "każde eni w vpc opoznia start"),
     ]

@@ -22,8 +22,83 @@ Poziom U (ultra hard). Plik wygenerowany w podziale P3
 """
 from __future__ import annotations
 
+from fractions import Fraction
+import re
+
+from localbench.answer_fields import normalize_tex_fractions, presentation_text, scalar
 from localbench.tasks import Task, register
-from localbench.static_eval import must_have, reject_specific_claim
+from localbench.util import _rejected_mention, fold_diacritics, is_global_flip
+
+
+_NUMBER = r'(?:[+-]?\d{1,40}(?:\s*/\s*\d{1,40}|[.,]\d{1,40})?(?:[ \t]*%)?|polow[ae]|dwie czwarte)'
+_BOUNDARY = r'(?![\w/%]|[.,]\d|\s*[/×*])'
+_FORMULA = r'p\s*\([^()\n|]{1,60}\|[^()\n|]{1,60}\)'
+_MARKER = (
+    r'(?:poprawn[ay]\s+)?(?:wynik|odpowiedz|prawdopodobienstwo(?: warunkowe)?)(?:\s+(?:to|wynosi)|\s*[:=])'
+    r'|prawdopodobienstwo[^.;\n]{0,20},?\s+ze\s+pierwsz[^.;\n]{1,80}?(?:wynosi|to|=)'
+    r'|(?:ostatecznie|stad|zatem|czyli|wiec|tylko|lecz)\s*:?|p\s*='
+)
+_CLAUSE_START = r'(?:\A|(?<=[;\n])|(?<=\. ))[ \t]*'
+_CLAIM = re.compile(
+    rf'(?:\b(?:{_MARKER})\s*|{_CLAUSE_START}(?:to\s+)?)(?P<value>{_NUMBER}){_BOUNDARY}'
+    rf'(?!\s+to prawdopodobienstwo\b)'
+)
+_CONDITIONAL = re.compile(rf'\b{_FORMULA}\s*=\s*(?P<equation>[^\n;!?]+?)(?=,(?!\d)|\.(?!\d)|$)')
+_ALTERNATIVE = re.compile(rf'(?:\s+(?:albo|lub|czy)\s+|,\s*){_NUMBER}{_BOUNDARY}')
+_DENIAL = re.compile(rf'\bnie\s+(?:(?:jest|wynosi|to)\s+)?({_NUMBER}){_BOUNDARY}')
+_SECOND_WHITE = re.compile(
+    r'\bdrug\w*[^.;\n]{0,35}\b(?:bial\w*|nie (?:byla|jest|wypadla) czarn\w*)\b'
+)
+_TWO_WHITE = r'\b(?:2|dwie|dwoch|dwiema)\s+bial\w*\b'
+_FOUR = r'\b(?:4|cztery|czterech)\s+kul\w*\b'
+_POOL = re.compile(rf'{_TWO_WHITE}[^.;\n]{{0,35}}{_FOUR}|{_FOUR}[^.;\n]{{0,35}}{_TWO_WHITE}')
+_INFORMATION = re.compile(
+    r'\b(?:wiedz\w*|informacj\w*|warunek)\b[^.;\n]{0,80}\bdrug\w*\b'
+    r'[^.;\n]{0,65}\b(?:zmienia|zmniejsza|obniza|modyfikuje|wplywa na)\b[^.;\n]{0,55}\bpierwsz\w*\b'
+)
+_DEPENDENCE = re.compile(
+    r'\b(?:wynik\w*|losowani\w*|zdarzeni\w*)\b[^.;\n]{0,55}\b(?:nie sa niezalezne|sa zalezne|'
+    r'wiaze|sa powiazane|zaleza od siebie)\b'
+    r'|\b(?:nie ma niezaleznosci|nie sa niezalezne)\b[^.;\n]{0,28}\b(?:bo|gdyz|poniewaz)\b'
+)
+_INDEPENDENT = re.compile(r'\b(?<!nie )(?:sa|pozostaja|beda)\s+niezalezn\w*\b')
+_STUDENT_CLAIM = re.compile(r'\b(?:student|twierdzeni\w*)\b.*\b(?:twierdz\w*|zaklad\w*|mowi|ze)\b')
+_BAYES = re.compile(r'\(\s*3\s*/\s*10\s*\)\s*[/÷]\s*\(\s*3\s*/\s*5\s*\)')
+
+
+def _is_half(value: str | None) -> bool:
+    return value is not None and (value in {'polowa', 'polowe', 'dwie czwarte'} or scalar(value) == Fraction(1, 2))
+
+
+def _conditional_urn(text: str, _ref: str = '') -> tuple[float, str]:
+    if is_global_flip(text):
+        return 0.0, 'odwrócona konkluzja'
+    body = fold_diacritics(normalize_tex_fractions(presentation_text(text))).casefold()
+    body = re.sub(r'\\(?:mid|vert)\b', '|', body).replace(r'\%', '%')
+    body = re.sub(r'\\boxed\s*\{([^{}\n]*)\}', r'Wynik: \1', body)
+    values = []
+    for match in _CLAIM.finditer(_CONDITIONAL.sub('', body)):
+        start, end = match.span('value')
+        prose = match.string
+        if not _rejected_mention(prose[max(0, start - 30):start], prose[end:end + 30]):
+            values.append(None if _ALTERNATIVE.match(prose, end) else match['value'])
+    equations = [match['equation'] for match in _CONDITIONAL.finditer(body)]
+    for equation in equations:
+        conclusion = equation.rsplit('=', 1)[-1]
+        final = re.match(rf'\s*({_NUMBER}){_BOUNDARY}', conclusion)
+        values.append(final[1] if final and not _ALTERNATIVE.match(conclusion, final.end()) else None)
+    result = bool(values) and all(map(_is_half, values)) and not any(
+        _is_half(match[1]) for match in _DENIAL.finditer(body)
+    )
+    clauses = re.split(r'[.;!?\n]+', body)
+    contradiction = any(_INDEPENDENT.search(clause) and not _STUDENT_CLAIM.search(clause) for clause in clauses)
+    reason = not contradiction and bool(
+        (_SECOND_WHITE.search(body) and _POOL.search(body))
+        or _INFORMATION.search(body)
+        or ('bez zwracania' in body and _DEPENDENCE.search(body))
+        or any(_BAYES.search(equation) for equation in equations)
+    )
+    return (result + reason) / 2, f'prawdopodobieństwo warunkowe: {result}; błąd niezależności: {reason}'
 
 _T: list[Task] = [
     Task(key="prawd-u-warunkowanie-na-niezajsciu", domain="prawdopodobienstwo",
@@ -36,37 +111,16 @@ _T: list[Task] = [
                  "„pierwsze losowanie nie zależy od drugiego”. Gdzie jest błąd?"
              ),
              max_tokens=1050,
-             # F0427: poprawna odpowiedź to 1/2 (druga biała zostawia 2 białe z 4),
-             # a nie 3/4 — grupy premiowały dystraktor i zaprzeczenie 1/2.
-             # Jawne zaprzeczenie poprawnej konkluzji („nie 1/2") tnie do 0,5.
-             evaluator=reject_specific_claim(must_have([
-                 ["1/2", "0,5", "0.5", "50%", "połowa", "polowa", "2/4", "dwie czwarte"],
-                 ["nie 3/5", "nie trzy piąte", "nie trzy piate", "nie jest 3/5",
-                  "niezależności, której", "niezaleznosci, ktorej", "nie ma niezależności",
-                  "nie ma niezaleznosci", "nie są niezależne", "nie sa niezalezne"],
-                 ["informacj", "wiedza o wyniku", "wiedza o drugim", "warunkowanie odwrotn",
-                  "odwrotn"],
-                 ["zależy", "wpływa", "zmienia rozkład", "zmienia rozklad", "aktualizuj", "bayes"],
-                 ["bez zwracania", "bez zwracania", "kolejność", "kolejnosc", "tablic"],
-             ]), [r"nie\s+(jest\s+|wynosi\s+)?1/2"]),
-             solution=(
-                 "Odpowiedź to 1/2. „W drugim losowaniu NIE wypadła kula CZARNA” znaczy "
-                 "„wypadła BIAŁA”. Błąd studenta: „pierwsze losowanie nie zależy od drugiego” "
-                 "— owszem, samo losowanie nie, ale WIEDZA O WYNIKU DRUGIEGO zmienia to, co "
-                 "wiemy o pierwszym, bo oba wyniki są powiązane (losowanie BEZ ZWRACANIA). "
-                 "To WARUNKOWANIE ODWROTNE i właśnie zadanie dla twierdzenia Bayesa. "
-                 "Policzmy: zdarzenie B = „druga kula biała”, P(B) = 3/5. Zdarzenie A = "
-                 "„pierwsza biała”. P(A i B) = (3/5)(2/4) = 6/20 = 3/10. Wtedy P(A | B) = "
-                 "P(A i B) / P(B) = (3/10) / (3/5) = 1/2. Sprawdzenie TABLICĄ: skoro druga "
-                 "jest BIAŁA, to w pierwszym losowaniu zostały 2 białe i 2 czarne z 4 kul — "
-                 "czyli 2/4 = 1/2, a nie 3/5 ani 3/4. Kluczowe: wynik 3/5 jest poprawny "
-                 "tylko przy braku informacji; po dodaniu warunku prawdopodobieństwo trzeba "
-                 "ZAKTUALIZOWAĆ, a nie trzymać się niezależności, której przy losowaniu bez "
-                 "zwracania nie ma."
-             ),
-             expect="""Warunkowanie odwrotne: bez informacji 3/5, z informacją o drugiej białej 1/2 — wiedza o wyniku aktualizuje ocenę.
-
-Dodatkowo, pojęcia kluczowe w tej odpowiedzi: nie 3/5, nie trzy piąte, nie trzy piate, nie jest 3/5, niezależności, której, niezaleznosci, ktorej, nie ma niezależności, nie ma niezaleznosci, nie są niezależne, nie sa niezalezne, bez zwracania, bez zwracania, kolejność, kolejnosc, tablic.""")
+              evaluator=_conditional_urn,
+              solution=(
+                  "Wynik: 1/2. Druga kula nie była czarna, więc była biała. Z pięciu jednakowo "
+                  "prawdopodobnych pozycji w losowej kolejności można najpierw ustalić tożsamość "
+                  "kuli na drugiej pozycji: spośród pozostałych czterech kul dwie są białe i każda "
+                  "ma tę samą szansę być pierwszą. Bez zwracania wyniki obu losowań są zależne, "
+                  "więc 3/5 to prawdopodobieństwo bez wiedzy o drugiej kuli."
+              ),
+              expect=("Wynik: 1/2. Wśród czterech kul innych niż druga biała są dwie białe. "
+                      "Bez zwracania wyniki losowań są zależne."))
 ]
 
 

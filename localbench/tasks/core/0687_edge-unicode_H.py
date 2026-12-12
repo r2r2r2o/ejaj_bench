@@ -33,15 +33,17 @@ _T: list[Task] = [
          max_tokens=600, kind="code",
          test_code="""
 def _test():
-    assert char_count('') == 0
-    assert char_count('abc') == 3
-    assert char_count('żółć') == 4
-    assert char_count('👍') == 1
-    assert char_count('👨‍👩‍👧') == 1
-    assert char_count('a\\u0301') == 1
-    assert char_count('🇵🇱🇫🇷') == 2
-    assert char_count('👍🏽') == 1
-    assert char_count('👨‍👩‍👧a\\u0301') == 2
+    examples = [
+        ('', 0), ('abc', 3), ('żółć', 4), ('👍', 1), ('👨‍👩‍👧', 1),
+        ('a\\u0301', 1), ('🇵🇱🇫🇷', 2), ('👍🏽', 1), ('👨‍👩‍👧a\\u0301', 2),
+        ('\\r\\n', 1), (' \\r\\n\\t ', 4), ('a\\nb', 3),
+        ('🇵🇱🇫', 2), ('1\\ufe0f\\u20e3', 1), ('\\u1100\\u1161\\u11a8', 1),
+        ('\\u0301\\u0308a', 2), ('a\\u0903', 1),
+    ]
+    for text, expected in examples:
+        count = char_count(text)
+        assert isinstance(count, int) and not isinstance(count, bool), repr(text)
+        assert count == expected, repr(text)
     print('PASS')
 
 _test()

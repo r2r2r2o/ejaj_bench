@@ -525,6 +525,8 @@ def sygnatura_zadania(zad, oceniacz, *, grader_behaviour=None) -> dict:
             beh.append('python:rpc-worker-only-submission-tests-v1')
         if zad.kind == 'code' and zad.test_code and zad.expected_stdout:
             beh.append('python:rpc-tests-plus-separate-stdout-v1')
+        if zad.kind == 'code' and zad.python_score_stdout_separately:
+            beh.append('python:independent-function-and-exact-stdout-v1')
         if zad.kind == "code" and zad.python_require_decimal:
             beh.append("python-ast-explicit-decimal-v1")
         if zad.kind == "code" and zad.python_require_single_block:
@@ -533,6 +535,8 @@ def sygnatura_zadania(zad, oceniacz, *, grader_behaviour=None) -> dict:
             beh.append(_h("python:rpc-partial-test-v1", *zad.python_partial_test))
         if zad.key == "alg-binary-search-kod":
             beh.append("python:binary-search-tracked-copy-equality-v1")
+        if zad.key == "v-top-jozefat-python":
+            beh.append("python:josephus-correctness-iteration-and-output-dependency-v1")
         if zad.kind == "kotlin" and zad.key == "kt-null-safety":
             beh.append("kotlin:b-elvis-simple-alias-and-literal-probe-v4")
         if zad.kind == "kotlin" and zad.key == "kt-when-wyrazenie" and zad.kotlin_test_code:
@@ -625,9 +629,30 @@ def sygnatura_zadania(zad, oceniacz, *, grader_behaviour=None) -> dict:
             beh.append('matrix:bound-positions-and-consistent-products-v4')
         pilot_text_rubrics = {
             'mat-hard-3-zbiornik': 'math:asserted-fill-time-in-hours-v1',
+            'mat-h-pakowanie-zaokraglenie-w-gore': 'math:asserted-minimum-car-count-v1',
+            'mat-prawd-rzut': 'math:asserted-dice-fraction-and-rounded-percentage-v1',
+            'prawd-u-warunkowanie-na-niezajsciu': 'math:asserted-conditional-urn-result-and-dependence-v1',
+            'prawd-u-dwa-etapy-bez-zalozenia': 'math:bound-defect-rate-and-conditional-second-stage-v1',
+            'prob-wartosc-oczekiwana': 'math:independent-labelled-die-moments-v1',
             'logika-decyzje': 'logic:unambiguous-priority-decision-v1',
+            'log-bitowe-maska': 'logic:one-agreed-decimal-per-bit-operation-v1',
+            'logika-u-wiedza-o-wiedzy': 'logic:two-hat-eliminations-and-third-color-v1',
+            'log-sylogizm-1': 'logic:explicit-no-and-one-sentence-countermodel-v1',
+            'wniosk-u-kolejnosc-regul': 'logic:engine-selection-priority-and-stable-tiebreak-v1',
+            'wniosk-u-zdanie-i-jego-negacja': 'logic:two-bound-truth-values-and-de-morgan-v1',
+            'wniosk-v-regula-a-wyjatek': 'logic:inconsistency-derivation-and-operational-detection-v1',
+            'wniosk-u-rozklad-nie-wynika-ze-zbioru': 'logic:finite-relations-checked-for-transitivity-v1',
             'en-u-cleft-sentences': 'english:ordered-clefts-and-independent-explanation-v1',
+            'en-v-inversion': 'english:complete-inversion-sentence-rule-and-alternative-triggers-v1',
+            'en-h-past-perfect-vs-past': 'english:two-past-form-slots-and-ordered-events-v1',
+            'en-cloze': 'english:two-exact-numbered-cloze-options-v1',
+            'pl-gramatyka-przypadki': 'polish:seven-independent-exact-case-forms-v1',
+            'pl-ortografia': 'polish:positional-completions-single-comma-separated-line-v1',
+            'instr-u-lancuch-przeksztalcen': 'instructions:four-independently-bound-chain-results-v1',
+            'pl-h-strona-bierna-podmiot': 'polish:implicit-passive-subject-and-unknown-agent-v1',
             'json-jsonpath': 'jsonpath:adjacent-filter-and-projection-v1',
+            'json-v-jcs-kanoniczny': 'json:byte-cause-and-applicable-canonicalization-rules-v1',
+            'json-u-schema-rekurencja': 'json:recursive-children-base-case-depth-and-cycle-v1',
             'stat-odchylenie': 'math:bound-sigma-with-two-places-v2',
             'prob-urny-bayes': 'math:exact-bound-urn-posterior-v2',
             'mat-srednia-wazona': 'math:bound-weighted-mean-with-two-places-v2',
@@ -636,6 +661,13 @@ def sygnatura_zadania(zad, oceniacz, *, grader_behaviour=None) -> dict:
             'log-obwod-bramki': 'logic:asserted-distributive-factoring-and-identity-v3',
             'instr-wyklucz': 'polish:api-meaning-and-format-v3',
             'yaml-h-norweski': 'yaml:two-string-encodings-and-implicit-resolution-v3',
+            'yaml-u-merge-wielopoziomowy': 'yaml:two-compose-merge-links-and-explicit-key-precedence-v1',
+            'yaml-v-wartosc-null': 'yaml:null-equivalence-empty-string-and-key-membership-v1',
+            'xml-u-mieszany-model': 'xml:interleaved-text-mixed-type-repeatable-elements-and-order-v1',
+            'xml-h-cdata-vs-escape': 'xml:cdata-escaped-characters-and-parser-effect-v1',
+            'csv-v-przecinek-w-polu': 'csv:parsed-corrected-row-and-delimiter-explanation-v1',
+            'stat-pulapka-ekstrapolacja': 'statistics:distinct-forecast-failure-causes-and-safeguard-v1',
+            'u-top-urodziny-23': 'statistics:exact-birthday-percentage-field-v1',
             'rest-idempotencja': 'http:complete-verdicts-and-conditional-idempotence-v3',
             'stat-h-pvalue-to-nie-szanse': 'statistics:null-conditional-tail-and-inference-v3',
             'prob-h-moneta-pamieta-historie': 'probability:independence-half-and-gamblers-fallacy-v2',

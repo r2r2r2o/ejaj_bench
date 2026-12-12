@@ -22,8 +22,58 @@ Poziom U (ultra hard). Plik wygenerowany w podziale P3
 """
 from __future__ import annotations
 
+import re
+
+from localbench.answer_fields import presentation_text
 from localbench.tasks import Task, register
-from localbench.static_eval import must_have
+from localbench.util import fold_diacritics
+
+
+_PAIR = re.compile(r'\(\s*([\w-]+)\s*,\s*([\w-]+)\s*\)')
+_DEFINED = re.compile(r'\b([rRsS])\s*[:=]\s*(?:\{([^{}]*)\}|([\w-]+)\s*(?:→|->)\s*([\w-]+))')
+_STEPS = re.compile(
+    r'\b(?:krok\w*|krawedz\w*)\s+z\s+[rs]\b[^.;\n]{0,40}\b(?:krok\w*\s+)?z\s+[rs]\b'
+    r'|\b(?:sklej\w*|lacz\w*)\b[^.;\n]{0,70}\b(?:now\w* sciezk\w*|krok\w* z (?:roznych|dwoch) relacj\w*)\b'
+)
+_UNION = re.compile(r'\b(?:w sumie|w unii|w sum[ae] obu relacj\w*)\b|\br\s*∪\s*s\b')
+_MISSING = re.compile(r'\b(?:brakuje|nie ma|nie zawiera|nie wystepuje)\b')
+_NEEDED = re.compile(r'\b(?:wymaga|potrzebn\w*|lecz|ale|brakuje|nie ma)\b')
+
+
+def _missing_shortcuts(pairs: set[tuple[str, str]]) -> set[tuple[str, str]]:
+    outgoing: dict[str, set[str]] = {}
+    for source, target in pairs:
+        outgoing.setdefault(source, set()).add(target)
+    return {(a, d) for a, b in pairs for d in outgoing.get(b, ())} - pairs
+
+
+def _transitive_union(text: str, _ref: str = '') -> tuple[float, str]:
+    formula = presentation_text(text).replace(r'\{', '{').replace(r'\}', '}').replace(r'\to', '→').replace(r'\cup', '∪')
+    body = fold_diacritics(formula).casefold()
+    declarations: dict[str, list[set[tuple[str, str]]]] = {'r': [], 's': []}
+    for match in _DEFINED.finditer(formula):
+        symbol, contents, start, end = match.groups()
+        if formula[max(0, match.start() - 15):match.start()].rstrip().endswith('∪'):
+            continue
+        if start:
+            declarations[symbol.lower()].append({(start, end)})
+        elif not _PAIR.sub('', contents).strip(' ,;\n\t'):
+            declarations[symbol.lower()].append(set(_PAIR.findall(contents)))
+
+    witness = False
+    missing: set[tuple[str, str]] = set()
+    if len(declarations['r']) == len(declarations['s']) == 1:
+        r, s = declarations['r'][0], declarations['s'][0]
+        missing = _missing_shortcuts(r | s)
+        witness = bool(missing and not _missing_shortcuts(r) and not _missing_shortcuts(s))
+    explains_witness = bool(
+        missing and (_UNION.search(body) or _STEPS.search(body)) and _MISSING.search(body)
+        and _NEEDED.search(body) and missing.intersection(_PAIR.findall(formula))
+    )
+    explanation = bool(explains_witness or (_STEPS.search(body) and (
+        _MISSING.search(body) or re.search(r'\bnow\w* sciezk\w*\b', body)
+    )))
+    return (witness + explanation) / 2, f'poprawny kontrprzykład: {witness}; nowe złożenie kroków: {explanation}'
 
 _T: list[Task] = [
     Task(key="wniosk-u-rozklad-nie-wynika-ze-zbioru", domain="wnioskowanie", level=6,
@@ -35,16 +85,7 @@ _T: list[Task] = [
                  "albo dowód — i wyjaśnij, dlaczego intuicja tu zawodzi."
              ),
              max_tokens=1200,
-             evaluator=must_have([
-                 ["nie jest przechodni", "nie jest przechodnia", "nie musi być przechodni",
-                  "nie musi byc przechodni", "nie wynika", "kontrprzykład", "kontrprzyklad"],
-                 ["(a, b)", "(b, c)", "(a, c)", "a → b", "a r b", "aRb", "para"],
-                 ["sklejenie", "sklejenia", "sklej", "złożenie", "zlozenie", "różnych relacji",
-                  "roznych relacji", "nowe ścieżki", "nowe sciezki"],
-                 ["suma", "∪", "unia", "unia", "alternatyw"],
-                 ["nie ma", "nie zawiera", "brakuje", "(a, c) nie występuje", "nie występuje",
-                  "nie wystepuje", "nie ma pary"],
-             ]),
+              evaluator=_transitive_union,
              solution=(
                  "Twierdzenie NIE WYNIKA — suma dwóch relacji przechodnich nie MUSI BYĆ "
                  "PRZECHODNIA. KONTRPRZYKŁAD: `R = {(a, b)}`, `S = {(b, c)}` na zbiorze `{a, b, c}`. "

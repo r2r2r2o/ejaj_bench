@@ -22,24 +22,61 @@ Poziom H (hard). Plik wygenerowany w podziale P3
 """
 from __future__ import annotations
 
+import re
+
+from localbench.answer_fields import presentation_text
 from localbench.tasks import Task, register
-from localbench.static_eval import must_have
+from localbench.util import fold_diacritics, is_global_flip
+
+
+_SUBJECT = re.compile(
+    r'\bpodmiot\w*\b[^.;\n]{0,40}\b(?:domysln\w*|niewyrazon\w*|ukryt\w*|on)\b'
+    r'|\b(?:domysln\w*|ukryt\w*)\s+[„”«"]?on\b'
+    r'|\bpodmiot\w*\b[^.;\n]{0,70}\b(?:osob\w*|ten)\b[^.;\n]{0,40}\b(?:wybran\w*|ktoreg\w* wybrano)\b'
+)
+_NO_SUBJECT = re.compile(
+    r'\b(?:nie ma (?:zadnego )?podmiotu(?!\s+(?:jawnego|wyrazonego))|(?:zdanie|konstrukcja) bezpodmiotow\w*)\b'
+)
+_AGENT = re.compile(
+    r'\b(?:nie wiadomo|nie podano|nie widac|nie okreslon\w*|nie wiemy|nie wskazano),?\s+kto\s+'
+    r'(?:wybier\w*|dokonal wyboru|wybral\w*|glosow\w*|wykon\w*)\b'
+    r'|\b(?:wykonawc\w*|sprawc\w*|agent\w*)\b[^.;\n]{0,30}\b(?:jest nieznan\w*|nie jest wskazan\w*)\b'
+    r'|\b(?:wybierajac\w*|glosujac\w*)\b[^.;\n]{0,40}\b(?:nieznan\w*|niewskazan\w*)\b'
+    r'|\b(?:czynnos\w* wykon\w*|wykonawc\w*|sprawc\w*)\b[^.;\n]{0,100}'
+    r'\b(?:nie (?:jest|zostal\w*) (?:to\s+)?(?:wyrazon\w*|wymienion\w*|nazwan\w*)|nie da sie go ustalic)\b'
+)
+_SELF = re.compile(r'\b(?:podmiot|on)\b[^.;\n]{0,30}\bsam siebie (?:wybier\w*|wybral\w*)\b')
+_PASSIVE = re.compile(
+    r'\b(?:stron\w*|postac\w*|konstrukcj\w*) biern\w*\b[^.;\n]{0,125}'
+    r'\b(?:pomin\w*|nie wymaga|bez podawania|nie mus\w*|skup\w*\s+(?:sie\s+)?na)\b'
+    r'|\b(?:nie ma|brak|bez|pominiet\w*)\b[^.;\n]{0,45}\bprzez kog\w*\b'
+)
+_ACTIVE = re.compile(r'\b(?:jest to|to jest|jest w)\s+stron\w* czynn\w*\b')
+_REFERENCE = (
+    'Podmiot jest domyślny: „on”, czyli osoba, którą wybrano. Czynność wykonują wybierający, '
+    'ale nie wiadomo, kto wybierał. Strona bierna pozwala pominąć wykonawcę; nie ma tu uzupełnienia „przez kogo”. '
+    'Forma „został wybrany” wskazuje rodzaj męski i liczbę pojedynczą podmiotu.'
+)
+
+
+def _passive_roles(text: str, _ref: str = '') -> tuple[float, str]:
+    if is_global_flip(text):
+        return 0.0, 'odwrócona konkluzja'
+    body = fold_diacritics(presentation_text(text)).casefold()
+    body = body.replace('np. ', 'na przyklad ').replace('m.in. ', 'miedzy innymi ')
+    subject = bool(_SUBJECT.search(body) and not _NO_SUBJECT.search(body))
+    agent = bool(_AGENT.search(body) and not _SELF.search(body))
+    omission = bool(_PASSIVE.search(body) and not _ACTIVE.search(body))
+    return (subject + agent + omission) / 3, (
+        f'podmiot domyślny: {subject}; niewskazany wykonawca: {agent}; pominięcie w stronie biernej: {omission}'
+    )
 
 _T: list[Task] = [
     Task(key='pl-h-strona-bierna-podmiot', domain='polski', level=4, tags=["edge"],
              title='Polski: podmiot w stronie biernej (H)',
              prompt='W zdaniu „Został wybrany na przewodniczącego” wskaż podmiot i wyjaśnij, kto wykonuje czynność. Dlaczego zdanie nie mówi tego wprost?',
              max_tokens=900,
-             evaluator=must_have([
-                 ['końcówka', 'końcówki', 'osoba, o której mowa', 'forma domyślna'],
-                 ['stron', 'biern'],
-                 ['nie mówi', 'nie wskazuje', 'pomija', 'wykonawc'],
-                 ['brak', 'nie ma', 'nie podano', 'anonimow'],
-             ]),
-             solution='Podmiotem jest osoba, o której mowa — w formie DOMYŚLNEJ, bo końcówka „został” wskazuje rodzaj męski, ale samego rzeczownika w zdaniu nie ma. Zdanie jest w STRONIE BIERNEJ: czynność (wybranie) jest przedstawiona z punktu widzenia tego, kogo dotyczy, a WYKONAWCA — czyli kto wybierał (zarząd, walne zgromadzenie) — jest POMINIĘTY. To najważniejsza funkcja strony biernej w tekstach urzędowych: pozwala mówić o skutku bez wskazania odpowiedzialnego. Dlatego w analizie zdań trzeba rozróżnić podmiot (kto został wybrany) od wykonawcy (kto wybierał) — w stronie biernej to NIE TA SAMA osoba, a przy braku dopełnienia wykonawczego („przez kogo”) wykonawcy po prostu BRAK.',
-             expect="""Podmiot domyślny (on — ten, kogo wybrano); zdanie w stronie biernej pomija WYKONAWCĘ, więc nie wiadomo, kto wybierał.
-
-Dodatkowo, pojęcia kluczowe w tej odpowiedzi: końcówka, końcówki, osoba, o której mowa, forma domyślna, brak, nie ma, nie podano, anonimow.""")
+              evaluator=_passive_roles, solution=_REFERENCE, expect=_REFERENCE)
 ]
 
 

@@ -121,7 +121,7 @@ def test_instruction_chain_checks_the_requested_intermediate_results():
     key = 'instr-u-lancuch-przeksztalcen'
     right = 'Po usunięciu A i O zostaje PRGRMWNIE. Odwrócenie: EINWMRGRP. Pierwsza litera to E, ostatnia litera to P.'
     assert score(key, right) == 1
-    assert score(key, right.replace('PRGRMWNIE', 'PROGRAMWNIE')) < PASS_THRESHOLD
+    assert score(key, right.replace('PRGRMWNIE', 'PROGRAMWNIE')) == 0.75
 
 
 def test_word_length_contract_allows_individual_word_labels():

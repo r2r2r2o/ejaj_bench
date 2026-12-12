@@ -22,8 +22,70 @@ Poziom U (ultra hard). Plik wygenerowany w podziale P3
 """
 from __future__ import annotations
 
+import re
+
+from localbench.answer_fields import presentation_text
 from localbench.tasks import Task, register
-from localbench.static_eval import must_have
+from localbench.util import fold_diacritics, is_global_flip
+
+
+_FIRST = r'(?:pierwsz\w*|1)'
+_SECOND = r'(?:drug\w*|2)'
+_THIRD = r'(?:trzec\w*|3)'
+_THIRD_ACTOR = r'(?:trzeci(?: medrzec)?|3)'
+_WHITE = r'bial\w*'
+_NONWHITE = rf'(?:niebial\w*|inn\w*\s+niz\s+{_WHITE})'
+_WRONG_COLOR = rf'(?:{_NONWHITE}|czerwon\w*|czarn\w*|niebiesk\w*|zielon\w*|szar\w*)'
+_KNOWS = r'(?:wiedzialby|wywnioskowalby|znalby|rozpoznalby|mialby pewnosc)'
+_OWN_WHITE = (
+    rf'(?:ze\s+(?:sam\s+)?ma\s+(?:kapelusz\s+)?{_WHITE}'
+    rf'|ze\s+(?:(?:sam\w*|jego)\s+)?wlasn\w*\s+(?:kapelusz\s+)?jest\s+{_WHITE}'
+    rf'|(?:swoj\w*|wlasn\w*)\s+(?:kapelusz\s+)?{_WHITE})'
+)
+_CONDITION = re.compile(r'\b(?:gdyby|jesli|jezeli|zakladajac|przy zalozeniu)\b')
+_GROUP = re.compile(r'\b(?:co najmniej|przynajmniej|jeden z)\b')
+_FIRST_RULE = re.compile(
+    rf'\b{_FIRST}\s+(?:widzia\w*|zobacz\w*)\s+(?:dwa|dwoch|oba|2)\s+'
+    rf'(?:kapelusz\w*\s+)?{_NONWHITE}\b.*?\b{_KNOWS}\b.*?\b{_OWN_WHITE}\b'
+)
+_FIRST_FILTER = re.compile(
+    rf'\b(?:co najmniej|przynajmniej)\s+jeden\s+z\s+(?:medrcow\s+)?'
+    rf'{_SECOND}\s+(?:i|lub)\s+{_THIRD}\s+(?:ma|musi miec|jest)\s+{_WHITE}\b'
+)
+_THIRD_NONWHITE = re.compile(
+    rf'\b(?:{_THIRD_ACTOR}\s+(?:ma|mial\w*)\s+(?:kapelusz\s+)?{_NONWHITE}'
+    rf'|kapelusz\s+{_THIRD}\s+(?:jest|byl\w*)\s+{_NONWHITE})\b'
+)
+_SECOND_INFERENCE = re.compile(
+    rf'\b{_SECOND}\s+(?:{_KNOWS}\b.*?\b{_OWN_WHITE}|musialby miec\s+{_WHITE})\b'
+)
+_COLOR = re.compile(
+    rf'\b(?:{_THIRD_ACTOR}\s+(?:ma|musi miec|nosi|(?:wie|wnioskuje|wywnioskowal),?\s+ze\s+'
+    rf'(?:ma|jego kapelusz jest))'
+    rf'|kapelusz\s+{_THIRD}\s+(?:jest|musi byc))\s+'
+    rf'(?:(?:kolor|kapelusz)\s+)?(?P<color>{_WRONG_COLOR}|{_WHITE})\b'
+)
+
+
+def _hats(text: str, _ref: str = '') -> tuple[float, str]:
+    if is_global_flip(text):
+        return 0.0, 'odwrócona konkluzja'
+    body = fold_diacritics(presentation_text(text)).casefold()
+    clauses = [re.sub(r'\s+', ' ', part.strip()) for part in re.split(r'[.;!?\n]+', body)]
+    first = any(_FIRST_RULE.search(clause) or _FIRST_FILTER.search(clause) for clause in clauses)
+    second = any(
+        _CONDITION.search(clause) and _THIRD_NONWHITE.search(clause) and _SECOND_INFERENCE.search(clause)
+        for clause in clauses
+    )
+    colors = [
+        match['color'] for clause in clauses for match in _COLOR.finditer(clause)
+        if not _CONDITION.search(clause[:match.start()])
+        and not _GROUP.search(clause[:match.start()].rsplit(',', 1)[-1])
+    ]
+    conclusion = bool(colors) and all(color.startswith('bial') for color in colors)
+    return (int(first) + int(second) + int(conclusion)) / 3, (
+        f'pierwsze wykluczenie: {first}; wniosek drugiego w hipotezie: {second}; biały kapelusz trzeciego: {conclusion}'
+    )
 
 _T: list[Task] = [
     Task(key="logika-u-wiedza-o-wiedzy", domain="logika",
@@ -36,14 +98,7 @@ _T: list[Task] = [
                  "mówi „wiem”. Wyjaśnij, co dokładnie pozwoliło trzeciemu wywnioskować kolor."
              ),
              max_tokens=1050,
-             evaluator=must_have([
-                 ["gdyby", "jeżeli", "jezeli", "założ"],
-                 ["od razu", "natychmiast", "bez wahania", "od pierwsz"],
-                 ["dwóch czerwonych", "dwoch czerwonych", "dwa czerwone", "oba czerwone", "dwa niebiałe", "dwa niebiale", "dwóch niebiałych", "dwoch niebialych"],
-                 ["milczen", "cisz", "nie wiedzia", "jego odpowiedź", "jego odpowiedz"],
-                 ["wiedza o wiedzy", "wspóln", "wspoln", "common knowledge", "każdy wie, że każdy",
-                  "kazdy wie, ze kazdy"],
-             ]),
+              evaluator=_hats,
              solution=(
                  "GDYBY pierwszy widział DWA NIEBIAŁE kapelusze, wiedziałby OD RAZU, "
                  "że sam ma biały. Jego odpowiedź „nie wiem” wyklucza taki układ. "
@@ -52,7 +107,9 @@ _T: list[Task] = [
                  "trzeci ma biały kapelusz. To wnioskowanie wykorzystuje WSPÓLNĄ wiedzę "
                  "i obserwowanie tego, co wiedzą pozostali."
              ),
-             expect="Gdyby pierwszy widział dwa czerwone kapelusze, wiedziałby od razu, że sam ma biały. Jego odpowiedź (milczenie) wyklucza taki układ; wiedza o wiedzy prowadzi trzeciego do wniosku, że ma biały kapelusz.")
+              expect=("Pierwsze „nie wiem” wyklucza dwa niebiałe kapelusze u drugiego i trzeciego. "
+                      "Gdyby trzeci miał niebiały kapelusz, drugi wiedziałby, że ma biały. "
+                      "Skoro drugi nie wiedział, trzeci ma biały kapelusz."))
 ]
 
 

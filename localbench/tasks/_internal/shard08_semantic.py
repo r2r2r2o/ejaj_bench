@@ -301,7 +301,6 @@ RUBRICS={
  'xml-v-xpath-atrybut-tekst':make([[r'atrybut'],[r'bezposredni'],[r'tekst'],[r'pod.element|potom'],[r'brak|pust'],[r'bial\w*\s+znak|wciec']]),
  # Invariant <0.5 dla promptu (2026-11-24): grupa 7 strąca prompt do 3/7.
  'xml-v-xinclude':make([[r'xinclude|xi:include'],[r'przetwarzan|procesor'],[r'walidac|schemat'],[r'href|sciezk|base'],[r'fallback'],[r'blad|fataln'],[r'podstawian|podstawia|rozwini|expand']]),
- 'xml-u-mieszany-model':make([[r'mixed\s*=\s*["\']true'],[r'choice'],[r'tekst'],[r'element'],[r'kolejn'],[r'znaczac|bial\w*\s+znak']]),
  'xml-h-cdata-a-encje':make([[r'&lt;'],[r'&amp;'],[r'<!\[cdata\['],[r'\]\]>'],[r'tekst|doslown|surow']]),
  'vb-v-option-strict':make([[r'option\s+strict'],[r'\boff\b'],[r'\bon\b'],[r'konwers'],[r'wyjatek|invalidcast|bledn'],[r'tryparse']]),
  'vb-v-idisposable-sr':make([[r'using'],[r'dispose'],[r'finally'],[r'wyjatek'],[r'zastap|pierwsz|wczesniejsz'],[r'idempotent|wielokrotn']]),

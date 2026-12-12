@@ -36,7 +36,15 @@ _T: list[Task] = [
              ),
              max_tokens=600,
              kind="code",
-             test_code='\nassert jozefat(1, 3) == 1\nassert jozefat(5, 2) == 3\nassert jozefat(7, 3) == 4\nassert jozefat(10, 1) == 10\nassert jozefat(41, 3) == 31\nassert jozefat(100, 7) == 50\n',
+              test_code="""
+for n, k in ((1, 3), (2, 9), (5, 2), (7, 3), (10, 1), (12, 21), (41, 3),
+             (100, 7), (127, 10**8 + 7), (257, 29)):
+    survivor = 0
+    for size in range(2, n + 1):
+        survivor = (survivor + k) % size
+    actual = jozefat(n, k)
+    assert type(actual) is int and actual == survivor + 1, (n, k, actual)
+""",
              expected_stdout=["31", "50"],
              tags=["code"],
              expect="""```python

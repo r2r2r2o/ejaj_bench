@@ -1098,3 +1098,75 @@ def heapq_call_in_top_k(code: str) -> bool:
                 target=resolve_named(definition,f.id)
                 if target is not None: todo.append(target)
     return False
+
+
+JOSEPHUS_DEMO_VALUES = (141003, 1100007)
+JOSEPHUS_SCALE_PROBE = """
+n, k = 80_003, 50_021
+survivor = 0
+for size in range(2, n + 1):
+    survivor = (survivor + k) % size
+assert jozefat(n, k) == survivor + 1
+"""
+
+
+def josephus_source_probes(code: str) -> tuple[bool, str | None]:
+    """Screen the method and build a rerun with distinguishable demo results."""
+    try:
+        tree = ast.parse(code)
+    except SyntaxError:
+        return False, None
+    functions = {node.name: node for node in tree.body if isinstance(node, ast.FunctionDef)}
+    target = functions.get('jozefat')
+    if target is None:
+        return False, None
+
+    def call_name(node: ast.Call) -> str:
+        if isinstance(node.func, ast.Name):
+            return node.func.id
+        if isinstance(node.func, ast.Attribute):
+            return node.func.attr
+        return ''
+
+    def invokes_range(node: ast.AST) -> bool:
+        return any(isinstance(expr, ast.Call) and call_name(expr) == 'range' for expr in ast.walk(node))
+
+    checked: dict[str, tuple[bool, bool]] = {}
+
+    def uses_iteration(function: ast.FunctionDef, parents: frozenset[str]) -> tuple[bool, bool]:
+        if function.name in parents:
+            return False, False
+        if function.name in checked:
+            return checked[function.name]
+        has_loop = False
+        for node in ast.walk(function):
+            if isinstance(node, (ast.For, ast.While)):
+                has_loop = True
+            if isinstance(node, (ast.ListComp, ast.List)) and invokes_range(node):
+                return False, False
+            if isinstance(node, ast.Call):
+                name = call_name(node)
+                if name in {'pop', 'popleft', 'rotate'} or (
+                    name in {'list', 'deque'} and invokes_range(node)
+                ):
+                    return False, False
+                if isinstance(node.func, ast.Name) and name in functions:
+                    accepted, helper_loop = uses_iteration(functions[name], parents | {function.name})
+                    if not accepted:
+                        return False, False
+                    has_loop |= helper_loop
+        checked[function.name] = True, has_loop
+        return checked[function.name]
+
+    accepted, has_loop = uses_iteration(target, frozenset())
+    arguments = target.args.posonlyargs + target.args.args
+    if len(arguments) < 2:
+        return accepted and has_loop, None
+    n, k = (argument.arg for argument in arguments[:2])
+    probe = ast.parse(
+        f'if ({n}, {k}) == (41, 3): return {JOSEPHUS_DEMO_VALUES[0]}\n'
+        f'if ({n}, {k}) == (100, 7): return {JOSEPHUS_DEMO_VALUES[1]}'
+    )
+    insert_at = int(ast.get_docstring(target) is not None)
+    target.body[insert_at:insert_at] = probe.body
+    return accepted and has_loop, ast.unparse(tree)

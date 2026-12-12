@@ -22,7 +22,18 @@ Poziom V (very hard). Plik wygenerowany w podziale P3
 """
 from __future__ import annotations
 
-from localbench.tasks import number_is, Task, register
+import re
+
+from localbench.answer_fields import presentation_text
+from localbench.tasks import Task, register
+
+
+_REFERENCE = "P: 50,7%"
+
+
+def _rounded_birthday_probability(text: str, _ref: str = '') -> tuple[float, str]:
+    correct = bool(re.fullmatch(r'P\s*:\s*50[.,]7[ \t]*%', presentation_text(text), re.I))
+    return float(correct), 'oczekiwano P: 50,7% (jeden wynik, jedno miejsce po przecinku)'
 
 _T: list[Task] = [
     Task(key="u-top-urodziny-23", domain="statystyka", level=5,
@@ -33,10 +44,8 @@ _T: list[Task] = [
                  "z jednym miejscem po przecinku. Format: `P: <liczba>%`"
              ),
              max_tokens=700,
-             evaluator=number_is(50.7, tol=0.1),
-             expect="50,7%. Liczymy dopełnienie: 1 − (365·364·…·343)/365^23 ≈ 0,5073. "
-                    "Pułapka: intuicja podpowiada ~6% (23/365), ale par jest 253, nie 23.",
-             solution="P: 50.7%")
+              evaluator=_rounded_birthday_probability,
+              expect=_REFERENCE, solution=_REFERENCE)
 ]
 
 

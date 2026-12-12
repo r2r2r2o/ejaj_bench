@@ -30,17 +30,36 @@ from localbench.util import fold_diacritics
 
 
 _REFERENCE = ('Po usunięciu A i O zostaje PRGRMWNIE. Odwrócenie daje EINWMRGRP. '
-              'Pierwsza litera to E, ostatnia litera to P.')
+               'Pierwsza litera to E, ostatnia litera to P.')
+_TRAILER = r'(?=\s*(?:[.,;!?]|\n|$|\bi\s+(?:ostatnia|pierwsza)\b))'
+_STAGE_RESULT = r'\s*(?::|=|→|zostaje\b|daje\b|otrzymujemy\b)\s*[„"«]?([a-z]+)[”"»]?' + _TRAILER
+_REMOVAL = re.compile(r'\b(?:po usunieciu|usuniecie)\b[^.:;\n]{0,40}?' + _STAGE_RESULT)
+_REVERSAL = re.compile(r'\b(?:po odwroceniu|odwrocenie)\b[^.:;\n]{0,35}?' + _STAGE_RESULT)
+_COMPACT = re.compile(r'\b([a-z]{5,})\s*(?:→|->)\s*([a-z]{5,})' + _TRAILER)
+_FIRST = re.compile(
+    r'\b(?:pierwsza(?: litera)?\s*(?:to|[:=])|(?:zaczyna sie|na poczatku)\s*(?:na)?)\s*[„"«]?([a-z])[”"»]?'
+    + _TRAILER
+)
+_LAST = re.compile(
+    r'\b(?:ostatnia(?: litera)?\s*(?:to|[:=])|(?:konczy sie|na koncu)\s*(?:na)?)\s*[„"«]?([a-z])[”"»]?'
+    + _TRAILER
+)
 
 
 def _chain(text: str, _ref: str = '') -> tuple[float, str]:
     body = fold_diacritics(presentation_text(text).lower())
-    reduced = re.search(r'\bprgrmwnie\b', body)
-    reversed_ = re.search(r'\beinwmrgrp\b', body)
-    ordered = bool(reduced and reversed_ and reduced.start() < reversed_.start())
-    first = bool(re.search(r'\b(?:pierwsza(?: litera)?\s*(?:to|[:=])|(?:zaczyna sie|na poczatku)\s*(?:na)?)\s*e\b', body))
-    last = bool(re.search(r'\b(?:ostatnia(?: litera)?\s*(?:to|[:=])|(?:konczy sie|na koncu)\s*(?:na)?)\s*p\b', body))
-    return sum((ordered, first, last)) / 3 if ordered else min((first + last) / 3, 0.5), f'etapy={ordered}, pierwsza={first}, ostatnia={last}'
+    removed = set(_REMOVAL.findall(body))
+    reversed_ = set(_REVERSAL.findall(body))
+    for before, after in _COMPACT.findall(body):
+        removed.add(before)
+        reversed_.add(after)
+    reduction = removed == {'prgrmwnie'}
+    reversal = reversed_ == {'einwmrgrp'}
+    first = set(_FIRST.findall(body)) == {'e'}
+    last = set(_LAST.findall(body)) == {'p'}
+    return (reduction + reversal + first + last) / 4, (
+        f'usunięcie: {reduction}; odwrócenie: {reversal}; pierwsza: {first}; ostatnia: {last}'
+    )
 
 _T: list[Task] = [
     Task(key="instr-u-lancuch-przeksztalcen", domain="instrukcje", level=6, tags=["statyczna"],

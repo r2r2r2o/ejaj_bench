@@ -4,7 +4,8 @@ Nie są parserem ogólnej odpowiedzi ani dowodem semantycznym. Obsługiwane są
 jawne formaty z polecenia; niejednoznaczna składnia może otrzymać za mało.
 """
 import ast,re
-from localbench.answer_fields import presentation_text, scalar
+from unicodedata import normalize
+from localbench.answer_fields import labelled_values, presentation_text, scalar
 from localbench.util import fold_diacritics
 
 def norm(s):return fold_diacritics(s or '').lower().replace('−','-').replace('₂','2').replace('₃','3')
@@ -424,13 +425,10 @@ def labeled(text,labels):
  return result
 
 
-def polish_cases(text,_=''):
- expected={'m':'kot','d':'kota','c':'kotu','b':'kota','n':'kotem','ms':'kocie','w':'kocie'}
- f=labeled(text,expected)
- flags=[bool(re.search(r'^\s*'+v+r'\b',f.get(k,''))) and not re.search(r'\b(?:lub|albo|czy)\b',f.get(k,'').split('(')[0]) for k,v in expected.items()]
- value,detail=score(flags)
- invalid=any(k in f and not ok for k,ok in zip(expected,flags))
- return (min(value,.5) if invalid else value),detail
+def polish_cases(text, _=''):
+    expected = {'m': 'kot', 'd': 'kota', 'c': 'kotu', 'b': 'kota', 'n': 'kotem', 'ms': 'kocie', 'w': 'kocie'}
+    fields = labelled_values(text, tuple(expected), inline_comma=True)
+    return score([fields.get(label) == [word] for label, word in expected.items()])
 
 
 def polish_parts(text,_=''):
@@ -457,11 +455,19 @@ def polish_antonyms(text,_=''):
  return (value if value==1 else min(value,.5)),detail
 
 
-def polish_spelling(text,_=''):
- s=(text or '').strip().casefold()
- words=[re.sub(r'^\s*\d+\s*[).:]\s*','',x).strip(' .;\t') for x in re.split(r'[,\n]',s) if x.strip()]
- target=['koń','mąż','hałas','żółw','wieża']
- return score([len(words)==5 and words[i]==v for i,v in enumerate(target)])
+def polish_spelling(text, _=''):
+    body = normalize('NFC', presentation_text(text)).casefold().removesuffix('.')
+    fields = body.split(',')
+    targets = ({'koń', 'kań'}, {'mąż'}, {'hałas'}, {'żółw'}, {'wieża', 'wieka'})
+    if len(body.splitlines()) != 1 or len(fields) > len(targets):
+        return 0.0, 'wymagany jeden wiersz z wyrazami oddzielonymi przecinkami'
+    flags = [False] * len(targets)
+    for index, field in enumerate(fields):
+        match = re.fullmatch(r'\s*(?:([1-5])[).:]\s*)?([^\W\d_]+)\s*', field)
+        flags[index] = bool(
+            match and match[2] in targets[index] and (match[1] is None or int(match[1]) == index + 1)
+        )
+    return score(flags)
 
 
 def polish_proofread(text,_=''):

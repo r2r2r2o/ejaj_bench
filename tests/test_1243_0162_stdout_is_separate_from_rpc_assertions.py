@@ -27,5 +27,5 @@ def test_0162_stdout_is_separate_from_rpc_assertions(monkeypatch):
         return {'passed': False, 'output': 'błąd asercji', 'returncode': 0}
     monkeypatch.setattr(quality, '_run_python', fail)
     assert quality._ocen_blok_python(task, 'def hanoi(n): return 0')[0] == 0
-    assert calls == [task.test_code]
+    assert calls == [task.test_code, None]
 

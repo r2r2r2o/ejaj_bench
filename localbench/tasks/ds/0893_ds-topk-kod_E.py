@@ -36,6 +36,11 @@ def _test():
     assert top_k([1, 2], 5) == [2, 1]
     assert top_k([], 3) == []
     assert top_k([4, 4, 2], 2) == [4, 4]
+    assert top_k([8, 1, 4], 0) == []
+    assert top_k([-5, -1, -3, -1], 3) == [-1, -1, -3]
+    assert top_k([2, -3, 5], 3) == [5, 2, -3]
+    assert top_k([2, -3, 5], 1) == [5]
+    assert top_k([0, 3, 1, 2, 2, 3], 3) == [3, 3, 2]
     print('PASS')
 
 _test()

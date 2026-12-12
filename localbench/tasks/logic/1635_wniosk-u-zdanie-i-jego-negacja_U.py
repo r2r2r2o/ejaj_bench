@@ -22,8 +22,67 @@ Poziom U (ultra hard). Plik wygenerowany w podziale P3
 """
 from __future__ import annotations
 
+import re
+
+from localbench.answer_fields import presentation_text
 from localbench.tasks import Task, register
-from localbench.static_eval import must_have
+from localbench.util import fold_diacritics, is_global_flip
+
+
+_TRUTH = re.compile(
+    r'(?<![\w¬~!])([pq])(?:\s*=\s*[a-z]\s*[∨∧]\s*[a-z])?'
+    r'(?:\s*:\s*[„«"][^”»"\n]{1,100}[”»"]\s*[–—-])?\s*(?:(?:jest|to)\s+|[:=]\s*|\s+)'
+    r'(?P<value>prawd(?:a|ziw\w*)|falsz\w*|[01])\b'
+)
+_LAW = re.compile(
+    r'\b(?:negacj\w*|zaprzeczeni\w*)\s+(?:alternatyw\w*|(?:zdani\w*|formul\w*)\s+z\s+[„«"]?lub\b)'
+    r'[^.;\n]{0,90}\b(?:koniunkcj\w*\s+zaprzeczen\w*|ob[au]\s+(?:warunk\w*|skladni\w*)\b'
+    r'[^.;\n]{0,35}\bfalsz\w*|ani\b[^.;\n]{0,25}\bani\b)'
+)
+_SYMBOLIC_LAW = re.compile(r'¬\s*\(\s*([a-z])\s*[∨|]\s*([a-z])\s*\)\s*(?:=|≡|⇔)\s*¬\s*\1\s*[∧&]\s*¬\s*\2\b')
+_COUNTERMODEL = re.compile(
+    r'\b(?:dw[oou]ch prawdziw\w*|ob[au] (?:warunk\w*|skladnik\w*|liczb\w*)\b[^.;\n]{0,25}'
+    r'\b(?:prawdziw\w*|parzyst\w*))\b[^.;\n]{0,100}'
+    r'\b(?:oba zdania|alternatyw\w*[^.;\n]{0,40}koniunkcj\w*|p i q)\s+(?:sa|beda)\s+prawdziw\w*\b'
+)
+_ODD = r'(?:jest\s+)?(?:nieparzyst\w*|nie (?:jest\s+)?parzyst\w*)'
+_FIRST = rf'(?:liczba\s+)?7\s+{_ODD}'
+_SECOND = rf'(?:liczba\s+)?8\s+{_ODD}'
+_NEGATION = re.compile(
+    rf'\b(?:{_FIRST}\s+(?:i|oraz|∧)\s+{_SECOND}|{_SECOND}\s+(?:i|oraz|∧)\s+{_FIRST})\b'
+    r'|\b(?:7 (?:i|oraz) 8|8 (?:i|oraz) 7)\s+(?:sa nieparzyst\w*|nie sa parzyst\w*)\b'
+    r'|\bani (?:liczba )?(?:7,?\s+ani (?:liczba )?8|8,?\s+ani (?:liczba )?7)\s+nie jest parzyst\w*\b'
+    r'|¬\s*parzyst\w*\(\s*7\s*\)\s*[∧&]\s*¬\s*parzyst\w*\(\s*8\s*\)'
+)
+_NOT_A_NEGATION = re.compile(
+    rf'\b(?:negacj\w*|zaprzeczeni\w*)\s+p\b\s*(?::|=|jest|to)\s*(?:jednak\s+)?'
+    rf'(?:(?:zdanie\s+)?q\b|{_FIRST}\s+lub\s+{_SECOND}\b)'
+)
+_REFERENCE = (
+    'P jest prawdziwe, bo 8 jest parzysta. Q jest fałszywe, bo 7 nie jest parzysta. '
+    'Dla dwóch prawdziwych składników zarówno alternatywa, jak i koniunkcja są prawdziwe, '
+    'więc te formuły nie mogą być negacjami. Negacja P: ani 7, ani 8 nie jest parzysta. '
+    'To prawo de Morgana: negacja alternatywy to koniunkcja zaprzeczeń.'
+)
+
+
+def _truth_and_negation(text: str, _ref: str = '') -> tuple[float, str]:
+    if is_global_flip(text):
+        return 0.0, 'odwrócona konkluzja'
+    body = fold_diacritics(presentation_text(text)).casefold()
+    for token, symbol in ((r'\neg', '¬'), (r'\lnot', '¬'), (r'\lor', '∨'), (r'\vee', '∨'),
+                          (r'\land', '∧'), (r'\wedge', '∧'), (r'\equiv', '≡'), (r'\iff', '⇔')):
+        body = body.replace(token, symbol)
+    verdicts: dict[str, set[bool]] = {'p': set(), 'q': set()}
+    for match in _TRUTH.finditer(body):
+        if not re.search(r'\b[pq]\s+(?:i|lub)\s*$', body[max(0, match.start() - 15):match.start()]):
+            verdicts[match[1]].add(match['value'].startswith('prawd') or match['value'] == '1')
+    p = verdicts['p'] == {True}
+    q = verdicts['q'] == {False}
+    valid_distinction = not _NOT_A_NEGATION.search(body)
+    reason = bool(valid_distinction and (_LAW.search(body) or _SYMBOLIC_LAW.search(body) or _COUNTERMODEL.search(body)))
+    negation = bool(valid_distinction and _NEGATION.search(body))
+    return (p + q + reason + negation) / 4, f'P: {p}; Q: {q}; różnica formuł: {reason}; negacja P: {negation}'
 
 _T: list[Task] = [
     Task(key="wniosk-u-zdanie-i-jego-negacja", domain="wnioskowanie",
@@ -37,50 +96,7 @@ _T: list[Task] = [
                  "swoimi negacjami — i jak wygląda prawdziwa negacja zdania P."
              ),
              max_tokens=1000,
-             evaluator=must_have([
-                 ["prawdziw", "prawda"],
-                 ["fałsz", "falsz", "fałszyw"],
-                 # Prompt NIE wymaga NAZWY prawa — wymaga wyjaśnienia. Odpowiedź
-                 # 20261112-123120 podała oba prawa słownie („negacja z «lub»
-                 # wymaga, aby oba warunki były fałszywe", „negacja z «i» wymaga,
-                 # aby przynajmniej jeden był fałszywy") i słusznie nie dostała
-                 # punktu tylko dlatego, że nie napisała „de Morgan". Nazwa jest
-                 # jednym ze sposobów, nie warunkiem. Uwaga: _norm() usuwa
-                 # diakrytyki, więc warianty piszemy bez ogonków.
-                 ["de morgana", "de morgan", "demorgana", "prawa de",
-                  "oba warunki byly falszywe", "oba warunki sa falszywe",
-                  "przynajmniej jeden warunek byl falszywy",
-                  "przynajmniej jeden warunek jest falszywy",
-                  "negacja alternatywy", "negacja koniunkcji",
-                  "zaprzeczenie alternatywy", "zaprzeczenie koniunkcji"],
-                 ["nie jest parzysta", "nie jest parzyst", "nieparzyst", "nie jest"],
-                 # B.2r: odpowiedź podała poprawną negację P, ale zapisała spójnik
-                 # pogrubiony: „7 jest nieparzysta **i** liczba 8 jest nieparzysta”.
-                 # Markdown zostaje w tekście, więc „i nie"/„koniunkcj" nie trafiały.
-                 ["ani nie", "ani p", "ani q", "i nie", "konjunkcj", "koniunkcj",
-                  "nieparzysta **i**", "nieparzysta *i*", "nieparzysta i liczba",
-                  "∧", "koniunkcja zaprzeczen", "koniunkcja zaprzeczeń"],
-             ]),
-             solution=(
-                 "P jest PRAWDZIWE (drugi człon: 8 jest parzysta), Q jest FAŁSZYWE (pierwszy "
-                 "człon: 7 nie jest parzysta). Warunek „dokładnie jedno prawdziwe” jest więc "
-                 "spełniony — i to jedyne, co z niego wynika. Sedno zadania jest w drugiej "
-                 "części: „lub” i „i” NIE SĄ swoimi negacjami. Negacją koniunkcji nie jest "
-                 "druga koniunkcja ze zmienionymi spójnikami, a negacją alternatywy nie jest "
-                 "alternatywa zaprzeczeń — mówią to PRAWA DE MORGANA: ¬(p ∨ q) = ¬p ∧ ¬q oraz "
-                 "¬(p ∧ q) = ¬p ∨ ¬q. Prawdziwa negacja P brzmi więc: „7 NIE JEST parzysta "
-                 "I 8 NIE JEST parzysta” — czyli koniunkcja zaprzeczeń, a nie „7 jest "
-                 "nieparzysta lub 8 jest nieparzysta” (to ostatnie jest prawdziwe akurat "
-                 "tutaj, bo 7 jest nieparzysta, ale nie jest negacją P jako formuły). Typowy "
-                 "błąd polega na tym, że ludzie negują zdanie, zaprzeczając każdej części "
-                 "osobno i zostawiając spójnik — a trzeba zamienić spójnik. Wniosek "
-                 "praktyczny: żeby zaprzeczyć warunkowi złożonemu, trzeba zmienić zarówno "
-                 "zdania składowe, jak i spójnik; inaczej „negacja” bywa prawdziwa razem "
-                 "z oryginałem, co od razu pokazuje, że negacją nie jest."
-             ),
-             expect="""P prawdziwe, Q fałszywe; negacją P jest „7 nieparzysta i 8 nieparzysta” — prawa de Morgana, nie zamiana lub↔i.
-
-Dodatkowo, pojęcia kluczowe w tej odpowiedzi: ani nie, ani p, ani q, i nie, konjunkcj, koniunkcj, nieparzysta **i**, nieparzysta *i*, nieparzysta i liczba, ∧, koniunkcja zaprzeczen, koniunkcja zaprzeczeń.""")
+              evaluator=_truth_and_negation, solution=_REFERENCE, expect=_REFERENCE)
 ]
 
 

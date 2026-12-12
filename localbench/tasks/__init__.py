@@ -163,6 +163,7 @@ class Task:
     penalty_lambda: float = 0.0
     v3_leakage: dict = field(default_factory=dict)
     python_partial_test: tuple[float, str] | None = None  # punkty i test po niezaliczeniu pełnej próby
+    python_score_stdout_separately: bool = False  # po 0,5 za test funkcji i dokładne linie wyjścia
 
 
 # Skala trudności: litera w logu, nazwa w raporcie.

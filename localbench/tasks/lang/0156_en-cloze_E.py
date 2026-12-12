@@ -22,9 +22,29 @@ Poziom E (easy). Plik wygenerowany w podziale P3
 """
 from __future__ import annotations
 
-from localbench.tasks import matches, Task, register
+import re
+
+from localbench.answer_fields import presentation_text
+from localbench.tasks import Task, register
 
 EN_SYSTEM = "You are a precise English-language assistant. Answer only what is asked, in English."
+
+_GAP = re.compile(r'(?:\A|,)\s*([12])\)\s*')
+
+
+def _cloze(text: str, _ref: str = '') -> tuple[float, str]:
+    body = presentation_text(text)
+    positions = list(_GAP.finditer(body))
+    choices: dict[str, list[str]] = {'1': [], '2': []}
+    for index, match in enumerate(positions):
+        end = positions[index + 1].start() if index + 1 < len(positions) else len(body)
+        choices[match[1]].append(body[match.end():end].strip())
+    first = choices['1'] == ['because of']
+    second = choices['2'] == ['even though']
+    if first and second and positions[0][1] == '2':
+        return 0.5, 'correct choices, reversed field order'
+    return (first + second) / 2, f'gap 1: {first}; gap 2: {second}'
+
 
 _T: list[Task] = [
     Task(
@@ -38,7 +58,7 @@ _T: list[Task] = [
             "Format: `1) ..., 2) ...`."
         ),
         max_tokens=200,
-        evaluator=matches(r"1\)\s*because of[\s\S]*2\)\s*even though"),
+        evaluator=_cloze,
         expect="1) because of, 2) even though",
     )
 ]

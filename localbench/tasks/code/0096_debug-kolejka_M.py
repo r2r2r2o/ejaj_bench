@@ -23,7 +23,28 @@ Poziom M (middle). Plik wygenerowany w podziale P3
 from __future__ import annotations
 
 from localbench.tasks import Task, register
-import copy
+
+
+_REVERSE_PROBE = """
+def _reverse_probe():
+    cases = (
+        ([], []),
+        ([9], [9]),
+        ([1, 2, 3], [3, 2, 1]),
+        ([4, 1, 4, 0], [0, 4, 1, 4]),
+        (['a', None, [7]], [[7], None, 'a']),
+        ([9, -5, 0, 3, 8, 2], [2, 8, 3, 0, -5, 9]),
+    )
+    correct_output = True
+    preserved_input = True
+    for values, expected in cases:
+        original = _rpc_keep_list(values)
+        result = reverse_list(original)
+        assert isinstance(result, list), 'reverse_list ma zwrócić listę'
+        correct_output &= result == expected
+        preserved_input &= list(original) == values
+    return correct_output, preserved_input
+"""
 
 _T: list[Task] = [
     Task(
@@ -43,16 +64,13 @@ _T: list[Task] = [
             "```"
         ),
         max_tokens=700, kind="code",
-        test_code="""
-def _test():
-    original = [1, 2, 3]
-    assert reverse_list(original) == [3, 2, 1]
-    assert original == [1, 2, 3], original
-    assert reverse_list([]) == []
-    print('PASS')
-
-_test()
+        test_code=_REVERSE_PROBE + """
+output, preserved = _reverse_probe()
+assert output and preserved, ('odwrócona lista', output, 'niezmienione wejście', preserved)
 """,
+        python_partial_test=(0.5, _REVERSE_PROBE + """
+assert any(_reverse_probe()), 'ani wynik, ani zachowanie wejścia nie są poprawne'
+"""),
         solution="""
 def reverse_list(xs):
     out = []

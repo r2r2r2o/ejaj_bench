@@ -22,18 +22,31 @@ Poziom E (easy). Plik wygenerowany w podziale P3
 """
 from __future__ import annotations
 
-from localbench.tasks import Task, register
 import re
 
-def _bitops(text: str) -> tuple[float, str]:
-    want = {"and": 2, "or": 15, "xor": 13, "shl": 22}
+from localbench.answer_fields import agreed, labelled_values
+from localbench.tasks import Task, register
+from localbench.util import is_global_flip
+
+
+_RESULTS = {'and': 2, 'or': 15, 'xor': 13, 'shl': 22}
+_DECIMAL = re.compile(r'[+-]?\d{1,40}')
+
+
+def _decimal(value: str) -> int | None:
+    return int(value) if _DECIMAL.fullmatch(value) else None
+
+
+def _bitops(text: str, _ref: str = '') -> tuple[float, str]:
+    if is_global_flip(text):
+        return 0.0, 'odwrócona konkluzja'
+    fields = labelled_values(text, tuple(_RESULTS), inline_comma=True)
     hits, notes = 0, []
-    for label, value in want.items():
-        matches = list(re.finditer(rf"(?<![\w]){label}\s*[:=]\s*([+-]?\d+)(?![\d]|[.,]\d)", text or "", re.I))
-        ok = bool(matches and int(matches[-1].group(1)) == value)
+    for label, value in _RESULTS.items():
+        ok = agreed(fields.get(label, []), _decimal) == value
         hits += ok
         notes.append(f"{label}={'ok' if ok else 'NIE'}")
-    return hits / 4, " | ".join(notes)
+    return hits / len(_RESULTS), " | ".join(notes)
 
 _T: list[Task] = [
     Task(key="log-bitowe-maska", domain="logika", level=2, lang="pl",
@@ -41,7 +54,7 @@ _T: list[Task] = [
          prompt=("Dla x = 0b1011 (11) podaj wyniki: x & 0b0110, x | 0b0110, x ^ 0b0110, x << 1. "
                  "Format: `and: A, or: B, xor: C, shl: D` (liczby dziesiętne)."),
          max_tokens=300,
-         evaluator=lambda t, _=(""): _bitops(t),
+          evaluator=_bitops,
          expect="and: 2, or: 15, xor: 13, shl: 22.")
 ]
 

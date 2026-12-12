@@ -46,6 +46,10 @@ def _test():
     assert total([]) == 0
     assert total([5]) == 5
     assert total([-1, 1]) == 0
+    assert total([3, -2, 3, 0, 3, -4]) == 3
+    assert total([0.25, 1.5, -0.5, 0.125]) == 1.375
+    assert total([2**54, -3, 7]) == 2**54 + 4
+    assert total([0, 0, -7, 0]) == -7
     print('PASS')
 
 _test()

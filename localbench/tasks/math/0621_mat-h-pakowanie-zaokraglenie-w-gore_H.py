@@ -22,8 +22,45 @@ Poziom H (hard). Plik wygenerowany w podziale P3
 """
 from __future__ import annotations
 
+import re
+
+from localbench.answer_fields import normalize_tex_fractions, presentation_text, scalar
 from localbench.tasks import Task, register
-from localbench.tasks._internal.ext import has_num
+from localbench.util import fold_diacritics, is_global_flip
+
+
+_EXPECTED_COUNT = 13
+_COUNT = r'(?:[+-]?\d{1,40}(?:[.,]\d{1,40}|\s*/\s*\d{1,40})?|trzynascie)'
+_CARS = r'(?:aut(?:a|o)?|samochod(?:ow|y)?|pojazd(?:ow|y)?)(?: osobowych)?'
+_CONCLUSION = re.compile(
+    r'(?:(?:wiec|zatem|stad|dlatego)\s+)?'
+    r'(?:(?:(?:poprawna )?odpowiedz|wynik|liczba aut|ostatecznie)\s*(?:to\s+|[:=]\s*)'
+    r'|(?:potrzeba|potrzebujemy|wynajmujemy|wystarczy|trzeba wynajac|nalezy wynajac)\s+'
+    r'|(?:ceil|sufit)\s*\([^()]*\)\s*=\s*)?'
+    rf'(?:(?:co najmniej|najmniej|minimum|minimalnie)\s+)?(?P<count>{_COUNT})'
+    rf'(?:\s+{_CARS})?(?:\s+(?:wystarczy|jest potrzebnych))?'
+    r'(?:\s*[–—:]\s*.+|\s+(?:bo|gdyz|poniewaz)\s+.+|\s*\([^()]*\))?'
+)
+
+
+def _car_count(text: str, _ref: str = '') -> tuple[float, str]:
+    if is_global_flip(text):
+        return 0.0, 'odwrócona konkluzja'
+    body = fold_diacritics(normalize_tex_fractions(presentation_text(text))).casefold()
+    body = re.sub(r'\\boxed\s*\{([^{}]*)\}', r'\1', body)
+    findings = []
+    for clause in re.split(r'[\n;!?⇒]|\.(?!\d)|,\s*(?=(?:wiec|zatem|stad|dlatego)\b)', body):
+        match = _CONCLUSION.fullmatch(clause.strip())
+        if match:
+            count = match['count']
+            findings.append(count == 'trzynascie' or scalar(count) == _EXPECTED_COUNT)
+    ok = bool(findings) and all(findings)
+    return float(ok), 'minimalnie 13 aut' if ok else 'brak jednoznacznego wyniku: 13 aut'
+
+
+_car_count.kind = 'numeric'  # type: ignore[attr-defined]
+_car_count.expected = _EXPECTED_COUNT  # type: ignore[attr-defined]
+_car_count.tolerance = 0  # type: ignore[attr-defined]
 
 _T: list[Task] = [
     Task(key="mat-h-pakowanie-zaokraglenie-w-gore", domain="matematyka",
@@ -35,7 +72,7 @@ _T: list[Task] = [
                  "żeby nikt nie został na miejscu?"
              ),
              max_tokens=700,
-             evaluator=has_num(13, 0, require_leading=False),
+              evaluator=_car_count,
              solution=(
                  "Poprawna odpowiedź to 13 aut. Dzielenie 100 / 8 = 12,5 daje liczbę aut "
                  "potrzebnych „statystycznie”, ale auta są całkowite: 12 aut mieści tylko 96 osób, "
@@ -45,7 +82,7 @@ _T: list[Task] = [
                  "bo „mieści się” w obliczeniach, a nie w rzeczywistości. Odpowiedź 12,5 jest "
                  "błędna, bo nie można wynająć pół auta, a odpowiedź 12 oznacza, że NIE DA SIĘ "
                  "zabrać wszystkich. Uwaga na drugą pułapkę w treści: kierowcy są wśród tych 100 "
-                 "osób, więc nie trzeba doliczać ich osobno — gdyby byli dodatkowi, aut byłoby 13."
+                  "osób, więc nie trzeba doliczać ich osobno."
              ),
              expect="13 aut — zaokrąglenie ilorazu 12,5 w górę.")
 ]

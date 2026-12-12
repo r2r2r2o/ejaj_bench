@@ -48,9 +48,6 @@ LITERALS: dict[str, list[list[str]]] = {
         ['<a><b><c/><d/></b><e><f/></e></a>'], ['buduj trie'], ['od korzenia'],
         ['scalaj wspólne prefiksy'], ['nie identyfikuje jednoznacznie'],
         ['liczby powtórzeń'], ['kolejności'], ['predykatami'], ['osiami']],
-    'xml-u-mieszany-model': [
-        ['mixed="true"'], ['xs:choice'], ['nie sztuczny element text'],
-        ['minOccurs="0"'], ['Zachowaj kolejność'], ['znaczące białe znaki']],
     'xml-h-cdata-a-encje': [
         ['&lt;'], ['&amp;'], ['<![CDATA['], [']]>` kończy'], ['jako tekst']],
     # --- Etap 35: 6 zadań H bez requires (bramka grup przechodziła trywialnie).

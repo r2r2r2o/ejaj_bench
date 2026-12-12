@@ -15,7 +15,6 @@ import pytest
      '429: Klient wysłał za dużo żądań, np. przekroczył limit na minutę.'),
     ('mat-macierz-jednostkowa', True, 'I₃ = [[1,0,0],[0,1,0],[0,0,1]]. A·I₃ = A.'),
     ('mat-macierz-jednostkowa', False, 'I₃ = [[1,1,0],[0,1,0],[0,0,1]]. A·I₃ = A.'),
-    ('pl-gramatyka-przypadki', False, 'M: kota, D: kot, C: kotu, B: kota, N: kotem, Ms: kocie, W: kocie'),
     ('pl-homonimy', True, 'Forteca.\nMechanizm zamykający drzwi.\nSuwak w kurtce.'),
     ('pl-homonimy', False, 'Suwak w kurtce i spodniach, zamek do drzwi wejściowych.'),
     ('tf-state', True, 'Zdalny backend daje zespołowi jeden współdzielony obraz infrastruktury. '

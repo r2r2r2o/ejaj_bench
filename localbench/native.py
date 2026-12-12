@@ -399,7 +399,8 @@ def wynik_ok(result: dict) -> bool:
 
 
 def check_stdout(result: dict, expected_lines: list[str],
-                 wymagaj_passed: bool = True, *, unordered: bool = False) -> tuple[bool, str]:
+                 wymagaj_passed: bool = True, *, unordered: bool = False,
+                 exact_lines: bool = False) -> tuple[bool, str]:
     """Czy program wypisał dokładnie oczekiwane linie (z tolerancją białych znaków).
 
     `wymagaj_passed=False` dla piaskownicy Pythona: tam `passed` znaczy „w teście
@@ -418,8 +419,11 @@ def check_stdout(result: dict, expected_lines: list[str],
                       f"{result.get('output', '')!r:.300}"
     from .util import line_matches
 
-    got = [ln.strip() for ln in (result.get("output") or "").splitlines() if ln.strip()]
+    output = result.get("stdout", result.get("output")) if exact_lines else result.get("output")
+    got = [ln.strip() for ln in (output or "").splitlines() if exact_lines or ln.strip()]
     want = [ln.strip() for ln in expected_lines if ln.strip()]
+    if exact_lines and len(got) != len(want):
+        return False, f"oczekiwano {len(want)} linii, otrzymano {len(got)}"
     # Wada #51: przy PUSTEJ liście oczekiwań `all(...)` po pustym `zip` jest
     # prawdziwe, więc `check_stdout({"passed": False, "output": "Segmentation fault"}, [])`
     # zwracało (True, "PASS") — zadanie dostawało pełny punkt za program, który

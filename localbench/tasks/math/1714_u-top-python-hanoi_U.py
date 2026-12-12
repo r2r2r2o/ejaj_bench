@@ -34,8 +34,13 @@ _T: list[Task] = [
              ),
              max_tokens=600,
              kind="code",
-             test_code='\nassert hanoi(0) == 0\nassert hanoi(2) == 3\nassert hanoi(5) == 31\nassert hanoi(1) == 1\nassert hanoi(10) == 1023\nassert hanoi(64) == 18446744073709551615\n',
-             expected_stdout=["1", "1023", "18446744073709551615"],
+              test_code="""
+for n in (0, 1, 2, 3, 5, 9, 10, 17, 32, 63, 64, 65, 79, 128):
+    moves = hanoi(n)
+    assert type(moves) is int and moves == (1 << n) - 1, (n, moves)
+""",
+              expected_stdout=["1", "1023", "18446744073709551615"],
+              python_score_stdout_separately=True,
              tags=["code"],
              expect="""```python
 def hanoi(n):

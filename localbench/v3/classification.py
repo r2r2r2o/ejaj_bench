@@ -49,8 +49,13 @@ ABSTENTION_DOMAINS = frozenset({"adversarial", "anomalie", "bledy", "wnioskowani
 _TEXT_RUBRIC_KEYS = frozenset({
     'instr-u-format-liczbowy', 'instr-v-stala-dlugosc', 'json-h-null-vs-brak', 'json-v-schema-warunkowy',
     'log-dowod-wprost', 'log-obwod-bramki', 'rest-v-201-202', 'stat-odchylenie', 'yaml-v-listy-wcięcia',
-    'yaml-h-norweski',
+    'yaml-h-norweski', 'yaml-u-merge-wielopoziomowy', 'yaml-v-wartosc-null',
     'en-h-countable', 'prob-h-moneta-pamieta-historie', 'stat-h-pvalue-to-nie-szanse',
+    'stat-pulapka-ekstrapolacja',
+    'en-v-inversion', 'en-h-past-perfect-vs-past', 'json-v-jcs-kanoniczny', 'logika-u-wiedza-o-wiedzy',
+    'json-u-schema-rekurencja', 'prawd-u-warunkowanie-na-niezajsciu', 'prawd-u-dwa-etapy-bez-zalozenia',
+    'log-sylogizm-1', 'pl-h-strona-bierna-podmiot', 'xml-u-mieszany-model', 'xml-h-cdata-vs-escape',
+    'csv-v-przecinek-w-polu',
 })
 
 # Po ręcznym osądzeniu promptu i wzorca: te zadania mają rozstrzygalne,

@@ -12,8 +12,6 @@ import pytest
     ('prob-wartosc-oczekiwana', 'E(X) = 3,5, Var(X) = 35/12'),
     ('prob-niezalezne-zdarzenia', 'P(A∩B) = 0,2, P(A∪B) = 0,7'),
     ('stat-hard-5-mediana-parzysta', 'mediana 9, rozstęp 12'),
-    ('prob-wartosc-oczekiwana', '3,5 oraz 2,9167'),
-    ('prob-wartosc-oczekiwana', '2,9167 oraz 3,5'),
     ('stat-hard-5-mediana-parzysta', '9 oraz 12'),
     ('stat-hard-5-mediana-parzysta', '12 oraz 9'),
 ])

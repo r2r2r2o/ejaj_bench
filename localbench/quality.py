@@ -236,19 +236,23 @@ def _ocen_blok_python(task: Task, code: str) -> tuple[float, str]:
                for n in ast.walk(tree)):
             return 0.0, "wynik 1366 zapisany na sztywno"
     result = _checked_python(code, task.test_code, task.data_files)
+    if result.get("escape_reason"):
+        return 0.0, result["output"][:600]
     # OD #85: `passed` pochodzi z_gradera w procesie RODZICA, nie z wyjścia
     # kandydata. Dziecko zwraca wyłącznie DANE; asercje (i ich licznik) biegną
     # poza jego procesem. Stary komentarz o „PASS w wyjściu" opisywał #69.
-    if task.test_code:
-        if not result["passed"]:
-            detail = result["output"][:600]
-            if task.python_partial_test is not None:
-                score, tests = task.python_partial_test
-                partial = _checked_python(code, tests, task.data_files)
-                if partial["passed"]:
-                    return score, f"zaliczono test częściowy; pełny test: {detail}"
-            return 0.0, detail
-    elif "blad uruchomienia" in result["output"] or "TIMEOUT" in result["output"]:
+    tests_ok = not task.test_code or result["passed"]
+    josephus = task.key == "v-top-jozefat-python"
+    split_score = bool((task.python_score_stdout_separately or josephus) and task.test_code and task.expected_stdout)
+    if not tests_ok and not split_score:
+        detail = result["output"][:600]
+        if task.python_partial_test is not None:
+            score, tests = task.python_partial_test
+            partial = _checked_python(code, tests, task.data_files)
+            if partial["passed"]:
+                return score, f"zaliczono test częściowy; pełny test: {detail}"
+        return 0.0, detail
+    if not task.test_code and ("blad uruchomienia" in result["output"] or "TIMEOUT" in result["output"]):
         return 0.0, result["output"][:600]
     if task.expected_stdout:
         from .native import check_stdout
@@ -258,11 +262,29 @@ def _ocen_blok_python(task: Task, code: str) -> tuple[float, str]:
         stdout_result = _run_python(code, None, task.data_files) if task.test_code else result
         if stdout_result.get("blocked"):
             raise GradingInfrastructure(stdout_result.get("output", "worker nie wystartował"))
+        if stdout_result.get("escape_reason"):
+            return 0.0, stdout_result["output"][:600]
         brak_stdout = _brak_zaleznosci(stdout_result.get("output", ""))
         if brak_stdout:
             raise LLMError(f"INFRASTRUKTURA: brak pakietu '{brak_stdout}' w środowisku")
         ok, detail = check_stdout(stdout_result, task.expected_stdout,
-                                  wymagaj_passed=False, unordered=task.stdout_unordered)
+                                  wymagaj_passed=False, unordered=task.stdout_unordered,
+                                  exact_lines=split_score)
+        if josephus:
+            from ._python_method_review import JOSEPHUS_DEMO_VALUES, JOSEPHUS_SCALE_PROBE, josephus_source_probes
+            iterative, demo_code = josephus_source_probes(code)
+            method_ok = tests_ok and iterative and _checked_python(code, JOSEPHUS_SCALE_PROBE, task.data_files)["passed"]
+            demo_ok = False
+            if ok and demo_code is not None:
+                demonstration = _checked_python(demo_code, None, task.data_files)
+                demo_ok, _ = check_stdout(demonstration, [str(value) for value in JOSEPHUS_DEMO_VALUES],
+                                          wymagaj_passed=False, exact_lines=True)
+            return (int(tests_ok) + int(method_ok) + int(demo_ok)) / 3, (
+                f"funkcja: {result['output'][:220]}; metoda iteracyjna: {method_ok}; "
+                f"wyjście wywołań: {demo_ok}; {detail}"
+            )
+        if split_score:
+            return (int(tests_ok) + int(ok)) / 2, f"funkcja: {result['output'][:300]}; wyjście: {detail}"
         return (1.0 if ok else 0.0), detail
     return 1.0, result["output"][:600]
 

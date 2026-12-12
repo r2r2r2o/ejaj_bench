@@ -22,8 +22,41 @@ Poziom V (very hard). Plik wygenerowany w podziale P3
 """
 from __future__ import annotations
 
+import csv
+import re
+
+from localbench.answer_fields import presentation_text
 from localbench.tasks import Task, register
-from localbench.static_eval import must_have
+from localbench.util import fold_diacritics
+
+
+_COMMA_DELIMITER = re.compile(
+    r'\bprzecin\w*\b[^.;\n]{0,80}\b(?:separator\w*|rozdziel\w*|dzieli\w*|oddziel\w*|granica pol)\b'
+    r'|\b(?:dzieli\w*|rozdziel\w*|oddziel\w*|separuj\w*)\b[^.;\n]{0,55}\b(?:po przecink\w*|przecinkami)\b'
+    r'|\bseparator\w*\s*(?:[:(–—-]|(?:to|jest)\b)\s*przecin\w*\b'
+)
+_WRONG_DELIMITER = re.compile(r'\b(?:dzieli\w*|rozdziel\w*)\s+po spacj\w*\b|\bprzecinek nie jest separatorem\b')
+_ROW = re.compile(r'(?:^|:)\s*((?:"7"|7),[^\n]+)$')
+_FIELDS = ['7', 'Ala', 'miła,spokojna']
+_REFERENCE = (
+    'W niecytowanym opisie przecinek rozdziela „miła” i „spokojna” na dwa pola, '
+    'więc są cztery pola mimo trzech nazw w nagłówku. Poprawny wiersz: `7,Ala,"miła,spokojna"`.'
+)
+
+
+def _comma_in_csv(text: str, _ref: str = '') -> tuple[float, str]:
+    plain = presentation_text(text)
+    candidates = re.findall(r'`([^`\n]+)`', text)
+    candidates.extend(match[1] for line in plain.splitlines() if (match := _ROW.search(line)))
+    row_ok = False
+    for candidate in candidates:
+        try:
+            row_ok |= next(csv.reader([candidate], strict=True), []) == _FIELDS
+        except csv.Error:
+            continue
+    body = fold_diacritics(plain).casefold()
+    reason = bool(_COMMA_DELIMITER.search(body) and not _WRONG_DELIMITER.search(body))
+    return (row_ok + reason) / 2, f'trzy pola CSV: {row_ok}; wyjaśnienie separatora: {reason}'
 
 _T: list[Task] = [
     Task(key="csv-v-przecinek-w-polu", domain="csv", level=5, tags=["statyczna"],
@@ -35,22 +68,7 @@ _T: list[Task] = [
                  "Podaj, jak powinien wyglądać poprawny zapis."
              ),
              max_tokens=550,
-             evaluator=must_have([
-                 ["4 kolumn", "cztery kolumn", "4 pól", "cztery pola"],
-                 ["rozdziel", "separator", "przecinek jest separatorem", "dzieli"],
-                 ["w cudzysłow", "w cudzyslow", "zacytow", "ujm"],
-                 ['"miła,spokojna"', "mil,spokojna", "w cudzysłowie", "w cudzyslowie"],
-                 ["nie jest błęd", "parser ma rację", "poprawnie", "to nie błąd parsera"],
-             ]),
-             solution=(
-                 'Parser widzi 4 pola: przecinek jest separatorem, więc '
-                 '`miła,spokojna` rozpada się na dwa pola i wiersz ma 4 kolumny przy '
-                 'nagłówku 3-kolumnowym. To NIE błąd parsera — plik jest źle zapisany. '
-                 'Poprawnie — pole w cudzysłowach: `7,Ala,"miła,spokojna"`.'
-             ),
-             expect="""4 pola zamiast 3 — przecinek w niecytowanym polu; poprawnie w cudzysłowach.
-
-Dodatkowo, pojęcia kluczowe w tej odpowiedzi: rozdziel, separator, przecinek jest separatorem, dzieli, "miła,spokojna", mil,spokojna, w cudzysłowie, w cudzyslowie.""")
+              evaluator=_comma_in_csv, solution=_REFERENCE, expect=_REFERENCE)
 ]
 
 

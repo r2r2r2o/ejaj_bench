@@ -454,7 +454,8 @@ def run_python_sandboxed(code: str, test_code: str | None = None,
         # gwarancja bezpieczeństwa (wada #71) — raport musi to nazywać wprost,
         # dlatego dokładamy `isolated` z prawdziwym stanem wymuszenia.
         return _stamp_policy({
-            "passed": passed, "output": out.strip()[:900], "safe": not escaped,
+            "passed": passed, "output": out.strip()[:900], "stdout": (proc.stdout or "")[:MAX_OUTPUT_CHARS],
+            "safe": not escaped,
             "escape_reason": escaped or "", "returncode": proc.returncode,
             "isolated": _netns_available() and os.name == "posix"})
 
