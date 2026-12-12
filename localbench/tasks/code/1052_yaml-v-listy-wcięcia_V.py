@@ -47,13 +47,14 @@ def _nested_lists(fragment: str) -> bool:
                        for obj in objects) for objects in lists)
 
 
-_YAML_BLOCK = re.compile(r'^[ \t]*```(?:yaml|yml)?[ \t]*\n(.*?)^[ \t]*```[ \t]*$', re.I | re.M | re.S)
+_FENCED_BLOCK = re.compile(r'^[ \t]*```([-\w]*)[ \t]*\n(.*?)^[ \t]*```[ \t]*$', re.M | re.S)
 
 
 def _yaml_lists(text: str, _ref: str = '') -> tuple[float, str]:
     text = text.replace('\r\n', '\n')
-    examples = _YAML_BLOCK.findall(text)
-    prose = fold_diacritics(_YAML_BLOCK.sub('', text)).lower()
+    blocks = _FENCED_BLOCK.findall(text)
+    examples = [block for language, block in blocks if language.casefold() in {'', 'yaml', 'yml', 'json'}]
+    prose = fold_diacritics(_FENCED_BLOCK.sub('', text)).lower()
     if examples and not all(_nested_lists(example) for example in examples):
         return 0.0, 'przykład nie jest listą obiektów z listą w każdym obiekcie'
     if re.search(r'\b(?:wylacznie tabulatorami|wciecia nie wplywaja|nie spacj\w*)\b', prose):
@@ -62,8 +63,13 @@ def _yaml_lists(text: str, _ref: str = '') -> tuple[float, str]:
     aligned = re.search(r'\b(?:wyrown\w*|tej samej kolumnie|to samo wciecie|tym samym poziomie)\b', prose)
     nesting = re.search(r'\b(?:glebiej|zagniezdz\w*|dodatkowe wciecie|pod\b[^.\n]{0,40}\bklucz\w*)', prose)
     syntax = re.search(r'\bmyslnik\w*\b', prose) and re.search(r'\b(?:klucz\w*|map\w*)\b', prose)
-    ok = spaces and aligned and syntax and (nesting or examples)
-    return (1.0 if ok else 0.0), 'reguła zagnieżdżenia i wcięć' if ok else 'brak poprawnej reguły zagnieżdżenia'
+    structure = bool(examples or (syntax and nesting))
+    block_layout = any(language.casefold() in {'', 'yaml', 'yml'}
+                       and re.search(r'(?m)^\s*-\s+', block) for language, block in blocks)
+    indentation = bool(spaces and aligned and (nesting or block_layout))
+    return (int(structure) + int(indentation)) / 2, (
+        f'struktura listy obiektów={structure}, reguły wcięcia={indentation}'
+    )
 
 _T: list[Task] = [
     Task(key="yaml-v-listy-wcięcia", domain="yaml", level=5, tags=["statyczna"],

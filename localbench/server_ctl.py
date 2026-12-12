@@ -28,7 +28,7 @@ from typing import Any
 
 import requests
 
-from .config import LAYERS
+from .config import LAYERS, REASONING_EFFORTS
 
 # ---------------------------------------------------------------- metadane GGUF
 GGUF_MAGIC = b"GGUF"
@@ -558,8 +558,16 @@ def _child_settings_snapshot(meta: object) -> dict[str, Any] | None:
                 valid = False
         if valid:
             values[key] = value
+    complete = len(values) == len(_CHILD_ALLOWED)
+    # Pola opcjonalne: bez nadpisania nowszy RunSpec też ich nie zapisuje.
+    effort = settings.get("reasoning_effort")
+    if effort in REASONING_EFFORTS:
+        values["reasoning_effort"] = effort
+        budget = settings.get("reasoning_budget_tokens")
+        if type(budget) is int and budget > 0:
+            values["reasoning_budget_tokens"] = budget
     return {"source": "child.meta.settings", "scope": "original_child_only",
-            "selected_fields_complete": len(values) == len(_CHILD_ALLOWED), "values": values}
+            "selected_fields_complete": complete, "values": values}
 
 
 def run_one_bench(models_file: str, outdir: str, layers: list[str], extra_args: list[str]) -> dict[str, Any] | None:

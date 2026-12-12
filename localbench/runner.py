@@ -337,6 +337,8 @@ def run_all(
     os.makedirs(outdir, exist_ok=True)
     stamp = now_stamp()
     checkpoint_slugs = _checkpoint_slugs([model.name for model in models])
+    effort = settings.reasoning_effort
+    client_options = {"reasoning_effort": effort} if effort is not None else {}
     for idx, model in enumerate(models, 1):
         t0 = time.perf_counter()
         say(f"\n[{idx}/{len(models)}] {model.name}  @ {model.base_url}")
@@ -356,7 +358,8 @@ def run_all(
             "swe": None,
             "errors": [],
         }
-        client = LLMClient(model.base_url, model.api_key, timeout=settings.timeout_s)
+        client = LLMClient(model.base_url, model.api_key, timeout=settings.timeout_s,
+                           **client_options)
         health = client.health()
         if not (health and str(health).startswith("ok")):
             msg = (
@@ -374,7 +377,7 @@ def run_all(
         # Detekcja natywnego API LM Studio (/api/v0) — RAZ na model, nie per zadanie.
         # Dzięki temu warstwa `speed` ma PRAWDZIWE statystyki silnika
         # (stats.tokens_per_second), a nie szacunek z zegara klienta.
-        has_v0 = client.lmstudio_v0()
+        has_v0 = effort is None and client.lmstudio_v0()
         client.use_v0 = has_v0
         entry["server"] = {**server, "native_stats": has_v0}
         if has_v0:

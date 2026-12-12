@@ -174,13 +174,14 @@ def fewer_less(text, reference=''):
 
 _BUILD_FAILURE = re.compile(
     r'\b(?:broken|failing)\s+build\b|\bbuild\s+(?:failures?|errors?)\b'
-    r'|\bbuild\s+(?:(?:has|is|was|keeps?)\s+)?(?:(?:once again|still|again|repeatedly)\s+)?'
+    r'|\bbuild\s+(?:(?:has|is|was|keeps?)\s+)?(?:(?:once again|still|again|repeatedly|currently|now)\s+)?'
     r'(?:fail(?:s|ed|ing)?|broken|not\s+working|breaks?|broke)\b'
 )
 _OWN_BLOCKAGE = re.compile(
     r"\bwe(?:'re|\s+(?:are|remain))\s+(?:still\s+)?blocked\b"
     r"|\bwe\s+(?:cannot|can't|are\s+unable\s+to)\s+(?:proceed|continue|work)\b"
-    r'|\b(?:blocking\s+(?:us|our\s+work)|prevent(?:s|ing)\s+us\s+from\s+(?:continuing|proceeding|working))\b'
+    r'|\b(?:block(?:s|ing)\s+(?:us|our\s+work|further\s+work|progress)|'
+    r'prevent(?:s|ing)\s+us\s+from\s+(?:continuing|proceeding|working))\b'
     r'|\bour\s+work\s+(?:is\s+(?:still\s+)?(?:blocked|on hold)|cannot\s+(?:proceed|continue))\b'
     r'|\b(?:halt(?:s|ed|ing)?|put(?:s|ting)?\s+on\s+hold)\s+our\s+work\b'
     r'|\bput(?:s|ting)?\s+our\s+work\s+on\s+hold\b'
@@ -196,6 +197,8 @@ _BUILD_OBJECT = (
 )
 _REPAIR = (
     rf'(?:fix|repair|resolve|restore|investigate|address|look into)\s+{_BUILD_OBJECT}'
+    rf'|(?:diagnose|investigate|inspect)(?:\s+{_BUILD_OBJECT})?\s+and\s+'
+    rf'(?:fix|repair|resolve|restore)\s+{_BUILD_OBJECT}'
     rf'|investigate(?=$|\s+(?:{_URGENCY})\b)'
     rf'|get\s+{_BUILD_OBJECT}\s+(?:back up|(?:up and )?running(?: again)?)'
     r'|prioriti[sz]e\s+(?:a |the )?(?:fix|repair|resolution)'
@@ -303,7 +306,7 @@ def formal_content(base):
 
 def idiom(text,reference=''):
     b=(text or '').lower()
-    sentences=[s for s in re.split(r'[.!?\n]+',b) if s.strip()]
+    sentences=[s for s in re.split(r'[.!?\n]+|\b(?:for example|for instance|as in)\s*[:,]?\s*',b) if s.strip()]
     definition=sentences[0] if sentences else ''
     meaning=bool(re.search(r'\b(?:accept|face|endure|tolerate|tackle|confront|do|go ahead with)\b',definition)
                  and re.search(r'\b(?:difficult|unpleasant|painful|hard)\b',definition))
@@ -311,5 +314,5 @@ def idiom(text,reference=''):
                 re.search(r'\b(?:work|office|team|manager|boss|colleague|project|client|company|deadline|meeting|job|vendor|contract)\b',s)
                 and not re.search(r'\b(?:by|and|to)\s+(?:postpon\w*|avoid\w*|delay\w*|put(?:ting)? off)\b',s)
                 for s in sentences[1:])
-    score=1.0 if meaning and example else (0.5 if meaning else 0.0)
+    score=(int(meaning) + int(example)) / 2
     return score,f'znaczenie={meaning} przykład zawodowy={example}'

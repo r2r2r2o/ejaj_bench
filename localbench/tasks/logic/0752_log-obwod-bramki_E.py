@@ -31,13 +31,19 @@ from localbench.util import fold_diacritics
 
 def _bool_identity(text: str) -> tuple[float, str]:
     body = fold_diacritics(presentation_text(text)).casefold().rstrip('.!?')
+    body = re.sub(r'^tak\.\s+', 'tak, ', body)
     yes = re.match(r'tak\b', body) and not re.search(r'[.!?]|\bnie\s+(?:jest|daje|wynika)\b', body)
     law = re.search(r'\brozdzieln\w*|\bwylacz\w*\s+a\s+przed\s+nawias', body)
     disjunction = r'\(\s*(?:b\s*∨\s*¬\s*b|¬\s*b\s*∨\s*b)\s*\)'
-    factored = re.search(rf'(?:\ba\s*∧\s*{disjunction}|{disjunction}\s*∧\s*a\b)', body)
+    product = rf'(?:\ba\s*∧\s*{disjunction}|{disjunction}\s*∧\s*a\b)'
+    factored = re.search(product, body)
+    original = r'\(\s*a\s*∧\s*b\s*\)\s*∨\s*\(\s*a\s*∧\s*¬\s*b\s*\)'
+    applied_law = re.search(rf'{original}\s*[=≡]\s*{product}', body)
     identity = re.search(r'(?:\ba\s*∧\s*1|\b1\s*∧\s*a)\s*[=≡]\s*a\b|\btautologi\w*|zawsze prawdziw', body)
-    correct = bool(yes and law and factored and identity)
-    return float(correct), 'wymagane: tak, rozdzielność i prawdziwa alternatywa w jednym zdaniu'
+    correct = bool(yes and (law or applied_law) and factored and identity)
+    return (1.0 if correct else 0.5 if yes else 0.0), (
+        'wymagane: tak, rozdzielność i prawdziwa alternatywa w jednym zdaniu'
+    )
 
 _T: list[Task] = [
     Task(key="log-obwod-bramki", domain="logika", level=2, lang="pl",

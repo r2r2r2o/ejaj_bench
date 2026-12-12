@@ -66,13 +66,8 @@ GRADER_VERSION = "runtime-preflight-v2"  # RPC i pozostałe rubryki wersjonuje t
 STANY = ("pending", "running", "scored", "error", "skipped")
 
 
-def effective_max_tokens(task, settings, max_tokens_cap: int) -> int:
-    """JEDYNA definicja limitu wysyłanego do serwera.
-
-    Wada #73: `_run_one_task` liczył to sam, a rekord zapisywał `task.max_tokens`
-    (deklarację). RunSpec musi znać limit DOKŁADNIE taki sam, jaki pójdzie do
-    `client.chat()` — inaczej „exact submitted limits" byłoby kłamstwem.
-    """
+def effective_answer_tokens(task, settings, max_tokens_cap: int) -> int:
+    """Bazowy budżet zadania przekazywany klientowi przed doliczeniem rozumowania."""
     base = task.max_tokens if task.kind == "code" else max(task.max_tokens, 256)
     limit = min(base, max_tokens_cap)
     globalny = getattr(settings, "max_tokens_quality", None)
@@ -81,8 +76,14 @@ def effective_max_tokens(task, settings, max_tokens_cap: int) -> int:
     return int(limit)
 
 
+def effective_max_tokens(task, settings, max_tokens_cap: int) -> int:
+    """Całkowite `max_tokens` w żądaniu HTTP, zgodne z polityką klienta."""
+    answer_tokens = effective_answer_tokens(task, settings, max_tokens_cap)
+    return completion_limits(answer_tokens, getattr(settings, "reasoning_effort", None))["max_tokens"]
+
+
 # (#89) Jedna definicja dla RunSpecu, runnera i autobencha — ALIAS, nie kopia.
-from .config import settings_snapshot                      # noqa: E402,F401
+from .config import completion_limits, settings_snapshot  # noqa: E402,F401
 
 
 def model_identity(model) -> dict[str, Any]:

@@ -522,16 +522,8 @@ def _run_one_task(client: LLMClient, model, settings, task, *,
     Funkcja jest czysta: nie dotyka `records`, nie liczy średnich, nic nie drukuje —
     wszystkie decyzje (próg błędów, kolejność, ekran) podejmuje wołający.
     """
-    # ── WADA #73 + #86: JEDNA definicja limitu ──
-    # `Settings.max_tokens_quality` to limit GLOBALNY przebiegu; dawniej go
-    # ignorowano, a rekord zapisywał `task.max_tokens` (deklarację) zamiast
-    # wartości wysłanej do serwera. Teraz `effective_max_tokens()` jest
-    # współdzielona z `runspec.build_runspec()`; poprawia zgodność planowanych
-    # limitów z wykonaniem, ale nie chroni przed późniejszą mutacją ustawień.
-    from .runspec import effective_max_tokens
-    max_tokens = effective_max_tokens(task, settings, max_tokens_cap)
-    # ile NAPRAWDĘ wysłano — to trafia do rekordu (patrz niżej)
-    efektywny = max_tokens
+    from .runspec import effective_answer_tokens
+    max_tokens = effective_answer_tokens(task, settings, max_tokens_cap)
     concurrency = max(1, int(concurrency or getattr(settings, "concurrency", 1) or 1))
 
     # Każde zadanie wysyła nową rozmowę (system+user, bez historii). Reset
@@ -613,7 +605,8 @@ def _run_one_task(client: LLMClient, model, settings, task, *,
     answer_limit = int(getattr(settings, "answer_chars", 6000) or 6000)
     answer_chars = len(resp.text) if isinstance(resp.text, str) else None
     _raw_meta = getattr(resp, "raw_meta", None)
-    _sse_error = _raw_meta.get("stream_error_event") if isinstance(_raw_meta, dict) else None
+    _raw_meta = _raw_meta if isinstance(_raw_meta, dict) else {}
+    _sse_error = _raw_meta.get("stream_error_event")
     metryki = {
         "channel_b_sse_error_event": _sse_error if type(_sse_error) is bool else None,
         # Pole answer nie zawsze zawiera calosc B: scoring nadal dostaje pelny tekst.
@@ -637,7 +630,7 @@ def _run_one_task(client: LLMClient, model, settings, task, *,
         # `finish_reason == "length"` to sufit zadania, czy globalny limit modelu.
         # WADA #73: tu było `task.max_tokens` (deklaracja), a nie limit realnie
         # wysłany do serwera — rekord kłamał (999 vs 32).
-        "max_tokens": efektywny,
+        "max_tokens": _raw_meta.get("request_max_tokens", max_tokens),
         "max_tokens_budget": task.max_tokens,
         "max_tokens_cap": max_tokens_cap,
         **_v3_pola,

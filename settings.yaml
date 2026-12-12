@@ -3,7 +3,8 @@
 timeout_s: 900             # limit czasu jednego zapytania do modelu
 temperature: 0.0           # 0 = powtarzalnie; nie zmieniaj między modelami!
 seed: 42
-max_tokens_quality: 1024   # górny limit odpowiedzi w zadaniach jakościowych
+reasoning_effort: null     # null = domyślne serwera; none, minimal, low, medium, high, xhigh, max (zależnie od modelu)
+max_tokens_quality: 1024   # bazowy sufit jakości; jawny poziom może dołożyć budżet rozumowania
 results_dir: results
 
 # mini-SWE

@@ -8,7 +8,8 @@ import sys
 
 from . import __version__
 from .client import LLMClient, context_reset_confirmed
-from .config import DEFAULT_MODELS_PATH, LAYERS as _LAYERS, ConfigError, load_models, load_settings
+from .config import (DEFAULT_MODELS_PATH, LAYERS as _LAYERS, REASONING_BUDGETS,
+                     REASONING_EFFORTS, ConfigError, load_models, load_settings)
 from .mini_repos import SUITE
 from .report import write_markdown
 from .tasks import TASKS, categories as task_categories
@@ -75,11 +76,13 @@ def build_parser() -> argparse.ArgumentParser:
                    help="dodatni budżet kroków agenta (domyślnie 12)")
     r.add_argument("--temperature", type=_skonczona_temperatura, default=None, help="nadpisz temperature")
     r.add_argument("--seed", type=int, default=None, help="nadpisz seed")
+    r.add_argument("--reasoning-effort", choices=REASONING_EFFORTS,
+                   help="nadpisz poziom rozumowania dla całego przebiegu (jeśli serwer obsługuje)")
     r.add_argument("--dry-run", action="store_true", help="pokaż plan bez wykonywania zapytań")
     r.add_argument("--continue-on-errors", action="store_true",
                    help="nie przerywaj serii po 3 kolejnych błędach serwera (domyślnie przerywa, by nie tracić czasu)")
     r.add_argument("--max-tokens-cap", type=_dodatnia_liczba, default=None,
-                   help="dodatni twardy limit długości odpowiedzi modelu (domyślnie z ustawień)")
+                   help="sufit bazowego budżetu zadania przed doliczeniem rozumowania")
     r.add_argument("-v", "--verbose", action="store_true")
     r.add_argument("-q", "--quiet", action="store_true",
                    help="bez linii postępu (tylko podsumowanie)")
@@ -218,7 +221,8 @@ def cmd_doctor(args) -> int:
     ok_count = 0
     approx_count = 0
     for model in models:
-        client = LLMClient(model.base_url, model.api_key, timeout=min(settings.timeout_s, 60))
+        client = LLMClient(model.base_url, model.api_key, timeout=min(settings.timeout_s, 60),
+                           reasoning_effort=getattr(settings, "reasoning_effort", None))
         health = client.health(wait_s=5)
         healthy = bool(health) and str(health).startswith("ok")
         info = client.server_info() if healthy else {}
@@ -490,6 +494,8 @@ def cmd_run(args) -> int:
         settings.temperature = args.temperature
     if args.seed is not None:
         settings.seed = args.seed
+    if getattr(args, "reasoning_effort", None) is not None:
+        settings.reasoning_effort = args.reasoning_effort
     if getattr(args, "continue_on_errors", False):
         settings.continue_on_errors = True
     if getattr(args, "max_tokens_cap", None):
@@ -579,6 +585,9 @@ def cmd_run(args) -> int:
             print(f"  - {m.name} @ {m.base_url} → {layers}")
         print(f"  wyniki: {os.path.abspath(outdir)}")
         print(f"  temperature={settings.temperature} seed={settings.seed}")
+        if settings.reasoning_effort is not None:
+            print(f"  reasoning_effort={settings.reasoning_effort} "
+                  f"reasoning_budget_tokens={REASONING_BUDGETS[settings.reasoning_effort]}")
         return 0
 
     print("=" * 78)

@@ -24,6 +24,7 @@ from __future__ import annotations
 
 import re
 
+from localbench.answer_fields import presentation_text
 from localbench.tasks import Task, register
 from localbench.util import fold_diacritics
 
@@ -34,22 +35,29 @@ _REFERENCE = ('Jeśli hipoteza zerowa jest prawdziwa i założenia testu są spe
 
 
 def _conditional_tail(text: str, _ref: str = '') -> tuple[float, str]:
-    body = fold_diacritics((text or '').casefold()).replace('₀', '0')
+    body = fold_diacritics(presentation_text(text).casefold()).replace('₀', '0')
     clauses = re.split(r'(?<!\d)\.|\.(?!\d)|[;!?\n]', body)
-    null = r'(?:\bh\s*0\b|hipotez\w*\s+zerow\w*|brak\w*\s+rozni\w*|nie\s+bylo\s+rozni\w*)'
-    tail = r'(?:co\s+najmniej\s+tak\s+skrajn|lub\s+bardziej\s+skrajn|rowni\w*\s+lub\s+bardziej\s+skrajn)'
+    null = (r'(?:\bh\s*0\b|hipotez\w*\s+zerow\w*|brak\w*\s+(?:rozni\w*|efekt\w*)|'
+            r'nie\s+(?:bylo|ma)\s+(?:\w+\s+){0,2}(?:rozni\w*|efekt\w*)|'
+            r'rowni\w*\s+skuteczn\w*|tak\s+samo\s+skuteczn\w*)')
+    tail = r'(?:co\s+najmniej\s+tak|lub\s+bardziej)\s+(?:skrajn|ekstremal)\w*'
     conditional = r'(?:gdyby|jesli|jezeli|zaklada\w*|przy|\bpod\b|\|)'
     value = r'(?:\b0[,.]03\b|\b3\s*%|\btrzech\s+procent\w*)'
     definition = any(all(re.search(p, clause) for p in (tail, conditional, null, value)) and
                      not re.search(r'(?:nie\s+pod|zamiast)\s+' + null, clause) for clause in clauses)
     inference = re.search(r'\b(?:nie\s+(?:jest\s+(?:to\s+)?(?:prawdopodobienstw|szans)|znamy|wynika|'
-                          r'wolno|mierzy|oznacza|mowi)|odwroc\w*\s+warun|przecenia|zawyz)\w*', body)
+                          r'wolno|mierzy|oznacza|mowi|daje\w*|uzasadnia)|odwroc\w*\s+warun|'
+                          r'przecenia|zawyz)\w*', body)
+    inverse = re.search(
+        r'\b(?:wiec|zatem|stad|to\s+znaczy,\s+ze)\s+[^.;\n]{0,80}'
+        r'(?:hipotez\w*[^.;\n]{0,55}\b3\s*%|\b97\s*%[^.;\n]{0,45}\b(?:szans|pewnosc))', body,
+    )
     multiplicity = any(re.search(r'\b(?:20|dwudziestu)\s+test\w*[^;!?\n]{0,60}(?:dokladnie\s+)?'
                                  r'\b(?:jeden|jedno)\s+(?:wynik|p\s*<)', c) and
                        not re.search(r'\b(?:srednio|oczekiwan\w*|nie\s+(?:zawsze|wynika|musi))\b', c)
                        for c in clauses)
-    correct = bool(definition and inference and not multiplicity)
-    return float(correct), 'wymagane: ogon pod hipotezą zerową i konsekwencja odwrócenia warunku'
+    score = 0.0 if inverse or multiplicity else (int(definition) + int(bool(inference))) / 2
+    return score, 'wymagane: ogon pod hipotezą zerową i konsekwencja odwrócenia warunku'
 
 _T: list[Task] = [
     Task(key="stat-h-pvalue-to-nie-szanse", domain="statystyka", level=4,

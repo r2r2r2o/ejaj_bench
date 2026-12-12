@@ -46,7 +46,7 @@ _HTTP_MEANING = {
  '301': rf'\bmoved permanently\b|{_HTTP_PERMANENT}[^.;]{{0,60}}{_HTTP_MOVE}'
         rf'|{_HTTP_MOVE}[^.;]{{0,60}}{_HTTP_PERMANENT}',
  '401': _HTTP_MISSING_AUTH,
- '403': r'\b(?:forbidden|(?:brak\w*|bez|nie ma)\s+(?:odpowiedni\w*\s+)?uprawn\w*|'
+    '403': r'\b(?:forbidden|(?:brak\w*|bez|nie ma)\s+(?:odpowiedni\w*\s+)?(?:uprawn\w*|autoryzacj\w*)|'
         r'dostep\s+(?:jest\s+)?(?:zabron\w*|wzbron\w*)|odmow\w*\s+dostep\w*|'
         r'(?:odmawia|odrzuc\w*|blokuj\w*)[^.;]{0,45}(?:dostep\w*|zadan\w*)|odmawia\s+(?:jego\s+)?wykonania|'
         r'zadan\w*\s+(?:jest\s+)?odrzucon\w*)\b',
@@ -479,17 +479,21 @@ def polish_syntax(text,_=''):
 
 _LOCK_BUILDING = r'(?:budowl\w*|rezydencj\w*|siedzib\w*)'
 _LOCK_FORTIFIED = r'(?:obronn\w*|warown\w*|ufortyfikowan\w*|krolewsk\w*)'
-_LOCK_FIXTURE = r'(?:drzwi\w*|bram\w*|sejf\w*|klodk\w*)'
+_LOCK_BUILDING_USE = r'(?:mieszkaln\w*|obronn\w*)'
+_LOCK_FIXTURE = r'(?:drzwi\w*|bram\w*|sejf\w*|klodk\w*|okn\w*|waliz\w*|kufr\w*|kufra|skrzyn\w*)'
+_LOCK_FIXTURES = rf'{_LOCK_FIXTURE}(?:(?:,\s*|\s+(?:i|lub)\s+){_LOCK_FIXTURE})*(?:\s+itp)?'
 _LOCK_CLOSING = r'(?:zamyk\w*|rygl\w*|zarygl\w*|zamkn\w*)'
-_LOCK_MECHANISM = r'(?:mechanizm\w*|urzadzeni\w*|rygiel|rygl\w*)'
+_LOCK_MECHANISM = r'(?:mechanizm\w*|urzadzeni\w*|przyrzad\w*|rygiel|rygl\w*)'
 _LOCK_CLOTHING = r'(?:kurt\w*|spodni\w*|odziezy|ubran\w*|plecak\w*|torb\w*)'
 _LOCK_ARMS = r'(?:broni(?:\s+palnej)?|karabin\w*|pistolet\w*|strzelb\w*)'
 _LOCK_COMMON = tuple(map(re.compile, (
     rf'(?:(?:sredniowieczn\w*|dawn\w*|stary|stara)\s+)?'
     rf'(?:twierdz\w*|fortec\w*|warownia|{_LOCK_BUILDING}\s+{_LOCK_FORTIFIED}(?:\s+monarchy)?|'
-    rf'{_LOCK_FORTIFIED}\s+{_LOCK_BUILDING})',
-    rf'(?:{_LOCK_MECHANISM}\s+(?:drzwiow\w*|sejf\w*|{_LOCK_CLOSING}\s+{_LOCK_FIXTURE}|'
-    rf'(?:do|umozliwiaj\w*)\s+{_LOCK_CLOSING}\s+{_LOCK_FIXTURE}|otwieran\w*\s+klucz\w*))',
+    rf'{_LOCK_FORTIFIED}\s+{_LOCK_BUILDING}'
+    rf'(?:\s+{_LOCK_BUILDING_USE}(?:\s+(?:i|lub)\s+{_LOCK_BUILDING_USE})?)?)',
+    rf'(?:{_LOCK_MECHANISM}\s+(?:drzwiow\w*|sejf\w*|{_LOCK_CLOSING}\s+{_LOCK_FIXTURES}|'
+    rf'(?:na\s+klucz\s+)?(?:do|umozliwiaj\w*)\s+{_LOCK_CLOSING}\s+{_LOCK_FIXTURES}|'
+    r'otwieran\w*\s+klucz\w*))',
     rf'(?:suwak\w*|zapieci\w*\s+(?:blyskawiczn\w*|suwakow\w*|z\s+suwak\w*|'
     rf'z\s+(?:dwoch\s+rzedow\s+)?zazebiaj\w*\s+sie\s+zabk\w*))'
     rf'(?:\s+(?:w|do|od)\s+{_LOCK_CLOTHING})?',
@@ -502,7 +506,7 @@ _LOCK_NAMED = tuple(map(re.compile, (
     rf'(?:(?:do|w|od)\s+)?{_LOCK_FIXTURE}(?:\s+w\s+(?:warowni|budynku|domu|mieszkaniu))?'
     r'(?:\s+otwieran\w*\s+klucz\w*)?'
     rf'|szyfrowy(?:\s+(?:do|w)\s+{_LOCK_FIXTURE})?',
-    rf'blyskawiczny(?:\s+(?:w|do|od)\s+{_LOCK_CLOTHING})?'
+    rf'blyskawiczny(?:\s+(?:w|do|od)\s+{_LOCK_CLOTHING}|\s+jako\s+rodzaj\s+zapiecia)?'
     rf'|(?:w|do|od)\s+{_LOCK_CLOTHING}(?:\s+suwak)?',
     rf'(?:(?:w|do|od)\s+)?{_LOCK_ARMS}',
 )))

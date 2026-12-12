@@ -51,10 +51,17 @@ def _eval_no_forbidden(text: str, banned: list[str]) -> tuple[float, str]:
     # lub określa udostępniane operacje, wraz z regułami ich użycia.
     meaning = fold_diacritics(body)
     software = _re2.search(r'\b(?:program|aplikacj|system|bibliotek|oprogramowan|modul|kod)\w*', meaning)
-    interaction = _re2.search(r'\b(?:komunik|wymian|korzysta|uzywa|wywol|integrac|zwrac)\w*', meaning)
-    rules = _re2.search(r'\b(?:regul|zasad|kontrakt|umow|okresl|defini|operac|metod)\w*', meaning)
-    false_definition = _re2.search(r'\bapi\s+(?:to|jest)\s+(?:fizyczn\w*\s+)?(?:kab(?:el|l)|przewod|urzadzen)\w*', meaning)
-    if not (software and interaction and rules) or false_definition:
+    interaction = _re2.search(r'\b(?:komunik|wymian|wymien|wywol|integrac|zwrac|'
+                              r'zadani|zapytani|odpowiedz)\w*', meaning)
+    rules = _re2.search(r'\b(?:regul|zasad|kontrakt|umow|okresl|defini|operac|metod|'
+                        r'zestaw\s+(?:polecen|punktow\s+dostepu))\w*', meaning)
+    definitions = _re2.findall(r'\bapi\s+(?:to|jest)\s+([^.!?]+)', meaning)
+    valid_definition = all(_re2.match(
+        r'(?:zbior\w*|zestaw\w*|umow\w*|kontrakt\w*|regul\w*|zasad\w*|'
+        r'(?:sposob\w*|kanal\w*|mechanizm\w*|warstw\w*)\s+(?:komunik\w*|wymian\w*|wymien\w*|'
+        r'wspolprac\w*|integrac\w*|dostep\w*))\b', definition,
+    ) for definition in definitions)
+    if not (software and interaction and rules and valid_definition):
         return 0.0, "brak poprawnego wyjaśnienia, czym jest API"
     return 1.0, f"{sentences} zdań, bez zakazanych słów"
 

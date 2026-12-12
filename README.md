@@ -81,6 +81,10 @@ Bez własnego modelu możesz sprawdzić format raportu poleceniem `bash tools/de
 
 `--settings-file settings.yaml` wczytuje plik ustawień jawnie; samo istnienie pliku w katalogu nie włącza go. Pierwszeństwo mają jawne flagi danej komendy, potem obsługiwane zmienne `BENCH_*`, następnie YAML i wartości domyślne. Wybrany plik, którego nie ma, powoduje ostrzeżenie w CLI, lecz nie zatrzymuje przebiegu. Nieznane klucze YAML mogą zostać pominięte. Używaj `true`/`false` bez cudzysłowów i sprawdź ustawienia zapisane w planie RunSpec.
 
+`reasoning_effort` ustawia żądany poziom rozumowania dla całego przebiegu, także rozgrzewek i samooceny. `null` pozostawia ustawienia serwera i dotychczasowe limity. `run --reasoning-effort` nadpisuje YAML. Jawny poziom używa `/v1/chat/completions`, także w LM Studio.
+
+Dla jawnych poziomów benchmark dobiera budżet rozumowania: `none` → 0, `minimal` → 128, `low` → 512, `medium` → 1024, `high` → 2048, `xhigh` → 4096, `max` → 8192. Dodatni budżet wysyłamy jako `reasoning_budget_tokens` (rozszerzenie Strata/llama.cpp) i dodajemy do bazowego `max_tokens`. W jakości bazę nadal ograniczają budżet zadania, `max_tokens_quality` oraz `--max-tokens-cap`. Serwer może zakończyć wcześniej; wspólny sufit nie egzekwuje osobnego limitu dla samej widocznej treści. Poziom i dodatni budżet zapisujemy w `meta.settings` i RunSpecie. To wartości żądane: obsługa poziomu i rozszerzenia zależy od serwera i modelu.
+
 `--max-tokens-cap` ogranicza liczbę generowanych tokenów odpowiedzi jakościowej; zbyt niski limit obcina również poprawne odpowiedzi. `--shuffle-seed` ustala kolejność planu, a `--no-shuffle` zachowuje kolejność rejestru. Przy równoległości kolejność zapisu wyniku nie jest kolejnością wysłania ani ukończenia żądań. `--swe-steps` ustala budżet kroków agenta na repozytorium (domyślnie 12).
 
 Osobny pomiar wydajności lub pojedyncze repozytorium mini-SWE:

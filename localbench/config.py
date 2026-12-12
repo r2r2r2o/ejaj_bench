@@ -12,6 +12,17 @@ import yaml
 
 DEFAULT_MODELS_PATH = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "models.yaml")
 LAYERS = ("speed", "quality", "swe")
+# Jawna polityka benchmarku, nie limity odczytane z modelu.
+REASONING_BUDGETS = {
+    "none": 0,
+    "minimal": 128,
+    "low": 512,
+    "medium": 1024,
+    "high": 2048,
+    "xhigh": 4096,
+    "max": 8192,
+}
+REASONING_EFFORTS = tuple(REASONING_BUDGETS)
 
 
 @dataclass
@@ -60,17 +71,23 @@ class Settings:
     # izolacji KV. False nie wyłącza prób resetu kanału A i samooceny v3.
     reset_context_per_task: bool = True
     continue_on_errors: bool = False
-    # TWARDY sufit na `max_tokens` pojedynczego zadania. Musi być >= najwyższego
-    # limitu w rejestrze, inaczej zadania z wyższym `max_tokens` są po cichu
-    # obcinane: przy 1024 aż 286 zadań (mediana 1150) nie mogło wykorzystać
-    # własnego limitu, a ich odpowiedzi urywały się w połowie uzasadnienia.
-    # `max_tokens_quality` (2304) to limit GLOBALNY przebiegu — tu chodzi o sufit
-    # pojedynczego zadania, więc trzymamy go powyżej najwyższego limitu z rejestru.
+    # Sufit bazowego budżetu pojedynczego zadania; jawne reasoning_effort
+    # może dołożyć budżet rozumowania do limitu wysyłanego do serwera.
     max_tokens_cap: int = 2400
     # piaskownica: limity dla kodu z odpowiedzi modelu
     sandbox_timeout_s: int = 60
     sandbox_memory_mb: int = 1024
     models: list[ModelConfig] = field(default_factory=list)
+    reasoning_effort: str | None = None  # None = nie wysyłaj nadpisania do serwera
+
+
+def completion_limits(answer_tokens: int, effort: str | None) -> dict[str, int]:
+    """Limity żądania czatu: budżet odpowiedzi plus miejsce na rozumowanie."""
+    budget = REASONING_BUDGETS.get(effort, 0)
+    limits = {"max_tokens": answer_tokens + budget}
+    if budget:
+        limits["reasoning_budget_tokens"] = budget
+    return limits
 
 
 def settings_snapshot(settings, **ekstra) -> dict[str, Any]:
@@ -107,11 +124,16 @@ def settings_snapshot(settings, **ekstra) -> dict[str, Any]:
         if f.name == "models":
             continue
         wartosc = getattr(settings, f.name, None)
+        if f.name == "reasoning_effort" and wartosc is None:
+            continue  # Brak nadpisania zachowuje tożsamość starszych RunSpeców.
         if isinstance(wartosc, (str, int, float, bool, type(None))):
             out[f.name] = wartosc
     for k, v in ekstra.items():
         if isinstance(v, (str, int, float, bool, type(None))):
             out[k] = v
+    budget = REASONING_BUDGETS.get(out.get("reasoning_effort"), 0)
+    if budget:
+        out["reasoning_budget_tokens"] = budget
     # Tryb wykonania wpływa na porównywalność wyników. Zamrażamy go w tym
     # samym snapshotcie dla RunSpecu, meta, merge i resume; nie przechowujemy
     # sekretów ani całego środowiska procesu.
@@ -219,7 +241,7 @@ _INT_POLA = ("timeout_s", "seed", "shuffle_seed", "max_tokens_quality", "answer_
              "sandbox_timeout_s", "sandbox_memory_mb")
 _FLOAT_POLA = ("temperature",)
 # Pola, ktore moga byc None (seed=None = losowy, shuffle_seed=None = brak).
-_DOPUSZCZA_NONE = ("seed", "shuffle_seed")
+_DOPUSZCZA_NONE = ("seed", "shuffle_seed", "reasoning_effort")
 _MINIMA = {"timeout_s": 1, "max_tokens_quality": 1, "answer_chars": 1, "concurrency": 1,
            "swe_budget_steps": 1, "swe_test_timeout_s": 1, "max_tokens_cap": 1,
            "sandbox_timeout_s": 1, "sandbox_memory_mb": 1}
@@ -239,6 +261,12 @@ def _koercja(klucz: str, wartosc, zrodlo: str):
         if klucz in _DOPUSZCZA_NONE:
             return None
         raise ConfigError(f"{zrodlo}: '{klucz}' nie moze byc puste")
+    if klucz == "reasoning_effort":
+        if wartosc not in REASONING_EFFORTS:
+            opcje = ", ".join(REASONING_EFFORTS)
+            raise ConfigError(f"{zrodlo}: '{klucz}' wymaga null lub jednej z wartości: "
+                              f"{opcje}; jest {wartosc!r}")
+        return wartosc
     if klucz in ("shuffle", "reset_context_per_task", "continue_on_errors"):
         if type(wartosc) is not bool:
             raise ConfigError(f"{zrodlo}: '{klucz}' wymaga true/false, jest {wartosc!r}")

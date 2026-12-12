@@ -612,11 +612,11 @@ def sygnatura_zadania(zad, oceniacz, *, grader_behaviour=None) -> dict:
         if zad.key == 'json-h-pointer':
             beh.append('json-pointer:bound-lookup-escape-and-notation-v2')
         if zad.key == 'prog-http':
-            beh.append('http:bound-example-auth-and-explicit-rate-v3')
+            beh.append('http:bound-example-auth-and-explicit-rate-v4')
         if zad.key == 'log-falsyfikacja':
             beh.append('logic:single-selection-and-bound-swan-colour-v3')
         if zad.key == 'wniosk-h-kwantyfikatory-i-zaprzeczenie':
-            beh.append('logic:bound-existential-and-asserted-verdict-v3')
+            beh.append('logic:bound-existential-and-asserted-verdict-v4')
         if zad.key == 'mat-macierz-jednostkowa':
             beh.append('matrix:bound-positions-and-consistent-products-v4')
         pilot_text_rubrics = {
@@ -625,13 +625,13 @@ def sygnatura_zadania(zad, oceniacz, *, grader_behaviour=None) -> dict:
             'mat-srednia-wazona': 'math:bound-weighted-mean-with-two-places-v2',
             'instr-priorytet': 'polish:short-polish-result-phrases-v2',
             'instr-v-stala-dlugosc': 'polish:count-three-waste-sentences-and-separate-advice-v2',
-            'log-obwod-bramki': 'logic:asserted-distributive-factoring-and-identity-v2',
-            'instr-wyklucz': 'polish:api-meaning-and-format-v2',
+            'log-obwod-bramki': 'logic:asserted-distributive-factoring-and-identity-v3',
+            'instr-wyklucz': 'polish:api-meaning-and-format-v3',
             'yaml-h-norweski': 'yaml:two-string-encodings-and-implicit-resolution-v3',
             'rest-idempotencja': 'http:complete-verdicts-and-conditional-idempotence-v3',
-            'stat-h-pvalue-to-nie-szanse': 'statistics:null-conditional-tail-and-inference-v2',
+            'stat-h-pvalue-to-nie-szanse': 'statistics:null-conditional-tail-and-inference-v3',
             'prob-h-moneta-pamieta-historie': 'probability:independence-half-and-gamblers-fallacy-v2',
-            'en-h-countable': 'english:corrected-full-sentence-with-quantities-v3',
+            'en-h-countable': 'english:corrected-full-sentence-with-quantities-v4',
             'prog-async': 'programming:async-scheduling-tradeoffs-and-sentence-limit-v2',
             'pl-antonimy': 'polish:four-whole-pairs-on-separate-lines-v2',
             'en-article-choice': 'english:three-complete-articles-v2',
@@ -639,9 +639,9 @@ def sygnatura_zadania(zad, oceniacz, *, grader_behaviour=None) -> dict:
             'log-notacja-zbiorow': 'logic:four-bound-set-results-v2',
             'mat-ciag-geometryczny': 'math:single-exact-ratio-v2',
             'en-phrasal': 'english:bound-formal-verbs-v2',
-            'en-idiom': 'english:separate-definition-and-work-example-v2',
+            'en-idiom': 'english:separate-definition-and-work-example-v3',
             'json-h-null-vs-brak': 'json:bind-null-and-missing-effects-v2',
-            'json-v-schema-warunkowy': 'json:condition-presence-and-local-closure-v2',
+            'json-v-schema-warunkowy': 'json:condition-presence-and-local-closure-v3',
             'instr-h-zakaz-cyfr': 'polish:digit-free-result-and-arithmetic-pitfall-v2',
              # v4: ogloszenie wyniku rozpoznaje tez orzecznik (wynosi, rowna sie) i
              # znaczniki pogrubienia. Odcisk NIE przesunal sie sam - zadna istniejaca
@@ -649,9 +649,9 @@ def sygnatura_zadania(zad, oceniacz, *, grader_behaviour=None) -> dict:
              # wiec zmiana mechanizmu byla niewidzialna dla hashy. Numer podnoszony
              # recznie, bo to deklaracja mechanizmu, a nie pomiar bajtow pliku.
              'instr-u-format-liczbowy': 'math:bind-rounded-value-and-format-v4',
-            'yaml-v-listy-wcięcia': 'yaml:parse-nested-list-example-v2',
-            'wniosk-h-konieczny-czy-wystarczajacy': 'logic:two-asserted-directions-v2',
-            'log-dowod-wprost': 'logic:odd-square-proof-methods-v2',
+            'yaml-v-listy-wcięcia': 'yaml:parse-nested-list-example-v3',
+            'wniosk-h-konieczny-czy-wystarczajacy': 'logic:two-asserted-directions-v3',
+            'log-dowod-wprost': 'logic:odd-square-proof-methods-v3',
             'rest-v-201-202': 'http:async-monitor-and-progress-v2',
             'pl-v-imieslow': 'polish:bind-two-corrected-sentences-v2',
             'mat-procent-odwrotny': 'math:asserted-price-bound-to-currency-v3',
@@ -665,8 +665,8 @@ def sygnatura_zadania(zad, oceniacz, *, grader_behaviour=None) -> dict:
             'log-negacja-zlozona': 'logic:grouped-operands-and-inclusive-disjunction-v3',
             'en-reading': 'english:single-asserted-cache-failover-cause-v3',
             'en-language-detection': 'english:explicit-example-label-and-phrase-head-v4',
-            'en-register': 'english:build-blockage-and-factual-temporal-scope-v4',
-            'pl-homonimy': 'polish:whole-meanings-and-same-sense-glosses-v3',
+            'en-register': 'english:build-blockage-and-factual-temporal-scope-v5',
+            'pl-homonimy': 'polish:whole-meanings-and-same-sense-glosses-v4',
         }
         if zad.key in pilot_text_rubrics:
             beh.append(pilot_text_rubrics[zad.key])

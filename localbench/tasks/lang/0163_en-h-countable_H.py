@@ -50,7 +50,8 @@ def _countability(text: str, _ref: str = '') -> tuple[float, str]:
     corrected = bool(variants) and all(_CORRECTION.fullmatch(v.strip(' ,„“')) for v in variants)
     rule = re.search(r'\b(?:niepoliczaln\w*|uncountable|mass nouns?|nie\s+sa\s+policzaln\w*)\b', body)
     contrary = re.search(r'(?<!nie )\b(?:to|sa|jako)\s+(?:rzeczowniki\s+)?(?:policzaln\w*|countable)\b', body)
-    return float(bool(rule and corrected and not contrary)), 'wymagane: reguła oraz pełne zdanie z zachowaniem ilości'
+    score = 0.0 if contrary else (int(bool(rule)) + int(corrected)) / 2
+    return score, f'reguła={bool(rule)}, pełne zdanie z zachowaniem ilości={corrected}'
 
 _T: list[Task] = [
     Task(key="en-h-countable", domain="angielski", level=4, tags=["edge", "statyczna"],

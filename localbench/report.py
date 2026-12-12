@@ -5,6 +5,7 @@ import json
 import os
 from typing import Any
 
+from .config import REASONING_EFFORTS
 from .util import human_ms, now_stamp
 from .sandbox_stamp import sandbox_status_lines
 from .pokrycie import (PROG_POKRYCIA, etykieta_stanu, para_ocenione_zaplanowane,
@@ -1386,7 +1387,14 @@ def render_markdown(results: dict, *, comparison_pair: tuple[str, str] | None = 
             "może też pomijać dodatkowe argumenty. Również RunSpec nie jest "
             "niezależnym potwierdzeniem stanu serwera.")
     add(f"- temperature = {settings.get('temperature')}, seed = {settings.get('seed')}, "
-        f"max_tokens (jakość) = {settings.get('max_tokens_quality')}")
+        f"bazowy sufit tokenów (jakość) = {settings.get('max_tokens_quality')}")
+    effort = settings.get("reasoning_effort")
+    if effort in REASONING_EFFORTS:
+        add(f"- Żądany `reasoning_effort`: `{effort}` (obsługa zależy od serwera i modelu).")
+        budget = settings.get("reasoning_budget_tokens")
+        if type(budget) is int and budget > 0:
+            add(f"- Żądany `reasoning_budget_tokens`: {budget}; `max_tokens` w żądaniu to "
+                "budżet bazowy plus budżet rozumowania.")
     add(f"- budżet mini-SWE: {settings.get('swe_budget_steps')} kroków, limit testów {settings.get('swe_test_timeout_s')} s")
     snapshots = [_obiekt(m.get("child_settings_snapshot")) for m in models]
     if any(s.get("source") == "child.meta.settings" and s.get("scope") == "original_child_only"

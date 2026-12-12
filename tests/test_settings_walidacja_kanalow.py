@@ -26,6 +26,14 @@ def test_pola_bool_w_yaml_musza_byc_bool(tmp_path, field, value):
         load_settings(str(path))
 
 
+@pytest.mark.parametrize('value', ['hgh', 'false', '[]'])
+def test_yaml_odrzuca_nieprawidlowy_reasoning_effort(tmp_path, value):
+    path = tmp_path / 'config.yaml'
+    path.write_text(f'reasoning_effort: {value}\n', encoding='utf-8')
+    with pytest.raises(ConfigError, match='reasoning_effort'):
+        load_settings(str(path))
+
+
 @pytest.mark.parametrize('field', ['shuffle', 'continue_on_errors', 'reset_context_per_task'])
 @pytest.mark.parametrize('value,expected', [('true', True), ('false', False)])
 def test_bool_prawidlowy(tmp_path, field, value, expected):

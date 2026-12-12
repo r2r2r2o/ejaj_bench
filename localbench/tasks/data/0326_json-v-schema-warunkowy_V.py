@@ -22,6 +22,7 @@ Poziom V (very hard). Plik wygenerowany w podziale P3
 """
 from __future__ import annotations
 
+import json
 import re
 
 from localbench.tasks import Task, register
@@ -30,9 +31,75 @@ from localbench.util import fold_diacritics
 
 _LOCAL_SCOPE = re.compile(
     r'\badditionalproperties\b[^.;\n]{0,110}(?:\b(?:lokaln\w*|nie widzi|tylko)\b|\bodrzuc\w*[^.;\n]{0,70}\binne[jy]\b)'
+    r'|\bodrzuc\w*\s+pol\w*[^.;\n]{0,170}\bnie\s+(?:sa|zostaly)\s+zadeklarowan\w*'
+    r'[^.;\n]{0,75}\b(?:tym|tego|danym|wlasnym)\s+(?:pod)?schemac?\w*\b'
     r'|\bkazda galaz widzi tylko\b', re.I,
 )
 _REQUIRED = re.compile(r'\brequired\s*:\s*\[([^\]]*)\]')
+_JSON_FENCE = re.compile(r'^[ \t]*```(?:json)?[ \t]*\n(.*?)^[ \t]*```[ \t]*$', re.I | re.M | re.S)
+_JSON_TYPES = {
+    'null': (type(None),), 'boolean': (bool,), 'string': (str,), 'array': (list,),
+    'object': (dict,), 'number': (int, float), 'integer': (int,),
+}
+
+
+def _unique_json_object(pairs: list[tuple]) -> dict:
+    result = dict(pairs)
+    if len(result) != len(pairs):
+        raise ValueError('powtórzony klucz w schemacie')
+    return result
+
+
+def _allows_trigger(declaration: object, value: object) -> bool:
+    if declaration is True:
+        return True
+    if not isinstance(declaration, dict):
+        return False
+    kind = declaration.get('type')
+    kinds = kind if isinstance(kind, list) else [kind] if kind is not None else []
+    if kinds and not any(isinstance(k, str) and type(value) in _JSON_TYPES.get(k, ())
+                         for k in kinds):
+        return False
+    return ('const' not in declaration or declaration['const'] == value) and (
+        'enum' not in declaration or isinstance(declaration['enum'], list) and value in declaration['enum']
+    )
+
+
+def _literal_schema_requirements(fragment: str) -> tuple[bool, bool]:
+    """Rozpoznaj prosty, zamknięty schemat `if`/`then` niezależnie od nazw pól."""
+    try:
+        schema = json.loads(fragment, object_pairs_hook=_unique_json_object)
+    except (ValueError, RecursionError):
+        return False, False
+    if not isinstance(schema, dict) or schema.get('type') != 'object':
+        return False, False
+    properties, condition, consequence = (schema.get(key) for key in ('properties', 'if', 'then'))
+    closed = isinstance(properties, dict) and (
+        schema.get('additionalProperties') is False
+        or ('additionalProperties' not in schema and schema.get('unevaluatedProperties') is False)
+    )
+    supported = {'$schema', '$id', 'title', 'description', 'type', 'properties',
+                 'additionalProperties', 'unevaluatedProperties', 'required', 'if', 'then'}
+    if not (isinstance(properties, dict) and schema.keys() <= supported
+            and isinstance(condition, dict) and condition.keys() == {'properties', 'required'}
+            and isinstance(consequence, dict) and consequence.keys() == {'required'}):
+        return closed, False
+    tested = condition['properties']
+    if not isinstance(tested, dict) or len(tested) != 1:
+        return closed, False
+    trigger, predicate = next(iter(tested.items()))
+    required = consequence['required']
+    always = schema.get('required', [])
+    conditional = (
+        isinstance(predicate, dict) and predicate.keys() == {'const'}
+        and condition['required'] == [trigger] and _allows_trigger(properties.get(trigger), predicate['const'])
+        and isinstance(required, list) and bool(required) and isinstance(always, list)
+        and all(isinstance(field, str) and field != trigger and field in properties
+                and properties[field] is not False and field not in always
+                for field in required)
+        and trigger not in always
+    )
+    return closed, conditional
 
 
 def _literal_condition_roles(condition: str, consequence: str) -> bool:
@@ -50,6 +117,16 @@ def _literal_condition_roles(condition: str, consequence: str) -> bool:
 
 
 def _conditional_schema(text: str, _ref: str = '') -> tuple[float, str]:
+    examples = _JSON_FENCE.findall(text.replace('\r\n', '\n'))
+    if examples:
+        criteria = [_literal_schema_requirements(example) for example in examples]
+        prose = fold_diacritics(_JSON_FENCE.sub('', text)).casefold().replace('`', '')
+        pitfall = bool(re.search(r'\ballof\b', prose) and _LOCAL_SCOPE.search(prose))
+        closed = all(c[0] for c in criteria)
+        conditional = all(c[1] for c in criteria)
+        # A schema that misbehaves on an actual instance cannot pass on prose alone.
+        score = 1.0 if closed and conditional and pitfall else 0.5 if closed or conditional else 0.0
+        return score, f'zamknięcie={closed}, warunkowość={conditional}, pułapka allOf={pitfall}'
     body = fold_diacritics(text).lower().replace('`', '').replace('"', '')
     # Deklarację zamknięcia odczytujemy z projektu, nie z omówienia pułapki.
     design, _, pitfall = re.split(r'(\ballof\b)', body, maxsplit=1) if re.search(r'\ballof\b', body) else (body, '', '')

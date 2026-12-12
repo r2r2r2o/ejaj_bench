@@ -133,7 +133,7 @@ def run_speed(
         ttft = [r["ttft_s"] for r in records]
         wall = [r["wall_s"] for r in records]
         per_prompt[spec["name"]] = {
-            "max_tokens": spec["max_tokens"],
+            "max_tokens": resp.raw_meta.get("request_max_tokens", spec["max_tokens"]),
             "throughput_source": _source_summary(records),
             "throughput_metric_sources": _metric_source_summary(records),
             # mediana po tokenach, nie srednia srednich

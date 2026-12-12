@@ -103,7 +103,7 @@ def _eval_negation(text: str, _ref: str) -> tuple[float, str]:
         rf'\b{_SECOND}\s+(?:{_LEAD}(?:niepoprawn\w*|bledn\w*)|nie\s+(?:jest\s+|ma\s+)?'
         rf'(?:{_POSITIVE}|racji)|nie(?=\s*[:.;!?]|$))\b', body,
     )
-    same = re.search(r'\bobi[ea]\s+(?:\w+\s+){0,4}rownowazn\w*', body)
+    same = re.search(r'\b(?:oba|obie)\s+(?:\w+\s+){0,4}(?:rownowazn\w*|poprawn\w*)', body)
     neither = re.search(rf'\bani\s+{_SECOND}\s*,?\s*ani\s+{_THIRD}\b', body)
     refuses_witness = re.search(
         r'\b(?:pojedyncz\w*\s+wyjat\w*|jeden\s+kontrprzyklad)\s+nie wystarcz\w*', body,
@@ -114,11 +114,13 @@ def _eval_negation(text: str, _ref: str) -> tuple[float, str]:
         return 0.0, 'odwrócenie lub utożsamienie zaprzeczeń'
 
     correct_choice = bool(re.search(
-        rf'\b{_SECOND}\s+{_LEAD}{_POSITIVE}\b|\b{_POSITIVE}\s+(?:jest\s+)?(?:odpowiedz\s+)?{_SECOND}\b'
+        rf'\b{_SECOND}\s+{_LEAD}{_POSITIVE}\b|\b{_POSITIVE}\s+(?:jest\s+)?'
+        rf'(?:(?:odpowiedz|zaprzeczenie)\s+)?{_SECOND}\b'
         rf'|\bpoprawnie\s+(?:neguje|zaprzecza)\s+{_SECOND}\b|\b{_VERDICT}\s+{_SECOND}\b', body,
     ))
     witness = False
     stronger = False
+    previous_third = False
     for clause in clauses:
         label = _NEGATION_LABEL.search(clause)
         if label:
@@ -151,11 +153,14 @@ def _eval_negation(text: str, _ref: str) -> tuple[float, str]:
             correct_choice or label or re.search(r'\b(?:wystarcz\w*|obal\w*)\b', clause)
         ):
             witness = True
-        if re.search(rf'\b(?:{_THIRD}|{_NONE})\b', clause):
+        describes_third = bool(re.search(rf'\b(?:{_THIRD}|{_NONE})\b', clause))
+        if describes_third or (previous_third and re.match(r'\s*(?:to|jest ono)\b', clause)):
             if _STRENGTH_DENIED.search(clause):
                 return 0.0, 'odrzucono różnicę siły twierdzeń'
             if _STRONGER.search(clause) or mixed or re.search(r'\bgrup\w*\s+mieszan\w*\b', clause):
                 stronger = True
+        if clause.strip():
+            previous_third = describes_third
 
     if witness and stronger:
         return 1.0, 'właściwe zaprzeczenie i wyjaśniona różnica siły twierdzeń'

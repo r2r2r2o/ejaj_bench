@@ -9,6 +9,8 @@ from typing import Any
 
 import requests
 
+from .config import completion_limits
+
 
 class LLMError(RuntimeError):
     pass
@@ -53,7 +55,8 @@ class LLMResponse:
 
 
 class LLMClient:
-    def __init__(self, base_url: str, api_key: str = "no-key", timeout: int = 900):
+    def __init__(self, base_url: str, api_key: str = "no-key", timeout: int = 900,
+                 *, reasoning_effort: str | None = None):
         # Wynik jednorazowej detekcji serwera. Bez tego każde zadanie wysyłało
         # GET /props i POST /completion do LM Studio, które tych endpointów NIE MA —
         # w logu LM Studio pojawiały się dwa [ERROR] na zadanie (200 z {"error": ...}).
@@ -67,6 +70,7 @@ class LLMClient:
         self.base_url = base_url.rstrip("/")
         self.api_key = api_key or "no-key"
         self.timeout = timeout
+        self.reasoning_effort = reasoning_effort
         # Osobna sesja HTTP na wątek chroni jej mutowalny stan (cookies i nagłówki).
         # Każdy worker może wysłać własne żądanie bez blokady detekcji.
         self._local = threading.local()
@@ -220,9 +224,13 @@ class LLMClient:
         cache_prompt: bool = False,
         clear_before: bool = False,
     ) -> LLMResponse:
-        """Jedno zapytanie. Domyslnie streamuje (precyzyjny TTFT), ale timings bierze z serwera."""
+        """Jedno zapytanie; jawny poziom może dołożyć rozumowanie do `max_tokens`."""
         if model is None:
             raise LLMError("Brak nazwy modelu.")
+        if self.reasoning_effort is not None:
+            if use_completion_endpoint:
+                raise LLMError("reasoning_effort wymaga endpointu czatu /v1/chat/completions")
+            use_v0 = False  # LM Studio dokumentuje reasoning_effort dla /v1, nie /api/v0.
         if clear_before:
             self.reset_context()
         if use_completion_endpoint:
@@ -235,13 +243,15 @@ class LLMClient:
         payload: dict[str, Any] = {
             "model": model,
             "messages": messages,
-            "max_tokens": max_tokens,
+            **completion_limits(max_tokens, self.reasoning_effort),
             "temperature": temperature,
             "stream": stream,
             # Żądanie bez cache; jego obsługa i rzeczywista izolacja zależą od serwera.
             "cache_prompt": bool(cache_prompt),
             "n_keep": 0,
         }
+        if self.reasoning_effort is not None:
+            payload["reasoning_effort"] = self.reasoning_effort
         if stream:
             # LM Studio domyślnie nie przysyła `usage` w streamie — bez tego nie ma z czego
             # policzyć tok/s. llama.cpp nieznane pola ignoruje, więc to bezpieczne.
@@ -447,6 +457,7 @@ class LLMClient:
             usage=usage,
             raw_meta={
                 "timings": timings,
+                "request_max_tokens": payload["max_tokens"],
                 "stream_error_event": stream_error_event,
                 "throughput_metric_sources": metric_sources,
                 "ttft_from": "stream" if ttft is not None else ("timings" if timings else "brak"),

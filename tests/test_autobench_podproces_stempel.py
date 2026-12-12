@@ -117,6 +117,8 @@ def test_rzeczywiste_podprocesy_cli_na_atrapie_http_z_tym_samym_stemplem(monkeyp
     import threading
     from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
+    requests_seen = []
+
     class Handler(BaseHTTPRequestHandler):
         def log_message(self, *args): pass
         def _send(self, code, body, content_type='application/json'):
@@ -134,6 +136,10 @@ def test_rzeczywiste_podprocesy_cli_na_atrapie_http_z_tym_samym_stemplem(monkeyp
                 self._send(404, b'{}')
         def do_POST(self):
             payload = json.loads(self.rfile.read(int(self.headers['Content-Length'])))
+            if self.path == '/v1/chat/completions':
+                requests_seen.append((payload.get('reasoning_effort'),
+                                      payload.get('reasoning_budget_tokens'),
+                                      payload.get('max_tokens')))
             if payload.get('stream'):
                 body = ('data: {"choices":[{"delta":{"content":"Wynik: 43"}}]}\n\n'
                         'data: {"choices":[{"delta":{},"finish_reason":"stop"}]}\n\n'
@@ -157,23 +163,37 @@ def test_rzeczywiste_podprocesy_cli_na_atrapie_http_z_tym_samym_stemplem(monkeyp
     monkeypatch.setenv('LOCALBENCH_NO_LATEST', '1')
     try:
         out = tmp_path / 'przebiegi'
+        settings_file = tmp_path / 'settings.yaml'
+        settings_file.write_text('reasoning_effort: low\n', encoding='utf-8')
         entries = []
-        for name in ('A', 'B'):
+        for name, overrides in [('A', []), ('B', ['--reasoning-effort', 'medium'])]:
             config = tmp_path / f'{name}.yaml'
             config.write_text(f'models:\n  - name: {name}\n    base_url: http://127.0.0.1:{port}\n')
             entries.append(server_ctl.run_one_bench(str(config), str(out), ['quality'],
-                                                   ['--task', 'basic-dodawanie', '--no-shuffle', '--quiet']))
+                                                   ['--task', 'basic-dodawanie', '--no-shuffle', '--quiet',
+                                                    '--settings-file', str(settings_file), *overrides]))
         assert [x['name'] for x in entries] == ['A', 'B']
+        assert requests_seen == [
+            ('low', 512, 520), ('low', 512, 768),
+            ('medium', 1024, 1032), ('medium', 1024, 1280),
+        ]
         assert all(x['quality']['tasks'][0]['score'] == 1 for x in entries)
         paths = list(out.glob('podproces-*/bench-20260101-000000.json'))
         assert len(paths) == 2
-        for entry in entries:
+        for entry, (effort, budget, total) in zip(entries, requests_seen[1::2]):
             q = entry['quality']
             checkpoint = Path(q['checkpoint'])
             runspec = Path(q['runspec_path'])
             assert checkpoint.is_file() and runspec.is_file()
             assert checkpoint.parent == runspec.parent and checkpoint.parent.parent == out
             assert json.loads(checkpoint.read_text())['run_spec_id'] == q['run_spec_id']
+            spec = json.loads(runspec.read_text(encoding='utf-8'))
+            for settings in (entry['child_settings_snapshot']['values'], spec['settings']):
+                assert settings['reasoning_effort'] == effort
+                assert settings['reasoning_budget_tokens'] == budget
+            row = q['tasks'][0]
+            assert row['max_tokens'] == spec['prompts'][row['key']]['max_tokens'] == total
+            assert 'reasoning_budget_tokens' not in row
     finally:
         server.shutdown()
         server.server_close()

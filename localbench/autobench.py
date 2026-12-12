@@ -155,6 +155,12 @@ def autobench(
     # Odmowa przed skanowaniem i uruchomieniem jakiegokolwiek serwera.
     validate_bench_args(bench_args)
     validate_bench_layers(layers)
+    if settings.reasoning_effort is not None and not any(
+        arg.startswith("--s") and "--settings-file".startswith(arg.partition("=")[0])
+        for arg in bench_args
+    ):
+        # Wywołanie z Pythona może podać Settings bez pliku dla dziecka.
+        bench_args.insert(0, f"--reasoning-effort={settings.reasoning_effort}")
     extra_server_args = _flatten_args(extra_server_args, preserve_settings=False)
 
     if not os.path.isdir(models_dir):
@@ -296,7 +302,8 @@ def autobench(
           print(f"  gotowy po {load_s} s")
 
           # szybka diagnostyka serwera
-          client = LLMClient(base_url, timeout=settings.timeout_s)
+          client = LLMClient(base_url, timeout=settings.timeout_s,
+                             reasoning_effort=settings.reasoning_effort)
           info = client.server_info()
           n_ctx = info.get("n_ctx")
           print(f"  serwer: n_ctx={n_ctx} sloty={info.get('total_slots')} build={info.get('build')}")
