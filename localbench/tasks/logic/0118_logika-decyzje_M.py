@@ -22,7 +22,24 @@ Poziom M (middle). Plik wygenerowany w podziale P3
 """
 from __future__ import annotations
 
-from localbench.tasks import matches, Task, register
+import re
+
+from localbench.answer_fields import labelled_values
+from localbench.tasks import Task, register
+
+
+_ESCALATE = re.compile(
+    r'eskaluj(?:\s*(?:[,–—-]\s*)?(?:bo|gdyz|poniewaz|ze wzgledu na)\s+[^.!?]+'
+    r'|\s*\([^()]+\))?'
+)
+
+
+def _decision(text: str, _ref: str = '') -> tuple[float, str]:
+    fields = labelled_values(text, ('decyzja', 'ostatecznie'))
+    declared = fields.get('decyzja', [])
+    decisions = declared + fields.get('ostatecznie', [])
+    ok = bool(declared) and all(_ESCALATE.fullmatch(value) for value in decisions)
+    return float(ok), 'decyzja: eskaluj (reguła 2)' if ok else 'brak jednoznacznej decyzji: eskaluj'
 
 _T: list[Task] = [
     Task(
@@ -38,7 +55,7 @@ _T: list[Task] = [
             "Jaka jest decyzja? Format: `Decyzja: <zatwierdź/odrzuć/eskaluj>`."
         ),
         max_tokens=300,
-        evaluator=matches(r"decyzja:\s*eskaluj"),
+         evaluator=_decision,
         expect="Decyzja: eskaluj, ponieważ kwota 25000 przekracza 10000 (reguła 2 ma pierwszeństwo przed regułą 3).",
     )
 ]

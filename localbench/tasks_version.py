@@ -529,6 +529,10 @@ def sygnatura_zadania(zad, oceniacz, *, grader_behaviour=None) -> dict:
             beh.append("python-ast-explicit-decimal-v1")
         if zad.kind == "code" and zad.python_require_single_block:
             beh.append("python-single-complete-fence-v2-indentation")
+        if zad.kind == "code" and zad.python_partial_test is not None:
+            beh.append(_h("python:rpc-partial-test-v1", *zad.python_partial_test))
+        if zad.key == "alg-binary-search-kod":
+            beh.append("python:binary-search-tracked-copy-equality-v1")
         if zad.kind == "kotlin" and zad.key == "kt-null-safety":
             beh.append("kotlin:b-elvis-simple-alias-and-literal-probe-v4")
         if zad.kind == "kotlin" and zad.key == "kt-when-wyrazenie" and zad.kotlin_test_code:
@@ -620,6 +624,10 @@ def sygnatura_zadania(zad, oceniacz, *, grader_behaviour=None) -> dict:
         if zad.key == 'mat-macierz-jednostkowa':
             beh.append('matrix:bound-positions-and-consistent-products-v4')
         pilot_text_rubrics = {
+            'mat-hard-3-zbiornik': 'math:asserted-fill-time-in-hours-v1',
+            'logika-decyzje': 'logic:unambiguous-priority-decision-v1',
+            'en-u-cleft-sentences': 'english:ordered-clefts-and-independent-explanation-v1',
+            'json-jsonpath': 'jsonpath:adjacent-filter-and-projection-v1',
             'stat-odchylenie': 'math:bound-sigma-with-two-places-v2',
             'prob-urny-bayes': 'math:exact-bound-urn-posterior-v2',
             'mat-srednia-wazona': 'math:bound-weighted-mean-with-two-places-v2',

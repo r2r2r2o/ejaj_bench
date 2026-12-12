@@ -193,6 +193,24 @@ def _brak_odpowiedzi(text: str) -> bool:
     return False
 
 
+def _checked_python(code: str, tests: str | None, data_files: dict[str, str] | None) -> dict:
+    result = _run_python(code, tests, data_files)
+    if result.get("blocked"):
+        raise GradingInfrastructure(result.get("output", "worker nie wystartował"))
+    # BRAK PAKIETU W ŚRODOWISKU TO NIE ZŁA ODPOWIEDŹ.
+    # Zmierzone: 3 zadania `dane-pandas-*` w przebiegu 20261112-123120 — kod
+    # modelu był poprawny (`import pandas as pd` wprost wymagane przez prompt
+    # i `test_code`), ale pandas nie było zainstalowane. Wynik: 0,0 i wliczenie
+    # do mianownika, czyli kara dla modelu za konfigurację środowiska.
+    brak = _brak_zaleznosci(result.get("output", ""))
+    if brak:
+        raise LLMError(
+            f"INFRASTRUKTURA: brak pakietu '{brak}' w środowisku "
+            f"(zadanie wymaga go wprost) — zainstaluj `pip install {brak}`"
+        )
+    return result
+
+
 def _ocen_blok_python(task: Task, code: str) -> tuple[float, str]:
     """Ocenia JEDEN blok kodu Pythona. Wydzielone z `_evaluate`, bo odpowiedź
     może mieć kilka bloków i każdy trzeba spróbować osobno."""
@@ -217,26 +235,19 @@ def _ocen_blok_python(task: Task, code: str) -> tuple[float, str]:
                (n.value == 1366 or isinstance(n.value, str) and "1366" in n.value)
                for n in ast.walk(tree)):
             return 0.0, "wynik 1366 zapisany na sztywno"
-    result = _run_python(code, task.test_code, task.data_files)
-    if result.get("blocked"):
-        raise GradingInfrastructure(result.get("output", "worker nie wystartował"))
-    # BRAK PAKIETU W ŚRODOWISKU TO NIE ZŁA ODPOWIEDŹ.
-    # Zmierzone: 3 zadania `dane-pandas-*` w przebiegu 20261112-123120 — kod
-    # modelu był poprawny (`import pandas as pd` wprost wymagane przez prompt
-    # i `test_code`), ale pandas nie było zainstalowane. Wynik: 0,0 i wliczenie
-    # do mianownika, czyli kara dla modelu za konfigurację środowiska.
-    brak = _brak_zaleznosci(result.get("output", ""))
-    if brak:
-        raise LLMError(
-            f"INFRASTRUKTURA: brak pakietu '{brak}' w środowisku "
-            f"(zadanie wymaga go wprost) — zainstaluj `pip install {brak}`"
-        )
+    result = _checked_python(code, task.test_code, task.data_files)
     # OD #85: `passed` pochodzi z_gradera w procesie RODZICA, nie z wyjścia
     # kandydata. Dziecko zwraca wyłącznie DANE; asercje (i ich licznik) biegną
     # poza jego procesem. Stary komentarz o „PASS w wyjściu" opisywał #69.
     if task.test_code:
         if not result["passed"]:
-            return 0.0, result["output"][:600]
+            detail = result["output"][:600]
+            if task.python_partial_test is not None:
+                score, tests = task.python_partial_test
+                partial = _checked_python(code, tests, task.data_files)
+                if partial["passed"]:
+                    return score, f"zaliczono test częściowy; pełny test: {detail}"
+            return 0.0, detail
     elif "blad uruchomienia" in result["output"] or "TIMEOUT" in result["output"]:
         return 0.0, result["output"][:600]
     if task.expected_stdout:

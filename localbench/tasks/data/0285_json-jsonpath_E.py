@@ -22,8 +22,10 @@ Poziom E (easy). Plik wygenerowany w podziale P3
 """
 from __future__ import annotations
 
-from localbench.tasks import Task, register
 import json
+import re
+
+from localbench.tasks import Task, register
 
 ORDERS_JSON = {
     "orders": [
@@ -34,38 +36,33 @@ ORDERS_JSON = {
     ]
 }
 
-def _jsonpath(text: str) -> tuple[float, str]:
-    import re as _re
+def _member(name: str) -> str:
+    return rf"""(?:\.{name}\b|\[\s*(?:'{name}'|"{name}")\s*\])"""
 
-    raw = text or ""
-    # Wyrażenie spod etykiety (format) albo cała odpowiedź.
-    m = _re.search(r"JSONPath\s*:\s*(.+)", raw, _re.I | _re.S)
-    expr = (m.group(1).strip().splitlines()[0] if m else raw).strip(" `")
-    nospace = expr.replace(" ", "")
-    lowered = nospace.lower()
-    filtr_kropka = bool(_re.search(r"@\.status\s*==\s*['\"]paid['\"]", expr, _re.I))
-    filtr_nawias = bool(_re.search(r"@\[['\"]status['\"]\]\s*==\s*['\"]paid['\"]", expr, _re.I))
-    checks = {
-        # uwaga: napis „status=paid" to PODCIĄG „status==paid", więc trzeba sprawdzać
-        # w kolejności od najdłuższego — inaczej `status=='paid'` nie jest tu łapane
-        # F0477: RFC 9535 wymaga `==`; pojedyncze `=` to błąd dialektu.
-        "filtr statusu == paid": filtr_kropka or filtr_nawias,
-        "items": "items" in lowered,
-        "wszystkie elementy [*]": "[*]" in nospace,
-        # „sku na końcu" = koniec WYRAŻENIA, nie całej odpowiedzi: wzorzec ma po nim
-        # jeszcze zdanie wyjaśnienia, przez co poprawna odpowiedź dostawała 0,80.
-        # Po sku nie może być dalszej składni (. lub [); wyjaśnienie słowne może.
-        "sku na końcu": bool(_re.search(r"\.\s*sku\b(?![\s]*[\.\[])|"
-                                        r"\['sku'\](?![\s]*[\.\[])|"
-                                        r'\["sku"\](?![\s]*[\.\[])', expr, _re.I)),
-        "$ na początku": expr.startswith("$.") or expr.startswith("$["),
-    }
-    score = sum(checks.values()) / len(checks)
-    # Pojedyncze `=` w filtrze (nie-RFC) tnie do 0.5, choćby reszta grała.
-    if _re.search(r"status\s*=(?!=)|@\[['\"]status['\"]\]\s*=(?!=)", expr):
-        score = min(score, 0.5)
-        checks["pojedyncze = (nie-RFC)"] = False
-    return round(score, 2), " | ".join(f"{k}={'ok' if v else 'NIE'}" for k, v in checks.items())
+
+_STATUS = rf'@\s*{_member("status")}'
+_PAID = r"""(?:'paid'|"paid")"""
+_EQUALITY = rf'(?:{_STATUS}\s*==\s*{_PAID}|{_PAID}\s*==\s*{_STATUS})'
+_ORDERS = rf'\$\s*{_member("orders")}\s*\[\s*\?\s*(?:{_EQUALITY}|\(\s*{_EQUALITY}\s*\))\s*\]'
+_ITEMS = rf'{_member("items")}\s*(?:\.\*|\[\s*(?:\*|0?\s*:\s*(?::\s*1\s*)?)\])\s*{_member("sku")}'
+_PATH = re.compile(rf'{_ORDERS}\s*{_ITEMS}')
+_FILTER_PREFIX = re.compile(_ORDERS)
+_ITEM_SUFFIX = re.compile(rf'{_ITEMS}$')
+_LABEL = re.compile(r'^[ \t]*JSONPath[ \t]*:[ \t]*(.+)$', re.I | re.M)
+
+
+def _jsonpath(text: str) -> tuple[float, str]:
+    # Znak `$` jest składnią JSONPath, a nie znacznikiem wzoru matematycznego.
+    body = re.sub(r'(?m)^[ \t]*```[\w+-]*[ \t]*$', '', text or '')
+    body = body.replace('`', '').replace('**', '').strip()
+    declared = _LABEL.findall(body)
+    expressions = [re.split(r'\s+[–—]\s+', part, maxsplit=1)[0].strip()
+                   for part in declared or [body]]
+    if all(_PATH.fullmatch(expr) for expr in expressions):
+        return 1.0, 'filtr opłaconych zamówień i sku wszystkich ich pozycji'
+    if len(expressions) == 1 and (_FILTER_PREFIX.match(expressions[0]) or _ITEM_SUFFIX.search(expressions[0])):
+        return 0.5, 'poprawny filtr lub wybór pozycji, ale nie pełna ścieżka'
+    return 0.0, 'brak poprawnej części ścieżki albo sprzeczne wyrażenia'
 
 _T: list[Task] = [
     Task(

@@ -162,6 +162,7 @@ class Task:
     weight_w: float = 1.0
     penalty_lambda: float = 0.0
     v3_leakage: dict = field(default_factory=dict)
+    python_partial_test: tuple[float, str] | None = None  # punkty i test po niezaliczeniu pełnej próby
 
 
 # Skala trudności: litera w logu, nazwa w raporcie.

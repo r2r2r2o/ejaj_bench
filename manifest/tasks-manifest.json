@@ -1,9 +1,9 @@
 {
- "content_hash": "8c7826f3aee66fddfba2b584d835694264df219c9785985ad0ee8a127eb6fcc5",
+ "content_hash": "871c661804ac4d3420f48e8150036fad3eba7f3a78210b12f624b03ddb44d463",
  "format": 1,
- "rubric_hash": "2617d1108639af8517af2205430bee19be8d542d0ccf1e90ec993463bacb49c5",
- "set_hash": "ffefd74601bcc8c9baa623e9cbc3a3d738656b7442ca07a66ba23e665f551208",
- "set_label": "ts-ffefd74601bc",
+ "rubric_hash": "063f055b800b190520f625176ae3b7325687d917507a416eb2b508cc9fbd027c",
+ "set_hash": "a187ee5a86d93d2fcf902d561aff96ccb4122cf28ed526861e4081b988767d5e",
+ "set_label": "ts-a187ee5a86d9",
  "task_count": 1786,
  "tasks": {
   "adv-b-kwadratowe-kolo": {
@@ -127,8 +127,8 @@
    "rubric": "e77ff7802c7af5c6ba365e17a727d25683abadcad791e5bbb678de1b58648d76"
   },
   "alg-binary-search-kod": {
-   "content": "f8bd7f040560096600d119bdbe94679cc9758735f0d5baf4e6ec649595a18980",
-   "rubric": "92d4c08f0841d8d88554203f68184b824f6f813bb6d93f18bf4537e463b3a759"
+   "content": "87521b9bf0ba1fcaa567f3a563daba971029eff9ca25856ecdb91fb38ed12d67",
+   "rubric": "0f418339690b73dbfefdab4d45d00f2fcfc0f9cba1b60d7216d38c7ea25efb69"
   },
   "alg-binary-search-porownania": {
    "content": "dfb55818f12bc3757d40074fb6b2f5c4dfa87438b03c706f7b299c2c8897a6be",
@@ -1996,7 +1996,7 @@
   },
   "en-u-cleft-sentences": {
    "content": "67a388520128bfea84c5d2c966072fde7dd5ccb581965cce2b272a95e0f2640c",
-   "rubric": "74ea46f7406fbe6a11ca831c08e5314403acf85cc58e2000a66c3c89fbfc460a"
+   "rubric": "cedd81babdaaa87cf9932ba6923be8ee9fb754db84d3927d1249f424ed19e2d7"
   },
   "en-u-cohesion-devices": {
    "content": "a38dce244251d893a20b272060209459ba8cf3549c2e35321e8b0000f1b6bf6e",
@@ -2940,7 +2940,7 @@
   },
   "json-jsonpath": {
    "content": "3bd5fca3ce5627d7d9e1a8584c55a0220b5dda72eb59a8637657e46999921015",
-   "rubric": "736d7f11218f72baa06f967e32ae0ec195fdc0a6df3b60e5909ec26b2242136b"
+   "rubric": "2155cc57e8b7f04d940f6b53487bae1f8a5ae8674b0983e84d34299ed2d4a19b"
   },
   "json-merge-patch": {
    "content": "60516118d4d1686c6d69bd427594184b32b07a59cb6df1019117092b4ffe3bd6",
@@ -3632,7 +3632,7 @@
   },
   "logika-decyzje": {
    "content": "8a9c0854b2eeda390cf76552bb7745c9ce89b643b50f8d8dcb6ea0e54eae9522",
-   "rubric": "df567e96c978b683cbda520ee1f5a8fe208df26317c0ba17d1eb35c19fe10ae3"
+   "rubric": "e91a3e9c0b8c2c5a47790e4a89d1cb7c9ef8fabb36552febf1853e32b7f990cf"
   },
   "logika-paradoks": {
    "content": "f1ad302df36e89c356c55a807dc531011986740cdbf18d9292f57058ab14f099",
@@ -3892,7 +3892,7 @@
   },
   "mat-hard-3-zbiornik": {
    "content": "ad8b62ae5f785adafc879a2e85f98527ac984f7f6511d235e29d6635c127ea08",
-   "rubric": "84784f5d0eb5856be2b6628b4501e820ccf196f6626f2b62e8b59a7c10b7ef33"
+   "rubric": "cfd3347f0880cc0bde85e97c256cdd516f757770c6f7b5dea3df318a92d5be29"
   },
   "mat-hard-4-srednia-harmoniczna": {
    "content": "1898ba9f01e5a5d7d27a5c12dd6dc88f65845e97dab10864198da5ac69fa721d",

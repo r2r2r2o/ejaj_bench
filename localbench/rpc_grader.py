@@ -493,6 +493,13 @@ class _TrackedInt(int):
         obj.owner = owner
         return obj
 
+    # Wbudowane list.index / `in` porównują elementy bez wywołania __getitem__.
+    def __eq__(self, other):
+        self.owner.equalities += 1
+        return int.__eq__(self, other)
+
+    __hash__ = int.__hash__
+
     def __add__(self, other):
         self.owner.ops += 1
         return int.__add__(self, other)
@@ -515,6 +522,7 @@ class _TrackedList(list):
     def __init__(self, values):
         self.reads = 0
         self.ops = 0
+        self.equalities = 0
         super().__init__(_TrackedInt(v, self) if type(v) is int else v for v in values)
 
     def __getitem__(self, key):
@@ -526,6 +534,10 @@ class _TrackedList(list):
         for value in super().__iter__():
             self.reads += 1
             yield value
+
+    def copy(self):
+        self.reads += len(self)
+        return super().copy()
 
 
 class _Worker:

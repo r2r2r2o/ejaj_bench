@@ -22,7 +22,46 @@ Poziom M (middle). Plik wygenerowany w podziale P3
 """
 from __future__ import annotations
 
-from localbench.tasks import number_is, Task, register
+import re
+
+from localbench.answer_fields import normalize_tex_fractions, presentation_text, scalar
+from localbench.tasks import Task, register
+from localbench.util import fold_diacritics
+
+
+_VALUE = r'(?:[+-]?\d+(?:[.,]\d+|/\d+)?|szesc(?:iu)?)'
+_HOURS = r'h|godz(?:ina|ine|iny|in|inach)?'
+_DURATION = rf'(?P<value>{_VALUE})(?:\s*(?P<unit>{_HOURS}|min(?:ut\w*)?|s|sekund\w*|dni|doby))?'
+_DIRECT = re.compile(
+    rf'(?:(?:czas(?: napelniania)?|wynik|odpowiedz|ostatecznie|pelny zbiornik)\s*[:=]\s*'
+    rf'|(?:po|w ciagu)\s+)?{_DURATION}'
+)
+_IN_PROSE = re.compile(
+    rf'(?:^|[:,]\s*)(?:(?:caly\s+)?zbiornik\s+(?:sie\s+)?napelni(?:\s+sie)?|'
+    rf'zbiornik\s+(?:bedzie\s+pelny|zostanie\s+napelniony)|'
+    rf'napelnienie\s+(?:zbiornika\s+)?(?:zajmie|potrwa)|'
+    rf'(?:wiec|zatem|stad)\s+(?:potrzeba|potrzebne sa|czas wynosi))'
+    rf'\s+(?:(?:po|w ciagu|w)\s+)?{_DURATION}(?![\w/%]|[.,]\d)'
+)
+
+
+def _fill_time(text: str, _ref: str = '') -> tuple[float, str]:
+    # Oceniaj podany czas napełnienia, nie mianowniki stawek ani czasy wejściowe.
+    body = fold_diacritics(normalize_tex_fractions(presentation_text(text))).casefold()
+    body = re.sub(r'\\boxed\s*\{([^{}]*)\}', r'\1', body)
+    clauses = re.split(r'\n|[;!?]|\.(?!\d)', body)
+    findings = []
+    for clause in clauses:
+        clause = clause.strip(' \t–—*')
+        result = _DIRECT.fullmatch(clause) or _IN_PROSE.search(clause)
+        if result is None:
+            continue
+        raw = result['value']
+        value = 6 if raw.startswith('szesc') else scalar(raw)
+        unit = result['unit']
+        findings.append(value == 6 and (unit is None or re.fullmatch(_HOURS, unit) is not None))
+    ok = bool(findings) and all(findings)
+    return float(ok), 'czas napełnienia: 6 godzin' if ok else 'brak jednoznacznego wyniku 6 godzin'
 
 _T: list[Task] = [
     Task(key="mat-hard-3-zbiornik", domain="matematyka", level=3,
@@ -32,7 +71,7 @@ _T: list[Task] = [
                      "się napełni? Pamiętaj, że strumienie się sumują (odpływ działa przeciwnie). "
                      "Podaj liczbę godzin."),
              max_tokens=700,
-             evaluator=number_is(6.0, tol=0.02),
+             evaluator=_fill_time,
              expect="6 godzin. Wydajność netto: 1/5 + 1/15 − 1/10 = 6/30 + 2/30 − 3/30 = 5/30 "
                     "= 1/6 zbiornika na godzinę, więc pełny zbiornik to 6 h. Wynik 6 NIE "
                     "występuje w treści — trzeba go policzyć. Pułapka: pominięcie odpływu daje "
