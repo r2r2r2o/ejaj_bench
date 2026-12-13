@@ -212,3 +212,18 @@ Wpisy dodajemy po sprawdzeniu każdej karty, w formacie poprzednich partii: kont
 - **Kontrakt:** po 7 dniach ślimak jest na 7 m, ósmego dnia wychodzi: `Dni: 8`. Skala 0/1.
 - **Błąd:** `number_is` dawał 1 za „Dni: 8 lub 10”.
 - **Zmiana i dowód:** osłona `single_answer` (wpis 117). Przeszło 6 prób karty. Kontrakt v3 bez zmian. Qwen: 1 → 1.
+
+## Sprawdzenia zbiorcze
+
+Wykonane po wszystkich 25 kartach na kopii roboczej. Punktem odniesienia jest czysty `9b588cf` (osobny `git worktree`).
+
+- `tools/tasks_version.py --out manifest/tasks-manifest.json`: 1786 zadań, zestaw `ts-a47cfb76bf7d`. Względem `9b588cf` zmieniło się dokładnie 25 kluczy, wszystkie z tej partii.
+- `tools/v3_migracja.py --manifest`, potem `--check`: `{"zgodny": true, "task_count": 1786}`. `manifest/task-spec-v3.json` bez zmian treści; kontrakt v3 każdej karty zgadza się z `results/runspec-9e0a390d7cb4.json`.
+- `tools/v3_audyt.py`: 4/5 kontroli OK; 10 rozjazdów w komentarzach `TASK-SPEC-V3`. Raport jest identyczny z raportem z czystego `9b588cf`.
+- `tools/rdzen_lista.py --wpisz`, potem `--check` (kod 0): 74 kandydatów, 0 przyjęć. W `manifest/core-v1.json` zmieniła się tylko etykieta `rejestr_set_label` (→ `ts-a47cfb76bf7d`).
+- `tools/dobor_rozszerzenia_rdzenia.py --sprawdz`: wszystkie pięć partii zgodnych.
+- Pełny zestaw `-m "not toolchain" -n 4 --dist loadscope` (WSL, 57 min): 9146 OK, 249 pominiętych, 1 xfail, 33 FAIL. Każdy z 33 uruchomiono ponownie na kopii roboczej i na czystym `9b588cf`:
+  - 27 pada w obu miejscach (m.in. `test_0742`, `test_0745`, `test_0762`, `test_v3_warstwa`, testy `v3_audyt` trudności i `blok13`), więc istniały przed partią.
+  - 5 pada tylko na kopii roboczej: `test_minimum_python_313` (3) i `test_shell_python313_fallback` (2). Przyczyną są końce linii CRLF w niezmienionych skryptach `.sh` kopii roboczej (`tools/demo_offline.sh`: 63 × CRLF, w worktree LF), jak w poprzedniej partii.
+  - 1 (`test_v3_blok13_audyt_grup_runspec.py::test_cli_niepoprawne_pliki[utf8]`) padł tylko w pełnym przebiegu równoległym i przechodzi przy powtórce.
+  - Nowych błędów wywołanych partią nie ma.
