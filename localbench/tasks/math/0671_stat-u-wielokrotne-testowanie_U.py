@@ -22,8 +22,82 @@ Poziom U (ultra hard). Plik wygenerowany w podziale P3
 """
 from __future__ import annotations
 
+import re
+
+from localbench.answer_fields import presentation_text, scalar
 from localbench.tasks import Task, register
-from localbench.static_eval import must_have
+from localbench.util import fold_diacritics
+
+
+_NUM = r'(\d{1,4}(?:[.,]\d{1,4})?|jedn\w*|dw\w*|zero|pol\b)'
+_WORDS = {'jedn': 1, 'dw': 2, 'zero': 0, 'pol': 0.5}
+_EXPECT = r'oczekiw\w*|oczeku\w*|spodziew\w*|przecietn\w*|srednio|wartosc\w* oczekiwan\w*|\be\s*\[|expected'
+_STANCE = (r'nieuzasadnion\w*|przedwczesn\w*|pochopn\w*|\bnie (?:jest |sa )?(?:uzasadnion|wiarygodn|przekonuj)\w*'
+           r'|\bnie mozna\b[^.;\n]{0,30}(?:oglos|uznac|twierdzic|wnioskowac|traktowac)\w*'
+           r'|\bnie (?:sa|stanowia)\b[^.;\n]{0,15}dowod\w*'
+           r'|\bmoga byc\b[^.;\n]{0,25}(?:przypadkow|falszyw|dzielem przypadku)\w*|zgodn\w* z (?:przypadkiem|oczekiwan)\w*'
+           r'|w granicach przypadku|\bnie swiadcz\w*|(?:potrzebn|koniecz|wymagan)\w* (?:jest )?korekt\w*|wymaga\w* korekt\w*'
+           r'|(?:nalezy|trzeba)\s+(?:\w+\s+){0,2}(?:skorygowac|zastosowac korekt|uwzglednic|poprawic)\w*'
+           r'|przypadk\w*[^.;\n]{0,20}(?:wyjasni|tlumacz)\w*|niewiele wiecej niz|tyle,? ile (?:daje )?przypad')
+_REASON = (r'wielokrotn\w*|wiel\w* (?:testow|hipotez|porownan)|\b20 (?:testow|hipotez)|dwudziest\w*|dwadziesc\w*|korekt\w*'
+           r'|bonferron\w*|\bholm\w*|\bfdr\b|benjamin\w*|rodzin\w*|liczb\w* testow|replik\w*|potwierdz\w*'
+           r'|oczekiw\w*|oczeku\w*|przypadk\w*')
+_ENDORSE = re.compile(r'\b(?:jest|sa)\s+(?:w pelni\s+)?(?:uzasadnion|sluszn|wiarygodn|realn|potwierdzon|prawdziw)\w*')
+_CONDITION = r'niezalezn\w*|zakladaj\w*|przy zalozeniu|gdyby|jesli|jezeli|o ile|tylko przy|wymaga\w*|zalezn\w*'
+
+
+def _value(raw: str) -> float | None:
+    for stem, value in _WORDS.items():
+        if raw.startswith(stem):
+            return value
+    number = scalar(raw)
+    return None if number is None else float(number)
+
+
+def _expected_counts(clauses: list[str]) -> list[float | None]:
+    """Wartość z każdego zdania o wartości oczekiwanej: po ostatnim „=”, po „:”/„wynosi”
+    albo bezpośrednio po czasowniku („oczekujemy jednego…”)."""
+    values = []
+    for clause in clauses:
+        if not re.search(_EXPECT, clause):
+            continue
+        if '=' in clause:
+            match = re.match(r'\s*' + _NUM, clause.rsplit('=', 1)[1])
+        else:
+            match = (re.search(r'(?::|\bwynosi|\bto|\bokolo|\bok\.)\s*' + _NUM, clause)
+                     or re.search(r'(?:' + _EXPECT + r')\s+(?:sie\s+)?(?:okolo\s+)?' + _NUM, clause))
+        if match:
+            values.append(_value(match[1]))
+    return values
+
+
+def _multiple_testing(text: str, _ref: str = '') -> tuple[float, str]:
+    """Dwie części: ocena ogłoszenia i oczekiwana liczba fałszywych trafień.
+
+    Liczba: każda deklaracja wartości oczekiwanej musi dawać 1 (20 × 0,05).
+    Ocena: ogłoszenie jest nieuzasadnione, z powodem (wielokrotne testowanie,
+    korekta, porównanie z przypadkiem). Uznanie zależności za potwierdzone albo
+    bezwarunkowe „64%” (testy na tych samych danych nie są niezależne) zeruje ocenę.
+    """
+    body = fold_diacritics(presentation_text(text)).casefold()
+    clauses = [c for c in re.split(r'[;\n!?]|\.(?=\s|$)', body) if c.strip()]
+    counts = _expected_counts(clauses)
+    count_ok = bool(counts) and all(value == 1 for value in counts)
+    endorse = any(not re.search(r'\b(?:nie|czy|jesli|jezeli|gdyby)\b', body[max(0, m.start() - 25):m.start()])
+                  for m in _ENDORSE.finditer(body))
+    unconditional = False
+    for i, clause in enumerate(clauses):
+        if re.search(r'\b64\s*%|\b0\{?[,.]\}?64\b|\b64 procent', clause):
+            following = clauses[i + 1] if i + 1 < len(clauses) else ''
+            qualifier = re.match(r'\W*(?:o ile|przy zalozeniu|zakladajac|jesli|jezeli|tylko|ale|jednak|wymaga|to zalozenie)', following)
+            context = ' '.join([clauses[i - 1] if i else '', clause, following if qualifier else ''])
+            unconditional |= not re.search(_CONDITION, context)
+    verdict = any(re.search(_STANCE, c) and re.search(_REASON, c) for c in clauses)
+    assessment = verdict and not endorse and not unconditional
+    return (count_ok + assessment) / 2, (f'liczba={counts} | ocena={"ok" if assessment else "NIE"}'
+                                         f'{" (uznanie wyników)" if endorse else ""}'
+                                         f'{" (bezwarunkowe 64%)" if unconditional else ""}')
+
 
 _T: list[Task] = [
     Task(key="stat-u-wielokrotne-testowanie", domain="statystyka",
@@ -36,26 +110,8 @@ _T: list[Task] = [
                  "braku jakiegokolwiek efektu."
              ),
              max_tokens=1050,
-             # F0447: E[V] = 1 działa ZAWSZE (liniowość), ale 64% = 1 − 0,95²⁰ wymaga
-             # NIEZALEŻNYCH odrzuceń — na tych samych danych jest nieuzasadnione.
-             # Bezwarunkowe „64%” (samo prawdopodobieństwo) nie dostaje już grupy 5.
-             evaluator=must_have([
-                 ["1", "jedno", "jednego", "jedną", "jedna",
-                  "20 × 0,05", "20 * 0,05", "20·0,05"],
-                 ["0,05", "5%", "pięć procent"],
-                 ["korekt", "bonferroni", "holm", "fdr", "benjamini", "fałszyw", "falszyw",
-                  "rodzin", "rodziny", "wielokrotn", "wielokrotnego", "liczba testów", "liczby testów"],
-                 ["liniowoś", "liniowos", "suma prawdopodobieństw", "suma prawdopodobienstw",
-                  "suma wartości oczekiwanych", "suma wartosci oczekiwanych",
-                  "bez względu na", "bez wzgledu na", "nie wymaga",
-                  "przy dowolnej", "nawet przy zależnych", "nawet przy zaleznych",
-                  "też gdy zależne", "tez gdy zalezne", "zawsze wynosi 1", "zawsze 1"],
-                 ["niezależn", "niezalezn", "przy założeniu", "przy zalozeniu",
-                  "gdyby", "zakładając", "zakladajac", "warunki", "union bound",
-                  "nierówność Boole", "nierownosc Boole", "nie wyznacza", "nie wynika",
-                  "górne oszacowanie", "gorne oszacowanie", "ostrożnie", "ostroznie",
-                  "zależne", "zalezne"],
-             ]),
+             # F0447: E[V] = 1 działa zawsze (liniowość); 64% wymaga niezależnych odrzuceń.
+             evaluator=_multiple_testing,
              solution=(
                  "Przy BRAKU jakiegokolwiek prawdziwego efektu każde z 20 testów ma 5% szans na "
                  "wynik „istotny” z czystego przypadku, więc OCZEKIWANA liczba fałszywych "

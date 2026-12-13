@@ -39,6 +39,14 @@ CREATE TABLE import_wiersze (id INTEGER PRIMARY KEY, email TEXT, ts INTEGER);
 INSERT INTO import_wiersze VALUES (1,'a@x.pl',10),(2,'b@x.pl',10),(3,'a@x.pl',20),(4,'c@x.pl',30),(5,'b@x.pl',20),(6,'a@x.pl',30);
 """,
              sql_expected=[("a@x.pl", 3), ("b@x.pl", 2)],
+             # Druga baza: kolejność liczności odwrotna do alfabetu, remis liczności rozstrzygany
+             # przez `email`, powtórzone pary (email, ts) i adresy z jednym wystąpieniem.
+             sql_fixtures=(("""
+CREATE TABLE import_wiersze (id INTEGER PRIMARY KEY, email TEXT, ts INTEGER);
+INSERT INTO import_wiersze VALUES (1,'zed@x.pl',5),(2,'bob@x.pl',5),(3,'cat@x.pl',7),(4,'amy@x.pl',8),(5,'zed@x.pl',5),
+                                  (6,'dan@x.pl',9),(7,'cat@x.pl',9),(8,'bob@x.pl',10),(9,'zed@x.pl',11),(10,'amy@x.pl',12),
+                                  (11,'eve@x.pl',12),(12,'cat@x.pl',13),(13,'zed@x.pl',14);
+""", [("zed@x.pl", 4), ("cat@x.pl", 3), ("amy@x.pl", 2), ("bob@x.pl", 2)]),),
              expect="SELECT email, COUNT(*) FROM import_wiersze GROUP BY email HAVING COUNT(*) > 1 ORDER BY COUNT(*) DESC, email;",
              solution="SELECT email, COUNT(*) FROM import_wiersze GROUP BY email HAVING COUNT(*) > 1 ORDER BY COUNT(*) DESC, email")
 ]

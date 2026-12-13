@@ -182,7 +182,6 @@ def attach(tasks):
         'więc szósty to 6·7 = 42; różnice 4, 6, 8, 10, 12 rosną o dwa.')
     for key, kind in {
         'rozum-ciag': 'sequence', 'rozum-pulapka-ilosc-krokow': 'cake',
-        'rozum-u-trzej-swiadkowie': 'witness',
         'rozum-u-paradoks-ktory-nie-jest-paradoksem': 'sampling',
     }.items():
         wrapped[key] = lambda ev, kind=kind: reasoning_end.guard(ev,kind)

@@ -235,6 +235,21 @@ def _ocen_blok_python(task: Task, code: str) -> tuple[float, str]:
                (n.value == 1366 or isinstance(n.value, str) and "1366" in n.value)
                for n in ast.walk(tree)):
             return 0.0, "wynik 1366 zapisany na sztywno"
+        # Wynik ukryty w wyrażeniu (1365 + 1, int("13" + "66")) omija kontrolę literału.
+        # Ten sam program z innym wykładnikiem musi wypisać sumę cyfr nowej potęgi.
+        exponents = [n for n in ast.walk(tree) if isinstance(n, ast.Constant)
+                     and type(n.value) is int and n.value == 1000]
+        if not exponents:
+            return 0.0, "brak wykładnika 1000 w kodzie: wynik nie jest liczony z 2^1000"
+        from .native import check_stdout
+        for exponent in (100, 500):
+            for node in exponents:
+                node.value = exponent
+            probe = _checked_python(ast.unparse(tree), None, task.data_files)
+            digit_sum = str(sum(map(int, str(2 ** exponent))))
+            ok, detail = check_stdout(probe, [digit_sum], wymagaj_passed=False)
+            if not ok:
+                return 0.0, f"po zamianie wykładnika 1000 na {exponent} oczekiwano {digit_sum}: {detail}"
     result = _checked_python(code, task.test_code, task.data_files)
     if result.get("escape_reason"):
         return 0.0, result["output"][:600]

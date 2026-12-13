@@ -27,16 +27,21 @@ import re
 
 
 def _namespace_claims(text: str, _ref: str = '') -> tuple[float, str]:
+    """Trzy części, po 1/3: werdykt „tak”, uzasadnienie wspólnym URI `urn:x` i rola prefiksu
+    (lokalny alias bez znaczenia dla tożsamości). Twierdzenie, że to prefiks decyduje
+    o przestrzeni nazw, zeruje uzasadnienie i rolę prefiksu."""
     from localbench.static_eval import _norm
     body = _norm(text)
     yes = bool(re.match(r'tak\b', body) or re.search(r'(?:oba|elementy)\b[^.]{0,80}(?:tej samej przestrzeni|wspoln\w*\s+uri)', body))
-    common = bool(re.search(r'\burn:x\b', body) and re.search(r'(?:wspoln|ten sam|tego samego|ta sama|obu|oba|obie)', body))
+    common = bool(re.search(r'\{urn:x\}|\burn:x\b[^.]{0,80}(?:wspoln|ten sam|tego samego|ta sama|te sam\w*|obu|oba|obie)'
+                            r'|(?:wspoln|ten sam|tego samego|ta sama|te sam\w*|obu|oba|obie)[^.]{0,80}\burn:x\b'
+                            r'|(?:ten sam|tego samego|ta sama|te sam\w*|wspoln\w*)\s+(?:uri|identyfikator\w*|adres\w*)', body))
     alias = bool(re.search(r'alias|tylko (?:skrot|etykiet)|(?:prefiks|skrot)\w*[^.]{0,56}'
                            r'(?:nie zmieni|nie ma znaczenia|nie decyduje|lokaln\w*|dowoln\w*)', body))
-    identity = bool(re.search(r'rozwini\w*\s+nazw\w*|tozsamosc\w*|uri\s+decyduje|'
-                              r'decyduje\s+(?:o\s+)?uri|nie (?:prefiks|przez prefiks)', body))
-    flags = (yes, common, alias, identity and common)
-    return sum(flags) / 4, f'werdykt / wspólne URI / rola prefiksu / tożsamość: {flags}'
+    prefix_decides = bool(re.search(r'(?<!nie )\bprefiks\w*\s+(?:\w+\s+){0,2}decyduj\w*|(?<!nie )\bdecyduje\s+prefiks', body)
+                          and not re.search(r'\bnie\s+(?:\w+\s+){0,2}prefiks\w*\s+(?:\w+\s+){0,2}decyduj|a nie prefiks', body))
+    flags = (yes, common and not prefix_decides, alias and not prefix_decides)
+    return sum(flags) / 3, f'werdykt / wspólne URI / rola prefiksu: {flags}'
 
 
 _CLAIM_HINTS = [['tak', 'oba'], ['urn:x'], ['alias', 'lokaln', 'skrót'],

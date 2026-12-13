@@ -22,16 +22,29 @@ Poziom M (middle). Plik wygenerowany w podziale P3
 """
 from __future__ import annotations
 
+import re
+
+from localbench.answer_fields import presentation_text, scalar
 from localbench.tasks import Task, register
+from localbench.util import fold_diacritics
 
-def _sudoku(text: str) -> tuple[float, str]:
-    from localbench.util import numbers
 
-    found = numbers(text or "")
-    for v in found:
-        if abs(v - 24) < 1e-9:
-            return 1.0, "poprawnie 24 (45 − 21)"
-    return 0.0, f"oczekiwano 24, znaleziono {found[:5]}"
+_LABEL = re.compile(r'\bsuma\s*[:=]\s*([+-]?\d{1,6}(?:[.,]\d{1,6})?)')
+_PROSE = re.compile(r'\bsuma\b[^.;\n]{0,60}?\bbrakuj\w*[^.;\n]{0,40}?(?:\bwynosi|\bto|\bjest|=)\s*'
+                    r'([+-]?\d{1,6}(?:[.,]\d{1,6})?)')
+
+
+def _sudoku(text: str, _ref: str = '') -> tuple[float, str]:
+    """Wynik z deklaracji `Suma: N`; każda deklaracja musi dawać 24, bez alternatyw."""
+    body = fold_diacritics(presentation_text(text)).casefold()
+    matches = list(_LABEL.finditer(body)) or list(_PROSE.finditer(body))
+    values = []
+    for match in matches:
+        after = body[match.end():match.end() + 12]
+        values.append(None if re.match(r'\s*(?:lub|albo|czy|or)\b', after) else scalar(match[1]))
+    ok = bool(values) and all(value == 24 for value in values)
+    return float(ok), f'oczekiwano „Suma: 24”, zadeklarowano {values}'
+
 
 _T: list[Task] = [
     Task(key="log-sudoku", domain="logika", level=3, lang="pl",
@@ -39,7 +52,7 @@ _T: list[Task] = [
          prompt=("Wiersz Sudoku ma już wpisane 1, 2, 3, 4, 5 i 6 (w dowolnych kolumnach). Ile wynosi suma "
                  "trzech brakujących cyfr w tym wierszu? Format: `Suma: <liczba>`."),
          max_tokens=300,
-         evaluator=lambda t, _=(""): _sudoku(t),
+         evaluator=_sudoku,
          expect="Suma: 24 — brakuje 7, 8, 9 (45 − 21 = 24).")
 ]
 

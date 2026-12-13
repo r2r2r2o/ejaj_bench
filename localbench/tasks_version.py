@@ -516,7 +516,7 @@ def sygnatura_zadania(zad, oceniacz, *, grader_behaviour=None) -> dict:
         if zad.kind == "code" and (zad.python_forbid_names or zad.python_forbid_reverse_slice):
             beh.append(f"python-ast-names-v1:{sorted(zad.python_forbid_names)}:reverse_slice={zad.python_forbid_reverse_slice}")
         if zad.key == 'u-top-python-suma-cyfr':
-            beh.append('python:reject-literal-1366-v1')
+            beh.append('python:reject-literal-1366-and-exponent-probes-100-500-v2')
         if zad.key == 'ds-topk-kod':
             beh.append('python:heapq-static-call-graph-v69-native-and-empty')
         if zad.key == 'clean-bledy':
@@ -667,6 +667,18 @@ def sygnatura_zadania(zad, oceniacz, *, grader_behaviour=None) -> dict:
             'wniosk-u-regula-prawdziwa-ale-niespojna': 'logic:valid-inference-premise-verdict-and-refuted-first-premise-v1',
             'pl-czesci-mowy': 'polish:three-labelled-unhedged-parts-of-speech-v1',
             'csv-h-quote-escape': 'csv:exact-quoted-record-and-wrap-double-rule-v1',
+            'mat-procent-punkty': 'math:bound-point-difference-and-relative-change-v1',
+            'log-sudoku': 'logic:labelled-missing-digit-sum-v1',
+            'en-u-cohesion-devices': 'english:two-cohesion-devices-and-named-pitfall-v1',
+            'json-v-merge-patch-tablica': 'json:four-merge-patch-answers-result-null-arrays-operations-v1',
+            'prob-bez-zwracania': 'probability:declared-exact-or-rounded-five-fourteenths-v1',
+            'wniosk-v-z-falszu-wynika-wszystko': 'logic:implication-truth-condition-and-vacuous-content-v1',
+            'pl-h-biernik-żywotność': 'polish:kota-verdict-and-animacy-bound-accusative-rule-v1',
+            'yaml-h-wciecie-tabulatorem': 'yaml:tab-forbidden-editor-illusion-and-spaces-rule-v1',
+            'stat-u-wielokrotne-testowanie': 'math:expected-false-positives-one-and-unjustified-claim-v1',
+            'rozum-u-trzej-swiadkowie': 'reasoning:undecided-a-or-c-with-two-liars-for-b-v1',
+            'instr-v-trzy-powody-bez-cyfr': 'instructions:no-digits-or-bullets-and-three-reason-kinds-v1',
+            'xml-h-namespaces': 'xml:yes-shared-uri-and-prefix-alias-v1',
             'mat-mnozenie-nieprzemienne': 'math:two-bound-matrix-products-with-conflict-check-v1',
             'rozum-h-ryczalt-czy-godziny': 'reasoning:break-even-hours-and-short-job-choice-v2',
             'rozum-pulapka-wiek': 'reasoning:current-daughter-age-and-equation-v1',
@@ -783,7 +795,7 @@ def sygnatura_zadania(zad, oceniacz, *, grader_behaviour=None) -> dict:
         if getattr(zad.evaluator, 'checks', None):
             beh.append('git:postconditions-v2-mandatory-cmd-and-rc:' + repr(zad.evaluator.checks))
         if zad.key in {'rozum-ciag', 'rozum-pulapka-ilosc-krokow',
-                       'rozum-u-trzej-swiadkowie', 'rozum-u-paradoks-ktory-nie-jest-paradoksem',
+                       'rozum-u-paradoks-ktory-nie-jest-paradoksem',
                        'gcp-h-rola-podstawowa', 'gcp-v-iam-dziedziczenie', 'gcp-v-prywatne-polaczenie',
                        'gcp-v-limity-kwoty', 'gcp-h-klucz-konta-serwisowego', 'kt-h-zakres-null',
                        'hurtownia-u-konformowanie-wymiarow', 'azure-blob-upload', 'ps-blad-terminating',

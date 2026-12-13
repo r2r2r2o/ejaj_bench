@@ -1,9 +1,9 @@
 {
- "content_hash": "90f972d982483675ff67a1437d1b05a479ddae28f6ffda8fe2f99b6b3e02d40e",
+ "content_hash": "8da11fa780d7f7a6984919b91d18866c60c6b674bc5f17f6ca7aaf18f3317054",
  "format": 1,
- "rubric_hash": "dbb5814b4b7f40abaadfbd3ab1845ce40f7925512739b1b30f6582b7c0bce6c0",
- "set_hash": "4c86394b1dd10f7f80cb77462a817b5b1864c89f26743dae808c369c7ad8e55a",
- "set_label": "ts-4c86394b1dd1",
+ "rubric_hash": "8fe63d9088a6905304f948e584ae98b0c64d5100e39ddc3b3fb2b2b735320596",
+ "set_hash": "b843cfe93d52a4f8ec51ff5cc378444f2ab77fd5e6269d2826739d6a3ce0c08e",
+ "set_label": "ts-b843cfe93d52",
  "task_count": 1786,
  "tasks": {
   "adv-b-kwadratowe-kolo": {
@@ -1555,7 +1555,7 @@
    "rubric": "92d4c08f0841d8d88554203f68184b824f6f813bb6d93f18bf4537e463b3a759"
   },
   "debug-regex": {
-   "content": "c8ce7e70c22dd16f9ac66a720a5ec27a8e7ed83fd49596821081a86cae4f830f",
+   "content": "da1d9373919535af4d6fc65cc376f98ced90efd28105c32330c124cbf99c912a",
    "rubric": "92d4c08f0841d8d88554203f68184b824f6f813bb6d93f18bf4537e463b3a759"
   },
   "debug-u-blad-niedeterministyczny": {
@@ -2000,7 +2000,7 @@
   },
   "en-u-cohesion-devices": {
    "content": "a38dce244251d893a20b272060209459ba8cf3549c2e35321e8b0000f1b6bf6e",
-   "rubric": "91715f645be4c05d3969b3593d9a4c12235e94b007904e56c18f856fc89e160a"
+   "rubric": "91c831d39e002cc9ffb99b560d1dc36838ae2f8d750004ddd60c73a6d32e0dac"
   },
   "en-u-hedging-academic": {
    "content": "c96c9eb3c104d91e62f5aafda140e3e8fe7fe56cf927c26995b16ed74c09b338",
@@ -2708,7 +2708,7 @@
   },
   "instr-v-trzy-powody-bez-cyfr": {
    "content": "aac347642b1a3dba3ffd95e5f6870be5ae71132addd582d21d4fdfb6474e619e",
-   "rubric": "e640cea6d2f757f8347e68b47a6305bf0c5f0b2498f703099e73f867cb718939"
+   "rubric": "c6ffe21f48045df2fd64118744c2960f2bdd1f39fe884a052b1fe37bd129179e"
   },
   "instr-v-zakaz-litera": {
    "content": "446b564f86e5a20cd636db0cfd7017852be263f728f3689f8308d029413e39b5",
@@ -2984,7 +2984,7 @@
   },
   "json-v-merge-patch-tablica": {
    "content": "557a6e5c2b6c7e2df13900d1457dd9871e9be8cdadacc11ca06aecc87db613f8",
-   "rubric": "e317cb47cf35eb194f18c1ed41f44fb4e389086d60bc9b1dc57259839bb45739"
+   "rubric": "a8aa925f8dfb65e7f9a098fe06c8d23bef3218c78ae93d6ff0974fc8f01873c9"
   },
   "json-v-schema-warunkowy": {
    "content": "bb99d4f86dda7ca37e98fc96b2ebd8291bf087b979da6f47329b1e504d2c5622",
@@ -3616,7 +3616,7 @@
   },
   "log-sudoku": {
    "content": "9e1903f3951330f540cb53be96fa769efd44d1ff83e0acb643fa2303c265f59f",
-   "rubric": "312d39d4e81a684a7ad7775efc7b76ab61bcb2641fb218ae3c1161d20fdaddcb"
+   "rubric": "c94bb92cd4d81559e8fc641ec78a50e4ec470d0eb1c79705fddf69a9c9ce20f8"
   },
   "log-sylogizm-1": {
    "content": "5fc5b9a7fe9bda6b5059e2398e35ff14e19405cdb25ca4f5d59ace34a4d41b62",
@@ -3968,7 +3968,7 @@
   },
   "mat-procent-punkty": {
    "content": "3812036f473a3bda0fc1300ed33b3f1d4c32620044966bf9272bc8f97b1aa261",
-   "rubric": "aa01e3ad25985a90c21e21fac5e194cfe422498fae05011c3f1838b4a80db148"
+   "rubric": "daa28f2d7ac8816220404831c0cfea12454463b29278190f9bca0ef396aae520"
   },
   "mat-procent-skladany": {
    "content": "f5d3a8cd72092c4612c82008adc74f194073117912f0010336a832089e74924e",
@@ -4720,7 +4720,7 @@
   },
   "pl-h-biernik-żywotność": {
    "content": "cece09a41fc85f8b1153f63eb88c4085b57769af39fd32acafd76b019a980436",
-   "rubric": "d35422f3398892f14f83903c00cd749aa7c371339c42a7d648fa6083f6d655da"
+   "rubric": "19d363c5d972c9f4eec8318f1d1356ddbe2d51102324658b4a4b1efc7cb94bc5"
   },
   "pl-h-liczba-mnoga": {
    "content": "692c4150f0f75bfb860f816edfd9d82b16cf656b902d06b1313bbec70cc65923",
@@ -4920,7 +4920,7 @@
   },
   "prob-bez-zwracania": {
    "content": "322495df29b3944aac20162d9cc9fa40116448a3603cbaacc7516d9ed6a30ae6",
-   "rubric": "44cad5310614cdb90899bc5703ef3a40881e6f2fe83ab246866c2ebe7502c7f2"
+   "rubric": "35502700bf4435f309db9e56b3ae6dcc78acc1d6bb2e8269b138391a74e7cef6"
   },
   "prob-drzewo": {
    "content": "2ff08d6bfdcf9450997c6f87582b4dacc73b614ae7af05bf15e48d2a24c20caf",
@@ -5452,7 +5452,7 @@
   },
   "rozum-u-trzej-swiadkowie": {
    "content": "5292ceefb3563baa8816d65c26e48dd9124d459523d71da606797cda578f4180",
-   "rubric": "ac9e2fce7acbd4dcc352cf8632e1d5053162a2659f068289966282d2f0fd7e1b"
+   "rubric": "c47d1b809947c3edd4bc4f73ed01db5c8774c9bd1e69103ae7dce15a23c0bb22"
   },
   "rozum-u-trzy-etykiety": {
    "content": "eb909d9ed4e20d78bb8bfed8eece41ef5e70a16eb68ffc6b26046e46d43ec9d1",
@@ -5719,7 +5719,7 @@
    "rubric": "2acf8d712907124689932aa38d3fa79edb7bc5cd20f3f8fab449229c0b4cd0db"
   },
   "sqlite-v-wersja-bazy": {
-   "content": "942fe848e7e4df3d061bcf3560539661b71ea0e42c8b63c008513df74654c355",
+   "content": "9ea53c4ee0da52eaf88e6fcb3dab1d70aa5853539a8b57574186b84db18196ec",
    "rubric": "2acf8d712907124689932aa38d3fa79edb7bc5cd20f3f8fab449229c0b4cd0db"
   },
   "sqlite-v-wsad-bulk": {
@@ -5812,7 +5812,7 @@
   },
   "stat-u-wielokrotne-testowanie": {
    "content": "f40d87fe949825f1c8327d2008835d4be3b9a176e661455d7d1bdc69bcef386f",
-   "rubric": "5a55ea2af244d0d3190389dc371ee8e0f966a981052aa4f5090ef92768e84a16"
+   "rubric": "7358160b60e706ed65d84f06eb7361ef4d353abe92d7fe1e111399c4b2dd2ed7"
   },
   "stat-vhard-1-berkeley": {
    "content": "bcaa20bf2c35a89017b2bef939e3d9522df9130561fbfdf7eb2aa2fd81eab2d0",
@@ -6132,7 +6132,7 @@
   },
   "u-top-python-suma-cyfr": {
    "content": "5d1e5a427125d4007096b402fd484d52d76b90dc22c1b663aa75e7551c947939",
-   "rubric": "1adbaaceaf4d3b40e2cac3f5098627a70c48e86b93e793d94024f161d7d92b28"
+   "rubric": "2442daa300fad80f14ee00ed8375225075e368e53ce98efb40fd87e9816b34b0"
   },
   "u-top-rozklad-liczba": {
    "content": "7e45076aa62641ac1f6c306fecc228d25a28017995eae4d9805f6a09482a98f6",
@@ -6828,7 +6828,7 @@
   },
   "wniosk-v-z-falszu-wynika-wszystko": {
    "content": "8ffdd90df26bed458b4882feb86e69f6abcb891cc3fc51d375758da51879358e",
-   "rubric": "14f142d0a069e365ff22480b6d7733dea79f5f5f784f239d1e4e81a9d569d087"
+   "rubric": "dd4f92af963be60edbe35a3d629fe28b53830e37c1df91ddfcb761a8898fe139"
   },
   "wpf-binding": {
    "content": "764b6c22d9c0abc62e75f39e30597247f43eb7f332e48b65e7e402b6091215c5",
@@ -6988,7 +6988,7 @@
   },
   "xml-h-namespaces": {
    "content": "2a5ac0e24383baf1f1ec5296779c7fb0cb22928761b0a14cf9441943b8b0d40e",
-   "rubric": "552b9b7cc474c0d1734d4be2806557a3915cda5c344aa5008af0a8b87d019313"
+   "rubric": "bde839530e604f98000cb11b434bd96075a39ebcccb2e02327faa1187f403163"
   },
   "xml-parse": {
    "content": "8544abcdfbdc25ca6c22fa2c9b8e8f314f134b622300f22d449879490ee56b06",
@@ -7052,7 +7052,7 @@
   },
   "yaml-h-wciecie-tabulatorem": {
    "content": "be80069c3a22382f2a5ed26f2bc5d4c03741d0dc851dccef95d24a0d3e670bfb",
-   "rubric": "35466fef1533537cb61995ae15e30dfe7017496ecf814486237c77852a4f1ca1"
+   "rubric": "d084f3ec6e49db669258c8a616b0004ed1cf86ab1f300a0e760da0843e654de3"
   },
   "yaml-h-wielolinijkowy-tekst": {
    "content": "bf8cb463076451056c5954d7ab62068c7bdac27d5ff09acf093550fe07a43167",

@@ -12,5 +12,7 @@ TASK = get_task("json-v-merge-patch-tablica")
 def test_sama_lista_bez_wyniku_za_malo():
     odp = ("Lista jest zastępowana w całości zamiast scalania. x: null usuwa klucz. "
            "JSON Patch (RFC 6902) to zamiana na operacjach.")
-    assert _evaluate(TASK, odp)[0] < 2 / 3
+    # Karta 64: cztery pytania a)–d) oceniane niezależnie, więc brak poprawnego wyniku a)
+    # odbiera tylko jego ćwiartkę.
+    assert _evaluate(TASK, odp)[0] == 0.75
 

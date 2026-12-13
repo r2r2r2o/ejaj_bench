@@ -41,11 +41,13 @@ _T: list[Task] = [
         max_tokens=600, kind="code",
         test_code="""
 def _test():
-    assert is_postal('12-345') is True or is_postal('12-345')
-    assert not is_postal('1-2345')
-    assert not is_postal('AB-123')
-    assert not is_postal('12345')
-    assert not is_postal('12-3456')
+    # Polecenie wymaga typu bool, a nie obiektu dopasowania.
+    for good in ('12-345', '00-950', '99-999'):
+        assert is_postal(good) is True, good
+    # Kotwiczenie: `$` dopuszcza końcowe \\n, `search` dopuszcza znaki przed kodem.
+    for bad in ('1-2345', 'AB-123', '12345', '12-3456', '123-456', '112-345', 'X12-345',
+                '12-34', '12-34a', '12_345', '12 345', '12-345\\n', ' 12-345', '12-345 ', ''):
+        assert is_postal(bad) is False, repr(bad)
     print('PASS')
 
 _test()

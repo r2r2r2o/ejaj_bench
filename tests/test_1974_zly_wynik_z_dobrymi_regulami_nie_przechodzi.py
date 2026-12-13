@@ -13,5 +13,7 @@ def test_zly_wynik_z_dobrymi_regulami_nie_przechodzi():
     odp = ('a) Wynik: {"lista": [4]} — lista zastąpiona w całości zamiast scalania. '
            "b) x: null usuwa klucz x. c) Nie, tablice są zastępowane całkowicie. "
            "d) JSON Patch (RFC 6902) to zamiana na operacjach add/replace/remove.")
-    assert _evaluate(TASK, odp)[0] < 2 / 3
+    # Karta 64: cztery pytania a)–d) oceniane niezależnie, więc brak poprawnego wyniku a)
+    # odbiera tylko jego ćwiartkę.
+    assert _evaluate(TASK, odp)[0] == 0.75
 

@@ -22,8 +22,59 @@ Poziom V (very hard). Plik wygenerowany w podziale P3
 """
 from __future__ import annotations
 
+import re
+
+from localbench.answer_fields import presentation_text
 from localbench.tasks import Task, register
-from localbench.static_eval import must_have
+from localbench.util import fold_diacritics
+
+
+_ONLY = r'\b(?:tylko|wylacznie|jedynie|w jednym przypadku|w jedynym przypadku)\b'
+_ANTECEDENT = r'poprzedni\w*|przeslank\w*|zalozeni\w*|\bp\b|lew\w* stron\w*'
+_CONSEQUENT = r'nastepni\w*|\bq\b|wniosek|wniosk\w*|konkluz\w*|praw\w* stron\w*'
+_FALSE_ANTECEDENT = (
+    r'(?:(?:' + _ANTECEDENT + r')[^.;\n]{0,40}\bfalsz\w*|\bfalszyw\w*\s+(?:' + _ANTECEDENT + r'))'
+    r'[^.;\n]{0,90}\b(?:implikacj\w*|zdanie|calosc|cale|calość|ono|p\s*(?:->|→)\s*q)[^.;\n]{0,30}\bprawd\w*'
+    r'|\b(?:falsz|f|0)\s*(?:->|→|⇒)\s*(?:prawda|falsz|cokolwiek|p|f|0|1|q)\s*(?:=|daje|jest)\s*(?:prawd\w*|p|1)\b'
+)
+_WRONG_TRUTH = (
+    r'(?:\bzdanie|\bimplikacja|\bono)\s+(?:to\s+)?jest\s+falszyw\w*\b(?!\s+(?:tylko|wylacznie|jedynie|wtedy|gdy))'
+    r'|\bprawdziw\w*\s+(?:tylko|wylacznie|jedynie)\b[^.;\n]{0,30}\b(?:oba|obydwa|gdy\s+(?:poprzednik|p)\s+jest\s+prawdziw)'
+    r'|\bsluchacz\w*\s+ma\s+racj\w*'
+)
+_USELESS = (
+    r'\bprawd\w*\s+pust\w*|\bpust\w*\s+prawd\w*|\bpusto\b|vacuous\w*|trywialn\w*\s+prawd\w*'
+    r'|(?:nic nie mowi|nie mowi nic|niczego nie mowi|nie mowi niczego)\s+o\b'
+    r'|\bnie\s+(?:niesie|daje|przekazuje|dostarcza|zawiera)\w*\s+(?:zadnej\s+)?(?:informacj|wiedz|tresc)\w*'
+    r'|(?:\bnie\b|\bbrak\w*|\bbez\b)[^.;\n]{0,40}(?:zwiazk|przyczyn|wynikani|relewan|tresciow)\w*'
+    r'|\bz\s+falszu\s+wynika\s+(?:wszystko|cokolwiek|kazde)|ex falso|bezuzyteczn\w*'
+)
+
+
+def _clauses(text: str) -> list[str]:
+    body = fold_diacritics(presentation_text(text)).casefold()
+    return [part for part in re.split(r'[;\n!?]|\.(?=\s|$)', body) if part.strip()]
+
+
+def _vacuous_truth(text: str, _ref: str = '') -> tuple[float, str]:
+    """Dwie części: dlaczego zdanie jest prawdziwe i jak to pogodzić z brakiem treści.
+
+    Pierwsza wymaga warunku prawdziwości implikacji (fałszywa tylko przy prawdziwym
+    poprzedniku i fałszywym następniku) albo jawnego wniosku z fałszywego poprzednika;
+    twierdzenie, że zdanie jest fałszywe, ją zeruje. Druga wymaga wyjaśnienia, że to
+    prawda pusta lub że implikacja nie wymaga związku treściowego i nic nie mówi o świecie.
+    """
+    clauses = _clauses(text)
+    condition = any(re.search(_ONLY, c) and re.search(r'\bfalszyw\w*|\bfalsz\b', c) and re.search(_ANTECEDENT, c)
+                    and re.search(_CONSEQUENT, c) and re.search(r'\bprawdziw\w*', c) for c in clauses)
+    derived = any(re.search(_FALSE_ANTECEDENT, c) for c in clauses)
+    wrong = any(re.search(_WRONG_TRUTH, c) for c in clauses)
+    truth = (condition or derived) and not wrong
+    useless = any(re.search(_USELESS, c) for c in clauses)
+    return (truth + useless) / 2, (f"prawdziwość={'ok' if truth else 'NIE'}"
+                                   f"{' (sprzeczne twierdzenie)' if wrong else ''} | "
+                                   f"brak treści={'ok' if useless else 'NIE'}")
+
 
 _T: list[Task] = [
     Task(key="wniosk-v-z-falszu-wynika-wszystko", domain="wnioskowanie",
@@ -35,13 +86,7 @@ _T: list[Task] = [
                  "i jak to pogodzić z tym, że nie mówi nic użytecznego."
              ),
              max_tokens=900,
-             evaluator=must_have([
-                 ["implikacj", "implikacja", "implikacji"],
-                 ["fałsz", "falsz", "fałszyw"],
-                 ["prawdziw", "prawda"],
-                 ["pusty", "vacuously", "w sposób próżny", "z definicji"],
-                 ["tabel", "wartości logiczn", "wartosci logiczn", "0 → 1", "0 → 0", "fałsz →"],
-             ]),
+             evaluator=_vacuous_truth,
              solution=(
                  "W logice klasycznej IMPLIKACJA „p → q” jest fałszywa tylko w jednym przypadku: "
                  "gdy poprzednik jest PRAWDZIWY, a następnik FAŁSZYWY. Skoro „2 + 2 = 5” jest "

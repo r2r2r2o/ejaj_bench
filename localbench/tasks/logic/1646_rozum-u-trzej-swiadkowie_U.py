@@ -22,8 +22,56 @@ Poziom U (ultra hard). Plik wygenerowany w podziale P3
 """
 from __future__ import annotations
 
+import re
+
+from localbench.answer_fields import presentation_text
 from localbench.tasks import Task, register
-from localbench.static_eval import must_have
+from localbench.util import fold_diacritics
+
+
+_UNDECIDED = (r'\bnie (?:da sie|mozna|sposob)\b[^.;\n]{0,40}(?:rozstrzyg|ustalic|wskazac|okreslic|stwierdzic|jednoznaczn)\w*'
+              r'|niejednoznaczn\w*|\bza malo (?:danych|informacji)|niewystarczaj\w*|brak\w* jednoznaczn\w*'
+              r'|\bdwa (?:mozliwe |rowne |rownoprawne )?(?:przypadki|rozwiazania|scenariusze|warianty)'
+              r'|\bdwie (?:mozliwosci|odpowiedzi)|\bobie (?:mozliwosci|wersje)\b|\bdwoch (?:mozliwych )?(?:sprawcow|kandydatow)')
+_A_AND_C = (r'\ba\s*(?:,|i|oraz|albo|lub|or|and|/)\s*(?:winn\w*\s+(?:jest\s+|byl\s+)?)?c\b'
+            r'|\bc\s*(?:,|i|oraz|albo|lub|or|and|/)\s*(?:winn\w*\s+(?:jest\s+|byl\s+)?)?a\b')
+_B_POSSIBLE = (r'(?:winn\w*|sprawc\w*|moze\s+(?:to\s+)?byc|mozliw\w*|kandydat\w*)[^.;\n]{0,25}?'
+               r'\b(?:a,\s*b|b\s*(?:albo|lub|i|oraz|,)\s*[ac]|[ac]\s*(?:,|albo|lub|i|oraz)\s*b)\b')
+_TWO_LIARS = (r'\b(?:klami\w*|klamie|klamal\w*)\s+(?:wtedy\s+)?(?:dwoch|dwaj|obaj|obydwaj|b i c|c i b|dwie osoby)'
+              r'|\bdwoch\s+klamc\w*|\bdwaj\s+klamc\w*|\bdwa klamstw\w*|\b(?:b i c|c i b)\s+(?:wtedy\s+)?klami\w*'
+              r'|\bklamc\w*\s+(?:bylo|byloby|jest)\s+(?:dwoch|dwu)')
+_ONE_LIAR = (r'\b(?:klami\w*|klamie)\s+(?:tylko|wylacznie|jedynie|sam\w*)\s+[ac]\b'
+             r'|\b(?:tylko|wylacznie|jedynie)\s+[ac]\s+klam\w*|\bklamie\s+(?:dokladnie\s+)?jeden\b')
+_HYPOTHESIS = r'(?:jesli|jezeli|gdyby|gdy|zalozmy|zalozenie|przypadek|wariant|sprawdzmy|zakladajac|przy)\W+(?:\w+\W+){0,2}$'
+
+
+def _witnesses(text: str, _ref: str = '') -> tuple[float, str]:
+    """Wynik 0/1: sprawcy nie da się wskazać jednoznacznie — pasują A i C. Wymagamy śladu
+    sprawdzenia: przy B kłamie dwóch świadków albo w zgodnym przypadku kłamie tylko A (C). Wskazanie jednej osoby jako winnej (poza
+    rozpatrywanym przypadkiem), dopuszczenie B albo fałszywe twierdzenie, że kłamca nie
+    jest sprawcą (w obu zgodnych przypadkach kłamie sam sprawca), zeruje odpowiedź."""
+    body = fold_diacritics(presentation_text(text)).casefold()
+    # Cytowane zeznania („B albo C”) to treść zagadki, nie wskazanie możliwych sprawców.
+    unquoted = re.sub(r'[„"“][^”"“„]{0,80}[”"]', ' ', body)
+    single = False
+    for match in re.finditer(r'\bwinn\w*\s+(?:jest|byl)\s+(?:tylko\s+)?([abc])\b(?!\s*(?:albo|lub|i|oraz|,|/))', body):
+        if not re.search(_HYPOTHESIS, body[max(0, match.start() - 40):match.start()]):
+            single = True
+    checks = {
+        'nierozstrzygalne': bool(re.search(_UNDECIDED, body)),
+        'A i C': bool(re.search(_A_AND_C, body)) or all(
+            bool(re.search(rf'\bwinn\w*\s+(?:jest\s+|byl\s+)?{who}\b', body)) == (who != 'b') for who in 'abc'),
+        'sprawdzenie przypadków': bool(re.search(_TWO_LIARS, body) or re.search(_ONE_LIAR, body)),
+    }
+    errors = {
+        'B dopuszczony': bool(re.search(_B_POSSIBLE, unquoted)),
+        'jeden winny': single,
+        'kłamca nie jest sprawcą': bool(re.search(r'klamc\w*\s+nie\s+jest\s+sprawc\w*', body)),
+    }
+    ok = all(checks.values()) and not any(errors.values())
+    return float(ok), ' | '.join([f"{k}={'ok' if v else 'NIE'}" for k, v in checks.items()]
+                                 + [k for k, v in errors.items() if v])
+
 
 _T: list[Task] = [
     Task(key="rozum-u-trzej-swiadkowie", domain="rozumowanie",
@@ -35,15 +83,7 @@ _T: list[Task] = [
                  "jedna z tych trzech osób. Kto jest winny?"
              ),
              max_tokens=1050,
-             evaluator=must_have([
-                 ["nie da się rozstrzygn", "nie da sie rozstrzygn", "za mało danych", "za malo danych",
-                  "niewystarczaj", "dwa przypadki", "dwóch przypadk", "dwoch przypadk"],
-                 ["a i c", "a oraz c", "a albo c", "a lub c"],
-                 ["b odpada", "b nie jest winny", "odrzucamy b", "b wyklucz", "kłamie dwóch",
-                  "klamie dwoch", "dwóch kłamców", "dwoch klamcow"],
-                 ["dwóch", "dwoch", "dwukrotn"],
-                 ["przypadk", "podstawi", "sprawdź wszystkie", "sprawdz wszystkie", "wszystkich"],
-             ]),
+             evaluator=_witnesses,
              solution=(
                  "Sprawdźmy każde założenie. Jeśli WINNY jest A: zdanie A („B albo C”) jest "
                  "FAŁSZYWE, zdanie B („nie ja”) PRAWDZIWE, zdanie C („to był A”) PRAWDZIWE — "

@@ -58,6 +58,8 @@ _TEXT_RUBRIC_KEYS = frozenset({
     'csv-v-przecinek-w-polu', 'csv-h-bom-utf8', 'csv-h-newline-w-polu', 'csv-h-quote-escape',
     'rozum-h-ryczalt-czy-godziny', 'rozum-pulapka-wiek',
     'instr-u-kazde-zdanie-inne',
+    'en-u-cohesion-devices', 'json-v-merge-patch-tablica', 'pl-h-biernik-żywotność', 'yaml-h-wciecie-tabulatorem',
+    'stat-u-wielokrotne-testowanie', 'rozum-u-trzej-swiadkowie', 'instr-v-trzy-powody-bez-cyfr',
 })
 
 # Po ręcznym osądzeniu promptu i wzorca: te zadania mają rozstrzygalne,
