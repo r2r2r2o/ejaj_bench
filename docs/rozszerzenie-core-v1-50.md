@@ -1,5 +1,7 @@
 # Rozszerzenie `core-v1`: 50 kandydatów
 
+Dalsza kolejka: [karty 51–60](rozszerzenie-core-v1-51-60.md).
+
 **Postęp: 50/50 kart sprawdzonych; 0 przyjęć do rdzenia.** Kolejka poniżej ustala kolejność pracy. Po każdym zadaniu zapisujemy wynik, kryteria częściowe i dowody. Status „sprawdzony” oznacza test autora, przed niezależną recenzją.
 
 ## Dobór

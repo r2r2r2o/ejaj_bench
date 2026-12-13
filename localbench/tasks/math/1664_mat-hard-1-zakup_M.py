@@ -22,7 +22,38 @@ Poziom M (middle). Plik wygenerowany w podziale P3
 """
 from __future__ import annotations
 
-from localbench.tasks import number_is, Task, register
+import re
+from fractions import Fraction
+
+from localbench.answer_fields import presentation_text, scalar
+from localbench.tasks import Task, register
+from localbench.util import fold_diacritics
+
+
+_VALUE = Fraction(816, 5)
+_AMOUNT = r'([+-]?\d{1,40}(?:[.,]\d{1,40})?)\s*(?:zl(?:ot\w*)?|pln)\b'
+_PRICE = re.compile(
+    r'^\s*(?:(?:ostatecznie\s+)?(?:(?:klient\s+)?zaplaci|do zaplaty|cena koncowa|wynik|odpowiedz|ostatecznie)'
+    r'\s*(?:[:=]|wynosi|to)?\s*)?' + _AMOUNT + r'(?!\s*(?:albo|lub|czy)\b)'
+)
+_CALCULATION = re.compile(r'=\s*' + _AMOUNT)
+
+
+def _discount_price(text: str, _ref: str = '') -> tuple[float, str]:
+    body = fold_diacritics(presentation_text(text)).casefold()
+    claims = []
+    calculated = []
+    for clause in re.split(r'[;\n!?]|\.(?!\d)', body):
+        lead = clause.split('(', maxsplit=1)[0]
+        if match := _PRICE.match(lead):
+            claims.append(scalar(match[1]))
+        elif re.match(r'\s*(?:wynik|odpowiedz|ostatecznie|cena koncowa|do zaplaty)\b', lead):
+            claims.append(None)
+        else:
+            calculated.extend(scalar(value) for value in _CALCULATION.findall(lead))
+    values = claims or calculated[-1:]
+    return float(bool(values) and all(value == _VALUE for value in values)), 'oczekiwano 163,20 zł'
+
 
 _T: list[Task] = [
     Task(key="mat-hard-1-zakup", domain="matematyka", level=3,
@@ -31,7 +62,7 @@ _T: list[Task] = [
                      "cenę kolejne 15%. Ile zapłaci? Uwaga: 35% rabatu da inną kwotę — policz "
                      "poprawnie i podaj wynik w złotych."),
              max_tokens=350,
-             evaluator=number_is(163.2, tol=0.05),
+             evaluator=_discount_price,
              expect="163,20 zł. 240 × 0,8 = 192; 192 × 0,85 = 163,20. Rabat „35%” dałby 156 zł — "
                     "i to jest pułapka: dwa rabaty składają się mnożnikowo, nie addytywnie.",
              solution="240 × 0,80 = 192 zł po pierwszym rabacie. 192 × 0,85 = 163,20 zł po drugim. "

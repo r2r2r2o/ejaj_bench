@@ -41,6 +41,14 @@ INSERT INTO operacje VALUES (1,'A',100,10),(2,'A',-30,20),(3,'B',50,15),(4,'A',2
 """,
              sql_expected=[("A", 10, 100), ("A", 20, 70), ("A", 40, 90), ("A", 50, 30),
                            ("B", 15, 50), ("B", 45, 45), ("B", 60, 55)],
+             # Druga baza: kolejność id różna od ts, nazwy kont różne od kolejności wstawiania,
+             # powtórzone kwoty, ułamki, saldo zerowe i konto z jedną operacją.
+             sql_fixtures=(("""
+CREATE TABLE operacje (id INTEGER PRIMARY KEY, konto TEXT, kwota NUMERIC, ts INTEGER);
+INSERT INTO operacje VALUES (1,'Omega',2.5,30),(2,'Alfa',-4,50),(3,'Omega',2.5,10),(4,'Alfa',10,20),
+                            (5,'Kappa',7,25),(6,'Omega',-5,20),(7,'Alfa',-4,35),(8,'Omega',1.25,40);
+""", [("Alfa", 20, 10), ("Alfa", 35, 6), ("Alfa", 50, 2), ("Kappa", 25, 7),
+      ("Omega", 10, 2.5), ("Omega", 20, -2.5), ("Omega", 30, 0), ("Omega", 40, 1.25)]),),
              expect="SELECT konto, ts, SUM(kwota) OVER (PARTITION BY konto ORDER BY ts ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS stan FROM operacje ORDER BY konto, ts;",
              solution="SELECT konto, ts, SUM(kwota) OVER (PARTITION BY konto ORDER BY ts ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS stan FROM operacje ORDER BY konto, ts")
 ]

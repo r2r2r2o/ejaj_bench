@@ -430,13 +430,27 @@ def polish_cases(text, _=''):
     return score([fields.get(label) == [word] for label, word in expected.items()])
 
 
+_PARTS_OF_SPEECH = ('rzeczownik', 'czasownik', 'przymiotnik', 'przyslowek', 'liczebnik', 'zaimek',
+                    'przyimek', 'spojnik', 'partykula', 'wykrzyknik')
+_PART_HEDGE = r'\b(?:nie|albo|lub|czy|ani|ewentualnie|moze)\b'
+
+
+def _part_value(value, expected):
+    """Nazwa części mowy, opcjonalnie z jednym określeniem i nawiasem bez alternatywy."""
+    match = re.fullmatch(r'([a-z]+)(?:\s+([a-z]+))?\s*(?:\(([^()]*)\))?\s*[.!]?', value.strip())
+    if not match or match[1] != expected:
+        return False
+    qualifier, note = match[2] or '', match[3] or ''
+    return (qualifier not in _PARTS_OF_SPEECH and not re.fullmatch(_PART_HEDGE, qualifier)
+            and not re.search(_PART_HEDGE, note))
+
+
 def polish_parts(text,_=''):
- expected={'szybki':'przymiotnik','wczoraj':'przyslowek','dwa':'liczebnik'}
- f=labeled(text,expected)
- flags=[bool(re.search(r'^\s*'+v+r'\b',f.get(k,''))) and not re.search(r'\b(?:lub|albo|czy)\b',f.get(k,'').split('(')[0]) for k,v in expected.items()]
- value,detail=score(flags)
- ambiguous=any(re.search(r'\b(?:lub|albo|czy)\b',f.get(k,'').split('(')[0]) for k in expected)
- return (min(value,.5) if ambiguous else value),detail
+    """Po 1/3 za każdą etykietę z jedną, jednoznaczną nazwą części mowy."""
+    expected={'szybki':'przymiotnik','wczoraj':'przyslowek','dwa':'liczebnik'}
+    fields=labelled_values(text, tuple(expected), inline_comma=True)
+    return score([bool(fields.get(k)) and all(_part_value(v, word) for v in fields[k])
+                  for k, word in expected.items()])
 
 
 def polish_antonyms(text,_=''):

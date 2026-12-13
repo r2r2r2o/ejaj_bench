@@ -37,6 +37,15 @@ def _test():
     assert sum_money(['0.10', '0.20']) == '0.30', sum_money(['0.10', '0.20'])
     assert sum_money(['10.55', '4.45']) == '15.00'
     assert sum_money([]) == '0.00'
+    # Kwoty z jednym miejscem lub bez części ułamkowej oraz rząd wielkości,
+    # przy którym suma we float gubi grosze.
+    for values, expected in [
+        (['0.1', '0.2'], '0.30'), (['0.1'], '0.10'), (['5'], '5.00'),
+        (['0.05', '0.05', '0.05'], '0.15'),
+        (['90071992547409.93', '0.01', '0.05'], '90071992547409.99'),
+    ]:
+        result = sum_money(values)
+        assert isinstance(result, str) and result == expected, (values, result)
     print('PASS')
 
 _test()

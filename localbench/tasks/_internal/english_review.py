@@ -1,18 +1,33 @@
 """Ograniczone kontrole F0262; to nie jest ogólny parser języka angielskiego."""
 import re
 
+_TENSE_SENTENCE = re.compile(
+    r'(?:(?:corrected(?:\s+sentence)?|sentence)\s*:\s*)?["“]?she\s+went\s+to\s+the\s+store\s+yesterday[.!]?["”]?'
+)
+_TENSE_PAST = re.compile(r'\b(?:past\s+simple|simple\s+past|past\s+tense|preterite)\b')
+_TENSE_FINISHED = re.compile(
+    r'\b(?:yesterday|finished|completed|ended|concluded|specific|specified|definite|stated)\b'
+)
+_TENSE_NEGATED = r'(?<!\bnot\s)(?<!\bnever\s)(?<!n\'t\s)(?<!\bno\s)'
+_TENSE_CONFLICT = re.compile(
+    r'\b(?:do\s+not|don\'t|never|cannot|can\'t)\s+use\s+(?:the\s+)?(?:simple\s+past|past\s+simple)'
+    r'|' + _TENSE_NEGATED + r'\b(?:use|uses|requires?|needs?|takes?)\s+(?:the\s+)?present\s+perfect'
+    r'|\b(?:happening\s+now|right\s+now|at\s+the\s+moment|ongoing|in\s+progress|present\s+moment)\b'
+)
+
+
 def tense(text, reference=''):
-    lines=[line.strip() for line in (text or '').strip().splitlines() if line.strip()]
-    if len(lines)!=2:
-        return 0.0, 'wymagane dwie linie: zdanie i Rule:'
-    sentence=bool(re.fullmatch(r'she\s+went\s+to\s+the\s+store\s+yesterday[.!]?',lines[0],re.I))
-    rule=re.fullmatch(r'rule\s*:\s*(.+)',lines[1],re.I)
-    body=rule.group(1).lower() if rule else ''
-    past=bool(re.search(r'\b(?:past\s+simple|simple\s+past|past\s+tense)\b',body))
-    time=bool(re.search(r'\b(?:yesterday|finished\s+(?:past\s+)?time|completed\s+(?:past\s+)?(?:time|action)|specific|specified|definite)\b',body))
-    bad=bool(re.search(r'\b(?:do\s+not|don\x27t|never)\s+use\s+(?:the\s+)?(?:simple\s+past|past\s+simple)',body) or re.search(r'\b(?:use|requires?)\s+(?:the\s+)?present\s+perfect\s+with\s+yesterday',body))
-    ok=sentence and past and time and not bad
-    return (1.0 if ok else 0.0),f'zdanie={sentence} zasada={past and time} sprzecznosc={bad}'
+    """Pół punktu za poprawione zdanie w pierwszej linii, pół za regułę w linii `Rule:`."""
+    lines = [line.strip() for line in (text or '').strip().splitlines() if line.strip()]
+    lines = [line.replace('**', '').replace('__', '').replace('`', '').strip() for line in lines]
+    lines = [line for line in lines if line]
+    sentence = bool(lines) and len(lines) <= 2 and bool(_TENSE_SENTENCE.fullmatch(lines[0].casefold()))
+    rule_lines = [i for i, line in enumerate(lines) if re.match(r'rule\s*:', line, re.I)]
+    rule = False
+    if len(rule_lines) == 1 and rule_lines[0] == len(lines) - 1 and rule_lines[0] <= 1:
+        body = re.sub(r'^rule\s*:\s*', '', lines[rule_lines[0]], flags=re.I).casefold()
+        rule = bool(_TENSE_PAST.search(body) and _TENSE_FINISHED.search(body) and not _TENSE_CONFLICT.search(body))
+    return (sentence + rule) / 2, f'poprawione zdanie w 1. linii: {sentence}; reguła w linii Rule:: {rule}'
 
 
 def phrasal(text,reference=''):

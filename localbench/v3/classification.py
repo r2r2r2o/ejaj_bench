@@ -53,9 +53,9 @@ _TEXT_RUBRIC_KEYS = frozenset({
     'en-h-countable', 'prob-h-moneta-pamieta-historie', 'stat-h-pvalue-to-nie-szanse',
     'stat-pulapka-ekstrapolacja',
     'en-v-inversion', 'en-h-past-perfect-vs-past', 'json-v-jcs-kanoniczny', 'logika-u-wiedza-o-wiedzy',
-    'json-u-schema-rekurencja', 'prawd-u-warunkowanie-na-niezajsciu', 'prawd-u-dwa-etapy-bez-zalozenia',
-    'log-sylogizm-1', 'pl-h-strona-bierna-podmiot', 'xml-u-mieszany-model', 'xml-h-cdata-vs-escape',
-    'csv-v-przecinek-w-polu', 'csv-h-bom-utf8', 'csv-h-newline-w-polu',
+    'json-u-schema-rekurencja', 'json-u-liczba-a-lancuch', 'prawd-u-warunkowanie-na-niezajsciu', 'prawd-u-dwa-etapy-bez-zalozenia',
+    'basic-koty-ogon', 'log-sylogizm-1', 'pl-h-strona-bierna-podmiot', 'xml-u-mieszany-model', 'xml-h-cdata-vs-escape',
+    'csv-v-przecinek-w-polu', 'csv-h-bom-utf8', 'csv-h-newline-w-polu', 'csv-h-quote-escape',
     'rozum-h-ryczalt-czy-godziny', 'rozum-pulapka-wiek',
     'instr-u-kazde-zdanie-inne',
 })

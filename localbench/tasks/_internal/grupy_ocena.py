@@ -60,7 +60,6 @@ GRUPY_OCENA = {
 
     'aws-iam-role-vs-user': [['instance profile'], ['automatyczna rotacja poświadczeń']],
     'azure-rbac-vs-sas': [['wygodny dla klientów zewnętrznych, ale wyciek tokenu = dostęp do danych do końca ważności'], ['SAS to podpisany token z ograniczonym zakresem i czasem'], ['na poziomie zasobu i działa przez Entra ID']],
-    'basic-koty-ogon': [['tak — filemon jest kotem'], ['filemon jest kotem, a wszystkie']],
     'clean-naming': [['komentarze zbędne'], ['magiczna liczba 1.23'], ['zagnieżdżenia']],
     'cmd-zmienne': [['do set "PLIKI=%%i" if %errorlevel% neq 0 exit /b 1 exit /b 0'], ['setlocal for /f "delims=" %%i in']],
     'edge-timezone': [['W nocy 29.03.2026 zegar przeskakuje z 2:00 na 3:00'], ['konwertuj na lokalny tylko do wyświetlania'], ['przechowuj czas w UTC jako aware datetime']],

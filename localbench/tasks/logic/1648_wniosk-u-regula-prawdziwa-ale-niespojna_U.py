@@ -22,8 +22,62 @@ Poziom U (ultra hard). Plik wygenerowany w podziale P3
 """
 from __future__ import annotations
 
+import re
+
+from localbench.answer_fields import presentation_text
 from localbench.tasks import Task, register
-from localbench.static_eval import must_have
+from localbench.util import fold_diacritics
+
+
+_PREMISES = r'(?:zalozen\w*|przeslank\w*|faktach|zbiorze faktow|danych wejsciowych)'
+_PREMISE_FAULT = re.compile(
+    r'\b(?:blad|problem|wina|usterka)\w*\s+(?:\w+\s+){0,2}?(?:w|tkwi w|lezy w|po stronie)\s+' + _PREMISES
+    + r'|\b(?:zalozeni\w*|przeslank\w*|zbior faktow)\b[^.!?\n]{0,30}?(?:\b(?<!nie )(?:sa|jest)\s+)?'
+    r'(?<!nie )(?<!nie sa )(?<!nie jest )\b(?:bledn|falszyw|sprzeczn|niespojn|nieprawdziw)(?:e|y|a|i|ych)\b'
+    r'|\bw\s+' + _PREMISES + r'\s*,?\s+(?:a\s+)?nie\s+w\s+(?:logice|wnioskowaniu|rozumowaniu)'
+    r'|\b(?:falszyw|nieprawdziw|bledn)\w*\s+(?:jest|sa)\s+(?:\w+\s+){0,2}?(?:zalozeni|przeslank)'
+)
+_LOGIC_FAULT = re.compile(
+    r'\b(?:blad|problem|wina|usterka)\w*\s+(?:jest\s+|lezy\s+|tkwi\s+)?(?:i\s+|tez\s+|rowniez\s+|takze\s+)?'
+    r'(?:w|po stronie)\s+(?:logi\w*|wnioskowani\w*|rozumowani\w*)'
+    r'|\b(?:wniosek|wnioskowanie|rozumowanie|logika|dedukcja)\s+(?:jest\s+)?'
+    r'(?:bledn\w*|niepoprawn\w*|nieuprawnion\w*|nielogiczn\w*|wadliw\w*)'
+    r'|(?<!nie jest tak, ze )\bwniosek nie wynika|\bnon sequitur'
+    r'|\b(?:bledn|niepoprawn|wadliw)\w*\s+(?:jest\s+)?(?:\w+\s+)?(?:wnioskowani|rozumowani|logik|wniosek)'
+    r'|\b(?:zalozeni|przeslank)\w*\s+(?:sa|jest)\s+(?:poprawn|prawdziw|spojn)\w*'
+)
+_FIRST = r'kazdy pracownik ma przelozonego'
+_FIRST_FALSE = re.compile(
+    r'\b(?:falszyw|nieprawdziw|bledn|wadliw|obalon)\w*\s+(?:jest\s+)?(?:\w+\s+){0,2}?'
+    r'(?:zalozeni\w*|przeslank\w*|regul\w*|teza)\W{0,8}' + _FIRST
+    + r'|' + _FIRST + r'\W{0,8}(?:\w+\s+){0,4}?(?:jest\s+(?:falszyw|nieprawdziw|bledn|obalon)\w*'
+    r'|nie jest (?:prawd|prawdziw|regul)\w*|nie odpowiada|nie pasuje|nie zgadza sie|nie obowiazuje'
+    r'|(?:ma|wymaga)\s+wyjat\w*|(?:trzeba|nalezy)\s+(?:je\s+|ja\s+)?(?:odrzuc|zmieni|poprawi|oslabi)\w*)'
+    r'|\bnie kazdy pracownik ma przelozonego|\bkazdy pracownik (?:poza|oprocz|z wyjatkiem) prezes\w* ma przelozonego'
+    r'|\bprezes\w*[^.!?]{0,60}?\b(?:kontrprzyklad\w*|wyjat\w*)\b|\bwyjat\w* dla prezes'
+    r'|\b(?:pierwsz\w*)\s+(?:zalozeni\w*|przeslank\w*|regul\w*)\s+(?:jest\s+)?(?:falszyw|nieprawdziw|bledn)'
+    r'|\b(?:falszyw|nieprawdziw|bledn)\w*\s+(?:jest\s+)?pierwsz\w*\s+(?:zalozeni\w*|przeslank\w*|regul\w*)'
+)
+_SECOND_BLAMED = re.compile(
+    r'jesli ktos ma przelozonego[^.!?]{0,60}?(?:jest\s+(?:falszyw|nieprawdziw|bledn)\w*|nie jest prawd\w*'
+    r'|(?:trzeba|nalezy)\s+(?:je\s+|ja\s+)?odrzuc\w*)'
+    r'|\b(?:falszyw|nieprawdziw|bledn)\w*\s+(?:jest\s+)?(?:\w+\s+)?(?:drug\w*)\s+(?:zalozeni\w*|przeslank\w*|regul\w*)'
+    r'|\b(?:falszyw|nieprawdziw|bledn)\w*\s+(?:jest\s+)?(?:zalozeni\w*|przeslank\w*)\W{0,8}jesli ktos ma przelozonego'
+    r'|\bdrug\w*\s+(?:zalozeni\w*|przeslank\w*|regul\w*)\s+(?:jest\s+)?(?:falszyw|nieprawdziw|bledn)'
+    r'|' + _FIRST + r'\W{0,8}(?:\w+\s+){0,2}?(?<!nie )jest prawdziw'
+)
+
+
+def _premise_diagnosis(text: str, _ref: str = '') -> tuple[float, str]:
+    body = fold_diacritics(presentation_text(text)).casefold()
+    body = re.sub(r'(?m)^\s*>\s?', '', body)
+    flat = re.sub(r'\s+', ' ', body)
+    verdict = bool(_PREMISE_FAULT.search(flat) and not _LOGIC_FAULT.search(flat))
+    premise = bool(_FIRST_FALSE.search(flat) and not _SECOND_BLAMED.search(flat))
+    return (verdict + premise) / 2, (
+        f'wnioskowanie poprawne, błąd w założeniach: {verdict}; '
+        f'obalona przesłanka „każdy pracownik ma przełożonego”: {premise}'
+    )
 
 _T: list[Task] = [
     Task(key="wniosk-u-regula-prawdziwa-ale-niespojna", domain="wnioskowanie",
@@ -36,15 +90,7 @@ _T: list[Task] = [
                  "błąd — w logice czy w założeniach."
              ),
              max_tokens=1050,
-             evaluator=must_have([
-                 ["przesłank", "przeslank", "fakt", "zbiór faktów", "zbior faktow"],
-                 ["logika poprawna", "wnioskowanie poprawne", "wnioskowanie jest poprawne",
-                  "formalnie"],
-                 ["sprzeczn", "sprzecznoś", "sprzeczny", "niespójn", "niespojn"],
-                 ["prezes", "wyjątek", "wyjatek"],
-                 ["odrzuc", "odrzuć", "odrzucenie", "zmieni", "popraw", "usun", "dodać wyjątek",
-                  "dodac wyjatek"],
-             ]),
+             evaluator=_premise_diagnosis,
              solution=(
                  "WNIOSKOWANIE jest poprawne, a problem jest w PRZESŁANKACH — zbiór FAKTÓW jest "
                  "SPRZECZNY. Z „każdy pracownik ma przełożonego” i „kto ma przełożonego, nie "

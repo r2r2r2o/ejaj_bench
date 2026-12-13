@@ -1,9 +1,9 @@
 {
- "content_hash": "c22856d88357f9e3ac4fe46ad2423227765c4d8215fb0faf66e83043ca5de592",
+ "content_hash": "90f972d982483675ff67a1437d1b05a479ddae28f6ffda8fe2f99b6b3e02d40e",
  "format": 1,
- "rubric_hash": "ad407553a0568418aa3c5cb8227cefac76a9a1c79cbbe832da79779f8a822c1f",
- "set_hash": "ce7a363235dfc6aceb2b0a219272ad8228c68ab2a207de68ccf3b29aa8717d14",
- "set_label": "ts-ce7a363235df",
+ "rubric_hash": "dbb5814b4b7f40abaadfbd3ab1845ce40f7925512739b1b30f6582b7c0bce6c0",
+ "set_hash": "4c86394b1dd10f7f80cb77462a817b5b1864c89f26743dae808c369c7ad8e55a",
+ "set_label": "ts-4c86394b1dd1",
  "task_count": 1786,
  "tasks": {
   "adv-b-kwadratowe-kolo": {
@@ -784,7 +784,7 @@
   },
   "basic-koty-ogon": {
    "content": "4efbcc54de1d044a7bf5fe941020cc89459061cd6fde71dce5707d1b5fa25ecd",
-   "rubric": "df7595b199d03b51e7bf3f87312c3107ffb6d883c62822020e22ce52baf5e99e"
+   "rubric": "9c404aa69f0ba3a99e6c5e054be01e33dd8da4dd9407e8c4130710141f9ba9df"
   },
   "basic-llm-definicja": {
    "content": "3fb86c700fcc539413e1e2a11936090dd4003ac1aa5c618f3aaff87ef90fd9a5",
@@ -1364,7 +1364,7 @@
   },
   "csv-h-quote-escape": {
    "content": "a73db5593f3f353521c17d396b481df13446e41310bc729371ef851d5382c5d8",
-   "rubric": "e68be6d05efa19ee4b85a5854a1e40d3166e5891d1d1d4964580568700b9d99c"
+   "rubric": "cfb93c8a4c3e0e971f30165abcb1fc3d0fb5f899d8cca1986d31fc946c3e7106"
   },
   "csv-h-separator-locale": {
    "content": "1fc760aa2f596150a6e38bc1aa5dde273ad101d5c52ea89c219d0b51d7c78e37",
@@ -1815,7 +1815,7 @@
    "rubric": "3304085a623e3e38e502aea782283c7ab8db3f3c98bac89f7eeb32e43b8d60a3"
   },
   "edge-float-sum": {
-   "content": "e0b21bea77d01bb90e204cbb0ec5941307bdb75b9a0239a22526ec9f3da0e075",
+   "content": "573a4c20bd5526c1295654eff80ab4f93ddd6e8dd6112c9878affe009fdada10",
    "rubric": "bcbc56c87b1f615553408e1d990a78629aac82a371e30b1878c3dc922c1834c2"
   },
   "edge-monety": {
@@ -1952,7 +1952,7 @@
   },
   "en-grammar-tense": {
    "content": "d3b97332533460e92217c7a124043f3e8053e14ee010917eba604fd6a0a8da04",
-   "rubric": "f26ec9344b3125d19ac200ef40f9272d7b7654c9fb17e343a0b2882e5a1b9932"
+   "rubric": "dbb84728f4114ba8726a2a9b9ecb7dc6b54536db4b27338fb0e8e910fd7768cc"
   },
   "en-h-countable": {
    "content": "dd94a1ba6cad27ceee6ba1ffe65b921cc749f2bedef67a57973cab98ad2b1531",
@@ -2964,7 +2964,7 @@
   },
   "json-u-liczba-a-lancuch": {
    "content": "b72ebddb4a33be99f17f7baed90df833064df2947b524fa79208fff25bfd75f1",
-   "rubric": "ef509ecfdb6275e5c526a6f1a215de203a021f5cac5a65fa6cda0e1cd9202517"
+   "rubric": "6a834e4512a0ac0a2eb38143e9cec335e460f24127f90a576aa49fdf52de402b"
   },
   "json-u-schema-rekurencja": {
    "content": "ba0a26ea8dd3bb42ad8fe48dacc428ae8b1c74a2dabe4658f5179a78ad22e0f8",
@@ -3884,7 +3884,7 @@
   },
   "mat-hard-1-zakup": {
    "content": "436d9322e5122e713b240a1c10c92fcbfaabddcaac2da9b36db8347fb578936f",
-   "rubric": "2b0699469315750eb1d08197edcc9c93f82cca9f1e9ddabf2136c7141e64b42b"
+   "rubric": "bd57b112628d1dcf2d8b8ae5f5cf238ef3629a3f64b8d76cb186fa3480e25cc7"
   },
   "mat-hard-2-sklada-sie": {
    "content": "80f08f9b8882ceb66154834d1850793ff536edfd2c295ad6eb0d28e21c031c36",
@@ -4704,7 +4704,7 @@
   },
   "pl-czesci-mowy": {
    "content": "2581c87d8e9f78b7a2b2ea3072386a70756ac3ec8cb742ae7da982f30ae87983",
-   "rubric": "fa182ed98ea1fce23b948342a5754f2175f1a56f9820150e133e02b08764ff4e"
+   "rubric": "eb7f7844bcb446bfbd479f40e2ff571ec30baada39e9d31fce125c628d1a1bb1"
   },
   "pl-falszywy-przyjaciel": {
    "content": "eb837306da3f8f2a5a257341d29a4c59471fe2bc92cf5e6ff3d7206fe804454e",
@@ -4980,7 +4980,7 @@
   },
   "prob-sum-2-kostki": {
    "content": "5fa9afb16abe67536abe0f532974a7337ed52abe5a957b24a12e774a2e041034",
-   "rubric": "935445a0aacdc7211a10c0195091617789b4b9316a73050c062a7e8ada9979e1"
+   "rubric": "9197356ceb4a0f239b0f4ae1e4786353d22fd1f02c9288ccc83ec8e84df96fed"
   },
   "prob-u-oczekiwana-a-mediana-skosny": {
    "content": "2a9e29b6d4ca45b4429102b388a9712016eb707ff0b52551103c45c78195aa61",
@@ -5691,7 +5691,7 @@
    "rubric": "c7b0d7336701d635ffb1e8789ea517ac48a0aad05313059555c408e55c7c54fd"
   },
   "sqlite-u-model-danych-aplikacji": {
-   "content": "d113051ff6f76cd9c08572efe2693cd0772b2916fb2ad674ca3493766296c7b7",
+   "content": "eb7b853f13e6e18bda857d309db8f6c19fd1911501336cf8bc62c04900892cf8",
    "rubric": "b2e465ba9576c43d98f67d8a024afbec7cde9aab71c127bf7ac4cc949db06ba9"
   },
   "sqlite-u-synchronizacja-offline": {
@@ -6808,7 +6808,7 @@
   },
   "wniosk-u-regula-prawdziwa-ale-niespojna": {
    "content": "b96a6c1dae3bbfbd76652abdbccb76fcf46b84686e9a24812b72056b0b3c16b3",
-   "rubric": "68189cb7d653a2ef28be8a38bf9f79a3331145261e51f270dc7d681405749e33"
+   "rubric": "c26399446aee6686710b040808e4d416b1abe744bd578a085228564a23bf6f43"
   },
   "wniosk-u-rozklad-nie-wynika-ze-zbioru": {
    "content": "776e99dcdef4877c226971a53533ddc5ae6ecabb504eea030178c00e3148fad0",

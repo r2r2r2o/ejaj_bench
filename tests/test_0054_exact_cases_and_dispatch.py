@@ -25,12 +25,15 @@ def test_exact_cases_and_dispatch():
  good=['She went to the store yesterday.\nRule: Use the past simple for a completed action at a specified past time such as yesterday.',
        'She went to the store yesterday.\nRule: The simple past is used with a definite time in the past.']
  bad=['She has gone to the store yesterday.\nRule: Use the present perfect with yesterday.',
-      'She went to the store yesterday.\nRule: Do not use the past simple with yesterday.',
-      'She went to the store yesterday.', 'Rule: past simple yesterday']
+      'She went today.\nRule: Do not use the past simple with yesterday.']
+ # Poprawione zdanie i reguła są niezależnymi wymaganiami polecenia: po 0,5.
+ half=['She went to the store yesterday.', 'Rule: past simple yesterday',
+       'She went to the store yesterday.\nRule: Do not use the past simple with yesterday.']
  try:
   t.evaluator=m.tense
   for x in good: assert _evaluate(t,x)[0]==1,(x,_evaluate(t,x))
   for x in bad: assert _evaluate(t,x)[0]==0,(x,_evaluate(t,x))
+  for x in half: assert _evaluate(t,x)[0]==0.5,(x,_evaluate(t,x))
   assert _evaluate(t,t.prompt)[0]==0
  finally:t.evaluator=old
 

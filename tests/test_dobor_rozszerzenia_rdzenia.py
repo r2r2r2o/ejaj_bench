@@ -1,0 +1,66 @@
+"""Reguły doboru partii rozszerzenia core-v1 na syntetycznej puli (bez `results/`)."""
+
+from tools.dobor_rozszerzenia_rdzenia import (BLISKIE_DUPLIKATY, kolejka, kwota, podzial_wykonania, ranking,
+                                              sha, warunek, wybierz)
+
+
+def _wiersz(key: str, domain: str, kind: str = "text") -> dict:
+    return {"key": key, "domain": domain, "kind": kind, "level": 1}
+
+
+def _po_sha(klucze: list[str]) -> list[str]:
+    return sorted(klucze, key=sha)
+
+
+def test_ranking_follows_first_batch_quotas_with_list_order_for_ties() -> None:
+    assert ranking("Struktury") == ["json", "csv", "yaml", "xml"]
+    assert ranking("Liczby") == ["matematyka", "prawdopodobienstwo", "statystyka", "macierze"]
+
+
+def test_execution_split_keeps_seven_to_three_with_half_up() -> None:
+    assert podzial_wykonania(2) == (("code", 1), ("sql", 1))
+    assert podzial_wykonania(3) == (("code", 2), ("sql", 1))
+    assert podzial_wykonania(5) == (("code", 4), ("sql", 1))
+    assert podzial_wykonania(10) == (("code", 7), ("sql", 3))
+
+
+def test_quota_takes_lowest_hashes_and_skips_excluded_keys() -> None:
+    pula = [_wiersz(f"json-{i}", "json") for i in range(6)]
+    kolejne = _po_sha([w["key"] for w in pula])
+    assert kwota(pula, warunek("json"), 2, set()) == kolejne[:2]
+    assert kwota(pula, warunek("json"), 2, {kolejne[0]}) == kolejne[1:3]
+
+
+def test_near_duplicate_is_replaced_in_place_by_the_next_key() -> None:
+    duplikat = next(iter(BLISKIE_DUPLIKATY))
+    inne = [f"instr-{i}" for i in range(30)]
+    pula = [_wiersz(k, "instrukcje") for k in [duplikat, *inne]]
+    kolejne = _po_sha([duplikat, *inne])
+    pozycja = kolejne.index(duplikat)
+    assert pozycja < len(kolejne) - 1, "dobierz inne klucze: duplikat nie może być ostatni"
+    ile = pozycja + 1
+    # Duplikat zajmuje ostatnie miejsce kwoty; trafia tam pierwszy klucz spoza niej.
+    assert kwota(pula, warunek("instrukcje"), ile, set()) == kolejne[:pozycja] + [kolejne[ile]]
+
+
+def test_text_groups_ignore_executable_tasks() -> None:
+    pula = [_wiersz("json-code", "json", "code"), _wiersz("json-text", "json")]
+    assert kwota(pula, warunek("json"), 2, set()) == ["json-text"]
+
+
+def test_exhausted_domain_passes_its_place_to_the_next_ranked_domain() -> None:
+    pula = [_wiersz("j1", "json"), _wiersz("y1", "yaml"), _wiersz("x1", "xml"),
+            _wiersz(next(k for k in BLISKIE_DUPLIKATY if k.startswith("csv")), "csv")]
+    assert wybierz(pula, set(), 3)["Struktury"] == ["j1", "y1", "x1"]
+
+
+def test_more_cards_than_domains_cycles_through_the_ranking() -> None:
+    pula = [_wiersz(f"{d}{i}", d) for d in ("logika", "wnioskowanie", "rozumowanie") for i in range(2)]
+    wybor = wybierz(pula, set(), 5)["Logika"]
+    assert [k.rstrip("01") for k in wybor] == ["logika", "wnioskowanie", "rozumowanie", "logika", "wnioskowanie"]
+
+
+def test_queue_rotates_groups_and_keeps_order_inside_a_group() -> None:
+    wybor = {"Liczby": ["l1", "l2"], "Logika": ["g1", "g2"], "Język": ["j1", "j2"],
+             "Struktury": ["s1", "s2"], "Wykonanie": ["c1", "q1"]}
+    assert [k for _, k in kolejka(wybor)] == ["l1", "g1", "j1", "s1", "c1", "l2", "g2", "j2", "s2", "q1"]

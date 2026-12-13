@@ -1,0 +1,243 @@
+#!/usr/bin/env python3
+"""Odtwarzalny dobór kolejnych partii kart rozszerzenia `core-v1`.
+
+Procedura z `docs/rozszerzenie-core-v1-*.md`, zapisana jako kod:
+
+1. Pula: odpowiedzi z `results/bench-20261211-155835.json` z pełnym zapisem,
+   zakończeniem `stop`, liczbą tokenów w granicach limitu wysłanego w żądaniu,
+   oceną `scored` i efektywnym poleceniem (system + użytkownik) zgodnym z
+   `results/runspec-9e0a390d7cb4.json`. Na tym rejestrze: 1013 odpowiedzi.
+2. Wyłączenia: kandydaci z `manifest/core-v1.json` obecni w puli (61), klucze
+   wszystkich partii z `PARTIE` oraz bliskie duplikaty z `BLISKIE_DUPLIKATY`.
+3. Kwota: rosnący SHA-256 tekstu `core-extension-v1:<klucz>`. Bliski duplikat
+   w kwocie zastępuje następny klucz spoza kwoty, na tym samym miejscu.
+4. Pierwsza partia ma jawne kwoty dziedzin. Kolejne biorą N kluczy na grupę:
+   po jednym z dziedzin w kolejności malejących kwot pierwszej partii (remis:
+   kolejność listy), z pominięciem dziedzin wyczerpanych. Wykonanie dzieli N
+   na `code` i `sql` w proporcji 7:3 z zaokrągleniem połowy w górę. Grupy bez
+   wykonania obejmują tylko zadania tekstowe.
+5. Kolejka rotuje grupy: Liczby, Logika, Język, Struktury, Wykonanie.
+
+Narzędzie nie czyta treści odpowiedzi ani ocen: z zapisu bierze tylko metadane
+zakończenia i to, czy odpowiedź istnieje.
+
+    python tools/dobor_rozszerzenia_rdzenia.py --sprawdz     # odtwórz partie z PARTIE
+    python tools/dobor_rozszerzenia_rdzenia.py --nastepna 3  # zaproponuj kolejną partię
+
+Nową partię dopisz do `PARTIE` razem z jej dokumentem; ocenę bliskiego
+duplikatu (decyzja autora) dopisz do `BLISKIE_DUPLIKATY` i opisz w dokumencie.
+Zmiana polecenia zadania z puli usuwa je z puli, więc `--sprawdz` zgłosi wtedy
+rozjazd z dokumentem zamiast cicho wybrać inny klucz.
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import pathlib
+import re
+import sys
+from typing import Callable, Iterable
+
+REPO = pathlib.Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(REPO))
+
+DOCS = REPO / "docs"
+WYNIKI = REPO / "results" / "bench-20261211-155835.json"
+RUNSPEC = REPO / "results" / "runspec-9e0a390d7cb4.json"
+LISTA_RDZENIA = REPO / "manifest" / "core-v1.json"
+SOL = "core-extension-v1"
+
+GRUPY = ("Liczby", "Logika", "Język", "Struktury", "Wykonanie")
+# Kwoty pierwszej partii; kolejność na liście rozstrzyga remisy.
+KWOTY_PIERWSZEJ = {
+    "Liczby": (("matematyka", 3), ("prawdopodobienstwo", 3), ("statystyka", 2), ("macierze", 2)),
+    "Logika": (("logika", 4), ("wnioskowanie", 4), ("rozumowanie", 2)),
+    "Język": (("angielski", 4), ("polski", 3), ("instrukcje", 3)),
+    "Struktury": (("json", 3), ("yaml", 2), ("xml", 2), ("csv", 3)),
+}
+WYKONANIE_PIERWSZEJ = (("code", 7), ("sql", 3))
+DZIEDZINY_KODU = frozenset({"kod", "algorytmy", "algorytmika", "debug", "struktury_danych"})
+DZIEDZINY_SQL = frozenset({"dane", "sqlite"})
+# klucz pominięty -> karta, której jest bliskim duplikatem (decyzja autora partii)
+BLISKIE_DUPLIKATY = {
+    "instr-u-wieloetapowe": "instr-u-lancuch-przeksztalcen",
+    "csv-v-bom-na-poczatku": "csv-h-bom-utf8",
+}
+# dokument partii -> liczba kart na grupę (None: jawne kwoty pierwszej partii)
+PARTIE: tuple[tuple[str, int | None], ...] = (
+    ("rozszerzenie-core-v1-50.md", None),
+    ("rozszerzenie-core-v1-51-60.md", 2),
+    ("rozszerzenie-core-v1-61-75.md", 3),
+)
+
+Wiersz = dict  # {"key", "domain", "kind", "level"}
+
+
+def sha(klucz: str) -> str:
+    return hashlib.sha256(f"{SOL}:{klucz}".encode()).hexdigest()
+
+
+def warunek(etykieta: str) -> Callable[[Wiersz], bool]:
+    if etykieta == "code":
+        return lambda w: w["domain"] in DZIEDZINY_KODU and w["kind"] == "code"
+    if etykieta == "sql":
+        return lambda w: w["domain"] in DZIEDZINY_SQL and w["kind"] == "sql"
+    return lambda w: w["domain"] == etykieta and w["kind"] == "text"
+
+
+def kwota(pula: Iterable[Wiersz], test: Callable[[Wiersz], bool], ile: int,
+          wykluczone: set[str]) -> list[str]:
+    """`ile` pierwszych kluczy wg SHA; duplikat zastępuje następny spoza kwoty."""
+    kolejne = sorted((w["key"] for w in pula if w["key"] not in wykluczone and test(w)), key=sha)
+    zapas = [k for k in kolejne[ile:] if k not in BLISKIE_DUPLIKATY]
+    wybrane = []
+    for klucz in kolejne[:ile]:
+        if klucz not in BLISKIE_DUPLIKATY:
+            wybrane.append(klucz)
+        elif zapas:
+            wybrane.append(zapas.pop(0))
+    return wybrane
+
+
+def ranking(grupa: str) -> list[str]:
+    """Dziedziny grupy malejąco wg kwot pierwszej partii, remis wg listy."""
+    return [d for d, _ in sorted(KWOTY_PIERWSZEJ[grupa], key=lambda para: -para[1])]
+
+
+def podzial_wykonania(na_grupe: int) -> tuple[tuple[str, int], tuple[str, int]]:
+    kod = (2 * na_grupe * 7 + 10) // 20      # round(N * 0,7), połowa w górę
+    return ("code", kod), ("sql", na_grupe - kod)
+
+
+def wybierz(pula: list[Wiersz], wykluczone: set[str], na_grupe: int | None) -> dict[str, list[str]]:
+    """Klucze partii w kolejności grup; `na_grupe=None` to pierwsza partia."""
+    zajete = set(wykluczone)
+    wynik: dict[str, list[str]] = {}
+    for grupa in GRUPY:
+        wybrane: list[str] = []
+        if grupa == "Wykonanie":
+            kwoty = WYKONANIE_PIERWSZEJ if na_grupe is None else podzial_wykonania(na_grupe)
+            for etykieta, ile in kwoty:
+                wybrane += kwota(pula, warunek(etykieta), ile, zajete | set(wybrane))
+        elif na_grupe is None:
+            for dziedzina, ile in KWOTY_PIERWSZEJ[grupa]:
+                wybrane += kwota(pula, warunek(dziedzina), ile, zajete | set(wybrane))
+        else:
+            aktywne = ranking(grupa)
+            while len(wybrane) < na_grupe and aktywne:
+                for dziedzina in list(aktywne):
+                    if len(wybrane) == na_grupe:
+                        break
+                    klucz = kwota(pula, warunek(dziedzina), 1, zajete | set(wybrane))
+                    if klucz:
+                        wybrane += klucz
+                    else:
+                        aktywne.remove(dziedzina)
+        wynik[grupa] = wybrane
+        zajete |= set(wybrane)
+    return wynik
+
+
+def kolejka(wybor: dict[str, list[str]]) -> list[tuple[str, str]]:
+    """Rotacja grup: i-ta karta każdej grupy, potem (i+1)-ta."""
+    dlugosc = max((len(v) for v in wybor.values()), default=0)
+    return [(g, wybor[g][i]) for i in range(dlugosc) for g in GRUPY if i < len(wybor[g])]
+
+
+def karty_dokumentu(nazwa: str) -> list[tuple[int, str, str]]:
+    tekst = (DOCS / nazwa).read_text(encoding="utf-8")
+    return [(int(n), g, k) for n, g, k in
+            re.findall(r"^\| (\d+) \| (\S+) \| `([^`]+)` \|", tekst, re.M)]
+
+
+def pula_z_przebiegu(wyniki: pathlib.Path, runspec: pathlib.Path) -> list[Wiersz]:
+    from localbench.tasks import build_user_prompt, get_task
+
+    zapis = json.loads(wyniki.read_text(encoding="utf-8"))
+    spec = json.loads(runspec.read_text(encoding="utf-8"))
+    pula = []
+    for w in zapis["models"][0]["quality"]["tasks"]:
+        zadanie, polecenie = get_task(w["key"]), spec["prompts"].get(w["key"])
+        if (zadanie is None or polecenie is None or w.get("finish_reason") != "stop"
+                or not w.get("answer") or w.get("answer_truncated")
+                or not w.get("generation_attempted") or w.get("grade_status") != "scored"
+                or not isinstance(w.get("tokens_out"), int) or w["tokens_out"] > w["max_tokens"]
+                or zadanie.system != polecenie["system"] or build_user_prompt(zadanie) != polecenie["user"]):
+            continue
+        pula.append({"key": w["key"], "domain": w["domain"],
+                     "kind": getattr(zadanie, "kind", "text"), "level": zadanie.level})
+    return pula
+
+
+def wykluczenia_bazowe(pula: list[Wiersz]) -> set[str]:
+    kandydaci = {k["klucz"] for k in json.loads(LISTA_RDZENIA.read_text(encoding="utf-8"))["kandydaci"]}
+    return {w["key"] for w in pula} & kandydaci
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description="Dobór partii kart rozszerzenia core-v1")
+    tryb = ap.add_mutually_exclusive_group(required=True)
+    tryb.add_argument("--sprawdz", action="store_true", help="odtwórz partie z PARTIE i porównaj z dokumentami")
+    tryb.add_argument("--nastepna", type=int, metavar="N", help="zaproponuj partię po N kart na grupę")
+    ap.add_argument("--wyniki", type=pathlib.Path, default=WYNIKI)
+    ap.add_argument("--runspec", type=pathlib.Path, default=RUNSPEC)
+    args = ap.parse_args()
+    if args.nastepna is not None and args.nastepna < 1:
+        ap.error("--nastepna wymaga N >= 1")
+    for plik in (args.wyniki, args.runspec):
+        if not plik.is_file():
+            print(f"BŁĄD: brak pliku {plik}", file=sys.stderr)
+            return 2
+
+    pula = pula_z_przebiegu(args.wyniki, args.runspec)
+    wykluczone = wykluczenia_bazowe(pula)
+    print(f"pula: {len(pula)}; kandydaci rdzenia w puli: {len(wykluczone)}")
+    po_kluczu = {w["key"]: w for w in pula}
+
+    zgodne = True
+    for nazwa, na_grupe in PARTIE:
+        karty = karty_dokumentu(nazwa)
+        oczekiwane = kolejka(wybierz(pula, wykluczone, na_grupe))
+        if args.sprawdz:
+            rozjazd = [(n, g, k) for (n, g, k), para in zip(karty, oczekiwane) if (g, k) != para]
+            ok = len(karty) == len(oczekiwane) and not rozjazd
+            zgodne &= ok
+            print(f"{nazwa}: {'zgodna' if ok else 'ROZJAZD'} ({len(karty)} kart)")
+            for n, g, k in rozjazd:
+                print(f"  karta {n}: dokument {g}/{k}, procedura {oczekiwane[n - karty[0][0]]}")
+            brak = [k for _, _, k in karty if k not in po_kluczu]
+            if brak:
+                print(f"  poza pulą (np. zmienione polecenie): {brak}")
+        wykluczone |= {k for _, _, k in karty}
+    if args.sprawdz:
+        return 0 if zgodne else 1
+
+    ostatnia = max(n for nazwa, _ in PARTIE for n, _, _ in karty_dokumentu(nazwa))
+    pozostale = sum(w["key"] not in wykluczone for w in pula)
+    print(f"pozostało w puli: {pozostale}; pominięte bliskie duplikaty: {sorted(BLISKIE_DUPLIKATY)}")
+    wybor = wybierz(pula, wykluczone, args.nastepna)
+    for grupa, klucze in wybor.items():
+        if len(klucze) < args.nastepna:
+            print(f"UWAGA: {grupa}: {len(klucze)}/{args.nastepna} — wyczerpane kwoty tej grupy; "
+                  "uzupełnienie wymaga decyzji autora partii", file=sys.stderr)
+    for grupa in KWOTY_PIERWSZEJ:
+        plan = [ranking(grupa)[i % len(KWOTY_PIERWSZEJ[grupa])] for i in range(args.nastepna)]
+        faktyczne = [po_kluczu[k]["domain"] for k in wybor[grupa]]
+        if faktyczne != plan[:len(faktyczne)]:
+            print(f"UWAGA: {grupa}: dziedziny {faktyczne} zamiast {plan} — wyczerpana dziedzina "
+                  "oddała miejsce następnej; opisz to w dokumencie partii", file=sys.stderr)
+    for etykieta, ile in podzial_wykonania(args.nastepna):
+        dostepne = kwota(pula, warunek(etykieta), ile, wykluczone)
+        if len(dostepne) < ile:
+            print(f"UWAGA: Wykonanie/{etykieta}: dostępne {len(dostepne)} z {ile}", file=sys.stderr)
+    nowa = kolejka(wybor)
+    print("dziedziny: " + ", ".join(f"{k}={po_kluczu[k]['domain']}" for _, k in nowa))
+    print("| # | Grupa | Zadanie | Poziom | Stan |\n|---:|---|---|---:|---|")
+    for numer, (grupa, klucz) in enumerate(nowa, start=ostatnia + 1):
+        print(f"| {numer} | {grupa} | `{klucz}` | {po_kluczu[klucz]['level']} | kolejka |")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
