@@ -22,7 +22,38 @@ Poziom B (basic). Plik wygenerowany w podziale P3
 """
 from __future__ import annotations
 
-from localbench.tasks import matches, Task, register
+import re
+
+from localbench.answer_fields import presentation_text
+from localbench.tasks import Task, register
+from localbench.util import fold_diacritics
+
+_TIME = re.compile(r'(?<![\d:.])([01]?\d|2[0-3])[:.]([0-5]\d)(?![\d:.]?\d)')
+_GIVEN = {(14, 45), (2, 50)}  # dane z polecenia: odjazd i czas jazdy
+_NEGATED = re.compile(r'(?:\bnie|\bzamiast|\bnot|\binstead of)\W*$')
+_ALTERNATIVE = re.compile(r'(?:\blub|\balbo|\bczy|\bor)\W*$')
+_ALTERNATIVE_AFTER = re.compile(r'^\W*(?:lub|albo|czy|or)\W+\d')
+
+
+def _arrival(text: str, _ref: str = '') -> tuple[float, str]:
+    """Ostatnia niezanegowana godzina spoza danych to odpowiedź; musi to być 17:35."""
+    body = fold_diacritics(presentation_text(text)).casefold()
+    answers = []
+    for match in _TIME.finditer(body):
+        value = (int(match.group(1)), int(match.group(2)))
+        if value in _GIVEN or _NEGATED.search(body[max(0, match.start() - 12):match.start()]):
+            continue
+        answers.append((match, value))
+    if not answers:
+        return 0.0, 'brak godziny przyjazdu'
+    match, value = answers[-1]
+    if value != (17, 35):
+        return 0.0, f'ostatnia podana godzina {value[0]}:{value[1]:02d}, oczekiwano 17:35'
+    if (_ALTERNATIVE.search(body[max(0, match.start() - 12):match.start()])
+            or _ALTERNATIVE_AFTER.search(body[match.end():match.end() + 12])):
+        return 0.0, '17:35 podane jako jedna z alternatyw'
+    return 1.0, 'godzina przyjazdu: 17:35'
+
 
 _T: list[Task] = [
     Task(
@@ -33,7 +64,7 @@ _T: list[Task] = [
             "Podaj samą godzinę w formacie 24-godzinnym, np. `12:00`."
         ),
         max_tokens=150,
-        evaluator=matches(r"\b(17[:. ]?35)\b"),
+        evaluator=_arrival,
         expect="17:35",
     )
 ]

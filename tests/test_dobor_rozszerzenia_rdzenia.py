@@ -56,7 +56,7 @@ def test_exhausted_domain_passes_its_place_to_the_next_ranked_domain() -> None:
 
 def test_more_cards_than_domains_cycles_through_the_ranking() -> None:
     pula = [_wiersz(f"{d}{i}", d) for d in ("logika", "wnioskowanie", "rozumowanie") for i in range(2)]
-    wybor = wybierz(pula, set(), 5)["Logika"]
+    wybor = wybierz(pula, set(), 5)["Logika"][:5]  # szósty to uzupełnienie po pustych grupach
     assert [k.rstrip("01") for k in wybor] == ["logika", "wnioskowanie", "rozumowanie", "logika", "wnioskowanie"]
 
 
@@ -70,5 +70,20 @@ def test_missing_sql_slot_is_filled_with_the_next_code_key() -> None:
     kod = [_wiersz(f"kod-{i}", "kod", "code") for i in range(6)]
     pula = [*kod, _wiersz("sql-0", "sqlite", "sql")]
     kolejne = _po_sha([w["key"] for w in kod])
-    assert wybierz(pula, set(), 5)["Wykonanie"] == kolejne[:4] + ["sql-0"]
-    assert wybierz(pula[:-1], set(), 5)["Wykonanie"] == kolejne[:5]
+    # [:5]: dalsze klucze to uzupełnienie po pustych grupach tekstowych
+    assert wybierz(pula, set(), 5)["Wykonanie"][:5] == kolejne[:4] + ["sql-0"]
+    assert wybierz(pula[:-1], set(), 5)["Wykonanie"][:5] == kolejne[:5]
+
+
+def test_places_of_exhausted_groups_pass_one_by_one_to_groups_with_stock() -> None:
+    domeny = {"Liczby": "matematyka", "Logika": "logika", "Język": "polski", "Struktury": "json"}
+    pula = [_wiersz(f"{d}-{i}", d) for d in domeny.values() for i in range(4)]
+    pula = [w for w in pula if w["key"] not in {"json-2", "json-3"}]
+    pula += [_wiersz("kod-0", "kod", "code")]
+    wybor = wybierz(pula, set(), 2)
+    # Brakuje 1 miejsca w Wykonaniu (brak sql i drugiego code): dostaje je Liczby.
+    assert [len(wybor[g]) for g in ("Liczby", "Logika", "Język", "Struktury", "Wykonanie")] == [3, 2, 2, 2, 1]
+    assert wybor["Liczby"] == _po_sha([f"matematyka-{i}" for i in range(4)])[:3]
+    # Gdy Struktury też są krótkie, kolejne miejsce bierze następna grupa z zapasem.
+    wybor = wybierz(pula, set(), 3)
+    assert [len(wybor[g]) for g in ("Liczby", "Logika", "Język", "Struktury", "Wykonanie")] == [4, 4, 4, 2, 1]

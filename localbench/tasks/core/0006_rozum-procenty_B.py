@@ -23,6 +23,7 @@ Poziom B (basic). Plik wygenerowany w podziale P3
 from __future__ import annotations
 
 from localbench.tasks import number_is, Task, register
+from localbench.tasks._internal.single_answer import single_answer
 
 _T: list[Task] = [
     Task(
@@ -34,7 +35,7 @@ _T: list[Task] = [
             "Format: `Odpowiedź: <liczba> uczniów`."
         ),
         max_tokens=250,
-        evaluator=number_is(6),
+        evaluator=single_answer(number_is(6)),
         expect="6",
     )
 ]

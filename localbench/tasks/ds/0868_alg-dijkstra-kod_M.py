@@ -41,6 +41,9 @@ def _test():
     assert dijkstra(mixed, 'S') == {'S': 0, 1: 1, 'T': 1}
     tied = {'S': {(1,): 2, 'A': 2}, (1,): {'Z': 2}, 'A': {'Z': 1}}
     assert dijkstra(tied, 'S') == {'S': 0, (1,): 2, 'A': 2, 'Z': 3}
+    # Tylko osiągalne wierzchołki: bez nieosiągalnych kluczy i sąsiadów ani wpisów z nieskończonością.
+    cut = {'A': {'B': 2}, 'B': {}, 'C': {'A': 1, 'D': 1}, 'D': {}}
+    assert dijkstra(cut, 'A') == {'A': 0, 'B': 2}, dijkstra(cut, 'A')
     print('PASS')
 
 _test()

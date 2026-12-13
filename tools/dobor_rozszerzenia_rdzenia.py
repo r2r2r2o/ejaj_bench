@@ -17,6 +17,9 @@ Procedura z `docs/rozszerzenie-core-v1-*.md`, zapisana jako kod:
    na `code` i `sql` w proporcji 7:3 z zaokrągleniem połowy w górę; miejsce
    wyczerpanego `sql` przechodzi na kolejne klucze `code` (decyzja autora partii
    76–100). Grupy bez wykonania obejmują tylko zadania tekstowe.
+   Miejsca, których wyczerpana grupa nie zapełni, przechodzą po jednym na
+   grupy z zapasem, w kolejności grup; dodatkowy klucz grupy to następny
+   w jej rotacji dziedzin (decyzja autora partii 101–125).
 5. Kolejka rotuje grupy: Liczby, Logika, Język, Struktury, Wykonanie.
 
 Narzędzie nie czyta treści odpowiedzi ani ocen: z zapisu bierze tylko metadane
@@ -65,6 +68,17 @@ BLISKIE_DUPLIKATY = {
     "instr-u-wieloetapowe": "instr-u-lancuch-przeksztalcen",
     "csv-v-bom-na-poczatku": "csv-h-bom-utf8",
     "rozum-zbiornik": "mat-hard-3-zbiornik",
+    # decyzje autora przy doborze partii 101–125
+    "yaml-pulapka-tabulatory": "yaml-h-wciecie-tabulatorem",
+    "xml-h-cdata-a-encje": "xml-h-cdata-vs-escape",
+    "xml-v-przestrzenie-nazw-prefiks": "xml-h-namespaces",
+    "pl-v-imieslowy-okolicznikowy": "pl-v-imieslow",
+    "stat-hard-1-bayes-medyczny": "prob-bayes-test",
+    "en-h-preposition": "en-collocations",
+    "log-planowanie-hanoi": "u-top-python-hanoi",
+    "en-u-register-shift": "en-register",
+    "en-h-present-perfect-past": "en-grammar-tense",
+    "zagadka-krzesla": "rozum-pulapka-dwa-pociagi",
 }
 # dokument partii -> liczba kart na grupę (None: jawne kwoty pierwszej partii)
 PARTIE: tuple[tuple[str, int | None], ...] = (
@@ -72,6 +86,7 @@ PARTIE: tuple[tuple[str, int | None], ...] = (
     ("rozszerzenie-core-v1-51-60.md", 2),
     ("rozszerzenie-core-v1-61-75.md", 3),
     ("rozszerzenie-core-v1-76-100.md", 5),
+    ("rozszerzenie-core-v1-101-125.md", 5),
 )
 
 Wiersz = dict  # {"key", "domain", "kind", "level"}
@@ -114,7 +129,28 @@ def podzial_wykonania(na_grupe: int) -> tuple[tuple[str, int], tuple[str, int]]:
 
 
 def wybierz(pula: list[Wiersz], wykluczone: set[str], na_grupe: int | None) -> dict[str, list[str]]:
-    """Klucze partii w kolejności grup; `na_grupe=None` to pierwsza partia."""
+    """Klucze partii w kolejności grup; `na_grupe=None` to pierwsza partia.
+
+    Braki wyczerpanych grup przechodzą po jednym miejscu na grupy, które
+    zapełniły swój cel, w kolejności `GRUPY`, aż partia ma `5 * na_grupe`
+    kluczy albo żadna grupa nie ma zapasu.
+    """
+    if na_grupe is None:
+        return _wybierz(pula, wykluczone, None, {})
+    cele = {grupa: na_grupe for grupa in GRUPY}
+    wynik = _wybierz(pula, wykluczone, na_grupe, cele)
+    while (brak := len(GRUPY) * na_grupe - sum(map(len, wynik.values()))) > 0:
+        pelne = [g for g in GRUPY if len(wynik[g]) == cele[g]]
+        if not pelne:
+            break
+        for grupa in pelne[:brak]:
+            cele[grupa] += 1
+        wynik = _wybierz(pula, wykluczone, na_grupe, cele)
+    return wynik
+
+
+def _wybierz(pula: list[Wiersz], wykluczone: set[str], na_grupe: int | None,
+             cele: dict[str, int]) -> dict[str, list[str]]:
     zajete = set(wykluczone)
     wynik: dict[str, list[str]] = {}
     for grupa in GRUPY:
@@ -123,17 +159,17 @@ def wybierz(pula: list[Wiersz], wykluczone: set[str], na_grupe: int | None) -> d
             kwoty = WYKONANIE_PIERWSZEJ if na_grupe is None else podzial_wykonania(na_grupe)
             for etykieta, ile in kwoty:
                 wybrane += kwota(pula, warunek(etykieta), ile, zajete | set(wybrane))
-            if na_grupe is not None and len(wybrane) < na_grupe:
-                # brak `sql` uzupełniają kolejne klucze `code`
-                wybrane += kwota(pula, warunek("code"), na_grupe - len(wybrane), zajete | set(wybrane))
+            if na_grupe is not None and len(wybrane) < cele[grupa]:
+                # brak `sql` (i dodatkowe miejsca) uzupełniają kolejne klucze `code`
+                wybrane += kwota(pula, warunek("code"), cele[grupa] - len(wybrane), zajete | set(wybrane))
         elif na_grupe is None:
             for dziedzina, ile in KWOTY_PIERWSZEJ[grupa]:
                 wybrane += kwota(pula, warunek(dziedzina), ile, zajete | set(wybrane))
         else:
             aktywne = ranking(grupa)
-            while len(wybrane) < na_grupe and aktywne:
+            while len(wybrane) < cele[grupa] and aktywne:
                 for dziedzina in list(aktywne):
-                    if len(wybrane) == na_grupe:
+                    if len(wybrane) == cele[grupa]:
                         break
                     klucz = kwota(pula, warunek(dziedzina), 1, zajete | set(wybrane))
                     if klucz:
@@ -224,11 +260,13 @@ def main() -> int:
     print(f"pozostało w puli: {pozostale}; pominięte bliskie duplikaty: {sorted(BLISKIE_DUPLIKATY)}")
     wybor = wybierz(pula, wykluczone, args.nastepna)
     for grupa, klucze in wybor.items():
-        if len(klucze) < args.nastepna:
-            print(f"UWAGA: {grupa}: {len(klucze)}/{args.nastepna} — wyczerpane kwoty tej grupy; "
-                  "uzupełnienie wymaga decyzji autora partii", file=sys.stderr)
+        if len(klucze) != args.nastepna:
+            print(f"UWAGA: {grupa}: {len(klucze)}/{args.nastepna} — "
+                  + ("wyczerpane kwoty tej grupy; jej miejsca przeszły na grupy z zapasem"
+                     if len(klucze) < args.nastepna else "dodatkowe miejsca po wyczerpanych grupach")
+                  + "; opisz to w dokumencie partii", file=sys.stderr)
     for grupa in KWOTY_PIERWSZEJ:
-        plan = [ranking(grupa)[i % len(KWOTY_PIERWSZEJ[grupa])] for i in range(args.nastepna)]
+        plan = [ranking(grupa)[i % len(KWOTY_PIERWSZEJ[grupa])] for i in range(len(wybor[grupa]))]
         faktyczne = [po_kluczu[k]["domain"] for k in wybor[grupa]]
         if faktyczne != plan[:len(faktyczne)]:
             print(f"UWAGA: {grupa}: dziedziny {faktyczne} zamiast {plan} — wyczerpana dziedzina "

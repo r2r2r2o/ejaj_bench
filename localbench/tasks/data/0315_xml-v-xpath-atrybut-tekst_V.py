@@ -22,8 +22,63 @@ Poziom V (very hard). Plik wygenerowany w podziale P3
 """
 from __future__ import annotations
 
+import re
+
+from localbench.answer_fields import presentation_text
 from localbench.tasks import Task, register
-from localbench.static_eval import must_have
+from localbench.util import fold_diacritics
+
+_ATTR_PATH = re.compile(r'@id\b|\bpierwsz\w*')
+_TEXT_PATH = re.compile(r'\btext\(\)|\bdrug\w*')
+_ATTRIBUTE = re.compile(r'\batrybut\w*|\battribute\w*')
+_ELEMENT_ID = re.compile(r'\b(?:element\w*|wezel\s+elementu|tag\w*)\s+[„"<]?id\b')
+_DIRECT = re.compile(r'\bbezposredni\w*|\bwlasn\w*\s+(?:wezl|dzieci|tekst)\w*|\bdzieci\w*\s+tekstow\w*|'
+                     r'\bdzieck\w*\s+tekstow\w*|\bchild\w*|\bnie\s+(?:obejmuje|zawiera|uwzglednia|zwraca|bierze)'
+                     r'[^.;]{0,40}(?:potom|podelement|zagniezdz|pod-element)\w*|\bbez\s+(?:tekstu\s+)?(?:z\s+)?'
+                     r'(?:element\w*\s+)?(?:potom|podelement|zagniezdz|pod-element)\w*')
+_DESCENDANTS = re.compile(r'(?<!\bnie )\b(?:caly|calego|wszystk\w*|lacznie|razem|takze|rowniez|wraz)\b[^.;]{0,50}'
+                          r'(?:potom\w*|podelement\w*|zagniezdz\w*|pod-element\w*|<tytul>)')
+_EMPTY = re.compile(r'\bpust\w*|\bnic\s+nie\s+zwr\w*|\bbrak\s+(?:wynik|dopasowan)\w*|\bzero\s+wezl\w*')
+_NO_ID = re.compile(r'\b(?:nie\s+ma\w*|brak\w*|bez|nie\s+posiada\w*)\s+(?:zadn\w*\s+)?(?:atrybut\w*\s+)?[„"]?id\b|'
+                    r'\b(?:nie\s+ma|brak)\w*\s+(?:element\w*\s+)?ksiazk\w*')
+_NO_TEXT = re.compile(r'\b(?:tylko|wylacznie|jedynie)\s+(?:pod-?)?element\w*|\b(?:tylko|wylacznie|jedynie)\s+'
+                      r'(?:dzieci|potomk)\w*\s+element\w*|\b(?:nie\s+ma\w*|brak\w*|bez)\s+(?:bezposredni\w*\s+)?'
+                      r'(?:tekst\w*|wezl\w*\s+tekst\w*)|\btekst\w*\s+(?:jest\s+)?(?:tylko|wylacznie|jedynie)\s+w\s+'
+                      r'(?:pod|potom|dziec|zagniezdz)\w*|<ksiazka><tytul>|\bpust\w*\s+element\w*')
+
+
+def _owned(body: str) -> dict[str, str]:
+    """W każdym zdaniu tekst należy do najbliższego wcześniejszego wyrażenia (przed pierwszym: do pierwszego);
+    zdanie bez wyrażenia (np. punkt listy pod nagłówkiem `//ksiazka/@id`) należy do ostatnio nazwanego."""
+    owned = {'attr': '', 'text': ''}
+    current = None
+    for sentence in re.split(r'(?<=[.!?;])\s+|\n+', body):
+        marks = sorted([(m.start(), m.end(), 'attr') for m in _ATTR_PATH.finditer(sentence)]
+                       + [(m.start(), m.end(), 'text') for m in _TEXT_PATH.finditer(sentence)])
+        if not marks and current:
+            owned[current] += ' ' + sentence
+        for i, (start, end, which) in enumerate(marks):
+            current = which
+            left = 0 if i == 0 else end
+            right = marks[i + 1][0] if i + 1 < len(marks) else len(sentence)
+            owned[which] += ' ' + sentence[left:start] + ' ' + sentence[end:right]
+    return owned
+
+
+def _xpath_attribute_text(text: str, _ref: str = '') -> tuple[float, str]:
+    """Cztery części po 0,25: `@id` zwraca węzły atrybutu, `text()` tylko bezpośrednie węzły tekstu
+    (nie tekst potomków), pusty `@id` przy braku atrybutu, pusty `text()` przy samych podelementach."""
+    owned = _owned(fold_diacritics(presentation_text(text)).casefold())
+    # „Brak id” jednoznacznie dotyczy `@id`, nawet w zdaniu bez nazwy wyrażenia.
+    body = fold_diacritics(presentation_text(text)).casefold()
+    attr, txt = owned['attr'], owned['text']
+    parts = {
+        '@id: węzły atrybutu': bool(_ATTRIBUTE.search(attr)) and not _ELEMENT_ID.search(attr),
+        'text(): tylko bezpośredni tekst': bool(_DIRECT.search(txt)) and not _DESCENDANTS.search(txt),
+        'pusty @id: brak atrybutu': bool(_NO_ID.search(body)) and bool(_EMPTY.search(body)),
+        'pusty text(): same podelementy': bool(_NO_TEXT.search(txt)),
+    }
+    return sum(parts.values()) / 4, ', '.join(f'{k}: {"tak" if v else "nie"}' for k, v in parts.items())
 
 _T: list[Task] = [
     Task(key="xml-v-xpath-atrybut-tekst", domain="xml", level=5, tags=["statyczna"],
@@ -33,13 +88,7 @@ _T: list[Task] = [
                  "każde z nich i kiedy wyniki będą puste."
              ),
              max_tokens=600,
-             evaluator=must_have([
-                 ['węzły atrybutów', 'wezly atrybutow', 'węzeł atrybutu', 'node-set atrybutów'],
-                 ['bezpośredni', 'bezposredni', 'dzieci', 'child'],
-                 ['tekst z pod-elementów', 'tekst z pod-elementow', 'nie zagnieżdżon', 'nie zagniezdzon'],
-                 ['pusty', 'puste', 'nic nie zwr', 'brak dopasowan'],
-                 ['text()', 'węzły tekstowe', 'wezly tekstowe'],
-             ]),
+             evaluator=_xpath_attribute_text,
              solution=(
                  "`//ksiazka/@id` zwraca WĘZŁY ATRYBUTÓW `id` każdej książki. `//ksiazka/text()` "
                  "zwraca węzły TEKSTU będące BEZPOŚREDNIMI dziećmi książki — czyli sam tekst "

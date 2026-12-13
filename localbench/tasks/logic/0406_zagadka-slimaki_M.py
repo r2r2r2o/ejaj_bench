@@ -23,6 +23,7 @@ Poziom M (middle). Plik wygenerowany w podziale P3
 from __future__ import annotations
 
 from localbench.tasks import number_is, Task, register
+from localbench.tasks._internal.single_answer import single_answer
 
 _T: list[Task] = [
     Task(
@@ -33,7 +34,7 @@ _T: list[Task] = [
             "2 m. Po ilu dniach wyjdzie ze studni? Format: `Dni: <liczba>`."
         ),
         max_tokens=300,
-        evaluator=number_is(8),
+        evaluator=single_answer(number_is(8)),
         expect="8 dni (7 dni po 1 m + dzień 8: 3 m)",
     )
 ]

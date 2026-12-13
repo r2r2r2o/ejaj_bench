@@ -52,7 +52,9 @@ def _en_modal_eval() -> "callable":
     # Słabe pewności: „domysł", „możliwość", „przypuszczenie" to NIE jest
     # wysoka pewność, a właśnie tak odpowiada model 123120.
     SLABA_PEWNOSC = ("domysl", "domysł", "mozliwosc", "możliwość", "przypuszc",
-                     "byc moze", "być może", "prawdopodobnie", "moze byc", "może być")
+                     "byc moze", "być może", "prawdopodobnie", "moze byc", "może być",
+                     # karta 118 core-v1: „niska/mała/słaba pewność” to nie wysoka pewność
+                     "nisk", "mala pewn", "slaba pewn", "srednia pewn", "umiarkowan")
 
     def _sekcje(text: str) -> dict[str, str]:
         """Zwraca tekst przypisany do każdej formy (must have / must / had to).
@@ -98,15 +100,24 @@ def _en_modal_eval() -> "callable":
 
         # „wysoka pewność" wprost, ALBO samo słowo „pewność" — ale bez negacji
         # („nie jesteśmy pewni") i bez słabych wariantów („domysł", „możliwość").
-        pewnosc_ok = (("wysok" in mh and "pewn" in mh)
+        # Karta 118 core-v1: w formacie z polecenia drugie pole linii MUST HAVE to sama pewność („wysoka”).
+        pole = _re.search(r"must have\s*:\s*[^,\n]*,\s*([^,\n]*)", mh)
+        pewnosc_pola = bool(pole and _re.search(r"\b(?:wysok\w*|duz\w*|silna|bardzo\s+pewn\w*|high)\b", pole.group(1))
+                            and not any(w in pole.group(1) for w in SLABA_PEWNOSC + NEGACJA_PEWNOSCI))
+        pewnosc_ok = pewnosc_pola or (("wysok" in mh and "pewn" in mh)
                       or ("pewn" in mh and not any(n in mh for n in NEGACJA_PEWNOSCI)
                           and not any(w in mh for w in SLABA_PEWNOSC)))
         grupy = [
             any(w in mh for w in DEDUKCJA),          # dedukcja, nie obowiazek
             pewnosc_ok,                              # wysoka pewnosc, nie „moze"
-            any(w in must for w in ("obowiązek", "obowiazek", "konieczn", "musi")),
-            (any(w in had for w in ("konieczn", "musiał", "musial", "przymus"))
-             and any(w in had for w in ("przeszło", "przeszlo", "wcześniej", "wczesniej"))),
+            # Karta 118 core-v1: MUST to obowiązek teraźniejszy/przyszły, nie przeszły.
+            (any(w in must for w in ("obowiązek", "obowiazek", "konieczn", "musi"))
+             and not ("przeszl" in must and not any(w in must for w in ("teraz", "terazniejsz", "przyszl")))),
+            # „obowiązek w przeszłości” to poprawne HAD TO; dedukcja przy HAD TO nim nie jest.
+            (any(w in had for w in ("konieczn", "musiał", "musial", "przymus", "obowiązek", "obowiazek"))
+             and any(w in had for w in ("przeszł", "przeszl", "wcześniej", "wczesniej"))
+             and not any(w in _re.sub(r"\b(?:bez|nie|brak|ani)\s+\w+", " ", had)
+                         for w in DEDUKCJA if w != "wynika")),
             # `must have` NIE jest obowiązkiem — chyba że odpowiedź wprost temu zaprzecza
             not (("obowiązek" in mh or "obowiazek" in mh)
                  and not ("nie obowiązek" in mh or "nie obowiazek" in mh

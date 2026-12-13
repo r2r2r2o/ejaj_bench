@@ -22,15 +22,23 @@ Poziom H (hard). Plik wygenerowany w podziale P3
 """
 from __future__ import annotations
 
+from localbench.answer_fields import presentation_text
 from localbench.tasks import Task, register
 import re
 
+
 def _slowa_od_tylu(text: str, _reference: str = '') -> tuple[float, str]:
-    """Ścisły wynik listy: dwa małe słowa, we właściwej kolejności."""
-    import re
-    body = (text or '').strip()
-    good = bool(re.fullmatch(r'werandzie\s*,\s*smaczny[.]?', body))
-    return (1.0 if good else 0.0), 'poprawna lista' if good else 'oczekiwano: werandzie, smaczny'
+    """Dokładnie dwa słowa małymi literami, od końca: „werandzie”, „smaczny”.
+
+    Separator (przecinek, spacja, nowa linia, punkty listy), oznaczenia Markdown i etykieta
+    („Słowa:”) nie są treścią; każde inne słowo, inna kolejność albo wielka litera tak."""
+    if '```' in (text or ''):
+        return 0.0, 'lista słów w bloku kodu zamiast zwykłego tekstu'  # kontrakt regresji test_1234
+    body = presentation_text(text)
+    body = re.sub(r'^\s*(?:słowa|wynik|odpowiedź|lista)\s*:\s*', '', body, flags=re.I)
+    words = re.findall(r'[^\W\d_]+', re.sub(r'(?m)^\s*(?:[-*•]|\d+[.)])\s+', '', body))
+    good = words == ['werandzie', 'smaczny']
+    return (1.0 if good else 0.0), 'poprawna lista' if good else f'oczekiwano: werandzie, smaczny; jest: {words}'
 
 _T: list[Task] = [
     Task(key='instrukcje-h-liczba-od-tylu', domain='instrukcje', level=4, tags=["edge"],

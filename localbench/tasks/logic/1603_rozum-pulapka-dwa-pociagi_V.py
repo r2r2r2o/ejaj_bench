@@ -23,6 +23,7 @@ Poziom V (very hard). Plik wygenerowany w podziale P3
 from __future__ import annotations
 
 from localbench.tasks import number_is, Task, register
+from localbench.tasks._internal.single_answer import single_answer
 
 _T: list[Task] = [
     Task(key="rozum-pulapka-dwa-pociagi", domain="rozumowanie", level=5,
@@ -32,7 +33,7 @@ _T: list[Task] = [
                      "80 km/h, leci do drugiego, zawraca i tak w kółko aż pociągi się zderzą. "
                      "Jaką łączną drogę przeleci mucha? Podaj liczbę km."),
              max_tokens=500,
-             evaluator=number_is(160.0, tol=0.5),
+             evaluator=single_answer(number_is(160.0, tol=0.5)),
              expect="160 km. Pociągi zbliżają się z prędkością 45+75 = 120 km/h, więc spotkają "
                     "się po 240/120 = 2 h. Mucha leci 80 km/h przez 2 h, czyli 160 km. Wynik "
                     "160 NIE występuje w treści — żadna z podanych liczb nim nie jest. "

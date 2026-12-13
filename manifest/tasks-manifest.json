@@ -1,9 +1,9 @@
 {
- "content_hash": "14f7dde0441c69e33c874ea1519228f3ec25d4d14f18363ac7ab505c8bc3068a",
+ "content_hash": "9cd20b13571b62e390bc859df970c01d07955109fa5539587af32401c2c55f89",
  "format": 1,
- "rubric_hash": "ecbc2bb130e79d705709f4a42c8d523096ea3322a37845664da49207cb094443",
- "set_hash": "0085ff7ca22a3c0f6d033ba6b65d265cff7542bab17faf511bda9c759b38ff66",
- "set_label": "ts-0085ff7ca22a",
+ "rubric_hash": "ca0bcdb099223b897c0e239cbd69a01c2ba177f0a1bae098240512efddf0fc85",
+ "set_hash": "a47cfb76bf7d627730d9eacbda286d7a825248b5eeb25633424e28e8109f74a6",
+ "set_label": "ts-a47cfb76bf7d",
  "task_count": 1786,
  "tasks": {
   "adv-b-kwadratowe-kolo": {
@@ -135,7 +135,7 @@
    "rubric": "27a44373bb53243b809d049a97374a227ff8282150102cb0be62a7831cbd6459"
   },
   "alg-dijkstra-kod": {
-   "content": "c2a05e95213f706ba630024a9515b3373ecc148e99ade5683c6b1b38bc1f97d5",
+   "content": "268a43eb6c7ec34a02800011c62096ba9ab6ce7b85e5dfb1f9d567bd5178172c",
    "rubric": "92d4c08f0841d8d88554203f68184b824f6f813bb6d93f18bf4537e463b3a759"
   },
   "alg-dijkstra-wynik": {
@@ -796,7 +796,7 @@
   },
   "basic-mediana-3": {
    "content": "88f6a94c982900ca7cd4e1072cf330a70b9add7177b9ce8bf3dbda4f78f4179d",
-   "rubric": "b290b332d39c1b46dd316562e621a2e05610dbdf8abec98389e3356931989d58"
+   "rubric": "48345989c41c3853d66b4fbf9381a519045642861a9c3d2e888a37ee2aff83b9"
   },
   "basic-mnozenie": {
    "content": "4c17ab55a074399d594ee8190477ea5a35a221210d0cafd5fca708745c29e727",
@@ -2020,7 +2020,7 @@
   },
   "en-v-gerund-infinitive": {
    "content": "bc3ea7362aca8f5c4ae1b52b0f5155d60b177ff2de6f8d4dcd1424a9e2700aca",
-   "rubric": "0139f9c2e7df14c8349fc64cc61b8601346c142a009d1fded65584ebb6ac4e97"
+   "rubric": "1978adf832240c59848ca239297299abece31bf66cd90fa471b0767134c27466"
   },
   "en-v-inversion": {
    "content": "8dac1930d0dd25f75ac644fd61752e616d0080d3d943e9a2041a56be9f0df04f",
@@ -2028,7 +2028,7 @@
   },
   "en-v-modal-perfect": {
    "content": "8971a5b6202b59548bf061b6d11ade4c8ba56599b0d3f5602de2683b04843812",
-   "rubric": "1cbb93b7d59b3203cdc96eb6b87de209cd7b2220c522932eb309d589ccabb98f"
+   "rubric": "8e2ff20fd7aed8bbe1e2c7bdd7a630c36ef2b6374429f84df46858ea42a79118"
   },
   "en-v-much-many": {
    "content": "ec8bb7bd2a7e1e3e6b7494b734b85f6d116eca77364faea7d75b7b0b73591ee3",
@@ -2724,7 +2724,7 @@
   },
   "instrukcje-h-liczba-od-tylu": {
    "content": "cab29773864d5d68179eac38446b90e91a22bb59ee8e8cca9c7eee2b64c60431",
-   "rubric": "50d7f8dffe2c6124583437d6adac20a9f0fe513611a43c5eb9cebca5463ed5ef"
+   "rubric": "b9904bb4dcd31516ba7d9ff67e3bcec24249c14577a4f71a3d8ec76935ca3757"
   },
   "java-h-klucz-w-zbiorze": {
    "content": "2bdc1e9bf1f25f299f12f9393a31588a5e6068f3520154e71a6926bacb73c543",
@@ -3087,7 +3087,7 @@
    "rubric": "da3abbc46b32926e901ef87521959ef47dbf809138f186dea4e154a631d7d9d8"
   },
   "kod-kafelki": {
-   "content": "e70be5d76a984c782ec47c65e644cdf2d1c59d0c32c7aca27ed09175a0d36d57",
+   "content": "b4d4d497458f901b29de1b25dd2d14b0934066e67e3f780a5ce9a0864174d468",
    "rubric": "92d4c08f0841d8d88554203f68184b824f6f813bb6d93f18bf4537e463b3a759"
   },
   "kod-liczby-rzymskie": {
@@ -3656,7 +3656,7 @@
   },
   "logika-tabela-prawdy": {
    "content": "deaca464c73cf2acbcc46d34f6a779c89be1642a3514920be63e6b22959b7bd2",
-   "rubric": "334625261f3d5222dfb9f39008e6603fbc39dd893c5e5e6dd7af49754a7b2b92"
+   "rubric": "7ef32171e2a416a6f79fa15b6e3dc474019a4b7df64580208548c5885d58565c"
   },
   "logika-u-implikacja-ktora-jest-prawdziwa": {
    "content": "24ac6a92e3e8cd520de8aa3c173f596e70a3fc9538dd9aab3fe2918603d035f0",
@@ -3672,7 +3672,7 @@
   },
   "logika-u-zdanie-o-sobie": {
    "content": "6e97cbeacb5c56d428444ff04757f13b7366ca2dfca6596361902ae357f36852",
-   "rubric": "da8f1f0a4af26b56dd42f72988c4355a6fd44df2157a14396d0f2379f4053c02"
+   "rubric": "fd239a3374964a29097d2e069aa0acd8a691a0e131fc23d365df5b8ae2502d30"
   },
   "logika-ukladanka": {
    "content": "14ab159c5ca2ca28948ee84994cba3742c011335a1876d7df2454d41fe4d5272",
@@ -3868,7 +3868,7 @@
   },
   "mat-godzina": {
    "content": "78c8466ab6cba693ab47231c7d7d7e6a13daffa17c2c92cf80679665518b55d7",
-   "rubric": "cde19478eebcb54e6d3d1eb7b9e5d3ea5807b13673dc54d6e148be8de0354bbd"
+   "rubric": "97523032fba3472c531c9533f052d746597782c9a952f0e99b5c887a7387004a"
   },
   "mat-h-kolejnosc-dzialan-potegi": {
    "content": "8a43a3dcac746aad3ffd97ee0266a0c60c207f80a4672de10c6f621657d4c4f5",
@@ -3880,7 +3880,7 @@
   },
   "mat-h-spread-walutowy": {
    "content": "9fb567877e6628ea587fd6d206b4e14c3ee6d45a2ebc701c12cb82eb8b4a1a87",
-   "rubric": "cddaca5c84a6c8132f6f11c61ad7c53664b2574fdce2b12ffd52aef90708b24a"
+   "rubric": "3f0cbe6ebd3a19acc0019f78f86973656e92246c00906617f0c79971d81247ee"
   },
   "mat-hard-1-zakup": {
    "content": "436d9322e5122e713b240a1c10c92fcbfaabddcaac2da9b36db8347fb578936f",
@@ -3944,7 +3944,7 @@
   },
   "mat-obrot": {
    "content": "3a36e22a5f6a66be179a7d273a429b00444dabbc039f58fd7747421ee4efc74b",
-   "rubric": "264bd62d57ea5ba0e418a055d3c2346d9b511c444670c31be12470f41bd368fd"
+   "rubric": "4c488b00e481fc8992d095de64fd71a651cfd2e888b2889201e6816ea4300574"
   },
   "mat-pitagoras": {
    "content": "a7cdf0a42a901a867ae4381941c5e44af916853e84e9f313b684c40dd45dd2b5",
@@ -4768,7 +4768,7 @@
   },
   "pl-u-imieslow-bierny": {
    "content": "c322fdc9e0a64f3b51812aef27e0603e706e0be1d20ad391e3cac34947067710",
-   "rubric": "5415c08c25a2f033355c04727d6cd616d60ba020d16634f9c12fe7edd4dc0ecf"
+   "rubric": "f026b07e689dd666a6917381f1cc2118951d9c1f379f9c272c80a043dbd6e906"
   },
   "pl-u-interpunkcja-przecinek": {
    "content": "f9fb1466d14b836cd99a5cc4be6821cea9da8a24bde62d133293c792b6e3cbd2",
@@ -4864,7 +4864,7 @@
   },
   "prawd-h-niezalezne-nie-rozaczne": {
    "content": "b7462cb8d82af5d0e29924689a33cd237e2128de0ee9769b6fd8080a00b8312a",
-   "rubric": "90b6797cfb3b75c39b06cf1010773c10a1a6449dee02472a054adc2fe835326a"
+   "rubric": "8328d3aaca47a7d9a3e7497e861154a5485665acec5b5c2926fd37889b8088af"
   },
   "prawd-h-sito-paradoks": {
    "content": "c4938a726fc2bad3704060ea299daaece4a60079730ebe6c0e575455a4c02c3e",
@@ -4948,7 +4948,7 @@
   },
   "prob-karty-as": {
    "content": "2c6d84f6c14ce34de4ff2414882328972c7f3e9f7de24cc80b450880de307c1f",
-   "rubric": "1e1527298fbe1007182828716f859848d23e9863a66a347c9d4965b45d1af379"
+   "rubric": "4196d706ed02abe6f53ea7c094ccfa39aedd3a12c55db5e164d0111df1fb2c5b"
   },
   "prob-kostka-suma": {
    "content": "2657ecba2b78407d78d57fa5d82dad2a9dc0c8d728a5f9e3e04352f9a3a4fe32",
@@ -5416,11 +5416,11 @@
   },
   "rozum-procenty": {
    "content": "5a865b6da2c911165429ab406a2a0812c15578b5015de5594c7772bfe8c2b0ff",
-   "rubric": "d288b84b2cf5345e8077c06927551e889b5a6a296439247bde69e30130a9ba21"
+   "rubric": "2ace884b50e6640ef870fb55c093fff961abd99bc28f70b6b276534bfde5ffe0"
   },
   "rozum-pulapka-dwa-pociagi": {
    "content": "3493349de1b8f16f1ad1000089336af8a0d9a695996eaf40fb64213223840375",
-   "rubric": "ec97c8e9d137d91b93691d2c44a6f2057d3e8b94dc5f720cc933b6e0f8286fbd"
+   "rubric": "693f177243d898111b0a40ea5f2c57398dd04c349c63637c7550b6ad6599fd01"
   },
   "rozum-pulapka-ilosc-krokow": {
    "content": "43b97f3b9b5a08da6ccf6587f3b7ab2cb19db1e14e1978f9f8771ba42920e0dd",
@@ -5444,7 +5444,7 @@
   },
   "rozum-u-paradoks-ktory-nie-jest-paradoksem": {
    "content": "d890472f1088c04777b72627a0a0619fb96396427cf277a725e452771b74cb23",
-   "rubric": "49c9dc3d7d3ec3f8e43a4252d8e93e35e43154547baddf1c4901ba70cca298ee"
+   "rubric": "b0325773f4aadbffe4129b79f1d5639b46b32317d6263e24601b115b1a361fd1"
   },
   "rozum-u-relacja-nieprzechodnia": {
    "content": "437315f496edcf5934018af978e9c7245931a1990f8bc9200f2126be275c9979",
@@ -5756,7 +5756,7 @@
   },
   "stat-hard-3-wartosc-oczekiwana": {
    "content": "eb9f252aea46b2210f69bae607e0d983d2d7564e9893b227698037a190af5cef",
-   "rubric": "5de3177e9e33437affb9e69673e40b18fcf98910a5235c1b898dd51a63b5af88"
+   "rubric": "ccb7a3a33aff3f3b3af0008eb0b684442b3886a1b146378d9cf1a10984e207b0"
   },
   "stat-hard-4-rozklad-dwumianowy": {
    "content": "72f09b66e18fa0a54012050d14c5019b12f57b61cda3140322c0aeb33ee05aac",
@@ -6171,7 +6171,7 @@
    "rubric": "df1763a2368554c69d134671296bc430c388c9abf6935e120293b6ccea0c662c"
   },
   "v-top-lcs-python": {
-   "content": "8f5cb166002c6d97902699192a9f35bc46626e51e53c2090adf7ea0a867948c9",
+   "content": "8082e0fda5f897d508b5cbaa46abc641c284b2b1a313986b156aa74b8f80dc35",
    "rubric": "6a56b131fd0b98048bb644adb23b45ce6cba9912ea801971fbb283215bae0560"
   },
   "v-top-lodz-rozum": {
@@ -7008,7 +7008,7 @@
   },
   "xml-u-streaming-bardzo-duzy": {
    "content": "bc126c6dd1b66f6c28a29803a03269e9bf16ee08921beb76767b0af6840e0100",
-   "rubric": "d188be65f04de34589b55a4b82a402554fb7edf5f2c25764a7fea9bd454c916f"
+   "rubric": "0d4a03430a1efdb68c43cd740914ea8660fc9880069e94fb53c2d948b636ac58"
   },
   "xml-u-xxe": {
    "content": "193b92f62b2d9ecdd2e9358d8ad65f8bd70e7589f88d4a7381977e3674a97f66",
@@ -7024,11 +7024,11 @@
   },
   "xml-v-xpath-atrybut-tekst": {
    "content": "84575178ea3f2b69192848ce5fc23ffa3af71628b325fcb6a5142e54e670ecb7",
-   "rubric": "d675de0315cbf4a7181ce6573e1cadc6a70f6ccbc817a7f5840cc235d120489e"
+   "rubric": "ebc4b7ff59c58b69ca96e872ae40bba27ff7157d7e916c69797189e193778cb7"
   },
   "xml-v-xpath-os-pulapka": {
    "content": "f28ee08a5a9393a3631e0d0529db8ad3c0173b62ca2b53fa0110e0ccedf8aaa8",
-   "rubric": "97f76d3ec8fe5b16e5d28f978abd205daf1bdef8e55c5ddefc8d1032915ae6a3"
+   "rubric": "f65d6e8d56fb6bd844f2fb41b68d438a3ae1b48fc03c2c0ba121635efb8623d0"
   },
   "xml-v-xsd-sequence-all": {
    "content": "024e1928241f3938b954aa247e470acf4505754745cf355da7032fe009b339d5",
@@ -7056,7 +7056,7 @@
   },
   "yaml-h-wielolinijkowy-tekst": {
    "content": "bf8cb463076451056c5954d7ab62068c7bdac27d5ff09acf093550fe07a43167",
-   "rubric": "94fcea11305acf645df726c775368218e699b73270c54254ca069820d080a10e"
+   "rubric": "7274fdb616bf5b192ca227d7d81bdc6e6e5834355be896c9ac3a0e62375a3698"
   },
   "yaml-podstawy": {
    "content": "3f5d8f5b9079008984daa83a350db907a297e25063a582b86451be091625c99b",
@@ -7120,7 +7120,7 @@
   },
   "zagadka-falszywa-moneta": {
    "content": "b81112e4d0ba49f76700dfc44f2e47e27d313643875d3759ac5e84ff084cced6",
-   "rubric": "f23c202e9e915e4922d42586eb6ad9a8cde2fc1d34209e96f399fe9439ecb215"
+   "rubric": "60f9325befb64dbbd0a3896e764e3ef0792fe0446c341c928cd44c7c29153264"
   },
   "zagadka-kompas-przeklenstwo": {
    "content": "1de9c481033ef20e7230655f4d125e148171da62639f3db30e738b2a2af409b3",
@@ -7132,7 +7132,7 @@
   },
   "zagadka-slimaki": {
    "content": "6c629880caceac477c65e9ab3fba193a4f4dc81f81afc889675535747a5890e5",
-   "rubric": "b290b332d39c1b46dd316562e621a2e05610dbdf8abec98389e3356931989d58"
+   "rubric": "c9c0dce7140895cd2792df823c8b82e2ffe6004c01fcf54a396efdff8b664e43"
   },
   "zagadka-sprzedawca": {
    "content": "ebd56ef004f628ec1abc76c9230ea2d43ec64e0d98569c6c315261cc7594e0fe",

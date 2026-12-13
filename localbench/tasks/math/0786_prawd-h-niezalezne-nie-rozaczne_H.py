@@ -22,8 +22,69 @@ Poziom H (hard). Plik wygenerowany w podziale P3
 """
 from __future__ import annotations
 
+import re
+from fractions import Fraction
+
+from localbench.answer_fields import presentation_text
 from localbench.tasks import Task, register
-from localbench.tasks._internal.probability_result import probability_with_reason
+from localbench.util import fold_diacritics
+
+_CAP = r'p\s*\(\s*a\s*(?:∩|\^|n|i|and|,)\s*b\s*\)'
+_INTERSECTION = re.compile(r'(?:' + _CAP + r'|czesc\w*\s+wspoln\w*[^=\n]{0,40}?)\s*(=|≈)')
+# Cytat z rozumowania studenta albo wzór z definicji („rozłączne: P(A∩B) = 0”) nie jest wynikiem.
+_QUOTED = re.compile(r'\b(?:student\w*|twierdzi|blednie|zamiast|nie\s+wynosi|rzekomo|zalozyl\w*|rozlaczn\w*|'
+                     r'niezalezn\w*|definicj\w*|gdy|gdyby|jesli|jezeli|wtedy|oznacza\w*|wymaga\w*)\b[^.;\n]{0,40}$')
+_FRACTION = re.compile(r'\s*(\d+)\s*/\s*(\d+)(?!\s*[·*x×/\d])|\s*(\d+(?:[.,]\d+)?)(?!\s*[·*x×/\d])')
+_ERROR = re.compile(r'(?:wzor\w*|iloczyn\w*|mnozeni\w*|' + r'p\s*\(\s*a\s*\)\s*[·*x×]?\s*p\s*\(\s*b\s*\)|1/2\s*[·*x×]\s*1/2)'
+                    r'[^.;\n]{0,90}(?:tylko|jedynie|wylacznie|zaklada\w*|wymaga\w*|dla|gdy)[^.;\n]{0,40}niezalezn\w*|'
+                    r'1/3\s*(?:≠|!=|=/=|nie\s+(?:jest\s+)?rown\w*|,?\s*a\s+nie)\s*1/4|\b(?:sa|jest)\s+zalezn\w*|'
+                    r'\bnie\s+sa\s+(?:\w+\s+)?(?:ani\s+)?(?:rozlaczn\w*\s*,?\s*ani\s+)?niezalezn\w*|\bmyl\w*\s+(?:niezaleznosc|rozlacznosc)\w*')
+_NOT_DISJOINT = re.compile(r'\bnie\s+(?:sa\s+|jest\s+)?(?:\w+\s+)?(?:ani\s+)?rozlaczn\w*|\bmoga\s+zajsc\s+(?:jednoczesnie|razem|naraz)|'
+                           r'\bwspoln\w*\s+wynik\w*|\bniepust\w*|\bnie\s+jest\s+(?:pust\w*|zbiorem\s+pustym)')
+_IS_DISJOINT = re.compile(r'(?<!\bnie )\b(?:sa|jest)\s+rozlaczn\w*')
+_DISJOINT_DEF = re.compile(r'rozlaczn\w*[^.;\n]{0,80}(?:pust\w*|nie\s+moga\s+(?:zajsc|wystapic)|wyklucz\w*|'
+                           r'=\s*0\b|zadnych\s+wspolnych|brak\w*\s+wspolnych)|(?:pust\w*|nie\s+moga\s+zajsc)[^.;\n]{0,60}rozlaczn\w*')
+_INDEPENDENT_DEF = re.compile(r'niezalezn\w*[^.;\n]{0,80}(?:p\s*\(\s*a\s*\)\s*[·*x×]?\s*p\s*\(\s*b\s*\)|iloczyn\w*|'
+                              r'nie\s+wplywa\w*|nie\s+zmienia\w*|wplyw\w*)|(?:p\s*\(\s*a\s*\)\s*[·*x×]?\s*p\s*\(\s*b\s*\)|'
+                              r'iloczyn\w*)[^.;\n]{0,80}niezalezn\w*')
+_SAME = re.compile(r'\bto\s+(?:to\s+)?samo\b|\boznacza\w*\s+to\s+samo\b|\bsynonim\w*')
+
+
+def _value(segment: str) -> Fraction | None:
+    match = _FRACTION.match(segment)
+    if not match:
+        return None
+    if match.group(1):
+        return Fraction(int(match.group(1)), int(match.group(2))) if int(match.group(2)) else None
+    return Fraction(match.group(3).replace(',', '.'))
+
+
+def _disjoint_vs_independent(text: str, _ref: str = '') -> tuple[float, str]:
+    """Wynik P(A ∩ B) = 1/3 (0,5) oraz po 1/6: błąd w użyciu iloczynu (wzór tylko dla niezależnych,
+    1/3 ≠ 1/4), zdarzenia nie są rozłączne, definicje rozłączności i niezależności."""
+    body = fold_diacritics(presentation_text(text)).casefold().replace('−', '-')
+    # LaTeX (\cap, \varnothing, \cdot) i nagłówek z dwukropkiem nad wzorem w następnej linii.
+    for tex, plain in ((r'\cap', '∩'), (r'\varnothing', '∅'), (r'\emptyset', '∅'), (r'\cdot', '·'), (r'\neq', '≠')):
+        body = body.replace(tex, plain)
+    body = re.sub(r':[ \t]*\n+\s*', ': ', body)
+    values = []
+    for match in _INTERSECTION.finditer(body):
+        if _QUOTED.search(body[max(0, match.start() - 50):match.start()]):
+            continue
+        chain = re.split(r'≠|!=|\.(?!\d)|;', body[match.end():].split('\n', 1)[0])[0]
+        # P(A∩B) = 0 to wzór z definicji rozłączności, nie wynik dla tych zdarzeń.
+        values += [v for v in map(_value, re.split(r'=|≈', chain)) if v is not None and v != 0]
+    result = bool(values) and all(v == Fraction(1, 3) for v in values)
+    sentences = [s for s in re.split(r'(?<=[.!?])\s+|\n+', body) if s.strip()]
+    parts = {
+        'P(A∩B) = 1/3': result,
+        'błąd: iloczyn tylko dla niezależnych': bool(_ERROR.search(body)),
+        'nie są rozłączne': bool(_NOT_DISJOINT.search(body)) and not _IS_DISJOINT.search(body),
+        'definicje': (any(_DISJOINT_DEF.search(s) for s in sentences) and any(_INDEPENDENT_DEF.search(s) for s in sentences)
+                      and not _SAME.search(body)),
+    }
+    score = 0.5 * parts['P(A∩B) = 1/3'] + sum(v for k, v in parts.items() if k != 'P(A∩B) = 1/3') / 6
+    return score, ', '.join(f'{k}: {"tak" if v else "nie"}' for k, v in parts.items())
 
 _T: list[Task] = [
     Task(key="prawd-h-niezalezne-nie-rozaczne", domain="prawdopodobienstwo",
@@ -36,12 +97,7 @@ _T: list[Task] = [
                  "Gdzie jest błąd i czym różni się „rozłączne” od „niezależne”?"
              ),
              max_tokens=900,
-             evaluator=probability_with_reason(1, 3, [
-                 ["{4, 6}", "4, 6", "4 i 6", "czwórk", "czwork"],
-                 ["rozłączn", "rozlaczn", "wykluczaj"],
-                 ["jednocześnie", "jednoczesn", "naraz", "oba naraz", "łącznie", "lacznie"],
-                 ["pustym", "zbiorem pustym", "pusty", "zero"],
-             ]),
+             evaluator=_disjoint_vs_independent,
              solution=(
                  "Błąd jest w pierwszym kroku: P(A ∩ B) NIE wynosi 1/2 · 1/2 — ten wzór wolno "
                  "stosować tylko wtedy, gdy zdarzenia są NIEZALEŻNE, a student właśnie z niego "

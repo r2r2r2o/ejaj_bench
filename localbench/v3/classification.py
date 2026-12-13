@@ -65,6 +65,8 @@ _TEXT_RUBRIC_KEYS = frozenset({
     'edge-sznurek',
     'json-h-duplikaty-kluczy',
     'yaml-u-wiele-dokumentow',
+    'yaml-h-wielolinijkowy-tekst', 'rozum-u-paradoks-ktory-nie-jest-paradoksem', 'pl-u-imieslow-bierny',
+    'mat-h-spread-walutowy', 'prawd-h-niezalezne-nie-rozaczne',
 })
 
 # Po ręcznym osądzeniu promptu i wzorca: te zadania mają rozstrzygalne,

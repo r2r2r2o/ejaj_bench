@@ -103,3 +103,5 @@ Table status: `sprawdzony; poprawiono rubrykę` / `rozszerzono próby wykonawcze
 - Running pytest on the Windows host, or accepting skipped exec tests.
 - Letting a verifier kind drift because a grader gained or lost attributes.
 - Deciding exhausted quotas or near duplicates without the user.
+- Changing a shared grader (`number_is`, `prob_set`, `has_num`) in place: every task using it changes. Wrap it per task; for single-number answers use `localbench/tasks/_internal/single_answer.py`, and copy the attributes the old evaluator had (`params`, `expected`, `kind`).
+- Stem regexes that miss Polish inflection or match inside words: `kierunk\w*` misses „kierunek”, `przeslank\w*` misses „przesłance”, `(?<!nie )` also fires after „linie ”. Use `(?<!\bnie )` and check each stem against the reference and the Qwen answer.

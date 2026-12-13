@@ -22,23 +22,42 @@ Poziom U (ultra hard). Plik wygenerowany w podziale P3
 """
 from __future__ import annotations
 
+import re
+
+from localbench.answer_fields import presentation_text
 from localbench.tasks import Task, register
-from localbench.tasks._internal.answer_fields import answer_fields
 from localbench.util import fold_diacritics
 
+# Pole to etykieta na początku linii (albo po przecinku/średniku) i pierwszy wyraz wartości;
+# dopisek w nawiasie lub kropka nie zmieniają wartości, alternatywa („F lub P”) ją unieważnia.
+_FIELD = re.compile(r'(?:^|[,;|])[ \t>*•-]*(dla\s+p|dla\s+f|liczba\s+zgodnych\s+przypisan)\s*[:=]'
+                    r'[ \t]*([^\n,;|]*)', re.M)
+_ALTERNATIVE = re.compile(r'\b(?:lub|albo|czy|or|ewentualnie)\b|/')
+_TRUTH = {'p': True, '1': True, 'prawda': True, 'prawdziwa': True, 'prawdziwe': True, 'true': True,
+          'f': False, '0': False, 'falsz': False, 'falszywa': False, 'falszywe': False, 'false': False}
+_COUNTS = {'0': 0, 'zero': 0, '1': 1, 'jeden': 1, 'jedno': 1, '2': 2, 'dwa': 2, 'oba': 2}
+
+
+def _value(raw: str, table: dict):
+    raw = raw.strip()
+    if _ALTERNATIVE.search(raw):
+        return None
+    word = re.match(r'[a-z0-9]+', raw)
+    return table.get(word.group(0)) if word else None
+
+
 def _liar_assignments(text: str, reference: str = '') -> tuple[float, str]:
-    count = 'liczba zgodnych przypisan'
-    allowed = {'dla p': ('f', '0', 'falsz'), 'dla f': ('p', '1', 'prawda'), count: ('0', 'zero')}
-    fields = answer_fields(text, tuple(allowed))
-    if fields is None:
-        return 0.0, 'niepoprawny układ pól'
-    valid = {key: fold_diacritics(value.casefold()) in allowed[key] for key, value in fields.items()}
-    cases = sum(valid.get(key, False) for key in ('dla p', 'dla f'))
-    has_count = valid.get(count, False)
-    score = 0.25 * cases + 0.5 * has_count
-    if not all(valid.values()):
-        score = min(score, 0.5)
-    return score, f'poprawne przypadki={cases}/2 | liczba zgodnych przypisań={has_count}'
+    """Każdy przypadek po 0,25; liczba 0 za 0,5, ale tylko gdy wynika z obu poprawnych przypadków."""
+    body = fold_diacritics(presentation_text(text)).casefold()
+    fields: dict[str, set] = {}
+    for label, raw in _FIELD.findall(body):
+        table = _COUNTS if label.startswith('liczba') else _TRUTH
+        fields.setdefault(re.sub(r'\s+', ' ', label), set()).add(_value(raw, table))
+    # Pole podane kilka razy z różnymi wartościami (poprawka, sprzeczność) się nie liczy.
+    value = {label: next(iter(values)) if len(values) == 1 else None for label, values in fields.items()}
+    cases = (value.get('dla p') is False) + (value.get('dla f') is True)
+    has_count = cases == 2 and value.get('liczba zgodnych przypisan') == 0
+    return 0.25 * cases + 0.5 * has_count, f'poprawne przypadki={cases}/2 | liczba zgodnych przypisań={has_count}'
 
 _T: list[Task] = [
     Task(key="logika-u-zdanie-o-sobie", domain="logika",

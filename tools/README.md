@@ -43,7 +43,7 @@ Brak narzędzia w `validate_tasks.py` jest analogicznie raportowany jako
 (CONTENT/RUBRIC/SET). Rejestrację zadań, regenerację manifestów i weryfikację
 opisuje [Rozwój i weryfikacja](../README.md#rozwój-i-weryfikacja).
 
-`tools/dobor_rozszerzenia_rdzenia.py` odtwarza dobór partii kart rozszerzenia `core-v1` (`docs/rozszerzenie-core-v1-*.md`): `--sprawdz` porównuje każdą partię z `PARTIE` z jej dokumentem, `--nastepna N` proponuje kolejną partię po N kart na grupę. Wymaga lokalnych `results/bench-20261211-155835.json` i `results/runspec-9e0a390d7cb4.json`; nie czyta treści odpowiedzi ani ocen. Gdy kwota grupy jest wyczerpana, wypisuje `UWAGA` zamiast cicho uzupełniać partię; jedynie brak zadań `sql` w grupie Wykonanie uzupełniają kolejne zadania `code`.
+`tools/dobor_rozszerzenia_rdzenia.py` odtwarza dobór partii kart rozszerzenia `core-v1` (`docs/rozszerzenie-core-v1-*.md`): `--sprawdz` porównuje każdą partię z `PARTIE` z jej dokumentem, `--nastepna N` proponuje kolejną partię po N kart na grupę. Wymaga lokalnych `results/bench-20261211-155835.json` i `results/runspec-9e0a390d7cb4.json`; nie czyta treści odpowiedzi ani ocen. Brak zadań `sql` w grupie Wykonanie uzupełniają kolejne zadania `code`, a miejsca wyczerpanej grupy przechodzą po jednym na grupy z zapasem; każdą taką zmianę narzędzie zgłasza jako `UWAGA`, którą trzeba opisać w dokumencie partii.
 
 ## D. Środowisko / mock-serwery / uruchamianie
 

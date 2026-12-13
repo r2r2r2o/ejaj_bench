@@ -35,7 +35,10 @@ _T: list[Task] = [
              ),
              max_tokens=600,
              kind="code",
-             test_code="\nassert lcs('', 'abc') == 0\nassert lcs('abc', 'abc') == 3\nassert lcs('abcde', 'ace') == 3\nassert lcs('abc', 'def') == 0\nassert lcs('aaaa', 'aa') == 2\nassert lcs('AGGTAB', 'GXTXAYB') == 4\n",
+             test_code="\nassert lcs('', 'abc') == 0\nassert lcs('abc', 'abc') == 3\nassert lcs('abcde', 'ace') == 3\nassert lcs('abc', 'def') == 0\nassert lcs('aaaa', 'aa') == 2\nassert lcs('AGGTAB', 'GXTXAYB') == 4\n"
+                       # kolejność znaków ma znaczenie; dłuższe napisy odrzucają rekurencję wykładniczą
+                       "assert lcs('abc', 'cba') == 1\nassert lcs('XMJYAUZ', 'MZJAWXU') == 4\n"
+                       "assert lcs('ab' * 150, 'ba' * 150) == 299\nassert lcs('abcd' * 60, 'dcba' * 60) == 119\n",
              expected_stdout=["4"],
              tags=["code"],
              expect="""```python

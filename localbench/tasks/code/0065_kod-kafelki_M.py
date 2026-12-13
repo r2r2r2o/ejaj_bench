@@ -41,7 +41,10 @@ def _test():
     assert min_cost([10, 15, 20]) == 15, min_cost([10, 15, 20])
     assert min_cost([1, 100, 1, 1, 1, 100, 1, 1, 100, 1]) == 6, min_cost([1, 100, 1, 1, 1, 100, 1, 1, 100, 1])
     assert min_cost([0, 0]) == 0
-    assert min_cost([5]) == 5
+    # Asymetryczne: start z 1, ostatni skok z n-2, pojedyncze kroki w środku.
+    assert min_cost([7, 1, 1, 9, 1]) == 3, min_cost([7, 1, 1, 9, 1])
+    assert min_cost([1, 5, 5, 1, 50, 1]) == 7, min_cost([1, 5, 5, 1, 50, 1])
+    assert min_cost([3, 2, 4, 1, 8, 2, 2]) == 5, min_cost([3, 2, 4, 1, 8, 2, 2])
     print('PASS')
 
 _test()

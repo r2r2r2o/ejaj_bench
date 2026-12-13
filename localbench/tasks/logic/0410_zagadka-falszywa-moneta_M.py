@@ -23,6 +23,7 @@ Poziom M (middle). Plik wygenerowany w podziale P3
 from __future__ import annotations
 
 from localbench.tasks import number_is, Task, register
+from localbench.tasks._internal.single_answer import single_answer
 
 _T: list[Task] = [
     Task(
@@ -33,7 +34,7 @@ _T: list[Task] = [
             "Jaka jest MINIMALNA liczba ważeń gwarantująca znalezienie fałszywej monety? Format: `Ważenia: <liczba>`."
         ),
         max_tokens=400,
-        evaluator=number_is(2),
+        evaluator=single_answer(number_is(2)),
         expect="2 (3 grupy po 3 — trójkowe dzielenie)",
     )
 ]

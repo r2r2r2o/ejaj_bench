@@ -22,7 +22,19 @@ Poziom V (very hard). Plik wygenerowany w podziale P3
 """
 from __future__ import annotations
 
+import re
+
 from localbench.tasks import number_is, Task, register
+from localbench.tasks._internal.single_answer import single_answer
+
+# „Strata 1,67 zł” / „tracisz średnio 1,67 zł” to wygrana netto −1,67 zł.
+_LOSS = re.compile(r'\b((?:strat[aąy]|tracisz|traci(?:my|sz)?)\s*(?:średnio\s*|wynosi\s*|to\s*|około\s*|ok\.\s*|~\s*|≈\s*)*)'
+                   r'(?=\d)', re.I)
+
+
+def _signed_loss(text: str) -> str:
+    return _LOSS.sub(r'\1-', text)
+
 
 _T: list[Task] = [
     Task(key="stat-hard-3-wartosc-oczekiwana", domain="statystyka", level=5,
@@ -31,7 +43,7 @@ _T: list[Task] = [
                      "w pozostałych przypadkach. Jaka jest oczekiwana wygrana netto na jedną grę "
                      "(w złotych, może być ujemna)?"),
              max_tokens=450,
-             evaluator=number_is(-1.6666667, tol=0.05),
+             evaluator=single_answer(number_is(-1.6666667, tol=0.05), normalize=_signed_loss),
              expect="−1,67 zł. Wartość oczekiwana wypłaty: (1/6)·50 = 8,33 zł. Koszt 10 zł, więc "
                     "netto 8,33 − 10 = −1,67 zł. Pułapka: myślenie „50 zł to dużo” bez ważenia "
                     "prawdopodobieństwem.",

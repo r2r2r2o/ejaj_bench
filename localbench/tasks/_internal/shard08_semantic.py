@@ -142,16 +142,41 @@ def xml_tree_binding(evaluator):
     return evaluate
 
 
+# Karta 119 core-v1: każda część musi być zaleceniem w zdaniu (nie sałatką ani zaprzeczeniem).
+_STREAM=re.compile(r'\b(?:sax|stax|iterparse|xmlreader|xmlpullparser|pull\s*parser\w*|strumieniow\w*|parser\w*\s+zdarzeniow\w*)')
+_STREAM_VERB=re.compile(r'\b(?:uzyj\w*|uzywaj|uzyc|czytaj|czytac|parsuj\w*|parsowac|stosuj|zastosuj|wybierz|przetwarzaj\w*|'
+                        r'korzystaj|skorzystaj|przechodz\w*|wczytuj\w*\s+strumieniow\w*|use|read|parse)\b')
+_NEGATED=re.compile(r'\b(?:nie\s+(?:uzywaj|stosuj|korzystaj|wybieraj)\w*|bez|ani)\b[^.;,\n]{0,30}$')
+_AGGREGATE=re.compile(r'\b(?:agregat\w*|sum\w*|licz\w*|srednia|zlicz\w*|count\w*|total)\b')
+_INCREMENTAL=re.compile(r'\b(?:przyrostow\w*|na\s+biezaco|w\s+locie|akumul\w*|aktualizuj\w*|dodawaj|zwiekszaj|running|'
+                        r'kumulatywn\w*|po\s+kazdym\s+rekordzie)')
+_NOT_ALL=re.compile(r'\bnie\s+(?:wczyt|laduj|zaladow|trzym|gromadz|zatrzym|przechowuj|buduj|zbieraj)\w*|'
+                    r'\bbez\s+(?:wczyt|gromadz|ladowa|budowa)\w*|\b(?:zamiast|nie)\s+(?:dom|drzew\w*)\b')
+_DETACH=re.compile(r'odlacz|\bremove\b|usun\w*\s+(?:go\s+|je\s+)?(?:rekord|element|z\s+rodzica|od\s+rodzica)|'
+                   r'wyczysc\w*\s+korzen|root\.clear|getparent|del\s+\w+\[')
+_RELEASE=re.compile(r'\bclear\b|wyczysc\w*|zwalni\w*|\bfree\b|odlacz|\bremove\b')
+_PITFALL=re.compile(r'przestrzen\w*\s+nazw|namespace|kodowan\w*|encoding|\bbom\b|encj\w*|\bxxe\b|entit\w*|'
+                    r'clear\(?\)?[^.;\n]{0,60}(?:nie\s+wystarcz|zostaj|rosn)|pamiec\w*[^.;\n]{0,30}rosn\w*|rosn\w*\s+drzew\w*')
+_PITFALL_CUE=re.compile(r'\b(?:uwaga|uwazaj|pulapk\w*|bled\w*|blad\w*|latwo|ryzyk\w*|problem\w*|pamietaj|obsluz\w*|'
+                        r'uwzglednij\w*|sprawdz\w*|bezpieczn\w*|zabezpiecz\w*|wylacz\w*|ustaw\w*)')
+_FULL_LOAD=re.compile(r'(?<!\bnie )\b(?:wczytaj|zaladuj|laduj|parsuj)\w*\s+(?:caly|cal\w*)\s+(?:plik|dokument)\w*'
+                      r'(?:[^.;\n]{0,25}\b(?:do\s+)?(?:dom|pamieci))?')
+
+
 def streaming_xml(text,reference=''):
     s=fold_diacritics(text or '').lower()
-    flags=[bool(re.search(r'sax|stax|iterparse',s)),bool(re.search(r'strumien|zdarzen|iterparse',s)),
-           bool(re.search(r'agregat|sum|licznik|przyrostow',s)),
-           bool(re.search(r'nie\s+(?:wczyt|trzym|gromadz|zatrzym)|bez\s+(?:wczyt|gromadz)',s)),
-           bool(re.search(r'przestrzen|namespace|kodowan|encj|pamiec',s))]
-    if 'iterparse' in s and not re.search(r'sax|stax',s):
-        flags.append(bool(re.search(r'odlacz|remove|usun\w*\s+(?:rekord|element)|wyczysc\w*\s+korzen|root\.clear',s)))
+    if _FULL_LOAD.search(s):
+        return 0.,'zaleca wczytanie całego pliku'
+    sentences=[x for x in re.split(r'[.!?;\n]+',s) if x.strip()]
+    def asserted(pattern,sentence):
+        return any(not _NEGATED.search(sentence[max(0,m.start()-40):m.start()]) for m in pattern.finditer(sentence))
+    iterparse_only='iterparse' in s and not re.search(r'\bsax\b|\bstax\b|xmlreader',s)
+    flags=[any(_STREAM_VERB.search(x) and asserted(_STREAM,x) for x in sentences),
+           any(_AGGREGATE.search(x) and _INCREMENTAL.search(x) for x in sentences),
+           bool(_DETACH.search(s)) if iterparse_only else bool(_NOT_ALL.search(s) or _RELEASE.search(s)),
+           any(_PITFALL_CUE.search(x) and _PITFALL.search(x) for x in sentences)]
     v=sum(flags)/len(flags)
-    return v,f'ograniczona kontrola metod streaming XML {flags}'
+    return v,f'strumień, agregat przyrostowy, pamięć, pułapka: {flags}'
 streaming_xml.requires=[['SAX','StAX'],['strumieniowo'],['agregat','przyrostowo'],['nie zatrzymuj'],['odłącz','wyczyść'],['przestrzenie nazw','kodowanie']]
 
 
@@ -297,8 +322,6 @@ RUBRICS={
  'wiedza-h-daty-porzadek':make([[r'druk'],[r'1440'],[r'1453'],[r'1492'],[r'1789'],[r'\b13\b|okolo\s+13'],[r'xv'],[r'xviii']]),
  'wiedza-u-fizyka-szacowanie':make([[r'objetosc|\bv\s*='],[r'\bl\s*[·*×]\s*w\s*[·*×]\s*h|iloczyn|mnoz'],[r'1000'],[r'litr'],[r'ton'],[r'gestosc|kg/m'],[r'prostopadloscian|bez\s+podanych|nie\s+da\s+sie\s+wyznaczyc|lwh\s+ton']],
   [r'(?:wynosi|miesci)\s+(?:dokladnie\s+)?500\s+ton']),
- 'xml-v-xpath-os-pulapka':make([[r'jeden|\b1\b'],[r'item'],[r'dowoln\w*\s+glebok|dowoln\w*\s+poziom|descendant'],[r'sciezk'],[r'indeks'],[r'zalez|moz|optymaliz']]),
- 'xml-v-xpath-atrybut-tekst':make([[r'atrybut'],[r'bezposredni'],[r'tekst'],[r'pod.element|potom'],[r'brak|pust'],[r'bial\w*\s+znak|wciec']]),
  # Invariant <0.5 dla promptu (2026-11-24): grupa 7 strąca prompt do 3/7.
  'xml-v-xinclude':make([[r'xinclude|xi:include'],[r'przetwarzan|procesor'],[r'walidac|schemat'],[r'href|sciezk|base'],[r'fallback'],[r'blad|fataln'],[r'podstawian|podstawia|rozwini|expand']]),
  'xml-h-cdata-a-encje':make([[r'&lt;'],[r'&amp;'],[r'<!\[cdata\['],[r'\]\]>'],[r'tekst|doslown|surow']]),

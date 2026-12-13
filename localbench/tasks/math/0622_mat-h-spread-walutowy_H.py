@@ -22,8 +22,46 @@ Poziom H (hard). Plik wygenerowany w podziale P3
 """
 from __future__ import annotations
 
+import re
+
+from localbench.answer_fields import presentation_text
 from localbench.tasks import Task, register
-from localbench.static_eval import must_have
+from localbench.util import fold_diacritics
+
+_NUM = r'(\d+(?:[.,]\d+)?)'
+_PLN = re.compile(r'(?<![\d.,/])' + _NUM + r'\s*(?:zl\b|pln\b|zlotych\b|zlote\b)')
+_PERCENT = re.compile(r'(?<![\d.,/])' + _NUM + r'\s*(?:%|procent\w*)')
+# Dane i wyniki pośrednie: kwota, kursy, kwota po wymianie, euro.
+_GIVEN_PLN = {1000.0, 3.9, 4.1, 951.22, 951.2, 951.0}
+_APPROX = re.compile(r'(?:okolo|ok\.|~|≈|prawie|niemal)\s*$')
+_ALTERNATIVE = re.compile(r'^\s*(?:\w+\s*)?(?:lub|albo|or|ewentualnie)\b')
+
+
+def _value(match: re.Match) -> float:
+    return float(match.group(1).replace(',', '.'))
+
+
+def _spread_loss(text: str, _ref: str = '') -> tuple[float, str]:
+    """Dwie części po 0,5: strata 48,78 zł i 4,88% kwoty. Rozstrzyga ostatnia podana kwota
+    w złotych (poza danymi i wynikami pośrednimi) i ostatni procent; alternatywa przy niej daje 0."""
+    body = fold_diacritics(presentation_text(text)).casefold().replace('−', '-')
+    amounts = [m for m in _PLN.finditer(body) if _value(m) not in _GIVEN_PLN]
+    percents = [m for m in _PERCENT.finditer(body) if _value(m) != 100.0]
+
+    def ok(found, target: float, tol: float, coarse: float | None = None) -> bool:
+        if not found:
+            return False
+        last = found[-1]
+        if _ALTERNATIVE.search(body[last.end():last.end() + 20]) or re.search(
+                r'(?:lub|albo|or)\s*$', body[max(0, last.start() - 12):last.start()]):
+            return False
+        value = _value(last)
+        if abs(value - target) <= tol:
+            return True
+        return coarse is not None and value == coarse and bool(_APPROX.search(body[max(0, last.start() - 12):last.start()]))
+
+    parts = {'strata 48,78 zł': ok(amounts, 48.78, 0.03, coarse=49.0), 'strata 4,88%': ok(percents, 4.878, 0.03)}
+    return sum(parts.values()) / 2, ', '.join(f'{k}: {"tak" if v else "nie"}' for k, v in parts.items())
 
 _T: list[Task] = [
     Task(key="mat-h-spread-walutowy", domain="matematyka",
@@ -36,10 +74,7 @@ _T: list[Task] = [
                  "Ile złotych naprawdę stracił klient i jaki to procent?"
              ),
              max_tokens=850,
-             evaluator=must_have([
-                 ["48,78", "48.78", "48,8", "około 49", "okolo 49", "49 zł"],
-                 ["4,88", "4.88", "4,9", "4,87"],
-             ]),
+             evaluator=_spread_loss,
              solution=(
                  "Klient kupuje 1000 / 4,10 ≈ 243,90 euro. Następnie sprzedaje je "
                  "za 1000 × 3,90 / 4,10 ≈ 951,22 zł. Strata wynosi 48,78 zł, "
