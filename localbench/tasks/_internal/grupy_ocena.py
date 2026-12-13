@@ -20,13 +20,13 @@ GRUPY_OCENA = {
     # -- partia 3: próg testu 0,5 (część zadań miała 0,50–0,60 na prompcie) --------
     'azure-pulapka-klucz-w-kodzie': [['ewentualnie konfiguracja aplikacji z referencją do Key Vault'], ['Sekret w kodzie trafia do repozytorium i historii gita'], ['Azure Key Vault + Managed Identity']],
     'basic-llm-definicja': [['z wieloma parametrami, trenowana na przewidywanie kolejnego tokenu w tekście'], ['Duży model językowy']],
-    'basic-sortowanie': [['kolejność: 2, 3, 7, 9, 14']],
+    # Karta 77 rozszerzenia core-v1: basic-sortowanie ma własny _order.
     'basic-token': [['„programowanie” może być 2-3 tokenami'], ['Token to fragment tekstu'], ['słowo lub część słowa']],
     'cli-jq': [["jq -r '[.[] | select"], ['| reverse[] | "\\']],
     'cmd-petla': [['%%~nxf'], ['%%~zf']],
     # F0458: wpis usunięty — crypto-rot13 ma dedykowany _rot13 (szyfrogram
     # case-sensitive + wyjaśnienie); stare grupy nie sprawdzały szyfrogramu.
-    'edge-sznurek': [['kawałki: 10'], ['cięcia: 9']],
+    # Karta 92 rozszerzenia core-v1: edge-sznurek ma własny _rope.
     'edge-trzy-przelaczniki': [['nie świeci, ale ciepła → pierwszy'], ['Włącz pierwszy na kilka minut'], ['wyłącz go i włącz drugi']],
     'gh-znajdz-mechanizm-retry': [["gh search code 'Retry' --repo psf/requests"], ['urllib3 Retry, max_retries w HTTPAdapter']],
     'grpc-pulapka-http1': [['trzeba ustawić `listen 443 ssl http2` / `grpc_pass` i zadbać o TLS'], ['Przeglądarki wymagają TLS do HTTP/2 dla gRPC-web'], ['Nginx domyślnie proxuje HTTP/1.1']],

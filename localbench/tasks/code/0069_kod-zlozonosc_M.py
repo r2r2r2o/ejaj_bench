@@ -40,6 +40,19 @@ def _test():
     assert pair_sum([2, 2], 4) is True
     assert pair_sum([], 0) is False
     assert pair_sum([1], 2) is False
+    # Para nie musi sąsiadować; jeden indeks nie tworzy pary; liczby i cel ujemne.
+    assert pair_sum([1, 5, 2], 3) is True
+    assert pair_sum([5, 1, 9, 4], 9) is True
+    assert pair_sum([3], 6) is False
+    assert pair_sum([3, 4], 6) is False
+    assert pair_sum([0], 0) is False
+    assert pair_sum([0, 0], 0) is True
+    assert pair_sum([-3, 8, 10], 5) is True
+    assert pair_sum([-1, -2, 7], -3) is True
+    assert pair_sum([4, 6, 1], 2) is False
+    far = _rpc_tracked_list(list(range(120)))
+    assert pair_sum(far, 118) is True
+    assert far.reads <= 8 * 120
     # Zdalny obiekt pozwala mierzyć odczyty tam, gdzie działa kod kandydata.
     values = _rpc_tracked_list(list(range(120)))
     assert pair_sum(values, -1) is False

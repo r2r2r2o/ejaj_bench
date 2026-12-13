@@ -484,7 +484,9 @@ def polish_spelling(text, _=''):
 
 
 def polish_proofread(text,_=''):
- s=(text or '').strip().casefold().strip(' \t\r\n\"\'„”')
+ # Karta 83 core-v1: pogrubienie, backticki, cudzysłów i etykieta to opakowanie, nie treść.
+ s=presentation_text(text).replace('*','').casefold().strip(' \t\r\n\"\'„”«»')
+ s=re.sub(r'^(?:poprawione\s+zdanie|poprawna\s+wersja|poprawnie|odpowiedź)\s*:\s*','',s).strip(' \t\r\n\"\'„”«»')
  ok=bool(re.fullmatch(r'wczoraj\s+poszedłem\s+do\s+sklepu\s+i\s+kupiłem\s+pięć\s+jabłek[.!]?',s))
  return (1.,'poprawne zdanie') if ok else (0.,'popraw zdanie z zachowaniem treści')
 

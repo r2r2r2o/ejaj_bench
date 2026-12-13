@@ -22,7 +22,27 @@ Poziom V (very hard). Plik wygenerowany w podziale P3
 """
 from __future__ import annotations
 
+import re
+
+from localbench.answer_fields import presentation_text
 from localbench.tasks import number_is, Task, register
+from localbench.util import fold_diacritics
+
+_BASE = number_is(3600)
+# Liczba przy etykiecie z dopisaną alternatywą („3600 lub 7200”) nie jest wynikiem.
+_ALTERNATIVE = re.compile(r'\bukladow\s*[:=]\s*\d[\d\s.,]*?(?:\s*\(?\s*|\s*,\s*)'
+                          r'(?:lub|albo|czy|ewentualnie|or)\s+\d')
+
+
+def _seating(text: str, ref: str = '') -> tuple[float, str]:
+    """`Układów: 3600` jak `number_is`, ale bez alternatywnego wyniku przy etykiecie."""
+    body = fold_diacritics(presentation_text(text)).casefold()
+    if _ALTERNATIVE.search(body):
+        return 0.0, 'alternatywa przy etykiecie `Układów:`'
+    return _BASE(text, ref)
+
+
+_seating.params = _BASE.params  # type: ignore[attr-defined]  # register() wiąże etykietę
 
 _T: list[Task] = [
     Task(key="v-top-kombinatoryka-stol", domain="matematyka", level=5,
@@ -33,7 +53,7 @@ _T: list[Task] = [
                  "Format: `Układów: <liczba>`"
              ),
              max_tokens=700,
-             evaluator=number_is(3600),
+             evaluator=_seating,
              expect="3600. Wszystkich ustawień przy okrągłym stole jest (8−1)! = 5040. "
                     "Zakazanych (te dwie obok siebie): sklejamy je w parę — (7−1)! · 2 = 1440. "
                     "Zostaje 5040 − 1440 = 3600.",

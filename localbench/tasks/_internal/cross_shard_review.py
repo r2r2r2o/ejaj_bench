@@ -32,10 +32,25 @@ def avl(text,reference=''):
     return (1.0 if ok else 0.0),f'korzen={root} rotacja={rotation}'
 
 def ages(text,reference=''):
-    b=_body(text)
-    first=re.findall(r'\bnajstarsz\w*\s*:\s*([a-z]+)',b);last=re.findall(r'\bnajmlodsz\w*\s*:\s*([a-z]+)',b)
-    labeled=first==['celina'] and last==['dominik'];short=bool(re.fullmatch(r'\s*celina\s*/\s*dominik\s*[.!]?\s*',b))
-    return (1.0 if labeled or short else 0.0),f'najstarszy={first} najmlodszy={last}'
+    # Karta 97 rozszerzenia core-v1: po 0,5 za pole; rozstrzyga ostatnia deklaracja,
+    # alternatywa zeruje pole; skrót „Celina / Dominik” to wzorzec zadania.
+    from localbench.answer_fields import presentation_text
+    b=fold_diacritics(presentation_text(text or '')).casefold()
+    if re.fullmatch(r'\s*celina\s*/\s*dominik\s*[.!]?\s*',b):
+        return 1.0,'skrót wzorca: celina / dominik'
+    score,notes=0.0,[]
+    for label,expected in (('najstarsz','celina'),('najmlodsz','dominik')):
+        found=list(re.finditer(rf'\b{label}\w*\s*[:=]\s*([a-z]+)',b))
+        if not found:
+            notes.append(f'{label}=brak');continue
+        last=found[-1]
+        if re.match(r'\s*\)?\s*(?:lub|albo|czy|ewentualnie|or|/)\s*[a-z]',b[last.end():]):
+            notes.append(f'{label}=alternatywa')
+        elif last.group(1)==expected:
+            score+=0.5;notes.append(f'{label}={expected}')
+        else:
+            notes.append(f'{label}={last.group(1)}')
+    return score,' '.join(notes)
 
 def spring(text,reference=''):
     b=_body(text);value=bool(re.search(r'(?<![\d.,])1(?:[.,]0+)?\s*(?:j\b|dzul\w*\b)',b))

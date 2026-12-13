@@ -49,6 +49,14 @@ def _test():
     assert median([]) is None
     assert median([7]) == 7
     assert median([10, 2, 8, 4]) == 6
+    # Mediana, nie średnia: zestawy asymetryczne.
+    assert median([1, 2, 100]) == 2
+    assert median([1, 2, 3, 100]) == 2.5
+    assert median([5, -3, 0, 9, 1, 2]) == 1.5
+    # Oryginał sortuje kopią (sorted); poprawka nie może zmieniać listy wywołującego.
+    data = _rpc_keep_list([3, 1, 2, 4])
+    assert median(data) == 2.5
+    assert list(data) == [3, 1, 2, 4], list(data)
     print('PASS')
 
 _test()

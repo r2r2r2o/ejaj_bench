@@ -46,6 +46,23 @@ def _test():
     output = merge_sort(equal_input)
     assert [type(item) for item in output] == [int, float, int, float]
     assert equal_input == [1, 1.0, 1, 1.0]
+    # „Zwraca nową listę” także dla 0 i 1 elementu. Wynik RPC jest zawsze kopią,
+    # więc tożsamość sprawdza funkcja wstrzyknięta do dziecka; rekurencja kandydata
+    # (po nazwie globalnej) trafia do oryginału. Musi być ostatnia: podmienia nazwę.
+    def _fresh_probe(xs, _orig=merge_sort, _state={'top': True}):
+        if not _state['top']:
+            return _orig(xs)
+        _state['top'] = False
+        try:
+            out = _orig(xs)
+        finally:
+            _state['top'] = True
+        return [out is not xs, out]
+    _rpc_bind_function('merge_sort', _fresh_probe)
+    for probe in ([], [7], [2, 1], [3, 1, 2]):
+        fresh, out = merge_sort(probe)
+        assert fresh, 'merge_sort zwraca listę wejściową zamiast nowej'
+        assert out == sorted(probe)
     print('PASS')
 
 _test()

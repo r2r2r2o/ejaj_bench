@@ -14,8 +14,9 @@ Procedura z `docs/rozszerzenie-core-v1-*.md`, zapisana jako kod:
 4. Pierwsza partia ma jawne kwoty dziedzin. Kolejne biorą N kluczy na grupę:
    po jednym z dziedzin w kolejności malejących kwot pierwszej partii (remis:
    kolejność listy), z pominięciem dziedzin wyczerpanych. Wykonanie dzieli N
-   na `code` i `sql` w proporcji 7:3 z zaokrągleniem połowy w górę. Grupy bez
-   wykonania obejmują tylko zadania tekstowe.
+   na `code` i `sql` w proporcji 7:3 z zaokrągleniem połowy w górę; miejsce
+   wyczerpanego `sql` przechodzi na kolejne klucze `code` (decyzja autora partii
+   76–100). Grupy bez wykonania obejmują tylko zadania tekstowe.
 5. Kolejka rotuje grupy: Liczby, Logika, Język, Struktury, Wykonanie.
 
 Narzędzie nie czyta treści odpowiedzi ani ocen: z zapisu bierze tylko metadane
@@ -63,12 +64,14 @@ DZIEDZINY_SQL = frozenset({"dane", "sqlite"})
 BLISKIE_DUPLIKATY = {
     "instr-u-wieloetapowe": "instr-u-lancuch-przeksztalcen",
     "csv-v-bom-na-poczatku": "csv-h-bom-utf8",
+    "rozum-zbiornik": "mat-hard-3-zbiornik",
 }
 # dokument partii -> liczba kart na grupę (None: jawne kwoty pierwszej partii)
 PARTIE: tuple[tuple[str, int | None], ...] = (
     ("rozszerzenie-core-v1-50.md", None),
     ("rozszerzenie-core-v1-51-60.md", 2),
     ("rozszerzenie-core-v1-61-75.md", 3),
+    ("rozszerzenie-core-v1-76-100.md", 5),
 )
 
 Wiersz = dict  # {"key", "domain", "kind", "level"}
@@ -120,6 +123,9 @@ def wybierz(pula: list[Wiersz], wykluczone: set[str], na_grupe: int | None) -> d
             kwoty = WYKONANIE_PIERWSZEJ if na_grupe is None else podzial_wykonania(na_grupe)
             for etykieta, ile in kwoty:
                 wybrane += kwota(pula, warunek(etykieta), ile, zajete | set(wybrane))
+            if na_grupe is not None and len(wybrane) < na_grupe:
+                # brak `sql` uzupełniają kolejne klucze `code`
+                wybrane += kwota(pula, warunek("code"), na_grupe - len(wybrane), zajete | set(wybrane))
         elif na_grupe is None:
             for dziedzina, ile in KWOTY_PIERWSZEJ[grupa]:
                 wybrane += kwota(pula, warunek(dziedzina), ile, zajete | set(wybrane))
@@ -230,7 +236,8 @@ def main() -> int:
     for etykieta, ile in podzial_wykonania(args.nastepna):
         dostepne = kwota(pula, warunek(etykieta), ile, wykluczone)
         if len(dostepne) < ile:
-            print(f"UWAGA: Wykonanie/{etykieta}: dostępne {len(dostepne)} z {ile}", file=sys.stderr)
+            print(f"UWAGA: Wykonanie/{etykieta}: dostępne {len(dostepne)} z {ile}"
+                  + ("; brak uzupełnia code" if etykieta == "sql" else ""), file=sys.stderr)
     nowa = kolejka(wybor)
     print("dziedziny: " + ", ".join(f"{k}={po_kluczu[k]['domain']}" for _, k in nowa))
     print("| # | Grupa | Zadanie | Poziom | Stan |\n|---:|---|---|---:|---|")

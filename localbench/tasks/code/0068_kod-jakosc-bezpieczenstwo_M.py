@@ -47,6 +47,24 @@ def _test():
     user_queries = [sql for sql in statements if _sql_reads_users(sql)]
     assert user_queries and all(_sql_top_level_limit_one(sql) for sql in user_queries), statements
     assert get_user(conn, "x' OR '1'='1") is None
+
+    # Równość na nazwie dla każdego użytkownika, nie tylko administratora.
+    conn.execute("INSERT INTO users (name, admin) VALUES ('o''brien', 0), ('b%b', 0)")
+    row = get_user(conn, 'ala')
+    assert row is not None and 'ala' in row, row
+    row = get_user(conn, "o'brien")
+    assert row is not None and "o'brien" in row, row
+    assert get_user(conn, 'carol') is None
+    # '%' i '_' to zwykłe znaki nazwy, nie wzorzec LIKE.
+    assert get_user(conn, '%') is None
+    assert get_user(conn, 'b_b') is None
+    # Parametr porównuje wartość z bajtem NUL dosłownie (brak wiersza). Ta sama
+    # wartość wklejona w tekst SQL kończy się wyjątkiem, a obcięta trafia w 'bob'.
+    try:
+        nul = get_user(conn, 'bob' + chr(0) + 'x')
+    except Exception as exc:
+        raise AssertionError('wartość trafiła do tekstu SQL zamiast parametru: %r' % (exc,))
+    assert nul is None, nul
     print('PASS')
 
 _test()

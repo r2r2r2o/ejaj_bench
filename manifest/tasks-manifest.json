@@ -1,9 +1,9 @@
 {
- "content_hash": "8da11fa780d7f7a6984919b91d18866c60c6b674bc5f17f6ca7aaf18f3317054",
+ "content_hash": "14f7dde0441c69e33c874ea1519228f3ec25d4d14f18363ac7ab505c8bc3068a",
  "format": 1,
- "rubric_hash": "8fe63d9088a6905304f948e584ae98b0c64d5100e39ddc3b3fb2b2b735320596",
- "set_hash": "b843cfe93d52a4f8ec51ff5cc378444f2ab77fd5e6269d2826739d6a3ce0c08e",
- "set_label": "ts-b843cfe93d52",
+ "rubric_hash": "ecbc2bb130e79d705709f4a42c8d523096ea3322a37845664da49207cb094443",
+ "set_hash": "0085ff7ca22a3c0f6d033ba6b65d265cff7542bab17faf511bda9c759b38ff66",
+ "set_label": "ts-0085ff7ca22a",
  "task_count": 1786,
  "tasks": {
   "adv-b-kwadratowe-kolo": {
@@ -175,7 +175,7 @@
    "rubric": "68f5d9eafc233e950477ea01badfb3483a3a68ab48a5121bcd1ba5242da12e45"
   },
   "alg-merge-sort-kod": {
-   "content": "04466dc8b76abbc4c1b186cd9a77c59cb74ef563d314d3506f8af0ccf89d7bfc",
+   "content": "73c648edc06747e753c4aa38f3e528d5ad1dce8bbb9f4ca79fef83e6c0ef2db8",
    "rubric": "92d4c08f0841d8d88554203f68184b824f6f813bb6d93f18bf4537e463b3a759"
   },
   "alg-notacja-o": {
@@ -832,7 +832,7 @@
   },
   "basic-sortowanie": {
    "content": "ec263338726ae7102b5dcc229d61cc71d1552a2babeac3f5ec2decc3febf2016",
-   "rubric": "8cb313eec7139a254d67be37e6150d21c628d151ed5ca209c97d7385da8e2020"
+   "rubric": "83672bd0bfdcb6bf282ecafd994c451ea8bbee651e3af19457792b8d58b43dff"
   },
   "basic-srednia": {
    "content": "9a8ef970aeba79d41bd060c61c04d5655c11a0bc9706cc1eead9c5ff3a5fbecc",
@@ -1543,7 +1543,7 @@
    "rubric": "a09105c259f5b18c17f40fa5296096f1abe5b10186ba9afbb6d59e89e485b917"
   },
   "debug-mediana": {
-   "content": "3b90891c8b39baa3849e298c9a0d2973cd7026215be21620eeb9d70415868660",
+   "content": "73e2198f39e3807f50d4ce33d3234c5055c22c1ff51aaf5725269b358d15ee6b",
    "rubric": "92d4c08f0841d8d88554203f68184b824f6f813bb6d93f18bf4537e463b3a759"
   },
   "debug-mutable-default": {
@@ -1691,7 +1691,7 @@
    "rubric": "0e3401f63f31c9e9eb9b91a8b3f3be3b42a476d3a3dc60ced3a65575ebeb7e4a"
   },
   "ds-bst-kod": {
-   "content": "12695b9704b721452bdddfea1b0ef17542086b51a863f6c45cf934a5d272bb1d",
+   "content": "cea0c2eda7750714e18c58a128c1cea853888e5b9efa3890e5cb42d01b8af819",
    "rubric": "92d4c08f0841d8d88554203f68184b824f6f813bb6d93f18bf4537e463b3a759"
   },
   "ds-bst-przejscie": {
@@ -1844,7 +1844,7 @@
   },
   "edge-sznurek": {
    "content": "40e2a9b002e2df79c94eea12bbc5cfbbcbf5fc532266653e0961e305e8ad6b7f",
-   "rubric": "5c849cd20782c7cead8348c52dde49a5da1b39e4157070a30abcdcb6c4880913"
+   "rubric": "b0e1bd4df8aa696bb05184eb4056a31901472fce1f2bd3acfc88581ebc274e5e"
   },
   "edge-timezone": {
    "content": "7f80762d3dd9ff3aa957ca0b3b6d6e08f35c3d9e574e0687f092349625c6abcd",
@@ -1960,7 +1960,7 @@
   },
   "en-h-false-friends": {
    "content": "4023070ed2d7fcc87d0d11852911b3890c19997cbf5c3df1c3bdd85138912305",
-   "rubric": "965f3b675a7f9abb47e28a4a80c210d8aaf9a53d65d16dba9e3eba3dd60f210c"
+   "rubric": "c28b3f0516f9a8d0cd4283f250d0b4a944a09fb0f00aa5993271514ed0e30412"
   },
   "en-h-past-perfect-vs-past": {
    "content": "46f7a0b1482fcd99a05cb849f57a1440d11830817eae0450259eb6015182c47d",
@@ -2004,7 +2004,7 @@
   },
   "en-u-hedging-academic": {
    "content": "c96c9eb3c104d91e62f5aafda140e3e8fe7fe56cf927c26995b16ed74c09b338",
-   "rubric": "03b7a53f30f8b008ee4c401653fccb4b245a7c6affdbaa0c7dbada69b7f74451"
+   "rubric": "74f91a01491270e15359f166be7292b4cdacfdd14df3dff85d9563f0c84b0e39"
   },
   "en-u-modal-epistemic": {
    "content": "3283162924febe34dfa13318e053782d7174b4496c4398a01b2040637253b852",
@@ -2696,7 +2696,7 @@
   },
   "instr-v-kolejnosc-vs-tresc": {
    "content": "08006bb9aaf2ec58f6991aea24fba19568da9057cc3e79dab08e83b7df01bd5e",
-   "rubric": "7f473c6741a1bcc603b56bda5cc50aec93df50d30d8e43be73d9ce5f7c101832"
+   "rubric": "83759d784dee1e85d203b632f09dbb2e33f3ba0e356117c2ceaa70e2df1ac780"
   },
   "instr-v-ograniczenie-formatu": {
    "content": "989e884839a9028f8e026a5064b0d49f8255de1f3872ea5da3f23eaf8c51a85a",
@@ -2920,7 +2920,7 @@
   },
   "json-h-duplikaty-kluczy": {
    "content": "bb156fde10c7eb79667b8c341146c04d8de14c455b985b4c3a6ff9a7817d7661",
-   "rubric": "fb4a8f594cbbe3e7e6732cf4e596bb2fa7199b94a8f893d361e05d8b3419685b"
+   "rubric": "054d4aa30d58f21e6cbb00c2d46ca5a5c4a1afa2689b86e6da27d694e5597aa6"
   },
   "json-h-null-a-brak-klucza": {
    "content": "01645866e481e493903c5eab8eb6d1860a0963345ec9db6f732abe92bd667d47",
@@ -2972,7 +2972,7 @@
   },
   "json-v-duze-liczby": {
    "content": "fab9d05d054b6cf010b61b42e4f458daaf252901d71864d9a522b3227728ca66",
-   "rubric": "5be29a023ceca8940f8a91685e869e30593959d342965b42ec94966e609cf601"
+   "rubric": "3f6c662abb4add851242c0065f24d74ec78fd08289e0cb5163e42c2ccd3b56d6"
   },
   "json-v-jcs-kanoniczny": {
    "content": "deaf3857b59682a120f8a16e6c38a0bc3faa6c0ab7532256f9e6135308839ede",
@@ -3079,7 +3079,7 @@
    "rubric": "5584526500c8629d012577f157c6ba035fc7735d6f1896c3c81751abd1fae7e6"
   },
   "kod-jakosc-bezpieczenstwo": {
-   "content": "9b7622d81845b9cce976fe67d3c49dab9f299dbc70eeb941ca4da2bf54bd17e0",
+   "content": "cab4fcc7375123be4b6e3118125f3632eba4b8f09a2cf8c3aa5e24786cc2bd80",
    "rubric": "92d4c08f0841d8d88554203f68184b824f6f813bb6d93f18bf4537e463b3a759"
   },
   "kod-json-flatten": {
@@ -3151,7 +3151,7 @@
    "rubric": "92d4c08f0841d8d88554203f68184b824f6f813bb6d93f18bf4537e463b3a759"
   },
   "kod-zlozonosc": {
-   "content": "90c7a4cf24205f3a117adc70e59852e5a1145c1828e6c712b36441511b29a1f4",
+   "content": "80bff6744735c709c49432942860b1988f32203c116a7d71bc234e708348d9a7",
    "rubric": "92d4c08f0841d8d88554203f68184b824f6f813bb6d93f18bf4537e463b3a759"
   },
   "kotlin-h-rozszerzenie-a-czlonek": {
@@ -3828,7 +3828,7 @@
   },
   "macierze-h-sluch-wierszy": {
    "content": "d6e98ff1d2b6729429662d52d9990707b4d455c5f9fb5921cfdc4e7f04fc6883",
-   "rubric": "0da9b298487759c9642db7ca22fe5284b62a26c7ba59d12483ce81d50bb8c13a"
+   "rubric": "9024d3b5eb4c2425c80ac29768524efc7e48fa4a9f075b608eb733411781db6e"
   },
   "mat-bitowe": {
    "content": "bbcf2d95fd6009d614beb8ebeadad0e34308704eced0d601367142052a71261f",
@@ -3992,7 +3992,7 @@
   },
   "mat-pulapka-przelicznik": {
    "content": "790bbb37fb18097fab8776b5a811c8cab0f61112337f7890ee6c45ef6b405d83",
-   "rubric": "b290b332d39c1b46dd316562e621a2e05610dbdf8abec98389e3356931989d58"
+   "rubric": "6a50b1a48a7eb9ab069b2ad262db487bdda0fab64aaef07e3bd2c67d2692d1fc"
   },
   "mat-pulapka-srednia-szybkosci": {
    "content": "549496a90cb6287fd89f4f17c5a3009da14511bebadae523db2ac399c28cf517",
@@ -4752,11 +4752,11 @@
   },
   "pl-poprawnosc": {
    "content": "54afb6f271923c8bfb5cc53a91a9b462cf659ef4e4942bdf7900fcc3f9085157",
-   "rubric": "cdbea4e4cf6f7a17fe231166a0ce5839ab4b00a53d508b830ae46a1dbc5cad93"
+   "rubric": "928ac0c42d0963e7e0b5370823d8ff76d8f6b834d8c5038dd134877ed74d1128"
   },
   "pl-rejestr": {
    "content": "803e8813dd3d4750e658657eb958b00953240acb0b9475016aa69ed40d9cabdd",
-   "rubric": "887cbe389d100a1736be7697b0deb01fccc8c1c57de47c1b9912a18c01bb80d7"
+   "rubric": "dd0caf27752eea05df96f17bf5ba2696491d0a467d20876deed24921e4924ac0"
   },
   "pl-skladnia": {
    "content": "4d856253b015a7580f3840b9939a086b6cbe015f9a4b5493a7ce8eb6169accfd",
@@ -4900,7 +4900,7 @@
   },
   "prawd-v-kowariancja-zero-nie-znaczy-niezaleznosci": {
    "content": "a286f6e421e9a1c011f0c966f43a6788aae91e0e8699ce43615155acaf177754",
-   "rubric": "88d17ed84ec256fe0fe0994fecb7f74ab3e070913a354fa6fdb152040aa6ebb1"
+   "rubric": "03a0861e2f113d40a3e08ee39236211cf7e4dbc2276996d80089bf591e43884a"
   },
   "prawd-v-pierwsza-szostka": {
    "content": "3c0977763a8a537902c4b9d0155619061bd1c203ea17659b57ca47fdc39e5b59",
@@ -5412,7 +5412,7 @@
   },
   "rozum-logika": {
    "content": "c34f230fa6ef623d6fd460ab3318fdbf9d3cb0394e837dca1e66346f7d4de0b9",
-   "rubric": "fb14cecdda644a2aa3920d3602c70e12399e14eb2209e6069d011d068a64aebc"
+   "rubric": "7dbdeec139d941456ca853ef31151dd6720c000860efbc225744871dbe87532a"
   },
   "rozum-procenty": {
    "content": "5a865b6da2c911165429ab406a2a0812c15578b5015de5594c7772bfe8c2b0ff",
@@ -5456,7 +5456,7 @@
   },
   "rozum-u-trzy-etykiety": {
    "content": "eb909d9ed4e20d78bb8bfed8eece41ef5e70a16eb68ffc6b26046e46d43ec9d1",
-   "rubric": "48ab2a228db6338a202e6f748665237af5554d3cfaad75bf8c9eec8f477751dd"
+   "rubric": "3ac0f716772547087030c588c587f32e8389a339ce447ee7cfae560e5f464831"
   },
   "rozum-v-kto-zawsze-klamie": {
    "content": "8a2eefa7aa2d89ef319739b35703d3a147a6362bfd7aeea514349b2699435a6d",
@@ -5760,7 +5760,7 @@
   },
   "stat-hard-4-rozklad-dwumianowy": {
    "content": "72f09b66e18fa0a54012050d14c5019b12f57b61cda3140322c0aeb33ee05aac",
-   "rubric": "2b0699469315750eb1d08197edcc9c93f82cca9f1e9ddabf2136c7141e64b42b"
+   "rubric": "38d75f76db9075ffee2eea37c9d989ec92be44b4e1e376ac3715616bd8d8a2f2"
   },
   "stat-hard-5-mediana-parzysta": {
    "content": "da6a3c97f787bf5d6f06cc4eacb5a96873b20d7304323aeb6e14f67512248c58",
@@ -6168,7 +6168,7 @@
   },
   "v-top-kombinatoryka-stol": {
    "content": "ae29a4f91c4d1a7cc4afa8905798ceee6e0d0a14163acd9146989c36b3add9b0",
-   "rubric": "b290b332d39c1b46dd316562e621a2e05610dbdf8abec98389e3356931989d58"
+   "rubric": "df1763a2368554c69d134671296bc430c388c9abf6935e120293b6ccea0c662c"
   },
   "v-top-lcs-python": {
    "content": "8f5cb166002c6d97902699192a9f35bc46626e51e53c2090adf7ea0a867948c9",
@@ -6792,7 +6792,7 @@
   },
   "wniosk-h-sprzecznosc-warunkow": {
    "content": "bb95bcd1db61936275cd9506dbaf7739714e318201bd1b1aa9e48df9703e5548",
-   "rubric": "010f907a051f1af501d9517509d840400045ae9ffac3001571f469060363f1c9"
+   "rubric": "6f5453028b5887b3979cec9d9d5c5e5712587d67592fd26ae91452a3f857c256"
   },
   "wniosk-h-swiadomy-blad": {
    "content": "838589f0efdd6934d1fabb41d51de5e7e632841e046bca4386242855a84d3993",
@@ -7004,7 +7004,7 @@
   },
   "xml-u-schema-a-typ": {
    "content": "a9517cdbd7ab568279cedba242193d57084d7c6c14da9d7c82693aabb738f305",
-   "rubric": "2428a09f35020c7ec3afa030d3cdeca72bc4c60c15ea3c607af75dddb74f7cb8"
+   "rubric": "ce2a80f066a13d7fed7828b5d73face593de02f55cae05a9de4f4a3244f78823"
   },
   "xml-u-streaming-bardzo-duzy": {
    "content": "bc126c6dd1b66f6c28a29803a03269e9bf16ee08921beb76767b0af6840e0100",
@@ -7088,7 +7088,7 @@
   },
   "yaml-u-wiele-dokumentow": {
    "content": "ad232b8236085a1b2055244f4fe6c2b505d7f609985693177fd6a2ec45f06f5b",
-   "rubric": "9fb30810510469703bee68369978d6a9c0f95168c3106face6cd06833c3d3c72"
+   "rubric": "df7d32435192663979897264c8fc790231acd4847e43ece16229e387cf3d788c"
   },
   "yaml-v-kotwice-merge": {
    "content": "4b67547776d3715356de90e9501f675a4f8677d853dba6e3b3f523fd8226493d",
@@ -7112,7 +7112,7 @@
   },
   "yaml-zakotwiczenia": {
    "content": "dfa7c1fa4a1661fd5d8d14ade00029de2cd7abecab11a3e537a74479c8b3ace3",
-   "rubric": "6be9f4b0a9d403daf3cea8e1f26aaef4799132e6e256312656d416438093448c"
+   "rubric": "b477d0e978301ef90d4c34b8b61a7b56f3c395c80676c8982953e4a3b57b0e52"
   },
   "zagadka-bocian": {
    "content": "e73924e2537e5e4efb769a5135fcc819f8dc676ac12fa03adda4a6536c586092",

@@ -18,9 +18,8 @@ def test_poprawna_odpowiedz_w_innej_formie_nie_jest_karana():
     zadania = {t.key: t for t in get_tasks()}
     przypadki = [
         # (zadanie, odpowiedź w innej formie, minimalna oczekiwana grupa trafiona)
-        ("wniosk-h-sprzecznosc-warunkow",
-         "- **Adam** — lekarz,\n- **Borys** — prawnik,\n- **Cezary** — inżynier.",
-         ["adam", "borys", "cezary"]),
+        # wniosk-h-sprzecznosc-warunkow: karta 82 core-v1 zastąpiła grupy słów
+        # wiązaniem osoba–zawód; ta sama lista jest w tests/test_core_extension_76_100.py.
 
         ("docker-v-siec-kontenerow",
          "kontenery komunikują się po nazwie usługi w tej samej sieci",

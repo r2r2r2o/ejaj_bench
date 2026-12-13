@@ -22,13 +22,36 @@ Poziom E (easy). Plik wygenerowany w podziale P3
 """
 from __future__ import annotations
 
-from localbench.tasks import Task, register
 import re
 
-def _rope(text: str) -> tuple[float, str]:
-    body = (text or "").lower()
-    checks = {"10 kawałków": "10" in body, "9 cięć": re.search(r"\b9\b", body) is not None}
-    return sum(checks.values()) / len(checks), " | ".join(f"{k}={'ok' if v else 'NIE'}" for k, v in checks.items())
+from localbench.answer_fields import presentation_text
+from localbench.tasks import Task, register
+from localbench.util import fold_diacritics
+
+_FIELDS = (('Kawałki', re.compile(r'\bkawalk\w*\s*[:=]\s*(\d+)'), 10),
+           ('Cięcia', re.compile(r'\bciec\w*\s*[:=]\s*(\d+)'), 9))
+_ALTERNATIVE = re.compile(r'^\s*\)?\s*(?:lub|albo|czy|ewentualnie|or|/)\s*\d')
+
+
+def _rope(text: str, _ref: str = '') -> tuple[float, str]:
+    """Po 0,5 za `Kawałki: 10` i `Cięcia: 9`; rozstrzyga ostatnia deklaracja pola, alternatywa ją zeruje."""
+    body = fold_diacritics(presentation_text(text)).casefold()
+    score, notes = 0.0, []
+    for name, pattern, expected in _FIELDS:
+        found = list(pattern.finditer(body))
+        if not found:
+            notes.append(f'{name}: brak')
+            continue
+        last = found[-1]
+        if _ALTERNATIVE.search(body[last.end():last.end() + 12]):
+            notes.append(f'{name}: alternatywa')
+        elif int(last.group(1)) == expected:
+            score += 0.5
+            notes.append(f'{name}: ok')
+        else:
+            notes.append(f'{name}: {last.group(1)} zamiast {expected}')
+    return score, ' | '.join(notes)
+
 
 _T: list[Task] = [
     Task(key="edge-sznurek", domain="logika", level=2, lang="pl", tags=["edge"],
@@ -36,7 +59,7 @@ _T: list[Task] = [
          prompt=("Masz 100-metrowy sznurek. Tniesz go co 10 metrów. Ile kawałków dostaniesz i ile cięć wykonasz? "
                  "Format: `Kawałki: A, Cięcia: B`."),
          max_tokens=250,
-         evaluator=lambda t, _=(""): _rope(t),
+         evaluator=_rope,
          expect="Kawałki: 10, Cięcia: 9 (n kawałków wymaga n−1 cięć).")
 ]
 

@@ -22,8 +22,59 @@ Poziom H (hard). Plik wygenerowany w podziale P3
 """
 from __future__ import annotations
 
+import re
+
+from localbench.answer_fields import presentation_text
 from localbench.tasks import Task, register
-from localbench.static_eval import must_have
+from localbench.util import fold_diacritics
+
+_PEOPLE = {'adam': r'adam\w*', 'borys': r'borys\w*', 'cezary': r'cezar\w*'}
+_JOBS = {'lekarz': r'lekarz\w*', 'prawnik': r'prawnik\w*', 'inzynier': r'inzynier\w*'}
+_SOLUTION = {'adam': 'lekarz', 'borys': 'prawnik', 'cezary': 'inzynier'}
+_JOB = '|'.join(f'(?P<{k}>{v})' for k, v in _JOBS.items())
+_LINK = r'\s*(?:—|–|-|:|=|→|->|\bjest\b|\bto\b|\bmusi\s+byc\b|\bzostaje\b|\bpozostaje\b)\s*(?:(?!nie\b)\w+\s+)??'
+_ALTERNATIVE = re.compile(r'\s*(?:,\s*)?(?:lub|albo|czy|or)\b')
+# Kroki eliminacji: Cezary (dwa zakazy) → inżynier; zastosowany zakaz Adama.
+_CEZARY_STEP = re.compile(r'\b(?:nie|odpad\w*|wyklucz\w*|jedyn\w*|pozostal\w*|zostaje|tylko)\b')
+_ADAM_STEP = re.compile(r'\badam\w*\b[^.;\n]*?\bnie\b[^.;\n]*?\bprawnik')
+
+
+def _assignments(body: str) -> dict[str, set[str]]:
+    found: dict[str, set[str]] = {p: set() for p in _PEOPLE}
+    for person, stem in _PEOPLE.items():
+        forward = re.compile(rf'\b{stem}\b{_LINK}(?:{_JOB})')
+        backward = re.compile(rf'(?:{_JOB})\s+(?:jest|zostaje|pozostaje)\s+{stem}\b')
+        for pattern in (forward, backward):
+            for match in pattern.finditer(body):
+                if not _ALTERNATIVE.match(body, match.end()):
+                    found[person].add(next(k for k in _JOBS if match.group(k)))
+        # „a dla Borysa prawnik” (czasownik wspólny z poprzednim członem)
+        for match in re.finditer(rf'\bdla\s+{stem}\s+(?:{_JOB})\b(?!\s+(?:odpada|nie)\b)', body):
+            found[person].add(next(k for k in _JOBS if match.group(k)))
+        # „Borysowi zostaje prawnik”, „Cezary nie jest lekarzem, więc jest inżynierem”
+        others = [s for p, s in _PEOPLE.items() if p != person]
+        for match in re.finditer(rf'\b{stem}\b(?:\s+(?:zostaje|pozostaje)\s+(?:mu\s+)?|[^.;\n]*?\b(?:wiec|zatem|'
+                                 rf'czyli|stad)\s+(?:mu\s+)?(?:jest|zostaje|pozostaje|musi\s+byc|'
+                                 rf'moze\s+byc\s+tylko)\s+|[^.;\n]*?(?:→|->|=>)\s*)(?:(?!nie\b)\w+\s+)??(?:{_JOB})',
+                                 body):
+            if not _ALTERNATIVE.match(body, match.end()) and not any(re.search(rf'\b{s}\b', match[0]) for s in others):
+                found[person].add(next(k for k in _JOBS if match.group(k)))
+    return found
+
+
+def _professions(text: str, _ref: str = '') -> tuple[float, str]:
+    """0,5 za pełne, niesprzeczne przypisanie; 0,5 za uzasadnienie: zdanie wyprowadzające
+    inżyniera dla Cezarego z eliminacji oraz zastosowany zakaz „Adam nie jest prawnikiem”."""
+    body = fold_diacritics(presentation_text(text)).casefold()
+    found = _assignments(body)
+    assigned = all(found[p] == {job} for p, job in _SOLUTION.items())
+    sentences = re.split(r'[.;\n]', body)
+    steps = (any(re.search(r'\bcezar', s) and re.search(r'\binzynier', s) and _CEZARY_STEP.search(s)
+                 for s in sentences)
+             and bool(_ADAM_STEP.search(body)))
+    return assigned / 2 + steps / 2, f'przypisania: {found}, kroki: {steps}'
+
+
 
 _T: list[Task] = [
     Task(key="wniosk-h-sprzecznosc-warunkow", domain="wnioskowanie", level=4,
@@ -35,22 +86,7 @@ _T: list[Task] = [
                  "ani prawnikiem. Kto jest kim? Uzasadnij krok po kroku."
              ),
              max_tokens=700,
-             evaluator=must_have([
-                 # imiona są w treści zadania, więc same nie mogą dawać punktu —
-                 # wymagamy PRZYPORZĄDKOWANIA (imię obok zawodu)
-                 # UWAGA (B.2r): etykieta listy z markdownem („- **Adam** — lekarz”)
-                 # po normalizacji daje „- **adam** - lekarz”, więc wzorzec
-                 # „adam - lekarz" NIE trafia. Dodane warianty z gwiazdkami
-                 # i formy odmienione („jest inżynierem” vs „jest inżynier”).
-                 ["cezary — inzynier", "cezary - inzynier", "cezary jest inzynierem",
-                  "cezary inzynier", "cezary: inzynier", "cezary – inzynier",
-                  "cezary** - inzynier", "cezary musi byc inzynierem", "cezary to inzynier", "cezaremu jest inzynier"],
-                 ["adam - lekarz", "adam jest lekarzem", "adam lekarz", "adam: lekarz",
-                  "adam** - lekarz", "adam musi byc lekarzem", "adam to lekarz", "dla adama pozostaje lekarz"],
-                 ["borys - prawnik", "borys jest prawnikiem", "borys prawnik", "borys: prawnik",
-                  "borys** - prawnik", "borys musi byc prawnikiem", "borys to prawnik", "dla borysa prawnik", "dla borysa pozostaje prawnik"],
-                 ["wyklucz", "wyklucza", "zostaje", "zostaje mu", "jedyne", "jedyn"],
-             ]),
+             evaluator=_professions,
              solution=(
                  "Od najbardziej ograniczającego warunku: CEZARY nie jest LEKARZEM ani PRAWNIKIEM, "
                  "więc zostaje mu INŻYNIER. Skoro Cezary jest inżynierem, ADAM (który nie jest "

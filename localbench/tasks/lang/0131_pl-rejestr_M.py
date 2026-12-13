@@ -22,33 +22,43 @@ Poziom M (middle). Plik wygenerowany w podziale P3
 """
 from __future__ import annotations
 
-from localbench.tasks import contains_all, Task, register
+import re
 
-def _eval_official(text: str) -> tuple[float, str]:
-    body = (text or "").lower()
-    formal = any(k in body for k in ("państwo", "państwa", "uprzejmie", "proszę", "prosze", "zwracam się", "zwracam sie", "szanowni"))
-    slang = [k for k in ("ogarn", "ej,", "spoko", "luz", "czemu") if k in body]
-    polite_all = contains_all(["faktur"])(text)[0]
-    # PUŁAPKA: samo PRZEPISANIE treści zadania zawiera „Państwo" (w nawiasie)
-    # i „faktura", więc dawało 0,70 — powyżej progu. Wymagamy ŚLADU PRZEKSZTAŁCENIA:
-    # zwrotu grzecznościowego, którego w treści zadania nie ma.
-    #
-    # („proszę" i „zwracam się" są w treści zadania — jako przykłady — więc NIE mogą
-    # być dowodem; zostają tylko zwroty, których prompt nie zawiera.)
-    przeksztalcenie = any(k in body for k in ("uprzejmie", "szanowni", "z poważaniem",
-                                              "będę wdzięczny", "bede wdzieczny",
-                                              "prosimy o", "proszę o pilne", "prosze o pilne",
-                                              "z góry", "z gory"))
-    # waga przekształcenia podniesiona: bez niego to nie jest wykonane zadanie,
-    # a samo „Państwo" i „faktura" są w treści (0,45 + 0,10 = 0,55 < 2/3)
-    # Brak slangu NIE jest osiągnięciem — „Nie wiem." go nie zawiera i dostawało 0,15
-    # za nic. Waga slangu przeszła na formalność i przekształcenie. Dodatkowo bez treści
-    # zadania (słowo o fakturze) nie ma czego przekształcać, więc wynik jest zerowany.
-    if not polite_all:
-        return 0.0, f"brak treści zadania (słowo o fakturze): {text.strip()[:60]!r}"
-    score = 0.35 * formal + 0.10 * polite_all + 0.55 * przeksztalcenie
-    return score, (f"oficjalny={formal}, slang={slang or 'brak'}, "
-                   f"sens zachowany={polite_all > 0}, przeksztalcenie={przeksztalcenie}")
+from localbench.answer_fields import presentation_text
+from localbench.tasks import Task, register
+from localbench.util import fold_diacritics
+
+_PANSTWO = re.compile(r'\bpanstw[aou]?\b|\bpanstwem\b')
+# Slang i nieoficjalne formy 2. osoby liczby mnogiej, których forma „Państwo” nie dopuszcza.
+_INFORMAL = re.compile(r'\b(?:ej|ogarn\w*|czemu|spoko|luz\w*|siema|hej|nara|wyslijcie|przeslijcie|zrobcie|'
+                       r'sprawdzcie|dajcie|zalatwcie|napiszcie|odpiszcie|poprawcie|wyjasnijcie|ogarnijcie|'
+                       r'mozecie|macie|wiecie|jestescie|zrobiliscie|wyslaliscie|przeslaliscie|wam|was|wasz\w*)\b')
+_NOT_ARRIVED = re.compile(
+    r'\b(?:nie\s+(?:\w+\s+){0,3}?(?:dotarl\w*|przyszl\w*|wplynel\w*|wplynel\w*|otrzymal\w*|dostal\w*|'
+    r'(?:zostal\w*|byl\w*)\s+(?:\w+\s+)?(?:dostarczon\w*|przeslan\w*|doreczon\w*|wyslan\w*|wystawion\w*))|'
+    r'brak\w*\s+(?:\w+\s+)?faktur\w*|nieotrzymani\w*|niedostarczeni\w*)')
+_AGAIN = re.compile(r'\b(?:ponownie|znowu|znow|kolejny\s+raz|po\s+raz\s+kolejny|po\s+raz\s+drugi|'
+                    r'nie\s+pierwszy\s+raz|kolejn\w+\s+(?:juz\s+)?(?:raz|miesiac\w*|okres\w*))\b')
+_REQUEST = re.compile(r'\b(?:pros\w*|prosb\w*|wdzieczn\w*|uprzejmie|zwracam\s+sie|zwracamy\s+sie|liczymy|licze|'
+                      r'oczekuj\w*)\b')
+_URGENT = re.compile(r'\b(?:pilne\w*|pilnie|pilny\w*|szybk\w*|niezwloczn\w*|jak\s+najszybciej|jak\s+najpredzej|'
+                     r'najszybsz\w*|najszybciej|w\s+trybie\s+pilnym|bezzwloczn\w*|priorytet\w*|w\s+najblizszym\s+czasie)\b')
+
+
+def _eval_official(text: str, _ref: str = '') -> tuple[float, str]:
+    """Po 1/3: forma „Państwo” bez slangu; faktura znów nie dotarła; prośba o szybkie załatwienie."""
+    body = fold_diacritics(presentation_text(text)).casefold()
+    if 'faktur' not in body:
+        return 0.0, f'brak treści zadania (słowo o fakturze): {(text or "").strip()[:60]!r}'
+    informal = sorted({m.group(0) for m in _INFORMAL.finditer(body)})
+    register_ok = bool(_PANSTWO.search(body)) and not informal
+    meaning = bool(_NOT_ARRIVED.search(body)) and bool(_AGAIN.search(body))
+    request = any(_URGENT.search(body, m.start(), m.start() + 160) for m in _REQUEST.finditer(body))
+    score = (register_ok + meaning + request) / 3
+    return score, (f'forma Państwo bez slangu={register_ok}' + (f' (nieoficjalne: {", ".join(informal)})' if informal
+                                                                 else '') +
+                   f', faktura znów nie dotarła={meaning}, prośba o szybkie załatwienie={request}')
+
 
 _T: list[Task] = [
     Task(
@@ -59,7 +69,7 @@ _T: list[Task] = [
             "`Ej, nie ogarniam czemu faktura znowu nie przyszła, ogarnijcie to szybko.`"
         ),
         max_tokens=300,
-        evaluator=lambda text, _r=(""): _eval_official(text),
+        evaluator=_eval_official,
         expect="Szanowni Państwo, uprzejmie proszę o pilne rozwiązanie sprawy faktury, która znowu nie dotarła. Z poważaniem",
     )
 ]

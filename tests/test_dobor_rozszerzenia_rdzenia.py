@@ -64,3 +64,11 @@ def test_queue_rotates_groups_and_keeps_order_inside_a_group() -> None:
     wybor = {"Liczby": ["l1", "l2"], "Logika": ["g1", "g2"], "Język": ["j1", "j2"],
              "Struktury": ["s1", "s2"], "Wykonanie": ["c1", "q1"]}
     assert [k for _, k in kolejka(wybor)] == ["l1", "g1", "j1", "s1", "c1", "l2", "g2", "j2", "s2", "q1"]
+
+
+def test_missing_sql_slot_is_filled_with_the_next_code_key() -> None:
+    kod = [_wiersz(f"kod-{i}", "kod", "code") for i in range(6)]
+    pula = [*kod, _wiersz("sql-0", "sqlite", "sql")]
+    kolejne = _po_sha([w["key"] for w in kod])
+    assert wybierz(pula, set(), 5)["Wykonanie"] == kolejne[:4] + ["sql-0"]
+    assert wybierz(pula[:-1], set(), 5)["Wykonanie"] == kolejne[:5]

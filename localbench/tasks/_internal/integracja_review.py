@@ -108,7 +108,6 @@ def attach(tasks):
         'rozum-h-ryczalt-czy-godziny': lambda ev: cross.scoped(ev, 'firms'),
         'fiz-h-masa-a-ciezar': lambda ev: cross.scoped(ev, 'balance'),
         'fiz-v-spadek-z-oporem': lambda ev: cross.scoped(ev, 'acceleration'),
-        'rozum-u-trzy-etykiety': lambda ev: cross.scoped(ev, 'boxes'),
         'ds-v-amortyzowany-koszt': structure.amortized,
         'ds-h-kopiec-indeksy': lambda ev: structure.wrap(ev, 'root'),
         'ds-h-bst-degeneracja': lambda ev: structure.wrap(ev, 'bst'),

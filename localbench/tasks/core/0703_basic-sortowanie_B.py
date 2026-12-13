@@ -22,13 +22,32 @@ Poziom B (basic). Plik wygenerowany w podziale P3
 """
 from __future__ import annotations
 
+import re
+
+from localbench.answer_fields import presentation_text
 from localbench.tasks import Task, register
-from localbench.tasks._internal.ext import kw
+from localbench.util import fold_diacritics
+
+_EXPECTED = [2, 3, 7, 9, 14]
+_DECLARATION = re.compile(r'\b(?:kolejnosc|rosnaco)\s*[:=]\s*'
+                          r'(-?\d+(?:\s*(?:,|;|<|->|→|\s)\s*-?\d+)*)(?=([^\n]{0,40}))')
+_REJECTED = re.compile(r'^\W*(?:(?:lub|albo|czy|or)\b|(?:jest|to)\s+(?:bledn|zl|niepoprawn)|nie\b)')
+
+
+def _order(text: str, _ref: str = '') -> tuple[float, str]:
+    """Każda deklaracja `Kolejność:` musi być dokładnie 2, 3, 7, 9, 14, bez alternatyw."""
+    body = fold_diacritics(presentation_text(text)).casefold()
+    declared = []
+    for match in _DECLARATION.finditer(body):
+        rejected = _REJECTED.search(match[2])
+        declared.append(None if rejected else [int(n) for n in re.findall(r'-?\d+', match[1])])
+    ok = bool(declared) and all(seq == _EXPECTED for seq in declared)
+    return float(ok), f'oczekiwano {_EXPECTED}, zadeklarowano {declared}'
 
 _T: list[Task] = [
     Task(key="basic-sortowanie", domain="logika", level=1, lang="pl", title="Logika: uporządkuj liczby",
          prompt="Uporządkuj rosnąco: 9, 2, 14, 7, 3. Format: `Kolejność: A, B, C, D, E`.",
-         max_tokens=150, evaluator=kw([("2", ["2, 3", "2,3", "2 3"]), ("14", ["14"])]),
+         max_tokens=150, evaluator=_order,
          expect="Kolejność: 2, 3, 7, 9, 14.")
 ]
 

@@ -60,6 +60,17 @@ def _test():
         return check(left, low, value) + [value] + check(right, value, high)
     assert check(root, None, None) == [20, 30, 40, 50, 60, 70, 80]
     assert check(root2, None, None) == [5]
+
+    # Głębsze drzewa: wstawianie musi schodzić rekurencyjnie na dowolną głębokość,
+    # także w prawym poddrzewie; zero i liczby ujemne są zwykłymi wartościami.
+    for values in ((8, 3, 10, 1, 6, 14, 4, 7, 13), (0, -5, 3, -2, 1, -7, 4),
+                   (1, 2, 3, 4, 5, 6), (6, 5, 4, 3, 2, 1), (10, 20, 15, 12, 17, 30, 25)):
+        tree = None
+        for v in values:
+            tree = insert(tree, v)
+        assert inorder(tree) == sorted(values), (values, inorder(tree))
+        assert check(tree, None, None) == sorted(values), values
+        assert inorder(tree) == sorted(values), 'inorder nie może zmieniać drzewa'
     print('PASS')
 
 _test()

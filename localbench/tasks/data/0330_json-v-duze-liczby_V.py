@@ -22,8 +22,54 @@ Poziom V (very hard). Plik wygenerowany w podziale P3
 """
 from __future__ import annotations
 
+import re
+
+from localbench.answer_fields import presentation_text
 from localbench.tasks import Task, register
-from localbench.static_eval import must_have, reject_specific_claim
+from localbench.util import fold_diacritics
+
+_NOT_A_BUG = re.compile(r'\bnie\s+(?:jest\s+)?(?:to\s+)?(?:zaden\s+)?(?:bl[ae]d\w*|bug\w*)\b|'
+                        r'\bnie\s+(?:w\s+|po\s+stronie\s+)?serializ|serializ\w*\s+(?:jest\s+)?poprawn|'
+                        r'\bserwer\w*\s+(?:zapisuje|wysyla|serializuje)\s+poprawn')
+_BUG_CLAIM = re.compile(r'\bbl[ae]d\w*\s+(?:w\s+|przy\s+)?serializ')
+_DOUBLE = re.compile(r'\b(?:double|ieee|754|zmiennoprzecink\w*|float\w*|number)\b')
+_LIMIT = re.compile(r'2\s*\^\s*53|2\*\*53|\b53\b|max_safe_integer|900719925474099\d|mantys')
+# F0484: powyżej 2^53 znika ciągłość dokładnych całkowitych, nie dokładność wszystkich.
+_ALL_LOSE = re.compile(r'\b(?:wszystk\w*|kazd\w*)\b[^.;\n]{0,50}\bpowyzej\s*2[^.;\n]{0,40}'
+                       r'\b(?:trac|zaokragl|niedokladn)|wszystko wieksze traci')
+_REMEDY = re.compile(r'\b(?:jako|na|w postaci|typu)\s+(?:string\w*|tekst\w*|ciag\w*|lancuch\w*)|'
+                     r'\b(?:przesyl|wysyl|zapis|przekaz|serializ|zwrac|trzym|uzyj|uzywaj|wysl)\w*'
+                     r'[^.;\n]{0,40}\b(?:string\w*|tekst\w*|ciag\w* znakow|lancuch\w*)|\bcudzyslow\w*|'
+                     r'json-bigint|lossless-json|\breviver\b|context\.source|'
+                     r'\bbigint\b[^.;\n]{0,40}\bpars|\bpars\w*[^.;\n]{0,40}\bbigint\b')
+_NEGATED_REMEDY = re.compile(r'\bnie\s+(?:(?:uzywaj|przesylaj|stosuj|wysylaj|zapisuj)\w*\W+(?:\w+\W+){0,2})?$')
+
+
+def _sentences(body: str) -> list[str]:
+    return [s for s in re.split(r'(?<=[.;!?])\s+|\n+', body) if s.strip()]
+
+
+def _verdict(body: str) -> bool:
+    for match in _BUG_CLAIM.finditer(body):
+        if not re.search(r'\bnie\b', body[max(0, match.start() - 30):match.start()]):
+            return False
+    return bool(_NOT_A_BUG.search(body))
+
+
+def _remedy(body: str) -> bool:
+    return any(not _NEGATED_REMEDY.search(body[max(0, m.start() - 40):m.start()])
+               for m in _REMEDY.finditer(body))
+
+
+def _big_numbers(text: str, _ref: str = '') -> tuple[float, str]:
+    """Trzy części po 1/3: to nie błąd serializacji, przyczyna (double, 2^53), lek (ID jako tekst)."""
+    body = fold_diacritics(presentation_text(text)).casefold()
+    sentences = _sentences(body)
+    windows = [' '.join(sentences[i:i + 2]) for i in range(len(sentences))]
+    cause = any(_DOUBLE.search(w) and _LIMIT.search(w) for w in windows) and not _ALL_LOSE.search(body)
+    parts = {'werdykt': _verdict(body), 'przyczyna': cause, 'rozwiązanie': _remedy(body)}
+    return sum(parts.values()) / 3, ', '.join(f'{k}: {"tak" if v else "nie"}' for k, v in parts.items())
+
 
 _T: list[Task] = [
     Task(key='json-v-duze-liczby', domain='json',
@@ -34,15 +80,7 @@ _T: list[Task] = [
              max_tokens=950,
              # F0484: powyżej 2^53 znika CIĄGŁOŚĆ dokładnych, nie dokładność
              # wszystkich — większe parzyste (2^53+2, 2^54) nadal są dokładne.
-             evaluator=reject_specific_claim(must_have([
-                 ['precyzj', 'dokładnoś', 'dokladnos', 'zaokrągl', 'zaokragl'],
-                 ['double', 'float', '64 bit', 'zmiennoprzecink', 'ieee'],
-                 ['ciąg', 'string', 'tekst', 'cudzysłow', 'cudzyslow'],
-                 ['nie jest błęd', 'nie jest bled', 'specyfikacj', 'poprawne zachowanie', 'oczekiwan'],
-                 ['ciągł', 'ciag', 'nie wszystkie', 'niektóre', 'niektore', 'parzyst',
-                  'pojedyncz', 'indywidualnie'],
-             ]), ["wszystkie.*powyzej 2", "wszystkie.*powyżej 2", "kazda.*powyzej 2",
-                   "kazdy.*powyzej 2", "wszystko wieksze traci", "wszystko większe traci"]),
+             evaluator=_big_numbers,
              solution='To NIE JEST BŁĄD serializacji: specyfikacja JSON nie rozróżnia typów liczb, a JavaScript reprezentuje je jako DOUBLE w standardzie IEEE 754. Powyżej 2^53 znika CIĄGŁOŚĆ dokładnych liczb całkowitych — ale NIE WSZYSTKIE większe tracą dokładność: 9007199254740993 (nieparzysta tuż za granicą) zaokrągla się do 9007199254740992, natomiast większe PARZYSTE (2^53+2, 2^54, potęgi dwójki) są reprezentowane DOKŁADNIE. Identyfikator 64-bitowy przekracza bezpieczny ciągły zakres ±(2^53−1), więc ostatnie cyfry się ZAOKRĄGLAJĄ. Rozwiązanie: przenosić takie wartości jako CIĄG ZNAKÓW (string w cudzysłowach) i konwertować na typ całkowity dopiero w warstwie, która go naprawdę obsługuje (BigInt, long, decimal). Ten sam problem dotyczy kwot pieniężnych i numerów kart. Zasada: w JSON liczby są bezpieczne w sposób ciągły tylko do 2^53, identyfikatory — jako tekst.',
              expect="NIE JEST BŁĄD: specyfikacja JSON nie rozróżnia typów liczb — liczby w JavaScript to double (IEEE 754), a liczby całkowite większe niż 2^53 tracą precyzję, więc końcowe cyfry są zaokrąglane. Indywidualnie sprawdzaj wybrane duże całkowite: dokładność traci się selektywnie, nie globalnie. Pełna precyzja dużych całkowitych: przekazuj ciąg w cudzysłowie (np. \"9007199254740993\").")
 ]

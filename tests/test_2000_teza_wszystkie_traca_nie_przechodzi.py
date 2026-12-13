@@ -14,5 +14,6 @@ def test_teza_wszystkie_traca_nie_przechodzi():
            "jako double IEEE 754, gdzie wszystkie całkowite powyżej 2^53 tracą precyzję i się "
            "zaokrąglają. Rozwiązanie: identyfikatory jako string w cudzysłowach (ciąg znaków), "
            "konwersja na BigInt dopiero potem.")
-    assert _evaluate(TASK, odp)[0] < 2 / 3
+    # Karta 79 core-v1: skala trzech części; fałszywa teza zeruje część „przyczyna”.
+    assert _evaluate(TASK, odp)[0] < 1
 
