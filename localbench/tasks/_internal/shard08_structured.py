@@ -12,8 +12,8 @@ from localbench.util import fold_diacritics
 def norm(s):return fold_diacritics(s or '').lower().replace('−','-').replace('₂','2').replace('₃','3')
 def score(flags):return sum(flags)/len(flags),'kryteria='+str(flags)+' (ograniczone dopasowanie etykiet)'
 
-def numbered(text,ids):
- s=norm(text); found={}
+def numbered(text,ids, *, prepare=norm):
+ s=prepare(text); found={}
  # Each numbered field ends at the next label, newline or end; comma stays in
  # the field so decimal punctuation and explanatory text remain available.
  pattern=r'(?<![\w(])('+ '|'.join(map(str,ids)) +r')\s*[).:]\s*'
@@ -408,23 +408,28 @@ def unit_conversions(text,_=''):
  return (min(value,.5) if positive or negative_other else value), detail
 
 
-def units(text,_=''):
- f=numbered(text,[1,2,3]); checks=[(1,'1000'),(2,'3600'),(3,'1000')]
- flags=[];negative=False;conflict=False
- for i,v in checks:
-  block=f.get(i,'')
-  bad=bool(re.search(r'-\s*'+v+r'(?!\d)',block));negative=negative or bad
-  # Pierwsza wartość jest odpowiedzią; późniejsze liczby mogą wyjaśniać
-  # np. różnicę kB i KiB, ale jawna alternatywa jest niejednoznaczna.
-  first=re.match(r'^\s*([+-]?\s*(?:\d{1,3}(?:[ \t\xa0\u202f]\d{3})+|\d+)(?:[.,]\d+)?)(?!\w|[.,]\d)',block)
-  from decimal import Decimal,InvalidOperation
-  try:equal=bool(first) and Decimal(re.sub(r'\s+','',first.group(1)).replace(',','.'))==Decimal(v)
-  except InvalidOperation:equal=False
-  alternatives=re.search(r'\b(?:lub|albo|czy)\b',block.split('(')[0])
-  conflict=conflict or bool(first and not equal) or bool(alternatives)
-  flags.append(equal and not bad and not alternatives)
- value,detail=score(flags)
- return (min(value,.5) if negative or conflict else value),detail
+_CONVERSIONS = {
+    1: (1000, r'm|(?i:metr(?:y|ow)?)'),
+    2: (3600, r's|(?i:sekund(?:a|y)?)'),
+    3: (1000, r'B|(?i:bajt(?:y|ow)?)'),
+}
+_CONVERSION_NUMBER = r'([+-]?\s*(?:\d{1,3}(?:[ \t\xa0\u202f]\d{3})+|\d+)(?:[.,]\d+)?)'
+_CONVERSION_REJECTED = re.compile(r'\s*(?:to\s+)?(?:blad|bledn\w*|niepoprawn\w*|lub|albo|czy)\b')
+
+
+def _conversion_matches(block, expected, unit):
+    # Symbole jednostek są czułe na wielkość liter, m.in. B (bajt) i b (bit).
+    match = re.fullmatch(rf'{_CONVERSION_NUMBER}\s*(?:{unit})?\s*(?:\(([^()]*)\))?[.!]?',
+                         fold_diacritics(block))
+    if not match or _CONVERSION_REJECTED.match((match[2] or '').casefold()):
+        return False
+    return scalar(''.join(match[1].split())) == expected
+
+
+def units(text, _=''):
+    fields = numbered(text, _CONVERSIONS, prepare=presentation_text)
+    return score([_conversion_matches(fields.get(index, ''), expected, unit)
+                  for index, (expected, unit) in _CONVERSIONS.items()])
 
 
 def labeled(text,labels):

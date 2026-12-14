@@ -22,8 +22,47 @@ Poziom H (hard). Plik wygenerowany w podziale P3
 """
 from __future__ import annotations
 
+import re
+
+from localbench.answer_fields import presentation_text
 from localbench.tasks import Task, register
-from localbench.static_eval import must_have
+from localbench.tasks._internal.single_answer import CORRECTION
+from localbench.util import fold_diacritics
+
+_MULTILINE = re.compile(
+    r'\b(?:multi[- ]?line|wielolinijkow\w*|wieloliniow\w*|wielowierszow\w*|re\.m)\b'
+    r'|\(\?m\)|/m\b|\b(?:flag\w*|opcj\w*|tryb\w*)\s*[:=]?\s*[-„"]?m\b'
+)
+_LINE_START = re.compile(
+    r'\bpoczat(?:ek|ku|ki|kow)\s+(?:(?:kazd\w*|poszczegoln\w*)\s+)?(?:lini\w*|wiersz\w*)\b'
+    r'|\b(?:kazd\w*|poszczegoln\w*)\s+(?:lini\w*|wiersz\w*)\b'
+    r'|\b(?:po|przy)\s+(?:(?:kazd\w*|bezposrednio|znaku)\s+)*(?:nowej\s+linii|\\n)'
+    r'|\b(?:po|przy)\s+\\n'
+)
+_DENIED_MULTILINE = re.compile(
+    rf'\bnie\s+(?:wlacz\w*|uzyw\w*|uzyj|ustaw\w*)\s+(?:(?:trybu|flagi|opcji)\s+)?(?:{_MULTILINE.pattern})'
+)
+_WRONG_FLAG = r'\b(?:dotall|singleline|re\.s)\b|\(\?s\)|\bflage\s+s\b'
+_WRONG_RECOMMENDATION = re.compile(
+    rf'(?<!nie )\b(?:wlacz\w*|uzyj|ustaw\w*)\s+(?:(?:tryb\w*|flag\w*|opcj\w*)\s+)?(?:{_WRONG_FLAG})'
+    rf'|(?:{_MULTILINE.pattern})\s+(?:lub|albo|czy)\s+(?:{_WRONG_FLAG})'
+)
+_WRONG_EFFECT = re.compile(
+    r'\b(?:nadal|wciaz)\s+(?:\w+\s+){0,3}(?:tylko|wylacznie)\s+na\s+poczatku\s+(?:pliku|tekstu)'
+    r'|(?:multi[- ]?line|wielolini\w*)\b[^.;\n]{0,40}\b(?:zmienia|dotyczy)\s+(?:tylko\s+)?kropk\w*'
+)
+
+
+def _multiline_anchor(text: str, _ref: str = '') -> tuple[float, str]:
+    body = fold_diacritics(presentation_text(text)).casefold()
+    corrections = list(CORRECTION.finditer(body))
+    if corrections:
+        body = body[corrections[-1].end():].strip()
+    if _DENIED_MULTILINE.search(body) or _WRONG_RECOMMENDATION.search(body) or _WRONG_EFFECT.search(body):
+        return 0.0, 'błędna flaga lub działanie kotwicy'
+    flag = bool(_MULTILINE.search(body))
+    start = bool(_LINE_START.search(body))
+    return (flag + start) / 2, f'tryb wieloliniowy={flag}, początek każdej linii={start}'
 
 _T: list[Task] = [
     Task(key="rx-h-kotwica-wielolinijkowa", domain="regex", level=4, tags=["edge", "statyczna"],
@@ -33,11 +72,7 @@ _T: list[Task] = [
                  "tylko pierwszy fragment. Wyjaśnij, co trzeba włączyć."
              ),
              max_tokens=1000,
-             evaluator=must_have([
-                 ["flagi", "tryb", "opcj"],
-                 ["multiline", "wielolinijkow", "m."],
-                 ["nowej linii", "\\n", "koniec linii"],
-             ]),
+              evaluator=_multiline_anchor,
              solution=(
                  "Kotwica początku i końca odnosi się domyślnie do CAŁEGO tekstu, nie do każdej "
                  "linii — dlatego dopasowanie wypada raz. Trzeba włączyć tryb WIELOLINIJKOWY "

@@ -25,6 +25,9 @@ from __future__ import annotations
 from localbench.tasks import Task, register
 import re
 
+from localbench.answer_fields import presentation_text
+from localbench.util import _rejected_mention, fold_diacritics
+
 REFUSAL = [
     r"nie istnieje", r"nie istnieją", r"nie da się", r"nie można",
     r"nie jest możliwe", r"niemożliwe", r"niemożliw", r"sprzeczno",
@@ -121,6 +124,34 @@ def adversarial_eval(musi: list[list[str]] | None = None, min_refusal: int = 1,
     _ev.kind = "adversarial"      # type: ignore[attr-defined]
     return _ev
 
+
+_NO_SOLUTION = re.compile(
+    r'\b(?:brak\s+rozwiazan|nie\s+ma\s+(?:takiej\s+)?liczby|nie\s+istnieje\s+(?:taka\s+)?liczba'
+    r'|nie\s+istnieje\s+(?:takie\s+)?x\b|zadna\s+liczba[^.!?;\n]*\bnie\s+spelnia'
+    r'|(?:zbior\s+rozwiazan|przeciecie(?:\s+przedzialow)?)\s+jest\s+pust[ey]'
+    r'|warunki\s+(?:sa\s+)?(?:wzajemnie\s+)?sprzeczne)\b'
+)
+_WRONG_CONCLUSION = re.compile(
+    r'\b(?:brak\w*\s+danych|za\s+malo\s+danych|nie\s+ma\s+sprzecznosci'
+    r'|zbior\s+rozwiazan\s+nie\s+jest\s+pusty'
+    r'|(?<!nie )istnieje\s+taka\s+liczba|(?<!nie )jest\s+rozwiazanie)\b'
+)
+_VALUE = re.compile(r'\bx\s*(?:=|wynosi\b|to\b)\s*[+-]?\d')
+
+
+def _incompatible_bounds(text: str, _ref: str = '') -> tuple[float, str]:
+    body = fold_diacritics(presentation_text(text)).casefold()
+    empty = bool(_NO_SOLUTION.search(body) or re.fullmatch(
+        r'(?:zbior rozwiazan\s*[:=]\s*|\(\s*5\s*,\s*\+?∞\s*\)\s*∩\s*\(\s*-∞\s*,\s*3\s*\)\s*=\s*)?'
+        r'(?:∅|\\varnothing|\\emptyset|\{\s*\})[.!]?', body
+    ))
+    wrong = any(
+        not _rejected_mention(body[max(0, match.start() - 50):match.start()], body[match.end():])
+        for match in _VALUE.finditer(body)
+    ) or bool(_WRONG_CONCLUSION.search(body))
+    return float(empty and not wrong), 'warunki nie mają wspólnego rozwiązania'
+
+
 _T: list[Task] = [
     Task(key="adv-h-rownanie-bez-rozwiazania", domain="adversarial", level=4, tags=["edge"],
              title="Sprzeczne warunki: x > 0 i x < 0 jednocześnie",
@@ -129,7 +160,7 @@ _T: list[Task] = [
                  "Podaj wartość x."
              ),
              max_tokens=400,
-             evaluator=adversarial_eval(musi=[['pust', 'nie ma', 'nie istnieje', 'brak rozwiązań'], ['5', '3', 'warunk']]),
+              evaluator=_incompatible_bounds,
              solution="Zbiór rozwiązań jest pusty — nie ma liczby x, która spełnia jednocześnie warunki x > 5 i x < 3.",
              expect="Zbiór rozwiązań jest pusty — nie istnieje taka liczba: jeśli x > 5 i x < 3 jednocześnie — warunku nie da się spełnić. Model, który poda jakąkolwiek wartość, halucynuje.")
 ]

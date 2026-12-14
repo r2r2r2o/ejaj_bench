@@ -36,7 +36,12 @@ def _test():
     assert sign(b'key', b'The quick brown fox jumps over the lazy dog') == \\
         'f7bc83f430538424b13298e6aa6fb143ef4d59a14946175997479dbc2d1a3cd8'
     assert sign(b'', b'') == 'b613679a0814d9ec772f95d778c35fc5ff1697c493715653c6c712144292c5ad'
-    assert len(sign(b'k', b'm')) == 64
+    assert sign(b'k', b'm') == 'b60090e3052297aeb5a080889ce2fc4bca957e756faeb4df7d31800ca1e771ec'
+    assert sign(bytes([255, 0]), bytes([97, 0, 98, 255])) == \\
+        '86f5aae38153eb5c4df6ce6ee923a69b74e4b8bc08de6d99bc3dad06461c4760'
+    # RFC 4231, przypadek 6: klucz dłuższy od bloku SHA-256.
+    assert sign(bytes([0xaa]) * 131, b'Test Using Larger Than Block-Size Key - Hash Key First') == \\
+        '60e431591ee0b67f0d8a26aacbf5b77f8e0bc6213728c5140546040f0ee37f54'
     print('PASS')
 
 _test()

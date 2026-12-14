@@ -44,6 +44,9 @@ chowane = _rpc_keep_list([[1, 2], [3, 4]])
 wynik = gleboka(chowane)
 assert wynik == [[1, 2], [3, 4]]
 assert list(chowane) == [[1, 2], [3, 4]]
+assert gleboka([[1.5, -2, 0], [4.25, 8, -3.5]]) == [[1.5, -2, 0], [4.25, 8, -3.5]]
+assert gleboka([[], []]) == [[], []]
+assert gleboka([]) == []
 print("PASS")''',
              solution='''def gleboka(macierz):
     return [list(wiersz) for wiersz in macierz]''',

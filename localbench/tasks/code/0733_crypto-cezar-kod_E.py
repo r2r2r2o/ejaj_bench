@@ -42,6 +42,9 @@ def _test():
     # F0463: litery spoza ASCII zostają (isalpha() by je przesunęło).
     assert caesar('\\u0141\\u00d3\\u0179', 5) == '\\u0141\\u00d3\\u0179'
     assert caesar('A\\u0141B', 1) == 'B\\u0141C'
+    assert caesar('Az 09-_[]', 53) == 'Ba 09-_[]'
+    assert caesar('AbZ', -53) == 'ZaY'
+    assert caesar('AaZz', 0) == 'AaZz'
     print('PASS')
 
 _test()

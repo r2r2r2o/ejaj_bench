@@ -37,12 +37,15 @@ def _test():
     assert censor('To IDIOTA!') == 'To ******!'
     assert censor('IDIOTA i idiota.') == '****** i ******.'
     assert censor('Ile masz lat?') == 'Ile masz lat?'
+    assert censor('GŁUPI, głupi oraz iDiOtA!') == '*****, ***** oraz ******!'
+    assert censor('antyidiota i głupiutki, ale „głupi”.') == 'antyidiota i głupiutki, ale „*****”.'
+    assert censor('') == ''
     print('PASS')
 _test()
 """,
          solution="""import re
 
-WZORCE = re.compile(r'idiota|głupi', re.IGNORECASE)
+WZORCE = re.compile(r'\\b(?:idiota|głupi)\\b', re.IGNORECASE)
 
 
 def censor(text):

@@ -1,5 +1,6 @@
 """Ograniczone kontrole treści dla F0205 i F0268; nie pełna analiza języka."""
 import re
+from localbench.answer_fields import presentation_text
 from localbench.util import fold_diacritics
 
 
@@ -54,14 +55,54 @@ def token_definition(text, reference=''):
     return (1.0 if define and example and count==1 and not contradiction else 0.0),f'definicja={define} przyklad={example} zdan={count} sprzecznosc={contradiction}'
 
 
+_GREEDY_LABEL = re.compile(r'\b(greedy|lazy)\s*:\s*', re.IGNORECASE)
+_TAGS = re.compile(r'(?:<[^<>]+>)+')
+_LONG_MATCH = re.compile(r'\b(?:najdluzsz\w*|maksymal\w*|jak\s+najwiecej|najwiecej|ostatni\w*\s+>)')
+_SHORT_MATCH = re.compile(
+    r'\b(?:najkrotsz\w*|minimal\w*|jak\s+najmniej|najmniej|pierwsz\w*\s+'
+    r'(?:>|(?:mozliw\w*\s+)?domknie\w*|pasujac\w*\s+>)|pierwszym\s+znaku\s+>)'
+)
+_QUANTIFIER = re.compile(r'(?<!\.)\.\*(\?)?')
+
+
+def _greed_description(parts, pattern, opposite):
+    return any(pattern.search(part) for part in parts) and not any(opposite.search(part) for part in parts)
+
+
 def regex_greedy(text, reference=''):
-    body=(text or '').lower()
-    m=re.search(r'\bgreedy\s*:\s*(.*?)\blazy\s*:\s*(.*)',body,re.S)
-    if not m:return 0.0,'brak oznaczonych wyników greedy i lazy'
-    greedy=re.findall(r'<[^>]*>(?:<[^>]*>)*',m.group(1))
-    lazy=re.findall(r'<[^>]*>(?:<[^>]*>)*',m.group(2))
-    good=bool(greedy and lazy and greedy[0]=='<a><b>' and lazy[0]=='<a>')
-    return (1.0 if good else 0.0),f'greedy={greedy[:1]} lazy={lazy[:1]}'
+    body = fold_diacritics(presentation_text(text))
+    fields = {'greedy': [], 'lazy': []}
+    descriptions = {'greedy': [], 'lazy': []}
+    labels = list(_GREEDY_LABEL.finditer(body))
+    for index, label in enumerate(labels):
+        name = label[1].casefold()
+        end = labels[index + 1].start() if index + 1 < len(labels) else len(body)
+        field = body[label.end():end]
+        match = _TAGS.match(field)
+        value = None
+        if match:
+            tail = field[match.end():].lstrip()
+            if not re.match(r'<|/|\b(?:albo|lub|czy|ewentualnie)\b', tail, re.IGNORECASE):
+                value = match[0]
+            note = re.match(r'\(([^()]*)\)', tail)
+            if note:
+                descriptions[name].append(note[1].casefold())
+        fields[name].append(value)
+
+    tail = body.casefold()
+    quantifiers = list(_QUANTIFIER.finditer(tail))
+    for index, match in enumerate(quantifiers):
+        end = quantifiers[index + 1].start() if index + 1 < len(quantifiers) else len(tail)
+        description = re.split(r'\n|(?<=\w)[.;](?=\s|$)', tail[match.end():end], maxsplit=1)[0]
+        descriptions['lazy' if match[1] else 'greedy'].append(description)
+
+    greedy = fields['greedy'] == ['<a><b>']
+    lazy = fields['lazy'] == ['<a>']
+    explanation = (
+        _greed_description(descriptions['greedy'], _LONG_MATCH, _SHORT_MATCH)
+        and _greed_description(descriptions['lazy'], _SHORT_MATCH, _LONG_MATCH)
+    )
+    return (greedy + lazy + explanation) / 3, f'greedy={greedy}, lazy={lazy}, różnica={explanation}'
 
 
 def nucleus(text, reference=''):
@@ -152,17 +193,41 @@ def mixture_experts(text,reference=''):
     return (1.0 if good else 0.0),f'routing={routing} wybor={sparse} pamiec={memory} ncmoe={nc} sprzecznosc={incorrect}'
 
 
-def self_attention(text,reference=''):
-    """F0203: rozpoznaje dwie wymagane części, nie dowodzi implementacji."""
-    body=fold_diacritics(text or '').lower()
-    sentences=[x for x in re.split(r'[.!?]+(?:\s+|$)',body) if x.strip()]
-    pair=bool(re.search(r'\b(?:wszystk\w*\s+par\w*\s+token\w*|kazd\w*\s+token\w*[^.;\n]{0,45}\bkazd\w*)',body))
-    quadratic=bool(re.search(r'\bkwadrat\w*|n\s*(?:²|\^\s*2|\*\s*n)',body))
-    flash=bool(re.search(r'\bflashattention\b',body) and re.search(r'\b(?:tiling\w*|kafl\w*|blok\w*)\b',body))
-    memory=bool(re.search(r'\b(?:sram|pamiec\w*\s+lokaln\w*|lokaln\w*\s+pamiec\w*)\b',body) and re.search(r'\b(?:nie\s+materializ\w*|unik\w*\s+zapisyw\w*|bez\s+(?:zapisyw\w*|materializ\w*))',body))
-    wrong=bool(re.search(r'\b(?:flashattention\s+nie\s+(?:uzyw\w*|stosuj\w*)|kazd\w*\s+token\w*\s+porown\w*\s+tylko\s+z\s+sob\w*)',body))
-    good=len(sentences)==2 and all((pair,quadratic,flash,memory)) and not wrong
-    return (1.0 if good else 0.0),f'zdania={len(sentences)} pary={pair} kwadrat={quadratic} kafle={flash} pamiec={memory} sprzecznosc={wrong}'
+_ATTENTION_PAIRS = re.compile(
+    r'\bwszystk\w*\s+par\w*\s+token\w*'
+    r'|\bkazd\w*\s+(?:z\s+n\s+)?(?:token\w*|pozycj\w*|zapytan\w*)[^.;\n]{0,80}\bkazd\w*'
+    r'|\bn\s+zapytan\w*[^.;\n]{0,70}\bn\s+klucz\w*'
+)
+_QUADRATIC = re.compile(r'\bkwadrat\w*|\bn\s*(?:²|\^\s*\{?2\}?|[×*]\s*n)')
+_PAIR_ACTION = re.compile(r'\b(?:porown\w*|oblicz\w*|licz\w+|analiz\w*|rozwa\w*|wymaga|uwzgledni\w*)')
+_FLASH_TILES = re.compile(r'\b(?:tiling\w*|kaf(?:el|l)\w*|blok\w*)\b')
+_FLASH_ACTION = re.compile(r'\b(?:uzyw\w*|stosuj\w*|licz\w+|oblicz\w*|przetwarz\w*|dzieli\w*|wykorzyst\w*)')
+_FLASH_MEMORY = re.compile(
+    r'\b(?:nie\s+(?:materializ\w*|zapisuj\w*)|(?:bez|unik\w*)\s+(?:jawneg\w*\s+)?(?:zapisyw\w*|materializ\w*|odkladan\w*)'
+    r'|ogranicz\w*\s+(?:transfer\w*|zapisy|ruch\w*)|mniej\s+(?:transfer\w*|zapis\w*|odwolan))'
+)
+_WRONG_PAIRS = re.compile(
+    r'\b(?:tylko|wylacznie)\s+(?:z\s+)?(?:sasiad\w*|sam\w*\s+(?:z\s+)?sob\w*)'
+    r'|\bnie\s+(?:liczy|porown\w*)\s+wszystk\w*\s+par\w*'
+)
+_WRONG_FLASH = re.compile(
+    r'\b(?:nie\s+(?:uzyw\w*|stosuj\w*)\s+(?:kaf(?:el|l)\w*|blok\w*|tiling\w*)'
+    r'|losow\w*\s+podprob\w*|aproksym\w*|czas\w*\s+liniow\w*|pomij\w*\s+(?:pary|wiekszosc))'
+)
+
+
+def self_attention(text, reference=''):
+    body = fold_diacritics(presentation_text(text)).casefold()
+    sentences = [sentence.strip() for sentence in re.split(r'(?<=[\w)])[.!?](?=\s|$)|\n+', body) if sentence.strip()]
+    quadratic = any(_ATTENTION_PAIRS.search(sentence) and _QUADRATIC.search(sentence) and _PAIR_ACTION.search(sentence)
+                    for sentence in sentences) and not _WRONG_PAIRS.search(body)
+    flash = any('flashattention' in sentence and _FLASH_TILES.search(sentence)
+                and _FLASH_ACTION.search(sentence) and _FLASH_MEMORY.search(sentence)
+                for sentence in sentences) and not _WRONG_FLASH.search(body)
+    score = (quadratic + flash) / 2
+    if len(sentences) != 2:
+        score = min(score, 0.5)
+    return score, f'zdania={len(sentences)}, koszt kwadratowy={quadratic}, FlashAttention={flash}'
 
 
 def datacontext(text,reference=''):

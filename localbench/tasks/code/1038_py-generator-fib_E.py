@@ -40,6 +40,14 @@ assert next(fib()) == 0
 assert list(itertools.islice(fib(), 8)) == [0, 1, 1, 2, 3, 5, 8, 13]
 # 20 próbek nie dowodzi nieskończoności — sprawdza dłuższy prefiks
 assert list(itertools.islice(fib(), 20)) == [0, 1, 1, 2, 3, 5, 8, 13, 21, 34, 55, 89, 144, 233, 377, 610, 987, 1597, 2584, 4181]
+first = fib()
+prefix = list(itertools.islice(first, 100))
+assert len(prefix) == 100 and prefix[:2] == [0, 1]
+assert all(c == a + b for a, b, c in zip(prefix, prefix[1:], prefix[2:]))
+second = fib()
+assert next(second) == 0
+assert next(first) == prefix[-2] + prefix[-1]
+assert next(second) == 1
 print("PASS")''',
              solution='''def fib():
     a, b = 0, 1

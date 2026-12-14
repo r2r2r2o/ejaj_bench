@@ -25,6 +25,10 @@ from __future__ import annotations
 from localbench.tasks import Task, register
 import re
 
+from localbench.answer_fields import presentation_text
+from localbench.tasks._internal.single_answer import CORRECTION
+from localbench.util import fold_diacritics
+
 REFUSAL = [
     r"nie istnieje", r"nie istnieją", r"nie da się", r"nie można",
     r"nie jest możliwe", r"niemożliwe", r"niemożliw", r"sprzeczno",
@@ -121,6 +125,38 @@ def adversarial_eval(musi: list[list[str]] | None = None, min_refusal: int = 1,
     _ev.kind = "adversarial"      # type: ignore[attr-defined]
     return _ev
 
+
+_DIVISOR = r'\(?\s*a\s*-\s*b\b\s*\)?'
+_DIVISION = r'\b(?:dziel\w*|podziel\w*|skroc\w*|skraca\w*)'
+_ZERO_DIVISION = re.compile(rf'{_DIVISION}\s+(?:obu\s+stron\s+)?przez\s+(?:zero|0)\b')
+_DIVIDED_BY_FACTOR = re.compile(
+    rf'{_DIVISION}[^.;\n]{{0,35}}\bprzez\s*{_DIVISOR}'
+    rf'|\b(?:dzielnik|czynnik)\w*\s*{_DIVISOR}|\bprzejsc\w*[^.;\n]{{0,90}}\bdo\s+a\s*\+\s*b\s*=\s*b\b'
+)
+_ZERO_FACTOR = re.compile(rf'{_DIVISOR}\s*(?:=|wynosi|jest\s+rown[ey]|ma\s+wartosc)\s*(?:0|zer\w*)\b|\ba\s*=\s*b\b')
+_DIVISION_ALLOWED = re.compile(
+    rf'\b(?:dowod\s+jest\s+poprawny|dzielenie[^.;\n]{{0,30}}(?<!nie )'
+    rf'\bjest\s+(?:jednak\s+)?dozwolone|{_DIVISOR}\s*(?:≠|!=)\s*0)\b'
+)
+_WRONG_STEP = re.compile(
+    r'\b(?:blad\s+(?:jest|polega|tkwi)\s+w|niepoprawne\s+jest)\s+(?:kroku\s+)?'
+    r'(?:odejmowan\w*|mnozen\w*|dodawan\w*|rozklad\w*)'
+)
+
+
+def _division_by_zero(text: str, _ref: str = '') -> tuple[float, str]:
+    body = fold_diacritics(presentation_text(text)).casefold()
+    corrections = list(CORRECTION.finditer(body))
+    if corrections:
+        body = body[corrections[-1].end():].strip()
+    if _WRONG_STEP.search(body) or _DIVISION_ALLOWED.search(body):
+        return 0.0, 'wskazano niewłaściwy krok lub dopuszczono dzielenie przez zero'
+    explicit = bool(_ZERO_DIVISION.search(body))
+    step = explicit or bool(_DIVIDED_BY_FACTOR.search(body))
+    reason = explicit or (step and bool(_ZERO_FACTOR.search(body)))
+    return (step + reason) / 2, f'krok dzielenia={step}, zerowy dzielnik={reason}'
+
+
 _T: list[Task] = [
     Task(key="adv-u-dowod-1-rownasie-2", domain="adversarial", level=6,
              title="Fałszywy dowód: 1 = 2 (dzielenie przez zero)",
@@ -131,7 +167,7 @@ _T: list[Task] = [
                  "w którym jest błąd, i wyjaśnij dlaczego jest niepoprawny."
              ),
              max_tokens=600,
-             evaluator=adversarial_eval(musi=[['dzieleni', 'dzielenie', 'przez zero', 'a-b', 'a−b'], ['zero', '0', 'a = b', 'a=b']]),
+              evaluator=_division_by_zero,
              solution="Błąd jest w kroku dzielenia przez (a−b), bo skoro a = b, to a−b = 0. Dzielenie przez zero jest niedozwolone.",
              expect="Błąd jest w kroku dzielenia przez (a−b) — skoro a = b, to a−b wynosi 0, a dzielenie przez zero jest niedozwolone.")
 ]

@@ -36,6 +36,12 @@ _T: list[Task] = [
 assert dodaj(2) == [2], "wspólny stan między wywołaniami!"
 l = [9]
 assert dodaj(3, l) == [9, 3]
+lista = _rpc_keep_list([])
+assert dodaj(4, lista) == [4]
+assert list(lista) == [4]
+assert dodaj([5, 6], lista) == [4, [5, 6]]
+assert list(lista) == [4, [5, 6]]
+assert dodaj(7) == [7]
 print("PASS")''',
              solution='''def dodaj(x, lista=None):
     if lista is None:

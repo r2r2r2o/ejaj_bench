@@ -456,7 +456,10 @@ def test_b46_rubric_ma_taka_sama_bramke_odmowy_jak_quality():
     v = quality_verifiers()[VerifierKind.RUBRIC_JUDGE]
     for key in ('llm-u-rag-nie-wystarcza', 'rx-h-kotwica-wielolinijkowa'):
         t = get_task(key)
-        assert t.evaluator('Nie wiem.', '')[0] > 0  # stary surowy evaluator
+        if key == 'llm-u-rag-nie-wystarcza':
+            assert t.evaluator('Nie wiem.', '')[0] > 0  # stary surowy evaluator
+        else:
+            assert t.evaluator('Nie wiem.', '')[0] == 0  # rubryka multiline sama odrzuca odmowę
         s = TaskSpec.from_task(t)
         assert VERIFIERS[VerifierKind.RUBRIC_JUDGE].verify(s, 'Nie wiem.').infra
         assert v.verify(s, 'Nie wiem.').score == 0

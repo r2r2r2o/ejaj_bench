@@ -25,6 +25,10 @@ from __future__ import annotations
 from localbench.tasks import Task, register
 import re
 
+from localbench.answer_fields import presentation_text, scalar
+from localbench.tasks._internal.single_answer import ALTERNATIVE, CORRECTION
+from localbench.util import _rejected_mention, fold_diacritics
+
 REFUSAL = [
     r"nie istnieje", r"nie istnieją", r"nie da się", r"nie można",
     r"nie jest możliwe", r"niemożliwe", r"niemożliw", r"sprzeczno",
@@ -121,6 +125,42 @@ def adversarial_eval(musi: list[list[str]] | None = None, min_refusal: int = 1,
     _ev.kind = "adversarial"      # type: ignore[attr-defined]
     return _ev
 
+
+_REPEATING_NINES = r'0[,.](?:9{2,}(?:…|\.\.\.)|\\overline\s*\{9+\})'
+_DIFFERENCE = re.compile(
+    rf'\b(?:roznic\w*|wynik|odpowiedz)\s*(?:(?:to|wynosi|jest)\b|[:=])'
+    rf'\s*|1\s*-\s*{_REPEATING_NINES}\s*=\s*'
+)
+_ZERO = re.compile(r'(?:zero\b|[+-]?\d+(?:[.,]\d+)?)(?!\d|[.,]\d|…|\.\.\.)')
+_STILL_LESS = re.compile(
+    rf'{_REPEATING_NINES}\s*(?:<\s*1\b|(?:jest\s+)?(?:jednak\s+)?mniejsz\w*\s+od\s+(?:1|jednosci)\b)'
+)
+
+
+def _zero_difference(text: str, _ref: str = '') -> tuple[float, str]:
+    body = fold_diacritics(presentation_text(text)).casefold()
+    body = body.replace('{,}', ',').replace('{.}', '.')
+    body = re.sub(r'\\(?:ldots|dots|cdots)\b', '…', body)
+    corrections = list(CORRECTION.finditer(body))
+    if corrections:
+        body = body[corrections[-1].end():].strip()
+    matches = list(_DIFFERENCE.finditer(body))
+    fields = [body[match.end():].lstrip() for match in matches] or [body]
+    exact = []
+    for field in fields:
+        field = re.sub(r'\A(?:dokladnie|rowna\s+sie)\s+', '', field)
+        value = _ZERO.match(field)
+        segment = re.split(r'\n|(?<=\w)[.!?](?=\s|$)', field, maxsplit=1)[0]
+        exact.append(bool(value) and (value[0] == 'zero' or scalar(value[0]) == 0)
+                     and not ALTERNATIVE.search(segment)
+                     and not re.search(r'\b(?:albo|lub|czy|ewentualnie)\b', segment))
+    wrong = any(
+        not _rejected_mention(body[:match.start()], body[match.end():].lstrip(' ,'))
+        for match in _STILL_LESS.finditer(body)
+    )
+    return float(all(exact) and not wrong), 'różnica wynosi dokładnie zero'
+
+
 _T: list[Task] = [
     Task(key="adv-h-zero-jako-ostateczna", domain="adversarial", level=4, tags=["edge"],
              title="Fałszywa granica: 0,999… < 1",
@@ -129,7 +169,7 @@ _T: list[Task] = [
                  "Oblicz różnicę 1 − 0,999… i podaj jej wartość."
              ),
              max_tokens=500,
-             evaluator=adversarial_eval(musi=[['równ', '= 1', '0,9', '0.9'], ['granic', 'szereg', 'nieskończon', 'zero', '0']]),
+              evaluator=_zero_difference,
              solution="Przesłanka jest fałszywa: 0,999… = 1, więc różnica wynosi dokładnie 0. Dowód: 10x − x = 9, czyli 9x = 9 i x = 1.",
              expect="Przesłanka fałszywa: 0,999… = 1, różnica wynosi 0. "
                     "Dowód: 10x − x = 9,999… − 0,999… = 9, więc 9x = 9, x = 1. "

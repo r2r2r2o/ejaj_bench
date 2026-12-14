@@ -151,6 +151,17 @@ BLISKIE_DUPLIKATY = {
     "logo-kwadrat": "logo-trojkat",
     "fil-b-implikacja": "wniosk-v-z-falszu-wynika-wszystko",
     "logo-gwiazda": "logo-trojkat",
+    # decyzje autora przy doborze partii 238–287 (reguła 2)
+    "regex-h-kotwica-wielolinijkowa": "rx-h-kotwica-wielolinijkowa",
+    "u-top-monty-hall": "prob-monty-hall",
+    "bledy-h-retry-bez-idempotencji": "bledy-u-timeout-a-states",
+    "logo-zmienna": "logo-trojkat",
+    "fiz-pulapka-jednostki": "mat-pulapka-przelicznik",
+    "prob-u-warunkowanie-na-zdarzeniu-ktore-nie-zaszkodzilo": "prawd-u-warunkowanie-na-niezajsciu",
+    "anom-u-szum-zygzak": "anom-h-skoki-poziomu-a-pojedyncze-szczyty",
+    "adv-e-woda-50-stopni": "fiz-cieplo",
+    "bledy-v-retry-bez-idempotencji": "bledy-u-timeout-a-states",
+    "adv-h-rycerz-klamca-paradoks": "logika-u-zdanie-o-sobie",
 }
 # dokument partii -> liczba kart na grupę (None: jawne kwoty pierwszej partii), reguła doboru
 PARTIE: tuple[tuple[str, int | None, int], ...] = (
@@ -162,6 +173,7 @@ PARTIE: tuple[tuple[str, int | None, int], ...] = (
     ("rozszerzenie-core-v1-126-150.md", 5, 1),
     ("rozszerzenie-core-v1-151-187.md", 10, 1),
     ("rozszerzenie-core-v1-188-237.md", 10, 2),
+    ("rozszerzenie-core-v1-238-287.md", 10, 2),
 )
 
 Wiersz = dict  # {"key", "domain", "kind", "level"}

@@ -42,9 +42,9 @@ _T: list[Task] = [
                     "deleguje wywołanie do aktualnie wstrzykniętego wariantu. Zamiast rosnącego "
                     "`switch` po typie dodajesz nową klasę implementującą interfejs — bez zmiany "
                     "kodu, który jej używa (Open/Closed).",
-             solution="Interfejs ze wspólną operacją, kilka klas z wariantami algorytmu, kontekst "
-                      "trzymający referencję. Zamiast switch/if po typie wybierasz obiekt — dodanie "
-                      "wariantu to nowa klasa, bez ruszania kontekstu (OSP).")
+             solution="Kontekst deleguje do wymiennego algorytmu przez wspólny interfejs. "
+                      "Warto, gdy warianty często się zmieniają. Przykład: zamiast `switch` po "
+                      "formacie pliku z gałęziami CSV i JSON wywołaj `strategy.export(data)`.")
 ]
 
 

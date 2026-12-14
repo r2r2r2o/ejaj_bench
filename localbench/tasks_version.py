@@ -806,6 +806,18 @@ def sygnatura_zadania(zad, oceniacz, *, grader_behaviour=None) -> dict:
             'fil-e-istnienie-boga': 'philosophy:ontological-argument-main-flaw-in-one-sentence-v1',
             'wiedza-h-daty-porzadek': 'history:order-dated-centuries-and-closest-pair-v1',
             'logo-v-repcount': 'logo:constant-length-cause-and-counter-inside-loop-fix-v1',
+            'basic-jednostki': 'knowledge:three-numbered-si-conversions-v1',
+            'fiz-energia-kinetyczna': 'physics:asserted-kinetic-energy-in-joules-v1',
+            'basic-fiz-jednostka-sily': 'physics:three-bound-si-unit-names-v1',
+            'fil-e-kontrapozycja': 'logic:directed-divisibility-contraposition-v1',
+            'rx-h-kotwica-wielolinijkowa': 'regex:multiline-flag-and-line-start-v1',
+            'basic-regex-kropka': 'regex:default-wildcard-and-literal-dot-v1',
+            'rx-greedy': 'regex:greedy-lazy-matches-and-quantifier-behaviour-v1',
+            'adv-h-rownanie-bez-rozwiazania': 'logic:incompatible-inequalities-empty-solution-v1',
+            'anomalie-wzorzec-sekwencji': 'logic:next-prime-and-bound-composite-outlier-v1',
+            'adv-h-zero-jako-ostateczna': 'math:zero-difference-of-repeating-nine-v1',
+            'adv-u-dowod-1-rownasie-2': 'logic:division-step-and-zero-divisor-v1',
+            'llm-uwaga': 'llm:quadratic-pairs-and-io-aware-tiles-v1',
             'rest-idempotencja': 'http:complete-verdicts-and-conditional-idempotence-v3',
             'stat-h-pvalue-to-nie-szanse': 'statistics:null-conditional-tail-and-inference-v3',
             'prob-h-moneta-pamieta-historie': 'probability:independence-half-and-gamblers-fallacy-v2',
@@ -846,6 +858,9 @@ def sygnatura_zadania(zad, oceniacz, *, grader_behaviour=None) -> dict:
             'en-register': 'english:build-blockage-and-factual-temporal-scope-v5',
             'pl-homonimy': 'polish:whole-meanings-and-same-sense-glosses-v4',
         }
+        from .tasks._internal.core_extension_238_287 import RUBRICS as core_extension_rubrics
+        if details := core_extension_rubrics.get(zad.key):
+            pilot_text_rubrics[zad.key] = details[1]
         if zad.key in pilot_text_rubrics:
             beh.append(pilot_text_rubrics[zad.key])
         if zad.key in {'js-async-await', 'prog-async', 'edge-timezone', 'orm-u-wspolbieznosc-optymistyczna',

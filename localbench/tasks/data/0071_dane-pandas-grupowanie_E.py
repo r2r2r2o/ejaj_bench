@@ -59,6 +59,19 @@ def _test():
     assert len(out) == 3, out
     assert out['miasto'].tolist() == ['Gdańsk', 'Warszawa', 'Kraków'], out['miasto'].tolist()
     assert out['total'].tolist() == [4320, 3000, 1600], out['total'].tolist()
+    assert list(out.index) == [0, 1, 2]
+
+    other = pd.DataFrame([
+        (11, 'Łódź', 'odziez', 0, 0),
+        (12, 'Sopot', 'ksiazki', 26, 10),
+        (13, 'Kraków', 'elektronika', 22.5, 5),
+        (14, 'Sopot', 'odziez', 11.5, 0),
+    ], columns=df.columns, index=[10, 20, 30, 40])
+    out = sales_by_city(other)
+    assert list(out.columns) == ['miasto', 'total']
+    assert list(out.index) == [0, 1, 2]
+    assert out['miasto'].tolist() == ['Sopot', 'Kraków', 'Łódź']
+    assert out['total'].tolist() == [37.5, 22.5, 0]
     print('PASS')
 
 _test()

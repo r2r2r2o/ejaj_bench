@@ -1,6 +1,6 @@
 """Wybrane małe kontrole F0241–F0244; ograniczone formaty i parafrazy."""
 import re
-from localbench.answer_fields import presentation_text
+from localbench.answer_fields import labelled_values, presentation_text
 from localbench.tasks._internal.single_answer import CORRECTION as _CORRECTION
 from localbench.util import fold_diacritics
 
@@ -19,10 +19,21 @@ def _claim(body, pattern):
         return True
     return False
 
-def units(text,reference=''):
-    b=_body(text); checks=[(r'\bsila\s*:\s*(niuton(?:y|ow)?|newton(?:y|ow)?|n)\b','siła'),(r'\benergia\s*:\s*(dzul(?:e|i|ow)?|joule(?:s)?|j)\b','energia'),(r'\bmoc\s*:\s*(wat(?:y|ow)?|watt(?:s)?|w)\b','moc')]
-    found=[(name,bool(re.search(p,b))) for p,name in checks];ok=all(v for _,v in found)
-    return (1.0 if ok else 0.0),str(found)
+_SI_UNITS = {
+    'sila': r'(?:niuton(?:y|ow)?|newton(?:y|ow)?)(?:\s*\(n\))?|n',
+    'energia': r'(?:dzul(?:e|i|ow)?|joules?)(?:\s*\(j\))?|j',
+    'moc': r'(?:wat(?:y|ow)?|watts?)(?:\s*\(w\))?|w',
+}
+
+
+def units(text, reference=''):
+    fields = labelled_values(text, tuple(_SI_UNITS), inline_comma=True)
+    correct = []
+    for label, unit in _SI_UNITS.items():
+        values = fields.get(label, [])
+        if len(values) == 1 and re.fullmatch(unit, values[0].removesuffix('!')):
+            correct.append(label)
+    return len(correct) / len(_SI_UNITS), f'poprawne jednostki SI: {", ".join(correct)}'
 
 def trie(text,reference=''):
     b=_body(text);cost=bool(re.search(r'\bo\s*\(\s*d\s*\)',b)); use=bool(re.search(r'\b(?:slown\w*|prefiks\w*|autouzupeln\w*|wyszukiwan\w*\s+slow\w*|sprawdz\w*\s+obecnosc\s+slow\w*)',b))

@@ -35,6 +35,9 @@ def _test():
     assert fix_dates('Start 05.03.2024, koniec 31.12.2026.') == 'Start 2024-03-05, koniec 2026-12-31.'
     assert fix_dates('Dnia 14.02.2031 i 01.01.2000!') == 'Dnia 2031-02-14 i 2000-01-01!'
     assert fix_dates('brak daty') == 'brak daty'
+    assert fix_dates('105.03.2024, 31.12.20261, 05x03x2024 i [29.02.2028]') == \\
+        '105.03.2024, 31.12.20261, 05x03x2024 i [2028-02-29]'
+    assert fix_dates('05-03-2024 / 2024-03-05') == '05-03-2024 / 2024-03-05'
     print('PASS')
 _test()
 """,
@@ -42,7 +45,7 @@ _test()
 
 
 def fix_dates(text):
-    return re.sub(r'(\\d{2})\\.(\\d{2})\\.(\\d{4})', r'\\3-\\2-\\1', text)
+    return re.sub(r'(?<!\\d)(\\d{2})\\.(\\d{2})\\.(\\d{4})(?!\\d)', r'\\3-\\2-\\1', text)
 """,
          expect="import re\n\n\ndef fix_dates(text):\n    return re.sub(r'(\\d{2})\\.(\\d{2})\\.(\\d{4})', r'\\3-\\2-\\1', text)\n",)
 ]

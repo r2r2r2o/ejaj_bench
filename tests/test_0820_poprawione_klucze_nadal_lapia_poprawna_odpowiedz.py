@@ -32,7 +32,8 @@ def test_poprawione_klucze_nadal_lapia_poprawna_odpowiedz():
                                   "koniunkcji (and) i sprawdzić zakres obustronnie, a nie "
                                   "negację jednego warunku.",
         "wiedza-v-fizykа-podstawy": "Masa mierzona w kilogramach nie zmienia się; ciężar "
-                                    "w niutonach jest na Księżycu sześć razy mniejszy.",
+                                    "w niutonach jest na Księżycu sześć razy mniejszy. "
+                                    "Potocznie mówimy, ile ważymy w kg, choć podajemy masę.",
     }
     for key, odp in przypadki.items():
         ocena, _ = _evaluate(rej[key], odp)

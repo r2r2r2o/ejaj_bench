@@ -34,6 +34,8 @@ _T: list[Task] = [
              test_code='''r = grupuj([('a', 1), ('b', 2), ('a', 3)])
 assert r == {'a': [1, 3], 'b': [2]}, r
 assert grupuj([]) == {}
+assert grupuj([('x', 4), ('y', 0), ('x', 1), ('x', 4)]) == {'x': [4, 1, 4], 'y': [0]}
+assert grupuj([(2, 'kot'), ('2', None), (2, 'pies')]) == {2: ['kot', 'pies'], '2': [None]}
 print("PASS")''',
              solution='''def grupuj(pary):
     out = {}

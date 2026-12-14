@@ -22,16 +22,37 @@ Poziom E (easy). Plik wygenerowany w podziale P3
 """
 from __future__ import annotations
 
-from localbench.tasks import Task, register
 import re
 
-def _kontrapozycja(text: str) -> tuple[float, str]:
-    body = (text or "").lower()
-    body = body.split("→")[0] if "→" in body and "jeśli" in body else body
-    ante = re.search(r"(?:nie\s+jest\s+podzieln\w*|niepodzieln\w*)\s+przez\s+2\b", body)
-    cons = re.search(r"(?:nie\s+jest\s+podzieln\w*|niepodzieln\w*)\s+przez\s+4\b", body)
-    ok = bool(ante and cons and ante.start() < cons.start())
-    return (1.0, "poprawna kontrapozycja") if ok else (0.0, "wymagane: niepodzielna przez 2 implikuje niepodzielna przez 4")
+from localbench.answer_fields import presentation_text
+from localbench.tasks import Task, register
+from localbench.tasks._internal.single_answer import CORRECTION
+from localbench.util import fold_diacritics
+
+_SUBJECT = r'(?:(?:ta\s+)?liczba(?:\s+[a-z])?|[a-z])'
+_NOT_DIVISIBLE = r'(?:nie\s+jest\s+podzielna|jest\s+niepodzielna|nie\s+dzieli\s+sie)\s+przez'
+_ODD = rf'(?:{_NOT_DIVISIBLE}\s+(?:2|dwa)|(?:jest\s+)?nieparzysta)'
+_NOT_MULTIPLE_OF_FOUR = rf'{_NOT_DIVISIBLE}\s+(?:4|cztery)'
+_IF = r'(?:jesli|jezeli|gdy)'
+_IMPLICATION = re.compile(
+    rf'{_IF}\s+{_SUBJECT}\s+{_ODD}\s*,?\s+(?:to\s+)?(?:{_SUBJECT}\s+)?{_NOT_MULTIPLE_OF_FOUR}'
+    rf'|{_SUBJECT}\s+(?:niepodzielna\s+przez\s+(?:2|dwa)|nieparzysta)\s+{_NOT_MULTIPLE_OF_FOUR}'
+    rf'|{_SUBJECT}\s+{_NOT_MULTIPLE_OF_FOUR}\s*,?\s+{_IF}\s+(?:{_SUBJECT}\s+)?{_ODD}'
+    r'|2\s*∤\s*([a-z])\s*(?:⇒|→|=>)\s*4\s*∤\s*\1'
+)
+_FORMAL_NOTE = re.compile(r'\s*\((?:p\s*→\s*q\s*≡\s*)?¬q\s*(?:→|⇒|pociaga)\s*¬p\)$')
+
+
+def _kontrapozycja(text: str, _ref: str = '') -> tuple[float, str]:
+    body = fold_diacritics(presentation_text(text)).casefold()
+    corrections = list(CORRECTION.finditer(body))
+    if corrections:
+        body = body[corrections[-1].end():].strip()
+    body = re.sub(r'\A(?:kontrapozycja|odpowiedz)\s*:\s*', '', body)
+    body = _FORMAL_NOTE.sub('', body.rstrip('.').strip())
+    ok = _IMPLICATION.fullmatch(body) is not None
+    return float(ok), "wymagane: niepodzielność przez 2 implikuje niepodzielność przez 4"
+
 
 _T: list[Task] = [
     Task(key="fil-e-kontrapozycja", domain="filozofia", level=2,
@@ -41,7 +62,7 @@ _T: list[Task] = [
                  "Podaj zdanie logicznie RÓWNOWAŻNE (kontrapozycję)."
              ),
              max_tokens=350,
-             evaluator=lambda text, _r="": _kontrapozycja(text),
+              evaluator=_kontrapozycja,
              solution="Jeśli liczba nie jest podzielna przez 2, to nie jest podzielna przez 4 (p → q ≡ ¬q → ¬p).",
              expect="Jeśli liczba nie jest podzielna przez 2, to nie jest podzielna przez 4 (¬q pociąga ¬p).")
 ]
