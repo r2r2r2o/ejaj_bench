@@ -13,7 +13,7 @@ def test_576_event_date_assignments_and_orders():
  events=('Druk','Konstantynopol','Kolumb','Rewolucja');years=(1440,1453,1492,1789)
  for assigned in itertools.permutations(years):
   for order in itertools.permutations(range(4)):
-   text=', '.join(f'{events[i]} {assigned[i]} '+('XVIII' if assigned[i]==1789 else 'XV') for i in order)+'. Odległość 13 lat.'
+   text=', '.join(f'{events[i]} {assigned[i]} '+('XVIII' if assigned[i]==1789 else 'XV') for i in order)+'. Najbliższa para: druk i Konstantynopol, 13 lat.'
    score=_evaluate(t,text)[0]
    if assigned==years and order==(0,1,2,3):assert score==1,text
    else:assert score < PASS_THRESHOLD, text

@@ -22,48 +22,70 @@ Poziom E (easy). Plik wygenerowany w podziale P3
 """
 from __future__ import annotations
 
+import re
+
+from localbench.answer_fields import presentation_text
 from localbench.tasks import Task, register
+from localbench.util import fold_diacritics
 
-def _logika(prawda: list[str], falsz: list[str] | None = None,
-            konkluzje: list[str] | None = None):
-    """Ocena odpowiedzi filozoficznej: poprawny wniosek + ZAWARTOŚĆ uzasadnienia.
+_NOT = r'(?<!\bnie )'
+# Kant: istnienie nie jest predykatem/cechą, nie dodaje niczego do pojęcia, nie czyni większym.
+_NOT_A_PREDICATE = re.compile(
+    r'\bistnieni\w*\b[^.!?;]{0,40}?\bnie\s+(?:jest|stanowi)\s+(?:\w+\s+){0,2}?'
+    r'(?:predykat|cech|wlasnosci|przymiot|atrybut|doskonalosci|orzecznik)\w*|'
+    r'\bistnieni\w*\b[^.!?;]{0,40}?\bnie\s+(?:dodaje|doklada|dodaja|zwieksza|powieksza|czyni)\b|'
+    r'\btraktuje\s+(?:\w+\s+){0,2}istnienie\s+(?:\w+\s+){0,2}?jako\s+(?:\w+\s+){0,2}?'
+    r'(?:predykat|cech|wlasnosc|przymiot|atrybut|doskonalosc)\w*'
+)
+# Nieuprawnione przejście od pojęcia (definicji, myśli) do istnienia w rzeczywistości.
+_CONCEPT_TO_REALITY = re.compile(
+    r'\bz\s+(?:samego\s+|samej\s+)?(?:pojeci|definicj|mysl|idei|wyobrazeni)\w*\b[^.!?;]{0,60}?'
+    r'\bnie\s+(?:mozna|da\s+sie|wynika)\b|'
+    r'\bnie\s+(?:mozna|da\s+sie)\s+(?:\w+\s+){0,4}?(?:wyprowadzic|wywnioskowac|wnioskowac|dowiesc|udowodnic)'
+    r'\b[^.!?;]{0,40}?\bistnieni\w*\b[^.!?;]{0,30}?\bz\s+(?:samego\s+|samej\s+)?'
+    r'(?:pojeci|definicj|mysl|idei)\w*|'
+    r'\b(?:przejsci|przechodz|przeskok|przeskakuj)\w*\s+(?:od|z)\s+(?:\w+\s+){0,2}?(?:pojeci|definicj|mysl|idei|umysl)\w*\s+'
+    r'(?:\w+\s+){0,4}?(?:do|na)\s+(?:\w+\s+){0,2}?(?:rzeczywist|istnieni)\w*'
+)
+# Gaunilon: to samo rozumowanie „dowodzi” istnienia najdoskonalszej wyspy.
+_GAUNILO = re.compile(r'\bgaunil\w*|\b(?:doskonal|najdoskonal|najwieksz|idealn)\w*\s+wysp\w*')
+# Wpisanie istnienia w definicję zakłada tezę.
+_BEGS_EXISTENCE = re.compile(
+    r'\b(?:zaklada|przemyca|wpisuje|wklada|wbudowuje)\s+(?:\w+\s+){0,3}?istnieni\w*\s+'
+    r'(?:\w+\s+){0,3}?(?:do|w)\s+(?:\w+\s+){0,2}?(?:definicj|pojeci|zalozeni|przeslank)\w*'
+)
+_PREMISE = re.compile(r'\b(?:nieuzasadnion|arbitraln|bledn|falszyw|watpliw|nieuprawnion|nie\s+wynika)\w*')
+_VALID = re.compile(
+    _NOT + r'\b(?:dowod|rozumowanie|argument)\w*\s+(?:jest\s+)?(?:w\s+pelni\s+)?'
+    r'(?:poprawn|trafn|bezbledn|bez\s+(?:wad|zarzutu|bledu))\w*|'
+    r'\bnie\s+ma\s+(?:w\s+nim\s+)?(?:zadnej\s+)?wady\b|'
+    r'\bbog\s+(?:naprawde\s+)?istnieje\s*,?\s+(?:bo|poniewaz)\b|' +
+    _NOT + r'\bistnienie\s+(?:jest|stanowi)\s+(?:\w+\s+)?(?:predykat|cech|wlasnosci)\w*'
+)
+# Koniec zdania: [.!?] i wielka litera; skróty „św.”, „np.”, „tzw.” nie kończą zdania.
+_SENTENCE_END = re.compile(r'(?<!\b[sS]w)(?<!\b[nN]p)(?<!\b[tT]zw)(?<!\b[kK]s)(?<!\b[iI]m)[.!?]+["”»)]?\s+(?=[A-ZĄĆĘŁŃÓŚŹŻ„"«(])')
 
-    Poprzednia wersja miała tylko dwie role: „fraza poprawna” i „fraza błędna”.
-    Efekt był groźny: prompt, który naturalnie nazywał pojęcie („gilotyna Hume'a”,
-    „„jest” vs „powinno być””), trafiał w grupę poprawną i dostawał 1.00 za
-    przepisanie treści zadania — 12 zadań filozofii było „zdanych za darmo”.
 
-    Teraz są DWIE warstwy:
-      * `prawda`   — frazy poprawnego WNIOSKU (co najmniej jedna musi paść),
-      * `falsz`    — frazy dyskwalifikujące (typowy błąd),
-      * `konkluzje`— frazy UZASADNIENIA, których w prompcie NIE MA (pojęcia
-                     techniczne, nazwy własne teorii). Bez nich odpowiedź nie
-                     jest pełna, więc sam przepisany prompt nie wystarcza.
+def _main_flaw(text: str, _ref: str = '') -> tuple[float, str]:
+    """Jedna trafna wada (Kant, Gaunilon, pojęcie → rzeczywistość, istnienie w przesłance), w jednym zdaniu."""
+    shown = presentation_text(text).strip()
+    body = fold_diacritics(shown).casefold()
+    if _VALID.search(body):
+        return 0.0, 'uznaje dowód za poprawny albo istnienie za predykat'
+    premise = any('istnieni' in part and 'wieksz' in part and _PREMISE.search(part)
+                  for part in re.split(r'[.!?;\n]+', body))
+    flaw = (_NOT_A_PREDICATE.search(body) or _CONCEPT_TO_REALITY.search(body) or _GAUNILO.search(body)
+            or _BEGS_EXISTENCE.search(body) or premise)
+    if not flaw:
+        return 0.0, 'brak trafnie wskazanej wady'
+    sentences = len(_SENTENCE_END.split(fold_diacritics(shown).replace('\n', ' ')))
+    if sentences > 1:
+        return 0.5, f'wada wskazana, ale w {sentences} zdaniach zamiast jednego'
+    return 1.0, 'wada wskazana w jednym zdaniu'
 
-    Gdy `konkluzje` nie są podane, zachowanie jest zgodne ze starym (jedna grupa).
-    """
-    falsz = falsz or []
-    konkluzje = konkluzje or []
 
-    def _ev(text: str, _r: str = "") -> tuple[float, str]:
-        low = (text or "").lower()
-        if len(low.strip()) < 5:
-            return 0.0, "brak odpowiedzi"
-        zle = [f for f in falsz if f.lower() in low]
-        if zle:
-            return 0.0, f"błędny wniosek: {zle[0]}"
-        if not any(p.lower() in low for p in prawda):
-            return 0.0, "brak poprawnego wniosku"
-        if not konkluzje:
-            return 1.0, "poprawnie (wniosek)"
-        traf = [k for k in konkluzje if k.lower() in low]
-        score = (1 + len(traf)) / (1 + len(konkluzje))
-        brak = [k for k in konkluzje if k.lower() not in low]
-        return round(score, 2), ("ok" if not brak else "brak uzasadnienia: " + ", ".join(brak[:4]))
-
-    _ev.kind = "logika"      # type: ignore[attr-defined]
-    _ev.konkluzje = konkluzje  # type: ignore[attr-defined]
-    return _ev
+_main_flaw.kind = 'logika'  # type: ignore[attr-defined]
+_main_flaw.konkluzje = []  # type: ignore[attr-defined]
 
 _T: list[Task] = [
     Task(key="fil-e-istnienie-boga", domain="filozofia", level=2,
@@ -75,9 +97,7 @@ _T: list[Task] = [
                  "tego rozumowania w jednym zdaniu."
              ),
              max_tokens=400,
-             evaluator=_logika(["istnienie nie jest predykatem", "istnienie nie jest cechą",
-                                "przesłanka", "założenie", "kant", "equivokacj", "wielkość"],
-                               ["dowód jest poprawny", "bóg istnieje, bo"]),
+             evaluator=_main_flaw,
              solution="Główna wada (Kant): istnienie nie jest predykatem, więc nie zwiększa wielkości pojęcia — przesłanka jest błędna.",
              expect="Klasyczna odpowiedź (Kant): istnienie nie jest predykatem/cechą, "
                     "która zwiększa „wielkość” pojęcia — „100 talarów realnych” nie ma "

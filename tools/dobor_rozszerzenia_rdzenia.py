@@ -21,12 +21,15 @@ Procedura z `docs/rozszerzenie-core-v1-*.md`, zapisana jako kod:
    grupy z zapasem, w kolejności grup; dodatkowy klucz grupy to następny
    w jej rotacji dziedzin (decyzja autora partii 101–125).
 5. Kolejka rotuje grupy: Liczby, Logika, Język, Struktury, Wykonanie.
+6. Reguła 2 (od partii 188–237, gdy dziedziny reguły 1 się wyczerpały): te same
+   grupy i kroki 3–5, ale nowe dziedziny z `DZIEDZINY_REGULY_2`, a Wykonanie
+   bierze N zadań `code` z dowolnej dziedziny (bez podziału na `sql`).
 
 Narzędzie nie czyta treści odpowiedzi ani ocen: z zapisu bierze tylko metadane
 zakończenia i to, czy odpowiedź istnieje.
 
     python tools/dobor_rozszerzenia_rdzenia.py --sprawdz     # odtwórz partie z PARTIE
-    python tools/dobor_rozszerzenia_rdzenia.py --nastepna 3  # zaproponuj kolejną partię
+    python tools/dobor_rozszerzenia_rdzenia.py --nastepna 3  # zaproponuj kolejną partię (reguła 2)
 
 Nową partię dopisz do `PARTIE` razem z jej dokumentem; ocenę bliskiego
 duplikatu (decyzja autora) dopisz do `BLISKIE_DUPLIKATY` i opisz w dokumencie.
@@ -63,6 +66,18 @@ KWOTY_PIERWSZEJ = {
 WYKONANIE_PIERWSZEJ = (("code", 7), ("sql", 3))
 DZIEDZINY_KODU = frozenset({"kod", "algorytmy", "algorytmika", "debug", "struktury_danych"})
 DZIEDZINY_SQL = frozenset({"dane", "sqlite"})
+# Reguła 2 (decyzja autora partii 188–237): dziedziny reguły 1 wyczerpały się
+# w partii 151–187. Nowe dziedziny w tych samych grupach, w kolejności malejącej
+# liczby kluczy tekstowych pozostałych w puli po partii 151–187 (remis:
+# alfabetycznie). Wykonanie: `code` z dowolnej dziedziny; zadania c, cpp, cs i ts
+# pominięto, bo wymagają kompilatorów spoza izolowanego środowiska testów.
+DZIEDZINY_REGULY_2 = {
+    "Liczby": ("fizyka", "wektory", "probabilistyka"),
+    "Logika": ("filozofia", "adversarial", "bledy", "anomalie"),
+    "Język": ("wiedza", "llm", "wzorce"),
+    "Struktury": ("logo", "regex", "dane"),
+}
+REGULA_BIEZACA = 2
 # klucz pominięty -> karta, której jest bliskim duplikatem (decyzja autora partii)
 BLISKIE_DUPLIKATY = {
     "instr-u-wieloetapowe": "instr-u-lancuch-przeksztalcen",
@@ -125,16 +140,28 @@ BLISKIE_DUPLIKATY = {
     "mat-vhard-5-logika-liczba": "u-top-zera-silnia",
     "mat-hard-5-procent-skladowany": "mat-procent-skladany-lata",
     "mat-lotto": "mat-kombinatoryka",
+    # decyzje autora przy doborze partii 188–237 (reguła 2)
+    "v-top-mnozenie-macierzy": "mat-mnozenie",
+    "fil-e-de-morgan": "log-negacja-zlozona",
+    "dane-h-srednia-ze-srednich-bez-wag": "mat-srednia-wazona",
+    "dane-statystyka": "stat-odchylenie",
+    "xml-parse": "xml-xpath",
+    "basic-stolica-francji": "wiedza-stolice",
+    "vec-wymiar-przestrzeni": "mat-wyznacznik-3x3",
+    "logo-kwadrat": "logo-trojkat",
+    "fil-b-implikacja": "wniosk-v-z-falszu-wynika-wszystko",
+    "logo-gwiazda": "logo-trojkat",
 }
-# dokument partii -> liczba kart na grupę (None: jawne kwoty pierwszej partii)
-PARTIE: tuple[tuple[str, int | None], ...] = (
-    ("rozszerzenie-core-v1-50.md", None),
-    ("rozszerzenie-core-v1-51-60.md", 2),
-    ("rozszerzenie-core-v1-61-75.md", 3),
-    ("rozszerzenie-core-v1-76-100.md", 5),
-    ("rozszerzenie-core-v1-101-125.md", 5),
-    ("rozszerzenie-core-v1-126-150.md", 5),
-    ("rozszerzenie-core-v1-151-187.md", 10),
+# dokument partii -> liczba kart na grupę (None: jawne kwoty pierwszej partii), reguła doboru
+PARTIE: tuple[tuple[str, int | None, int], ...] = (
+    ("rozszerzenie-core-v1-50.md", None, 1),
+    ("rozszerzenie-core-v1-51-60.md", 2, 1),
+    ("rozszerzenie-core-v1-61-75.md", 3, 1),
+    ("rozszerzenie-core-v1-76-100.md", 5, 1),
+    ("rozszerzenie-core-v1-101-125.md", 5, 1),
+    ("rozszerzenie-core-v1-126-150.md", 5, 1),
+    ("rozszerzenie-core-v1-151-187.md", 10, 1),
+    ("rozszerzenie-core-v1-188-237.md", 10, 2),
 )
 
 Wiersz = dict  # {"key", "domain", "kind", "level"}
@@ -149,6 +176,8 @@ def warunek(etykieta: str) -> Callable[[Wiersz], bool]:
         return lambda w: w["domain"] in DZIEDZINY_KODU and w["kind"] == "code"
     if etykieta == "sql":
         return lambda w: w["domain"] in DZIEDZINY_SQL and w["kind"] == "sql"
+    if etykieta == "code*":
+        return lambda w: w["kind"] == "code"
     return lambda w: w["domain"] == etykieta and w["kind"] == "text"
 
 
@@ -166,8 +195,11 @@ def kwota(pula: Iterable[Wiersz], test: Callable[[Wiersz], bool], ile: int,
     return wybrane
 
 
-def ranking(grupa: str) -> list[str]:
-    """Dziedziny grupy malejąco wg kwot pierwszej partii, remis wg listy."""
+def ranking(grupa: str, regula: int = 1) -> list[str]:
+    """Dziedziny grupy: reguła 1 malejąco wg kwot pierwszej partii (remis wg listy),
+    reguła 2 w kolejności `DZIEDZINY_REGULY_2`."""
+    if regula == 2:
+        return list(DZIEDZINY_REGULY_2[grupa])
     return [d for d, _ in sorted(KWOTY_PIERWSZEJ[grupa], key=lambda para: -para[1])]
 
 
@@ -176,7 +208,8 @@ def podzial_wykonania(na_grupe: int) -> tuple[tuple[str, int], tuple[str, int]]:
     return ("code", kod), ("sql", na_grupe - kod)
 
 
-def wybierz(pula: list[Wiersz], wykluczone: set[str], na_grupe: int | None) -> dict[str, list[str]]:
+def wybierz(pula: list[Wiersz], wykluczone: set[str], na_grupe: int | None,
+            regula: int = 1) -> dict[str, list[str]]:
     """Klucze partii w kolejności grup; `na_grupe=None` to pierwsza partia.
 
     Braki wyczerpanych grup przechodzą po jednym miejscu na grupy, które
@@ -184,26 +217,28 @@ def wybierz(pula: list[Wiersz], wykluczone: set[str], na_grupe: int | None) -> d
     kluczy albo żadna grupa nie ma zapasu.
     """
     if na_grupe is None:
-        return _wybierz(pula, wykluczone, None, {})
+        return _wybierz(pula, wykluczone, None, {}, 1)
     cele = {grupa: na_grupe for grupa in GRUPY}
-    wynik = _wybierz(pula, wykluczone, na_grupe, cele)
+    wynik = _wybierz(pula, wykluczone, na_grupe, cele, regula)
     while (brak := len(GRUPY) * na_grupe - sum(map(len, wynik.values()))) > 0:
         pelne = [g for g in GRUPY if len(wynik[g]) == cele[g]]
         if not pelne:
             break
         for grupa in pelne[:brak]:
             cele[grupa] += 1
-        wynik = _wybierz(pula, wykluczone, na_grupe, cele)
+        wynik = _wybierz(pula, wykluczone, na_grupe, cele, regula)
     return wynik
 
 
 def _wybierz(pula: list[Wiersz], wykluczone: set[str], na_grupe: int | None,
-             cele: dict[str, int]) -> dict[str, list[str]]:
+             cele: dict[str, int], regula: int) -> dict[str, list[str]]:
     zajete = set(wykluczone)
     wynik: dict[str, list[str]] = {}
     for grupa in GRUPY:
         wybrane: list[str] = []
-        if grupa == "Wykonanie":
+        if grupa == "Wykonanie" and regula == 2:
+            wybrane = kwota(pula, warunek("code*"), cele[grupa], zajete)
+        elif grupa == "Wykonanie":
             kwoty = WYKONANIE_PIERWSZEJ if na_grupe is None else podzial_wykonania(na_grupe)
             for etykieta, ile in kwoty:
                 wybrane += kwota(pula, warunek(etykieta), ile, zajete | set(wybrane))
@@ -214,7 +249,7 @@ def _wybierz(pula: list[Wiersz], wykluczone: set[str], na_grupe: int | None,
             for dziedzina, ile in KWOTY_PIERWSZEJ[grupa]:
                 wybrane += kwota(pula, warunek(dziedzina), ile, zajete | set(wybrane))
         else:
-            aktywne = ranking(grupa)
+            aktywne = ranking(grupa, regula)
             while len(wybrane) < cele[grupa] and aktywne:
                 for dziedzina in list(aktywne):
                     if len(wybrane) == cele[grupa]:
@@ -270,6 +305,8 @@ def main() -> int:
     tryb = ap.add_mutually_exclusive_group(required=True)
     tryb.add_argument("--sprawdz", action="store_true", help="odtwórz partie z PARTIE i porównaj z dokumentami")
     tryb.add_argument("--nastepna", type=int, metavar="N", help="zaproponuj partię po N kart na grupę")
+    ap.add_argument("--regula", type=int, choices=(1, 2), default=REGULA_BIEZACA,
+                    help=f"reguła doboru dla --nastepna (domyślnie {REGULA_BIEZACA})")
     ap.add_argument("--wyniki", type=pathlib.Path, default=WYNIKI)
     ap.add_argument("--runspec", type=pathlib.Path, default=RUNSPEC)
     args = ap.parse_args()
@@ -286,9 +323,9 @@ def main() -> int:
     po_kluczu = {w["key"]: w for w in pula}
 
     zgodne = True
-    for nazwa, na_grupe in PARTIE:
+    for nazwa, na_grupe, regula in PARTIE:
         karty = karty_dokumentu(nazwa)
-        oczekiwane = kolejka(wybierz(pula, wykluczone, na_grupe))
+        oczekiwane = kolejka(wybierz(pula, wykluczone, na_grupe, regula))
         if args.sprawdz:
             rozjazd = [(n, g, k) for (n, g, k), para in zip(karty, oczekiwane) if (g, k) != para]
             ok = len(karty) == len(oczekiwane) and not rozjazd
@@ -303,10 +340,10 @@ def main() -> int:
     if args.sprawdz:
         return 0 if zgodne else 1
 
-    ostatnia = max(n for nazwa, _ in PARTIE for n, _, _ in karty_dokumentu(nazwa))
+    ostatnia = max(n for nazwa, _, _ in PARTIE for n, _, _ in karty_dokumentu(nazwa))
     pozostale = sum(w["key"] not in wykluczone for w in pula)
     print(f"pozostało w puli: {pozostale}; pominięte bliskie duplikaty: {sorted(BLISKIE_DUPLIKATY)}")
-    wybor = wybierz(pula, wykluczone, args.nastepna)
+    wybor = wybierz(pula, wykluczone, args.nastepna, args.regula)
     for grupa, klucze in wybor.items():
         if len(klucze) != args.nastepna:
             print(f"UWAGA: {grupa}: {len(klucze)}/{args.nastepna} — "
@@ -314,12 +351,15 @@ def main() -> int:
                      if len(klucze) < args.nastepna else "dodatkowe miejsca po wyczerpanych grupach")
                   + "; opisz to w dokumencie partii", file=sys.stderr)
     for grupa in KWOTY_PIERWSZEJ:
-        plan = [ranking(grupa)[i % len(KWOTY_PIERWSZEJ[grupa])] for i in range(len(wybor[grupa]))]
+        dziedziny = ranking(grupa, args.regula)
+        plan = [dziedziny[i % len(dziedziny)] for i in range(len(wybor[grupa]))]
         faktyczne = [po_kluczu[k]["domain"] for k in wybor[grupa]]
         if faktyczne != plan[:len(faktyczne)]:
             print(f"UWAGA: {grupa}: dziedziny {faktyczne} zamiast {plan} — wyczerpana dziedzina "
                   "oddała miejsce następnej; opisz to w dokumencie partii", file=sys.stderr)
-    for etykieta, ile in podzial_wykonania(args.nastepna):
+    kwoty_wykonania = (podzial_wykonania(args.nastepna) if args.regula == 1
+                       else (("code*", args.nastepna),))
+    for etykieta, ile in kwoty_wykonania:
         dostepne = kwota(pula, warunek(etykieta), ile, wykluczone)
         if len(dostepne) < ile:
             print(f"UWAGA: Wykonanie/{etykieta}: dostępne {len(dostepne)} z {ile}"

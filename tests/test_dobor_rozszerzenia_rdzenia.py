@@ -87,3 +87,22 @@ def test_places_of_exhausted_groups_pass_one_by_one_to_groups_with_stock() -> No
     # Gdy Struktury też są krótkie, kolejne miejsce bierze następna grupa z zapasem.
     wybor = wybierz(pula, set(), 3)
     assert [len(wybor[g]) for g in ("Liczby", "Logika", "Język", "Struktury", "Wykonanie")] == [4, 4, 4, 2, 1]
+
+
+def test_rule_two_uses_new_domains_in_the_same_groups() -> None:
+    assert ranking("Liczby", 2) == ["fizyka", "wektory", "probabilistyka"]
+    assert ranking("Struktury", 2) == ["logo", "regex", "dane"]
+    pula = [_wiersz(f"{d}-{i}", d) for d in ("fizyka", "wektory", "matematyka") for i in range(3)]
+    wybor = wybierz(pula, set(), 2, 2)["Liczby"][:2]
+    assert [k.split("-")[0] for k in wybor] == ["fizyka", "wektory"]
+    # reguła 1 dla tej samej puli bierze tylko starą dziedzinę
+    assert {k.split("-")[0] for k in wybierz(pula, set(), 2)["Liczby"]} == {"matematyka"}
+
+
+def test_rule_two_execution_takes_code_from_any_domain_and_no_other_kinds() -> None:
+    kod = [_wiersz(f"py-{i}", "python", "code") for i in range(3)] + [_wiersz("mac-0", "macierze", "code")]
+    pula = [*kod, _wiersz("c-0", "c", "c"), _wiersz("sql-0", "sqlite", "sql"), _wiersz("dane-0", "dane")]
+    wybor = wybierz(pula, set(), 3, 2)
+    assert wybor["Wykonanie"][:3] == _po_sha([w["key"] for w in kod])[:3]
+    assert "c-0" not in sum(wybor.values(), []) and "sql-0" not in sum(wybor.values(), [])
+    assert wybor["Struktury"][0] == "dane-0"

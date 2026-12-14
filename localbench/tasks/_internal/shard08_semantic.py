@@ -300,7 +300,6 @@ RUBRICS={
  # F0361 wymaga diagnostyki zamiast zgadywania przyczyny; grupa 7: prompt 3/7.
  'bash-v-cytowanie-w-find-exec':make([[r'find'],[r'-exec'],[r'parti|wsad|batch'],[r'argument'],[r'osobno|osobn\w*\s+argument|\{\}\s*\\?;'],[r'limit|arg_max|argmax'],[r'status|diagnostyk']]),
  'bash-v-pulapka-trap':make([[r'mktemp'],[r'trap'],[r'\bexit\b'],[r'int|term|hup'],[r'sigkill|nie\s+(?:zawsze|gwarant)|niecatch|nieprzechwy']]),
- 'wiedza-h-daty-porzadek':make([[r'druk'],[r'1440'],[r'1453'],[r'1492'],[r'1789'],[r'\b13\b|okolo\s+13'],[r'xv'],[r'xviii']]),
  'wiedza-u-fizyka-szacowanie':make([[r'objetosc|\bv\s*='],[r'\bl\s*[·*×]\s*w\s*[·*×]\s*h|iloczyn|mnoz'],[r'1000'],[r'litr'],[r'ton'],[r'gestosc|kg/m'],[r'prostopadloscian|bez\s+podanych|nie\s+da\s+sie\s+wyznaczyc|lwh\s+ton']],
   [r'(?:wynosi|miesci)\s+(?:dokladnie\s+)?500\s+ton']),
  # Invariant <0.5 dla promptu (2026-11-24): grupa 7 strąca prompt do 3/7.
@@ -317,7 +316,6 @@ RUBRICS={
 for _key in ('pwsh-procesy','pwsh-pliki','pwsh-erroraction','cli-xargs'):
     RUBRICS[_key]=strip_ps_comments(RUBRICS[_key])
 RUBRICS['gh-znajdz-mechanizm-retry']=retry_attempt_binding(RUBRICS['gh-znajdz-mechanizm-retry'])
-RUBRICS['wiedza-h-daty-porzadek']=historical_binding(RUBRICS['wiedza-h-daty-porzadek'])
 RUBRICS['mac-u-mnozenie-macierzy-kolejnosc']=chain_cost_binding(RUBRICS['mac-u-mnozenie-macierzy-kolejnosc'])
 RUBRICS['wiedza-u-fizyka-szacowanie']=pool_binding(RUBRICS['wiedza-u-fizyka-szacowanie'])
 RUBRICS['xml-u-rekonstrukcja-dokumentu']=xml_tree_binding(RUBRICS['xml-u-rekonstrukcja-dokumentu'])

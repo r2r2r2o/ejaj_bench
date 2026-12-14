@@ -167,6 +167,45 @@ def exact_decimal_result(expected: int | Fraction, label: re.Pattern = RESULT_LA
 KM_PER_HOUR = r'km\s*/\s*h|kilometr(?:y|ow)?\s+na\s+godzine'
 
 
+_UNIT_VALUE = (r'\s*([+-]?(?:\d{{1,3}}(?:[   ]\d{{3}})+|\d+)(?:[.,]\d+)?)\s*(?:{unit})'
+               r'(?![^\W\d_])\s*(?:\((.*)\))?\s*')
+
+
+def _top_level_parts(field: str) -> list[str]:
+    """Człony rachunku rozdzielone `=` poza nawiasami."""
+    parts, depth, start = [], 0, 0
+    for i, char in enumerate(field):
+        depth += (char == '(') - (char == ')')
+        if char == '=' and depth == 0:
+            parts.append(field[start:i])
+            start = i + 1
+    return [*parts, field[start:]]
+
+
+def unit_answer(text: str, label: re.Pattern, unit: str) -> Fraction | None:
+    """Karty 188–237: wartość w wymaganej jednostce z ostatniej deklaracji (`Q = … = 252 kJ`).
+
+    Z deklaracji (bez niej: z ostatniego wiersza) bierze ostatni człon rachunku zapisany
+    w jednostce `unit`; inna jednostka, alternatywa albo nawias odrzucający wynik dają `None`.
+    """
+    body = fold_diacritics(presentation_text(text)).casefold().replace('−', '-')
+    corrections = list(CORRECTION.finditer(body))
+    if corrections:
+        body = body[corrections[-1].end():].strip()
+    field = _labelled_result(body, label)
+    if field is None:
+        lines = [line for line in body.splitlines() if line.strip()]
+        field = decimal_field(lines[-1]) if lines else ''
+    if ALTERNATIVE.search(field):
+        return None
+    pattern = re.compile(_UNIT_VALUE.format(unit=unit))
+    values = [match for part in _top_level_parts(field)
+              if (match := pattern.fullmatch(part.strip().removesuffix('.')))]
+    if not values or (values[-1][2] and _REJECTED_NOTE.match(values[-1][2])):
+        return None
+    return scalar(''.join(values[-1][1].split()))
+
+
 _INTEGER_FIELD = re.compile(r'([+-]?(?:\d{1,3}(?:[ \u00a0\u202f]\d{3})+|\d+))(?:\s*\((.*)\))?')
 _REJECTED_NOTE = re.compile(r'\s*(?:to\s+)?(?:blad|bledn\w*|niepoprawn\w*|lub|albo)\b')
 
