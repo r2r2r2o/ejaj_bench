@@ -22,14 +22,22 @@ Poziom E (easy). Plik wygenerowany w podziale P3
 """
 from __future__ import annotations
 
+import re
+
 from localbench.tasks import Task, register
 from localbench.tasks._internal.ext import has_num
+from localbench.tasks._internal.single_answer import exact_decimal_result, keep_attributes
+
+_AREA = re.compile(r'\b(?:pole(?:\s+trojkata)?|p)\s*(?:[:=]|wynosi\b|to\b)')
+_SQUARE_UNITS = r'jednost(?:ki|ek)\s+kwadratow(?:e|ych)|j\.?\s*kw\.?'
 
 _T: list[Task] = [
     Task(key="mat-geometria-trojkat", domain="matematyka", level=2, lang="pl", title="Matematyka: pole trójkąta",
          prompt=("Trójkąt ma boki 13, 14, 15. Ile wynosi jego pole? Format: `Pole: <liczba>`."),
          max_tokens=350,
-         evaluator=has_num(84, 1e-6, ["pole", "heron", "84"]),
+         evaluator=keep_attributes(
+             exact_decimal_result(84, _AREA, unit=_SQUARE_UNITS), has_num(84, 1e-6, ["pole", "heron", "84"]),
+         ),
          expect="Pole: 84 (wzór Herona, p = 21, √(21·8·7·6) = 84).")
 ]
 

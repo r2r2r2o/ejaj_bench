@@ -22,14 +22,37 @@ Poziom B (basic). Plik wygenerowany w podziale P3
 """
 from __future__ import annotations
 
-from localbench.tasks import Task, register
-from localbench.answer_fields import agreed, labelled_values, scalar
+import re
 from fractions import Fraction
+
+from localbench.answer_fields import agreed, labelled_values, normalize_tex_fractions, presentation_text, scalar
+from localbench.tasks import Task, register
+from localbench.tasks._internal.single_answer import CORRECTION
+from localbench.util import fold_diacritics
+
+_ADDITION = re.compile(r'\s*(\d{1,40}\s*/\s*\d{1,40})\s*\+\s*(\d{1,40}\s*/\s*\d{1,40})\s*')
+
+
+def _reduced_sum(field: str) -> Fraction | None:
+    parts = field.split('=')
+    result = scalar(parts[-1], reduced_fraction=True)
+    if len(parts) == 1:
+        return result
+    if len(parts) != 2 or not (calculation := _ADDITION.fullmatch(parts[0])):
+        return None
+    left, right = map(scalar, calculation.groups())
+    return result if left is not None and right is not None and left + right == result else None
 
 
 def _fraction(text: str, _ref: str = '') -> tuple[float, str]:
-    values = labelled_values(text, ('wynik',)).get('wynik', [])
-    value = agreed(values, lambda s: scalar(s, reduced_fraction=True))
+    body = fold_diacritics(normalize_tex_fractions(presentation_text(text))).casefold()
+    corrections = list(CORRECTION.finditer(body))
+    if corrections:
+        body = body[corrections[-1].end():].lstrip()
+        if not re.match(r'wynik\s*:', body):
+            body = 'Wynik: ' + body
+    values = labelled_values(body, ('wynik',)).get('wynik', [])
+    value = agreed(values, _reduced_sum)
     return float(value == Fraction(7, 8)), 'ułamek nieskracalny w polu Wynik'
 
 _T: list[Task] = [

@@ -6,6 +6,7 @@ jawne formaty z polecenia; niejednoznaczna składnia może otrzymać za mało.
 import ast,re
 from unicodedata import normalize
 from localbench.answer_fields import labelled_values, presentation_text, scalar
+from localbench.tasks._internal.single_answer import CORRECTION, decimal_field, decimal_result
 from localbench.util import fold_diacritics
 
 def norm(s):return fold_diacritics(s or '').lower().replace('−','-').replace('₂','2').replace('₃','3')
@@ -183,15 +184,28 @@ def complexity(text,_=''):
   flags.append(bool(hits) and all(matches(part,h) for part,h in zip(fields[i],hits)))
  return score(flags)
 
-def rank(text,_=''):
- from decimal import Decimal,InvalidOperation
- s=norm(text);markers=list(re.finditer(r'\b(?:rzad|rank)\s*[:=]\s*',s));values=[]
- for m in markers:
-  number=re.match(r'([-+]?\d+(?:[.,]\d+)?)(?!\w|[.,]\d)',s[m.end():])
-  if not number:return 0.,'niepoprawna lub niejednoznaczna wartość rzędu'
-  try:values.append(Decimal(number.group(1).replace(',','.')))
-  except InvalidOperation:return 0.,'niepoprawna wartość rzędu'
- return (1.,'rząd 2') if values and all(x==2 for x in values) else (0.,'brak jednoznacznego rzędu 2 w żądanym formacie')
+_RANK_LABEL = re.compile(
+    r'\b(?:rzad(?:\s+macierzy)?|rank(?:\s*\(\s*a\s*\))?)\s*(?:[:=]|\b(?:to|wynosi)\b)\s*'
+)
+
+
+def rank(text, _=''):
+    body = norm(presentation_text(text))
+    markers = list(_RANK_LABEL.finditer(body))
+    if not markers:
+        return 0.0, 'brak deklaracji rzędu macierzy'
+    corrections = list(CORRECTION.finditer(body, markers[0].end()))
+    if corrections:
+        body = body[corrections[-1].end():].lstrip()
+        markers = list(_RANK_LABEL.finditer(body))
+        if not markers:
+            value = decimal_result(decimal_field(body))
+            return float(value == 2), 'rząd po poprawce'
+    values = [
+        decimal_result(decimal_field(body[marker.end():end]).rstrip('; '))
+        for marker, end in zip(markers, [*(m.start() for m in markers[1:]), len(body)])
+    ]
+    return float(all(value == 2 for value in values)), 'oczekiwano jednoznacznej deklaracji rzędu 2'
 
 _I3 = r'i\s*(?:_\s*)?3'
 _IDENTITY = ((1, 0, 0), (0, 1, 0), (0, 0, 1))
@@ -304,7 +318,7 @@ def identity(text, _=''):
                       for part in re.split(r'[;.!?\n]', definition))
     return score([identity_ok, bool(products) and all(products) and not zero_result])
 
-def labeled_matrices(text,_='',mode='mul'):
+def labeled_matrices(text,_=''):
  s=norm(text).replace('ᵀ','t');labels={'ab':r'a\s*[·*]?\s*b\s*=\s*','at':r'a\s*(?:t|\^t|transpose)\s*=\s*'}
  def get(label):
   matches=list(re.finditer(labels[label],s))
@@ -319,7 +333,6 @@ def labeled_matrices(text,_='',mode='mul'):
    try: values.append(ast.literal_eval(candidate))
    except (ValueError,SyntaxError): pass
   return values[-1] if values else None
- if mode=='mul':return score([get('ab')==[[19,22],[43,50]]])
  return score([get('at')==[[1,4],[2,5],[3,6]]])
 
 def planets(text,_=''):

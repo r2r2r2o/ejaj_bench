@@ -22,34 +22,53 @@ Poziom M (middle). Plik wygenerowany w podziale P3
 """
 from __future__ import annotations
 
-from localbench.tasks import Task, register
 import re
 
-def _eigen(text: str) -> tuple[float, str]:
-    """Wymaga dwóch WARTOŚCI własnych przy etykiecie λ (albo słowie 'wartość własna')."""
-    import re
+from localbench.answer_fields import presentation_text, scalar
+from localbench.tasks import Task, register
+from localbench.tasks._internal.single_answer import CORRECTION, decimal_result
+from localbench.util import fold_diacritics
 
-    body = text or ""
-    if len(body.strip()) < 3:
-        return 0.0, "pusta odpowiedź"
-    marker = re.search(r"(λ|warto[śs][ćc]i?\s*własn|warto[śs][ćc]i?\s*wlasn|eigenvalue)", body, re.I)
-    if not marker:
-        return 0.0, "brak etykiety λ / wartości własnych"
-    tail = body[marker.start():]
-    pairs = [float(x) for x in re.findall(r"λ\s*[_0-9]*\s*[:=]?\s*([-−]?\d+(?:[.,]\d+)?)", tail)]
-    if not pairs:
-        series = [float(x.replace(",", ".")) for x in re.findall(r"[-−]?\d+(?:[.,]\d+)?", tail)]
-        pairs = series[:4]
-    norm = {int(round(abs(v))) for v in pairs}
-    ok = {1, 3} <= norm and not ({2, 4} <= norm)
-    return (1.0 if ok else 0.0), ("poprawnie λ = 1 i 3" if ok else f"oczekiwano λ ∈ {{1, 3}}, jest {sorted(norm)}")
+_FIELD = re.compile(r'λ(?:\s*_?\{?([12])\}?)?\s*[:=]\s*')
+_LIST = re.compile(r'\b(?:wartosci\s+wlasne|eigenvalues)\s*(?:[:=]|\b(?:to|sa|wynosza)\b)\s*')
+_BREAK = re.compile(r'\.(?=\s|$)|[;\n]')
+
+
+def _eigen(text: str, _ref: str = '') -> tuple[float, str]:
+    body = fold_diacritics(presentation_text(text)).casefold().replace(r'\lambda', 'λ')
+    body = body.translate(str.maketrans('₁₂', '12')).replace('\\ ', ' ').replace(r'\quad', ' ')
+    fields = {}
+    values = []
+    for part in CORRECTION.split(body):
+        labels = list(_FIELD.finditer(part))
+        if not labels:
+            declaration = list(_LIST.finditer(part))
+            if declaration:
+                field = _BREAK.split(part[declaration[-1].end():], maxsplit=1)[0]
+                tokens = re.split(r',(?=\s)|\s+(?:i|oraz)\s+', field.strip())
+                if len(tokens) > 2:
+                    return 0.0, 'zadeklarowano więcej niż dwie wartości własne'
+                values = [scalar(token) for token in tokens]
+            continue
+        for i, label in enumerate(labels):
+            end = labels[i + 1].start() if i + 1 < len(labels) else len(part)
+            field = _BREAK.split(part[label.end():end], maxsplit=1)[0]
+            field = re.sub(r'(?:[;,]\s*|\s+(?:i|oraz)\s*)$', '', field.strip())
+            if label[1]:
+                fields[label[1]] = decimal_result(field)
+            else:
+                values.append(decimal_result(field))
+    declared = [*fields.values(), *values]
+    if len(declared) > 2:
+        return 0.0, 'zadeklarowano więcej niż dwie wartości własne'
+    return len({1, 3}.intersection(declared)) / 2, 'oczekiwano dokładnych wartości 1 i 3'
 
 _T: list[Task] = [
     Task(key="mat-wartosci-wlasne", domain="macierze", level=3, lang="pl",
          title="Macierze: wartości własne 2×2",
          prompt=("Podaj wartości własne macierzy [[2, 1], [1, 2]]. Format: `λ₁ = X, λ₂ = Y`."),
          max_tokens=500,
-         evaluator=lambda t, _=(""): _eigen(t),
+          evaluator=_eigen,
          expect="λ = 3 i λ = 1 (det(A − λI) = (2−λ)² − 1).")
 ]
 

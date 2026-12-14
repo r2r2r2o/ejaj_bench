@@ -22,7 +22,12 @@ Poziom V (very hard). Plik wygenerowany w podziale P3
 """
 from __future__ import annotations
 
+import re
+
 from localbench.tasks import number_is, Task, register
+from localbench.tasks._internal.single_answer import exact_integer_answer
+
+_LABEL = re.compile(r'\b(?:drog|liczba\s+drog|wynik|odpowiedz)\s*(?:[:=]|\b(?:to|wynosi)\b)')
 
 _T: list[Task] = [
     Task(key="u-top-drogi-siatka", domain="matematyka", level=5,
@@ -32,7 +37,7 @@ _T: list[Task] = [
                  "do prawego górnego rogu siatki 20×20 kratek? Format: `Dróg: <liczba>`"
              ),
              max_tokens=400,
-             evaluator=number_is(137846528820),
+              evaluator=exact_integer_answer(number_is(137846528820), _LABEL),
              expect="137846528820 = C(40,20). Po drodze musi być 20 kroków w prawo i 20 w górę — "
                     "liczymy permutacje multizbioru. Pułapka: 2^40 albo 20·20.",
              solution="Dróg: 137846528820")

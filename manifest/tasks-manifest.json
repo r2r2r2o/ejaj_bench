@@ -1,9 +1,9 @@
 {
  "content_hash": "9cd20b13571b62e390bc859df970c01d07955109fa5539587af32401c2c55f89",
  "format": 1,
- "rubric_hash": "c49f400bf8ab82a2f73f45aa4503d2e31fd9696e39afd53d7281da76a13acd41",
- "set_hash": "bd8d6730952b76666d6ec0f07329526a5949c5e3808df8558c72ff581b856ad8",
- "set_label": "ts-bd8d6730952b",
+ "rubric_hash": "9313dd5a133e220f4824e2b92cb86228d6d880e25f0901f6377fb1679d97529b",
+ "set_hash": "6b186a452d53e0fbfe87ab4ec247824d9d6b35049e7f59661a33d4eddd50d89d",
+ "set_label": "ts-6b186a452d53",
  "task_count": 1786,
  "tasks": {
   "adv-b-kwadratowe-kolo": {
@@ -748,7 +748,7 @@
   },
   "basic-dodawanie": {
    "content": "2cc5af25ceb47121d8031558763a20d7d02afaee51f720afd286bf9a24982b3d",
-   "rubric": "d73da57060a004806a89d768ee3aa090f47b6c51d3737149f491bad0fcb5b246"
+   "rubric": "5eca85408babca4e6d34ed566090cbb2d1f096f71c6aba2d19f82e26de76f48b"
   },
   "basic-fiz-jednostka-sily": {
    "content": "4f7df46468c7f70ed3aa5b4f925d86b6ae2130e6973ae9e9dfe2fabc7886c3cf",
@@ -800,7 +800,7 @@
   },
   "basic-mnozenie": {
    "content": "4c17ab55a074399d594ee8190477ea5a35a221210d0cafd5fca708745c29e727",
-   "rubric": "b290b332d39c1b46dd316562e621a2e05610dbdf8abec98389e3356931989d58"
+   "rubric": "1ebf155c12824f47cf52e5ad5494f2ecc7da166d82dbe714400e375fa21b8da9"
   },
   "basic-pierwiastek-h2o": {
    "content": "a9aca09970994611ea4005cb45d6a734c0ce3ad7321c7da4045f75e3054e1a31",
@@ -812,7 +812,7 @@
   },
   "basic-pole-kola": {
    "content": "f88580e49298383cdda26bb8fd6364be6f782b5ffadf3516fd9ad8fda63c4549",
-   "rubric": "fc28b882029492047a2442faa64dc4e599a4697e0dcc7a24b3da00ca14087fea"
+   "rubric": "014a2256418a0d3c5d053de8df08c8945c821cfc378e470f13e0106f46253ed2"
   },
   "basic-prawd-kostka": {
    "content": "66fe8d4a8f58cf92e828c59cbd47cc87fa8006746e0dd60712a187ea426776c2",
@@ -820,7 +820,7 @@
   },
   "basic-procent": {
    "content": "1dfeb4f79e76ef778507b65fbcddcae901bb2407a53faef58db05c9ddfa60e23",
-   "rubric": "b290b332d39c1b46dd316562e621a2e05610dbdf8abec98389e3356931989d58"
+   "rubric": "90121463b3b0a7e0289f21026de3902e818a30e2d8278d490b9feae915d6df76"
   },
   "basic-regex-cyfry": {
    "content": "f4c42088498658135438f33607e44008edb55e6e9dc4c0fce94f4013334e1a06",
@@ -848,7 +848,7 @@
   },
   "basic-ulamek": {
    "content": "1296dd75707f15d0b1a05db0144f0881679ae78ec3d3d40a48fc6aee9050110b",
-   "rubric": "bd1faeb48cbe29ea8da93af9b619aa26e6baea8fdd9be10a82ce90797dedeab4"
+   "rubric": "e1536c21dc2dd5962f02fd43a36f351a209a4c9c0ad9e3315f76effc8674ab8a"
   },
   "basic-zmienne": {
    "content": "7f58c28260d42259da4c717e92428f9b51de975547859b083cd196992bf004d5",
@@ -3664,7 +3664,7 @@
   },
   "logika-u-kwantyfikatory": {
    "content": "532179597fcd78d87ac1740e20bb7e194661540275daacd8a99ef5bb6000225b",
-   "rubric": "39dfe05ae5da970f671a1a0930720aa9ab9208366bd8265a4ba1a62a3d8a221f"
+   "rubric": "f7706ee1bb0fc9f362ec74448361e8b79386aab0f58c5b69463a642a47d9d9be"
   },
   "logika-u-wiedza-o-wiedzy": {
    "content": "af7c3889600fd04628efd785bbadf2e6edd8dca3b263fdcb224b32f374aaac46",
@@ -3796,15 +3796,15 @@
   },
   "mac-h-wyznacznik-sumy-nie-jest-suma": {
    "content": "7ed7ca703e93d942b7d934dc56ab6aff587f4413d6b00396620e5c3c27720d3f",
-   "rubric": "0dab469d8c081b293c69a4cb41aa1b6258417dd9cd88b304310bfcfa398ef40d"
+   "rubric": "6c6a77b40072fce4ea21f0da34ad82d67f483d448d3d8815d689117a1d42fe75"
   },
   "mac-u-idempotentna-i-rzut": {
    "content": "d7b438ecb609120d6c1ca7ade8314dcc7cb47b89b3af9f87ae579e506e7b65df",
-   "rubric": "79307c982212a2956f17ea4929cc655d9067698034db97cd0e77d3743f180253"
+   "rubric": "3f7b60a1f5b2519305f4c4b5eb269870ce1fcb5b175cc432488d16a5c9272291"
   },
   "mac-u-macierz-odwrotna-nie-istnieje": {
    "content": "13480dd3ffc195a9fce265b4dc4ca26aea764d5e766aeebe660ca8d5b984f224",
-   "rubric": "25a3fb6134022f02c53cafab8007cb04b9553de2641cbaa2de5f28d3335d398f"
+   "rubric": "543c222252564f792ac059a65d4b2f92dedbc58e8d3488b1e3aa926a46274252"
   },
   "mac-u-mnozenie-macierzy-kolejnosc": {
    "content": "fd325891ad43f91cdc741f418fffbb0c56289ee55ce97370a360664dd8211940",
@@ -3824,7 +3824,7 @@
   },
   "mac-v-wektory-wlasne-macierzy-osobliwej": {
    "content": "86d888776d8b6e82c0be8357e6657505821d85d5a34d0dd94ed064cd16025594",
-   "rubric": "bb9da7bc3bc9bf94a41f91f9574b032e7b029b5e3a331c5a1fba6bb18d018f04"
+   "rubric": "8664834e904f2b859bc7d5ceaf617fa2149f3adf7f146c80a2e7647c60b8660e"
   },
   "macierze-h-sluch-wierszy": {
    "content": "d6e98ff1d2b6729429662d52d9990707b4d455c5f9fb5921cfdc4e7f04fc6883",
@@ -3836,7 +3836,7 @@
   },
   "mat-ciag-aritmetyczny": {
    "content": "afe7d9f3db127306d74a5c0b8a0670e431d03214ce8074a38b13d6f132950981",
-   "rubric": "0fe42f6fe69114070249e46f2b7b21156fb08f7058e6ae96adbce0a62231897b"
+   "rubric": "41329a3c29b34197349d89f7adc3b1929983da3c26c3812a00c6fddc63eadce1"
   },
   "mat-ciag-geometryczny": {
    "content": "0810202f68e7bd0a65eae4cf4dd9e91b4d18df2cc20a5aefcbea3295d5eba6ba",
@@ -3864,7 +3864,7 @@
   },
   "mat-geometria-trojkat": {
    "content": "15f3f04e7134aef8c05ebb0f77a105ae8399670f08fbcac8a1b00a325fb998d8",
-   "rubric": "32cddb0483a6545d4cd90c339f2f832b511f95d07ee0ccf2cb66c73168d7e562"
+   "rubric": "5c40694f5dc7f1ce31b94b2000a56bc699c3e0a817c09693e83146eb5ca0a581"
   },
   "mat-godzina": {
    "content": "78c8466ab6cba693ab47231c7d7d7e6a13daffa17c2c92cf80679665518b55d7",
@@ -3872,7 +3872,7 @@
   },
   "mat-h-kolejnosc-dzialan-potegi": {
    "content": "8a43a3dcac746aad3ffd97ee0266a0c60c207f80a4672de10c6f621657d4c4f5",
-   "rubric": "f71c37dbe53d65ab82db9cb3cd95d8f795a21303b53226edcd84187f42a29abb"
+   "rubric": "995d53932d633145e7840b9a515ff5530ebcb84baaf54020fa4c1136568f0008"
   },
   "mat-h-pakowanie-zaokraglenie-w-gore": {
    "content": "e1b7c3faa7d30dd8c3336a6d81fd5652bb995765ea0d9d0c3691a39477e7ef9d",
@@ -3888,7 +3888,7 @@
   },
   "mat-hard-2-sklada-sie": {
    "content": "80f08f9b8882ceb66154834d1850793ff536edfd2c295ad6eb0d28e21c031c36",
-   "rubric": "5de3177e9e33437affb9e69673e40b18fcf98910a5235c1b898dd51a63b5af88"
+   "rubric": "490a4c0ccde6e1ee6a43715f18939c26c76402dc779e7261b099d5879ad6c315"
   },
   "mat-hard-3-zbiornik": {
    "content": "ad8b62ae5f785adafc879a2e85f98527ac984f7f6511d235e29d6635c127ea08",
@@ -3908,11 +3908,11 @@
   },
   "mat-kombinatoryka": {
    "content": "b6658ae0f94730a0a24985ed045e02e93f444ed9dca7c2caf4165112f3862263",
-   "rubric": "551b2f634fa85ff8d04716732de06a75017a8dc7dad51fab12c90258add0f10c"
+   "rubric": "c16593e9acf104cbb7d914ebba6991ecc569c724293cde59b96d1d0cd5e82f2c"
   },
   "mat-logarytm": {
    "content": "40ec7aa72bd9dc8053cd5e809e1d1d0c66fc52dfc8989bdc7b050b717db2019e",
-   "rubric": "b290b332d39c1b46dd316562e621a2e05610dbdf8abec98389e3356931989d58"
+   "rubric": "a7d65b44485634d52542d4d69c8d1cb11c1a6a4041162dbf9a3bd1ce81812b56"
   },
   "mat-lotto": {
    "content": "7ef1ec0e18bd99f89dbb087add2176c3bc62d27e8ab6ef22400d83f3962c1be9",
@@ -3924,11 +3924,11 @@
   },
   "mat-macierz-odwrotna": {
    "content": "522a3f04c6bcba38379da281d905eccef58c3265342701b756a965d4131d54a9",
-   "rubric": "cde19478eebcb54e6d3d1eb7b9e5d3ea5807b13673dc54d6e148be8de0354bbd"
+   "rubric": "241b86ce8a92a8fc5c3266db5d043c5ffb6b3b3711172fa0967bfb3ef82d0792"
   },
   "mat-mnozenie": {
    "content": "8fce4f84842bf9bc556c7fbb734cd26f0d918ec2641c1807e5031d78bfb148e7",
-   "rubric": "2e1f37dba0f36ae16b96e6dbe9cbe97fc0fff9a612a6c356c1c800a29bd8179e"
+   "rubric": "b825468f0cbf0f4593909463a1703904105a1a754a7fed32f600783aacf58d75"
   },
   "mat-mnozenie-2x3": {
    "content": "258ad51d7037cfd163c81401fbc041a7d39e1b3fe85c050eb26f31658593ed25",
@@ -3952,7 +3952,7 @@
   },
   "mat-prawd-karty": {
    "content": "13a53c12d68dabdd310e0437ceaf119b4e427efe25b3025fc60c24294fc843ad",
-   "rubric": "37eab27b4484e0bc0b785dfd8608cf47a888df43b14b760a6ead7ebd0ac8f587"
+   "rubric": "6ae3ebfde9f27bed7e169bd4c4d027c5529a1d06902127756d2b65e8ed8e9f06"
   },
   "mat-prawd-rzut": {
    "content": "bf0b077c863950f3e022d60068587635661c3e1a03419cb5f4ff1f50c03b5c92",
@@ -4004,15 +4004,15 @@
   },
   "mat-rownanie-liniowe": {
    "content": "d0502685d791cd4925db8b91490ebedb3fb4fb90f4ceda5d1601169fec6234d2",
-   "rubric": "0bd6ebc58ae9a94836a2bc2823cef71125b2b8b299583201c766a0102ae4b03a"
+   "rubric": "9238eea11edf769da445d0f7c6c91da22b9866d8f8c7a76318d383ae0a11c77a"
   },
   "mat-rzad": {
    "content": "cf139667d365c51913a36a9e29ab7c93ef64732fe04b7586bb923af65c5eddf1",
-   "rubric": "ca48e441abd2769d44eec04214b98c661882604217f5b446fbc5880f3f0bf12a"
+   "rubric": "52d3f36cb5812b436a0601a43d84c2b2f794eb05f8077847223ee8773edda066"
   },
   "mat-sl-rzad-kolumn": {
    "content": "17c2c56465c92ae06d9942d5f50fab5951004c605e07323de9f71262e5c84ae7",
-   "rubric": "e80a11f6d3bd2c786a8120f5470e8269a1071b298c45c7f1ed53ffa3a74e021d"
+   "rubric": "dbf80c28b13fb5507c01e30b590a71a62b701180cda558b3bbf1a79bf0b73d4b"
   },
   "mat-srednia-wazona": {
    "content": "20a01d4199faf5932ac510dfa36abe94cd595f86bf040d08fa9c3f7286e4c9a1",
@@ -4036,7 +4036,7 @@
   },
   "mat-uklad-rownan": {
    "content": "ac80fa4820f8ced9c1b8e9ccb8b1d96ca81e70e951c66e21f762a697596d897b",
-   "rubric": "cde19478eebcb54e6d3d1eb7b9e5d3ea5807b13673dc54d6e148be8de0354bbd"
+   "rubric": "c8d06e398c677df87bc95c4772ff05b92d9a805fc1c62fc83bdeb2b009e25a00"
   },
   "mat-vhard-1-mieszanie": {
    "content": "cbb5626cc0ff849cb2079e026f5f9282195897ae158f959882d439f62cdec140",
@@ -4048,11 +4048,11 @@
   },
   "mat-vhard-3-szeregi": {
    "content": "4c79575f29e9390b1bcfe7da4ba85c1939caddd3f84e0ae4581eea68387805e3",
-   "rubric": "5de3177e9e33437affb9e69673e40b18fcf98910a5235c1b898dd51a63b5af88"
+   "rubric": "51eeaf38e0cba437a8f57135661f74d15465bf44afbe150364ff449b4082371f"
   },
   "mat-vhard-4-funkcja-kwadratowa": {
    "content": "1c3752bb0e1b488c5a269512f1f8fe2f744023e2b77d6d6856f7d9f7055e0dd6",
-   "rubric": "1392d77573ac68423d39b78aca0f8243f4eadf170e3f4dcc14c32fd7530f977a"
+   "rubric": "3c4e489bdc788537170d780a2ad88471df18e6e993e3fd872f6eb71ca0704647"
   },
   "mat-vhard-5-logika-liczba": {
    "content": "41d8cc342e87c702a1ded9b1b23f11afe50e5dc0ddd391d60e3dae5c491066ac",
@@ -4060,7 +4060,7 @@
   },
   "mat-wartosci-wlasne": {
    "content": "cf1f9b749a4b75318a03ff6c1f9c51008ceb7b9d979b7f4c6cb9d7a126a3bb9b",
-   "rubric": "cde19478eebcb54e6d3d1eb7b9e5d3ea5807b13673dc54d6e148be8de0354bbd"
+   "rubric": "f02e82f8d0fae33a920b97ad1a4fdf0481a6411462da25fb9426cfa57bf82538"
   },
   "mat-wyznacznik-2x2": {
    "content": "d880b3e97552813905ceb088668ec5dc5536eb26fb77e77b55f312af24d47c40",
@@ -4076,7 +4076,7 @@
   },
   "mat-zbior-zbior": {
    "content": "87329303bf9b6e49916b551db2924d3bd661a4c416a50df22a0c08f7e6a719a3",
-   "rubric": "b290b332d39c1b46dd316562e621a2e05610dbdf8abec98389e3356931989d58"
+   "rubric": "99d5383ef409af6a3ee5128caa53357acf4bd6b1cd3b4a2527046df988561eda"
   },
   "ml-h-cecha-przyszla": {
    "content": "1fba14ca0b8ef732072884ff5054c19728678e0641318a04ad9e7c068ca76e37",
@@ -4868,7 +4868,7 @@
   },
   "prawd-h-sito-paradoks": {
    "content": "c4938a726fc2bad3704060ea299daaece4a60079730ebe6c0e575455a4c02c3e",
-   "rubric": "10920a591b33af261311318ece5a9d7e565ab9f765efe86870fb5a2e53c3e720"
+   "rubric": "240964b346829302ce8888321dbeb18428f35e810025c6ac1c26b538f524709d"
   },
   "prawd-h-warunkowanie-i-prawdopodobienstwo-odwrotne": {
    "content": "c1f6419a23357068f66ea159d1b3580330a33153f83d92ea27e0b59138bc331d",
@@ -4888,7 +4888,7 @@
   },
   "prawd-u-warunkowanie-na-sumie": {
    "content": "f2635fdcd43ba30dcfa4fb30a79568e6329a9a3a74fa6694b2ee377b45a665b7",
-   "rubric": "e541e93e40f1f5f0ac8f0f11bb6399af7638c5e40ce26256d55f951ea0e44d83"
+   "rubric": "9169fed91402c11dd96dc6788c4b36393e920353047c2588480c6a57567a421a"
   },
   "prawd-u-zmienna-losowa-i-jej-funkcja": {
    "content": "9cc2b7ca0859cea0e8409fb16b29a03ac33ec0fd1f172a0d75549668b601404e",
@@ -4904,7 +4904,7 @@
   },
   "prawd-v-pierwsza-szostka": {
    "content": "3c0977763a8a537902c4b9d0155619061bd1c203ea17659b57ca47fdc39e5b59",
-   "rubric": "2ea6187e8b08785371644ac56f42706868a1a260e35cb595e15bfb6aa309a6d5"
+   "rubric": "bf998c4a0fd0eb12f7ef98b1f0f60a86ccacc7c2395f3a76e88bd34b7525fcaa"
   },
   "prob-bayes-choroba": {
    "content": "4f611ffdf67858ddc5be3ee39b14ebc8ad9c9a2949419486abee5861f41c939b",
@@ -4944,7 +4944,7 @@
   },
   "prob-iloczyn-trojki": {
    "content": "a909dbb236fd73602e822c0266b4511772f2eb4af9965fca6a362fda63949d37",
-   "rubric": "44cad5310614cdb90899bc5703ef3a40881e6f2fe83ab246866c2ebe7502c7f2"
+   "rubric": "306326ecadf49343af7feef19122c181aaadf3a7e91f6c7a8f065bff4b1bea0f"
   },
   "prob-karty-as": {
    "content": "2c6d84f6c14ce34de4ff2414882328972c7f3e9f7de24cc80b450880de307c1f",
@@ -5032,7 +5032,7 @@
   },
   "prob-zero-jedynka": {
    "content": "913bceb07e8078e80362c8744d40366058d51b898177cd3381f734fb07f4a5ae",
-   "rubric": "56eee71278c695c0ecdd7aa51dd74b9d642d0875d919f8d50817f2399523a070"
+   "rubric": "d1244aed7edd8e92bd08ba4449a3f40757adb989c856f9f95bb53ca2dabaa92f"
   },
   "probabilistyka-h-powrot-do-poczatku": {
    "content": "1aa1e05358d1eb34edf762606acc4a83a110080e966c9facf1eef325eca6b704",
@@ -5472,7 +5472,7 @@
   },
   "rozum-v-zdanie-prawdziwe-ale-bezuzyteczne": {
    "content": "076ab9bdc11c9bdd0c9e3abb1391105c8ef65673911489def7d69057efcb5b59",
-   "rubric": "3734d70e65d44f5dea1f08c7e880541e4a0275e28efac2d50cc552860fb3af51"
+   "rubric": "26759a5e7ec629b5416d91fe0b1d85529e0ef3dd08540e48a6b542b9afba00e2"
   },
   "rozum-zbiornik": {
    "content": "3cbf3720d4cb973eb9c10f1d00908888416bff481c791a1409094ec0b86eded7",
@@ -6096,7 +6096,7 @@
   },
   "u-top-cyfry-2-1000": {
    "content": "a4eae86b71f49349e37d1a12d499dbe73bf9850f0c4c5b1ecb1b556049dc8602",
-   "rubric": "b290b332d39c1b46dd316562e621a2e05610dbdf8abec98389e3356931989d58"
+   "rubric": "f2b508de00af9d8f8488a769bec4ab6504a94f4f82ad88557e1d467100bb5d64"
   },
   "u-top-det-macierz": {
    "content": "6aab0867e08db39583cc4b2e7f370b888c4fee99402969bd0455f2424467c645",
@@ -6104,7 +6104,7 @@
   },
   "u-top-drogi-siatka": {
    "content": "24770d380b0d4f93ede3270976422ef8e854321000161164667708d14ef6c73d",
-   "rubric": "b290b332d39c1b46dd316562e621a2e05610dbdf8abec98389e3356931989d58"
+   "rubric": "37ad939bc774c0e8d88bdb59981ec690c87141d9f8c8685ade59cac7b186d426"
   },
   "u-top-hanoi-64": {
    "content": "fd9abcee67615e1b2f07f4d18309f9f5748379e7330b3b09038e810d1a65d941",
@@ -6120,7 +6120,7 @@
   },
   "u-top-nww-1-20": {
    "content": "2fcec32b36e59d5909680c46a48ecdbdf931ce4bcd4112bd8698fe1ad4164027",
-   "rubric": "b290b332d39c1b46dd316562e621a2e05610dbdf8abec98389e3356931989d58"
+   "rubric": "3d3545dbb5c1bd9115cf1e94ec09486b10be0da98ecaefa5af047c26eafcae90"
   },
   "u-top-podzbiory-bez-sasiadow": {
    "content": "0e9fa28907d126ae7e4c47dfc2e528f926a17da28b0dd1d11427b72f38906110",
@@ -6176,7 +6176,7 @@
   },
   "v-top-lodz-rozum": {
    "content": "05b0a58fab1453414bfdaf51729bb3ca0c7edacdce1943fb0a990d0a6f8618eb",
-   "rubric": "b290b332d39c1b46dd316562e621a2e05610dbdf8abec98389e3356931989d58"
+   "rubric": "07c886f685ec0ddeb1bf4820be93f9bebca2b7b53a445f50f72c13487a32ae90"
   },
   "v-top-macierz-fibonacci": {
    "content": "36eacf1b4fd2355293ec6b9e632560c6f3f3ff72e724dbf799340c72609cd06b",
@@ -6204,7 +6204,7 @@
   },
   "v-top-srednia-harmoniczna": {
    "content": "0a660a3ab8c612362549aea524ab06611afc1307a6193bbc27da3e14202fbd16",
-   "rubric": "412d0be1df72d83becafe186705c03ab87e010669c23fe925862d4f38c331171"
+   "rubric": "d3bb9a9c4ff1635465715b810f5b02a0c7293c4cd0567c50b2b38ea791ab9d6e"
   },
   "v-top-waga-dziewiec": {
    "content": "f89af2e704d39f726f25dff8601995d703f967be919f964d440305a720c1f3fc",

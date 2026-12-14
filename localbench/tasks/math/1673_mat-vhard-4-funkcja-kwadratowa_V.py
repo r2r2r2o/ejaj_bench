@@ -22,37 +22,55 @@ Poziom V (very hard). Plik wygenerowany w podziale P3
 """
 from __future__ import annotations
 
-from localbench.tasks import Task, register
-from localbench.util import numbers
 import re
 
-def _two_numbers(a: float, b: float):
-    """Dwie przypisane wielkości; krótka para bez etykiet jest w kolejności pytania."""
-    import re
-    from localbench.util import fold_diacritics
-    def _ev(text: str, _r: str = "") -> tuple[float, str]:
-        body = fold_diacritics((text or '').lower()).replace('−', '-').replace('**', '')
-        first = re.compile(r'(?<!\w)(?:y_?w|wspolrzedn\w*\s+(?:y|wierzcholk\w*)|wierzcholek\w*\s+(?:ma\s+)?y)\s*(?:=|:|wynosi|to)\s*')
-        second = re.compile(r'\bsum\w*(?:\s+(?:obu\s+)?miejsc\s+zerowych)?\s*(?:=|:|wynosi|to)\s*')
-        def assigned(pattern):
-            values = []
-            for match in pattern.finditer(body):
-                tail = re.split(r'[;\n]|,(?!\d)|\.(?!\d)', body[match.end():], maxsplit=1)[0]
-                tail = re.split(r'\b(?:suma|natomiast|a\s+suma)\b', tail, maxsplit=1)[0]
-                vals = numbers(tail)
-                if vals:
-                    values.append(vals[-1])
-            return values
-        vertex, total = assigned(first), assigned(second)
-        if vertex and total:
-            ok = all(abs(v-a) < .01 for v in vertex) and all(abs(v-b) < .01 for v in total)
-            return (1.0, 'wartości przypisane do wielkości') if ok else (0.0, 'błędne przypisanie wartości')
-        if not vertex and not total and re.fullmatch(r'\s*-?\d+(?:[.,]\d+)?\s*(?:,|;|\s+i\s+)\s*-?\d+(?:[.,]\d+)?\s*[.!]?\s*', body):
-            vals = numbers(body)
-            ok = len(vals) == 2 and abs(vals[0]-a) < .01 and abs(vals[1]-b) < .01
-            return (1.0, 'para w kolejności pytania') if ok else (0.0, 'błędna para wyników')
-        return 0.0, 'brak rozpoznawalnych dwóch przypisań'
-    return _ev
+from localbench.answer_fields import normalize_tex_fractions, presentation_text, scalar
+from localbench.tasks import Task, register
+from localbench.tasks._internal.single_answer import ALTERNATIVE, CORRECTION, decimal_field
+from localbench.util import fold_diacritics
+
+_FIELDS = re.compile(
+    r'(?<!\w)(?:(?P<vertex>y_?(?:w|\{w\})|'
+    r'wspolrzedn\w*\s+y(?:\s+wierzcholk\w*)?|wierzcholek\w*\s+(?:ma\s+)?y)|'
+    r'(?P<total>suma(?:\s+(?:obu\s+)?miejsc\s+zerowych)?|'
+    r'x(?:_?1|_\{1\}|₁)\s*\+\s*x(?:_?2|_\{2\}|₂)))\s*(?:=|:|wynosi\b|to\b)'
+)
+_NUMBER = r'[+-]?\d+(?:[.,]\d+)?'
+_PAIR = re.compile(rf'({_NUMBER})\s*(?:,|;|\bi\b)\s*({_NUMBER})[.!]?')
+_BETWEEN_FIELDS = re.compile(r'(?:(?:\\?[,;]|\b(?:i|a|natomiast)\b)\s*)+$')
+
+
+def _quantity(field: str, expected: int) -> bool:
+    if ALTERNATIVE.search(field) or '%' in field:
+        return False
+    *work, value = field.split('=')
+    return scalar(value) == expected and all(
+        scalar(part) in (None, expected) for part in work
+    )
+
+
+def _quadratic(text: str, _ref: str = '') -> tuple[float, str]:
+    body = fold_diacritics(normalize_tex_fractions(presentation_text(text))).casefold()
+    fields = list(_FIELDS.finditer(body))
+    if not fields:
+        pair = _PAIR.fullmatch(body)
+        if not pair:
+            return 0.0, 'brak rozpoznawalnych wartości'
+        return (int(scalar(pair[1]) == -8) + int(scalar(pair[2]) == 6)) / 2, 'para w kolejności pytania'
+
+    values = {}
+    for i, match in enumerate(fields):
+        end = fields[i + 1].start() if i + 1 < len(fields) else len(body)
+        tail = body[match.end():end].strip()
+        # A labelled correction applies to its own field; an unlabelled one
+        # after the final declaration replaces that declaration.
+        if i + 1 == len(fields) and (corrections := list(CORRECTION.finditer(tail))):
+            tail = tail[corrections[-1].end():]
+        field = _BETWEEN_FIELDS.sub('', decimal_field(tail)).strip()
+        values[match.lastgroup] = field
+    vertex = _quantity(values.get('vertex', ''), -8)
+    total = _quantity(values.get('total', ''), 6)
+    return (int(vertex) + int(total)) / 2, f'współrzędna y: {vertex}; suma: {total}'
 
 _T: list[Task] = [
     Task(key="mat-vhard-4-funkcja-kwadratowa", domain="matematyka", level=5,
@@ -60,7 +78,7 @@ _T: list[Task] = [
              prompt=("Dana jest funkcja f(x) = 2x² − 12x + 10. Podaj y-ową współrzędną wierzchołka "
                      "paraboli (y_w) oraz sumę obu miejsc zerowych. Napisz obie liczby."),
              max_tokens=800,
-             evaluator=_two_numbers(-8.0, 6.0),
+             evaluator=_quadratic,
              expect="y_w = −8, suma miejsc zerowych = 6. Wierzchołek: x_w = 12/4 = 3, "
                     "f(3) = 18 − 36 + 10 = −8. Miejsca zerowe: x² − 6x + 5 = 0 → x=1, x=5, suma 6.",
              solution="x_w = −b/(2a) = 12/4 = 3, więc y_w = f(3) = 2·9 − 36 + 10 = −8. "

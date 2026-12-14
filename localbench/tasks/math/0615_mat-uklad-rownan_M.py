@@ -22,23 +22,30 @@ Poziom M (middle). Plik wygenerowany w podziale P3
 """
 from __future__ import annotations
 
-from localbench.tasks import Task, register
 import re
 
-def _assigned(text: str, name: str) -> float | None:
-    pattern = rf"(?<![\w]){re.escape(name)}\s*=\s*([+-]?\d+(?:[.,]\d+)?)"
-    matches = list(re.finditer(pattern, text or "", re.I))
-    return float(matches[-1].group(1).replace(",", ".")) if matches else None
+from localbench.answer_fields import labelled_values, presentation_text, scalar
+from localbench.tasks import Task, register
+from localbench.tasks._internal.single_answer import CORRECTION
+from localbench.util import fold_diacritics
 
-def _system(text: str) -> tuple[float, str]:
-    checks = {"x=4": _assigned(text, "x") == 4, "y=3": _assigned(text, "y") == 3}
+
+def _system(text: str, _ref: str = '') -> tuple[float, str]:
+    body = fold_diacritics(presentation_text(text)).casefold()
+    body = re.sub(r'\s+(?:i|oraz|a)\s+(?=[xy]\s*=)', '; ', body)
+    body = re.sub(r'\b(?:wynik|odpowiedz)\s*:\s*(?=[xy]\s*=)', '\n', body)
+    fields = {}
+    for part in CORRECTION.split(body):
+        declarations = labelled_values(part, ('x', 'y'), separator='=', inline_comma=True)
+        fields.update({key: values[-1] for key, values in declarations.items()})
+    checks = {"x=4": scalar(fields.get("x", "")) == 4, "y=3": scalar(fields.get("y", "")) == 3}
     return sum(checks.values()) / len(checks), " | ".join(f"{k}={'ok' if v else 'NIE'}" for k, v in checks.items())
 
 _T: list[Task] = [
     Task(key="mat-uklad-rownan", domain="matematyka", level=3, lang="pl", title="Matematyka: układ równań",
          prompt=("Rozwiąż układ: 2x + y = 11, x − y = 1. Podaj x i y. Format: `x = <liczba>, y = <liczba>`."),
          max_tokens=300,
-         evaluator=lambda t, _=(""): _system(t),
+          evaluator=_system,
          expect="x = 4, y = 3.")
 ]
 

@@ -22,8 +22,125 @@ Poziom U (ultra hard). Plik wygenerowany w podziale P3
 """
 from __future__ import annotations
 
+import re
+from fractions import Fraction
+
+from localbench.answer_fields import normalize_tex_fractions, presentation_text, scalar
 from localbench.tasks import Task, register
-from localbench.static_eval import must_have
+from localbench.tasks._internal.single_answer import CORRECTION
+from localbench.util import fold_diacritics
+
+_BRACKETS = re.compile(r'\[\s*(\[[^\[\]]+\](?:\s*,\s*\[[^\[\]]+\])*)\s*\]')
+_TEX = re.compile(r'\\begin\{([bpv]?matrix)\}(.*?)\\end\{\1\}', re.S)
+_DIAGONAL = re.compile(r'(?:\\operatorname\{diag\}|\bdiag)\s*\(([^()]+)\)')
+_EXAMPLE = re.compile(r'\ba\s*=\s*(?=\[\s*\[)')
+_SQUARE = re.compile(r'\ba\s*(?:\^\s*\{?2\}?|[·*×]?\s*a\b)\s*=\s*')
+_NAMED_PROJECTION = re.compile(
+    r'\b(?:rzut\w*|projekcj\w*)\s+(?:ortogonaln\w*\s+)?na\s+'
+    r'(?:os\b|pierwsza\s+os\b|druga\s+os\b|prosta\b|plaszczyzne\b|(?:pod)?przestrzen\b|(?:jej\s+)?obraz\b|im\b)'
+)
+_REPEAT = re.compile(
+    r'\b(?:rzutowan\w*|rzut)\b[^.;\n]{0,80}(?:dwa\s+razy|powtorz\w*)[^.;\n]{0,60}'
+    r'(?:to\s+samo|raz\b|nie\s+zmienia)|'
+    r'\b(?:powtorzenie|ponown\w*)\b[^.;\n]{0,60}nie\s+zmienia'
+)
+_ORTHOGONAL = re.compile(r'(?<!nie )\b(?:rzut\w*|projekcj\w*)\s+(?:zawsze\s+)?ortogonaln\w*')
+_WRONG_GEOMETRY = re.compile(
+    r'\bzawsze\s+(?:jest\s+)?(?:to\s+)?rzut\s+ortogonaln\w*|'
+    r'\bnie\s+jest\s+(?:to\s+)?(?:rzut\w*|projekcj\w*)\s+na'
+)
+_AXIS = re.compile(r'\bna\s+(?:os\s*([xy])\b|(pierwsza|druga)\s+os\b)')
+_ACTION = re.compile(
+    r'\ba\s*\(\s*x\s*,\s*y\s*\)\s*=\s*\(([^()]*)\)[^.;\n]*?'
+    r'\ba\s*\(\s*a\s*\(\s*x\s*,\s*y\s*\)\s*\)\s*=\s*\(([^()]*)\)'
+)
+
+Matrix = tuple[tuple[Fraction, ...], ...]
+
+
+def _diagonal_matrix(match: re.Match[str]) -> str:
+    diagonal = [value.strip() for value in re.split('[,;]', match[1])]
+    if not all(scalar(value) is not None for value in diagonal):
+        return match[0]
+    return '[' + ','.join('[' + ','.join(d if i == j else '0' for j in range(len(diagonal))) + ']'
+                          for i, d in enumerate(diagonal)) + ']'
+
+
+def _read_matrix(text: str, offset: int = 0) -> Matrix | None:
+    raw = _BRACKETS.match(text, offset)
+    if not raw:
+        return None
+    rows = tuple(tuple(scalar(item) for item in row.split(','))
+                 for row in re.findall(r'\[([^\[\]]+)\]', raw[1]))
+    if not all(len(row) == len(rows) and all(item is not None for item in row) for row in rows):
+        return None
+    return rows
+
+
+def _linear_action(matrix: Matrix) -> str:
+    components = []
+    for row in matrix:
+        terms = ''.join(f'{coefficient:+}{variable}' if abs(coefficient) != 1
+                        else ('+' if coefficient > 0 else '-') + variable
+                        for coefficient, variable in zip(row, 'xy') if coefficient)
+        components.append(terms.removeprefix('+') or '0')
+    return ','.join(components)
+
+
+def _projection(text: str, _ref: str = '') -> tuple[float, str]:
+    body = fold_diacritics(normalize_tex_fractions(presentation_text(text))).casefold()
+    body = body.replace('²', '^2').replace(r'\left', '').replace(r'\right', '')
+    body = _TEX.sub(lambda m: '[' + ','.join('[' + row.replace('&', ',') + ']'
+                                               for row in m[2].split(r'\\')) + ']', body)
+    body = _DIAGONAL.sub(_diagonal_matrix, body)
+    first = _EXAMPLE.search(body)
+    if first:
+        corrections = list(CORRECTION.finditer(body, first.end()))
+        if corrections and _EXAMPLE.search(body, corrections[-1].end()):
+            body = body[corrections[-1].end():]
+            first = _EXAMPLE.search(body)
+    geometric = bool(_NAMED_PROJECTION.search(body) or _REPEAT.search(body)) and not _WRONG_GEOMETRY.search(body)
+    if not first:
+        return geometric / 3, 'brak konkretnej macierzy'
+    matrix = _read_matrix(body, first.end())
+    if matrix is None:
+        return 0.0, 'brak odczytywalnej macierzy kwadratowej'
+
+    size = len(matrix)
+    columns = tuple(zip(*matrix))
+    squared = tuple(tuple(sum(a * b for a, b in zip(row, col)) for col in columns) for row in matrix)
+    identity = all(value == (i == j) for i, row in enumerate(matrix) for j, value in enumerate(row))
+    valid = any(map(any, matrix)) and not identity and squared == matrix
+    if not valid:
+        return 0.0, 'macierz jest zerowa, jednostkowa lub nie spełnia A² = A'
+
+    square = _SQUARE.search(body, first.end())
+    example_end = body.find('\n\n', square.end()) if square else -1
+    if square:
+        computation = body[square.end():example_end if example_end != -1 else None]
+        computation = re.split(r'\.(?=\s|$)', computation, maxsplit=1)[0]
+        matrices = list(_BRACKETS.finditer(computation))
+        if matrices:
+            last = matrices[-1]
+            remaining = computation[last.end():]
+            verified = _read_matrix(computation, last.start()) == squared and not re.match(
+                r'\s*=(?!\s*a\b)', remaining)
+        else:
+            verified = False
+    else:
+        verified = False
+    action = _ACTION.search(body)
+    if not verified and size == 2 and action:
+        expected = _linear_action(matrix)
+        verified = all(re.sub(r'\s+', '', value) == expected for value in action.groups())
+
+    if _ORTHOGONAL.search(body) and matrix != columns:
+        geometric = False
+    axis = _AXIS.search(body)
+    if axis and size == 2:
+        image_axis = 0 if axis[1] == 'x' or axis[2] == 'pierwsza' else 1
+        geometric = geometric and not any(matrix[1 - image_axis])
+    return (valid + verified + geometric) / 3, f'przykład / sprawdzenie / rzut: {valid}, {verified}, {geometric}'
 
 _T: list[Task] = [
     Task(key="mac-u-idempotentna-i-rzut", domain="macierze",
@@ -36,13 +153,7 @@ _T: list[Task] = [
                  "taka macierz jest geometrycznie."
              ),
              max_tokens=1050,
-             evaluator=must_have([
-                 ["1 0 0 0", "[[1, 0], [0, 0]]", "rzut", "rzutowan", "rzutowanie"],
-                 ["idempotentn", "idempotent"],
-                 ["rzut", "rzutowan", "rzutowanie", "projekcj", "projekcja"],
-                 ["wartości własn", "wartosci wlasn", "widm", "eigen"],
-                 ["0 i 1", "0 lub 1", "zero i jedynk", "0 oraz 1"],
-             ]),
+              evaluator=_projection,
              solution=(
                  "Przykład: A = [[1, 0], [0, 0]] — macierz, która zostawia pierwszą współrzędną "
                  "i zeruje drugą. Sprawdzenie: A² = [[1·1 + 0·0, 1·0 + 0·0], [0·1 + 0·0, "

@@ -62,7 +62,7 @@ assert ns['Verifier'] is Verifier and ns['TaskSpec'] is TaskSpec
         assert p.returncode == 0, p.stderr
 
 
-def test_b59_centralny_scorer_b_nie_myli_liczby_a_z_uzasadnieniem_b():
+def test_b59_centralny_scorer_b_stosuje_kontrakt_odpowiedzi_tekstowej():
     from localbench import quality
     from localbench.tasks import TASKS
     from localbench.v3.spec import TaskSpec, VerifierKind
@@ -75,7 +75,8 @@ def test_b59_centralny_scorer_b_nie_myli_liczby_a_z_uzasadnieniem_b():
         for text in (str(spec.numeric_expected), 'Nie wiem.', '', '999999999'):
             assert evaluate_response_b(task, text) == quality._evaluate(task, text, cs_compile=False), (task.key,text)
     task, spec = next((t,s) for t,s in specs if s.key == 'mat-ciag-aritmetyczny')
-    assert evaluate_response_b(task, '19')[0] == .75
+    assert evaluate_response_b(task, '19')[0] == 1
+    assert evaluate_response_b(task, 'a6 = 19; a5 = 15.')[0] == 0
     assert StructuredVerifier().verify(spec, '{"wynik":19}').score == 1
 
 

@@ -22,28 +22,65 @@ Poziom H (hard). Plik wygenerowany w podziale P3
 """
 from __future__ import annotations
 
-from localbench.tasks import Task, register
 import re
+
+from localbench.answer_fields import presentation_text, scalar
+from localbench.tasks import Task, register
+from localbench.tasks._internal.single_answer import ALTERNATIVE
 from localbench.util import fold_diacritics
 
-def _minus_potegi(text: str, reference: str = '') -> tuple[float, str]:
-    import re
-    from localbench.util import fold_diacritics
-    body = fold_diacritics((text or '').lower()).replace('−', '-').replace('**', '^')
-    power = r'(?:²|\^\s*2)'
-    signed = r'([+-]?\s*9)(?!\d)'
-    unparenthesized = re.findall(r'(?<![\d(])-\s*3\s*' + power + r'\s*=\s*' + signed, body)
-    parenthesized = re.findall(r'\(\s*-\s*3\s*\)\s*' + power + r'\s*=\s*' + signed, body)
-    def normalize(xs):
-        return [int(x.replace(' ', '')) for x in xs]
-    if unparenthesized and parenthesized:
-        correct = all(n == -9 for n in normalize(unparenthesized)) and all(n == 9 for n in normalize(parenthesized))
-    else:
-        correct = bool(re.match(r'^\s*-9\s*(?:,|;|i)\s*\+?9(?!\d)', body))
-    if not correct:
-        return 0.0, 'należy przypisać -9 i 9 do właściwych wyrażeń'
-    explanation = ('nawias' in body and any(x in body for x in ('potegow', 'pierwszenstwo', 'silniejsz', 'kolejnosc')))
-    return (1.0, 'poprawne wyniki i wyjaśnienie') if explanation else (0.5, 'brak wyjaśnienia nawiasów i pierwszeństwa')
+_EXPRESSIONS = re.compile(r'(?:(?P<with_parens>\(\s*-\s*3\s*\))|(?P<without_parens>(?<![\w(])-\s*3))\s*²\s*=')
+_PAIR = re.compile(r'([+-]?\d+(?:[.,]\d+)?)\s*(?:,|;|\bi\b)\s*([+-]?\d+(?:[.,]\d+)?)'
+                   r'[ \t]*(?=[:.!](?!\d)|\n|$)')
+_END = re.compile(r'\n|[;:]|\.(?!\d)|,(?!\d)|\b(?:oraz|natomiast|bo|gdyz|poniewaz)\b')
+_FIRST_POWER = re.compile(
+    r'\bpotegowan\w*\s+(?:jest\s+)?(?:silniejsz\w*|ma\s+pierwszenstwo|wiaze\s+silniej)|'
+    r'\b(?:najpierw|pierw)\b[^.!;\n]{0,60}\b(?:poteg\w*|kwadrat\w*)\b[^.!;\n]{0,50}\b(?:znak|minus\w*)\b|'
+    r'\bminus\w*\s+(?:stosuj\w*\s+)?(?:po|dotyczy wyniku)\s+(?:kwadra[tc]\w*|potegowan\w*)'
+)
+_SIGNED_BASE = re.compile(
+    r'\bnawias\w*\s+(?:obejm\w*|zawier\w*|wlacz\w*)\b[^.!;\n]{0,35}(?:\b(?:minus\w*|znak\w*)\b|-\s*3)|'
+    r'\b(?:podnos\w*|poteguj\w*)\b[^.!;\n]{0,60}(?:\b(?:ze? znakiem|liczbe ujemna)\b|-\s*3)'
+)
+_WRONG_PRIORITY = re.compile(
+    r'\bminus\w*\s+(?:jest silniejsz\w*|(?:maja?|ma)\s+pierwszenstwo|wiaze silniej)[^.!;\n]*\bpotegowan\w*'
+)
+_UNSIGNED_WORK = re.compile(r'-\(\s*(?:3\s*²|9)\s*\)')
+_SIGNED_WORK = re.compile(r'\(\s*-\s*3\s*\)\s*[·×*]\s*\(\s*-\s*3\s*\)')
+
+
+def _minus_potegi(text: str, _ref: str = '') -> tuple[float, str]:
+    body = re.sub(r'(?:\^|\*\*)\s*(?:\{\s*2\s*\}|2(?!\d))', '²', text)
+    body = fold_diacritics(presentation_text(body)).casefold().replace(r'\left', '').replace(r'\right', '')
+    body = body.replace(r'\cdot', '·').replace(r'\times', '×')
+    fields = list(_EXPRESSIONS.finditer(body))
+    results = {'without_parens': [], 'with_parens': []}
+    work_shown = set()
+    for i, match in enumerate(fields):
+        end = fields[i + 1].start() if i + 1 < len(fields) else len(body)
+        field = _END.split(body[match.end():end], maxsplit=1)[0].strip().removesuffix(' i').strip()
+        *work, final = field.split('=')
+        expected = 9 if match.lastgroup == 'with_parens' else -9
+        rewrite = _SIGNED_WORK if expected == 9 else _UNSIGNED_WORK
+        if any(rewrite.fullmatch(step.strip()) for step in work):
+            work_shown.add(match.lastgroup)
+        if scalar(final) is None and rewrite.fullmatch(final.strip()):
+            work_shown.add(match.lastgroup)
+            final = str(expected)
+        results[match.lastgroup].append(
+            '%' not in field and scalar(final) == expected and not ALTERNATIVE.search(field)
+            and all(scalar(step) == expected or rewrite.fullmatch(step.strip()) for step in work)
+        )
+
+    if not fields and (pair := _PAIR.match(body)):
+        results['without_parens'].append(scalar(pair[1]) == -9)
+        results['with_parens'].append(scalar(pair[2]) == 9)
+
+    explained_first = 'without_parens' in work_shown or bool(_FIRST_POWER.search(body))
+    explained_second = 'with_parens' in work_shown or bool(_SIGNED_BASE.search(body))
+    explained = explained_first and explained_second and not _WRONG_PRIORITY.search(body)
+    right_values = sum(bool(values) and all(values) for values in results.values())
+    return (right_values + int(explained)) / 3, f'poprawne wartości: {right_values}/2; wyjaśnienie: {explained}'
 
 _T: list[Task] = [
     Task(key='mat-h-kolejnosc-dzialan-potegi', domain='matematyka', level=4, tags=["edge"],

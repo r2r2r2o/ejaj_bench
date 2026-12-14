@@ -24,11 +24,14 @@ from __future__ import annotations
 
 from localbench.tasks import Task, register
 from localbench.tasks._internal.ext import has_num
+from localbench.tasks._internal.single_answer import exact_decimal_result, keep_attributes
 
 _T: list[Task] = [
     Task(key="basic-procent", domain="matematyka", level=1, lang="pl", title="Matematyka: procent z liczby",
          prompt="Ile to 15% z 200? Format: `Wynik: <liczba>`.",
-         max_tokens=150, evaluator=has_num(30, 1e-9, ["wynik", "30"]), expect="Wynik: 30.")
+          max_tokens=150,
+          evaluator=keep_attributes(exact_decimal_result(30), has_num(30, 1e-9, ["wynik", "30"])),
+          expect="Wynik: 30.")
 ]
 
 

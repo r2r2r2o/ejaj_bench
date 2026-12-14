@@ -195,6 +195,11 @@ def test_true_but_useless_claim_needs_scope_and_two_described_mechanisms(answer:
     _check("rozum-v-zdanie-prawdziwe-ale-bezuzyteczne", answer, expected)
 
 
+def test_survey_prompt_does_not_explain_the_biases() -> None:
+    key = "rozum-v-zdanie-prawdziwe-ale-bezuzyteczne"
+    _check(key, get_task(key).prompt, 0)
+
+
 @pytest.mark.parametrize(("answer", "expected"), [
     (None, 1),
     ("**1)** 1, **2)** 2", 1),

@@ -22,7 +22,18 @@ Poziom V (very hard). Plik wygenerowany w podziale P3
 """
 from __future__ import annotations
 
-from localbench.tasks import number_is, Task, register
+import re
+
+from localbench.tasks import Task, register
+from localbench.tasks._internal.single_answer import decimal_answer
+
+_SUM = re.compile(r'\b(?:s|suma(?:\s+szeregu)?|wynik|odpowiedz)\s*(?:[:=]|\b(?:to|wynosi)\b)')
+
+
+def _series_sum(text: str, _ref: str = '') -> tuple[float, str]:
+    stated = re.sub(r'\bsuma\s+jest\s+dokładnie\b', 'suma =', text, flags=re.I)
+    stated = re.sub(r',\s+choć\b', '. choć', stated, flags=re.I)
+    return float(decimal_answer(stated, _SUM) == 1), 'szereg ma sumę dokładnie 1'
 
 _T: list[Task] = [
     Task(key="mat-vhard-3-szeregi", domain="matematyka", level=5,
@@ -30,7 +41,7 @@ _T: list[Task] = [
              prompt=("Oblicz sumę nieskończonego szeregu: 3/4 + 3/16 + 3/64 + 3/256 + ... Podaj "
                      "wynik jako ułamek dziesiętny."),
              max_tokens=450,
-             evaluator=number_is(1.0, tol=0.001),
+              evaluator=_series_sum,
              expect="1. Szereg geometryczny o a = 3/4 i q = 1/4, suma = a/(1−q) = (3/4)/(3/4) = 1. "
                     "Uwaga: żaden wyraz ani iloraz nie jest równy wynikowi — nie da się go odczytać "
                     "z treści. Częsty błąd: „prawie 1, ale nie 1” albo 0,999.",

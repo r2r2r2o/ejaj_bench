@@ -22,14 +22,38 @@ Poziom E (easy). Plik wygenerowany w podziale P3
 """
 from __future__ import annotations
 
+import re
+
+from localbench.answer_fields import normalize_tex_fractions, presentation_text, scalar
 from localbench.tasks import Task, register
 from localbench.tasks._internal.ext import has_num
+from localbench.tasks._internal.single_answer import CORRECTION, decimal_field, keep_attributes
+from localbench.util import fold_diacritics
+
+_X = re.compile(r'(?<!\w)x\s*[:=]\s*')
+_PARENTHESES = re.compile(r'\((?:[^()]|\([^()]*\))*\)')
+
+
+def _solution(text: str, _ref: str = '') -> tuple[float, str]:
+    body = fold_diacritics(normalize_tex_fractions(presentation_text(text))).casefold()
+    outside_notes = _PARENTHESES.sub(lambda match: ' ' * len(match[0]), body)
+    labels = list(_X.finditer(outside_notes))
+    if not labels:
+        return float(scalar(body.removesuffix('.')) == 15), 'oczekiwano rozwiązania x = 15'
+    field = body[labels[-1].end():]
+    corrections = list(CORRECTION.finditer(field))
+    if corrections:
+        field = field[corrections[-1].end():].lstrip()
+    field = decimal_field(field)
+    field = re.sub(r'\s+\((?!(?:to\s+)?(?:blad|bledn\w*|niepoprawn\w*)\b)[^()]*\)\s*$', '', field)
+    value = None if '%' in field else scalar(field)
+    return float(value == 15), 'oczekiwano rozwiązania x = 15'
 
 _T: list[Task] = [
     Task(key="mat-rownanie-liniowe", domain="matematyka", level=2, lang="pl", title="Matematyka: równanie",
          prompt=("Rozwiąż: 3(x − 2) = 2(x + 5) − 1. Podaj x. Format: `x = <liczba>`."),
          max_tokens=250,
-         evaluator=has_num(15, 1e-9, ["x", "15"]),
+          evaluator=keep_attributes(_solution, has_num(15, 1e-9, ["x", "15"])),
          expect="x = 15 (3x − 6 = 2x + 9 → x = 15).")
 ]
 

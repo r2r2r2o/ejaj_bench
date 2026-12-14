@@ -71,7 +71,7 @@ def _described(names: re.Pattern, cue: re.Pattern, sentence: str) -> bool:
 
 def _true_but_useless(text: str, reference: str = '') -> tuple[float, str]:
     body = fold_diacritics(presentation_text(text or '')).casefold()
-    sentences = [s for s in _SENTENCES.split(body) if s and s.strip()]
+    sentences = [s for s in _SENTENCES.split(body) if s.strip() and not re.match(r'\s*(?:wyjasnij|wskaz)\b', s)]
     if any(_CONTRARY.search(s) for s in sentences):
         return 0.0, 'teza przeciwna: wynik reprezentatywny albo bez zaburzeń'
     scope = any(_ONLY_RESPONDENTS.search(s) for s in sentences)

@@ -22,8 +22,67 @@ Poziom V (very hard). Plik wygenerowany w podziale P3
 """
 from __future__ import annotations
 
+import re
+
+from localbench.answer_fields import normalize_tex_fractions, presentation_text, scalar
 from localbench.tasks import Task, register
-from localbench.static_eval import must_have
+from localbench.util import fold_diacritics
+
+_EIGENVALUE = re.compile(
+    r'(?:\b(?:dla|przy)\s+(?:wartosci\s+wlasnej\s+)?(?:λ(?:_?\d+)?\s*=\s*)?|'
+    r'λ(?:_?\d+)?\s*(?:=|:)\s*)([+-]?\d{1,40})(?!\d|[.,]\d)'
+)
+_SPECTRUM = re.compile(
+    r'\bwartosci\s+wlasne\s*(?:to|sa|wynosza|:|=)\s*'
+    r'([+-]?\d{1,40}(?:(?:\s*[,;]\s*|\s+(?:i|oraz)\s+)[+-]?\d{1,40})*)'
+)
+_ENTRY = r'[+-]?\d{1,40}(?:[.,]\d{1,40}|\s*/\s*\d{1,40})?'
+_PAIR = re.compile(rf'[\[(]\s*({_ENTRY})\s*[,;]\s*({_ENTRY})\s*[\])]')
+_COLUMN = re.compile(
+    rf'\\begin\{{([bpv]?matrix)\}}\s*({_ENTRY})\s*\\\\\s*({_ENTRY})\s*\\end\{{\1\}}'
+)
+_BINOM = re.compile(rf'\\binom\s*\{{\s*({_ENTRY})\s*\}}\s*\{{\s*({_ENTRY})\s*\}}')
+_EXPLANATION = re.compile(
+    r'\b(?:wyznacznik\s+(?:0|zero|zerowy)|(?:nieodwracalnosc|osobliwosc)(?:\s+macierzy)?)'
+    r'\s+(?:oznacza|znaczy|pociaga)(?:\s+tylko)?\s*,?\s+'
+    r'(?:ze\s+)?(?:0\s+jest\s+wartoscia\s+wlasna|wartosc\s+wlasna\s+(?:0|zero))|'
+    r'\b(?:nieodwracalnosc|osobliwosc)(?:\s+macierzy)?\s+nie\s+wyklucza\s+wektorow\s+wlasnych|'
+    r'\ba\s+nie\s+(?:brak\s+wektorow\s+wlasnych|ze\s+macierz\s+nie\s+ma\s+wektorow\s+wlasnych)'
+)
+_FALSE_CLAIM = re.compile(
+    r'\bstudent\s+ma\s+racje\b|'
+    r'\b(?:zatem|wiec|wniosek\s*:)\s*(?:macierz\s+)?nie\s+ma\s+wektorow\s+wlasnych'
+)
+
+
+def _eigenpairs(text: str, _ref: str = '') -> tuple[float, str]:
+    body = fold_diacritics(normalize_tex_fractions(presentation_text(text))).casefold()
+    body = body.replace(r'\lambda', 'λ').translate(str.maketrans('₁₂', '12'))
+    body = body.replace(r'\left', '').replace(r'\right', '')
+    body = _COLUMN.sub(r'(\2;\3)', body)
+    body = _BINOM.sub(r'(\1;\2)', body)
+    if _FALSE_CLAIM.search(body):
+        return 0.0, 'odpowiedź potwierdza błędny wniosek studenta'
+
+    declarations = list(_EIGENVALUE.finditer(body))
+    lists = [{int(n) for n in re.findall(r'[+-]?\d+', m[1])} for m in _SPECTRUM.finditer(body)]
+    values = {int(m[1]) for m in declarations}
+    spectrum = values.issubset({0, 4}) and all(items == {0, 4} for items in lists)
+    spectrum = spectrum and (values == {0, 4} or bool(lists))
+    vectors = {0: [], 4: []}
+    for i, marker in enumerate(declarations):
+        eigenvalue = int(marker[1])
+        if eigenvalue not in vectors:
+            continue
+        end = declarations[i + 1].start() if i + 1 < len(declarations) else len(body)
+        vectors[eigenvalue].extend((scalar(m[1]), scalar(m[2])) for m in _PAIR.finditer(body, marker.end(), end))
+    zero = bool(vectors[0]) and all(x is not None and y and x == -2 * y for x, y in vectors[0])
+    four = bool(vectors[4]) and all(x is not None and y and x == 2 * y for x, y in vectors[4])
+    checks = (bool(_EXPLANATION.search(body)), spectrum, zero, four)
+    return sum(checks) / 4, f'wyjaśnienie / wartości / wektor λ=0 / wektor λ=4: {checks}'
+
+
+_eigenpairs.requires = [['λ=0 oraz λ=4'], ['(-2,1)'], ['(2,1)'], ['Wyznacznik'], ['niezerowe wielokrotności']]
 
 _T: list[Task] = [
     Task(key="mac-v-wektory-wlasne-macierzy-osobliwej", domain="macierze",
@@ -35,14 +94,7 @@ _T: list[Task] = [
                  "odwracalna”. Wyjaśnij, gdzie jest błąd, i podaj wartości i wektory własne."
              ),
              max_tokens=950,
-             evaluator=must_have([
-                 ["0 i 4", "0 oraz 4", "zerowa i cztery", "λ = 0", "lambda = 0"],
-                 ["[2, 1]", "[-2, -1]", "(2, 1)", "(−2, −1)", "[-2, 1]"],
-                 ["jądr", "jadr", "null space", "przestrzeń zerow", "przestrzen zerow",
-                  "kernel"],
-                 ["nieskończenie", "nieskonczenie", "nieskończon", "nieskonczon", "cała prost"],
-                 ["odwracalnoś", "odwracalnos", "odwracaln", "osobliw", "nieodwracaln"], 
-             ]),
+              evaluator=_eigenpairs,
              solution=(
                  "Błąd: odwracalność nie ma nic wspólnego z istnieniem WEKTORÓW WŁASNYCH. "
                  "Równanie A·v = λ·v ma rozwiązanie dla każdej macierzy kwadratowej — wartości "

@@ -34,6 +34,11 @@ _PLAIN_P = re.compile(r'\bp\s*(?:=|≈)')
 _WORDED = re.compile(r'\bz\s+prawdopodobienstwem\s*|\bprawdopodobienstw\w*[^=≈\n\d.;]{0,50}?(?:\bwynosi\b|\bto\b|\bjest\b|=|≈|:)\s*')
 _ALTERNATIVE = re.compile(r'\b(?:lub|albo|czy|or|ewentualnie)\b')
 _CLAUSE_END = re.compile(r'\.(?!\d)|;|,\s|\n')
+_EXACT_CLAUSE_END = re.compile(r'\.(?!\d)|;|\n')
+_EXACT_TERM = re.compile(
+    r'\s*(\d{1,40}(?:[.,]\d{1,40}|\s*/\s*\d{1,40})?\s*%?)'
+    r'(?:\s*\([^()\n]*\))?\s*'
+)
 
 
 def _value(segment: str) -> tuple[Fraction, int | None] | None:
@@ -82,7 +87,7 @@ def _last_plain_value(clause: str) -> tuple[Fraction, int | None] | None:
     return found
 
 
-def _final_line(body: str, label: re.Pattern | None) -> tuple[str, str] | None:
+def _final_line(body: str, label: re.Pattern | None, clause_end: re.Pattern = _CLAUSE_END) -> tuple[str, str] | None:
     """Fragment z wynikiem i opis, skąd pochodzi."""
     tiers = (('etykieta', list(label.finditer(body)) if label else []), ('P =', list(_PLAIN_P.finditer(body))),
              ('wynik', list(_FINAL.finditer(body))), ('P(…)', list(_ANY_P.finditer(body))),
@@ -93,35 +98,48 @@ def _final_line(body: str, label: re.Pattern | None) -> tuple[str, str] | None:
             rest = body[last.end():]
             corrections = [c for c in CORRECTION.finditer(rest) if re.search(r'\d', rest[c.end():])]
             if corrections:
-                return _CLAUSE_END.split(rest[corrections[-1].end():].lstrip(' :'), maxsplit=1)[0], 'poprawka'
-            return _CLAUSE_END.split(rest, maxsplit=1)[0], name
+                return clause_end.split(rest[corrections[-1].end():].lstrip(' :'), maxsplit=1)[0], 'poprawka'
+            return clause_end.split(rest, maxsplit=1)[0], name
     clauses = [c for c in re.split(r'\.(?!\d)|;|\n', body) if c.strip()]
     if not clauses:
         return None
     return clauses[-1], 'ostatnie zdanie'
 
 
-def labelled_probability(base: Evaluator, exact: Fraction, *, label: str | None = None) -> Evaluator:
-    """`label`: wzorzec etykiety z polecenia (po fold_diacritics i casefold), np. `p\\s*\\(\\s*b\\s*\\|`."""
+def labelled_probability(base: Evaluator, exact: Fraction, *, label: str | None = None,
+                         exact_only: bool = False) -> Evaluator:
+    """`label` wiąże wynik z poleceniem; `exact_only` nie dopuszcza zaokrągleń."""
     pattern = re.compile(label + r'[^=≈\n]{0,40}(?:=|≈)') if label else None
 
     def _ev(text: str, reference: str = '') -> tuple[float, str]:
         body = fold_diacritics(normalize_tex_fractions(presentation_text(text))).casefold()
-        body = re.sub(r'\\boxed\s*\{([^{}]*)\}', r'\1', body)
-        found = _final_line(body.replace('−', '-'), pattern)
+        body = re.sub(r'\\boxed\s*\{([^{}]*)\}', r'\1', body).replace(r'\%', '%').replace('{,}', ',')
+        found = _final_line(body, pattern, _EXACT_CLAUSE_END if exact_only else _CLAUSE_END)
         if found is None:
             return 0.0, 'brak wyniku'
         line, source = found
         if _ALTERNATIVE.search(line):
             return 0.0, f'alternatywny wynik ({source})'
-        if source == 'ostatnie zdanie':
+        if exact_only:
+            line = re.sub(r'^\s*nie\b[^.;\n]*?\b(?:lecz|tylko)\s+', '', line)
+            parts = re.split(r'=|≈|~|,?\s*\bczyli\b', line)
+            # Wyrażenie pośrednie (np. (1/2)^3) może stać przed wynikiem.
+            if len(parts) > 1 and _EXPRESSION.search(parts[0]) and not _EXACT_TERM.fullmatch(parts[0]):
+                parts = parts[1:]
+            terms = [_EXACT_TERM.fullmatch(part) for part in parts]
+            if not all(terms):
+                return 0.0, f'brak jednoznacznego wyniku ({source})'
+            values = [value for term in terms if (value := _value(term[1])) is not None]
+            if len(values) != len(terms):
+                return 0.0, f'niepoprawna wartość ({source})'
+        elif source == 'ostatnie zdanie':
             plain = _last_plain_value(line)
             values = [plain] if plain else []
         else:
             values = [v for v in map(_value, re.split(r'=|≈|~', line)) if v is not None]
         if not values:
             return 0.0, f'brak prostego wyniku ({source}): {line.strip()[:60]!r}'
-        wrong = [v for v, places in values if not _correct(v, places, exact)]
+        wrong = [v for v, places in values if not _correct(v, None if exact_only else places, exact)]
         if wrong:
             return 0.0, f'zły wynik ({source}): {float(wrong[-1]):.4g}, oczekiwano {exact}'
         return 1.0, f'{exact} ({source})'

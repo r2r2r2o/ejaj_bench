@@ -67,6 +67,9 @@ _TEXT_RUBRIC_KEYS = frozenset({
     'yaml-u-wiele-dokumentow',
     'yaml-h-wielolinijkowy-tekst', 'rozum-u-paradoks-ktory-nie-jest-paradoksem', 'pl-u-imieslow-bierny',
     'mat-h-spread-walutowy', 'prawd-h-niezalezne-nie-rozaczne',
+    'logika-u-kwantyfikatory', 'prawd-h-sito-paradoks',
+    'mac-u-idempotentna-i-rzut', 'prawd-v-pierwsza-szostka',
+    'mac-u-macierz-odwrotna-nie-istnieje', 'mac-h-wyznacznik-sumy-nie-jest-suma',
 })
 
 # Po ręcznym osądzeniu promptu i wzorca: te zadania mają rozstrzygalne,

@@ -22,13 +22,36 @@ Poziom B (basic). Plik wygenerowany w podziale P3
 """
 from __future__ import annotations
 
+import re
+
+from localbench.answer_fields import presentation_text
 from localbench.tasks import Task, register
 from localbench.tasks._internal.ext import has_num
+from localbench.tasks._internal.single_answer import RESULT_LABEL, decimal_answer, keep_attributes
+from localbench.util import fold_diacritics
+
+_REVISED = re.compile(r'\bnie\s+(?:jest\s+)?[+-]?\d+(?:[.,]\d+)?\s*,?\s*(?:lecz|tylko)\s+')
+_NOT_WRONG = re.compile(
+    r'\s*([+-]?\d+(?:[.,]\d+)?)\s+nie\s+jest\s+(?:wynikiem\s+)?'
+    r'(?:bledn\w*|bledem|zl\w*|niepoprawn\w*|falszyw\w*)(?:\s+wynikiem)?\.?\s*'
+)
+_WRONG_LABEL = re.compile(r'\b(?:bledn\w*|niepoprawn\w*)\s+(?:wynik|odpowiedz)\b')
+
+
+def _addition(text: str, _ref: str = '') -> tuple[float, str]:
+    body = fold_diacritics(presentation_text(text)).casefold()
+    body = _WRONG_LABEL.sub('odrzucona wartosc', body)
+    if revised := _REVISED.search(body):
+        body = 'Wynik: ' + body[revised.end():]
+    elif asserted := _NOT_WRONG.fullmatch(body):
+        body = asserted[1]
+    return float(decimal_answer(body, RESULT_LABEL) == 43), 'oczekiwano wyniku 43'
 
 _T: list[Task] = [
     Task(key="basic-dodawanie", domain="matematyka", level=1, lang="pl", title="Matematyka: dodawanie",
          prompt="Ile to 17 + 26? Format: `Wynik: <liczba>`.",
-         max_tokens=150, evaluator=has_num(43, 1e-9, ["wynik", "43"]), expect="Wynik: 43.")
+          max_tokens=150, evaluator=keep_attributes(_addition, has_num(43, 1e-9, ["wynik", "43"])),
+          expect="Wynik: 43.")
 ]
 
 

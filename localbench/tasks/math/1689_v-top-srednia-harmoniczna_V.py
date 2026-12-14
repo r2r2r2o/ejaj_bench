@@ -22,7 +22,12 @@ Poziom V (very hard). Plik wygenerowany w podziale P3
 """
 from __future__ import annotations
 
+import re
+
 from localbench.tasks import number_is, Task, register
+from localbench.tasks._internal.single_answer import KM_PER_HOUR, exact_decimal_result
+
+_AVERAGE = re.compile(r'\bsrednia(?:\s+predkosc|\s+harmoniczna)?\s*(?:[:=]|wynosi\b|to\b)')
 
 _T: list[Task] = [
     Task(key="v-top-srednia-harmoniczna", domain="matematyka", level=5,
@@ -32,7 +37,7 @@ _T: list[Task] = [
                  "Jaka była średnia prędkość całej podróży? Format: `Średnia: <liczba> km/h`"
              ),
              max_tokens=450,
-             evaluator=number_is(18),
+             evaluator=exact_decimal_result(18, _AVERAGE, unit=KM_PER_HOUR, base=number_is(18)),
              expect="18 km/h. Średnia harmoniczna: 3/(1/12 + 1/20 + 1/30) = 3/(5/60 + 3/60 + 2/60) "
                     "= 3/(10/60) = 18. Wynik NIE występuje w treści — trzeba go policzyć. "
                     "Pułapka: średnia arytmetyczna 20,67 km/h jest błędna, bo odcinki zajmują "

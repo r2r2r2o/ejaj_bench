@@ -22,7 +22,12 @@ Poziom V (very hard). Plik wygenerowany w podziale P3
 """
 from __future__ import annotations
 
+import re
+
 from localbench.tasks import number_is, Task, register
+from localbench.tasks._internal.single_answer import exact_integer_answer
+
+_SUM = re.compile(r'\bsuma(?:\s+cyfr)?\s*(?:[:=]|wynosi\b|to\b)')
 
 _T: list[Task] = [
     Task(key="u-top-cyfry-2-1000", domain="matematyka", level=5,
@@ -32,7 +37,7 @@ _T: list[Task] = [
                  "Format: `Suma: <liczba>`"
              ),
              max_tokens=400,
-             evaluator=number_is(1366),
+             evaluator=exact_integer_answer(number_is(1366), _SUM),
              expect="1366. 2^1000 ma 302 cyfry; suma ich wartości to 1366. "
                     "Pułapka: model liczący w float dostanie przybliżenie i złą sumę cyfr — "
                     "trzeba użyć liczb całkowitych dowolnej precyzji.",

@@ -22,8 +22,11 @@ Poziom E (easy). Plik wygenerowany w podziale P3
 """
 from __future__ import annotations
 
+from fractions import Fraction
+
 from localbench.tasks import Task, register
 from localbench.tasks._internal.ext import prob_set
+from localbench.tasks._internal.labelled_probability import labelled_probability
 
 _T: list[Task] = [
     Task(key="prob-iloczyn-trojki", domain="prawdopodobienstwo", level=2, lang="pl",
@@ -31,7 +34,7 @@ _T: list[Task] = [
          prompt=("Trzy niezależne rzuty monetą. Ile wynosi prawdopodobieństwo trzech orłów pod rząd? "
                  "Format: `P = <ułamek>`."),
          max_tokens=250,
-         evaluator=prob_set([0.125], ["1/8"]),
+          evaluator=labelled_probability(prob_set([0.125], ["1/8"]), Fraction(1, 8), exact_only=True),
          expect="P = 1/8 (0,5³).")
 ]
 

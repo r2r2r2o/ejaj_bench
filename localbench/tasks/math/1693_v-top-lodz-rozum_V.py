@@ -22,7 +22,12 @@ Poziom V (very hard). Plik wygenerowany w podziale P3
 """
 from __future__ import annotations
 
+import re
+
 from localbench.tasks import number_is, Task, register
+from localbench.tasks._internal.single_answer import KM_PER_HOUR, exact_decimal_result
+
+_CURRENT = re.compile(r'\b(?:prad|predkosc\s+pradu(?:\s+rzeki)?)\s*(?:[:=]|wynosi\b|to\b)')
 
 _T: list[Task] = [
     Task(key="v-top-lodz-rozum", domain="matematyka", level=5,
@@ -32,7 +37,7 @@ _T: list[Task] = [
                  "12 km/h. Jaka jest prędkość prądu rzeki? Format: `Prąd: <liczba> km/h`"
              ),
              max_tokens=400,
-             evaluator=number_is(3),
+             evaluator=exact_decimal_result(3, _CURRENT, unit=KM_PER_HOUR, base=number_is(3)),
              expect="3 km/h. v + c = 18, v − c = 12, więc 2c = 6, c = 3 (v = 15). "
                     "Pułapka: średnia (18+12)/2 = 15 to prędkość łódki w stojącej wodzie, nie prądu.",
              solution="Prąd: 3 km/h")

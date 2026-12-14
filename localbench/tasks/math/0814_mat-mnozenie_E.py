@@ -22,8 +22,18 @@ Poziom E (easy). Plik wygenerowany w podziale P3
 """
 from __future__ import annotations
 
+import re
+
 from localbench.tasks import Task, register
-from localbench.tasks._internal.ext import seq
+from localbench.tasks._internal.matrix_answer import matrix_answer
+
+_PRODUCT = re.compile(r'\ba\s*[·×*]?\s*b\s*=')
+_REVERSE = re.compile(r'\bb\s*[·×*]?\s*a\s*=')
+
+
+def _multiply(text: str, _ref: str = '') -> tuple[float, str]:
+    result = matrix_answer(text, _PRODUCT, other_labels=_REVERSE)
+    return float(result == (19, 22, 43, 50)), 'oczekiwano A·B = [[19, 22], [43, 50]]'
 
 _T: list[Task] = [
     Task(key="mat-mnozenie", domain="macierze", level=2, lang="pl",
@@ -31,7 +41,7 @@ _T: list[Task] = [
          prompt=("Pomnóż macierze A = [[1, 2], [3, 4]] i B = [[5, 6], [7, 8]] (A·B). "
                  "Format: `A·B = [[a, b], [c, d]]`."),
          max_tokens=350,
-         evaluator=seq([[19, 22], [43, 50]]),
+          evaluator=_multiply,
          expect="A·B = [[19, 22], [43, 50]].")
 ]
 

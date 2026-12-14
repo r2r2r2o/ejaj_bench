@@ -22,15 +22,28 @@ Poziom M (middle). Plik wygenerowany w podziale P3
 """
 from __future__ import annotations
 
+import re
+from fractions import Fraction
+
 from localbench.tasks import Task, register
-from localbench.tasks._internal.ext import seq
+from localbench.tasks._internal.matrix_answer import matrix_answer
+
+_INVERSE = re.compile(
+    r'\b(?:a\s*(?:⁻¹|\^\s*\{?\s*-1\s*\}?)|macierz\s+odwrotna)\s*[:=]'
+)
+_EXPECTED = (Fraction(3, 5), Fraction(-7, 10), Fraction(-1, 5), Fraction(2, 5))
+
+
+def _inverse(text: str, _ref: str = '') -> tuple[float, str]:
+    result = matrix_answer(text, _INVERSE, allow_bare=True)
+    return float(result == _EXPECTED), 'oczekiwano macierzy odwrotnej 1/10 · [[6, -7], [-2, 4]]'
 
 _T: list[Task] = [
     Task(key="mat-macierz-odwrotna", domain="macierze", level=3, lang="pl",
          title="Macierze: macierz odwrotna 2×2",
          prompt=("Oblicz macierz odwrotną do [[4, 7], [2, 6]]. Format: `A⁻¹ = [[a, b], [c, d]]`."),
          max_tokens=500,
-         evaluator=seq([[0.6, -0.7], [-0.2, 0.4]], tol=2e-3),
+          evaluator=_inverse,
          expect="A⁻¹ = [[0,6, −0,7], [−0,2, 0,4]] — to 1/10 · [[6, −7], [−2, 4]].")
 ]
 

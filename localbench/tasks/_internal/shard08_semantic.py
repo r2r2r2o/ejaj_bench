@@ -254,23 +254,6 @@ def clean_three(text,reference=''):
     return min(sum(flags),3)/3, f'rozpoznane zmiany kategorii {flags}; ograniczone dopasowanie, nie dowód konkretności'
 
 
-def eigenvalue_bindings(evaluator):
-    def evaluate(text,reference=''):
-        value,detail=evaluator(text,reference)
-        s=fold_diacritics(text or '').lower().replace('−','-')
-        markers=list(re.finditer(r'(?:lambda|λ|dla)\s*(?:=|:)?\s*([04])\b',s))
-        groups={}
-        for i,m in enumerate(markers):
-            block=s[m.end():markers[i+1].start() if i+1<len(markers) else len(s)]
-            groups.setdefault(m.group(1),[]).append(block)
-        zero=any(re.search(r'[-−]2\s*,\s*1|2\s*,\s*[-−]1',p) for p in groups.get('0',[]))
-        four=any(re.search(r'(?<![-\d])2\s*,\s*1',p) for p in groups.get('4',[]))
-        return (value if zero and four else min(value,.5)), detail+f' | λ=0/λ=4: {zero}/{four}'
-    _req=getattr(evaluator,'requires',None)
-    if _req is not None:
-        evaluate.requires=_req
-    return evaluate
-
 RUBRICS={
  'xml-u-rekonstrukcja-dokumentu':make([[r'<a\s*>'],[r'<b\s*>'],[r'<c(?:\s*/>|\s*>)'],[r'<d(?:\s*/>|\s*>)'],[r'<e\s*>'],[r'<f(?:\s*/>|\s*>)'],[r'trie|prefiks|scal'],[r'nie[^.;\n]{0,25}jednoznacz|nie[^.;\n]{0,25}odtworz|nie\s+zn'],[r'powtor|duplik|kolejn|wartosc']]),
  'xml-u-streaming-bardzo-duzy':streaming_xml,
@@ -302,7 +285,6 @@ RUBRICS={
  'prog-h-float-w-kluczu':make([[r'0[.,]30000000000000004|niedokladn|przybliz'],[r'hash|hasz'],[r'rown|nierown'],[r'decimal|grosz|kwantyz|calkowit']],
     [r'(?:slownik|hashowan\w*)[^.;\n]{0,50}porownuj\w*\s+(?:surow\w*\s+)?bit']),
  'mac-u-mnozenie-macierzy-kolejnosc':make([[r'75\s*000|75000'],[r'7\s*500\s*000|7500000'],[r'\b10\b[^.;\n]{0,45}\b1000\b[^.;\n]{0,45}\b5\b'],[r'laczn|kolejn|nawias'],[r'dynamicz|laczne\s+koszt|sum\w*\s+koszt|calkowit\w*\s+koszt']]),
- 'mac-v-wektory-wlasne-macierzy-osobliwej':make([[r'\b0\b[^.;\n]{0,30}\b4\b|\b4\b[^.;\n]{0,30}\b0\b'],[r'(?:-2\s*,\s*1|2\s*,\s*-1)'],[r'2\s*,\s*1'],[r'wyznacznik|determinant'],[r'nie\s+(?:brak|oznacza[^.;\n]{0,15}brak)|niezerow|wartosc\w*\s+wlasn']]),
  # mac-u-wartosci-wlasne-potegi, mac-v-transpozycja-a-obrot: evaluatory zadań (karty 132 i 140 core-v1).
 
  'pl-u-skladnia-zlozona':make([[r'pie[cę]|\b5\b'],[r'dopelnieniow'],[r'czasow|\bgdy\b'],[r'przeciwstawn'],[r'czy\s+zdaz'],[r'ze\s+przyjdzie'],[r'orzecze|skladow']]),
@@ -392,7 +374,4 @@ def _pipe_block_guard(evaluator):
 RUBRICS['pwsh-procesy'] = _pipe_block_guard(RUBRICS['pwsh-procesy'])
 for _key in ('pwsh-procesy','pwsh-pliki','pwsh-erroraction'):
     RUBRICS[_key]=powershell_specific_guards(RUBRICS[_key],_key)
-RUBRICS['mac-v-wektory-wlasne-macierzy-osobliwej']=eigenvalue_bindings(RUBRICS['mac-v-wektory-wlasne-macierzy-osobliwej'])
-# Test etap34 wymaga literalnych fragmentów rozwiązania (make() daje regexy).
-RUBRICS['mac-v-wektory-wlasne-macierzy-osobliwej'].requires=[['λ=0 oraz λ=4'],['(-2,1)'],['(2,1)'],['Wyznacznik'],['niezerowe wielokrotności']]
 # mac-u-wartosci-wlasne-potegi: evaluator zadania z dotychczasowym `requires` (karta 132 core-v1).

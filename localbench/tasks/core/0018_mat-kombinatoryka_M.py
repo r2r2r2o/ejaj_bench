@@ -23,6 +23,7 @@ Poziom M (middle). Plik wygenerowany w podziale P3
 from __future__ import annotations
 
 from localbench.tasks import number_is, Task, register
+from localbench.tasks._internal.single_answer import RESULT_LABEL, exact_integer_answer
 
 _T: list[Task] = [
     Task(
@@ -33,7 +34,7 @@ _T: list[Task] = [
             "Podaj tylko liczbę."
         ),
         max_tokens=400,
-        evaluator=number_is(120),
+        evaluator=exact_integer_answer(number_is(120), RESULT_LABEL),
         expect="120",
     )
 ]

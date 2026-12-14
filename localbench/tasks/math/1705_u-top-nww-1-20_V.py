@@ -22,7 +22,12 @@ Poziom V (very hard). Plik wygenerowany w podziale P3
 """
 from __future__ import annotations
 
+import re
+
 from localbench.tasks import number_is, Task, register
+from localbench.tasks._internal.single_answer import exact_integer_answer
+
+_LABEL = re.compile(r'\b(?:liczba|wynik|odpowiedz)\s*(?:[:=]|\b(?:to|wynosi)\b)')
 
 _T: list[Task] = [
     Task(key="u-top-nww-1-20", domain="matematyka", level=5,
@@ -32,7 +37,7 @@ _T: list[Task] = [
                  "liczbę od 1 do 20. Format: `Liczba: <liczba>`"
              ),
              max_tokens=400,
-             evaluator=number_is(232792560),
+              evaluator=exact_integer_answer(number_is(232792560), _LABEL),
              expect="232792560 = NWW(1..20) = 2^4 · 3^2 · 5 · 7 · 11 · 13 · 17 · 19. "
                     "Nie wystarczy 20! — chodzi o NAJMNIEJSZĄ taką liczbę.",
              solution="Liczba: 232792560")

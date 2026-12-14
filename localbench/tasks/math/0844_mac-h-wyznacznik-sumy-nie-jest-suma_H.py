@@ -22,8 +22,53 @@ Poziom H (hard). Plik wygenerowany w podziale P3
 """
 from __future__ import annotations
 
+import re
+
+from localbench.answer_fields import presentation_text
 from localbench.tasks import Task, register
-from localbench.static_eval import must_have
+from localbench.tasks._internal.single_answer import ALTERNATIVE, CORRECTION, decimal_result
+from localbench.util import fold_diacritics
+
+_DETERMINANT = re.compile(
+    r'\bdet\s*\(\s*a\s*\+\s*b\s*\)\s*=\s*|'
+    r'\b(?:determinant\s+sumy|wyznacznik(?:\s+(?:sumy|takiej\s+macierzy))?|'
+    r'(?:poprawna\s+)?odpowiedz|wynik)\s*(?:[:=]|\b(?:to|wynosi)\b)\s*'
+)
+_LINEAR_ROWS = re.compile(
+    r'(?<!nie )\bwieloliniow\w*\s+(?:wzgledem|w|po)\s+(?:wiersz\w*|kolumn\w*)|'
+    r'(?<!nie )\bliniow\w*\s+(?:wzgledem|w|po)\s+(?:(?:jedn\w*|kazd\w*)\s+)?'
+    r'(?:wiersz\w*|kolumn\w*)(?:\s+osobno|\s+przy\s+ustalon\w*\s+pozostal\w*)?'
+)
+_SCALAR_LINEAR = re.compile(
+    r'\bliniow\w*\s+(?:jest\s+)?mnozeni\w*\s+(?:macierz\w*\s+)?przez\s+skalar|'
+    r'\b[a-z]\s*\(\s*a\s*\+\s*b\s*\)\s*=\s*[a-z]\s*a\s*\+\s*[a-z]\s*b\b'
+)
+_FALSE_LINEARITY = re.compile(
+    r'\bdet\s*\(\s*2\s*a\s*\)\s*=\s*2\s*[·*]?\s*det\b|'
+    r'\bliniow\w*\s+wzgledem\s+wszystkich\s+(?:wiersz\w*|kolumn\w*)\s+naraz'
+)
+
+
+def _determinant_of_sum(text: str, _ref: str = '') -> tuple[float, str]:
+    body = fold_diacritics(presentation_text(text)).casefold().replace(r'\det', 'det').replace(r'\cdot', '·')
+    labels = list(_DETERMINANT.finditer(body))
+    result = False
+    fields = []
+    for label in labels:
+        remainder = body[label.end():]
+        correction = list(CORRECTION.finditer(remainder))
+        if correction and label == labels[-1]:
+            remainder = remainder[correction[-1].end():].lstrip()
+        field = re.split(r'\.(?!\d)|[;\n]|,\s*(?:bo|a\s+nie|gdyz)\b', remainder, maxsplit=1)[0]
+        if re.match(r'\s*(?:det\s+[a-z]\s*\+|\bdet\s*\(\s*a\s*\)\s*\+)', field):
+            continue
+        fields.append(not ALTERNATIVE.search(field) and (
+            field.strip() == 'cztery' or decimal_result(field.split('=')[-1]) == 4
+        ))
+    if fields:
+        result = all(fields)
+    linearity = bool((_LINEAR_ROWS.search(body) or _SCALAR_LINEAR.search(body)) and not _FALSE_LINEARITY.search(body))
+    return (result + linearity) / 2, f'wyznacznik sumy / wskazanie liniowości: {result}, {linearity}'
 
 _T: list[Task] = [
     Task(key="mac-h-wyznacznik-sumy-nie-jest-suma", domain="macierze",
@@ -36,13 +81,7 @@ _T: list[Task] = [
                  "Policz poprawnie i wyjaśnij, która operacja naprawdę jest liniowa."
              ),
              max_tokens=850,
-             evaluator=must_have([
-                 ["4"],
-                 ["[[2, 0], [0, 2]]", "2 0", "macierz 2i", "2·i", "2i", "dwa razy"],
-                 ["nie jest liniow", "nie jest liniowy", "nieliniow", "nie jest addytywn"],
-                 ["mnożenie przez skalar", "mnozenie przez skalar", "skalar", "det(ka)", "det(ca)"],
-                 ["wyznacznik", "det"],
-             ]),
+              evaluator=_determinant_of_sum,
              solution=(
                  "Poprawna odpowiedź to 4. Suma macierzy to [[2, 0], [0, 2]], czyli 2 razy "
                  "macierz jednostkowa, a WYZNACZNIK takiej macierzy wynosi 2 × 2 = 4. Reguła "

@@ -23,13 +23,23 @@ Poziom E (easy). Plik wygenerowany w podziale P3
 from __future__ import annotations
 
 from localbench.tasks import Task, register
-from localbench.tasks._internal.ext import has_num
+from localbench.tasks._internal.ext import _WYWOLANIE_NARZEDZIA, has_num
+from localbench.tasks._internal.single_answer import exact_decimal_result, keep_attributes
+
+_EXACT_RESULT = exact_decimal_result(2)
+
+
+def _logarithm_sum(text: str, reference: str = '') -> tuple[float, str]:
+    if _WYWOLANIE_NARZEDZIA.search(text):
+        return 0.0, 'wywołanie narzędzia zamiast odpowiedzi'
+    return _EXACT_RESULT(text, reference)
+
 
 _T: list[Task] = [
     Task(key="mat-logarytm", domain="matematyka", level=2, lang="pl", title="Matematyka: logarytmy",
          prompt=("Oblicz: log₂(32) + log₁₀(0,001). Format: `Wynik: <liczba>`."),
          max_tokens=350,
-         evaluator=has_num(2, 1e-9, ["wynik", "log", "2"]),
+         evaluator=keep_attributes(_logarithm_sum, has_num(2, 1e-9, ["wynik", "log", "2"])),
          expect="Wynik: 2 (5 + (−3)).")
 ]
 

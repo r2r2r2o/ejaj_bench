@@ -22,14 +22,19 @@ Poziom E (easy). Plik wygenerowany w podziale P3
 """
 from __future__ import annotations
 
+import re
+
 from localbench.tasks import Task, register
 from localbench.tasks._internal.ext import has_num
+from localbench.tasks._internal.single_answer import exact_decimal_result, keep_attributes
+
+_FIFTH = re.compile(r'(?<!\w)a(?:_?\{5\}|_?5|₅)\s*[:=]')
 
 _T: list[Task] = [
     Task(key="mat-ciag-aritmetyczny", domain="matematyka", level=2, lang="pl", title="Matematyka: ciąg arytmetyczny",
          prompt=("W ciągu arytmetycznym a1 = 3, a10 = 39. Ile wynosi a5? Format: `a5: <liczba>`."),
          max_tokens=250,
-         evaluator=has_num(19, 1e-6, ["a5", "arytm"]),
+         evaluator=keep_attributes(exact_decimal_result(19, _FIFTH), has_num(19, 1e-6, ["a5", "arytm"])),
          expect="a5: 19 (r = 4, a5 = 3 + 4·4 = 19).")
 ]
 

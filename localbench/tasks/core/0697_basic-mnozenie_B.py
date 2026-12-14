@@ -24,11 +24,14 @@ from __future__ import annotations
 
 from localbench.tasks import Task, register
 from localbench.tasks._internal.ext import has_num
+from localbench.tasks._internal.single_answer import exact_decimal_result, keep_attributes
 
 _T: list[Task] = [
     Task(key="basic-mnozenie", domain="matematyka", level=1, lang="pl", title="Matematyka: mnożenie",
          prompt="Ile to 12 × 12? Format: `Wynik: <liczba>`.",
-         max_tokens=150, evaluator=has_num(144, 1e-9, ["wynik", "144"]), expect="Wynik: 144.")
+          max_tokens=150,
+          evaluator=keep_attributes(exact_decimal_result(144), has_num(144, 1e-9, ["wynik", "144"])),
+          expect="Wynik: 144.")
 ]
 
 
