@@ -22,7 +22,34 @@ Poziom V (very hard). Plik wygenerowany w podziale P3
 """
 from __future__ import annotations
 
+import re
+
+from localbench.answer_fields import presentation_text
 from localbench.tasks import number_is, Task, register
+from localbench.tasks._internal.single_answer import ALTERNATIVE, CORRECTION
+from localbench.util import fold_diacritics
+
+_BASE = number_is(10)
+# Karta 145 core-v1: liczba ŚWIECĄCYCH żarówek z ostatniego stwierdzenia („świeci N”, „N żarówek”).
+_LIT = re.compile(r'\bswiec\w*(?:\s+sie)?(?:\s+na\s+koncu)?\s*[:=]?\s*(?P<a>\d+)\b|\b(?P<b>\d+)\s+zarow\w*')
+
+
+def _lit_bulbs(text: str, reference: str = '') -> tuple[float, str]:
+    body = fold_diacritics(presentation_text(text or '')).casefold()
+    if ALTERNATIVE.search(body):
+        return 0.0, 'alternatywny wynik („X lub Y”)'
+    corrections = [c for c in CORRECTION.finditer(body) if re.search(r'\d', body[c.end():])]
+    if corrections:
+        body = body[corrections[-1].end():]
+    claims = list(_LIT.finditer(body))
+    if claims:
+        value = int(claims[-1].group('a') or claims[-1].group('b'))
+        return (1.0, 'świeci 10') if value == 10 else (0.0, f'świeci {value}, oczekiwano 10')
+    return _BASE(body, reference)
+
+
+_lit_bulbs.params = _BASE.params  # type: ignore[attr-defined]  # register() i v3 czytają je z evaluatora
+
 
 _T: list[Task] = [
     Task(key="v-top-zarowka", domain="logika", level=5,
@@ -33,7 +60,7 @@ _T: list[Task] = [
                  "Ile żarówek świeci się na końcu?"
              ),
              max_tokens=700,
-             evaluator=number_is(10),
+             evaluator=_lit_bulbs,
              expect="10. Żarówka n zmienia stan tyle razy, ile ma dzielników. Świeci się, gdy "
                     "liczba dzielników jest nieparzysta — a to zachodzi tylko dla KWADRATÓW: "
                     "1, 4, 9, 16, 25, 36, 49, 64, 81, 100.",

@@ -303,8 +303,7 @@ RUBRICS={
     [r'(?:slownik|hashowan\w*)[^.;\n]{0,50}porownuj\w*\s+(?:surow\w*\s+)?bit']),
  'mac-u-mnozenie-macierzy-kolejnosc':make([[r'75\s*000|75000'],[r'7\s*500\s*000|7500000'],[r'\b10\b[^.;\n]{0,45}\b1000\b[^.;\n]{0,45}\b5\b'],[r'laczn|kolejn|nawias'],[r'dynamicz|laczne\s+koszt|sum\w*\s+koszt|calkowit\w*\s+koszt']]),
  'mac-v-wektory-wlasne-macierzy-osobliwej':make([[r'\b0\b[^.;\n]{0,30}\b4\b|\b4\b[^.;\n]{0,30}\b0\b'],[r'(?:-2\s*,\s*1|2\s*,\s*-1)'],[r'2\s*,\s*1'],[r'wyznacznik|determinant'],[r'nie\s+(?:brak|oznacza[^.;\n]{0,15}brak)|niezerow|wartosc\w*\s+wlasn']]),
- 'mac-u-wartosci-wlasne-potegi':make([[r'\b32\b'],[r'\b243\b'],[r'wektor'],[r'lambda|λ|wartosc\w*\s+wlasn'],[r'nie[^.;\n]{0,50}(?:potrzeb|wymaga|konieczn|warunk)|bez\s+(?:zalozen|diagonaliz)']]),
- 'mac-v-transpozycja-a-obrot':make([[r'ortogonal'],[r'odwrotn|odwrocen|inverse|r\s*\^?\s*-1'],[r'transpon|transpozyc|r\s*ᵀ|r\s*\^\s*t'],[r'zachow\w*[^.;\n]{0,30}dlugosc|uwarunkowan|stabiln|norm'],[r'\b1\b|jednostkow']]),
+ # mac-u-wartosci-wlasne-potegi, mac-v-transpozycja-a-obrot: evaluatory zadań (karty 132 i 140 core-v1).
 
  'pl-u-skladnia-zlozona':make([[r'pie[cę]|\b5\b'],[r'dopelnieniow'],[r'czasow|\bgdy\b'],[r'przeciwstawn'],[r'czy\s+zdaz'],[r'ze\s+przyjdzie'],[r'orzecze|skladow']]),
  'pl-u-stylistyka-urzędowa':make([[r'poniewaz|bo'],[r'umow'],[r'nominaliz|rzeczownik\w*\s+odczasownik'],[r'czasownik'],[r'niniejsz|formul'],[r'imieslow']]),
@@ -396,4 +395,4 @@ for _key in ('pwsh-procesy','pwsh-pliki','pwsh-erroraction'):
 RUBRICS['mac-v-wektory-wlasne-macierzy-osobliwej']=eigenvalue_bindings(RUBRICS['mac-v-wektory-wlasne-macierzy-osobliwej'])
 # Test etap34 wymaga literalnych fragmentów rozwiązania (make() daje regexy).
 RUBRICS['mac-v-wektory-wlasne-macierzy-osobliwej'].requires=[['λ=0 oraz λ=4'],['(-2,1)'],['(2,1)'],['Wyznacznik'],['niezerowe wielokrotności']]
-RUBRICS['mac-u-wartosci-wlasne-potegi'].requires=[['32'],['243'],['Wektory własne'],['Av=λv'],['nie są konieczne']]
+# mac-u-wartosci-wlasne-potegi: evaluator zadania z dotychczasowym `requires` (karta 132 core-v1).

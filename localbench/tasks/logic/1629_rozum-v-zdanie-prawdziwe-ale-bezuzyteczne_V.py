@@ -22,8 +22,73 @@ Poziom V (very hard). Plik wygenerowany w podziale P3
 """
 from __future__ import annotations
 
+import re
+
+from localbench.answer_fields import presentation_text
 from localbench.tasks import Task, register
-from localbench.static_eval import must_have
+from localbench.util import fold_diacritics
+
+# Karta 133 core-v1: uogólnienie na respondentów i dwa różne mechanizmy, każdy opisany w zdaniu (po 1/3).
+_SENTENCES = re.compile(r'[.!?;\n]+|\s\(\d\)\s|\s\d\)\s')
+_ONLY_RESPONDENTS = re.compile(
+    r'\b(?:tylko|jedynie|wylacznie)\b[^.;\n]{0,50}(?:\b120\b|respondent\w*|odpowiedzial\w*|ankietowan\w*|wypelnil\w*|uczestnik\w*)|'
+    r'\bnie\s+(?:jest\s+|sa\s+|byla\s+)?(?:losow\w*|reprezentatywn\w*)|'
+    r'\bnie\s+(?:mozna|da\s+sie|wolno)\s+(?:go\s+|tego\s+|wyniku\s+)?(?:uogolni\w*|przeniesc|rozciagnac|ekstrapol\w*)|'
+    r'\bnie\s+(?:dotyczy|mowi\w*\s+nic\s+o|opisuje)\s+(?:wszystkich|ogol\w*|calej|4000|4\s000|klientow)')
+# Same liczby z polecenia („120 z 4000”) nie są twierdzeniem o zakresie (prompt nie może zaliczać, test_0683).
+_MECHANISMS = {
+    'dobór środowiskowy': (
+        re.compile(r'konferencj\w*|branzow\w*|uczestni\w*'),
+        re.compile(r'\b(?:tylko|wylacznie|jedynie)\b|zaangazow\w*|lojaln\w*|entuzjast\w*|zainteresowan\w*|'
+                   r'nie\s+(?:sa\s+)?typow\w*|nietypow\w*|inn\w*\s+niz|bardziej|specyficzn\w*|pokryci\w*|operat\w*|'
+                   r'nie\s+(?:sa\s+)?reprezentatywn\w*|dob[oó]r\w*|selekc\w*')),
+    'samowybór / brak odpowiedzi': (
+        re.compile(r'samo-?\s?wyb\w*|samo-?\s?selek\w*|samoselek\w*|ochotnicz\w*|dobrowoln\w*|brak\w*\s+odpowiedz\w*|'
+                   r'nie\s+odpowiedzial\w*|non-?response|odpowiedzial\w*\s+(?:tylko|jedynie)|\b3880\b|\b3\s*%'),
+        re.compile(r'\bci\b|\bosob\w*|\bktorzy\b|silniejsz\w*|skrajn\w*|zadowolen\w*|chetn\w*|motyw\w*|roznia\w*|'
+                   r'bardziej|opini\w*|reszt\w*|pozostal\w*|nie\s+(?:sa\s+)?losow\w*')),
+    'zachęta (bon)': (
+        re.compile(r'\bbon\w*|nagrod\w*|zachet\w*|kawiarn\w*|gratyfikac\w*|wynagrodzen\w*\s+za'),
+        re.compile(r'przyciag\w*|motyw\w*|dla\s+(?:nagrody|bonu)|zachec\w*|bez\s+wzgledu|zawyz\w*|'
+                   r'wdzieczn\w*|odwdzieczy\w*|przychyln\w*|pozytywn\w*|bardziej|chetn\w*|uprzejm\w*')),
+}
+# Teza przeciwna poleceniu: wynik jest reprezentatywny albo zaburzenia nie ma.
+_CONTRARY = re.compile(
+    r'(?<!\bnie )\b(?:jest|sa|byla)\s+reprezentatywn\w*|\b(?:wiarygodn\w*|prawdziw\w*)\s+dla\s+(?:ogolu|wszystkich|calej)|'
+    r'(?<!\bnie )\bmozna\s+(?:go\s+|to\s+|wynik\s+)?(?:uogolnic|przeniesc)|\bnie\s+(?:zaburza\w*|wplywa\w*|znieksztalca\w*)|'
+    r'\b(?:dobra|wystarczajac\w*|duza)\s+(?:liczn\w*\s+)?prob\w*')
+_NEGATED = re.compile(r'\b(?:nie|bez|ani)\b(?:\s+\w+){0,2}\s*$')
+
+
+def _described(names: re.Pattern, cue: re.Pattern, sentence: str) -> bool:
+    """Mechanizm nazwany w zdaniu z opisem skutku (nie samo słowo z listy), bez zaprzeczenia."""
+    hit = names.search(sentence)
+    if not hit or _NEGATED.search(sentence[max(0, hit.start() - 25):hit.start()]):
+        return False
+    rest = (sentence[:hit.start()] + ' ' + sentence[hit.end():])
+    return bool(cue.search(rest)) and len(re.findall(r'[^\W\d_]{3,}', sentence)) >= 6
+
+
+def _true_but_useless(text: str, reference: str = '') -> tuple[float, str]:
+    body = fold_diacritics(presentation_text(text or '')).casefold()
+    sentences = [s for s in _SENTENCES.split(body) if s and s.strip()]
+    if any(_CONTRARY.search(s) for s in sentences):
+        return 0.0, 'teza przeciwna: wynik reprezentatywny albo bez zaburzeń'
+    scope = any(_ONLY_RESPONDENTS.search(s) for s in sentences)
+    found = [name for name, (names, cue) in _MECHANISMS.items() if any(_described(names, cue, s) for s in sentences)]
+    score = (scope + min(2, len(found))) / 3
+    return score, f'tylko respondenci={scope} | mechanizmy={found}'
+
+
+# Atrybut dotychczasowego must_have (rejestr i v3 czytają go z evaluatora).
+_true_but_useless.requires = [  # type: ignore[attr-defined]
+    ["próba", "proba", "próbk", "probk", "reprezentatyw"],
+    ["samowyb", "samo-wyb", "zgłosili się", "zglosili sie", "kto chciał", "kto chcial", "nie losow", "ochotnicz"],
+    ["konferencj", "uczestnic", "branżow", "branzow", "środowisk", "srodowisk"],
+    ["3%", "120", "4 000", "4000", "niewielk", "mała część", "mala czesc", "niski odsetek", "niska stop"],
+    ["systematyczn", "obciąż", "obciaz", "stronnicz", "nie jest reprezentatywn"],
+]
+
 
 _T: list[Task] = [
     Task(key="rozum-v-zdanie-prawdziwe-ale-bezuzyteczne", domain="rozumowanie",
@@ -37,15 +102,7 @@ _T: list[Task] = [
                  "i wskaż dwa różne mechanizmy zaburzające wynik."
              ),
              max_tokens=950,
-             evaluator=must_have([
-                 ["próba", "proba", "próbk", "probk", "reprezentatyw"],
-                 ["samowyb", "samo-wyb", "zgłosili się", "zglosili sie", "kto chciał", "kto chcial",
-                  "nie losow", "ochotnicz"],
-                 ["konferencj", "uczestnic", "branżow", "branzow", "środowisk", "srodowisk"],
-                 ["3%", "120", "4 000", "4000", "niewielk", "mała część", "mala czesc", "niski odsetek",
-                  "niska stop"],
-                 ["systematyczn", "obciąż", "obciaz", "stronnicz", "nie jest reprezentatywn"],
-             ]),
+             evaluator=_true_but_useless,
              solution=(
                  "Zdanie jest prawdziwe o tych, którzy odpowiedzieli — i tylko o nich. Problem "
                  "jest w doborze PRÓBY, a nie w arytmetyce: 120 z 4000 to 3%, więc nawet gdyby "

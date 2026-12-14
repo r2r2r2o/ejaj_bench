@@ -23,6 +23,7 @@ Poziom V (very hard). Plik wygenerowany w podziale P3
 from __future__ import annotations
 
 from localbench.tasks import number_is, Task, register
+from localbench.tasks._internal.single_answer import single_answer
 
 _T: list[Task] = [
     Task(key="v-top-macierz-fibonacci", domain="macierze", level=5,
@@ -34,7 +35,7 @@ _T: list[Task] = [
              ),
              max_tokens=600,
              kind="text",
-             evaluator=number_is(573147844013817084101),
+             evaluator=single_answer(number_is(573147844013817084101)),  # karta 146 core-v1
              tags=["macierze", "potegowanie", "fibonacci"],
              expect="573147844013817084101 = F(101). A^n = [[F(n+1), F(n)], [F(n), F(n-1)]], "
                     "więc lewy górny róg A^100 to F(101). Pułapka: ręczne mnożenie 100 razy "

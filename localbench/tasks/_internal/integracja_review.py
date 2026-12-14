@@ -179,8 +179,9 @@ def attach(tasks):
         wrapped[key] = lambda ev, kind=kind: main_explanations.postgres_history_guard(ev,kind)
     by_key['rozum-ciag'].solution = ('Następna: 42\nUzasadnienie: kolejne wyrazy mają postać n*(n+1), '
         'więc szósty to 6·7 = 42; różnice 4, 6, 8, 10, 12 rosną o dwa.')
+    # rozum-ciag: zasadę ciągu ocenia evaluator zadania (karta 129 core-v1).
     for key, kind in {
-        'rozum-ciag': 'sequence', 'rozum-pulapka-ilosc-krokow': 'cake',
+        'rozum-pulapka-ilosc-krokow': 'cake',
     }.items():
         wrapped[key] = lambda ev, kind=kind: reasoning_end.guard(ev,kind)
     by_key['ml-u-niezbalansowane-klasy'].title = 'ML: 99% dokładności przy niezbalansowanych klasach (U)'

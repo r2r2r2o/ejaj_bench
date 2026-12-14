@@ -22,8 +22,11 @@ Poziom M (middle). Plik wygenerowany w podziale P3
 """
 from __future__ import annotations
 
+from fractions import Fraction
+
 from localbench.tasks import Task, register
 from localbench.tasks._internal.ext import prob_set
+from localbench.tasks._internal.labelled_probability import labelled_probability
 
 _T: list[Task] = [
     Task(key="prob-bayes-maszyny", domain="prawdopodobienstwo", level=3, lang="pl",
@@ -32,7 +35,9 @@ _T: list[Task] = [
                  "Jakie jest prawdopodobieństwo, że pochodzi z maszyny B? Format: `P(B|wadliwa) = <liczba>`."),
          max_tokens=550,
          # F0426: 0,006 + 0,02 = 0,026 (nie 0,032); 0,02/0,026 = 10/13.
-         evaluator=prob_set([10 / 13], ["10/13"]),
+         # Jeden wynik przy `P(B|wadliwa) =` (karta 128 core-v1).
+         evaluator=labelled_probability(prob_set([10 / 13], ["10/13"]), Fraction(10, 13),
+                                        label=r'\bp\s*\(\s*b\s*\|\s*wadliw\w*\s*\)'),
          expect="P = 10/13 ≈ 0,7692 (0,4·0,05 / (0,6·0,01 + 0,4·0,05) = 0,02/0,026).")
 ]
 

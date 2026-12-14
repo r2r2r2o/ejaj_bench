@@ -22,7 +22,55 @@ Poziom M (middle). Plik wygenerowany w podziale P3
 """
 from __future__ import annotations
 
-from localbench.tasks import matches, Task, register
+import re
+
+from localbench.answer_fields import presentation_text
+from localbench.tasks import Task, register
+from localbench.tasks._internal.single_answer import CORRECTION
+from localbench.util import fold_diacritics
+
+_CITY = re.compile(r'\b(warszaw|krakow|gdansk)\w*')
+# `Celina: <miasto>` albo zdanie „Celina mieszka w <mieście>”.
+_VALUE = r'(?:(?!\bcelin)[^\n])*'  # do końca linii albo do następnej wzmianki o Celinie
+_LABEL = re.compile(r'\bcelin\w*\s*[:=–—-]\s*(?P<value>' + _VALUE + ')')
+_SENTENCE = re.compile(r'\bcelin\w*\s+(?P<neg>nie\s+)?(?:mieszka\s+|zamieszkuje\s+|jest\s+)?(?:w|we)\s+'
+                       r'(?P<value>(?:warszaw|krakow|gdansk)' + _VALUE + ')')
+_ALTERNATIVE = re.compile(r'\b(?:lub|albo|czy|or|ewentualnie)\b|\bnie\s+(?:wiadomo|da\s+sie|mozna)\b')
+
+
+def _sentence_around(body: str, start: int) -> str:
+    left = max(body.rfind(mark, 0, start) for mark in '.!?\n')
+    right = min((i for i in (body.find(mark, start) for mark in '.!?\n') if i >= 0), default=len(body))
+    return body[left + 1:right]
+
+
+def _celina(text: str, _ref: str = '') -> tuple[float, str]:
+    """Ostatnie stwierdzenie o Celinie (etykieta albo zdanie) ma wskazać jedno miasto: Warszawę."""
+    body = fold_diacritics(presentation_text(text)).casefold()
+    claims = list(_LABEL.finditer(body)) + list(_SENTENCE.finditer(body))
+    if claims:
+        claim = max(claims, key=lambda m: m.start())
+        if _ALTERNATIVE.search(_sentence_around(body, claim.start())):
+            return 0.0, 'alternatywa albo brak rozstrzygnięcia'
+        if claim.groupdict().get('neg'):
+            return 0.0, 'zanegowane miasto'
+        value, rest = claim.group('value'), body[claim.start('value'):]
+        corrections = [c for c in CORRECTION.finditer(rest) if _CITY.search(rest[c.end():])]
+        if corrections:
+            value = rest[corrections[-1].end():]
+    elif '\n' not in body.strip():
+        value = body
+    else:
+        return 0.0, 'brak `Celina: <miasto>`'
+    value = re.split(r'\.(?!\d)|[;,(]|\s[–—-]\s', value, maxsplit=1)[0]
+    if re.match(r'\s*nie\b', value):
+        return 0.0, 'zanegowane miasto'
+    cities = {m.group(1) for m in _CITY.finditer(value)}
+    if cities != {'warszaw'}:
+        return 0.0, f'miasto Celiny: {sorted(cities) or "brak"}'
+    return 1.0, 'Celina: Warszawa'
+
+
 
 _T: list[Task] = [
     Task(
@@ -34,7 +82,7 @@ _T: list[Task] = [
             "Format: `Celina: <miasto>`."
         ),
         max_tokens=300,
-        evaluator=matches(r"celina:\s*warszaw"),
+        evaluator=_celina,
         expect="Celina: Warszawa",
     )
 ]

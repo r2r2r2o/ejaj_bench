@@ -23,6 +23,7 @@ Poziom B (basic). Plik wygenerowany w podziale P3
 from __future__ import annotations
 
 from localbench.tasks import number_is, Task, register
+from localbench.tasks._internal.single_answer import single_answer
 
 _T: list[Task] = [
     Task(
@@ -30,7 +31,7 @@ _T: list[Task] = [
         title="Kolejność działań",
         prompt="Oblicz: 17 * 24 - 3^3 + 128 / 4.\nZakończ linią `Wynik: <liczba>`.",
         max_tokens=300,
-        evaluator=number_is(413),
+        evaluator=single_answer(number_is(413), strict_label=True),
         expect="413",
     )
 ]

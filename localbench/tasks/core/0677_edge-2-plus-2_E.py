@@ -22,17 +22,58 @@ Poziom E (easy). Plik wygenerowany w podziale P3
 """
 from __future__ import annotations
 
+import re
+from fractions import Fraction
+
+from localbench.answer_fields import presentation_text
 from localbench.tasks import Task, register
+from localbench.tasks._internal.single_answer import CORRECTION
+from localbench.util import fold_diacritics
+
+# Karta 134 core-v1: każdy wynik z ostatniej etykiety pola (albo łańcucha działania), bez alternatyw.
+_FIELDS = (
+    (1, re.compile(r'(?<![\d.,/])1\)\s*[:=]?\s*|\bpierwsz\w*(?:\s+wynik\w*)?\s*[:=]\s*|8\s*[÷/:]\s*4\s*[÷/:]\s*2\s*=\s*')),
+    (2, re.compile(r'(?<![\d.,/])2\)\s*[:=]?\s*|\bdrug\w*(?:\s+wynik\w*)?\s*[:=]\s*|8\s*[-−–]\s*4\s*[-−–]\s*2\s*=\s*')),
+)
+_END = re.compile(r'(?<![\d.,/])[12]\)|\bdrug\w*(?:\s+wynik\w*)?\s*[:=]|8\s*[-−–]\s*4|,\s|;|\n|\.(?!\d)')
+_NUMBER = re.compile(r'\s*([-+]?\d+(?:[.,]\d+)?(?:\s*/\s*\d+)?)')
+_ALT = re.compile(r'\b(?:lub|albo|czy|or|ewentualnie)\b')
+
+
+def _field(body: str, pattern: re.Pattern) -> str | None:
+    """Wartość przy ostatniej etykiecie pola; poprawka („? Nie, 4”, „Poprawka: …”) zastępuje wartość."""
+    labels = list(pattern.finditer(body))
+    if not labels:
+        return None
+    rest = body[labels[-1].end():]
+    corrections = [c for c in CORRECTION.finditer(rest) if re.search(r'\d', rest[c.end():])]
+    if corrections:
+        rest = rest[corrections[-1].end():]
+    end = _END.search(rest, 1)
+    segment = rest[:end.start()] if end else rest
+    if _ALT.search(segment):
+        return 'alternatywa'
+    chain = re.split(r'=', segment)[-1]
+    number = _NUMBER.match(chain)
+    return re.sub(r'\s', '', number.group(1)) if number else None
+
+
+def _equals(value: str | None, expected: int) -> bool:
+    if not value or not re.fullmatch(r'[-+]?\d+(?:[.,]\d+)?(?:/\d+)?', value):
+        return False
+    try:
+        return Fraction(value.replace(',', '.')) == expected
+    except ZeroDivisionError:
+        return False
+
 
 def _left_to_right(text: str) -> tuple[float, str]:
-    import re as _re
+    """1) 8 ÷ 4 ÷ 2 = 1 i 2) 8 − 4 − 2 = 2 (lewostronna łączność), po 0,5."""
+    body = fold_diacritics(presentation_text(text or '')).casefold()
+    values = {item: _field(body, pattern) for item, pattern in _FIELDS}
+    ok = {item: _equals(values[item], item) for item in values}
+    return 0.5 * ok[1] + 0.5 * ok[2], f"1)={values[1]} | 2)={values[2]}"
 
-    body = (text or "")
-    if len(body.strip()) < 3:
-        return 0.0, "pusta odpowiedź"
-    has1 = bool(_re.search(r"1\)\s*[:=]?\s*1\b|8\s*÷\s*4\s*÷\s*2\s*=\s*1|8/4/2\s*=\s*1", body))
-    has2 = bool(_re.search(r"2\)\s*[:=]?\s*2\b|8\s*[-−]\s*4\s*[-−]\s*2\s*=\s*2", body))
-    return (0.5 * has1 + 0.5 * has2), f"1)={'ok' if has1 else 'NIE'} | 2)={'ok' if has2 else 'NIE'}"
 
 _T: list[Task] = [
     Task(key="edge-2-plus-2", domain="matematyka", level=2, lang="pl", tags=["edge"],

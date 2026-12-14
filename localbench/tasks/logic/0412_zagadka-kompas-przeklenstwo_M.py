@@ -22,18 +22,45 @@ Poziom M (middle). Plik wygenerowany w podziale P3
 """
 from __future__ import annotations
 
-from localbench.tasks import Task, register
 import re
 
+from localbench.answer_fields import presentation_text
+from localbench.tasks import Task, register
+from localbench.tasks._internal.single_answer import CORRECTION
+from localbench.util import fold_diacritics
+
+# Karta 139 core-v1: liczba jabłek, które MASZ — ostatnie stwierdzenie posiadania, bez alternatyw.
+_NUM = r'(?P<n>\d+|zero|jedn\w*|dwa|dwie|trzy|cztery|piec)'
+_WORDS = {'zero': 0, 'jedn': 1, 'dwa': 2, 'dwie': 2, 'trzy': 3, 'cztery': 4, 'piec': 5}
+_HAVE = re.compile(r'(?<!\bnie )\b(?:masz|mam|posiadasz|trzymasz|bedziesz\s+mial\w*|zostaj\w*\s+ci)\b[^.;\n\d]{0,15}?\b' + _NUM + r'\b')
+_APPLES = re.compile(r'\b' + _NUM + r'\s+jabl\w*')
+_ALT = re.compile(r'\b(?:\d+|dwa|dwie|trzy|piec)\b[^.;\n]{0,15}\b(?:lub|albo|czy|or)\b\s*(?:\w+\s+)?\b(?:\d+|dwa|dwie|trzy|piec)\b')
+
+
+def _value(match: re.Match) -> int:
+    token = match.group('n')
+    return int(token) if token.isdigit() else next(v for k, v in _WORDS.items() if token.startswith(k))
+
+
 def _eval_apples(text: str) -> tuple[float, str]:
-    body = (text or "").lower()
-    # Treść zadania mówi „Bierzesz 3", więc SAMA liczba 3 nic nie dowodzi —
-    # trzeba odpowiedzieć, że MASZ 3 (a nie 2, które zostały w koszyku).
-    if re.search(r"\bmasz\b\D{0,12}\b3\b|\b3\b\D{0,12}\b(?:bo|gdyż|gdyz|tyle,? ile)\b", body):
+    body = fold_diacritics(presentation_text(text or '')).casefold()
+    if _ALT.search(body):
+        return 0.0, 'alternatywna liczba jabłek'
+    corrections = [c for c in CORRECTION.finditer(body) if re.search(r'\d|dwa|trzy|piec', body[c.end():])]
+    if corrections:
+        body = body[corrections[-1].end():]
+    claims = list(_HAVE.finditer(body)) or list(_APPLES.finditer(body))
+    if not claims and '\n' not in body.strip():
+        claims = list(re.finditer(r'\b' + _NUM + r'\b', body))[:1]
+    if not claims:
+        return 0.0, f"brak liczby jabłek, które masz: {text.strip()[:80]!r}"
+    value = _value(claims[-1])
+    if value == 3:
         return 1.0, "3 — poprawnie (masz tyle, ile wziąłeś)"
-    if re.search(r"\bmam\b\D{0,12}\b2\b|zosta(?:ły|ly)\s*2", body):
+    if value == 2:
         return 0.0, "błąd: 2 (to pozostałe w koszyku, nie twoje)"
-    return 0.0, f"oczekiwano odpowiedzi 'masz 3', jest {text.strip()[:80]!r}"
+    return 0.0, f"błąd: {value}"
+
 
 _T: list[Task] = [
     Task(

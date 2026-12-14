@@ -22,8 +22,11 @@ Poziom E (easy). Plik wygenerowany w podziale P3
 """
 from __future__ import annotations
 
+from fractions import Fraction
+
 from localbench.tasks import Task, register
 from localbench.tasks._internal.ext import prob_set
+from localbench.tasks._internal.labelled_probability import labelled_probability
 
 _T: list[Task] = [
     Task(key="prob-monty-hall", domain="prawdopodobienstwo", level=2, lang="pl",
@@ -31,7 +34,11 @@ _T: list[Task] = [
          prompt=("Monty Hall: wybierasz bramkę 1, prowadzący otwiera bramkę 3 z kozą. Jeśli zmienisz wybór, "
                  "jakie jest prawdopodobieństwo wygranej auta? Format: `P = <ułamek>`."),
          max_tokens=400,
-         evaluator=prob_set([2 / 3], ["2/3"]),
+         # Jeden wynik przy `P =` dla zmiany wyboru (karta 136 core-v1); `P = 1/3` bez zmiany nie przesłania go.
+         evaluator=labelled_probability(
+             prob_set([2 / 3], ["2/3"]), Fraction(2, 3),
+             label=r'(?<!bez )\b(?:po\s+zmian\w*|(?:jesli|gdy|kiedy)\s+zmienisz|zmieniajac\w*|przy\s+zmian\w*|'
+                   r'zmiana\s+(?:wyboru|bramki))[^=≈\n]{0,30}?\bp\b'),
          expect="P = 2/3 — prowadzący nie otwiera bramki z autem, więc zmiana podwaja szansę.")
 ]
 

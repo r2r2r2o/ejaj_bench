@@ -1,9 +1,9 @@
 {
  "content_hash": "9cd20b13571b62e390bc859df970c01d07955109fa5539587af32401c2c55f89",
  "format": 1,
- "rubric_hash": "ca0bcdb099223b897c0e239cbd69a01c2ba177f0a1bae098240512efddf0fc85",
- "set_hash": "a47cfb76bf7d627730d9eacbda286d7a825248b5eeb25633424e28e8109f74a6",
- "set_label": "ts-a47cfb76bf7d",
+ "rubric_hash": "c49f400bf8ab82a2f73f45aa4503d2e31fd9696e39afd53d7281da76a13acd41",
+ "set_hash": "bd8d6730952b76666d6ec0f07329526a5949c5e3808df8558c72ff581b856ad8",
+ "set_label": "ts-bd8d6730952b",
  "task_count": 1786,
  "tasks": {
   "adv-b-kwadratowe-kolo": {
@@ -1800,7 +1800,7 @@
   },
   "edge-2-plus-2": {
    "content": "bfe50c8e71ae3eea061b1e3ffda27b0db8b6ab6b67c88005ccce17d2b0051390",
-   "rubric": "1392d77573ac68423d39b78aca0f8243f4eadf170e3f4dcc14c32fd7530f977a"
+   "rubric": "38efde33b4fd1bb1b96792662c08da6fb4cf0fb31c1b31e05cc7c46bb1e3dd8d"
   },
   "edge-big-int": {
    "content": "c688744215426ccf9719cbfd601095555abc2252a8d03d235a7e0e9b5aec7c91",
@@ -1852,7 +1852,7 @@
   },
   "edge-trzy-przelaczniki": {
    "content": "c206f2e76141a7b91db27aa34c35ecd6f459dc662271259eb2384cb298cbf961",
-   "rubric": "ebeada7d5771e82037f831c0f85485a5e242de8066c3ab421fc43558bc3cc07f"
+   "rubric": "36ce706cb5a37888fa443b524c0ba2eb89db9dcb27b590875b8378e34f50f388"
   },
   "edge-unicode": {
    "content": "31d97a59b0adeb248ef94425ad828ef5f9e8aac399c2f095bd6ae444028a052c",
@@ -1860,7 +1860,7 @@
   },
   "edge-wiek-odwrotnie": {
    "content": "579475393b79552abe4bd852a3617bfd0cd3958235287e97db32743b9dd6b18b",
-   "rubric": "262d096ce89018fee2ec323340d84a9c6d997544598f3aa163819e650b34a4c6"
+   "rubric": "2d276bc77ca41d3d8636b6528d491a57e61b9de3dc0e6412711d00141ef38676"
   },
   "edge-zegar": {
    "content": "b75ab587dadbc83f3d017feebddc727df1c9848c426354d73e9d4bdad7cba452",
@@ -3600,7 +3600,7 @@
   },
   "log-planowanie-wiezienie": {
    "content": "48f03437f346309042d078e0e89c632036f557a9447b6c8f9f1eaf24553b8579",
-   "rubric": "f1c5ad676e9cca0db08d32597c11bb5765c7c980f35f4fc24186d6458ed8c514"
+   "rubric": "ad21d3692a6491beda23cac8fa2374a08486d9b0ccbc55eb0387f1f52704b80a"
   },
   "log-rycerze-trzy": {
    "content": "3877067ff8f998700e335096920c30ae8d36c53ffbabd5b7f7528c709bb182cb",
@@ -3644,7 +3644,7 @@
   },
   "logika-rycerze": {
    "content": "a409d6b2c7432a06fb58aa477a0d6d67b9d80d045a079b83386d4a00829768f5",
-   "rubric": "7f8cbfff716fa108295935dcb1bca899cbcdac3d337b3d1a65cc9e95e33ccce8"
+   "rubric": "8a1114cc7ef3474ce1819f1f8cf3fb6a5f582dde678399e5900d166667b8ee83"
   },
   "logika-ryzyko": {
    "content": "c6a951ce323fc2e359efd4f1281112515f7e4521ada6915d29cbd351e7bab2ca",
@@ -3676,7 +3676,7 @@
   },
   "logika-ukladanka": {
    "content": "14ab159c5ca2ca28948ee84994cba3742c011335a1876d7df2454d41fe4d5272",
-   "rubric": "0ff3c270a5299cf35aafbb9c4c9d7da905ac50c1ac0cc3c05d56f0656a83017d"
+   "rubric": "6cfa01f78534f95448e5784141285ab65b1497073a0ece83057b9ef6cf028ce5"
   },
   "logo-analiza-figury": {
    "content": "cfaedd5b6245db0dd61d55735f7f794c90ccc513a3a32b23dcb2e626947f738e",
@@ -3812,7 +3812,7 @@
   },
   "mac-u-wartosci-wlasne-potegi": {
    "content": "7f9c7a6f7a98e12afa568f2d44800167ec6e966359426d99e26a0f468e0878ea",
-   "rubric": "790e025a0848075ace53179da16453a8b1c4f4c0c2c576f96efa180f15b7a65a"
+   "rubric": "ad737421a348b11bd2ebdb5a23e27078011170f0445143cd86910bdaf36b0ece"
   },
   "mac-v-rzad-a-istnienie-rozwiązania": {
    "content": "11d8b7e70bc3404bd4640b5e0f1c6132069982a62b6d94f3cba8764d1334033c",
@@ -3820,7 +3820,7 @@
   },
   "mac-v-transpozycja-a-obrot": {
    "content": "307d537b34aa858e47442bcdae74e6f8f3cd74895446655a34106504cba6f75a",
-   "rubric": "8c22451b9850ffb871d599e5e078f21bcb13121b3ad61866b1468d1d4010b7a5"
+   "rubric": "1646039cee581b55b1da977be126cc7109161ca8ffcfe031a8d394362a4409a3"
   },
   "mac-v-wektory-wlasne-macierzy-osobliwej": {
    "content": "86d888776d8b6e82c0be8357e6657505821d85d5a34d0dd94ed064cd16025594",
@@ -3852,7 +3852,7 @@
   },
   "mat-dzialania": {
    "content": "46d01cc7092560910a28a294a51440163540e18834453ff7688aa39cd7075454",
-   "rubric": "b290b332d39c1b46dd316562e621a2e05610dbdf8abec98389e3356931989d58"
+   "rubric": "77b5247b48a7c9ff58f1ce2281db7bc51d1fb62e919fe77ecb73551768801349"
   },
   "mat-fibonacci": {
    "content": "80d9b15fbd7579e6dc6c742515e1db0340f314fa0b3bcc8869c08dae0084a344",
@@ -3948,7 +3948,7 @@
   },
   "mat-pitagoras": {
    "content": "a7cdf0a42a901a867ae4381941c5e44af916853e84e9f313b684c40dd45dd2b5",
-   "rubric": "bb2e9e88457a13b3aaebfd23a6b56f1f7c1087f43fefe2e81800c46dd54ed1c4"
+   "rubric": "afaeb2b503c3f1a7c3288d19d64a73b7be93b1dba22217135ac8caebe990830f"
   },
   "mat-prawd-karty": {
    "content": "13a53c12d68dabdd310e0437ceaf119b4e427efe25b3025fc60c24294fc843ad",
@@ -3976,7 +3976,7 @@
   },
   "mat-procent-skladany-lata": {
    "content": "a3f454c0dab755e020a23d96b8ba3c1b8a4ffdcf7110efdc7fff4b75bc473e74",
-   "rubric": "27a44373bb53243b809d049a97374a227ff8282150102cb0be62a7831cbd6459"
+   "rubric": "1b006e197effec10092bdfc15d4fb5de11fd86caea4c20e5c8c5697f6da10a98"
   },
   "mat-pulapka-0-9": {
    "content": "6c2169ef16743f328042f62575c3dc81ccddf9b74fa4b7f87f2c5e1eea771374",
@@ -4892,7 +4892,7 @@
   },
   "prawd-u-zmienna-losowa-i-jej-funkcja": {
    "content": "9cc2b7ca0859cea0e8409fb16b29a03ac33ec0fd1f172a0d75549668b601404e",
-   "rubric": "07da00dfd17b436448c8275d9d758db8d1c7426bad0a36f0ff055a040e16d6ce"
+   "rubric": "da43861bcf69f516194672ec211ec10f2515a264a79f4805548b5d2cafa580ef"
   },
   "prawd-v-bez-zwracania-i-wzor": {
    "content": "b08b215fced199d3689877622ac6c128bfe110a0ac22cea9f73d4c6851eead8b",
@@ -4912,7 +4912,7 @@
   },
   "prob-bayes-maszyny": {
    "content": "361aeca6cbc288a4539124dd5382b70802964e7d541ff6c8dacbb13e63230310",
-   "rubric": "44cad5310614cdb90899bc5703ef3a40881e6f2fe83ab246866c2ebe7502c7f2"
+   "rubric": "8d481e48d67314a4363cc5cf6f84d21868b0c7d36ef15435ec58e087d7f44ce3"
   },
   "prob-bayes-test": {
    "content": "360c37de0803e9f23ccc0cab158359a62c191b8975945acbe1e8f88d4bf53259",
@@ -4956,7 +4956,7 @@
   },
   "prob-monty-hall": {
    "content": "55ddfc6e5e048b5b461c97eb644659fe3cad90af44ef989387b37cd5906f16e0",
-   "rubric": "9e2c5b29bdf4f89137be5c63972f11d0e01dffd2bbe5802e0ad78454b6331294"
+   "rubric": "818f4550b33d6f95d494e0a04a32a13607a7bc479cd38969aaca69bab00cbd9d"
   },
   "prob-niezalezne-zdarzenia": {
    "content": "6cb29bfd1c51899deb83ec1c57800b01996e0a8becbbe2039f87192e288bbca8",
@@ -5396,7 +5396,7 @@
   },
   "rozum-ciag": {
    "content": "7964196ab44747db646906ee3a46bd1289e72837e0c7b7e6b79f6358cc3c2ff2",
-   "rubric": "2e063937b9717c3f0cf366e753751f6139c2b6707adec4fae4c8aabacefc939e"
+   "rubric": "4eaade42de47b37b3e7a75653f4e22752a7e53228362d6450978c07b27004713"
   },
   "rozum-h-ankieta-sumuje-sie-do-105": {
    "content": "62437800f179d8c170b85e21c330b327794717c354d630d1dd732a789f409799",
@@ -5448,7 +5448,7 @@
   },
   "rozum-u-relacja-nieprzechodnia": {
    "content": "437315f496edcf5934018af978e9c7245931a1990f8bc9200f2126be275c9979",
-   "rubric": "2cd12693b59d5a3deb25ba3ba9176704d2f30533a320e208cd88b60889aa0888"
+   "rubric": "73c23f728ebc982b83e8d8f854070cb50465c7f7749cc933cebbb8b8659c6366"
   },
   "rozum-u-trzej-swiadkowie": {
    "content": "5292ceefb3563baa8816d65c26e48dd9124d459523d71da606797cda578f4180",
@@ -5468,11 +5468,11 @@
   },
   "rozum-v-wytarta-liczba": {
    "content": "9f59116393a45366b08d70077f73ea76433b948de3947097d3bcf6de3f1d1288",
-   "rubric": "3d6e0ab5b3b3fabf0ee1988a0cf5a676dde612397c6b20d98f694d2fb62aa2c0"
+   "rubric": "e77bfc4dafdcd54a2b7891337238d29000f89f78e5ff61b317647a74847ee02b"
   },
   "rozum-v-zdanie-prawdziwe-ale-bezuzyteczne": {
    "content": "076ab9bdc11c9bdd0c9e3abb1391105c8ef65673911489def7d69057efcb5b59",
-   "rubric": "e67876e7c52d86b80d44b5559d9dc4d9602b246b286cf1259c167b4ae51f4463"
+   "rubric": "3734d70e65d44f5dea1f08c7e880541e4a0275e28efac2d50cc552860fb3af51"
   },
   "rozum-zbiornik": {
    "content": "3cbf3720d4cb973eb9c10f1d00908888416bff481c791a1409094ec0b86eded7",
@@ -5744,7 +5744,7 @@
   },
   "stat-h-srednia-a-mediana-dochnen": {
    "content": "5601f590e32b9a24541fe3443bbf8a06419ca7674d38d2c354dba2918c73fab3",
-   "rubric": "0ce0da17349ca87e873512af70284ef54e463ecf30a927d1553530cce57155c8"
+   "rubric": "cd21673f3298832b6a126d36d68e31edb6d5cebfee770dc8300e79a32ee02ce3"
   },
   "stat-hard-1-bayes-medyczny": {
    "content": "144c42aeb8aac1631701648fb2f4ea170468f8fb52d56f613d5b83cfc5f2bed0",
@@ -5788,7 +5788,7 @@
   },
   "stat-percentyl": {
    "content": "4f52340e159ff3d9b3d8971100eab0392e587a63e0ee9a6639f2b1c3dbc51f2c",
-   "rubric": "2c01700cd73e5bd7d94826f94c261e1e5a972adf5705e3cdfb12bdbb4c090822"
+   "rubric": "62683bdef5f896a89b91067962a9dc6de77a605ba47a8b924381bd04713245a8"
   },
   "stat-pulapka-ekstrapolacja": {
    "content": "b74463319a05759556077f1dd6e6a6a36ce247ffa0a3b30ff8c93817ff3a2373",
@@ -5800,7 +5800,7 @@
   },
   "stat-rozklad-dwumianowy": {
    "content": "4ed784b35c5d1300f6fa4c29f66ca6f5fc13e6dab3125a3ad8936edf1edcb499",
-   "rubric": "e55110f5ce668def9e2e8b2c12f245d44afeb0ccbf8d9df071181769b96f976a"
+   "rubric": "d4e964a8129478ea9276f673e6efc39e46792e9184da17994f238ab655904b30"
   },
   "stat-test-ab": {
    "content": "cf5aa638cf00183661b2afa224b930cdf243dd2f8097f2e95a63b326db09401a",
@@ -6180,7 +6180,7 @@
   },
   "v-top-macierz-fibonacci": {
    "content": "36eacf1b4fd2355293ec6b9e632560c6f3f3ff72e724dbf799340c72609cd06b",
-   "rubric": "38f39b01999bc4c5677581c5f5bf01c118f0d8ea1fa53a612adf3b1b5e1ef85b"
+   "rubric": "d25090611d4e91549bae9ae8d017b61787bd7b58044436e17565807b8ae76c3d"
   },
   "v-top-mnozenie-macierzy": {
    "content": "9843ebcf2727faaf7609975eac3b1c7b31642c3993e8954a77acdf40af4714d0",
@@ -6216,7 +6216,7 @@
   },
   "v-top-zarowka": {
    "content": "02f7bb3d3337a9f34bdff0fbb6968dc75f05022fb80687281c363bccf0401658",
-   "rubric": "b290b332d39c1b46dd316562e621a2e05610dbdf8abec98389e3356931989d58"
+   "rubric": "7975e5ca817f70699be9041e5cbeb2db2b2dda7e5fa4800985aed76666974ac9"
   },
   "v-top-zbiornik-trzy-krany": {
    "content": "98af2b9474719fddeffa7b80737d1850b80f1e82797e01c103b27ced4abd3153",
@@ -7124,7 +7124,7 @@
   },
   "zagadka-kompas-przeklenstwo": {
    "content": "1de9c481033ef20e7230655f4d125e148171da62639f3db30e738b2a2af409b3",
-   "rubric": "02c3f89153df44b642c086c6e2dfe80bcc012ea0c1dba67a0c7dc591de0b7648"
+   "rubric": "2e5f630681c8ffe30c682782b3531cf411390d81c96925f016dd6cbee472681a"
   },
   "zagadka-krzesla": {
    "content": "c983ca090c17eba069b2868e3a2ad6217cac7806bd1eed173a7cd26831940dc7",
@@ -7136,7 +7136,7 @@
   },
   "zagadka-sprzedawca": {
    "content": "ebd56ef004f628ec1abc76c9230ea2d43ec64e0d98569c6c315261cc7594e0fe",
-   "rubric": "77269b85cca3d16d592ccedc4dd91432771915ee0271405ab3a1dd15b6aec1cb"
+   "rubric": "23445ff660dcc02582b37aa4986653f8c19653963048d1837ef041d6dc43089b"
   },
   "zagadka-swiece": {
    "content": "f896abfb54f7dfc63aa1969ecb3675dbeba92bd3b6c8273667d54c7dfbc36689",

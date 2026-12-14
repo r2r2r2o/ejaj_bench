@@ -23,6 +23,7 @@ Poziom E (easy). Plik wygenerowany w podziale P3
 from __future__ import annotations
 
 from localbench.tasks import number_is, Task, register
+from localbench.tasks._internal.single_answer import single_answer
 
 _T: list[Task] = [
     Task(
@@ -33,7 +34,7 @@ _T: list[Task] = [
             "Ile kosztuje czapka? Format: `Czapka: <kwota> zł`."
         ),
         max_tokens=250,
-        evaluator=number_is(5),
+        evaluator=single_answer(number_is(5), strict_label=True),  # karta 147 core-v1
         expect="5 zł (kurtka 105 zł)",
     )
 ]

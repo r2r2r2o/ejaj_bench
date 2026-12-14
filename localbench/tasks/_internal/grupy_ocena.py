@@ -27,7 +27,7 @@ GRUPY_OCENA = {
     # F0458: wpis usunięty — crypto-rot13 ma dedykowany _rot13 (szyfrogram
     # case-sensitive + wyjaśnienie); stare grupy nie sprawdzały szyfrogramu.
     # Karta 92 rozszerzenia core-v1: edge-sznurek ma własny _rope.
-    'edge-trzy-przelaczniki': [['nie świeci, ale ciepła → pierwszy'], ['Włącz pierwszy na kilka minut'], ['wyłącz go i włącz drugi']],
+    # Karta 135 rozszerzenia core-v1: edge-trzy-przelaczniki ma własny _switches.
     'gh-znajdz-mechanizm-retry': [["gh search code 'Retry' --repo psf/requests"], ['urllib3 Retry, max_retries w HTTPAdapter']],
     'grpc-pulapka-http1': [['trzeba ustawić `listen 443 ssl http2` / `grpc_pass` i zadbać o TLS'], ['Przeglądarki wymagają TLS do HTTP/2 dla gRPC-web'], ['Nginx domyślnie proxuje HTTP/1.1']],
     'js-json-clone': [['obsługuje cykle i większość typów wbudowanych'], ['Gubi `undefined`, funkcje, `Date'], ['nie radzi sobie z cyklami']],

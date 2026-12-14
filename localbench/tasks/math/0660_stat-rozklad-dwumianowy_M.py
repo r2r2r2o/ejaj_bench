@@ -22,8 +22,11 @@ Poziom M (middle). Plik wygenerowany w podziale P3
 """
 from __future__ import annotations
 
+from fractions import Fraction
+
 from localbench.tasks import Task, register
 from localbench.tasks._internal.ext import frac_or_dec
+from localbench.tasks._internal.labelled_probability import labelled_probability
 from localbench.tasks._internal.probability_notation import accept_latex_fraction
 
 _T: list[Task] = [
@@ -32,7 +35,9 @@ _T: list[Task] = [
          prompt=("Rzucamy 4 razy monetą. Jakie jest prawdopodobienstwo dokładnie 3 orłów? Podaj ułamek. "
                  "Format: `P = <ułamek>`."),
          max_tokens=300,
-         evaluator=accept_latex_fraction(frac_or_dec([0.25], ["1/4", "4/16"], tol=0.01)),
+         # Jeden wynik przy `P =` (karta 144 core-v1).
+         evaluator=labelled_probability(accept_latex_fraction(frac_or_dec([0.25], ["1/4", "4/16"], tol=0.01)),
+                                        Fraction(1, 4)),
          expect="P = 4/16 = 1/4 (C(4,3)/2⁴).")
 ]
 

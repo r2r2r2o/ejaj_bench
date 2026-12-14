@@ -22,8 +22,58 @@ Poziom U (ultra hard). Plik wygenerowany w podziale P3
 """
 from __future__ import annotations
 
+import re
+
+from localbench.answer_fields import presentation_text
 from localbench.tasks import Task, register
-from localbench.static_eval import must_have
+from localbench.util import fold_diacritics
+
+# Karta 150 core-v1: dlaczego Y nie jest jednostajny (0,5) i gęstość 1/(4√y) przy etykiecie gęstości (0,5).
+_NONLINEAR = re.compile(
+    r'\bjest\s+(?:\w+\s+)?nieliniow\w*|\bprzeksztalcen\w*\s+nieliniow\w*|\bnieliniow\w*\s+(?:przeksztalcen|funkcj)\w*|'
+    r'\bnie\s+jest\s+(?:\w+\s+)?liniow\w*|rozciag\w*[^.;\n]{0,40}nier[oó]wn\w*|'
+    r'nie\s+zachowuj\w*[^.;\n]{0,25}jednostajn\w*|gestosc\w*[^.;\n]{0,30}nie\s+jest\s+stal\w*|'
+    r'p\(y\s*(?:<=|≤|\\le)\s*1\)\s*=[^.;\n]{0,40}?=?\s*1/2')
+_UNIFORM = re.compile(r'\b(?:ma|maja|jest|bedzie)\s+(?:tez\s+|rowniez\s+)?(?:rozklad\w*\s+)?jednostajn\w*|\by\s*~\s*u\s*\[')
+_NOT_ASSERTED = re.compile(r'\b(?:nie|gdyby|jesli|jezeli|twierdz\w*|uwaza\w*|sadzi|mowi|nieprawd\w*|bledn\w*|ktos)\b')
+_DENSITY_LABEL = re.compile(r"(?:\bf_?y?\s*\(\s*y\s*\)|\bgestosc\w*(?:\s+(?:zmiennej\s+)?y)?)\s*(?:wynosi|to|jest|ma\s+postac|[:=])\s*")
+_RIGHT = ('1/4√y', '1/4y^1/2', '1/4y^-1/2', 'y^-1/2/4', '0,25/√y', '0.25/√y')
+
+
+def _compact(value: str) -> str:
+    value = re.sub(r'\\sqrt\s*\{\s*y\s*\}|\\sqrt\s*y\b|sqrt\s*\(\s*y\s*\)|\by\s*\*\*\s*0\.5', '√y', value)
+    value = re.sub(r'\\frac\s*\{([^{}]*)\}\s*\{([^{}]*)\}', r'(\1)/(\2)', value)
+    return re.sub(r'[\s(){}·*]|\\cdot|\\,|\;', '', value).replace('−', '-')
+
+
+def _density_function(text: str, reference: str = '') -> tuple[float, str]:
+    body = fold_diacritics(presentation_text(text or '')).casefold()
+    sentences = [s for s in re.split(r'[.;\n]+', body) if s.strip()]
+    if any(_UNIFORM.search(s) and not _NOT_ASSERTED.search(s[:_UNIFORM.search(s).start()]) for s in sentences):
+        return 0.0, 'twierdzi, że Y jest jednostajny'
+    why = any(_NONLINEAR.search(s) for s in sentences)
+    values = []
+    for line in body.split('\n'):
+        for label in _DENSITY_LABEL.finditer(line):
+            chain = re.split(r'\s(?:dla|na|gdy|przy)\s|,|;|\s+poza\b', line[label.end():], maxsplit=1)[0]
+            value = _compact(re.split(r'=', chain)[-1])
+            # Postać zamknięta: pomija „gęstość jest poprawna”, wzór ogólny f_X(g⁻¹(y))·|…| i f_Y(y) = 0 poza nośnikiem.
+            if re.fullmatch(r'[\d.,/^√y+-]+', value) and re.search(r'[1-9y√]', value):
+                values.append(value)
+    density = bool(values) and values[-1].startswith(_RIGHT)
+    return 0.5 * why + 0.5 * density, f'nieliniowość/kontrprzykład={why} | gęstość={values[-1] if values else None}'
+
+
+# Atrybut dotychczasowego must_have (rejestr i v3 czytają go z evaluatora).
+_density_function.requires = [  # type: ignore[attr-defined]
+    ["gęstoś", "gestoś", "gestos", "gęstości", "gestosci"],
+    ["1/(4√y)", "1/(4√y)", "1/(4√", "1 / (4√y)", "pierwiastek", "√y", "4√y"],
+    ["nie liniow", "nieliniow", "nieliniow", "przekształcen", "przeksztalcen", "zagęszcz", "zageszcz", "rozciąg",
+     "rozciag"],
+    ["jakobian", "jakobian", "pochodn", "transformacj", "dy/dx", "dx/dy", "odwrotn"],
+    ["dystrybuant", "dystrybuant", "cdf", "p(y", "prawdopodobieństw", "prawdopodobienstw"],
+]
+
 
 _T: list[Task] = [
     Task(key="prawd-u-zmienna-losowa-i-jej-funkcja", domain="prawdopodobienstwo", level=6,
@@ -35,14 +85,7 @@ _T: list[Task] = [
                  "dlaczego to nieprawda, i podaj gęstość Y."
              ),
              max_tokens=1100,
-             evaluator=must_have([
-                 ["gęstoś", "gestoś", "gestos", "gęstości", "gestosci"],
-                 ["1/(4√y)", "1/(4√y)", "1/(4√", "1 / (4√y)", "pierwiastek", "√y", "4√y"],
-                 ["nie liniow", "nieliniow", "nieliniow", "przekształcen", "przeksztalcen", "zagęszcz",
-                  "zageszcz", "rozciąg", "rozciag"],
-                 ["jakobian", "jakobian", "pochodn", "transformacj", "dy/dx", "dx/dy", "odwrotn"],
-                 ["dystrybuant", "dystrybuant", "cdf", "p(y", "prawdopodobieństw", "prawdopodobienstw"],
-             ]),
+             evaluator=_density_function,
              solution=(
                  "Rozkład nie przechodzi przez przekształcenie zachowując jednostajność, bo "
                  "`Y = X²` jest NIELINIOWE: przedział `x ∈ [0, 2]` rozciąga się na `[0, 4]`, ale "

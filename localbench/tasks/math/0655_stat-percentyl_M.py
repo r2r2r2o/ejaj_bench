@@ -22,31 +22,36 @@ Poziom M (middle). Plik wygenerowany w podziale P3
 """
 from __future__ import annotations
 
+from localbench.answer_fields import presentation_text
 from localbench.tasks import Task, register
+from localbench.util import fold_diacritics
 
 def _labeled_value(text: str, label_rx: str, expected: float, tol: float = 1e-9) -> bool:
-    """Pełna wartość liczbowa przy etykiecie (F0439).
+    """Wartość przy OSTATNIEJ etykiecie pola (karta 138 core-v1; F0439: token liczbowy w całości).
 
-    Dawne podciągi ('mediana:7', 'q1:2.5', 'iqr:4') zaliczały 70, 2,55
-    i 40. Tu token liczbowy jest parsowany w całości i porównywany
-    z oczekiwaną wartością — prefiks nie wystarcza.
+    Odrzucone wartości („(a nie Q1: 2,5)”, „zamiast …”) są pomijane, a alternatywa
+    („Q1: 2,5 lub 2”) unieważnia pole.
     """
     import re as _re
+    body = fold_diacritics(presentation_text(text or '')).casefold()
+    body = _re.sub(r'\((?:a\s+)?(?:nie|zamiast)\b[^)]*\)|\b(?:a\s+nie|zamiast)\b[^.;\n)]*', ' ', body)
+    # `rest` kończy się przed następną etykietą, żeby późniejsza poprawka w tej samej linii była osobną etykietą.
+    labels = list(_re.finditer(label_rx + r"\s*[:=]?\s*(-?\d+(?:[.,]\d+)?)"
+                               r"(?P<rest>(?:(?!\b(?:q1|q3|iqr)\b)[^;\n])*)", body))
+    if not labels:
+        return False
+    last = labels[-1]
+    segment = _re.split(r',\s|\b(?:q1|q3|iqr)\b', last.group('rest'), maxsplit=1)[0]
+    if _re.search(r'\b(?:lub|albo|czy|or|ewentualnie)\b', segment):
+        return False
+    return abs(float(last.group(1).replace(",", ".")) - expected) <= tol
 
-    for m in _re.finditer(label_rx + r"\s*[:=]?\s*(-?\d+(?:[.,]\d+)?)",
-                          text or "", _re.IGNORECASE):
-        try:
-            if abs(float(m.group(1).replace(",", ".")) - expected) <= tol:
-                return True
-        except ValueError:
-            continue
-    return False
 
 def _iqr(text: str) -> tuple[float, str]:
     body = text or ""
-    checks = {"Q1 2,5": _labeled_value(body, r"q1", 2.5),
-              "Q3 6,5": _labeled_value(body, r"q3", 6.5),
-              "IQR 4": _labeled_value(body, r"iqr", 4)}
+    checks = {"Q1 2,5": _labeled_value(body, r"\bq1\b", 2.5),
+              "Q3 6,5": _labeled_value(body, r"\bq3\b", 6.5),
+              "IQR 4": _labeled_value(body, r"\biqr\b", 4)}
     return sum(checks.values()) / len(checks), " | ".join(f"{k}={'ok' if v else 'NIE'}" for k, v in checks.items())
 
 _T: list[Task] = [

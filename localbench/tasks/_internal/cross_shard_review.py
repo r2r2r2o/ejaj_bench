@@ -1,5 +1,7 @@
 """Wybrane małe kontrole F0241–F0244; ograniczone formaty i parafrazy."""
 import re
+from localbench.answer_fields import presentation_text
+from localbench.tasks._internal.single_answer import CORRECTION as _CORRECTION
 from localbench.util import fold_diacritics
 
 
@@ -113,20 +115,74 @@ def power(text,reference=''):
     bad |= _claim(b,r'\bdrug\w*\s+silnik\s+jest\s+mocniejszy\b')
     return (1.0 if first and ratio and same and not bad else 0.0),f'pierwszy={first} stosunek={ratio} praca={same} sprzecznosc={bad}'
 
+# Karta 137 core-v1: ranking wiązany z miarą (ostatnie stwierdzenie), przechodniość potwierdzona, opis pomyłki.
+_WHO = r'(?:zawodnik\w*\s*)?(?P<who>pierwsz\w*|drug\w*|trzec\w*|(?:nr|zawodnik\w*)\s*[123]\b)'
+_EXTREME = {
+    'najwyzszy': (re.compile(r'\bnajwyzsz\w*\s*(?:jest\s+|to\s+|[:=–—-]\s*)?' + _WHO),
+                  re.compile(_WHO + r'(?:\s+zawodnik\w*)?\s+(?:jest\s+|to\s+)?najwyzsz\w*')),
+    'najnizszy': (re.compile(r'\bnajnizsz\w*\s*(?:jest\s+|to\s+|[:=–—-]\s*)?' + _WHO),
+                  re.compile(_WHO + r'(?:\s+zawodnik\w*)?\s+(?:jest\s+|to\s+)?najnizsz\w*')),
+}
+_CHAIN = re.compile(r'\b(?:trzeci|h3|z3)\s*>\s*(?:drugi|h2|z2)\s*>\s*(?:pierwszy|h1|z1)\b|'
+                    r'\b(?:pierwszy|h1|z1)\s*<\s*(?:drugi|h2|z2)\s*<\s*(?:trzeci|h3|z3)\b')
+# Przechodniość orzeczona („jest przechodnia”, „z przechodniości”), nie wymieniona w liście słów.
+_TRANSITIVE = re.compile(r'(?:\bjest|\bsa|\bbo|\bz|\bdzieki|\bmocy|\bwynika\w*|\brelacj\w*)\s+(?:[^\s,]+\s+){0,2}?przechodni\w*')
+_PITFALL_CUE = re.compile(r'\b(?:pomyl\w*|pomylk\w*|blad\w*|bled\w*|pulapk\w*|myl\w*|latwo|uwaga)')
+_PITFALL = re.compile(r'odwr[oa]c\w*|kierun\w*|odwrotn\w*|na\s+odwrot|zamien\w*|nieprzechodni\w*|'
+                      r'nie\s+da\s+sie\s+(?:ustalic|stwierdzic)|nie\s+wiadomo|kontrprzyklad\w*|'
+                      r'wygr\w*|lubi\w*|papier|(?:ja|jestem)\s+wyzsz\w*|ode\s+mnie|odczyt\w*|przeczyt\w*')
+
+
+def _rank(who: str) -> int:
+    return 1 if who.startswith('pierwsz') or who.endswith('1') else 2 if who.startswith('drug') or who.endswith('2') else 3
+
+
 def height(text,reference=''):
-    b=_body(text)
-    highest=bool(re.search(r'\b(?:trzeci|zawodnik\s*3)\b[^.;\n]{0,30}\bnajwyzsz\w*|\bnajwyzsz\w*\b[^.;\n]{0,30}\b(?:trzeci|zawodnik\s*3)\b',b))
-    lowest=bool(re.search(r'\b(?:pierwszy|zawodnik\s*1)\b[^.;\n]{0,30}\bnajnizsz\w*|\bnajnizsz\w*\b[^.;\n]{0,30}\b(?:pierwszy|zawodnik\s*1)\b',b))
-    reason=bool(re.search(r'\bprzechodni\w*|h3\s*>\s*h2\s*>\s*h1|trzeci\s*>\s*drugi\s*>\s*pierwszy',b))
-    trap=bool(re.search(r'\b(?:pulapk\w*|pomyl\w*|odwrac\w*|myli\w*|odwroc\w*)',b))
-    return (1.0 if highest and lowest and reason and trap else 0.0),f'3={highest} 1={lowest} dowod={reason} blad={trap}'
+    b=_body(presentation_text(text or ''))
+    # Ranking czytamy poza cytatami i poza zdaniami o pomyłce („pomylić … z „drugi jest najwyższy””).
+    plain=re.sub(r'„[^”\n]*”|"[^"\n]*"','',b)
+    plain='\n'.join(_PITFALL_CUE.split(s,maxsplit=1)[0] for s in re.split(r'[.;\n]+',plain))
+    claims={}
+    for name,patterns in _EXTREME.items():
+        found=[(m.start(),_rank(m.group('who'))) for p in patterns for m in p.finditer(plain)]
+        claims[name]=max(found)[1] if found else None
+    if claims['najwyzszy'] is None and claims['najnizszy'] is None and _CHAIN.search(plain):
+        claims={'najwyzszy':3,'najnizszy':1}
+    ranking=claims['najwyzszy']==3 and claims['najnizszy']==1
+    sentences=[s for s in re.split(r'[.;\n]+',b) if s.strip()]
+    reason=bool(_CHAIN.search(b)) or any(_TRANSITIVE.search(s) and not re.search(r'\bnie\s+(?:jest\s+)?(?:\w+\s+)?przechodni',s)
+                                         for s in sentences)
+    pitfall=any(_PITFALL_CUE.search(s) and _PITFALL.search(s) for s in sentences)
+    score=(1+reason+pitfall)/3 if ranking else 0.0
+    return score,f'najwyższy={claims["najwyzszy"]} najniższy={claims["najnizszy"]} dowod={reason} blad={pitfall}'
 height.requires=[['TRZECI JEST NAJWYŻSZY'],['PIERWSZY JEST NAJNIŻSZY'],['PRZECHODNIA'],[' Bez niej']]
 
+# Karta 141 core-v1: liczba 3 z ostatniego wniosku (0,5) i wyliczenie 5050 − 5047 = 3 (0,5).
+_ERASED = re.compile(r'\b(?:wytart\w*|starto|starta|usunieto|brakuj\w*|brakowal\w*|zniknel\w*)(?:\s+(?:zostala|byla|jest|to))?'
+                     r'(?:\s+(?:liczb\w*|wartosc\w*))?(?:\s+(?:to|jest|byla|wynosi|wynosila|rown\w*))?\s*[:=]?\s*(?P<n>\d+|trzy)\b'
+                     r'(?:\s*[-–]\s*\d+\s*=\s*(?P<r>\d+)\b)?|'
+                     r'\bodpowiedz\s*:\s*(?:wytarto\s+(?:liczbe\s+)?)?(?P<m>\d+|trzy)\b')
+_SUBTRACTION = re.compile(r'5050\s*[-−–]\s*5047\s*=\s*3\b|100\s*[*·×]\s*101\s*/\s*2\s*[-−–]\s*5047\s*=\s*3\b')
+_ALT_NUMBER = re.compile(r'\b(?:\d+|trzy)\s*(?:lub|albo|czy|or)\s*(?:\w+\s+)?(?:\d+|trzy)\b')
+
+
 def missing_number(text,reference=''):
-    b=_body(text)
-    conclusion=bool(re.search(r'\b(?:wytarto|brakujac\w*\s+liczb\w*\s+wynosi|odpowiedz\s*:\s*wytarto\s+liczbe)\s*:?\s*(?:3|trzy)\b',b))
-    method=bool(re.search(r'5050\s*[-−]\s*5047\s*=\s*3',b) or re.search(r'100\s*[*·×]\s*101\s*/\s*2\s*[-−]\s*5047\s*=\s*3',b))
-    return (1.0 if conclusion and method else 0.0),f'liczba={conclusion} wyliczenie={method}'
+    b=_body(presentation_text(text or '')).replace('−','-')
+    if _ALT_NUMBER.search(b):
+        return 0.0,'alternatywna liczba'
+    tail=b
+    corrections=[c for c in _CORRECTION.finditer(b) if re.search(r'\d',b[c.end():])]
+    if corrections:
+        tail=b[corrections[-1].end():]
+    claims=list(_ERASED.finditer(tail))
+    value=None
+    if claims:
+        token=claims[-1].group('r') or claims[-1].group('n') or claims[-1].group('m')
+        value=3 if token=='trzy' else int(token)
+    method=bool(_SUBTRACTION.search(b))
+    if value!=3:
+        return 0.0,f'liczba={value} wyliczenie={method}'
+    return 0.5+0.5*method,f'liczba=3 wyliczenie={method}'
 
 _CACHE = r'(?:the )?(?:(?:new|newly (?:introduced|deployed)) )?(?:cache|caching (?:layer|system|mechanism))'
 _STALE = r'(?:stale|outdated|old|out-of-date|obsolete)'

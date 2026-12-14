@@ -22,14 +22,16 @@ Poziom B (basic). Plik wygenerowany w podziale P3
 """
 from __future__ import annotations
 
-from localbench.tasks import Task, register
+from localbench.tasks import number_is, Task, register
 from localbench.tasks._internal.ext import has_num
+from localbench.tasks._internal.single_answer import keep_attributes, single_answer
 
 _T: list[Task] = [
     Task(key="mat-pitagoras", domain="matematyka", level=1, lang="pl", title="Matematyka: twierdzenie Pitagorasa",
          prompt=("Prostokąt ma przekątną 10 i jeden bok 6. Ile wynosi drugi bok? Format: `Bok: <liczba>`."),
          max_tokens=250,
-         evaluator=has_num(8, 1e-6, ["bok", "pita"]),
+         # Jeden wynik przy `Bok:` (karta 142 core-v1); atrybuty dotychczasowego has_num zostają.
+         evaluator=keep_attributes(single_answer(number_is(8), strict_label=True), has_num(8, 1e-6, ["bok", "pita"])),
          expect="Bok: 8 (6-8-10).")
 ]
 

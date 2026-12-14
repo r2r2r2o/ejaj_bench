@@ -22,8 +22,9 @@ Poziom E (easy). Plik wygenerowany w podziale P3
 """
 from __future__ import annotations
 
-from localbench.tasks import Task, register
+from localbench.tasks import number_is, Task, register
 from localbench.tasks._internal.ext import has_num
+from localbench.tasks._internal.single_answer import keep_attributes, single_answer
 
 _T: list[Task] = [
     Task(key="mat-procent-skladany-lata", domain="matematyka", level=2, lang="pl", title="Matematyka: procent składany",
@@ -36,7 +37,9 @@ _T: list[Task] = [
          # „wynik podmieniony" od „wynik nadal poprawny". Jedna liczba w wzorcu
          # usuwa niejednoznacznosc; zapis z separatorem tysiecy nadal jest akceptowany
          # przez `_w_tolerancji` („11 576" i „11576").
-         evaluator=has_num(11576, 0.251, ["zł", "zl", "kwota"]),
+         # Karta 148 core-v1: jeden wynik przy `Kwota:`; atrybuty dotychczasowego has_num zostają.
+         evaluator=keep_attributes(single_answer(number_is(11576, tol=0.251), strict_label=True),
+                                   has_num(11576, 0.251, ["zł", "zl", "kwota"])),
          expect="Kwota: 11576 zł (10 000 zł rośnie o 5% trzy razy z rzędu).")
 ]
 

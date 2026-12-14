@@ -1,4 +1,4 @@
-"""Jeden wynik liczbowy: osłona `number_is` dla kart core-v1 101–125.
+"""Jeden wynik liczbowy: osłona `number_is` dla kart core-v1 101–125 (i 126–150).
 
 `number_is` czyta liczbę przy ostatniej etykiecie albo w konkluzji, ale przyjmuje
 konkluzję z alternatywą („2 lub 3”) i nie widzi poprawki bez etykiety
@@ -26,7 +26,40 @@ CORRECTION = re.compile(r'\b(?:poprawka|korekta|errata|sprostowanie|ostatecznie|
 Evaluator = Callable[[str, str], tuple[float, str]]
 
 
-def single_answer(base: Evaluator, *, normalize: Callable[[str], str] | None = None) -> Evaluator:
+_LABEL_NUMBER = re.compile(r'\s*[-+]?(?:\d{1,3}(?:[ \u00a0\u202f]\d{3})+|\d+)(?:[.,]\d+)?')
+
+
+def _first_at_label(text: str, params: dict) -> float | None:
+    """Pierwsza liczba przy ostatniej etykiecie z polecenia (np. `Bok:`), jeśli etykieta występuje."""
+    label = params.get('label')
+    if not label:
+        return None
+    folded = fold_diacritics(presentation_text(text)).casefold()
+    stem = re.escape(fold_diacritics(label.rstrip(':')).casefold())
+    matches = list(re.finditer(r'\b' + stem + r'\s*[:=]', folded))
+    if not matches:
+        return None
+    number = _LABEL_NUMBER.match(folded, matches[-1].end())
+    return float(re.sub(r'\s', '', number.group()).replace(',', '.')) if number else None
+
+
+def single_answer(base: Evaluator, *, normalize: Callable[[str], str] | None = None,
+                  strict_label: bool = False) -> Evaluator:
+    """`strict_label` (karty 126–150): pierwsza liczba przy ostatniej etykiecie musi być wynikiem —
+    `number_is` przyjmuje oczekiwaną liczbę spośród kilku przy etykiecie („Bok: 4 (8 to błąd)”)."""
+    raw_base = base
+
+    def _strict(text: str, reference: str = '') -> tuple[float, str]:
+        score, detail = raw_base(text, reference)
+        params = raw_base.params  # type: ignore[attr-defined]
+        first = _first_at_label(text, params)
+        if score > 0 and first is not None and abs(first - params['expected']) > max(params.get('tol') or 0, 1e-9):
+            return 0.0, f'pierwsza liczba przy etykiecie: {first:g}, oczekiwano {params["expected"]}'
+        return score, detail
+
+    if strict_label:
+        base = _strict
+
     def _ev(text: str, reference: str = '') -> tuple[float, str]:
         shown = presentation_text(text).replace('−', '-')
         if normalize:
@@ -42,5 +75,13 @@ def single_answer(base: Evaluator, *, normalize: Callable[[str], str] | None = N
                 return score, 'po poprawce: ' + detail
         return base(shown if normalize else text, reference)
 
-    _ev.params = base.params  # type: ignore[attr-defined]
+    _ev.params = raw_base.params  # type: ignore[attr-defined]
     return _ev
+
+
+def keep_attributes(evaluator: Evaluator, original: Evaluator) -> Evaluator:
+    """Przenosi atrybuty, które v3 i rejestr czytają z dotychczasowego evaluatora (np. `has_num`)."""
+    for name in ('kind', 'expected', 'tolerance', 'expected_values'):
+        if hasattr(original, name):
+            setattr(evaluator, name, getattr(original, name))
+    return evaluator
