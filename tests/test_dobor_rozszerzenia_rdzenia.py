@@ -106,3 +106,13 @@ def test_rule_two_execution_takes_code_from_any_domain_and_no_other_kinds() -> N
     assert wybor["Wykonanie"][:3] == _po_sha([w["key"] for w in kod])[:3]
     assert "c-0" not in sum(wybor.values(), []) and "sql-0" not in sum(wybor.values(), [])
     assert wybor["Struktury"][0] == "dane-0"
+
+
+def test_rule_three_takes_second_level_domains_only_after_the_first_level_is_exhausted() -> None:
+    assert ranking("Liczby", 3) == ["fizyka", "wektory", "probabilistyka", "kryptografia", "ml"]
+    pula = ([_wiersz(f"fizyka-{i}", "fizyka") for i in range(2)] + [_wiersz("wektory-0", "wektory")]
+            + [_wiersz(f"{d}-{i}", d) for d in ("kryptografia", "ml") for i in range(3)])
+    wybor = wybierz(pula, set(), 6, 3)["Liczby"][:6]
+    assert [k.split("-")[0] for k in wybor] == ["fizyka", "wektory", "fizyka", "kryptografia", "ml", "kryptografia"]
+    # reguła 2 dla tej samej puli kończy się na pierwszym poziomie
+    assert len(wybierz(pula, set(), 6, 2)["Liczby"]) == 3

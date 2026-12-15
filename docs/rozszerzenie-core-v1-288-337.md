@@ -1,6 +1,6 @@
 # Rozszerzenie `core-v1`: karty 288–337
 
-Kontynuacja [kart 238–287](rozszerzenie-core-v1-238-287.md). **Postęp: 50/50 kart sprawdzonych; 0 przyjęć do rdzenia.**
+Kontynuacja [kart 238–287](rozszerzenie-core-v1-238-287.md). **Postęp: 50/50 kart sprawdzonych; 0 przyjęć do rdzenia.** Następna partia: [karty 338–387](rozszerzenie-core-v1-338-387.md).
 
 Źródło: `results/bench-20261211-155835.json` i `results/runspec-9e0a390d7cb4.json`. Pula obejmuje 1013 odpowiedzi z pełnym zapisem, zakończeniem `stop`, liczbą tokenów w granicach limitu wysłanego w żądaniu i efektywnym poleceniem zgodnym z rejestrem. Po wyłączeniu 61 kluczy z listy pilotażowej i 287 kluczy z dziewięciu poprzednich partii pozostało 665 kluczy przed pominięciem bliskich duplikatów. Partię dobrano na `45b4f46`, po sprawdzeniu wszystkich kart 188–287.
 

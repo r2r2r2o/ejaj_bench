@@ -867,6 +867,9 @@ def sygnatura_zadania(zad, oceniacz, *, grader_behaviour=None) -> dict:
         from .tasks._internal.core_extension_288_337 import RUBRICS as core_extension_288_rubrics
         if details := core_extension_288_rubrics.get(zad.key):
             pilot_text_rubrics[zad.key] = details[1]
+        from .tasks._internal.core_extension_338_387 import RUBRICS as core_extension_338_rubrics
+        if details := core_extension_338_rubrics.get(zad.key):
+            pilot_text_rubrics[zad.key] = details[1]
         if zad.key in pilot_text_rubrics:
             beh.append(pilot_text_rubrics[zad.key])
         if zad.key in {'js-async-await', 'prog-async', 'edge-timezone', 'orm-u-wspolbieznosc-optymistyczna',

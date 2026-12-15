@@ -24,12 +24,15 @@ Procedura z `docs/rozszerzenie-core-v1-*.md`, zapisana jako kod:
 6. Reguła 2 (od partii 188–237, gdy dziedziny reguły 1 się wyczerpały): te same
    grupy i kroki 3–5, ale nowe dziedziny z `DZIEDZINY_REGULY_2`, a Wykonanie
    bierze N zadań `code` z dowolnej dziedziny (bez podziału na `sql`).
+7. Reguła 3 (od partii 338–387, gdy dziedziny reguły 2 się wyczerpały): jak
+   reguła 2, ale po wyczerpaniu wszystkich dziedzin grupy z `DZIEDZINY_REGULY_2`
+   grupa bierze dalej, w tej samej rotacji, z dziedzin `DZIEDZINY_REGULY_3`.
 
 Narzędzie nie czyta treści odpowiedzi ani ocen: z zapisu bierze tylko metadane
 zakończenia i to, czy odpowiedź istnieje.
 
     python tools/dobor_rozszerzenia_rdzenia.py --sprawdz     # odtwórz partie z PARTIE
-    python tools/dobor_rozszerzenia_rdzenia.py --nastepna 3  # zaproponuj kolejną partię (reguła 2)
+    python tools/dobor_rozszerzenia_rdzenia.py --nastepna 3  # zaproponuj kolejną partię (reguła 3)
 
 Nową partię dopisz do `PARTIE` razem z jej dokumentem; ocenę bliskiego
 duplikatu (decyzja autora) dopisz do `BLISKIE_DUPLIKATY` i opisz w dokumencie.
@@ -77,7 +80,17 @@ DZIEDZINY_REGULY_2 = {
     "Język": ("wiedza", "llm", "wzorce"),
     "Struktury": ("logo", "regex", "dane"),
 }
-REGULA_BIEZACA = 2
+# Reguła 3 (decyzja autora partii 338–387): dziedziny reguły 2 wyczerpały się
+# w tej partii. Każda grupa dostaje drugi poziom dziedzin, używany dopiero po
+# wyczerpaniu pierwszego; kolejność: malejąca liczba kluczy tekstowych
+# pozostałych w puli po kartach 338–374 (remis: alfabetycznie).
+DZIEDZINY_REGULY_3 = {
+    "Liczby": ("kryptografia", "ml"),
+    "Logika": ("algorytmy", "debug"),
+    "Język": ("programowanie", "linux", "git"),
+    "Struktury": ("struktury_danych", "soap", "rest"),
+}
+REGULA_BIEZACA = 3
 # klucz pominięty -> karta, której jest bliskim duplikatem (decyzja autora partii)
 BLISKIE_DUPLIKATY = {
     "instr-u-wieloetapowe": "instr-u-lancuch-przeksztalcen",
@@ -178,6 +191,18 @@ BLISKIE_DUPLIKATY = {
     "wzorce-u-obserwator-a-wyciek": "wzorce-v-obserwator-ktory-nie-odsubskrybowuje",
     "vec-kat-miedzy": "vec-kat-cos",
     "vec-iloczyn-mieszany": "vec-u-objętość",
+    # decyzje autora przy doborze partii 338–387 (reguła 3)
+    "wzorce-h-singleton-w-testach": "wzorce-v-singleton-w-testach-rownoleglych",
+    "fil-m-paradoks-russella": "adv-v-zbior-wszystkich-zbiorow",
+    "fiz-pulapka-srednia-predkosc": "v-top-srednia-harmoniczna",
+    "vec-pole-trojkata": "vec-v-iloczyn-wektorowy-pole",
+    "fiz-oporniki": "fiz-v-opor-zastepczy",
+    "vec-v-prostopadlosc": "vec-prostopadlosc",
+    "logo-analiza-figury": "logo-szesciokat",
+    "fil-b-koniunkcja": "fil-b-alternatywa",
+    "rest-h-idempotencja": "rest-idempotencja",
+    "soap-u-utrzymanie-kontraktu": "soap-u-migracja-na-rest",
+    "basic-fizzbuzz-slownie": "kod-fizzbuzz",
 }
 # dokument partii -> liczba kart na grupę (None: jawne kwoty pierwszej partii), reguła doboru
 PARTIE: tuple[tuple[str, int | None, int], ...] = (
@@ -191,6 +216,7 @@ PARTIE: tuple[tuple[str, int | None, int], ...] = (
     ("rozszerzenie-core-v1-188-237.md", 10, 2),
     ("rozszerzenie-core-v1-238-287.md", 10, 2),
     ("rozszerzenie-core-v1-288-337.md", 10, 2),
+    ("rozszerzenie-core-v1-338-387.md", 10, 3),
 )
 
 Wiersz = dict  # {"key", "domain", "kind", "level"}
@@ -224,12 +250,22 @@ def kwota(pula: Iterable[Wiersz], test: Callable[[Wiersz], bool], ile: int,
     return wybrane
 
 
-def ranking(grupa: str, regula: int = 1) -> list[str]:
-    """Dziedziny grupy: reguła 1 malejąco wg kwot pierwszej partii (remis wg listy),
-    reguła 2 w kolejności `DZIEDZINY_REGULY_2`."""
+def poziomy(grupa: str, regula: int = 1) -> list[list[str]]:
+    """Kolejne poziomy dziedzin grupy; następny poziom wchodzi po wyczerpaniu poprzedniego.
+
+    Reguła 1: malejąco wg kwot pierwszej partii (remis wg listy); reguła 2:
+    `DZIEDZINY_REGULY_2`; reguła 3: `DZIEDZINY_REGULY_2`, potem `DZIEDZINY_REGULY_3`.
+    """
+    if regula == 3:
+        return [list(DZIEDZINY_REGULY_2[grupa]), list(DZIEDZINY_REGULY_3[grupa])]
     if regula == 2:
-        return list(DZIEDZINY_REGULY_2[grupa])
-    return [d for d, _ in sorted(KWOTY_PIERWSZEJ[grupa], key=lambda para: -para[1])]
+        return [list(DZIEDZINY_REGULY_2[grupa])]
+    return [[d for d, _ in sorted(KWOTY_PIERWSZEJ[grupa], key=lambda para: -para[1])]]
+
+
+def ranking(grupa: str, regula: int = 1) -> list[str]:
+    """Dziedziny grupy we wszystkich poziomach, w kolejności użycia."""
+    return [d for poziom in poziomy(grupa, regula) for d in poziom]
 
 
 def podzial_wykonania(na_grupe: int) -> tuple[tuple[str, int], tuple[str, int]]:
@@ -265,7 +301,7 @@ def _wybierz(pula: list[Wiersz], wykluczone: set[str], na_grupe: int | None,
     wynik: dict[str, list[str]] = {}
     for grupa in GRUPY:
         wybrane: list[str] = []
-        if grupa == "Wykonanie" and regula == 2:
+        if grupa == "Wykonanie" and regula >= 2:
             wybrane = kwota(pula, warunek("code*"), cele[grupa], zajete)
         elif grupa == "Wykonanie":
             kwoty = WYKONANIE_PIERWSZEJ if na_grupe is None else podzial_wykonania(na_grupe)
@@ -278,16 +314,16 @@ def _wybierz(pula: list[Wiersz], wykluczone: set[str], na_grupe: int | None,
             for dziedzina, ile in KWOTY_PIERWSZEJ[grupa]:
                 wybrane += kwota(pula, warunek(dziedzina), ile, zajete | set(wybrane))
         else:
-            aktywne = ranking(grupa, regula)
-            while len(wybrane) < cele[grupa] and aktywne:
-                for dziedzina in list(aktywne):
-                    if len(wybrane) == cele[grupa]:
-                        break
-                    klucz = kwota(pula, warunek(dziedzina), 1, zajete | set(wybrane))
-                    if klucz:
-                        wybrane += klucz
-                    else:
-                        aktywne.remove(dziedzina)
+            for aktywne in poziomy(grupa, regula):
+                while len(wybrane) < cele[grupa] and aktywne:
+                    for dziedzina in list(aktywne):
+                        if len(wybrane) == cele[grupa]:
+                            break
+                        klucz = kwota(pula, warunek(dziedzina), 1, zajete | set(wybrane))
+                        if klucz:
+                            wybrane += klucz
+                        else:
+                            aktywne.remove(dziedzina)
         wynik[grupa] = wybrane
         zajete |= set(wybrane)
     return wynik
@@ -334,7 +370,7 @@ def main() -> int:
     tryb = ap.add_mutually_exclusive_group(required=True)
     tryb.add_argument("--sprawdz", action="store_true", help="odtwórz partie z PARTIE i porównaj z dokumentami")
     tryb.add_argument("--nastepna", type=int, metavar="N", help="zaproponuj partię po N kart na grupę")
-    ap.add_argument("--regula", type=int, choices=(1, 2), default=REGULA_BIEZACA,
+    ap.add_argument("--regula", type=int, choices=(1, 2, 3), default=REGULA_BIEZACA,
                     help=f"reguła doboru dla --nastepna (domyślnie {REGULA_BIEZACA})")
     ap.add_argument("--wyniki", type=pathlib.Path, default=WYNIKI)
     ap.add_argument("--runspec", type=pathlib.Path, default=RUNSPEC)

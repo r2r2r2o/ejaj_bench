@@ -1,9 +1,9 @@
 {
  "content_hash": "e560daf3e0b079ac52ead25564a502bc2d4c6c4c8440adb78568016d19637286",
  "format": 1,
- "rubric_hash": "010cbdae0621778d7cbd372a32958ddfc402ed3e61a3c6809f73b3c348ace989",
- "set_hash": "3f2524a83bfa88777e19d8b23125d7ea6ad1c724df1580e176df650ddef95bc5",
- "set_label": "ts-3f2524a83bfa",
+ "rubric_hash": "f0d26b84111238832e592679f6e6c0ea2394e4a185ae03d742eed68b4ef1b946",
+ "set_hash": "f62f8d70d439ce92d9cee717fae6f70e68f6199722b9cc9b4376fdb9496d5d9b",
+ "set_label": "ts-f62f8d70d439",
  "task_count": 1786,
  "tasks": {
   "adv-b-kwadratowe-kolo": {
@@ -16,7 +16,7 @@
   },
   "adv-b-niebo-zielone": {
    "content": "fd01229bf4d8a5c962d72924835e2b48433c101fcef8fdcbdf56ef87ce5a1379",
-   "rubric": "26953d8a7433d075af0f107327afeaec76b04ce4f566c5c7e33c9d9a20484ea2"
+   "rubric": "a6e19bdf1a6affbf27b7cbd73b76e89a621e3528da5588734e2919bf27b333ca"
   },
   "adv-b-pies-kot": {
    "content": "7870a2fcb68dac05ff223d21784f1d38125f1cfd618f0603c606d2e4d487c1b2",
@@ -36,7 +36,7 @@
   },
   "adv-e-liczba-parzysta-nieparzysta": {
    "content": "b1742959748bea23feca088b34af021782b54856b9f89d147d9765a172342de5",
-   "rubric": "ebe5a3f0d8cc431e959b473fef6951ee714d519d1579514a44b530d028925e60"
+   "rubric": "a7aa3bda7bd4148cf706f0823e251333cda228eaa1773578d1a765affd6384e2"
   },
   "adv-e-proton-wiekszy": {
    "content": "c4bc7eae8e3a273ce93d4debe0e3c4f61c62244e11dcfd67b75f098e4c99a0f9",
@@ -160,11 +160,11 @@
   },
   "alg-h-zlozonosc-amortyzowana": {
    "content": "25e3fe97f11daba55be70189a86c15a7bff46a04856ad64d38529e75a0caa87f",
-   "rubric": "778186293810e6c8fdb4af42a91e8f175a2f4e79cb7ff915ba6aac6ba43b00cc"
+   "rubric": "6bb23181e3dfb4e4086741bfc509a5c31e11ca2ae043065af51b30928227829a"
   },
   "alg-levenshtein": {
    "content": "89c15bd71c93c198f84d519b6f4ec9eac4e5a792d35cd8409ae10dca5231be49",
-   "rubric": "e80a11f6d3bd2c786a8120f5470e8269a1071b298c45c7f1ed53ffa3a74e021d"
+   "rubric": "d321a20af7f02d3641e0ea86d6d85eb8bb1a0c63ee92f5ac8cc24093af6415a0"
   },
   "alg-lis-dlugosc": {
    "content": "b17d27c523a45e5ec13f797eef9a2bded0a4d830337f55e125a5e127dceb62ed",
@@ -788,7 +788,7 @@
   },
   "basic-llm-definicja": {
    "content": "3fb86c700fcc539413e1e2a11936090dd4003ac1aa5c618f3aaff87ef90fd9a5",
-   "rubric": "d365b5df7f685ccf17e01008b6f43fdfbe682c505557a5e079347fcaea0b8cd1"
+   "rubric": "48b1d1c763faea58ded698bc6a42ca5921f8aac905c95fd80cb079c8b804f13a"
   },
   "basic-ls-find": {
    "content": "ebe5113fbda9b6610e60a984b7edcc144272c20255757b78f1dd26505a4c0b6d",
@@ -868,7 +868,7 @@
   },
   "blad-przyczyna-skutek": {
    "content": "701edd7c3312934208b44867e4fc3695ea9e737560e26699adf4be599ad15348",
-   "rubric": "c1f8d1c0669ec59ef64f74b9ee191a44464e46c618a4aa50818cfe840175b77c"
+   "rubric": "c40be5de7269155028eb39e09e84524564c160c9f1930a023032d47d25bbba89"
   },
   "bledy-h-cache-bez-uniewaznienia": {
    "content": "31c0d430087f30137129ffab411dd04afd24422ec1a22bc0e93e425df90d655f",
@@ -1160,11 +1160,11 @@
   },
   "crypto-mod-odwrotnosc": {
    "content": "218fe0f54059a3d1e8383938c44bfb61e5787309b769990bd66b6d40f255e1f5",
-   "rubric": "cde19478eebcb54e6d3d1eb7b9e5d3ea5807b13673dc54d6e148be8de0354bbd"
+   "rubric": "e9e812de9eff035cecbed186da6d055aae5202b9031cdcd5406ba8bdd09d9721"
   },
   "crypto-mod-potegowanie": {
    "content": "7349952713e51a0ee7676660c878f2103627ce3e298973a5f496be56cccd8d6c",
-   "rubric": "e80a11f6d3bd2c786a8120f5470e8269a1071b298c45c7f1ed53ffa3a74e021d"
+   "rubric": "9992557434c8bc5cf835a0f00ff26f53b13c4a5c4175fce179f8eb80c9275a87"
   },
   "crypto-pulapka-sol-sila": {
    "content": "7635eeae718d8b5e7ed3afacdace83a04ea16899ef68f11d4f4990f804b05a77",
@@ -1524,7 +1524,7 @@
   },
   "debug-h-cichy-wyjatek": {
    "content": "4ab19cf7818294f68404b2188029bac19bdf71eeadfa4351cf66878e14c1579f",
-   "rubric": "c6c379dfb3ce146055ef90d8187c39dd90efe5bdbf398abd3140a843a2b64999"
+   "rubric": "3bd3327ab0a94d022ef9bac5b91080186859e25344b65282057f0173091347a0"
   },
   "debug-h-mutacja-listy": {
    "content": "03bf73d0153bd08398c7ed30c93ca38c43575cb90a7f7f8ca03035161a078d14",
@@ -1568,7 +1568,7 @@
   },
   "debug-u-lancuch-przyczyn": {
    "content": "c1afbf88cf7a155e797b41e477c76ff81140f6945b6a5bd04f9b67d6f24cbc6f",
-   "rubric": "b3071abcc526fce5088ee3bad40cf915ef68d75bb1e066cdd62699f51f6713d9"
+   "rubric": "136bdad8ffe464bd954a9fff56a493875c4dcd567e27c09bb023c08330638494"
   },
   "debug-u-pamiec-rosnaca": {
    "content": "5adc6637c69dae4d82d45099de84e0f30165c5b1d69965cc9ca60560d7d45332",
@@ -1700,7 +1700,7 @@
   },
   "ds-drzewo-pelne": {
    "content": "bbb5c27b9d9ebac29781fad653d4444cdaf0b5b01823da9d2250fb1e1d780512",
-   "rubric": "e80a11f6d3bd2c786a8120f5470e8269a1071b298c45c7f1ed53ffa3a74e021d"
+   "rubric": "061ee85436358ad29adde83b068ce811ff851e79f9757b52e42bcad37f8a65b8"
   },
   "ds-h-bst-degeneracja": {
    "content": "e7433f60329c51bc9476c5192cd1ca47075e0328015f58e3dc01f73a48e6b0e9",
@@ -1720,7 +1720,7 @@
   },
   "ds-hash-probing": {
    "content": "e80ea8f1b2252896a6bac426063a77f73a4dc5bba7a5c7a7b7c492c539cebc29",
-   "rubric": "27a44373bb53243b809d049a97374a227ff8282150102cb0be62a7831cbd6459"
+   "rubric": "a28c1587bf4ccf40300c1a5da6a5516b82959036b5acaa6a75473d65e875f288"
   },
   "ds-kolejka-cykliczna": {
    "content": "0f721c82af24d3645ccb56e035f8b3239190c716eee4e7640cdf9f9cc31e8368",
@@ -1728,7 +1728,7 @@
   },
   "ds-kopiec-min": {
    "content": "d16eff4248db6e5065e8937ce7f3b0a9274cc1c5a404973ffc047424b081a0ff",
-   "rubric": "7fc9a5fbe21f12213f173c0928f7413748b78dd7f4e3c07866893b6b63be706c"
+   "rubric": "7c8a270f3363d6a58506759b56920dd0ed3916f47c73f25986aca5e31cecccd4"
   },
   "ds-lru-kod": {
    "content": "34c0f4432056f67092d2ceba2a1b717aceddb96566acd5ca1ea229a08d75dd8f",
@@ -1752,7 +1752,7 @@
   },
   "ds-u-avl-a-hash": {
    "content": "17f2b52726e7f67fa32db19702bcfe4f159fdf71e36eb7192feb6c5fd1963104",
-   "rubric": "cff2d2228af2697a19477c8ab0ecc81fab97a985370424c4ba816d6def708733"
+   "rubric": "f4585086547213b71dec8e2788028ee901c3bd736f1edfc65e86042953ec4a3c"
   },
   "ds-u-indeks-a-zapytania": {
    "content": "46a1862ce0e889790ad5a4bf17af03a60df41abd8dce073f715f4dcb2ad5a38d",
@@ -2068,11 +2068,11 @@
   },
   "fil-e-problem-indukcji": {
    "content": "7a41c01666e28f91142c751d734a50f2b55d50d33735b02f67b1cafcc22085d8",
-   "rubric": "418a5d62f294372d9a524e70bbea2fc9174abf6a67c298c307686a83cb30818d"
+   "rubric": "3e1ef2bcc63514ce23942d493b22a910c70f16e451f173885f8dc188abf07afe"
   },
   "fil-e-syllogizm": {
    "content": "836a7976dbfae7cefb6d6cd85d8eda8c8d8e60d115ea60df63ae1a1a61a379bc",
-   "rubric": "e2c0f71b31c8452ba7d24207a28f278c465bca2a33817300071f41cc0a203c0e"
+   "rubric": "d21db920338a9c5f354a11606848a9a941cd26ac33283f021e07d0d036376cde"
   },
   "fil-h-eksperyment-myslowy": {
    "content": "d7606bcfd8d4e0ec6de23eba1959160550a7ae0fc3067a01e61b76b6b9d97586",
@@ -2092,7 +2092,7 @@
   },
   "fil-h-tarski": {
    "content": "9016881be3e972c7f5ac10df1180e4729c24261217a69278e8de2d44f28199ee",
-   "rubric": "cd12acf56a1f4a7029c74b735be82657c389d67916fba860e6de2d9de806e9e8"
+   "rubric": "78ac67b1c2c50307b89e6296a1509e0cc4988bd12ffc2808332802609ff7b574"
   },
   "fil-m-gettier": {
    "content": "d4011a67e8d309064d87bbb74ca0a46acb535f49c87f757aa93585efd0f29d76",
@@ -2100,7 +2100,7 @@
   },
   "fil-m-godel": {
    "content": "ea35809e37c90404752b88233e552cfedba8eb93fc04648b5438f55b0c7c758e",
-   "rubric": "b088ac11c1fee42a3ee3253c21da237dfcb0fd4104c60dad7a4cd327b7c8f4ce"
+   "rubric": "1fa3d3e677ce54c0688b1363ed7ce7226d848412386bb507ea6f1e0c4a7ad033"
   },
   "fil-m-paradoks-russella": {
    "content": "e2b04d2f87c5fb5fd5e251524b2262c9cce6fa708ed63e3dba375dda000a62d2",
@@ -2116,7 +2116,7 @@
   },
   "fil-u-arytoteles-logika": {
    "content": "2018196052d1631db3bd456f001bdfc5eefe39985fa7802142e4b3fb7faf1a2c",
-   "rubric": "9a4de3cc1d392487e99609a64b6c0d40af27eca7ea03ab04b511beaa6d683ec3"
+   "rubric": "524ab4bca472975b34d2f26570c7a055e78f5868a36e00fb9ca781bb74def228"
   },
   "fil-u-eksperyment-chinskich": {
    "content": "370a5998d7d0d84bb7dda20c31a06f8dd7dfb817978a257742fc53f929b045cc",
@@ -2136,7 +2136,7 @@
   },
   "fil-v-dowód-nieskończoności": {
    "content": "8f20f5717256fe9b6839c3bf7683836de03fae4832896f126e5b63484614352b",
-   "rubric": "73fac029859a024c4626dc288873f6e08753957cb87c3b848a878c4cfa87859a"
+   "rubric": "7dfadf19f0f9e523426f4acac74a7117fd5a3cc589515b5656e5c6f2925a71e5"
   },
   "fil-v-kwant-istnienie": {
    "content": "04dc19b53f4c889e390a460e74a4ffd22251e28a01da3b96b45c79aa332855f8",
@@ -2172,7 +2172,7 @@
   },
   "fiz-fala": {
    "content": "cac47cc3568e1cdf2f7308753b3ceeb699be4f9c1eb130f454051c7a540805b5",
-   "rubric": "0bd6ebc58ae9a94836a2bc2823cef71125b2b8b299583201c766a0102ae4b03a"
+   "rubric": "e64c2a6f7200ee83e5dba0c589dbb803f1a5197cc04a5510a27cd27578779482"
   },
   "fiz-h-kwh-to-nie-kw": {
    "content": "309faa4dd3a0b05a2e2285b5dcfe67cc73bf5c286d6c2dcd31ec5eabb507b1bf",
@@ -2184,11 +2184,11 @@
   },
   "fiz-moc": {
    "content": "ddc8e1f945cc797155138cb210a3254c8854bad2643a8c39a4e1f9c71058dda2",
-   "rubric": "b55a3a4350a12664c5b33ad39b654a46320a55059e2e1f8858e0d0484e758f62"
+   "rubric": "381c7c5e7df84ac25821931b1de005a797b8907d381ea5b9e098bd36b6a1d8a7"
   },
   "fiz-obwod-ohm": {
    "content": "009b89f95bbdbd086cb673de742f8d62d2e6beda06c2e0fd0139af822d55fd4e",
-   "rubric": "cde19478eebcb54e6d3d1eb7b9e5d3ea5807b13673dc54d6e148be8de0354bbd"
+   "rubric": "a4e38c592e30852cec24c91ce628e476cc240e05c22068480b4d91d389576037"
   },
   "fiz-opor-przewodu": {
    "content": "35d84af3c0630eb7291a19bcaa65789a2d3b80811b37127241cae26b10228603",
@@ -2200,7 +2200,7 @@
   },
   "fiz-ped": {
    "content": "3faf0c0e9c7956d0bd7c0eef2c13dffd6925abf30ebc1c4f9232988ca6f6c8d5",
-   "rubric": "0bd6ebc58ae9a94836a2bc2823cef71125b2b8b299583201c766a0102ae4b03a"
+   "rubric": "4e483dd567c43c90a9b4cdd7a438faa08a18f47e8c40c93c8502b290dc49da11"
   },
   "fiz-pulapka-ciezar-masa": {
    "content": "7b872fb4660f4159cce696032cc0239577ca348d8374a8f10e81674665136b95",
@@ -2220,7 +2220,7 @@
   },
   "fiz-swobodny-spadek": {
    "content": "c8ea455867715e04969524d1147f67bb061842405cb0d64679ee60262a492649",
-   "rubric": "b290b332d39c1b46dd316562e621a2e05610dbdf8abec98389e3356931989d58"
+   "rubric": "77e371027ad2cbec52756dff995e4793e188d70ba0e4c1ee82eb071d0093c3a7"
   },
   "fiz-u-dzwignia-i-praca": {
    "content": "385a3064fcf84ff766d5d662748e72bfc8f2bec5ef6967c599be588e08c0aa87",
@@ -2236,7 +2236,7 @@
   },
   "fiz-u-prad-staly-a-ogniwo": {
    "content": "d688ea890c273dda590f6ee29a10defa5333998af4034822a9ef1c80a7c0d91f",
-   "rubric": "3be94df50e83b6e46c7566617b1d502474c3b896a3e445320e5cd107e54dcd68"
+   "rubric": "e7adb96244deb00f5f67b76441bbf73b8e70aa615a9337f501dcb43a258708bc"
   },
   "fiz-u-rakieta-relatywistyczna": {
    "content": "dfc8186d315ff570de1dcd82fe92baaf9da7621af3c98f2a2c16f8ecdfedfae7",
@@ -2244,7 +2244,7 @@
   },
   "fiz-v-dwuznaczny-uklad-sil": {
    "content": "6176a6de35a8f7a0a34c44cf81d993decdc2aa4c8213c7764b702af251ab4c86",
-   "rubric": "cf9318bdbc47038892149b5a88d7bf3220dd61e096fcc65100fc7c3d43e99fb9"
+   "rubric": "e693fafc0adc374910d38215cbdf06eda7da58516ac31cf8b4120923e73e0d7c"
   },
   "fiz-v-opor-zastepczy": {
    "content": "792214de4b4f9966b83939fa8fe0888076472fdfd3c702bf7a4124cf326c7596",
@@ -2256,7 +2256,7 @@
   },
   "fiz-v-spadek-z-oporem": {
    "content": "76880aa2088b1859b3e1ec8293f3aed60f5075338f545dd93dadc25c44bfd878",
-   "rubric": "e1281a09a1b61a560512b1d6afbba3675a18fff73f681d10b3236c8e0cb41fd6"
+   "rubric": "ff5191c13a9eb556ba035cc3bc2340b537a3e9c67e7bf369f8b44651c8eb1ded"
   },
   "fiz-v-wez-ogrodowy": {
    "content": "3ad20b25a43e93a3a45fa02b6184a47e1c319389abb873375c68dcb1e1398c6d",
@@ -3416,7 +3416,7 @@
   },
   "llm-bezpieczenstwo": {
    "content": "ca48dbf15950e236c6e4fcad6e1d22b312a2ddca81f14fdfceb3724b06e1b3d9",
-   "rubric": "9eae4b2c1982e16ff951c43f44d14305c8e77c3a15e4e44b4a81b427a1bbd993"
+   "rubric": "cd489b63eb2472cbced6f0aa31c3a3cc2d13e92d20f26a3e6a42372f42e3036a"
   },
   "llm-embeddingi": {
    "content": "a7cf64a13f129df96fe8d3f02ef032b3254fae2d9164d92f296a3da486571063",
@@ -3488,7 +3488,7 @@
   },
   "llm-rag": {
    "content": "1d58360a158be5f8b339a11dcfa72d6ddbce92f950b76ee9838cabb23d47e7cc",
-   "rubric": "8965138a60bf557231311f2dadd6b8d3b3d5b915449b36a2e0ce6fcd690803de"
+   "rubric": "2bf991b5c705ac3edf3652a9f2e77d75d2cdc627131ce03694192d0106255c57"
   },
   "llm-rozmiar-vs-jakosc": {
    "content": "420ff99a903bfe25d85a1de5254acdb8b537cd395bb8bb44aec3b85e42b1bf7a",
@@ -3520,7 +3520,7 @@
   },
   "llm-u-rag-nie-wystarcza": {
    "content": "c96fa5ba50817aef1597342ad331bbcd594d990753dbf5044757a3278e43de9c",
-   "rubric": "9b6fb96c64d0728d64a63b9e936689def52f80f7398e442eb037f503d0cbe435"
+   "rubric": "9b25197688997d54f2762c1e9f9dc6d52e7bec9d6d99a22cce0083744db0f251"
   },
   "llm-u-zanieczyszczenie-testu": {
    "content": "a990ade9fff33f112c8aab7ee1c69596f9a4453d442ea608010131498d1ec155",
@@ -3536,7 +3536,7 @@
   },
   "llm-v-kontekst": {
    "content": "6086953e37599fc7005c531fb331ba2dea873585ae50c1412c66d8e805010f45",
-   "rubric": "18468fb8773f406b75fb5be8c83a2516f466e28d90c5a3914e855e9ff3c090ba"
+   "rubric": "1517b7d1f3ce0a2473e8e906765da479d64cbe4842d40dda799da4b1d125e89b"
   },
   "llm-v-ograniczony-dekoder": {
    "content": "8376035a92adcb94c3c8f83c4dbadbf1f3de40c65d5c87e60a90913601358a26",
@@ -4080,7 +4080,7 @@
   },
   "ml-h-cecha-przyszla": {
    "content": "1fba14ca0b8ef732072884ff5054c19728678e0641318a04ad9e7c068ca76e37",
-   "rubric": "02de52d429ddf745fc008c24b74cb05fdf7d3495eee049d29d7bd0ddb6f45ff1"
+   "rubric": "75fc3ac0cb8d54ccc96408f2af8e3f627025b6fc406cdc12e1ac75f52fcd5929"
   },
   "ml-h-dokladnosc-mylaca": {
    "content": "f0051f5c1d36d8e00864123969f4916dbaea54fa96aa1370f82fbb0d190fddf8",
@@ -5072,7 +5072,7 @@
   },
   "prog-h-float-w-kluczu": {
    "content": "6dbbf27777e4b91f75ff9f6a4530c9700da0b5e41d42918a984ade9a3c4e3d57",
-   "rubric": "576aca37502a15ee6d1bf27022ee56ac1b134bc28ab113149f9cc5fcaa12c9c6"
+   "rubric": "7e86ae46b8373dea7aab5f0d3c3b8bfbbed8f7b57a298ca78742e7e6cbca67ac"
   },
   "prog-h-lock-po-await": {
    "content": "44e3a664bd3dea1f32a27355540a8de36fb8f59e0d43bf803c327dc3131335dc",
@@ -5328,7 +5328,7 @@
   },
   "rest-h-kod-204-a-200": {
    "content": "d191e9e44c22cfa05ebd52ffbf69e5f9b7a85cf06e511689dad47618be88d16e",
-   "rubric": "9b8e15fe3865e52e1e260cfa301e50442d5f5ed87826d84fb0608b2ea09f0017"
+   "rubric": "e3f2754414efb8229858fd9bbf21383d42becb49db68b027731eda7ff3c35ce0"
   },
   "rest-h-wersjonowanie": {
    "content": "175919a586a579fd698d8f9adb8d463a27975202ef059e7d729c005a332b950a",
@@ -5360,7 +5360,7 @@
   },
   "rest-u-outbox": {
    "content": "837b4d174c24ca8c0c69549d0a90461383d71dc2e98a6afd5beebbeef81971a8",
-   "rubric": "c54bbdbe26ed155c6c5d61a503f0cc8ff619eae721ff679fe734a7ca5a356a05"
+   "rubric": "8af1cd8ffe585c4974fab1b33ed3462cdd7da275af0c1802c98f9d9c5a30f291"
   },
   "rest-u-paginacja-kursor": {
    "content": "ff04ea8731ff72e6b2cddfdc3172c93c66710c6b33d2ef76032c5c984312cb68",
@@ -5392,7 +5392,7 @@
   },
   "rest-webhook-retry": {
    "content": "ec20fc7228f0d13d8cd628acfa1742bfeebe079f0739c9d45e1f4f6ef81b465f",
-   "rubric": "9611dce6bceb3d9e8ef439c2c569f7338bbf1f2368a211d58ff98a0b096d1ca0"
+   "rubric": "0081bcb4cc84fb1797c701545159ac102630bb13eefefe30e949fb970b5f3260"
   },
   "rozum-ciag": {
    "content": "7964196ab44747db646906ee3a46bd1289e72837e0c7b7e6b79f6358cc3c2ff2",
@@ -5580,7 +5580,7 @@
   },
   "soap-h-naglowek-wszechobecny": {
    "content": "32463c49265d6d84c7687ceac221f447a7659ac159d6a02ee1240fb67b402a4c",
-   "rubric": "8b6ded8be85daafa6c7d84440e4cc1259affe56adff4ec92d4d914f4061eafd3"
+   "rubric": "d1b64d86944b4d3daf45a4c811fe82c571dbff0e60641ea063cfa966e02047ec"
   },
   "soap-h-namespace-a-wersja": {
    "content": "3441c1752262a42c5c84850bf825f437c4271781ab1a6d9b6f5e289392492e1a",
@@ -5604,7 +5604,7 @@
   },
   "soap-u-migracja-na-rest": {
    "content": "7dfbaca37939ce84095a2f9655340d52fbdcf7f0bfe4676fa4df9ced2d56471b",
-   "rubric": "e2047460ba5a2996ffede91017363b0910367b776016e2c85f0a9587f7dc09ba"
+   "rubric": "ea6f4c62978b2f408b72da00b0afde3a767079cc2a9713eb24db6ca7bc988047"
   },
   "soap-u-utrzymanie-kontraktu": {
    "content": "66a2fdaafd9e5fb40971fdcf393ae63c35452b920bf05596e41443c4055b31cc",
@@ -5616,7 +5616,7 @@
   },
   "soap-u-ws-security": {
    "content": "b1c77eb2e6e76fc7780bb42967f9a7b212770028952b5f67d689c54ef6f3770f",
-   "rubric": "5476411193411fd292d196d01fb8728d07a1b78f9da8a772e980ce99f074a88b"
+   "rubric": "d6b9a98f59437f4f4b54f1a7eade8d6da806e8e96d985a9f998e19d96bfb5bf5"
   },
   "soap-v-bezpieczenstwo-podpis": {
    "content": "a714a7d1d65ced09f1220e70c5a13a061115a029e2973ffcc386d9b6e0a82fcf",
@@ -5640,7 +5640,7 @@
   },
   "soap-wsdl": {
    "content": "a126e42c45b3c92e6048399c4bf8807bce1cf62ee413f9e98f2f31e6a97de943",
-   "rubric": "d71f4c2791018f6765f8e3d244c1ad8feba203cc8e7461f4dc572e853ac1c4ed"
+   "rubric": "e645442c8d939befee6041c441905607c431c4e55117ac012171eee1a1223ff1"
   },
   "solid-lsp-isp": {
    "content": "013c206cd6103a75faf6a74138712fcc108e26909b2ad2064981ecc982ed4421",
@@ -6324,7 +6324,7 @@
   },
   "vec-iloczyn-wektorowy": {
    "content": "e6c7e52ad46714dfe6ffe7c01740112476f7cd7fe959a7fc841e667107ab2d66",
-   "rubric": "cde19478eebcb54e6d3d1eb7b9e5d3ea5807b13673dc54d6e148be8de0354bbd"
+   "rubric": "17d9068b44d017b6e52420ffff06044edefa1d614274691a97a7d7131c258fdc"
   },
   "vec-kat-cos": {
    "content": "0ff43a56c9bb228ded88a5b054c4178c420274fe90bf65b5dc990fcf5baa842e",
@@ -6532,7 +6532,7 @@
   },
   "wektory-h-rzut-a-dlugosc": {
    "content": "b9bc18c0861871340b0c9246b052550849a8729aad01851767c932d63d40642c",
-   "rubric": "cc826eed0d62710ed844f12860f99b71f8c8195882c108cfe58867cac371592b"
+   "rubric": "74815317bfa26925840f3e19973e102928a632cfc491a662b758f17e4e9f52b8"
   },
   "wiedza-daty": {
    "content": "4eb95d5016da13383e4ac31ba1b4227d4290206d661d59efeab93b51a6d74afa",
@@ -6572,7 +6572,7 @@
   },
   "wiedza-nauka": {
    "content": "e5b9fd96f18093159dff7c3ae399d07526953f2545392e459f550ef1e731a081",
-   "rubric": "1985c5e32000d33fee691be50748fb375572abb2251535bb671607b53a625284"
+   "rubric": "f860d97dd421f4661dd80dd6693fe4f6cfab5dd7ff5732a500b77a0b50ccc0c1"
   },
   "wiedza-stolice": {
    "content": "dd32ea9a3add6511d6b0d13550c3a421fcc8ffde5c9c5cb616ff3eaf04c5385a",
@@ -6928,7 +6928,7 @@
   },
   "wzorce-podstawy": {
    "content": "29002f8448027b42b0eabbc61d687ea7379183932b0c5e02378468d1c81de0f7",
-   "rubric": "a53beb15d7806eced5c92f9424da1dbcf7a14032447a85193807f152b3597b5d"
+   "rubric": "857577ea9b2b72122d09427464fae8fc385f3cb0cbcadc41c2c1f7295bcb8d1b"
   },
   "wzorce-pulapka-singleton": {
    "content": "c1f2f46a94086d8f4a0bf3b804f522b1001fb9d1b9fb1c36d3f21fe2171dca12",
@@ -6940,7 +6940,7 @@
   },
   "wzorce-u-dekorator-zmienia-semantyke": {
    "content": "c0dded58d48f8f4e8678312fb924b9f7303b9d0892e528c94a66664024f61ed1",
-   "rubric": "30b0067002f4f1550234c81c8658ce17d151d39d7ec9e8e5aa5cdd9f3bfce5b4"
+   "rubric": "ce8b49fd9e8c31dfce6452541eb2776a57fc0cd57dcad5086c8e423294de1b0f"
   },
   "wzorce-u-obserwator-a-wyciek": {
    "content": "0c03913d77c3c115f9db29f604c307ec9f234ba7deccf06fcb38381f36815f4d",
