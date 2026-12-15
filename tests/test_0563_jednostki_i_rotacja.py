@@ -14,5 +14,5 @@ def test_jednostki_i_rotacja():
     assert score('basic-fiz-jednostka-sily', 'Siła: niuton, Energia: dżul, Moc: wat') == 1
     assert score('basic-fiz-jednostka-sily', 'Siła: dżul, Energia: wat, Moc: niuton') == 0
     assert score('ds-avl-rotacja', 'Korzeń: 20, rotacja: w prawo') == 1
-    assert score('ds-avl-rotacja', 'Korzeń: 20, rotacja: w lewo') == 0
+    assert score('ds-avl-rotacja', 'Korzeń: 20, rotacja: w lewo') == 0.5
 

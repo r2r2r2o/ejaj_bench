@@ -2,6 +2,8 @@
 
 Kontynuacja [kart 288–337](rozszerzenie-core-v1-288-337.md). **Postęp: 50/50 kart sprawdzonych; 0 przyjęć do rdzenia.**
 
+Dalszy ciąg: [karty 388–437](rozszerzenie-core-v1-388-437.md).
+
 Źródło: `results/bench-20261211-155835.json` i `results/runspec-9e0a390d7cb4.json`. Pula obejmuje 1013 odpowiedzi z pełnym zapisem, zakończeniem `stop`, liczbą tokenów w granicach limitu wysłanego w żądaniu i efektywnym poleceniem zgodnym z rejestrem. Po wyłączeniu 61 kluczy z listy pilotażowej i 337 kluczy z dziesięciu poprzednich partii pozostało 615 kluczy przed pominięciem bliskich duplikatów. Partię dobrano na `6f9c9b9`, po sprawdzeniu wszystkich kart 288–337.
 
 ## Reguła doboru 3

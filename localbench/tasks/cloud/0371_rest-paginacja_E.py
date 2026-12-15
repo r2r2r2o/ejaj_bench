@@ -22,6 +22,7 @@ Poziom E (easy). Plik wygenerowany w podziale P3
 """
 from __future__ import annotations
 
+from localbench.answer_fields import presentation_text
 from localbench.tasks import Task, register
 import re
 
@@ -29,14 +30,14 @@ def _paginacja(text: str) -> tuple[float, str]:
     """F0490: rozpoznaje nazwy parametrów zapytania osobno od pól odpowiedzi."""
     from localbench.util import fold_diacritics
 
-    low = fold_diacritics((text or "").replace("`", "")).lower()
+    low = fold_diacritics(presentation_text(text)).lower()
     name = r"[a-z_][a-z0-9_-]*"
     sep = r"(?:\s*,\s*(?:(?:i|oraz|and)\s+)?|[ \t]+(?:i|oraz|and)[ \t]+)"
     param_list = rf"{name}(?:{sep}{name})*"
     params = set()
     for names in re.findall(
         rf"\b(?:parametr(?:y)?(?:[ \t]+(?:zapytania|wejsciowe|query|url))?\s*[:=]\s*"
-        rf"|parametry(?:[ \t]+zapytania)?[ \t]+to[ \t]+"
+        rf"|parametry(?:[ \t]+zapytania)?[ \t]+(?:to[ \t]+)?"
         rf"|klient[ \t]+(?:wysyla|przesyla|przekazuje|podaje)[ \t]+)({param_list})\b",
         low,
     ):
@@ -46,28 +47,27 @@ def _paginacja(text: str) -> tuple[float, str]:
     response_fields = set()
     for names in re.findall(
         rf"\b(?:pole[ \t]+(?:w[ \t]+)?odpowiedzi|w[ \t]+(?:tresci[ \t]+)?odpowiedzi"
-        rf"|odpowiedz\s*:|odpowiedz[ \t]+(?:zawiera|zwraca)|serwer[ \t]+zwraca)\s*:?\s*"
+        rf"|w[ \t]+ciele|odpowiedz\s*:|odpowiedz[ \t]+(?:zawiera|zwraca)|serwer[ \t]+zwraca)\s*:?\s*"
         rf"(?!nie\b)"
         rf"(?:(?:zwroc|zwracaj|zwraca|umiesc|przekaz)[ \t]+)?"
         rf"(?:pol[ea][ \t]+)?({param_list})\b",
         low,
     ):
         response_fields.update(re.split(sep, names))
-    noise = {"get", "null", "pole", "pola", "zwroc", "zwracaj", "zwraca"}
+    for field in re.findall(rf"\bpole\s+({name})\s+(?:w\s+)?odpowiedzi\b", low):
+        response_fields.add(field)
+    noise = {"get", "null", "pole", "pola", "w", "odpowiedzi", "zwroc", "zwracaj", "zwraca"}
     response_fields -= noise
     # Nazwa pola może też być parametrem (np. cursor używany w obie strony),
     # ale tylko jeśli została niezależnie nazwana w kontekście zapytania.
     params -= noise
-    checks = {
-        "metoda kursorowa": "kursor" in low or "keyset" in low,
-        "uzasadnienie": any(k in low for k in ("duplikat", "pomini", "przesun", "przesuw")),
-        "pole odpowiedzi": bool(response_fields),
-        f"2 parametry ({sorted(params)})": len(params) >= 2,
-    }
-    score = sum(checks.values()) / len(checks)
-    if len(params) < 2 or not response_fields:
-        score = min(score, 0.5)  # prompt wymaga nazw po obu stronach interfejsu
-    return round(score, 2), " | ".join(f"{k}={'ok' if v else 'NIE'}" for k, v in checks.items())
+    cursor = r"\b(?:paginacj\w*\s+kursorow\w*|stronicowani\w*\s+kursorow\w*|keyset|kursor\w*\s+opart\w*)"
+    method = re.search(cursor, low) and not re.search(r"\b(?:unikaj|nie\s+uzywaj)\s+" + cursor, low)
+    reason = re.search(r"duplikat|pomini|przesun|przesuw|stabiln\w*\s+sort|po\s+ostatnim\s+id", low)
+    reject_cursor = re.search(r"\bnie\s+(?:zwracaj|zwraca|zwroc)\s+(?:pola?\s+)?(?:next|kursor|continuation)", low)
+    strategy = bool(method and reason)
+    interface = bool(len(params) >= 2 and response_fields and not reject_cursor)
+    return (strategy + interface) / 2, f"metoda z uzasadnieniem={strategy}, nazwany interfejs={interface}"
 
 _T: list[Task] = [
     Task(
