@@ -7,8 +7,20 @@ def _fold(text):
     return fold_diacritics(text or '').lower().replace('−','-').replace('≥','>=').replace('·','*').replace(',', '.')
 
 
+def _plain_tex(text):
+    """Karta 198: `\\frac{0{,}3}{0{,}5}`, `\\mid`, `\\ge` i `\\cdot` jako zwykły zapis rachunku."""
+    s = (text or '').replace('{,}', ',').replace('{.}', '.')
+    for _ in range(3):
+        s = re.sub(r'\\[dt]?frac\s*\{([^{}]*)\}\s*\{([^{}]*)\}', r'\1/\2', s)
+    s = re.sub(r'\\(?:operatorname|mathrm|text)\s*\{(\w+)\}', r'\1', s)
+    s = re.sub(r'\\(?:mid|vert)\b', '|', s)
+    s = re.sub(r'\\(?:geq?|geqslant)\b', '≥', s)
+    s = re.sub(r'\s*\\(?:cdot|times)\b\s*', '·', s)
+    return re.sub(r'\\[\[\]()]|\\(?:left|right)\b', ' ', s)
+
+
 def conditional(text, _reference=''):
-    s = _fold(text)
+    s = _fold(_plain_tex(text))
     # Nie wiążemy samych liczb z rolą: nazwa zdarzenia i masa muszą być razem.
     from fractions import Fraction
     number = r'(?:\d+(?:\.\d+)?|\.\d+)'
@@ -58,7 +70,11 @@ def conditional(text, _reference=''):
             wrong_zero |= as_fraction(raw) != 0
         except (ValueError, ZeroDivisionError):
             wrong_zero = True
-    reason=bool(re.search(r'normaliz|unormow|warunkow|rozk[lł]ad',s))
+    # Karta 198: samo „warunkowanie” i „rozkład” są w poleceniu; powód to usunięcie zera
+    # i ponowne unormowanie mas.
+    reason=bool(re.search(r'normaliz|unormow|podziel\w*\s+przez\s+(?:0\.5|p\s*\(\s*x\s*>=\s*1)|obcina|wyklucz|odrzuc'
+                          r'|usuwa\w*\s+(?:wartosc\s+)?(?:0|zer)|zer\w*[^;\n]{0,50}(?:nie\s+ma|odpada|wypada|znika)'
+                          r'|bez\s+(?:wartosci\s+)?(?:0|zer)\b|(?:warunkowani\w*|warunek)\s+zmienia\w*\s+rozklad|rozklad\w*\s+sie\s+zmienia',s))
     checks=[p1,p2,exp,reason]
     score=sum(checks)/4
     return (score if p1 and p2 and exp and not (wrong_e or wrong_zero) else min(score,.5)), f'P(1), P(2), E, warunkowanie={checks}, sprzeczne E={wrong_e}, masa zera={wrong_zero}; ograniczone formaty'
@@ -82,7 +98,7 @@ covariance.requires=[['cov','kowarianc'],['14'],['36'],['0 i 36','wynoszą 0'],[
 
 
 def product(text, _reference=''):
-    s=_fold(text)
+    s=_fold(_plain_tex(text))
     var = bool(re.search(r'var\s*\(?\s*x\s*y\s*\)?|warianc\w*\s+iloczyn',s))
     base = bool(re.search(r'\b36\b',s))
     means = bool(re.search(r'e\s*[\[(]?\s*x\b|sredni\w*\s+x',s)) and bool(re.search(r'e\s*[\[(]?\s*y\b|sredni\w*\s+y',s))
@@ -99,7 +115,9 @@ def product(text, _reference=''):
     wrong_numeric = (bool(re.search(r'\b4\s*\*?\s*\(?\s*e\s*\(?\s*x\b',s)) or
                      bool(re.search(r'\b9\s*\*?\s*\(?\s*e\s*\(?\s*y\b',s)))
     bound = ((four_y and nine_x) or (general_xy and general_yx)) and not wrong_numeric
-    unspecified = bool(re.search(r'nie\s+(?:wyznacz|wystarc|jest\s+(?:jednoznacz|okreslon))|zalez\w*\s+od\s+sredni|same\s+wariancje\s+nie',s))
+    # Karta 213: „nie zawsze” i „tylko wtedy, gdy … średnią zero” też mówią, że same wariancje nie wystarczają.
+    unspecified = bool(re.search(r'nie\s+(?:wyznacz|wystarc|jest\s+(?:jednoznacz|okreslon))|zalez\w*\s+(?:tez\s+)?od\s+sredni|same\s+wariancje\s+nie'
+                                 r'|\bnie\s+zawsze\b|tylko\s+(?:wtedy|gdy)[^;\n]{0,60}sredni',s))
     zero = bool(re.search(r'zerow\w*\s+sredni|sredni\w*[^.;\n]{0,40}(?:rowne\s+)?zero|sredni\w*[^.;\n]{0,40}\b0\b',s))
     wrong = bool(re.search(r'(?:36\s+(?:jest\s+)?(?:zawsze|nigdy)|(?:nie|nigdy)\s+jest\s+poprawn\w*[^.;\n]{0,25}\b36)',s))
     wrong |= bool(re.search(r'var\s*\(\s*x\s*y\s*\)\s*=\s*36\s+(?:niezaleznie\s+od|dla\s+wszystkich)[^.;\n]{0,45}sredni',s))

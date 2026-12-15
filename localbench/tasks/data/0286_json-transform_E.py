@@ -54,6 +54,14 @@ def _test():
     assert abs(r['B2'] - 99.0) < 1e-9, r
     assert abs(r['C3'] - 8.0) < 1e-9, r
     assert len(r) == 3, r
+    # karta 227: inne dane i pusta lista zamówień — wynik liczony, nie przepisany z przykładu
+    other = {'orders': [{'id': 7, 'status': 'paid', 'items': [{'sku': 'Z9', 'qty': 3, 'price': 1.25},
+                                                              {'sku': 'Y8', 'qty': 2, 'price': 4.0}]},
+                        {'id': 8, 'status': 'cancelled', 'items': [{'sku': 'Z9', 'qty': 1, 'price': 1.25}]}]}
+    r2 = total_by_sku(other)
+    assert set(r2) == {'Z9', 'Y8'}, r2
+    assert abs(r2['Z9'] - 5.0) < 1e-9 and abs(r2['Y8'] - 8.0) < 1e-9, r2
+    assert total_by_sku({'orders': []}) == {}
     print('PASS')
 
 _test()

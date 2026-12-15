@@ -56,6 +56,19 @@ def _test():
     assert abs(out.loc['South', 'pears'] - 9.0) < 1e-9, out
     assert abs(out.loc['South', 'apples'] - (4*2.5 + 9*2.8)) < 1e-9, out
     assert out.loc['North', 'pears'] == 7 * 3.0
+    assert out.index.name == 'region', out.index.name
+    # karta 207: brakująca para region–produkt ma przychód 0, a nie NaN
+    gaps = pd.DataFrame({'data': ['2024-01-01', '2024-01-02', '2024-01-03'],
+                         'region': ['East', 'West', 'West'],
+                         'produkt': ['plums', 'kiwis', 'kiwis'],
+                         'sztuki': [2, 3, 1],
+                         'cena_jedn': [4.0, 1.5, 2.0]})
+    holes = revenue_by_region(gaps)
+    assert holes.shape == (2, 2), holes.shape
+    assert holes.loc['East', 'kiwis'] == 0, holes
+    assert holes.loc['West', 'plums'] == 0, holes
+    assert abs(holes.loc['West', 'kiwis'] - 6.5) < 1e-9, holes
+    assert abs(holes.loc['East', 'plums'] - 8.0) < 1e-9, holes
     print('PASS')
 
 _test()

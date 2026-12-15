@@ -41,6 +41,9 @@ def _test():
     assert count_bits(7) == 3
     assert count_bits(255) == 8
     assert count_bits(2**20) == 1
+    # karta 237: liczby całkowite Pythona nie mają 32 ani 64 bitów
+    assert count_bits(2**100 - 1) == 100
+    assert count_bits(2**64 + 2**70) == 2
     print('PASS')
 
 _test()

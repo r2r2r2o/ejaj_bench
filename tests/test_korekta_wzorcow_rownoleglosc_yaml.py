@@ -17,7 +17,9 @@ DANE = {
         'old_solution_sha': 'a26b366c6f5e393438d685169a2046cb4b8a0b92c3a0b91cb778db80c2ac8b69',
         'expect': 'Współdzielony stan singletona + kolejność testów = zależność. Wstrzykiwanie zależności i świeża instancja na test.',
         'level': 5,
-        'samples': [('', 0.0), ('Testy działają, ale stan globalny prowadzi do kolejności i zanieczyszczenia. Wstrzykiwanie i izolacja każdej instancji.', 1.0), ('Brak pewności, stan zmienny może nie istnieć.', .2), ('stan kolejność ślad wstrzykiwanie izolacja', 1.0)],
+        # Karta 215 (rozszerzenie core-v1 188–237) świadomie zmieniła scorer: wyliczanka nie dostaje już 1,0,
+        # a poprawka wymaga wstrzykiwania z dopełnieniem albo osobnej instancji na test.
+        'samples': [('', 0.0), ('Testy działają, ale stan globalny prowadzi do kolejności i zanieczyszczenia. Wstrzykiwanie i izolacja każdej instancji.', 0.5), ('Brak pewności, stan zmienny może nie istnieć.', 0.0), ('stan kolejność ślad wstrzykiwanie izolacja', 0.0)],
     },
     'yaml-safe-load': {
         'prompt_sha': '42bc0da7b297892f84e66901b7d8cf858d89a22d836712dabe6041a89f87515f',

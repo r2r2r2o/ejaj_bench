@@ -34,6 +34,9 @@ _T: list[Task] = [
 def _test():
     assert dot([1, 2, 3], [4, 5, 6]) == 32
     assert dot([], []) == 0
+    # karta 217: liczby niecałkowite i ujemne, wynik bez zaokrągleń i bez wartości bezwzględnej
+    assert abs(dot([0.5, -1.5], [3, 2]) - (-1.5)) < 1e-9, dot([0.5, -1.5], [3, 2])
+    assert dot([-2, 3], [4, 1]) == -5
     try:
         dot([1, 2], [1])
     except ValueError:

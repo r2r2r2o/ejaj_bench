@@ -40,6 +40,18 @@ f(1); f(2); f(3)
 assert f.wywolania == 3, f.wywolania
 assert f(4) == 8
 assert f.wywolania == 4
+
+# karta 202: licznik od zera przed pierwszym wywołaniem, osobny dla każdej funkcji,
+# dowolne argumenty pozycyjne i nazwane
+@licz_wywolania
+def g(a, b, c):
+    return a + b + c
+
+assert g.wywolania == 0, g.wywolania
+assert g(1, 2, c=3) == 6
+assert g(1, b=1, c=0) == 2
+assert g.wywolania == 2, g.wywolania
+assert f.wywolania == 4, f.wywolania
 print("PASS")''',
              solution='''from functools import wraps
 

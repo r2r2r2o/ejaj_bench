@@ -33,6 +33,11 @@ _T: list[Task] = [
              test_code='''assert kwadraty(4) == [1, 4, 9, 16], kwadraty(4)
 assert kwadraty(1) == [1]
 assert kwadraty(0) == []
+# karta 212: wzór dla dowolnego n i lista liczb całkowitych
+assert kwadraty(7) == [1, 4, 9, 16, 25, 36, 49], kwadraty(7)
+wynik = kwadraty(12)
+assert len(wynik) == 12 and wynik[-1] == 144, wynik
+assert all(type(x) is int for x in wynik), wynik
 print("PASS")''',
              solution='''def kwadraty(n):
     return [i * i for i in range(1, n + 1)]''',

@@ -31,7 +31,9 @@ _T: list[Task] = [
                  "jako cały string. Zwróć sam wzorzec w ```regex."),
          max_tokens=350,
          evaluator=rx([("44051401359", True), ("12345678901", True), ("1234567890", False),
-                       ("123456789012", False), ("4405140135a", False)]),
+                       ("123456789012", False), ("4405140135a", False),
+                       # karta 211: „jako cały string” — bez spacji przed i po numerze
+                       (" 44051401359", False), ("44051401359 ", False)]),
          expect=r"^\d{11}$")
 ]
 

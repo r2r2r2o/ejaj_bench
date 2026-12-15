@@ -39,6 +39,15 @@ except ZaMalo:
 else:
     raise AssertionError("nie podniesiono wyjątku")
 assert issubclass(ZaMalo, ValueError)
+# karta 222: granica x < 10 także tuż pod progiem, dla ujemnych i niecałkowitych
+for mala in (9, 9.5, -3):
+    try:
+        sprawdz(mala)
+    except ZaMalo:
+        pass
+    else:
+        raise AssertionError(f"nie podniesiono wyjątku dla {mala}")
+assert sprawdz(10.5) == 'ok'
 print("PASS")''',
              solution='''class ZaMalo(ValueError):
     pass

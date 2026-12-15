@@ -71,6 +71,10 @@ def _shard08_ocp_dynamic():
         assert discount_for(name, value) == value * factor
     unknown = 'unknown_' + secrets.token_hex(8)
     assert discount_for(unknown, 123) == 123
+    # karta 192: mnożnik 0.9 bez zaokrąglania i vip jako zwykła strategia w rejestrze
+    assert abs(discount_for('vip', 105) - 94.5) < 1e-9
+    add_strategy('vip', lambda amount: amount * 0.5)
+    assert discount_for('vip', 300) == 150
 _shard08_ocp_dynamic()
 ''',
  'mat-det-kod':r'''
@@ -94,6 +98,11 @@ def _shard08_det_dynamic():
         p=1
         for x in d:p*=x
         assert det(a)==p, 'niepoprawna macierz diagonalna'
+    # karta 197: macierz liczb, także niecałkowitych, i zero na przekątnej
+    assert det([[1.5]]) == 1.5, 'niepoprawny wyznacznik 1x1 z liczbą niecałkowitą'
+    assert abs(det([[0.5, 1.5], [2, 4]]) - (-1.0)) < 1e-9, 'niepoprawny wyznacznik liczb niecałkowitych'
+    assert abs(det([[0.5, 0, 1], [0, 2, 0], [1, 0, 0.5]]) - (-1.5)) < 1e-9, 'niepoprawny wyznacznik 3x3 liczb niecałkowitych'
+    assert det([[0, 2, 1], [1, 0, 3], [2, 1, 0]]) == 13, 'zero na przekątnej'
 _shard08_det_dynamic()
 ''',
  'mat-mnozenie-kod':r'''
@@ -110,6 +119,9 @@ def _shard08_matmul_dynamic():
                 for col in zip(*b):out.append(sum(x*y for x,y in zip(row,col)))
                 expected.append(out)
             assert matmul(a,b)==expected, 'niepoprawny losowy iloczyn'
+    # karta 232: macierze liczb niecałkowitych
+    product = matmul([[0.5, 1.5]], [[2], [0.25]])
+    assert len(product) == 1 and len(product[0]) == 1 and abs(product[0][0] - 1.375) < 1e-9, product
 _shard08_matmul_dynamic()
 ''',
  'xml-parse':r'''

@@ -587,9 +587,9 @@ def sygnatura_zadania(zad, oceniacz, *, grader_behaviour=None) -> dict:
             'js-async-await': 'distinct-conflicting-order-guard-v1',
             'js-nullish': 'bound-variables-bigint-case-sensitive-v3',
             'js-json-clone': 'structured-clone-function-guard-v2',
-            'prob-u-oczekiwanie-warunkowe': 'conditional-expected-value-and-zero-mass-v2',
+            'prob-u-oczekiwanie-warunkowe': 'conditional-expected-value-and-zero-mass-v3',
             'prob-v-korelacja-trzech-zmiennych': 'explicit-extrema-contradiction-guard-v1',
-            'prob-v-wariancja-iloczynu': 'squared-means-guard-v2',
+            'prob-v-wariancja-iloczynu': 'squared-means-guard-v3',
             'prob-h-paradoks-symulacji': 'ordinary-fluctuation-contradiction-v1',
             'prob-h-oczekiwana-liczba-prob': 'explicit-median-contradiction-v1',
             'prob-u-warunkowanie-na-zdarzeniu-ktore-nie-zaszkodzilo': 'eleventh-probability-contradiction-v1',
@@ -861,6 +861,9 @@ def sygnatura_zadania(zad, oceniacz, *, grader_behaviour=None) -> dict:
         from .tasks._internal.core_extension_238_287 import RUBRICS as core_extension_rubrics
         if details := core_extension_rubrics.get(zad.key):
             pilot_text_rubrics[zad.key] = details[1]
+        from .tasks._internal.core_extension_188_237 import LABELS as core_extension_188_labels
+        if label := core_extension_188_labels.get(zad.key):
+            pilot_text_rubrics[zad.key] = label
         if zad.key in pilot_text_rubrics:
             beh.append(pilot_text_rubrics[zad.key])
         if zad.key in {'js-async-await', 'prog-async', 'edge-timezone', 'orm-u-wspolbieznosc-optymistyczna',

@@ -5,7 +5,10 @@ CASES = {
     'rx-email': [('jan.kowalski@example.com', True), ('a-b1@x.io', True),
                  ('bez-malpy.example.com', False), ('jan@example', False), ('@example.com', False),
                  ('a+b@example.com', False), ('a_b@example.com', False),
-                 ('a b@example.com', False), ('a@example.abcdefg', False)],
+                 ('a b@example.com', False), ('a@example.abcdefg', False),
+                 # karta 196: wielkie litery w nazwie, granice TLD 2–6 liter, pusta domena
+                 ('Jan.Kowalski@example.com', True), ('jan@example.abcdef', True),
+                 ('jan@.com', False), ('jan@example.c0m', False), ('jan@example.c', False)],
     'rx-datetime': [('2026-11-10 02:15', True), ('1999-01-01 23:59', True),
                     ('2026-11-10 00:00', True), ('2026-11-10T02:15', False),
                     ('26-11-10 02:15', False), ('2026-11-10 2:15', False),
