@@ -49,3 +49,4 @@ tools/node/
 # binaria llama.cpp (Linux) - uzytkownik pracuje na Windows, pobiera wlasne
 bin/
 models/*.gguf
+/docs/strata-tuning.md

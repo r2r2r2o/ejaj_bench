@@ -162,6 +162,22 @@ BLISKIE_DUPLIKATY = {
     "adv-e-woda-50-stopni": "fiz-cieplo",
     "bledy-v-retry-bez-idempotencji": "bledy-u-timeout-a-states",
     "adv-h-rycerz-klamca-paradoks": "logika-u-zdanie-o-sobie",
+    # decyzje autora przy doborze partii 288–337 (reguła 2)
+    "fiz-h-masa-a-ciezar": "wiedza-v-fizykа-podstawy",
+    "rx-u-catastrophe-ograniczenia": "regex-u-katastroficzne-cofanie",
+    "rx-h-lacznosc-kwantfikatorow": "rx-greedy",
+    "anomalie-u-sezon-a-alarm": "anomalie-h-sezonowosc-podwojna",
+    "dane-pulapka-procent-od-procentu": "mat-procent-punkty",
+    "vec-u-rozklad-na-baze": "vec-u-baza-zmiana",
+    "logo-procedura": "logo-h-prostokat-procedura",
+    "logo-analiza-obrotu": "logo-h-petla-kat",
+    "logo-u-gwiazda-zmienna": "logo-u-spirala",
+    "wzorce-pulapka-singleton": "wzorce-v-singleton-w-testach-rownoleglych",
+    "vec-u-objętość-tetraedru": "vec-u-objętość",
+    "rx-v-zachlanne-a-leniwe": "rx-greedy",
+    "wzorce-u-obserwator-a-wyciek": "wzorce-v-obserwator-ktory-nie-odsubskrybowuje",
+    "vec-kat-miedzy": "vec-kat-cos",
+    "vec-iloczyn-mieszany": "vec-u-objętość",
 }
 # dokument partii -> liczba kart na grupę (None: jawne kwoty pierwszej partii), reguła doboru
 PARTIE: tuple[tuple[str, int | None, int], ...] = (
@@ -174,6 +190,7 @@ PARTIE: tuple[tuple[str, int | None, int], ...] = (
     ("rozszerzenie-core-v1-151-187.md", 10, 1),
     ("rozszerzenie-core-v1-188-237.md", 10, 2),
     ("rozszerzenie-core-v1-238-287.md", 10, 2),
+    ("rozszerzenie-core-v1-288-337.md", 10, 2),
 )
 
 Wiersz = dict  # {"key", "domain", "kind", "level"}

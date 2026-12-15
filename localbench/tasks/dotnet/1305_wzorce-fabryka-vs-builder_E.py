@@ -49,7 +49,9 @@ _T: list[Task] = [
                     "unika „teleskopu konstruktorów” i łańcuchów nulli.",
              solution="Fabryka: jedno wywołanie, wybór implementacji po parametrze. Builder: budowa "
                       "krok po kroku (fluent), idealny przy wielu opcjonalnych polach — zamiast "
-                      "konstruktora z 8 argumentami. Dodatkowo Build() może walidować kompletność.")
+                      "konstruktora z 8 argumentami. Dodatkowo Build() może walidować kompletność. "
+                      "Przykład: żądanie HTTP z opcjonalnymi nagłówkami, limitem czasu i ponowieniami — "
+                      "`HttpRequestBuilder().WithUrl(u).WithHeader(h).WithTimeout(5).Build()`.")
 ]
 
 
