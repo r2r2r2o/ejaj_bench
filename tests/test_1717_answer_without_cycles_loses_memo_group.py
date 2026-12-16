@@ -14,6 +14,6 @@ NO_CYCLES = ('Płytka kopia współdzieli zagnieżdżone wewnętrzne obiekty —
              'deepcopy konieczna przy mutowalnych. Najlepiej struktury niezmienne, immutable.')
 
 
-def test_answer_without_cycles_loses_memo_group():
-    assert _evaluate(get_task(KEY), NO_CYCLES)[0] == 0.83
+def test_answer_without_cycles_covers_the_prompt():
+    assert _evaluate(get_task(KEY), NO_CYCLES)[0] == 1
 

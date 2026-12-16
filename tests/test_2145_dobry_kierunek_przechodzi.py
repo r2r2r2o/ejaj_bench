@@ -10,7 +10,8 @@ TASK = get_task("pbi-model-gwiazda")
 
 
 def test_dobry_kierunek_przechodzi():
-    odp = ("Schemat gwiazdy: fakty i wymiary, relacja jeden do wielu, wymiar po stronie 1, "
+    odp = ("Schemat gwiazdy: rozdzielenie faktów i wymiarów zmniejsza duplikację opisów. "
+           "Relacja jeden do wielu, wymiar po stronie 1, "
            "filtr płynie od wymiaru do faktu (single).")
     assert _evaluate(TASK, odp)[0] == 1.0
 

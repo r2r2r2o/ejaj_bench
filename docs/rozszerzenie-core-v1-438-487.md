@@ -458,3 +458,5 @@ Próby uruchomiono w WSL. Liczba prób obejmuje kontrolę polecenia. Karty 448, 
 - Próby autora w WSL: 354 próby odpowiedzi i 50 kontroli polecenia. Odtworzenie Qwen: 22 oceny wzrosły, 28 bez zmian. Każdy wzrost zweryfikowano na treści zapisanej odpowiedzi.
 - Pierwszy pełny przebieg `-m "not toolchain" -n 4 --dist loadscope` (WSL, 41 min 42 s): 12 534 zaliczone, 249 pominiętych, 1 xfail, 52 niepowodzenia. 22 z nich odtworzono na czystym `1b235d5`.
 - Po poprawkach ponowiono wszystkie pozostałe niepowodzenia z pełnego przebiegu, w tym przypadek przerwany brakiem slotu workera. Przeszło 429 testów: 404 próby autora i 25 regresji. Nie odtworzono nowej regresji.
+
+Kontynuacja: [karty 488–537](rozszerzenie-core-v1-488-537.md).

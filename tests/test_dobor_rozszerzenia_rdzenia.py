@@ -116,3 +116,9 @@ def test_rule_three_takes_second_level_domains_only_after_the_first_level_is_exh
     assert [k.split("-")[0] for k in wybor] == ["fizyka", "wektory", "fizyka", "kryptografia", "ml", "kryptografia"]
     # reguła 2 dla tej samej puli kończy się na pierwszym poziomie
     assert len(wybierz(pula, set(), 6, 2)["Liczby"]) == 3
+
+
+def test_rule_four_preserves_both_earlier_levels_before_taking_new_domains() -> None:
+    pula = [_wiersz(d, d) for d in ("wektory", "ml", "olap", "powerbi")]
+    assert wybierz(pula, set(), 4, 3)["Liczby"] == ["wektory", "ml"]
+    assert wybierz(pula, set(), 4, 4)["Liczby"] == ["wektory", "ml", "olap", "powerbi"]

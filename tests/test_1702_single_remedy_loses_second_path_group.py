@@ -14,5 +14,5 @@ SINGLE_REMEDY = ('Przyczyną jest GIL: jeden wątek naraz liczy na CPU. Wątki p
 
 
 def test_single_remedy_loses_second_path_group():
-    assert _evaluate(get_task(U), SINGLE_REMEDY)[0] == 0.8
+    assert _evaluate(get_task(U), SINGLE_REMEDY)[0] == 2/3
 

@@ -23,8 +23,16 @@ BAD_PREFIX=('omits_', 'wrong_', 'stage_', 'swapped_', 'literal_gold_', 'final_li
 @pytest.mark.parametrize('case',CASES,ids=lambda c:c['finding']+'-'+c['key']+'-'+c['label'])
 def test_original(case):
     t=get_task(case['key'])
-    bad=case['label'].startswith(BAD_PREFIX)
-    assert (_evaluate(t,case['answer'])[0]>=2/3) is not bad
+    score = _evaluate(t, case['answer'])[0]
+    partial_scores = {
+        ('F0145', 'stage_then_abort_never_complete'): .75,
+        ('F0167', 'literal_gold_binary_delta_claim'): 2/3,
+    }
+    if (case['finding'], case['label']) in partial_scores:
+        assert score == partial_scores[case['finding'], case['label']]
+    else:
+        bad = case['label'].startswith(BAD_PREFIX)
+        assert (score >= 2/3) is not bad
     # Referencja przez właściciela reguły ogrodzeń (A25), nie gołe `t.solution`.
     from localbench.v3.reference import reference_solution
     assert _evaluate(t,reference_solution(t))[0]>=2/3

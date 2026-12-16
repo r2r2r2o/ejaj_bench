@@ -1,9 +1,9 @@
 {
  "content_hash": "e560daf3e0b079ac52ead25564a502bc2d4c6c4c8440adb78568016d19637286",
  "format": 1,
- "rubric_hash": "23f65c49d2023987d1b2f82a07b3c3ac158fcd2c41cee9af119da9212bd333d8",
- "set_hash": "a7f298068022de7d73afdb38da17092aa44651c896d31589e91b0f182b6efa0e",
- "set_label": "ts-a7f298068022",
+ "rubric_hash": "1c6ab592aa5b21e7a364a4ca21cd57b43b9b6f26a8e3511480d801e972ebf604",
+ "set_hash": "eb7f3f7984cd02fb2793750ae973a6616cf33928d0e0f4e00fc3edda7c905419",
+ "set_label": "ts-eb7f3f7984cd",
  "task_count": 1786,
  "tasks": {
   "adv-b-kwadratowe-kolo": {
@@ -256,11 +256,11 @@
   },
   "algorytmika-h-zlozonosc-wewnetrznej-petli": {
    "content": "82b4ddd33b3b281e38735c061d8e957fb27d442eb8cdab8981358b37eb7350da",
-   "rubric": "20f9305a5bc9a81b639ca1d275314bf9af644f6cc33a0ca3edabb36f2a3bf9ca"
+   "rubric": "814f0554ab1a980f54e42e3d3fb9f65db2db48844c11a84ed9dfd93231183804"
   },
   "algorytmika-u-heurystyka-nie-gwarancja": {
    "content": "e59baf555e62f321e7fff2525c88e201c18d9669e1b8cb1decf4fb856438dad5",
-   "rubric": "5415c08c25a2f033355c04727d6cd616d60ba020d16634f9c12fe7edd4dc0ecf"
+   "rubric": "3dad0becc65ade1d507e0e527d7881b5c06340d60331d403f32a5046597873c7"
   },
   "algorytmika-u-koszt-amortyzowany": {
    "content": "fb61267e51a7b8dafebaef843b9d2c2e2b9b22ebcdc07ecc43a0219e68b79d69",
@@ -268,7 +268,7 @@
   },
   "algorytmika-v-zachlanne-nie-optymalne": {
    "content": "29a2e1ae84f8571879ea67fd4ad361869e1ddc97026c71ee210382854ce11a6e",
-   "rubric": "a0eb617a4635787d15bce83cffd242a58d9bf86c69e82b913fe4b769fec5a0a4"
+   "rubric": "0fd6e7b3a90424c0f8bc3b73907d5206c1e64f71502145ba30b8aabc0596062c"
   },
   "android-cykl-zycia": {
    "content": "baa12cc7d14dc23eeec3e1ac0384719b064d4e746382e168bea444344ae313c9",
@@ -1804,7 +1804,7 @@
   },
   "edge-big-int": {
    "content": "c688744215426ccf9719cbfd601095555abc2252a8d03d235a7e0e9b5aec7c91",
-   "rubric": "b290b332d39c1b46dd316562e621a2e05610dbdf8abec98389e3356931989d58"
+   "rubric": "43720160743a2d5139af9562435b791d668ec6edeeb2f775e605ad94f1fab71c"
   },
   "edge-druga-najwieksza": {
    "content": "2fb178565a6dedbe88adad8387da763fa0be06bc4f1f17146db2087265211a71",
@@ -2392,11 +2392,11 @@
   },
   "git-h-obsluga-duzych-plikow": {
    "content": "e122490ffeec80f919b49613173ff2c2583f653be654b44c78b7104fca029dfb",
-   "rubric": "6b84c2858564f210ab9ba6d7bfe841fb72ddd1125707771b99a7be9f88fb6cd7"
+   "rubric": "48a48a0983dd5df526fe075162ef1d524badf2ff24cee81a7cf618f945c7d573"
   },
   "git-merge-conflict": {
    "content": "a3d69ceed37711c25b7e4b7ebfc0e386bd69054c03ee1a17a9207d7d0e62e312",
-   "rubric": "f0fd4e5028d57d0f070699cbcc7ef32affd197f19d72c4041c8dbc4a0a4b9f0f"
+   "rubric": "25c0d02ea8b9567ad092180f5b654fc87d17c3bca66923193088648323514c83"
   },
   "git-pulapka-force-push": {
    "content": "707a3c54f4968ed71c4ea02cf50d10e70424b7b7c0aa5c43697be1714a671790",
@@ -2424,7 +2424,7 @@
   },
   "git-reflog-ratunek": {
    "content": "9ce5c46a6abae0c2a6d2245dad222d3cb32c204969cf7b3c96ffd2006174c5ac",
-   "rubric": "8bf697b86270bdc7d2c678acd21b73f158b94fbb39b8bb5cdff4c24c431d97ea"
+   "rubric": "0714cd3fdc8be1ea12352d06f4dfbff6e7ba07541cdb00b24ffa5346071b3368"
   },
   "git-remote-fetch": {
    "content": "a0f4e63e9e8d2444a18d650d837075483304f0d82391b30c25b765d0ac931731",
@@ -2448,7 +2448,7 @@
   },
   "git-u-haki-lokalne": {
    "content": "201b79e6f590cefe0999aeb76c9d2234070f26349b4d5a8e57823df8180c3893",
-   "rubric": "e3a732053ebfacc71a499b8695ac22ced393893998620a0d5c51d13598001d28"
+   "rubric": "e895a6b650985681a775a8ecb1cf805dab7e6fe172b2902f75b0b70c04d6b25b"
   },
   "git-u-odzyskiwanie-usunietych": {
    "content": "854133fabbf731f4bfa004a15d0106c19f3c0dcb6acbaaca5db2da0143684770",
@@ -2528,11 +2528,11 @@
   },
   "grpc-rodzaje-wywolan": {
    "content": "722f9a43afd3bc686c64460d96bc8e23b6f3ca6e7ef6d45b9c1c6c1423cc867c",
-   "rubric": "c18dcf49ea42f599b72bef3f03b3e76368727fae251e207c966856b0b066041e"
+   "rubric": "1183e919df4908adf22c7c957b2da56e33b5e96cf11229794ee2ebb764fc63ff"
   },
   "grpc-u-backpressure-strumien": {
    "content": "d801f08ac7de46e01f92edd0d0c478bb5d3333057df0fc292283d4f23de82acc",
-   "rubric": "ad58873ea97d696e6422bc0d11ec4f2f26d5a34adfc598cb0ddfa8659a0cd04a"
+   "rubric": "5b3b3d05717f94a5443cc2fa7a0005052d5c5729f85a52a9c1f31ef05188d84a"
   },
   "grpc-u-obserwowalnosc": {
    "content": "bf18396025160794a655eb3dd3f36b5369ef8d15f821b874c9b3b21201ba564c",
@@ -2548,7 +2548,7 @@
   },
   "grpc-u-wersjonowanie-api": {
    "content": "6895dda47068dd66033f3ad42a42e1fde2d528fecf2d90cc7c8ef0e157a7c8f1",
-   "rubric": "fe809ddfa46e469adb794f40b7b80938afbf31f2bac8dd77ed60ef58a03b7c07"
+   "rubric": "8ae1dc80e638407b2aea59cca204014b92c2136fbb498236735db9c7a3985ef8"
   },
   "grpc-v-deadline-propagacja": {
    "content": "1f09c7618d43df035d93bc8b501d2d215cfd4f77f38eeea4ca416acc5324abc1",
@@ -2568,11 +2568,11 @@
   },
   "grpc-v-streaming-vs-unary": {
    "content": "1c33f7bd919ac7df5f51fdfa628b5e46dafb8a92e963503b096fae25fe23b2b8",
-   "rubric": "48e1e53f9704acde7423a2c3a098e9325ab76c9ed84d432a62cd48e8a003ee8b"
+   "rubric": "b1d4be596534fcb13c34ef067ad182283e913d255120d7729532f1cbbaea42cf"
   },
   "hurtownia-etl-vs-elt": {
    "content": "a1fa6b1ffdce26a4f708e173e837d7ff756cde3b7493045501262e8e0255e836",
-   "rubric": "00b828768df88ab51f38764fdd1562dfb1fd9b1bc6cd08c1c4edcf82589516a2"
+   "rubric": "100a0c5ec9a17c41d57c5f1c01b082672338b4bf8017e1d10d4b561c97bb80a4"
   },
   "hurtownia-h-data-wymiar": {
    "content": "a03279b778f808041ff17e4e20fb1e77c7eb0e11de04fe9aac36c8dcf92806e9",
@@ -2588,7 +2588,7 @@
   },
   "hurtownia-h-scd1-vs-scd2": {
    "content": "eac853b66a2eaea118d43a657b886ac322877dced6444f20a0d81f3ce6a40df8",
-   "rubric": "25d0298f9fefcb8e5cee1c56111add28f57dd47c4bfbb508a7d98831c9680f2c"
+   "rubric": "6246c35654e7400c84f9b187508a9bd9fac9840388d2e852bd2f645855f1e010"
   },
   "hurtownia-h-scd2": {
    "content": "7905b2c83661db7350dc8ab4ff19a0270d9a236737273928958b01d1b01dfda7",
@@ -2604,7 +2604,7 @@
   },
   "hurtownia-u-konformowanie-wymiarow": {
    "content": "f6b44146b80de3b2a4597388209b32dbb1ef1240bbb2fdc3b9f7c8e567a01a07",
-   "rubric": "049d951895ac02aaf3879d197f8563bad7564aeaac1ef295a61985dbfe7d021e"
+   "rubric": "82afa177a9b2e85931233a9058254a9e16842b8fe1ab6e5d3adf71db9dfa5ead"
   },
   "hurtownia-u-obrazenia-wolumenowe": {
    "content": "68f8ed7f1f4ee1b0a1e9061661f70f0b5b429b32f554bd0b7cf02a446a27785e",
@@ -2632,7 +2632,7 @@
   },
   "hurtownia-v-scd2-a-raport": {
    "content": "b6af625a1c7f9644675c0eecd3b29482c5fea4b5826a869b03db57027b8509c2",
-   "rubric": "2c0142c28479db4d9e2ca671403f354d7adb88b67b2978f11ef86b85945f74ff"
+   "rubric": "438389c742668e21b6ae080addad307c1fa6da92883f23526f705f3bb505253b"
   },
   "hurtownia-v-zmiana-wymiaru": {
    "content": "ac7ca75c0d43ff2280f90ddb60853822042e192c769983d71ff21dd2d2ce1603",
@@ -3072,11 +3072,11 @@
   },
   "kod-h-idempotentny-klucz": {
    "content": "f9a44a91b2daaa23ba53116cf53fecda1ba57258a0b4b9355dfdb1f7795c3287",
-   "rubric": "6f3ed362e424a6ea34e22a9bdd946274ec503d7e14064494ca32b0679a7cd519"
+   "rubric": "b96ae5d09aec9d25573d4c57b7d94e48200d8db8888f8a26c3ae32b0b8ead740"
   },
   "kod-h-limit-a-strumien": {
    "content": "588489025e2042cbd2133a898104789b02b19a1d6f75c22a857ebf054e93a674",
-   "rubric": "5584526500c8629d012577f157c6ba035fc7735d6f1896c3c81751abd1fae7e6"
+   "rubric": "385c112d88c08d71b3ff8783ee119dbd788a01d39dacbab195237f42c70c3b72"
   },
   "kod-jakosc-bezpieczenstwo": {
    "content": "cab4fcc7375123be4b6e3118125f3632eba4b8f09a2cf8c3aa5e24786cc2bd80",
@@ -3116,7 +3116,7 @@
   },
   "kod-u-dwa-zapisy-i-kolejnosc": {
    "content": "c6025aabded775dbf9a50fde2a22538bc48ff2df1dfe8da6b94d9b3da6ca8c98",
-   "rubric": "441228052013c8eeb74cb51eb918674740393f884ed0a6d522e44877a1de7756"
+   "rubric": "718209278ce3550c6e32eeecb80f80f062c81547108c96f76889320488077687"
   },
   "kod-u-klucz-a-czas": {
    "content": "e6d0e0f2571344e6ea92784b77ffdd297942f15af44b139f6be851a96a5b2fd0",
@@ -3312,7 +3312,7 @@
   },
   "linux-grep-rygory": {
    "content": "e4fc2babff89b1899b001c71c4808bea176c7883c296f4e2abfcad14d2f814b6",
-   "rubric": "a646487ee778152a4d4ba388cc65efe951acccdd65f6c508731c1d2ad0c3da8b"
+   "rubric": "9f946750b28e0d5c8d0aa349d4dbf426f923bfb9d688cc4c9ff5b7618c3ce1a7"
   },
   "linux-h-null-separator": {
    "content": "189491fbcdc210e421be37ab1e1e8241d61d5eee67e5a553c3ad5c0d01809ce4",
@@ -3332,7 +3332,7 @@
   },
   "linux-procesy": {
    "content": "44f7c435ae34d116dd81caf79de5cdccdb8abbf673187911ffecf8c94b5cc21a",
-   "rubric": "160f859ed4c9ee57ddd93207796e008afa936abb3a5a6086d94c3a30b21f733c"
+   "rubric": "eca54bb8f7b9ca19450e96c54c6228b23d50367ccac67782b6925f0a712bacec"
   },
   "linux-ps-stdout": {
    "content": "fbcf47ab0b04faa1b822651a906c9956ee1d022f8217697719bd31b8fe9d63d4",
@@ -3384,7 +3384,7 @@
   },
   "linux-u-swap-a-oom": {
    "content": "948745f38f23d4b94345d1e02c842ffd80aa4bd2c462d6c039bd40b9e21104af",
-   "rubric": "a6b31ebb1e0b524c1de8db28bdb61c9a6d88f506d8a21a8f15208d354440b0bd"
+   "rubric": "e7d81d361492ff75fde606a72eab76cbb4bf59162c14a493cac0422274fa5a1d"
   },
   "linux-u-ulimit-proces": {
    "content": "01c3c9f649f35bf82e8cf6f7e50e2547449133c87b28ec23cc701f7029be03bf",
@@ -3404,7 +3404,7 @@
   },
   "linux-v-systemd-zaleznosci": {
    "content": "b036968551d7b9fcf7045f57b47938c6039b74d6fab7af1648cdedbab93150c7",
-   "rubric": "896e1965e55631d6e3717d424e45d6ec0b3f6e690eac17fdefbf72a12ec8d932"
+   "rubric": "ccd5b1dabc1e727eedb26ddfd621399f7a487469c398261eca2b6dbf5d2dfdc1"
   },
   "linux-v-uprawnienia-suid": {
    "content": "36dcacff8c793e42a5ad3daadd11036fac0a7a0fe3bcc7ffb469ca0993d0dfe4",
@@ -4452,11 +4452,11 @@
   },
   "olap-h-dimension-degenerate": {
    "content": "242fae68f72704e89e9eb5ecfc9006fa822f8e093307c96bdcca7b83c6e304f3",
-   "rubric": "590f866632d1319b1990a5c0d1989ce0189e926e1e9dae67e0b584317200c209"
+   "rubric": "31850d10cbc633fbe6c585f7313c1a57cae0a168372e4373433737b6c51f5cdb"
   },
   "olap-h-drill-through": {
    "content": "4b60036d5fd5428271b2fc41efefc20d8b8b8b9f0e643ab7c962ff30765abcc7",
-   "rubric": "02fb235da8d773f804ef04870f36de046df7778e045dcb759482e68fedb39353"
+   "rubric": "a83cdf070be23798284fb5834083344f12ef04cc464d6b11836207f6a640bbc6"
   },
   "olap-h-grupowanie-sets": {
    "content": "0592c75e7c3baff9457e98828f075c31eb185444da8ce4f93ac943b813da286a",
@@ -4472,7 +4472,7 @@
   },
   "olap-kostka-agregacja": {
    "content": "89ee71c9eb12cc99f7d52bb544f28b281f2b30eabba3cb5de87699b36b60902e",
-   "rubric": "68039919fe099a699138ee06733131b7c8a1d56a379faf573d556fde6bb36cea"
+   "rubric": "9c01f35b204e32f59813b54c532e881e6372eb6adca1d7f11d6b377ab6321ffc"
   },
   "olap-u-grupowanie-sets-macierz": {
    "content": "a5e70ce8c03e884980172cda4671e45a43403d4495e8752533b2b471a0e2eff4",
@@ -4484,7 +4484,7 @@
   },
   "olap-u-liczba-a-srednia": {
    "content": "73fd4a52e129afce207c772baf844d5ef277b909d46f518f2f224f0d614d1671",
-   "rubric": "bb8684e5a4e42226ccdc362e24d46726f87dd698cecb24b36159f7ebac1eb7fb"
+   "rubric": "3bc4ddf512773922a369b95a9a46230d8b537e38515481e4a6afc42626256178"
   },
   "olap-u-semi-additive": {
    "content": "ae174e6bdd08ada1ff078a44471686482edbb1a762425bd3f863f7c2b7d74473",
@@ -4504,15 +4504,15 @@
   },
   "olap-v-join-a-gwiazda": {
    "content": "4ada5b96063d6e7d7d8b77ac1e7b8cf5949efcf3fdf44739869ff8e186145318",
-   "rubric": "27ca90efa1bf10a1ae8a894e9b8225a7bae2b497e7bd6f3ec049d41568fce87c"
+   "rubric": "6e791224b30abb2bca5401db4c54a182106e3dee66859225986f4105964bd207"
   },
   "olap-v-slicing-dicing": {
    "content": "6d1426f015507a7dc4805120a16b1f644fc76da104f060a593077424b227f321",
-   "rubric": "f3dfc0ec0246bbee0d2cca7054d2474398960e770152a71b061f0765e96e199e"
+   "rubric": "fb022d8949262467ba5fe7f2d457a144766bbb692746c84da943b6a8cd65ac57"
   },
   "olap-v-windows-vs-groupby": {
    "content": "f33a195d4fda26ed163246a8b93cbf2fdde034ea5663c83f5f665d01b71ba862",
-   "rubric": "18468fb8773f406b75fb5be8c83a2516f466e28d90c5a3914e855e9ff3c090ba"
+   "rubric": "5efdfc2a666979738ab609d533f27b9b7cb318cec38de00f286fda375f6d43c6"
   },
   "orm-h-lazy-w-petli": {
    "content": "8f772664d30a7928be0fa9c2163e48db4fd2aec06c57fb13b4cabddca88c1da6",
@@ -4604,7 +4604,7 @@
   },
   "pbi-model-gwiazda": {
    "content": "e4ff3ccdcade00037d19d6b828a097b97671d3375a2d048f5f231a0e677742a6",
-   "rubric": "634e1a8b4b5fd525f4000b232230d70273db119a0cc845ba3fbbe7248871a9c3"
+   "rubric": "1e41d2f3b40f3a6281fbbba0ef8b28882e55ea941641c76a9ec5f60ddb589346"
   },
   "pbi-podstawy": {
    "content": "e44c62de65abc530c1c8f687a68f72399a96a5bb031af6377d5176ea2d7f4fb1",
@@ -4616,11 +4616,11 @@
   },
   "pbi-u-dane-w-czasie-rzeczywistym": {
    "content": "2463bfd8d3532c20f9185df3279646216afb109443f44b95dcd5813bfd806e12",
-   "rubric": "8e16d552daa11f5fe2b5cd10d8a127079e807c870376a9360da3783ce43cdc52"
+   "rubric": "bcd275c5d89febb87f245d41bb5f5c3c61d0b6b9e1cc5a5d8414dd44e6c941ba"
   },
   "pbi-u-dostep-i-udostepnianie": {
    "content": "bd0cec98df97cce22a23c44d204a69b1c16131146a5d6f80ec0cba518ce5987c",
-   "rubric": "77097fa84e6cfdfa91c0d19acfe9b3ff53487cd09de11d400eee258880015e1d"
+   "rubric": "5ee9d7a0d3b2234d5c8ad31b35a5f56a7a7c644a001b17b8d8c943d1e768f999"
   },
   "pbi-u-model-dla-wielu-odbiorcow": {
    "content": "7193e6d870e01d2f4490c00de09617a5ca14dc8dc72a184413c414b2c1060150",
@@ -4652,7 +4652,7 @@
   },
   "pbi-v-wydajnosc-mode": {
    "content": "658454483a2019f52c98f05b04e9313024eeac61fce0b9d48a686454517faa79",
-   "rubric": "912c0e353b1316b0cda21f214ceca67a805839349076f1dc1494dc5d5e4d048f"
+   "rubric": "82f95797664b8998591603589f041616c3b02d6207b18bd1fe196bee7a450fa5"
   },
   "pg-agregacja-having": {
    "content": "0c242db940b1a0a580da2d4b2147f327ae305a1a29e9418268571919f0c9ad48",
@@ -4820,19 +4820,19 @@
   },
   "postgres-h-not-in-z-null": {
    "content": "568ca0a736cbddc072b4785d6274c54f6a5cbcfdb46b44b388a3e3a41df616ed",
-   "rubric": "9d2fad4f3e3dd9f19452494bd234dd0733c825185ca41024c389c05940dd4e09"
+   "rubric": "c5e835c6170e61cb09f103e72677315cb0e586a37599e463f23520674d477ee8"
   },
   "postgres-u-dwa-inserty-i-kolejnosc": {
    "content": "a2ce85f5c5fb956e9d4beef2e69090be17d6cad2dcce3d676408e7cac4dfeab5",
-   "rubric": "395a7980f99fadd7f21dbd726f3efae9019b479cff792c7418ddf66936f6ead5"
+   "rubric": "b041d76beffb4758d917820007a714209ed1147a0af3cfad1e3aec2a321ba8d7"
   },
   "postgres-u-kolejnosc-kolumn-w-indeksie": {
    "content": "d7167c605f67a780bc72091dca1bd8e303a23202ddd8425be27c014dd077b87e",
-   "rubric": "9e3492a93bffd2d44c98818f1431ec34f85893ecef1a11940b9e07edd6c4c9d0"
+   "rubric": "698470152e5aba1b9ce8d08a057ad81229e48aff628a0a9ce1df5debd861b17f"
   },
   "postgres-u-write-skew": {
    "content": "d34a0402aa11ea3e9b9d1e3e947647c903767756a0708157a93b38f2aaec79c4",
-   "rubric": "e9e922f659a0539a8f075358925dbc48f8a35c2653ec47756ff50c961833bd2e"
+   "rubric": "25b427a72c015f3e437f7a13501eb118ee49acd8e05344bc234f5092694c8ab1"
   },
   "postgres-v-read-committed-i-niepowtarzalny-odczyt": {
    "content": "42d5074da0b7d038d76c6d559b55046a2ab52c6d85523461035798f7ed15aeee",
@@ -4848,11 +4848,11 @@
   },
   "powerbi-u-context-transition": {
    "content": "56e288dbede1dd7dbbdc626777f20a500ea7bc44b01913678fe08d075aac656a",
-   "rubric": "5476411193411fd292d196d01fb8728d07a1b78f9da8a772e980ce99f074a88b"
+   "rubric": "d06e53514b6bf016d6bede75019f06218fb65bd3f460f465d27545354e48182f"
   },
   "powerbi-v-relacja-nieaktywna": {
    "content": "bcbcf0c02548eae155b9eb6cff0192f0112cf8185bc120be0f175d759e0adeda",
-   "rubric": "5f987db51fbebdc30e40749e6261c66ca260208d04bba030b7acc495a19056db"
+   "rubric": "a0eaa3320036a80e33007b395222f27e0936618f103b2d610089f8e57ae93161"
   },
   "powershell-h-pipeline-a-zmienna": {
    "content": "f887b7a18723aa66b746d63bd2e6e0e54b43050ff7ef2a8bcd3293263236089a",
@@ -5052,11 +5052,11 @@
   },
   "prog-bezpieczenstwo": {
    "content": "7a06e462879e3128fb0d4b24473c33ab7edcdef7e319f62dfe3697953739f545",
-   "rubric": "9611dce6bceb3d9e8ef439c2c569f7338bbf1f2368a211d58ff98a0b096d1ca0"
+   "rubric": "168009826a131eb8dcaf54ada4481492916f51c7c712232791c6195a9eec6819"
   },
   "prog-big-o": {
    "content": "401f48fe23c10d42ad716ae5a93cbf2e73e8acf29063aa3170a3cd0f03a8e1f9",
-   "rubric": "35d3428f212a83f46dfbfcce34a8b72a23418fd8b7b008cb16ea56c4817acd3d"
+   "rubric": "15e52ec255415eed124959a14dba45eb338b8ec799ead42ed64227cdacda8b98"
   },
   "prog-czyszczenie-kodu": {
    "content": "c0e2c1663365bcc271909fd8ba6d74a2a9dba994664ee5226c724dc7f31ef6bc",
@@ -5084,7 +5084,7 @@
   },
   "prog-h-usuwanie-z-listy-w-petli": {
    "content": "a4a058612833a4926d3084b82247f12c25f0a43609f6916fc3ef92335a8b66ae",
-   "rubric": "74460ecc1084fd5fe5bc9106bb1bc05fe83dec26c0c42a4e3b7cbdfc0493b193"
+   "rubric": "f14ab67a0c2698dbf079520bcc9c1ab7d4e4b0a2a974349e91416aef38fb0e30"
   },
   "prog-h-wyszukiwanie-binarne-zla-granica": {
    "content": "dd71c88d2a2642140f98682faebf6a3e9db4bd9f55629d7ecdfbb8f70609b821",
@@ -5240,7 +5240,7 @@
   },
   "py-h-krotka-z-lista-w-srodku": {
    "content": "3e6217f046a823d512cb1c38a5cb454be82fff114c20740a17e37da3aa051dd0",
-   "rubric": "16412f2f9508165b7f92c8cec119b368a432afdb1b144a18483f9a0cf163f638"
+   "rubric": "d81e7c182fa89ba035cfaf44c3ac003611cddc0f6eb861151682506f785ea70c"
   },
   "py-listy-skladane": {
    "content": "4fe9cd98d24671548c1ecfe5f856ea71b2a028c0f9d8e0724d0541b1cddb2612",
@@ -5268,11 +5268,11 @@
   },
   "py-u-eq-bez-hash": {
    "content": "a3b412b9f58eb403fdaebff52786b42cd48fea77c8aa9f9b0511b4b0dcadaed4",
-   "rubric": "fdccedfeac65ecac56d4cfa2fe20beb91eb618cd164c5fe120c588c90ef50658"
+   "rubric": "5dac377e688bc5590ddb601810e9fec335459ea9282b7f087dadf1b22d09af2a"
   },
   "py-u-gil-a-watki": {
    "content": "6fc0acc21925f0adbb5e3a8a3418d641a26d4ce1a6b96ce8fc13d412b0443a2d",
-   "rubric": "2dc5bf275dc353a78e01a440e1f8b5049acdffc83d37e987ba405d5d10e9c217"
+   "rubric": "e1dedcaba35d190ce47d2a8be9f205712c60b2507fc179cc483ace0fca386885"
   },
   "py-u-rekurencja-i-limit-glebokosci": {
    "content": "3ed36ddcda60990469c570a6bbf015ede9c5e791fe94d5884e3b301bd2dd42c4",
@@ -5284,7 +5284,7 @@
   },
   "py-v-domyslny-argument-mutowalny": {
    "content": "a3d069999dec7e3573a6ea87abbc8c9268e6a0c55c4d36463c5cce3723e7042c",
-   "rubric": "5c44604af01b7a326762918dacae4077bba7ca52595e804c36655781d13906aa"
+   "rubric": "010d89f9fbeeee7e087dfc5257eea32144084e771301a3292bb86af94b3d44cb"
   },
   "py-v-gil-i-watki": {
    "content": "79b80b548f7d5fe73a3a47a9598e61ade9d08dde455512be894481106b241bfe",
@@ -5292,7 +5292,7 @@
   },
   "py-v-kopiowanie-obiektu": {
    "content": "7740f87fe5e64260e4c5e338150ea75664a8594c75f025e0bfa5802e308b4414",
-   "rubric": "8e0f42a111a992fbac80a97ee923b4491ccfc42c6687ff85f7c7c308f161be1c"
+   "rubric": "59c21952f2d33cea479eab654d81aea58c178bd6065ecef83ce0ce9e97da1afb"
   },
   "py-v-obiekt-mutowalny-w-kluczu": {
    "content": "6ec31773c881cdf185ce32bea1a1c9dfa1aef7a75cf02887bd2a07be04699b60",
@@ -5644,7 +5644,7 @@
   },
   "solid-lsp-isp": {
    "content": "013c206cd6103a75faf6a74138712fcc108e26909b2ad2064981ecc982ed4421",
-   "rubric": "973c229bfde56849cc534ba27e27d3c381307b537ae551418b65161fc020d047"
+   "rubric": "85491b837fa7896bdfed91e4a1194bffe46d997647ac216e5844c7a9f6b54fa9"
   },
   "solid-ocp": {
    "content": "04fbeb3e6736d44085d705dfbe791e396afc1edb1058be792dc394c540deaa8e",
@@ -6124,7 +6124,7 @@
   },
   "u-top-podzbiory-bez-sasiadow": {
    "content": "0e9fa28907d126ae7e4c47dfc2e528f926a17da28b0dd1d11427b72f38906110",
-   "rubric": "b290b332d39c1b46dd316562e621a2e05610dbdf8abec98389e3356931989d58"
+   "rubric": "b5341289fcaa3b954952264203f068cb46cf610347fff427a3192f1ebdb19b86"
   },
   "u-top-python-hanoi": {
    "content": "d5a65e6b5d67bcb8dbaa611668c3cc8184698de11f1e0bbb17aa289f4d7b98e7",

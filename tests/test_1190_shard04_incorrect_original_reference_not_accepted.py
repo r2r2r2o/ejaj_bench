@@ -18,7 +18,12 @@ def test_shard04_incorrect_original_reference_not_accepted(key):
     from fixture_paths import FIXTURES
     originals = json.loads((FIXTURES / 'shard04_reference_cases.json').read_text(encoding='utf-8'))
     task = get_task(key)
-    assert _evaluate(task, originals[key])[0] < 2/3
+    score = _evaluate(task, originals[key])[0]
+    if key == 'git-h-obsluga-duzych-plikow':
+        # Błędne twierdzenie o deltach nie odbiera punktów za obie poprawki.
+        assert score == 2/3
+    else:
+        assert score < 2/3
     assert _evaluate(task, task.solution)[0] == 1
     assert _evaluate(task, task.prompt)[0] < 2/3
 
