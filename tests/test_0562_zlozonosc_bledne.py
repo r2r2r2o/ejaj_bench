@@ -11,12 +11,12 @@ def score(key, text):
     return _evaluate(get_task(key), text)[0]
 
 
-@pytest.mark.parametrize('answer', [
-    'a: O(1), b: O(1/log n), c: O(n)',
-    'a: O(log n), b: O(1), c: O(n)',
-    'a: O(1), b: O(log log n), c: O(n)',
-    'a: O(1), b: O(log n), b: O(1), c: O(n)',
+@pytest.mark.parametrize('answer,expected', [
+    ('a: O(1), b: O(1/log n), c: O(n)', 2/3),
+    ('a: O(log n), b: O(1), c: O(n)', 1/3),
+    ('a: O(1), b: O(log log n), c: O(n)', 2/3),
+    ('a: O(1), b: O(log n), b: O(1), c: O(n)', 2/3),
 ])
-def test_zlozonosc_bledne(answer):
-    assert score('ds-zlozonosc-operacji', answer) == 0
+def test_zlozonosc_bledne(answer, expected):
+    assert score('ds-zlozonosc-operacji', answer) == pytest.approx(expected)
 

@@ -43,11 +43,14 @@ def top_ip(text, _reference=''):
         [(f'10.0.0.{i}', count) for i,count in enumerate([6,5,4,3,2,1], 1)],
         [('192.0.2.77',3), ('203.0.113.4',6), ('198.51.100.22',1),
          ('10.13.4.8',4), ('198.51.100.10',2), ('192.0.2.11',5)],
+        [('2001:db8::1',2), ('192.0.2.25',12), ('198.51.100.42',7)],
         [],
     ]
     results = []
     for pairs in data:
-        log = ''.join((f'{ip} - - [01/Jan] GET\n' * count) for ip,count in pairs)
+        log = ''.join(f'{ip} - - [01/Jan] GET\n'
+                      for index in range(max((count for _, count in pairs), default=0))
+                      for ip, count in pairs if index < count)
         expected = ''.join(f'{ip} {count}\n' for ip,count in sorted(pairs, key=lambda x: -x[1])[:5])
         results.append(_test(text, {'access.log': log}, expected))
     score = min(item[0] for item in results)
@@ -74,13 +77,14 @@ def top_ip(text, _reference=''):
                 segment = segment[1:]
             if segment:
                 commands.append(segment)
-        names = [c[0] for c in commands]
-        positions = iter(names)
-        ordered = all(any(name == wanted for name in positions) for wanted in ('awk','sort','uniq','sort','head'))
-        numeric_reverse = any(c[0] == 'sort' and
-            any(arg == '--numeric-sort' or (arg.startswith('-') and not arg.startswith('--') and 'n' in arg[1:]) for arg in c[1:]) and
-            any(arg == '--reverse' or (arg.startswith('-') and not arg.startswith('--') and 'r' in arg[1:]) for arg in c[1:]) for c in commands)
-        syntax = ordered and numeric_reverse
+        positions = iter(commands)
+        stages = [next((command for command in positions if command[0] == wanted), [])
+                  for wanted in ('awk', 'sort', 'uniq', 'sort', 'head')]
+        count_sort_options = stages[3][1:]
+        short_flags = ''.join(arg[1:] for arg in count_sort_options if re.fullmatch(r'-[a-zA-Z]+', arg))
+        numeric = 'n' in short_flags or '--numeric-sort' in count_sort_options
+        reverse = 'r' in short_flags or '--reverse' in count_sort_options
+        syntax = all(stages) and numeric and reverse
     except ValueError:
         syntax = False
     return (score if syntax else min(score, .5)), f'rozpoznane polecenia={bool(syntax)} | {detail}'
@@ -114,6 +118,7 @@ def awk_sum(text, _reference=''):
     fixtures = [
         ('data;produkt;kwota\n1;100;-7.50\n2;200;3.25\n3;300;0.00\n', 'SUMA: -4.25\n'),
         ('data;produkt;kwota\n2026-01-01;herbata;15.10\n2026-01-02;kawa;2.35\n', 'SUMA: 17.45\n'),
+        ('data;produkt;kwota\n1;A;12.05\n2;B;12.05\n3;C;-2.50\n4;D;10.01\n5;E;0.10\n', 'SUMA: 31.71\n'),
         ('data;produkt;kwota\n', 'SUMA: 0.00\n'),
     ]
     results = [_test(text, {'sales.csv': data}, expected) for data,expected in fixtures]

@@ -34,7 +34,7 @@ _T: list[Task] = [
          evaluator=git_eval(["git init -q -b main", "printf 'a\n' > a.txt && git add . && git commit -qm 'init'",
                              "git checkout -q -b feature", "printf 'f\n' > f.txt && git add . && git commit -qm 'feat: nowe'",
                              "printf 'fix\n' > fix.txt && git add . && git commit -qm 'fix: literówka'",
-                             "git checkout -q main"],
+                             "git checkout -q main && git checkout -q feature"],
                             ["git cherry-pick feature"],
                             ["branch:main", "file:fix.txt", "commit:fix: literówka", 'mustcmd:test "$(git rev-list --count HEAD)" = 2 && test "$(git log -1 --format=%s)" = "fix: literówka" && test "$(git show HEAD:fix.txt)" = fix && test "$(git diff --name-only HEAD^ HEAD)" = fix.txt && ! git cat-file -e HEAD:f.txt 2>/dev/null && printf VERIFIED::VERIFIED', 'rc:0']),
          solution="git checkout main\ngit cherry-pick feature",

@@ -206,6 +206,12 @@ BLISKIE_DUPLIKATY = {
     # decyzje autora przy doborze partii 388–437 (reguła 3)
     "crypto-hash-sol": "crypto-v-hash-do-hasel",
     "crypto-rsa-pulapka-phi": "crypto-rsa-wykladniki",
+    # decyzje autora przy doborze partii 438–487 (reguła 3)
+    "ml-v-wyciek-z-przyszlosci": "ml-h-cecha-przyszla",
+    "ml-h-dokladnosc-mylaca": "ml-u-niezbalansowane-klasy",
+    "edge-regex-catastrophic": "regex-u-katastroficzne-cofanie",
+    "prog-v-timeout-nie-przerywa": "bledy-u-timeout-a-states",
+    "linux-sed-zamiana": "linux-sed",
 }
 # dokument partii -> liczba kart na grupę (None: jawne kwoty pierwszej partii), reguła doboru
 PARTIE: tuple[tuple[str, int | None, int], ...] = (
@@ -221,6 +227,7 @@ PARTIE: tuple[tuple[str, int | None, int], ...] = (
     ("rozszerzenie-core-v1-288-337.md", 10, 2),
     ("rozszerzenie-core-v1-338-387.md", 10, 3),
     ("rozszerzenie-core-v1-388-437.md", 10, 3),
+    ("rozszerzenie-core-v1-438-487.md", 10, 3),
 )
 
 Wiersz = dict  # {"key", "domain", "kind", "level"}

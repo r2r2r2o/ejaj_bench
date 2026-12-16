@@ -34,7 +34,12 @@ _T: list[Task] = [
          evaluator=git_eval(["git init -q -b main", "printf 'a\n' > a.txt && git add . && git commit -qm 'init'"],
                             ["git switch -c feature", "printf 'x\n' > f.txt", "git add f.txt",
                              "git commit -m 'feat: f'", "git switch main", "git merge feature"],
-                            ["branch:main", "file:f.txt", "commit:feat: f", "cmd:git log --oneline | wc -l::2", 'mustcmd:git show-ref --verify --quiet refs/heads/feature && git merge-base --is-ancestor feature main && test "$(git show feature:f.txt)" = x && test "$(git show HEAD:f.txt)" = x && test "$(git log -1 --format=%s feature)" = "feat: f" && printf VERIFIED::VERIFIED', 'rc:0']),
+                            ['branch:main', 'mustcmd:git merge-base --is-ancestor refs/heads/feature main '
+                             '&& git reflog show --format=%gs refs/heads/feature | grep -Fxq "commit: feat: f" '
+                             '&& test "$(git show feature:f.txt)" = x '
+                             '&& test "$(git show HEAD:f.txt)" = x '
+                             '&& test "$(git log -1 --format=%s feature)" = "feat: f" '
+                             '&& printf VERIFIED::VERIFIED', 'rc:0']),
              solution="git switch -c feature\necho x > f.txt\ngit add f.txt\n"
                       "git commit -m \"feat: f\"\ngit switch main\ngit merge feature",
          expect="git switch -c feature\nprintf 'x\\n' > f.txt\ngit add f.txt\ngit commit -m 'feat: f'\ngit switch main\ngit merge feature\nUwaga: scalenie feature do main; gałąź feature pozostaje.")

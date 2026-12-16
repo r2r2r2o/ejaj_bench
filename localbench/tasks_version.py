@@ -575,11 +575,11 @@ def sygnatura_zadania(zad, oceniacz, *, grader_behaviour=None) -> dict:
         # kontrprzykładów; jawnie wersjonujemy mechanizmy aktywnych evaluatorów.
         shard07_rubrics = {
             'edge-falsy-zero': 'node-nine-cases-nullish-v1',
-            'linux-potok': 'bash-three-fixtures-command-lexer-v2',
+            'linux-potok': 'bash-four-fixtures-numeric-count-sort-v3',
             'linux-xargs': 'both-replacements-and-extension-binding-v2',
             'linux-procesy': 'signal-specific-contradiction-segments-v1',
             'linux-chmod': 'explicit-extra-permission-guard-v1',
-            'linux-awk-sum': 'bash-three-sums-v1',
+            'linux-awk-sum': 'bash-four-sums-v2',
             'linux-grep-rygory': 'bash-three-context-fixtures-v1',
             'linux-grep-c': 'bash-three-count-fixtures-v1',
             'js-closure': 'node-virtual-time-closure-v2-shared-binding-paraphrase',
@@ -872,6 +872,9 @@ def sygnatura_zadania(zad, oceniacz, *, grader_behaviour=None) -> dict:
             pilot_text_rubrics[zad.key] = details[1]
         from .tasks._internal.core_extension_388_437 import RUBRICS as core_extension_388_rubrics
         if details := core_extension_388_rubrics.get(zad.key):
+            pilot_text_rubrics[zad.key] = details[1]
+        from .tasks._internal.core_extension_438_487 import RUBRICS as core_extension_438_rubrics
+        if details := core_extension_438_rubrics.get(zad.key):
             pilot_text_rubrics[zad.key] = details[1]
         if zad.key in pilot_text_rubrics:
             beh.append(pilot_text_rubrics[zad.key])
