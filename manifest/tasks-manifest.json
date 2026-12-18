@@ -1,9 +1,9 @@
 {
  "content_hash": "e560daf3e0b079ac52ead25564a502bc2d4c6c4c8440adb78568016d19637286",
  "format": 1,
- "rubric_hash": "1c6ab592aa5b21e7a364a4ca21cd57b43b9b6f26a8e3511480d801e972ebf604",
- "set_hash": "eb7f3f7984cd02fb2793750ae973a6616cf33928d0e0f4e00fc3edda7c905419",
- "set_label": "ts-eb7f3f7984cd",
+ "rubric_hash": "9f79f6cf98d7bad929f0955bcdfb29041312373191de4d98205b2dbf783461eb",
+ "set_hash": "090193fe41a6726a4b33b34b10bf1651b288dd51e448057b908effe30d77eb87",
+ "set_label": "ts-090193fe41a6",
  "task_count": 1786,
  "tasks": {
   "adv-b-kwadratowe-kolo": {
@@ -240,7 +240,7 @@
   },
   "algorytmika-h-dwa-stosy-kolejka": {
    "content": "ead9089e1dfdebc010c8919f47a035c41b163ffcb6cd63edfa0c235cf5eef8d0",
-   "rubric": "bbc0087eadbe1d28251c433c0a604481ee9fab29162a5baac3760d89d25906fa"
+   "rubric": "d5df015619789e78ad44e2da31a3c04d36c292940b9fbba58a3868724e9a5737"
   },
   "algorytmika-h-pamiec-rekurencji": {
    "content": "0653e3641c2bd3638476c5a4cfda4825a50005855bb6c00fd7714e294abde19b",
@@ -532,7 +532,7 @@
   },
   "aws-iam-role-vs-user": {
    "content": "a99f4c902529054e223b6d5fc23497643a8ff941a0d682e4a40d88cbb74ec0f3",
-   "rubric": "df7595b199d03b51e7bf3f87312c3107ffb6d883c62822020e22ce52baf5e99e"
+   "rubric": "6139b87d5b199cd5e24adbb18ec860f8817b835a206f15e10223b3593c3dd33b"
   },
   "aws-lambda-limit": {
    "content": "f1f22f50de3ba9f804b0f6a059e881cf57570a1f1f1234f910d4c7273dc64284",
@@ -576,7 +576,7 @@
   },
   "aws-v-s3-spójność": {
    "content": "d15eb7682fd84b56f78c882d69da5eec813a98df6f681df0210470975bb9dc33",
-   "rubric": "0aee86397192d479c223b41f62e0bb7cc97e202a442823fae028bdd27847f395"
+   "rubric": "ad0722b8c45a1ab3fe52ab38133d6de2d19938d22acfdabce675a2581d214a48"
   },
   "aws-v-s3-wersjonowanie-usuwanie": {
    "content": "2821f88f9e22b1e7de54543729d4a714e14608b6419a29dc731d3a4038f45dfa",
@@ -584,7 +584,7 @@
   },
   "aws-v-sqs-widocznosc": {
    "content": "935f03b3742e22a9fe882fa9b02974945abfc4da5a5bce75d70029f21f2bbbb3",
-   "rubric": "5e825dccb0fb575f5ff53ebc54460d795a7fb33e45bc151fcc94a845a935b000"
+   "rubric": "014498ee0a667da101e9b7291a01694eb43d6fc1a62059039de801990bc62d89"
   },
   "aws-vpc-route": {
    "content": "ccb984e823fa92d158ba9fe1b1ead60603d6e4ceb94bac260e83c69b2a644c1e",
@@ -652,11 +652,11 @@
   },
   "azure-u-subskrypcje-governance": {
    "content": "ee7bbe5057fcd0836b0f0b9ee5aca4981a0e96b9a3908009e54c8325dd3b6ff4",
-   "rubric": "e3f74226096a2f2a898863f0e6373caa92ab086d459157c3a8cc381828461360"
+   "rubric": "d300b392f3c76664ff9bcce245bb85ecb8544c5f228d8f4b3463755bf0a6cd12"
   },
   "azure-v-funkcja-zimna": {
    "content": "7e40258282475ea98d5230f83423b9ea9240d6ae8782111b8ea18dcf6d24b4c2",
-   "rubric": "1de85bcd01daa36455b2a91bcdd236ebb186bb59a2316e8f225d54917fd50694"
+   "rubric": "3c4797a8f5c9b03b83267f305cae13da8f03827fa91f2806bfeff542de690486"
   },
   "azure-v-kolejka-duplikaty": {
    "content": "49d4377dfe0f8e661af4f737a977ba6e58cd3f1d61310628b5692ff73afc01d7",
@@ -672,7 +672,7 @@
   },
   "azure-v-queue-widocznosc": {
    "content": "981a34952a224dcab9181152721001de4a5f51ea982a9dab23cd2a367869a3e6",
-   "rubric": "44ed3b27db7217cece4e7b608a9df5f2c3f263d59c316b9fd6e48f6f6926e1bc"
+   "rubric": "de67610afc216cfe765a453357ba0c7da853fda750b235d2b433f2fe389be737"
   },
   "bash-bezpieczny-skrypt": {
    "content": "769512d8aeaa379745232893619dd1695b1de5d66bb936fd32df3c5347763013",
@@ -772,7 +772,7 @@
   },
   "basic-http-get": {
    "content": "98ef8eaff49f78d1c3a59bb201123380fe8f077ee85c852ff439c6d1dc6af744",
-   "rubric": "2cc71a277e3ea9962cd6126d4a3f4b4de2a4c7079b23947192f26734a60f425b"
+   "rubric": "f90f473fb421c513dffda72e558d8e46012b365903d40d21e737b8275949724d"
   },
   "basic-jednostki": {
    "content": "8c17d4f3644209c2f30f7227c5246235736aa160e8e195dbc8dfef59247f2972",
@@ -924,7 +924,7 @@
   },
   "c-h-brak-zakonczenia-nul": {
    "content": "c188b91c802bd55a6f217fdc6b1a3168b7c9664452b87389cb491344d3a9c656",
-   "rubric": "bb031d9f8c7bb0c6f097db63609db902fa912c6e250de9ff8489b8a5a8eafe54"
+   "rubric": "71f77bf0636f513ab8f216044a33de0fb7dbce5d9357415dc36bcae0d23e3a3b"
   },
   "c-h-przeciek-o-jeden-bajt": {
    "content": "352e1ecf6a3fb943386ba05c0f4e00ee7484a9e0857a93a238c371cb70afc388",
@@ -972,7 +972,7 @@
   },
   "c-u-funkcja-w-obsludze-sygnalu": {
    "content": "29b9a3169c6f1fd09217364101573104de513835ceb4dd58355ef4ca632cbd3d",
-   "rubric": "f1e2d5e939690d9689097761071eaaf749291d231c6b157fa061f6d0f3e5e760"
+   "rubric": "6f58c7533203107c7911c94fb7ddb436477229e361815484324f3fde0e3cda1e"
   },
   "c-u-wskaznik-na-wskaznik": {
    "content": "81133366c960d2226da1f09534559c7ec59f519619ebfe9383bd575339a16184",
@@ -1268,7 +1268,7 @@
   },
   "cs-h-lock-wartosc": {
    "content": "5132e31257e68fafa2a18a1883df71a63fdcfe79bce78b5fdaf1a8de260b6ce0",
-   "rubric": "d9e308858303c6815791eb7c2f05620c80f25be6b9865cf8aace5f2e8ec2207b"
+   "rubric": "ba04e6a9a014af4e1470353b70a1ed2952a9de87042be76d821bf500a01d2c79"
   },
   "cs-h-string-vs-rozmiar": {
    "content": "3837a8052d9e78678408dcf11fb86962a9ba1105ef682904a57da86caa37f285",
@@ -1316,7 +1316,7 @@
   },
   "cs-u-pulapka-closure-petli": {
    "content": "ae3cbf8b23b6d269eedf64950f3003a140a5df92978626e4039a3713c3bd6b5f",
-   "rubric": "367e8bddbb6642392d9255c4ce0e8c5e817096f8c0ea4388864079993ca80714"
+   "rubric": "397f1a9c4619732b434ede66156ffbc1254738ccaa90b8e745f8bad06d0c2a5a"
   },
   "cs-u-task-run-synchronizacja": {
    "content": "74180a2a045770214b48463505a4f9e2483dec5b7e477608b62e02013a618c66",
@@ -1324,7 +1324,7 @@
   },
   "cs-u-wydajnosc-alokacji": {
    "content": "6b09171e552fcf6d8ea269c707845249993ab82aadf069a1cc40e7e8cd3645a8",
-   "rubric": "a7bc4072ad0f35deea070af5b41a8321fc19b3614aa8643b2251082e7b744a9e"
+   "rubric": "9a4ba20badbb45684c37489ef15249b60e31e533be2642e1b160723e672120c2"
   },
   "cs-v-async-void": {
    "content": "751b925756e58000cc223cc70f98aaadfe5ba9d33e42e62945b03dd568f651d0",
@@ -1608,7 +1608,7 @@
   },
   "docker-compose-uslugi": {
    "content": "418fd3b0de4674f106cf6511c87c3abbc64f6d8b47482f56b6d7ba886cb1467b",
-   "rubric": "ac176f2d2bf62510ed5fac79cca00fd15ee658e2cc605a280b6dc220d0fe9194"
+   "rubric": "888d2f304368a90bfe4bb9e09ae809430f648ea39cd8d971660cc6a1af249338"
   },
   "docker-h-env-arg": {
    "content": "fad2d97b90a0751b75522a7401e3b98b569e61bca55be9ad93fdc2eed17ebe24",
@@ -2268,15 +2268,15 @@
   },
   "gcp-bigquery-zapytanie": {
    "content": "c8ddc90a3401b5c15e640e2b972b3be3cd2847606d932edf04241b765f95fe07",
-   "rubric": "2987a2b03f827c17984d60bdbcb44b92b6cbcddda6a092d182112958472737fe"
+   "rubric": "34cc28ce7baf1b7cf1f3db7f1b56291620ad76bbbe32cbcd1c080abab37ba3b4"
   },
   "gcp-gcloud-upload": {
    "content": "cce576878db5a2de8a634a7f0ee338fa27fb5e506937f65e9eef5451e41b0006",
-   "rubric": "607f9690574b2fd36fb5808b540c85e54cdea70d518de0059d2358e0615d6cf3"
+   "rubric": "06570b0dd73a4e9b42e99037fa5846400020b68c7b82de5882c61ecd357fc5bf"
   },
   "gcp-h-alert-budzetowy-nie-wylacza": {
    "content": "85b996c98d28fd8e1f2c1fbef4ae61a4f27ceed988722381068766d51ab731b9",
-   "rubric": "a65686fc6db183743bee79b44b6cb2f25ab38a60fdd26f494202a6bf05c29638"
+   "rubric": "2b09656a02f76ffe904d7b56536291297e06fac4931d0faa3872a9debdca0ea5"
   },
   "gcp-h-klucz-konta-serwisowego": {
    "content": "77327cfcc9f36dc295dea2914839c5e9850876e7a96f69a3a7ad2e1dc979ed7c",
@@ -2304,7 +2304,7 @@
   },
   "gcp-iam-role": {
    "content": "8164bac45b0b783c0666175b90e658a3368f121d0d9829ff70049255621eea8b",
-   "rubric": "b89295e1801f6c7c5fa508adb389fb5f133c4d83f8ee03b3de2e2e1c9bf98c12"
+   "rubric": "4f54841d6e72ce6286ca92d57ce62ce9eabeb4b196a478df4f4ad6ec7554c423"
   },
   "gcp-pulapka-publiczny-bucket": {
    "content": "4304518f99dc4bf79c217fb6a7539ccb2f81405a837bd8a0641f544a2e021e75",
@@ -2440,7 +2440,7 @@
   },
   "git-submodule-vs-subtree": {
    "content": "59ab0b2b55b236d1983bfa1382afd0bbc5c8d71a1d9ac4f0946d5020bd790e8b",
-   "rubric": "98bfbf83d57ef220b96d78ec272c76ef0a00f2a9118a18835648aa10c2368134"
+   "rubric": "2aff3bf82bc57c4db214f53b8c7da77388427aa33a5f7e8c530613eec341cfa9"
   },
   "git-tag": {
    "content": "9b9f1e7adba9f78e415ed6c3a308c0567f7fe64b77057b9302afd57dddda87d8",
@@ -2500,7 +2500,7 @@
   },
   "grpc-h-limit-rozmiaru-komunikatu": {
    "content": "a288cd5dca42a8e9a997d4254d290250f7e406dffc3b39eb8ee622d6e9f55bf5",
-   "rubric": "69bdf11febf4550945f3e48ea40ed40d859fc0f4aa54f9412041f26c46978ec8"
+   "rubric": "62e7afd14331a497529bd09bb684a3de277c868beb62ea408cd774cec50638f6"
   },
   "grpc-h-streaming-bez-backpressure": {
    "content": "59d2ec399a77b44d56d506b52550d72ec62211a1b7de3fcb3a1df1d88073907b",
@@ -2520,7 +2520,7 @@
   },
   "grpc-proto-definicja": {
    "content": "b051ad69dadcb73ccee0a44944c7fe46f76fb501ae9e6da9a772cee9c41cbbc8",
-   "rubric": "973a786bb23ac70e8a668ee337b29f20b72f3bb3fa7663186ea92b3224835fbb"
+   "rubric": "2cd824907538a7e6ef18c458048b5bf636fc43c9f399125a1e72fa5f57f0816f"
   },
   "grpc-pulapka-http1": {
    "content": "79a3d93eace7b03173dee71e0d6881cc816a15aafc9900fc7eb0c179576d3d7c",
@@ -2556,7 +2556,7 @@
   },
   "grpc-v-deadline-przez-posrednika": {
    "content": "2ffb1d96583e459ea7ded5ebb23ff24338d0d3109c194898fdd5e38cefe46c52",
-   "rubric": "011a42d6a5acabea2a68730834871bb808c6376d0c608151ec57451944fd7447"
+   "rubric": "190124d16254b9771d4a15e7c3b13a87a29f2c58952bbb3fc750faf48b07f1c0"
   },
   "grpc-v-metadane-sekret": {
    "content": "e72b62f48bd36f3672b723b04b9d6219b4c054021e86ba7461cf54171a97d66b",
@@ -2576,7 +2576,7 @@
   },
   "hurtownia-h-data-wymiar": {
    "content": "a03279b778f808041ff17e4e20fb1e77c7eb0e11de04fe9aac36c8dcf92806e9",
-   "rubric": "51658eac782ad5542f6170a2158de6884c1d89c203686df84ae7271980c64953"
+   "rubric": "86738ca5f3b7f5c793ed16a86f122b50df2cc13e4ff6cfdf0007723bea1b12a8"
   },
   "hurtownia-h-duplikat-a-klucz": {
    "content": "eb3639be7a3a2cb4823140fa1d76c35ae06ca3efef25ca656d02a5791cc7da19",
@@ -2596,11 +2596,11 @@
   },
   "hurtownia-partycjonowanie": {
    "content": "12337a9e7a04dc28e73a7f3b474d4cb7d305e19adc9322c3773d528b6d799eca",
-   "rubric": "fcc07e0788e5f689b6e84679c2078e457a14cee0992022b543e4ebd59200b957"
+   "rubric": "f7dc9c45adba5d0947e4c3bee6673c7f0f19b0a73037a3ccce0d87128bd9dc30"
   },
   "hurtownia-u-data-a-strefa": {
    "content": "25b431eb4d90cae015a9e8bfd2c64f6995cb38fd08cc0426a7a87f1b9323855f",
-   "rubric": "1b3f09fd7ad36cc10804cee618abf75339f91d777e58e6bf725ca85369bc9227"
+   "rubric": "86b94de1eee8903ca680cf261b40e71c0b8c3dec54ce613434ebf4cfcebbc54e"
   },
   "hurtownia-u-konformowanie-wymiarow": {
    "content": "f6b44146b80de3b2a4597388209b32dbb1ef1240bbb2fdc3b9f7c8e567a01a07",
@@ -2636,7 +2636,7 @@
   },
   "hurtownia-v-zmiana-wymiaru": {
    "content": "ac7ca75c0d43ff2280f90ddb60853822042e192c769983d71ff21dd2d2ce1603",
-   "rubric": "736cc746187a774d912a7710c8818e9d1b4037847e2283406a5fba38b45f9bab"
+   "rubric": "1325d856b677eae1319a670449bff24d57287c68fbb4a24c8c8e87ffa0aaece0"
   },
   "instr-3-slowa": {
    "content": "8d22bf4c13fd6d71ba420ddd88cfbed826d960570e86c48f0616135c3ce418be",
@@ -2784,11 +2784,11 @@
   },
   "java-u-watki-a-widocznosc": {
    "content": "54ff51ff18f285d7337544d144c86c41e08d38ad9b56f496f386fdacb0689c40",
-   "rubric": "9f132e478b9f6ea6b1467aa1985094f31ef241f247aca0d9633c783cbe0a47d3"
+   "rubric": "68272a5b14f2b34a9cfd91aa38660e4edb6ed61de2b1b227b969f773bd390ab0"
   },
   "java-u-wyciek-pamieci": {
    "content": "44d0d7e80b0e74fe155365c1f23dacff000a579ac038f232e4732fef7d26a923",
-   "rubric": "e2c4974679add717615714dcd2774d197579717773ac8173a268742e9c783167"
+   "rubric": "f4238edd431a2a61cea5f6dc85f7820b0fffec709e7f68b10be1f665418304b2"
   },
   "java-v-equals-hashcode": {
    "content": "08589f0db4377baca9292362e8833605254a64392f45c7c36031f110f4f575d5",
@@ -2820,7 +2820,7 @@
   },
   "js-array-metody": {
    "content": "7b32927d5a8abe3bfba046dd95ce465d9dd85d3743353d91c7d7bdf355165e4f",
-   "rubric": "a090aa2289987e1bdc8fe2f61112de42a973722c71d782aebab4ee0283f74874"
+   "rubric": "cbc156da64796f3c3692b53a50b94facb9f163cff9a9a2c63ae14d2ea6f4bbf6"
   },
   "js-async-await": {
    "content": "2629f12f8080823d6cf90a71cf448e30d0cce77e12d2ebe540790cf3b23ac9be",
@@ -2876,7 +2876,7 @@
   },
   "js-this": {
    "content": "431bcc9ccc4bbc34d2fdcadd0cfc4d534f1d6e24cebf4545be430cf8f2a46204",
-   "rubric": "fb9e8aa0f98ccbdd75bef4c67111d3d4f1ae3d48f19fe1d439c25c44ce5f4896"
+   "rubric": "9718f022161130adedd4c75fd483cf522e38c670a3de015cd1d1f31abcb52a40"
   },
   "js-u-bezpieczenstwo-przegladarki": {
    "content": "1e31e273a5275ba7caacfcdd647f358ad513fc77a13205aa0fc10f1ecec4c832",
@@ -2892,7 +2892,7 @@
   },
   "js-u-petla-zdarzen": {
    "content": "6e9c46b992eaa3e12fa4deb3d17e39054c4d7736ee21a2c4ea738c4af4a41b5e",
-   "rubric": "49af9598f268f80e260945e86a4abaec1aae5fb38313295424f109836fec117f"
+   "rubric": "e4ab04b7a6c0b4c87a07396390f6f53f20bf98541c9d7f02689bfdc9785a494e"
   },
   "js-u-wersje-modulow": {
    "content": "14f6c6549d4e07e2e51d6314ac067b19cfe02e7ecde58a3577f24793ed2e4967",
@@ -3028,7 +3028,7 @@
   },
   "k8s-u-requests-a-limits": {
    "content": "a24cf1c4fbdb2f0d9412aba9fa83389bfa572957520323ede10ea777e8be1f8f",
-   "rubric": "784157713d5a3476b3e12628c0ab6256ca864906fd8d9abdab7318c89c9ab222"
+   "rubric": "70b4ff39b3d3cd467d6ed040134f55cdd07c0ab0cffd18a5df7dea47395ef2ff"
   },
   "k8s-u-rola-i-uprawnienia": {
    "content": "cadafa78ac760c1086ea399ac32399e0898b8982e130ffa818d5ed1bd6dd2e74",
@@ -3112,7 +3112,7 @@
   },
   "kod-u-atomowy-zapis-wielu-plikow": {
    "content": "d186bad0536841b9037c42aeb6e3ad640cb0b87c45c19e5689c47b1864278a5f",
-   "rubric": "3912cd63465d13b5c3b759cdc94387dbb21a3a007faf86b294828164afd89d6b"
+   "rubric": "0ee556f9cca6734de88d21d0e08bedce68ac6188fb8da458447046707e1d235b"
   },
   "kod-u-dwa-zapisy-i-kolejnosc": {
    "content": "c6025aabded775dbf9a50fde2a22538bc48ff2df1dfe8da6b94d9b3da6ca8c98",
@@ -3120,7 +3120,7 @@
   },
   "kod-u-klucz-a-czas": {
    "content": "e6d0e0f2571344e6ea92784b77ffdd297942f15af44b139f6be851a96a5b2fd0",
-   "rubric": "aca436ac195f1ba03ec8c4ce9c44104141380ecca36001e35ceb1998f7024a2c"
+   "rubric": "fdddf753ad5668ee1eda526b64f4b60bc9a6237902d0f5999493e46853785739"
   },
   "kod-u-restart-w-srodku-transakcji": {
    "content": "81353ae42c133b34331d2b5cc0cb5ebe287f3dfe3e9774f41661ad708e38273c",
@@ -3128,7 +3128,7 @@
   },
   "kod-u-zegary-nieporownywalne": {
    "content": "1ee4c6aeca5a435e4b64f736c4ee49c60ee4772e21dd501b6440279fa74625e2",
-   "rubric": "e6dcd4ab7e8588404ba05ad6adf138dc0755a805be3a58f91a8468348ec7e3fb"
+   "rubric": "05c1baff55a7ea3d68700585ebcf63642aed51aa0267bad3e8c245265398af5e"
   },
   "kod-v-daty-ktorych-nie-ma": {
    "content": "56d0a3431c20bfb1fbd1114b4740db76b0310604af5f7c4035d2ee044ad0b960",
@@ -3140,7 +3140,7 @@
   },
   "kod-v-serializacja-nie-zgodna-miedzy-wersjami": {
    "content": "2d37ee3441af27144c63bba03c9bca6462312741886ca71a7cebce07d507ee58",
-   "rubric": "2db89d36d63580426c4ffe66676792594bbd4fda1735801e8d112704e16aa8bc"
+   "rubric": "993c2c3e303768ffe5d9006990923ffd8b661bb92da3ab3bab1cfaa21080f32a"
   },
   "kod-v-strefy-czasowe-dst": {
    "content": "65475375d0dd8c45de00edfa67e1ce907a27534afe2cb609ac8da37070e42127",
@@ -3272,7 +3272,7 @@
   },
   "linux-chmod-750": {
    "content": "8d19eb6c7c84b73c7aa09fee5b03d231fa5055bafe8bc39ea9ced4d4ac42e2aa",
-   "rubric": "5ea869bde749ea1240e0ea51d4e1749ac16c9a7aa9299491976fd2daed4d2811"
+   "rubric": "f965679c413b16e35e2d11de15cadc4bdc1787bdb00d881efcd98cdb3273eb12"
   },
   "linux-cron": {
    "content": "5de8a8df4ce64f7ef6e0a5bc36fecbbc861788be12508be9f46f1c7684dfd1ab",
@@ -3356,7 +3356,7 @@
   },
   "linux-stderr": {
    "content": "35b72db1bb15966e9861b49e56c5302f3d33c3364691b16f04450baf167c3c3e",
-   "rubric": "ebeada7d5771e82037f831c0f85485a5e242de8066c3ab421fc43558bc3cc07f"
+   "rubric": "71e91533d7ee770dc67f1429f1fd9dc19bc60ae04516a8964188e5e588e20457"
   },
   "linux-suid": {
    "content": "992a2b9fd8485e926213194b143efc40dd6b260c9fb61565789ac3be54f8b354",
@@ -4448,7 +4448,7 @@
   },
   "olap-gwiazda-vs-platek": {
    "content": "04897ab90d8088d2740aa540c9d741cf616e468155bf3b5bad16b160efac5ff0",
-   "rubric": "ec7d5260c4531447f40a3a59d1dab4fd9140e8e1f5a4ef53a829383179674c41"
+   "rubric": "902280e56cbcbf489a3112b8949bf08627b54f42439e7b32d3abed5db121ecad"
   },
   "olap-h-dimension-degenerate": {
    "content": "242fae68f72704e89e9eb5ecfc9006fa822f8e093307c96bdcca7b83c6e304f3",
@@ -4464,7 +4464,7 @@
   },
   "olap-h-rollup-vs-cube": {
    "content": "8fc5dc511c4cd9375c4c4d40db61f917d83602a9311de9495765e0af972b7d94",
-   "rubric": "47661119309c6fe931d799c0097dabd0ae3b72369b41486ece0b311200cbe4dc"
+   "rubric": "405ab8b39b0d5a647a11c5cba263c3f5484ed55ee738de7660e7dad2aa7a0ca0"
   },
   "olap-h-wymiar-powolnie-zmienny": {
    "content": "59d19b5fdd3afdd36553a27dcbcbc553262d9fda9286ee97df8dd13d1e49216c",
@@ -4612,7 +4612,7 @@
   },
   "pbi-pulapka-dax-filtr": {
    "content": "f6aaf55a3f1bd9dd5f7e311449aedc993922fe1fe461165d3d9812f41e9c25b5",
-   "rubric": "1a9c4e51ffce5cc92280b815c5b98a4666bef4fa278f86716df3dddd5efc164e"
+   "rubric": "05a9662d0cb82e4dd24542d4a06dfb0a0d1acd3740b499191ef52da94cdea45f"
   },
   "pbi-u-dane-w-czasie-rzeczywistym": {
    "content": "2463bfd8d3532c20f9185df3279646216afb109443f44b95dcd5813bfd806e12",
@@ -4840,11 +4840,11 @@
   },
   "postgres-v-transakcja-bez-zakonczenia": {
    "content": "b4400091911ffe11f806091ca9787b9452d5e07494b3beba55f6abe7683b706d",
-   "rubric": "f44e2adf9d650e593f43eb67378bfd2ad5cd1e75fd5637a739f9c6b395e32ef2"
+   "rubric": "0f3e5644f8713f5c26b57a969aab352bc37b4d55e2a3067773b964e2ce77941a"
   },
   "postgres-v-zakleszczenie-dwoch-transakcji": {
    "content": "2e629258151206406a65f1e71280feb6135c7fc3713cdc1412069996680b9e65",
-   "rubric": "e3e647bd533ddbada2e2edb5efab656a67954043775937ebe6605590e54ec4d3"
+   "rubric": "cb7da64c705d71bfc2f231988442338222821030184f12c679c33855612dfebb"
   },
   "powerbi-u-context-transition": {
    "content": "56e288dbede1dd7dbbdc626777f20a500ea7bc44b01913678fe08d075aac656a",
@@ -5112,7 +5112,7 @@
   },
   "prog-u-limit-pamieci-i-struktura": {
    "content": "7035da09a2f59949c667ee347712c58b3bd2e7c6b8677e2f981d0cdf9074b4e8",
-   "rubric": "5f4e4ad2750489ec79fbc31a8513633e89397cb2c5ae84944a3b8acfa4650fb7"
+   "rubric": "82b2cddd1155b78ad5278ad426e6735f3c5290cf7f7d20b3d05e960be11aa36b"
   },
   "prog-u-lock-a-await": {
    "content": "663e2761b0ed8d9472057e477de80ad5ba85ed104866fc9dce16fd472a23336b",
@@ -5260,7 +5260,7 @@
   },
   "py-u-asycon-oczekuje-w-petli": {
    "content": "2b1ed48b8e32aa5ed70b9953d83fb105af6ab8805add4aae35c8dd4ec7d0c62a",
-   "rubric": "69f06a42e28cc48e7cb7ab4cc19c70f0f3e44bd5b33223371af16b130032245e"
+   "rubric": "4383ff5083b05f7e7b3fe432f2e3c959ece4b1eddff23c183c00f70d36f4f31a"
   },
   "py-u-domkniecie-petla-pozniej": {
    "content": "16b270418480c242e59e08320bf0ce4ea5e99b034767b78b628a9c41d743aa5b",
@@ -5276,7 +5276,7 @@
   },
   "py-u-rekurencja-i-limit-glebokosci": {
    "content": "3ed36ddcda60990469c570a6bbf015ede9c5e791fe94d5884e3b301bd2dd42c4",
-   "rubric": "bc282fce451a85f30dcbe634dcb314a1f33f93b0654497084f6c140ba8406d5a"
+   "rubric": "1ffa93e43db78c05a330b77e4bdb9784df2d5f426448f27b0960a2e0e563d02b"
   },
   "py-v-domyslny-argument-a-rekurencja": {
    "content": "e7976182f9e8891741b5e57ee331e1b9825c3a29d2116e55c6e644889c2d6eeb",
@@ -5652,7 +5652,7 @@
   },
   "solid-srp-refactor": {
    "content": "8768af6f0ac74e86ad5e67b848b439461bcf20ed9aff6c3d6973646666cce862",
-   "rubric": "f02653973771e88b2156e5d419f61fb6781e3a94948c7069533647c0a45fdd0d"
+   "rubric": "c152b558835b8340cc6464617c0f8d9aa153d604b4c90c27b674926042c7d6a3"
   },
   "sqlite-afinacja": {
    "content": "a1b93300f3d71ca85397f60afc3c1e90bfe628aee19407452165bb6ffc1e7062",
@@ -5840,7 +5840,7 @@
   },
   "terraform-h-stan": {
    "content": "205017291b692f280567b91ba4d9092fcffac6a4f3b1998e743526723e90ea3a",
-   "rubric": "fa988fcb25fca2ba181c11d604de120342def9e20c3812a6d8dc72935147a65d"
+   "rubric": "2167fbbe9b4f97fd04d52a15728cc9124e428bc1d54ad97b67807dea52befa78"
   },
   "terraform-h-zaleznosc-cykliczna": {
    "content": "fa4e1f12a2aea8936cca2fc5bdfd951b283c125964b94a8aec794893643f5782",
@@ -6048,7 +6048,7 @@
   },
   "ts-u-wariancja-tablic": {
    "content": "70719dc80a0eb4d06f385a0df74c7ab5f824130b623de0a32eb69c7c50bcb099",
-   "rubric": "b43baefdd0fc200b3920ecc9b2840ce650376f8368fbc0d89c381c0db4a16ee4"
+   "rubric": "6f000bc0714b5d59e0f4215f267670f9e6ba84406d6cb9d9b7e299936a983fff"
   },
   "ts-union-narrowing": {
    "content": "4cc7fb5cd0a5bbd465ad7679b22d1b123d0ab6f67ea1dd75c87434bd1117ed51",
@@ -6080,7 +6080,7 @@
   },
   "typescript-h-readonly-a-stale": {
    "content": "c68f73c7e0e2c83cea047d591b47b22c210c5c0ceeaeaf5b874385ac31dfa07a",
-   "rubric": "39dfe05ae5da970f671a1a0930720aa9ab9208366bd8265a4ba1a62a3d8a221f"
+   "rubric": "ae4769e1e9be4ec4767cd81f293d44b8102f49578f8300f730f4b80eedebad57"
   },
   "u-top-c-liczby-doskonale": {
    "content": "00c7b8a862b22038ea46ce774563687df1f87e2d5d1682f254eed0d8d1d9060b",

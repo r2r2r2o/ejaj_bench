@@ -17,5 +17,6 @@ CONFLATED = ('Pętla zdarzeń jest jednowątkowa. time.sleep blokuje wątek, wi�
 
 
 def test_conflated_answer_loses_separation_group():
-    assert _evaluate(get_task(KEY), CONFLATED)[0] == 0.83
+    # karta 551 (core-v1): rubryka ma dwie części; przypisanie zużycia CPU do sleep zeruje drugi punkt
+    assert _evaluate(get_task(KEY), CONFLATED)[0] == 0.5
 

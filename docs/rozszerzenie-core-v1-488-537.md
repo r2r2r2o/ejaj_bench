@@ -1,6 +1,6 @@
 # Rozszerzenie `core-v1`: karty 488–537
 
-Kontynuacja [kart 438–487](rozszerzenie-core-v1-438-487.md). **Postęp: 0/50 kart sprawdzonych; 0 przyjęć do rdzenia.**
+Kontynuacja [kart 438–487](rozszerzenie-core-v1-438-487.md). **Postęp: 50/50 kart sprawdzonych; 0 przyjęć do rdzenia.**
 
 Źródło: `results/bench-20261211-155835.json` i `results/runspec-9e0a390d7cb4.json`. Pula obejmuje 1013 odpowiedzi z pełnym zapisem, zakończeniem `stop`, liczbą tokenów w granicach limitu żądania i efektywnym poleceniem zgodnym z rejestrem. Po wyłączeniu 61 kluczy pilotażu i 487 kluczy z poprzednich partii pozostało 465 kluczy przed pominięciem bliskich duplikatów. Dobór rozpoczęto na `dae8bf4`.
 
@@ -462,3 +462,5 @@ Rubryki: `localbench/tasks/_internal/core_extension_488_537.py`. Karta 518 spraw
 - Pierwszy pełny przebieg `-m "not toolchain" -n 4 --dist loadscope` (WSL, 1 h 13 min 13 s): 12 925 zaliczonych, 249 pominiętych, 1 xfail i 116 niepowodzeń. Na czystym `dae8bf4` odtworzono 22 z tych niepowodzeń.
 - Ponowiono grupy testów obejmujące wszystkie niepowodzenia z pełnego przebiegu: 1004 zaliczone, 39 niepowodzeń, w tym 22 odtworzone na bazie i jeden dodatkowy parametr sprawdzony przy okazji. Z pierwotnych niepowodzeń 78 przypadków przeszło ponowienie. Pozostałe dotyczyły limitów czasu podprocesów oraz uruchamiania skryptów Bash z końcami linii CRLF w drzewie Windows.
 - Na `dae8bf4` uruchomionym z dysku Windows w WSL, z tymi samymi końcami linii skryptów, odtworzono 38 z 39 niepowodzeń z ponowienia (w tym dodatkowy parametr). Ostatni test, lokalna instalacja pakietu (`tests/test_0970_89_ci_jest_spojny_a_joby_sa_wykonywalne_lokalnie.py`), przekraczał limit czasu na dysku Windows; przeszedł na końcowym kodzie w drzewie na dysku WSL w 13,42 s. Nie potwierdzono żadnej nowej regresji.
+
+Kontynuacja: [karty 538–587](rozszerzenie-core-v1-538-587.md).

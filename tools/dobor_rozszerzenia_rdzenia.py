@@ -29,12 +29,14 @@ Procedura z `docs/rozszerzenie-core-v1-*.md`, zapisana jako kod:
    grupa bierze dalej, w tej samej rotacji, z dziedzin `DZIEDZINY_REGULY_3`.
 8. Reguła 4 (od partii 488–537): po wyczerpaniu dwóch poziomów z reguły 3
    grupa bierze dalej z `DZIEDZINY_REGULY_4`. Wykonanie nie zmienia rodzaju zadań.
+9. Reguła 5 (od partii 538–587): czwarty poziom `DZIEDZINY_REGULY_5` dla grup,
+   którym zabrakło kluczy; Język nie dostaje nowego poziomu.
 
 Narzędzie nie czyta treści odpowiedzi ani ocen: z zapisu bierze tylko metadane
 zakończenia i to, czy odpowiedź istnieje.
 
     python tools/dobor_rozszerzenia_rdzenia.py --sprawdz     # odtwórz partie z PARTIE
-    python tools/dobor_rozszerzenia_rdzenia.py --nastepna 3  # zaproponuj kolejną partię (reguła 4)
+    python tools/dobor_rozszerzenia_rdzenia.py --nastepna 3  # zaproponuj kolejną partię (reguła 5)
 
 Nową partię dopisz do `PARTIE` razem z jej dokumentem; ocenę bliskiego
 duplikatu (decyzja autora) dopisz do `BLISKIE_DUPLIKATY` i opisz w dokumencie.
@@ -100,7 +102,16 @@ DZIEDZINY_REGULY_4 = {
     "Język": ("javascript", "csharp"),
     "Struktury": ("hurtownia", "grpc", "postgres"),
 }
-REGULA_BIEZACA = 4
+# Czwarty poziom dziedzin, zatwierdzony dla partii 538–587. Język ma zapas
+# w JavaScripcie i C#, więc nie dostaje nowego poziomu. W obrębie grupy
+# kolejność wynika z liczby pozostałych kluczy (remis: alfabetycznie).
+DZIEDZINY_REGULY_5 = {
+    "Liczby": ("gcp", "azure", "aws"),
+    "Logika": ("c", "typescript", "java"),
+    "Język": (),
+    "Struktury": ("docker", "kubernetes", "terraform"),
+}
+REGULA_BIEZACA = 5
 # klucz pominięty -> karta, której jest bliskim duplikatem (decyzja autora partii)
 BLISKIE_DUPLIKATY = {
     "instr-u-wieloetapowe": "instr-u-lancuch-przeksztalcen",
@@ -228,6 +239,11 @@ BLISKIE_DUPLIKATY = {
     "git-real-tag": "git-tag",
     "algorytmika-h-zachlanne-nie-optymalne": "alg-greedy-kontrprzyklad",
     "algorytmika-u-koszt-amortyzowany": "alg-h-zlozonosc-amortyzowana",
+    # decyzje autora przy doborze partii 538–587 (reguła 5)
+    "py-v-gil-i-watki": "py-u-gil-a-watki",
+    "python-h-domyslny-argument": "py-v-domyslny-argument-mutowalny",
+    "js-nullish": "edge-falsy-zero",
+    "cs-h-struktura-vs-klasa": "cs-h-struct-mutacja",
 }
 # dokument partii -> liczba kart na grupę (None: jawne kwoty pierwszej partii), reguła doboru
 PARTIE: tuple[tuple[str, int | None, int], ...] = (
@@ -245,6 +261,7 @@ PARTIE: tuple[tuple[str, int | None, int], ...] = (
     ("rozszerzenie-core-v1-388-437.md", 10, 3),
     ("rozszerzenie-core-v1-438-487.md", 10, 3),
     ("rozszerzenie-core-v1-488-537.md", 10, 4),
+    ("rozszerzenie-core-v1-538-587.md", 10, 5),
 )
 
 Wiersz = dict  # {"key", "domain", "kind", "level"}
@@ -282,10 +299,11 @@ def poziomy(grupa: str, regula: int = 1) -> list[list[str]]:
     """Kolejne poziomy dziedzin grupy; następny poziom wchodzi po wyczerpaniu poprzedniego.
 
     Reguła 1: malejąco wg kwot pierwszej partii (remis wg listy); reguła 2:
-    `DZIEDZINY_REGULY_2`; reguły 3 i 4 dodają kolejne poziomy do reguły 2.
+    `DZIEDZINY_REGULY_2`; reguły 3–5 dodają kolejne poziomy do reguły 2.
     """
     if regula >= 2:
-        poziomy_dziedzin = (DZIEDZINY_REGULY_2, DZIEDZINY_REGULY_3, DZIEDZINY_REGULY_4)
+        poziomy_dziedzin = (DZIEDZINY_REGULY_2, DZIEDZINY_REGULY_3, DZIEDZINY_REGULY_4,
+                            DZIEDZINY_REGULY_5)
         return [list(dziedziny[grupa]) for dziedziny in poziomy_dziedzin[:regula - 1]]
     return [[d for d, _ in sorted(KWOTY_PIERWSZEJ[grupa], key=lambda para: -para[1])]]
 
@@ -397,7 +415,7 @@ def main() -> int:
     tryb = ap.add_mutually_exclusive_group(required=True)
     tryb.add_argument("--sprawdz", action="store_true", help="odtwórz partie z PARTIE i porównaj z dokumentami")
     tryb.add_argument("--nastepna", type=int, metavar="N", help="zaproponuj partię po N kart na grupę")
-    ap.add_argument("--regula", type=int, choices=(1, 2, 3, 4), default=REGULA_BIEZACA,
+    ap.add_argument("--regula", type=int, choices=(1, 2, 3, 4, 5), default=REGULA_BIEZACA,
                     help=f"reguła doboru dla --nastepna (domyślnie {REGULA_BIEZACA})")
     ap.add_argument("--wyniki", type=pathlib.Path, default=WYNIKI)
     ap.add_argument("--runspec", type=pathlib.Path, default=RUNSPEC)

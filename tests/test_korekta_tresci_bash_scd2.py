@@ -17,9 +17,10 @@ DANE = {
             ('if && || pipefail potok ostatni subshell inherit', 1.0),
             ('W potoku błąd zawsze ginie.', 1/7)]},
     'hurtownia-v-zmiana-wymiaru': {'old_sha': '760b5a26d326950c7aaf408781428f1f48056839527b20b4894c8db08d193024',
+        # karta 541 (core-v1): osobny punkt za odpowiedź na drugie pytanie, a sama lista haseł nie deklaruje adresu
         'level': 5, 'scores': [('', 0.0), ('Nie wiem.', 0.0),
-            ('Raport historyczny pokaże adres A; klucz wskazuje snapshot. Gdyby nadpisano, zmieniłby się aktualny adres.', 1.0),
-            ('Adres A klucz historyczny nadpis bieżąc', 1.0)]},
+            ('Raport historyczny pokaże adres A; klucz wskazuje snapshot. Gdyby nadpisano, zmieniłby się aktualny adres.', 0.5),
+            ('Adres A klucz historyczny nadpis bieżąc', 0.0)]},
 }
 
 

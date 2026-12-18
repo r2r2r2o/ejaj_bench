@@ -122,3 +122,11 @@ def test_rule_four_preserves_both_earlier_levels_before_taking_new_domains() -> 
     pula = [_wiersz(d, d) for d in ("wektory", "ml", "olap", "powerbi")]
     assert wybierz(pula, set(), 4, 3)["Liczby"] == ["wektory", "ml"]
     assert wybierz(pula, set(), 4, 4)["Liczby"] == ["wektory", "ml", "olap", "powerbi"]
+
+
+def test_rule_five_adds_fourth_level_only_where_groups_ran_short() -> None:
+    assert ranking("Liczby", 5)[-3:] == ["gcp", "azure", "aws"]
+    assert ranking("Język", 5) == ranking("Język", 4)
+    pula = [_wiersz(d, d) for d in ("olap", "gcp", "azure")]
+    assert wybierz(pula, set(), 3, 4)["Liczby"] == ["olap"]
+    assert wybierz(pula, set(), 3, 5)["Liczby"] == ["olap", "gcp", "azure"]
