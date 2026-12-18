@@ -41,7 +41,7 @@ OLD_REFS = {
 
 
 OLD_SCORES = {'terraform-u-for-each-pulapka': 0.86, 'terraform-h-licznik-indeks': 0.8,
-              'terraform-v-licznik-a-for-each': 0.86, 'terraform-h-licznik-na-mapie': 0.8}
+              'terraform-v-licznik-a-for-each': 2 / 3, 'terraform-h-licznik-na-mapie': 0.8}
 
 
 @pytest.mark.parametrize('key', KEYS)

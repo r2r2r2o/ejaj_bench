@@ -1,9 +1,9 @@
 {
  "content_hash": "e560daf3e0b079ac52ead25564a502bc2d4c6c4c8440adb78568016d19637286",
  "format": 1,
- "rubric_hash": "9f79f6cf98d7bad929f0955bcdfb29041312373191de4d98205b2dbf783461eb",
- "set_hash": "090193fe41a6726a4b33b34b10bf1651b288dd51e448057b908effe30d77eb87",
- "set_label": "ts-090193fe41a6",
+ "rubric_hash": "678009b704660a2ae6e93f76646e281c54c83e728f6ef22c14917fc8ebb6fc5b",
+ "set_hash": "2024892f2cfd78458f23b4c95929d8253d221e426c25b7337421426ae8ca89b8",
+ "set_label": "ts-2024892f2cfd",
  "task_count": 1786,
  "tasks": {
   "adv-b-kwadratowe-kolo": {
@@ -540,7 +540,7 @@
   },
   "aws-lambda-memory": {
    "content": "7f4150dc37e7b263659f7bdd019c9f7a6d658baf430bb469fb3cb87c80b3eff3",
-   "rubric": "ccb01db69d0697bf567ace967d98912a2e37614976be5997c69e83aca7b1d5d0"
+   "rubric": "2cff864e04d0950bdaae91545a955bc2b93184f550e88aa3fd0f3ffc46e37aa2"
   },
   "aws-s3-policy-public": {
    "content": "67a3a093c2f5e027425d6142934893e3d8de6e4250c824724c93cac6250443be",
@@ -548,7 +548,7 @@
   },
   "aws-u-iam-rola-a-zaufanie": {
    "content": "8abaf5ac05f61c9c54eeeaa8fe4cdeb8015b49af12efd8ddf4f75cd34f229ed4",
-   "rubric": "c912b9d2162af6163604f7c5ddd1c7fbae6bb81ec94721954c467a032feb9f4a"
+   "rubric": "dbc8d65aa7f785eeeb51c06784a4e0f93f515e7e8219210d2915210f89059cce"
   },
   "aws-u-koszty-nat-gateway": {
    "content": "749b702b83b573217ee7e89939ebaf98204c6ba6348e7af10e7d29c14cef0018",
@@ -572,7 +572,7 @@
   },
   "aws-v-lambda-zimny-start": {
    "content": "06cfa471de66ee6dddbc01cace0f3f01766d8febddd349483e15e7a7341810b0",
-   "rubric": "76918ea865a4a2b72858cb4893a9c366a5c9cec477a9a3c3ff2061c2c9b2d8c3"
+   "rubric": "8d35d88f7cff7930750170be51adbd02414925d48fea65e873e12f99dcc5f2eb"
   },
   "aws-v-s3-spójność": {
    "content": "d15eb7682fd84b56f78c882d69da5eec813a98df6f681df0210470975bb9dc33",
@@ -588,7 +588,7 @@
   },
   "aws-vpc-route": {
    "content": "ccb984e823fa92d158ba9fe1b1ead60603d6e4ceb94bac260e83c69b2a644c1e",
-   "rubric": "2208dae6daff74eba7d81e31f8bc2b75db6a18eeb9469b7ff3253cfa0c1ec2e5"
+   "rubric": "b19ab3b087090c6e4bbe1e8b5eb361f69d4694e51818ff918b191304a812f201"
   },
   "azure-blob-upload": {
    "content": "09f845cbb2093c9f4f32da2efbf5c51f43d0bca117e9368c018843c7a6f323ae",
@@ -612,7 +612,7 @@
   },
   "azure-h-private-endpoint-a-dns": {
    "content": "8f6df8548b42cd8562e584e9edb740774e54790cd12a0444aca917a9a91e1b77",
-   "rubric": "2148da4fc1503190427df481609d8cbfb893f24ee7c7ca8ae5ef2c253aa4454f"
+   "rubric": "db5e06aab3399571a2789d88d1d19302294c2df4a37e27bdf7b2ddee2e9505c8"
   },
   "azure-h-prywatny-punkt": {
    "content": "8d8ecb55668391202925ddae8bddad5dec6e82b2c4695beb2431cd661f4fba65",
@@ -640,7 +640,7 @@
   },
   "azure-u-managed-identity": {
    "content": "36ae7b1701c195fda0bb229c1e94fcd82ccf80621617ca1a8cb8896ca6a6448d",
-   "rubric": "10aa8d34d705b6a77cde212b3ed1d748539f00603106d368b805109f2994aa21"
+   "rubric": "e127d3fb06485aa3228fd016e2e3682e83d7fe80ece84114e85b90c6dc00d298"
   },
   "azure-u-migracja-hybrydowa": {
    "content": "013644be649f2604a4106a59ec016e269eadcb651a6529906c34ad6c5c2c5e6b",
@@ -660,7 +660,7 @@
   },
   "azure-v-kolejka-duplikaty": {
    "content": "49d4377dfe0f8e661af4f737a977ba6e58cd3f1d61310628b5692ff73afc01d7",
-   "rubric": "24a6cb685ba8f2e4e6246a5fa83431a3696738a799646ded75ae5beac2e8b3e9"
+   "rubric": "c96d90159296d2a95efd85b8b69c445a6e067e201aa888b0cdde397b8937c676"
   },
   "azure-v-partycja-klucza": {
    "content": "49b99d8a9ad7176ea3f0b4c43d1992b7a83664e289394a70f487e63c5222140e",
@@ -668,7 +668,7 @@
   },
   "azure-v-ponowienia-burza": {
    "content": "37c214af929ac7ffe5b29eb7fd5b2bee66db46a9620da7aae365e6a8c56ab015",
-   "rubric": "257bc185d82d3fbe310ca1972b111581f74124507fe87d04aa39bfd3ccb62a6b"
+   "rubric": "062cdd773402bb3e7948fa1fbc8073223adb1ef927a51260fa7faeb8e6052265"
   },
   "azure-v-queue-widocznosc": {
    "content": "981a34952a224dcab9181152721001de4a5f51ea982a9dab23cd2a367869a3e6",
@@ -780,7 +780,7 @@
   },
   "basic-js-typy": {
    "content": "d387f441288034fefb61c51e9fac5e767cca4bb2468f2cc1a808ebe1bf8793f3",
-   "rubric": "90c29296cf32161b1e707cd986224ca50588c613163694be4d65ce15db2f486c"
+   "rubric": "e109c9663981fa7e018fcfdbff239006df08cab42a1e0541499e9ebdb2fb8769"
   },
   "basic-koty-ogon": {
    "content": "4efbcc54de1d044a7bf5fe941020cc89459061cd6fde71dce5707d1b5fa25ecd",
@@ -936,7 +936,7 @@
   },
   "c-h-znak-ze-signed-char": {
    "content": "9dc1f29a8b01fd8de6e00eca126abc94057863d1fd3a65a87cb55c6d6a49102a",
-   "rubric": "78388a45378f3a0885502a903473727532fec6e80655aa2315667196be4a9b8e"
+   "rubric": "9ba1db9e0abe283183f513d8b96ae611008f06373b1ee78876ef8bf05cb3576b"
   },
   "c-hello-args": {
    "content": "3c1f79fdbf8d8c643e5519bd33873a810fb35407f3af6ef8dc5a69ff03a8b0a4",
@@ -968,7 +968,7 @@
   },
   "c-u-cstring-a-rozmiar": {
    "content": "3ff6734e4c2eb2d3de4fe012591570aafffd3841cef27c1d430e40b148e797d2",
-   "rubric": "8a542bd6ae762bdaeeffba67d1a7adc023750dbddd1d00c79148b3864018c162"
+   "rubric": "179c9c3827663be1c1da9f7dcaa57fd901a77aacddec966e966b7f382387397e"
   },
   "c-u-funkcja-w-obsludze-sygnalu": {
    "content": "29b9a3169c6f1fd09217364101573104de513835ceb4dd58355ef4ca632cbd3d",
@@ -984,7 +984,7 @@
   },
   "c-v-modulo-dla-ujemnych": {
    "content": "d1da59482d33753288bd47250debfbdbdc8f32580f4380984d84ffde590ac38d",
-   "rubric": "70abd707d4cf905e24aeb89844eaac611012ee3e6440c8f78f0d1b7a77ccc86f"
+   "rubric": "76cf0cf7afbc692dab4ac7b00115ad8ac05eb3c5f256fd9ff4c0c3203f1c63c7"
   },
   "c-v-printf-znak": {
    "content": "97b81e543aa5468e03b24254d09b4dee32c92c4421279170cc304c98c8fd7e8b",
@@ -992,7 +992,7 @@
   },
   "c-v-scanf-i-niezainicjalizowana-zmienna": {
    "content": "8f39841f3f86e63d805be4e1b4b4284d30c2b6cd01c007c3d43922bdb99bf866",
-   "rubric": "4812624b5ab6d4bdd69d038076c8958f502624972719e70f3d7b295ed42d8229"
+   "rubric": "9e477d79f78823a5d5ae1a7994c393af9de95cc3058c3d39d410597c2c8afcda"
   },
   "c-v-ub-znika-przy-optymalizacji": {
    "content": "2a548d7b6d34aaaee5a65586cd48c00b749987fa358cd5e643ef0c26921ef9cd",
@@ -1276,7 +1276,7 @@
   },
   "cs-h-struct-mutacja": {
    "content": "71c33bc5384c4c4d7d4b535fc5bb4ebdd43f72e73569fdaba1f6aabf40b2030c",
-   "rubric": "4e7233ab9b7d9de1befc58f50cbe04404c6a7ab83e892d0216967110ce2b8ad0"
+   "rubric": "191bc7e1b5f51048072177aa1d0569c03290657c9dbad837649f5235c62283eb"
   },
   "cs-h-struktura-vs-klasa": {
    "content": "140435cd46a0d877a37585502ec0dd3819eef7607fe9bb688489118ce1373cbb",
@@ -1296,7 +1296,7 @@
   },
   "cs-review": {
    "content": "56b3a341796119aed3fc1a4faae4791076edc57aa90c4d4d64711911a6861e6f",
-   "rubric": "5ba36a78be64390fd4187740a617f13b975fcfb65a864b9e4981883379b90d16"
+   "rubric": "2bfd2010ca4229d1ea2a236e13a6c8ec46dc686a1c57cd2f503fd0dbf9de40fa"
   },
   "cs-stringbuilder": {
    "content": "93f4db11713fc753e27394fd536996aee526bd7cef28546db712b076bedc5620",
@@ -1320,7 +1320,7 @@
   },
   "cs-u-task-run-synchronizacja": {
    "content": "74180a2a045770214b48463505a4f9e2483dec5b7e477608b62e02013a618c66",
-   "rubric": "23f0da8330027214780cda66bfcf7af358e15afd25cec414226d79991d5a8ad8"
+   "rubric": "166227c6be909faa447e1c41e33ea85da3f7d79e461dfbeec45c46bd866cec96"
   },
   "cs-u-wydajnosc-alokacji": {
    "content": "6b09171e552fcf6d8ea269c707845249993ab82aadf069a1cc40e7e8cd3645a8",
@@ -1332,7 +1332,7 @@
   },
   "cs-v-async-w-petli": {
    "content": "c43c0f5ad0762cead3bb50031e02d7ea780876138be8ae124376c1915581a904",
-   "rubric": "e2df0d6576778e6ed127b1fbe089dd6319fd64e5d4105f4fe0c5e723d86accd9"
+   "rubric": "c6f85a2191ad7ec2ea2101fd3717f8fb394b2d902dbc5247046d3aea14302b02"
   },
   "cs-v-ienumerable-odroczone": {
    "content": "e7568ca8891066cd01f5f66c523771a7e679612042468cbde6ff09f363f8f301",
@@ -1344,11 +1344,11 @@
   },
   "cs-v-record-vs-klasa": {
    "content": "f5291ad440e97a6e853b5e19e000236f079f9120621741c746430dd1d89d0cff",
-   "rubric": "576623df5d35e32901c65649a072528b90c516d59b9d4993d63b3ee0f583788b"
+   "rubric": "3604b9ac88d5e4e22542846439a566d15f4c924463a35b49fee7f8c4a4a2bae4"
   },
   "csharp-h-inicjalizator-a-konstruktor": {
    "content": "d4f288c2804379b11aa623e6028e7dc134c3accf148750756e85ee6c99afd7dc",
-   "rubric": "bbb2865017b695cf701378a0a03601280353a53107aa6c543388c1b599041b39"
+   "rubric": "734ee64759d35264de14ec1aa72799f2d6e2dd7f2334123ed78acff6ebb880e6"
   },
   "csv-agregacja": {
    "content": "25c25ce8859b28d3e07583c8e3b9d15d144ef24dc5ed6ef4bda5a2a5b2a1f7cf",
@@ -1624,7 +1624,7 @@
   },
   "docker-h-warstwy-cache": {
    "content": "cab8606bb1594a0ffdeb31279472ecee57ffd6186d24d978febc58e8c84dbda4",
-   "rubric": "d29df9cff9a6c9abca952a3e89d01afe5c709d15743e2de94e92d8be0c234955"
+   "rubric": "4de51c5daa0559604f6229a919e6e334520cd2bdec5d8f91a5e9e9f6e7aaa2a7"
   },
   "docker-h-zdrowie-kontenera": {
    "content": "86bef0e3e06be83163f030cf7d2056518faa4171adbe207fea597d26e81d748e",
@@ -1636,7 +1636,7 @@
   },
   "docker-pulapka-latest-tag": {
    "content": "3ec5b5de0894062e2a9448503b23590e416216c0a865b750d0d0c892f18d5b32",
-   "rubric": "0fa888640d9a661f0986a736b1d9df755244c63ba000653e88c7783c8e4b0fc1"
+   "rubric": "b269e1892f8e4d78a05cc47560e18e2b3add1dc377832b83efb7d8a695692868"
   },
   "docker-u-aktualizacje-cve": {
    "content": "5c41267daa1a444f5be64bb2c15ea03da8153a8e11d7846aa7dc640a5f2f62a7",
@@ -1656,11 +1656,11 @@
   },
   "docker-u-warstwy-a-rozmiar": {
    "content": "26f872fdc80dc3900bd75322704de3a580d0e51a848fb828e9f9afbe39ce0c89",
-   "rubric": "9d21754f192ec17eb813391e9d20d1b7983521d67618134df00a0c32ca944f28"
+   "rubric": "dd36eff8606598003d3a57d1d559a75f76dbba86cccc1146b24937c1c4a8f5b3"
   },
   "docker-v-arg-a-env": {
    "content": "e803bea8ea626bae80b4452246fddb613caa888b14fe692d4c500f89061818bd",
-   "rubric": "360b3c39bbb13cd6118ba58f61d7cb9be9cb66f994b1d593623ac9f396873ffa"
+   "rubric": "3573c4ee3a4dd490724599e2a7ab8afed3662ab1cd67eae66f25cb5d7b34c898"
   },
   "docker-v-laczenie-warstw": {
    "content": "2aa8a94e946c6db22bd917cac4b66e4ebf6b336cb74175d0fb67d6fc6e928209",
@@ -1684,7 +1684,7 @@
   },
   "dockerfile-multistage": {
    "content": "6f445cdb751d5f3747fe124064fba7a92030179f22199404fd23bcd27c943636",
-   "rubric": "2f7e0af9f1882e219cb63f14b5a783d08ae89d1cf7e0bfc4d8af669cdeeb0f07"
+   "rubric": "bb07cc050cb123fa1d3060f6a0b045b17d474e39c072d48c5a6089fc85a0ba3f"
   },
   "ds-avl-rotacja": {
    "content": "943c88fce4fbf310325f96615c95d092f846c3c20ca6b55424afceff8ec5682a",
@@ -1812,7 +1812,7 @@
   },
   "edge-falsy-zero": {
    "content": "aa5c43e3db628b8cdc354517326eeb08c1c1df972dfe32ea5a76f6f4a947afd0",
-   "rubric": "3304085a623e3e38e502aea782283c7ab8db3f3c98bac89f7eeb32e43b8d60a3"
+   "rubric": "e182af4ef1df62320e3666359c29694a5049caad215e4b174c288a9ebbed2d88"
   },
   "edge-float-sum": {
    "content": "573a4c20bd5526c1295654eff80ab4f93ddd6e8dd6112c9878affe009fdada10",
@@ -2284,7 +2284,7 @@
   },
   "gcp-h-konto-uslugi-klucz": {
    "content": "3779575efcb3b90e1dacce186762eab831dc758fce13d0f3a7bc5b23a7f87abd",
-   "rubric": "fbe507b943230d5411d68971f9e8461e5711add277da9ec8a69df65ba29a5a5b"
+   "rubric": "2a5ae3cf0d8d09e89888c15ffe2e3f92466097c8bfa9158a893d45f0cc06287e"
   },
   "gcp-h-rola-podstawowa": {
    "content": "cd598a72c651cf7385f957ea3cfb186aafe9e3eaeb9fad13d401f593d5688047",
@@ -2300,7 +2300,7 @@
   },
   "gcp-h-zwrotny-adres": {
    "content": "b3fe89c73d19c16cc142e1053e9dc9757aff184529fbfc0ed391208c6fdb1cdc",
-   "rubric": "ef5b16002927634a2a09f6a66e721f8c091b401619ef35f9908b7a8c316b2810"
+   "rubric": "83ee8e98c6989c7fc058c36f08a2a34df6326c5398d2239b28b7a8067e093e84"
   },
   "gcp-iam-role": {
    "content": "8164bac45b0b783c0666175b90e658a3368f121d0d9829ff70049255621eea8b",
@@ -2312,11 +2312,11 @@
   },
   "gcp-u-koszt-bez-etykiet": {
    "content": "3e01be769ce16312661d68bb721635919362c6cb9e7ba4fc08dd9089a2525b21",
-   "rubric": "0cfad448b78c6b7b19a476a13ea099c8f6e425822fbc60f4459933985957f77e"
+   "rubric": "9f9fafd6672a5ef86d99acebe9e9b55dd189325548b88764dcaecfdb084938c4"
   },
   "gcp-u-koszt-pamieci-podrecznej": {
    "content": "3f741ccb99af2954067aba2a42f3185269add065b0a619fc832bd4b5a20c594d",
-   "rubric": "3a8c263c5fdf51eadd526bb01a831932730a23cefd3c7b85f3bdf3e87ed1c135"
+   "rubric": "e2aa774c8618f876a8f33a6dee3c2e5469af215153a51b7e8453276cd05eb641"
   },
   "gcp-u-multi-tenant": {
    "content": "265da119ce6b60e29f61d16531a84d9f5cd00a2ab5b8ef4e19e8c50b1cc92388",
@@ -2348,7 +2348,7 @@
   },
   "gcp-v-replika-stare-dane": {
    "content": "9a2e2001808233f87dc7263a1e7924ccc5b739696c6fbec3f7e42d8bc6f0485b",
-   "rubric": "21f8ffd0e744237e5f9f5d7d0c07e5afd0ad7cef862e64d21ea75bd1d512a702"
+   "rubric": "ad04dc2b329c1590b84b2ffda7849b8c4aa711d2d5bdd78c50e1ab38ff2044f6"
   },
   "gh-pr-analiza": {
    "content": "a843d0a721e5949df45df62e9e9e6bacc6f45b4bab1fdf3cd3837043455c8d08",
@@ -2736,7 +2736,7 @@
   },
   "java-h-string-w-petli": {
    "content": "f992536bffcf6e045e24385b632024cf87c87440e1af0b0667f1adb79ffed455",
-   "rubric": "746c9dccc6041da8f7a9a978ddd8dedb3d6355770154417d0de66e2971997461"
+   "rubric": "1fa07c9b7918f97af965c4f0847d603a8651d8a8734df1974aef1aee962ac87a"
   },
   "java-h-tekst-porownanie": {
    "content": "09b78e91d0973ce2273c8ebd1e1ae312cea9c168d3e54ac079017d065724c404",
@@ -2792,7 +2792,7 @@
   },
   "java-v-equals-hashcode": {
    "content": "08589f0db4377baca9292362e8833605254a64392f45c7c36031f110f4f575d5",
-   "rubric": "80eaed80be537625787c83bc2a444dc515501edc308f825c20c668b8887c5a4b"
+   "rubric": "7853020c0de78e2c5ea2e24120a74a553d770e6f9baef95a39c750cb9d2f6a7e"
   },
   "java-v-flaga-stopu": {
    "content": "2c22feb7e05aed5573956f1c703b12b04e1da3797eb371dd68c1b29a7f8c9ab6",
@@ -2808,7 +2808,7 @@
   },
   "java-v-usuwanie-w-petli": {
    "content": "75405a1011b8eb8601bb4e38db4f4d5332b983bfe0716b924a63b596a556cc12",
-   "rubric": "de06f3edf96930741754ba1abb5e21f0c5c1b66f1ac81fe9170fe20f990b694d"
+   "rubric": "234d871bd236be9746cb694794c66eb7d8cf64e4654ff7b9a53601c42d180813"
   },
   "java-wyjatek-try": {
    "content": "0759e29bc64a5debe827a40fb5f3d2dbc75735ab713c08d1c493a77b78041598",
@@ -2836,7 +2836,7 @@
   },
   "js-flatten": {
    "content": "bc836bc5010d1c48d1f852cefc5505b46bd7e0f712219d2b09a476dfda6fb991",
-   "rubric": "f24e216ce1c543f471f3e2d0ae2d4f80df5c416291fac1b843f56d0bf430fe0a"
+   "rubric": "0aa0a07b44c11daacaf29deec2637a13f848d140a1c006187899502440ab3d32"
   },
   "js-h-klucze-obiektu": {
    "content": "34c349ef6f365c1c13ad2089bf1b25bb6dc9ca472474635aab8b4996b84b697c",
@@ -2864,11 +2864,11 @@
   },
   "js-promise-all": {
    "content": "3238cab2bbe3d358e34587eaf70a09362974afda266d933990138ce59a7c3f92",
-   "rubric": "8bf697b86270bdc7d2c678acd21b73f158b94fbb39b8bb5cdff4c24c431d97ea"
+   "rubric": "978442d8fe0cf9dbaa6679b2c57f7677253f7d984c8b343ace96de2045229d3a"
   },
   "js-protypy": {
    "content": "f20f2262a28dc1eab3f06fa637e78a7d541595ddbe6ef70a5f3cb5a5654a7dbe",
-   "rubric": "5fb6efce24e93bf3cf361bb10ef28a6aa26f65417d79c6f9ae141d3c379d0407"
+   "rubric": "af1b1a91818c66b1193b189605dc169fc4c2b6646569e887b646f418973030be"
   },
   "js-pulapka-parseint": {
    "content": "24ab9ac2e456aebcc036143499ff13a5123b4f634ce8465c11a01aa78826439a",
@@ -2888,7 +2888,7 @@
   },
   "js-u-microtask-a-makrotask": {
    "content": "ead82d8560e52b04c8c53a59492df0860afd83794ec205fe849356b5c7f4e64e",
-   "rubric": "b3e813eda91f8272cdfa3c8af77cd66cf2deed222798afe9191e53cfdafe4b81"
+   "rubric": "ef94646b690e8c9b764ee2f51cfeed258a138b40fe1a783fa675ccf4296355d0"
   },
   "js-u-petla-zdarzen": {
    "content": "6e9c46b992eaa3e12fa4deb3d17e39054c4d7736ee21a2c4ea738c4af4a41b5e",
@@ -2904,7 +2904,7 @@
   },
   "js-v-null-a-undefined": {
    "content": "86e4f82b73429e101c2ba10e31ed2f7522688d461f8de176616c55a3dadac12e",
-   "rubric": "211193f471d794fb25a26ceffeaebcf7d8b97cfa5593de1d37a8d10fe90f7a84"
+   "rubric": "19ad3f377b2693c41076f1bedf15937fd09a608b88c9d916f5d088a1ccf434f4"
   },
   "js-v-pamiec-timery": {
    "content": "4ada5c6913c97411441105404c8f1e68288917189acd08a2b4ea291b652c1ae8",
@@ -2992,7 +2992,7 @@
   },
   "k8s-deployment-yaml": {
    "content": "be68c728f2735415dc9697ebeea91c015880f87b4e625b0784b595af8f9176aa",
-   "rubric": "4455c48bcf6bb7d9481d1ecc1dd19c2597cc80a257d3478d37e085371d2eaf42"
+   "rubric": "294601a150ecf52b9fba1a77ecac8f3bcbab6b83f4b29b341e26b5b63ec6f858"
   },
   "k8s-h-aktualizacja-przerwala": {
    "content": "d1dec2ab8e27554844ac6811546de15631bfdadda354fdd5f8436d654ed7a5bd",
@@ -3048,7 +3048,7 @@
   },
   "k8s-v-probe-a-ruchu": {
    "content": "d313cd50911429642b6c160798037f1861ec0e14bfb393b6a29b2d63cdef532d",
-   "rubric": "502271e5e6cb0dba7cd0e99de83ede2eaae68e4379d53dcf04912ad904b049bf"
+   "rubric": "4b8581c91fe70c8c7f992501434ba1d871a5740f882a39f7438fa94999b2575e"
   },
   "k8s-v-siec-miedzy-uslugami": {
    "content": "64da02991d362c4bb3b4e9e9d6271fecac8118e78a75fb74ca1f289cb27a076a",
@@ -3056,7 +3056,7 @@
   },
   "k8s-v-trwalosc-danych": {
    "content": "438fa859e44ac17e1425cf304131b2fc794c8944409011e6ca0cdf29d9f590ca",
-   "rubric": "0103e90090f63e29a0999a8b11b386536eb4742c9e02cde2291b44c51622f8b2"
+   "rubric": "496165a71c08227ca9b71a2d3251a0d893cebab15fa7aab78adebb9335fe3285"
   },
   "kod-anagramy": {
    "content": "ff9931c85e6751bd567eb1e95ca1d5c28b0b5427203e16630d474b32c4661acc",
@@ -3244,7 +3244,7 @@
   },
   "kubernetes-h-liveness-a-startup": {
    "content": "c14b6799109b15e26869c197aa158850ddbabedd72e055a88136b3113868aadc",
-   "rubric": "c2f8d83f3c53ebff4cd77069d8cc07d006c602b4561725ee03c8e7e745f04311"
+   "rubric": "eb5769329f4fa4622e9141518d610760ec5c408b3cb78323057f35e6dba24274"
   },
   "linux-awk-sum": {
    "content": "97d2ba617045c4702cb7aad6c679c10f8eddd4cebbae7c981bb5d1c8a3af11de",
@@ -5844,7 +5844,7 @@
   },
   "terraform-h-zaleznosc-cykliczna": {
    "content": "fa4e1f12a2aea8936cca2fc5bdfd951b283c125964b94a8aec794893643f5782",
-   "rubric": "51658eac782ad5542f6170a2158de6884c1d89c203686df84ae7271980c64953"
+   "rubric": "c51508a504bb783b3aa6e57d38de895d2f7eb8afcb2b44cbc781501f87b5105d"
   },
   "terraform-u-for-each-pulapka": {
    "content": "d3eca7d58913740ec6372a5a570e2b2123b78d1d5702a276e06fdfc8934337cd",
@@ -5872,11 +5872,11 @@
   },
   "terraform-v-import-drift": {
    "content": "97833857c96a394ce59be76602ad98ecd90c14bb8ef5966c490b4dfe7162ca28",
-   "rubric": "f82098ddb38ec5cee6c611a6579d7506cff454f36aa0e1d87d6147a4c9a36dc3"
+   "rubric": "0ac5723331198b74676090be515cf6f6f1acfb09a51a9be4964c73cac064ee13"
   },
   "terraform-v-licznik-a-for-each": {
    "content": "d5c228f3c2b98a89766d969b213489578e49c2f5cd13e06ab699e07255edc7e0",
-   "rubric": "b7e6f11e53baff1bf9202112dc41d426addbc50e9ffb4863badb8d4398a10cf5"
+   "rubric": "943ee7c179beb5efc00a7b8e25f7c9bee4c96634d485cc2ee50621ac34ad1e9e"
   },
   "terraform-v-sekret-w-stanie": {
    "content": "2c0cc77cc61cbe9f13c25893f93c082a5c548175dcdf7b95f0aa2ded162fc4aa",
@@ -5896,7 +5896,7 @@
   },
   "tf-plan-review": {
    "content": "b7b76e608baf77773462b5600584d11d400ed20efb56e3335be42fc7f9bd72bb",
-   "rubric": "f6d09712e51e7873beefc3b15740c7f28dfe77416e1b36f34a997558913c0a84"
+   "rubric": "b056bf405a7d406c838ba8ec7fa1528f226b7ab14e2040f6d64f835fc895f136"
   },
   "tf-s3-bucket": {
    "content": "c50d588030a3f411a01e638a2b31b847c0ed7887691f62004b70345547cd7a94",
@@ -6012,11 +6012,11 @@
   },
   "ts-h-type-guard": {
    "content": "06011391a994553f18b72da47853e01dd821b55c0176c31841a903b564eb0539",
-   "rubric": "65ff528da7c62b1b021b382e057d9d25711de42079980cda93b8378a6235736f"
+   "rubric": "95e10fbbaf7b2a7f14523826f347ea3b9016af436ee7b0ca7ab0258252f9c031"
   },
   "ts-h-wyczerpujaca-unia": {
    "content": "b0af06ad9477f1283350832cc49144c9254102bc242e3e8a1a58a906ba92e2c3",
-   "rubric": "474e209e6c7ea62491ca0e58b4d5690c40318f1e0891603e18d65bb7b147e534"
+   "rubric": "b7c771fda4453f7f002a49d7a59e955081ae362b36bb4a6205e5ade6d3ea231a"
   },
   "ts-hooks": {
    "content": "0e329695021a7c70652a357204366adb075fd950ce74a3648a6a4ada07520948",
@@ -6044,7 +6044,7 @@
   },
   "ts-u-wariancja-funkcji": {
    "content": "f39e3708fba62b326c26a59620cbbaf1e25e98f83546aa067788d24795ceb1eb",
-   "rubric": "58675ff5d89882ead5c8373ea46036b325c061c902ccb6a6ed7a62ae5d8b448d"
+   "rubric": "88dc6cce80c2bb16383b06c6964fa3ec6b42c46303d7bbe5677961251733779a"
   },
   "ts-u-wariancja-tablic": {
    "content": "70719dc80a0eb4d06f385a0df74c7ab5f824130b623de0a32eb69c7c50bcb099",
@@ -6060,7 +6060,7 @@
   },
   "ts-v-any-unknown": {
    "content": "1a53220a5538930ab401521ef0e63c1d273c837f99a5b63ca4d80685cdc3dc9b",
-   "rubric": "d4c5b22e0795cc02e5841679492799c22ba7af80c1ae6540eb47b7e4f2db5c32"
+   "rubric": "fe3e0c44614d7e2551929a201e5d96901b9f911ca2f0ed31bede3d44eb14dab7"
   },
   "ts-v-infer-warunkowy": {
    "content": "d11f470b3ef795228add16584fc11c967e4a3630e97ed27558cd29c8b61ce0f9",

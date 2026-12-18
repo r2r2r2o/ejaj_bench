@@ -402,3 +402,5 @@ Rubryki: `localbench/tasks/_internal/core_extension_538_587.py`.
 - Próby kart: 456 testów w `tests/test_core_extension_538_587.py`, w tym próby wykonawcze karty 572 uruchomione w WSL bez pominięć.
 - Pełny przebieg `-m "not toolchain" -n 4 --dist loadscope` (WSL, 1 h 7 min 5 s): 13 461 zaliczonych, 249 pominiętych, 1 xfail i 42 niepowodzenia.
 - Na czystym worktree `99e8129` odtworzono 35 z 42 niepowodzeń. Z pozostałych siedmiu: pięć testów skryptów Bash (`test_minimum_python_313`, `test_shell_python313_fallback`) pada tylko w kopii roboczej, w której pliki `.sh` mają końce linii CRLF (czysty worktree ma LF, a partia nie zmienia żadnego `.sh`); `test_1378` przekroczył limit czasu pod obciążeniem i przeszedł uruchomiony osobno; `test_0430` (F0132) był rzeczywistą regresją karty 555 — rubryka liczyła wzmiankę o TTL jako źródło różnicy wyników. Po poprawce test przechodzi, próby karty uzupełniono o ten przypadek, a manifest zadań się nie zmienił.
+
+Kontynuacja: [karty 588–637](rozszerzenie-core-v1-588-637.md).

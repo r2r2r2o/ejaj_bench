@@ -244,6 +244,9 @@ BLISKIE_DUPLIKATY = {
     "python-h-domyslny-argument": "py-v-domyslny-argument-mutowalny",
     "js-nullish": "edge-falsy-zero",
     "cs-h-struktura-vs-klasa": "cs-h-struct-mutacja",
+    # decyzje autora przy doborze partii 588–637 (reguła 5)
+    "terraform-v-stan-zdalny-blokada": "terraform-h-stan",
+    "azure-h-identity-dostep": "azure-u-managed-identity",
 }
 # dokument partii -> liczba kart na grupę (None: jawne kwoty pierwszej partii), reguła doboru
 PARTIE: tuple[tuple[str, int | None, int], ...] = (
@@ -262,6 +265,7 @@ PARTIE: tuple[tuple[str, int | None, int], ...] = (
     ("rozszerzenie-core-v1-438-487.md", 10, 3),
     ("rozszerzenie-core-v1-488-537.md", 10, 4),
     ("rozszerzenie-core-v1-538-587.md", 10, 5),
+    ("rozszerzenie-core-v1-588-637.md", 10, 5),
 )
 
 Wiersz = dict  # {"key", "domain", "kind", "level"}

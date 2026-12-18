@@ -102,7 +102,7 @@ def _explanation(text):
         key='readiness' if m.group(1).startswith('readiness') else 'liveness'
         concepts.setdefault(key,[]).append(section)
     ready=any(re.search(r'\b(?:ruch\w*|traffic|service|endpoint\w*)\b',s) for s in concepts.get('readiness',[]))
-    live=any(re.search(r'\b(?:restart\w*|restartuje|uruchamia\w*\s+ponownie)\b',s) for s in concepts.get('liveness',[]))
+    live=any(re.search(r'\b(?:restart\w*|restartuje|uruchamia\w*\s+(?:\w+\s+)?ponownie|ponown\w+\s+uruchom\w*)\b',s) for s in concepts.get('liveness',[]))
     # Wzmianka o zanegowanym restarcie gotowości nie jest sprzecznością.
     wrong_ready=any(re.search(r'\b(?:powoduje|wywoluje|uruchamia)\s+restart\w*',s) for s in concepts.get('readiness',[]))
     wrong_live=any(re.search(r'\b(?:jedynie|tylko)\s+(?:odcina|wylacza)\s+ruch',s) for s in concepts.get('liveness',[]))
