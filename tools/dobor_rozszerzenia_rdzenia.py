@@ -31,12 +31,14 @@ Procedura z `docs/rozszerzenie-core-v1-*.md`, zapisana jako kod:
    grupa bierze dalej z `DZIEDZINY_REGULY_4`. Wykonanie nie zmienia rodzaju zadań.
 9. Reguła 5 (od partii 538–587): czwarty poziom `DZIEDZINY_REGULY_5` dla grup,
    którym zabrakło kluczy; Język nie dostaje nowego poziomu.
+10. Reguła 6 (od partii 638–687): piąty poziom `DZIEDZINY_REGULY_6` z dziedzin
+   spoza wcześniejszych poziomów, przypisanych grupom tematycznie.
 
 Narzędzie nie czyta treści odpowiedzi ani ocen: z zapisu bierze tylko metadane
 zakończenia i to, czy odpowiedź istnieje.
 
     python tools/dobor_rozszerzenia_rdzenia.py --sprawdz     # odtwórz partie z PARTIE
-    python tools/dobor_rozszerzenia_rdzenia.py --nastepna 3  # zaproponuj kolejną partię (reguła 5)
+    python tools/dobor_rozszerzenia_rdzenia.py --nastepna 3  # zaproponuj kolejną partię (reguła 6)
 
 Nową partię dopisz do `PARTIE` razem z jej dokumentem; ocenę bliskiego
 duplikatu (decyzja autora) dopisz do `BLISKIE_DUPLIKATY` i opisz w dokumencie.
@@ -111,7 +113,18 @@ DZIEDZINY_REGULY_5 = {
     "Język": (),
     "Struktury": ("docker", "kubernetes", "terraform"),
 }
-REGULA_BIEZACA = 5
+# Piąty poziom dziedzin, zatwierdzony dla partii 638–687: reguła 5 dawała już
+# tylko 24 karty, a pozostałe klucze tekstowe należały do dziedzin spoza
+# wcześniejszych poziomów. Przydział do grup tematyczny (decyzja autora); w
+# obrębie grupy kolejność wynika z liczby pozostałych kluczy (remis: alfabetycznie).
+DZIEDZINY_REGULY_6 = {
+    "Liczby": ("narzedzia", "msbuild", "nuget"),
+    "Logika": ("android", "androidsdk", "vbnet", "cpp", "windbg", "kotlin"),
+    "Język": ("bash", "powershell"),
+    "Struktury": ("mvvm", "winforms", "wpf", "entityframework", "webforms", "orm",
+                  "nhibernate", "wcf", "sqlite"),
+}
+REGULA_BIEZACA = 6
 # klucz pominięty -> karta, której jest bliskim duplikatem (decyzja autora partii)
 BLISKIE_DUPLIKATY = {
     "instr-u-wieloetapowe": "instr-u-lancuch-przeksztalcen",
@@ -247,6 +260,22 @@ BLISKIE_DUPLIKATY = {
     # decyzje autora przy doborze partii 588–637 (reguła 5)
     "terraform-v-stan-zdalny-blokada": "terraform-h-stan",
     "azure-h-identity-dostep": "azure-u-managed-identity",
+    # decyzje autora przy doborze partii 638–687 (reguła 6)
+    "docker-h-env-arg": "docker-v-arg-a-env",
+    "docker-build-cache": "docker-h-warstwy-cache",
+    "docker-h-kopiowanie-a-cache": "docker-h-warstwy-cache",
+    "docker-podstawy": "docker-h-warstwy-cache",
+    "js-async-await": "js-u-microtask-a-makrotask",
+    "js-h-petla-zamkniecie": "js-closure",
+    "gcp-h-klucz-konta-serwisowego": "gcp-h-konto-uslugi-klucz",
+    "azure-pulapka-klucz-w-kodzie": "azure-u-managed-identity",
+    "k8s-pulapka-brak-limits": "k8s-u-requests-a-limits",
+    "kt-u-singleton-stan-globalny": "wzorce-v-singleton-w-testach-rownoleglych",
+    "vb-u-struktura-kopia": "cs-h-struct-mutacja",
+    "bash-h-ifs-i-spacje": "linux-h-null-separator",
+    "windbg-pulapka-symbole": "windbg-v-symbole-prywatne",
+    "ef-u-async-w-petli": "orm-n-plus-one",
+    "msbuild-h-konfiguracja-warunkowa": "msbuild-config",
 }
 # dokument partii -> liczba kart na grupę (None: jawne kwoty pierwszej partii), reguła doboru
 PARTIE: tuple[tuple[str, int | None, int], ...] = (
@@ -266,6 +295,7 @@ PARTIE: tuple[tuple[str, int | None, int], ...] = (
     ("rozszerzenie-core-v1-488-537.md", 10, 4),
     ("rozszerzenie-core-v1-538-587.md", 10, 5),
     ("rozszerzenie-core-v1-588-637.md", 10, 5),
+    ("rozszerzenie-core-v1-638-687.md", 10, 6),
 )
 
 Wiersz = dict  # {"key", "domain", "kind", "level"}
@@ -303,11 +333,11 @@ def poziomy(grupa: str, regula: int = 1) -> list[list[str]]:
     """Kolejne poziomy dziedzin grupy; następny poziom wchodzi po wyczerpaniu poprzedniego.
 
     Reguła 1: malejąco wg kwot pierwszej partii (remis wg listy); reguła 2:
-    `DZIEDZINY_REGULY_2`; reguły 3–5 dodają kolejne poziomy do reguły 2.
+    `DZIEDZINY_REGULY_2`; reguły 3–6 dodają kolejne poziomy do reguły 2.
     """
     if regula >= 2:
         poziomy_dziedzin = (DZIEDZINY_REGULY_2, DZIEDZINY_REGULY_3, DZIEDZINY_REGULY_4,
-                            DZIEDZINY_REGULY_5)
+                            DZIEDZINY_REGULY_5, DZIEDZINY_REGULY_6)
         return [list(dziedziny[grupa]) for dziedziny in poziomy_dziedzin[:regula - 1]]
     return [[d for d, _ in sorted(KWOTY_PIERWSZEJ[grupa], key=lambda para: -para[1])]]
 
@@ -419,7 +449,7 @@ def main() -> int:
     tryb = ap.add_mutually_exclusive_group(required=True)
     tryb.add_argument("--sprawdz", action="store_true", help="odtwórz partie z PARTIE i porównaj z dokumentami")
     tryb.add_argument("--nastepna", type=int, metavar="N", help="zaproponuj partię po N kart na grupę")
-    ap.add_argument("--regula", type=int, choices=(1, 2, 3, 4, 5), default=REGULA_BIEZACA,
+    ap.add_argument("--regula", type=int, choices=(1, 2, 3, 4, 5, 6), default=REGULA_BIEZACA,
                     help=f"reguła doboru dla --nastepna (domyślnie {REGULA_BIEZACA})")
     ap.add_argument("--wyniki", type=pathlib.Path, default=WYNIKI)
     ap.add_argument("--runspec", type=pathlib.Path, default=RUNSPEC)

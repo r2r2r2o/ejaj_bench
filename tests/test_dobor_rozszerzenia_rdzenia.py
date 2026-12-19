@@ -130,3 +130,12 @@ def test_rule_five_adds_fourth_level_only_where_groups_ran_short() -> None:
     pula = [_wiersz(d, d) for d in ("olap", "gcp", "azure")]
     assert wybierz(pula, set(), 3, 4)["Liczby"] == ["olap"]
     assert wybierz(pula, set(), 3, 5)["Liczby"] == ["olap", "gcp", "azure"]
+
+
+def test_rule_six_adds_fifth_level_for_every_group_after_the_fourth() -> None:
+    assert ranking("Liczby", 6)[-3:] == ["narzedzia", "msbuild", "nuget"]
+    assert ranking("Język", 6)[-2:] == ["bash", "powershell"]
+    assert ranking("Liczby", 6)[:-3] == ranking("Liczby", 5)
+    pula = [_wiersz(d, d) for d in ("aws", "narzedzia", "msbuild")]
+    assert wybierz(pula, set(), 3, 5)["Liczby"] == ["aws"]
+    assert wybierz(pula, set(), 3, 6)["Liczby"] == ["aws", "narzedzia", "msbuild"]

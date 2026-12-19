@@ -1,9 +1,9 @@
 {
  "content_hash": "e560daf3e0b079ac52ead25564a502bc2d4c6c4c8440adb78568016d19637286",
  "format": 1,
- "rubric_hash": "678009b704660a2ae6e93f76646e281c54c83e728f6ef22c14917fc8ebb6fc5b",
- "set_hash": "2024892f2cfd78458f23b4c95929d8253d221e426c25b7337421426ae8ca89b8",
- "set_label": "ts-2024892f2cfd",
+ "rubric_hash": "40e52f078737f58d1e5a76b16f7838a38ab7bfd11da85a3c227c9a59056a38f0",
+ "set_hash": "8701b5aee9baa7e2b58c1b167a864cf01347ead57418a56ae0b8399275800c14",
+ "set_label": "ts-8701b5aee9ba",
  "task_count": 1786,
  "tasks": {
   "adv-b-kwadratowe-kolo": {
@@ -272,7 +272,7 @@
   },
   "android-cykl-zycia": {
    "content": "baa12cc7d14dc23eeec3e1ac0384719b064d4e746382e168bea444344ae313c9",
-   "rubric": "b931f7915797419bf78431ac1a9e6a24d36118ca8a410211da1a0c9e17ccdcd8"
+   "rubric": "482339c76c4f141b3aeda5bfd3ad2f4ad6f6780d7eb1707b6788465fa6ab1004"
   },
   "android-h-glowne-watki": {
    "content": "429d468de4fead8c06fc39baaebc69ab323a6cab926ca725708a806584c661a7",
@@ -296,11 +296,11 @@
   },
   "android-pulapka-ui-watku": {
    "content": "83a1c17da007a7eddd4e47a3a97c4d314b0853c69e1ea4a8fa1f684b96e1219b",
-   "rubric": "f513d862f01f8207a9f37cda488feba3df831f7fbbf198013a757f04f62493f6"
+   "rubric": "1942aad839455e2a5732242300c69785291dcf2df6a02d0f2404041906f9eb1e"
   },
   "android-recyclerview": {
    "content": "0fc17dba0c0bfa31d9ab77a4752109ddb506028114380848e631ebbf6e8bf1be",
-   "rubric": "1e4fecfa8428d944e50984e1221951a68215e98d003373eeb89029abccfe8899"
+   "rubric": "0e753deefb9adc2c45963ec70d846ebb59d47fe1157e7a38b986743345ac63f5"
   },
   "android-u-baza-offline-sync": {
    "content": "22ef2ecc065a12b3017dd85e4416338b26b9aff822db1eb376d0a2144be0bd5d",
@@ -356,7 +356,7 @@
   },
   "androidsdk-h-build-wolny": {
    "content": "4b8218d4ba53d73cb632a3aead0cab390adf55a4e1e40822b30a71c9375d5401",
-   "rubric": "3982fb4b9713da032891f22089d75cb78840a70cc82e707ebc3e4e37e2254d3c"
+   "rubric": "9eb253535f481c4ae8bd09e3fbb15ddb383af34f61c51db24c5fd76185e8f5c8"
   },
   "androidsdk-h-test-instrumentalny": {
    "content": "c0ad8c9947d1900743ba007fabe833bcf439c26c599bcbc602b3be9fc8f2693b",
@@ -372,11 +372,11 @@
   },
   "androidsdk-struktura": {
    "content": "ed964b4243afc270ec1ff0b15c6180db30e694c6b3c68d5addf9c46901f7d64f",
-   "rubric": "931284274023f77a2ea92275d9b26b9467fa287166a4389acfb0786b174b9808"
+   "rubric": "0c69d75655f9c7e8c592bc16396f9ad6beaa52840609158f872f54b8f29110f6"
   },
   "androidsdk-u-aktualizacja-sdk": {
    "content": "040fc7722a7dc6778c33ce22eb442ee90a973cbcf61ee2f46b4ab74172c65838",
-   "rubric": "c97228084f51211758ae94631664ee7db5776b8b2c7b92c7a69664ffa30a47a4"
+   "rubric": "678723b6705dc444f3fe02a543d79989429a744f19634a43c88dbe987f756eee"
   },
   "androidsdk-u-cicd-podpis": {
    "content": "0fafd27f38023116819eb805f85c05943b6d6954a52abc941a51c6f2b7e30c21",
@@ -484,7 +484,7 @@
   },
   "asp-ef-migration": {
    "content": "b6af861ba2c49d85d7c05a634bf09841a586a0c05cbfc72692e7960f299e5cbd",
-   "rubric": "b6a55b2b914e928e2732e90a3073dd29d3cea7bfe1cd1ef4396da54a7ae95a85"
+   "rubric": "62524f2daf27d857078f768ccf165c4ac6e428a3734157d9f0465afe74e534c0"
   },
   "asp-middleware": {
    "content": "87e28bbfccc0edf87a1ea3ebdd96f717155be5e7b25c21e2641f2cafb8961e77",
@@ -520,11 +520,11 @@
   },
   "aws-h-region-vs-az": {
    "content": "f1ce601aa3d241f55db5957bafaf18e9df2b7309ec2ba03887c7d70af97c4e20",
-   "rubric": "94a9b38d1eabe5a0cbaa76cbe7c9c1389db6b4fd45c85c3e00cb67064d7031ca"
+   "rubric": "bb90a5ea03505634600f3d0ea20ff89b59c33b0bc3f74e3b790c557e6c8c509c"
   },
   "aws-h-s3-vs-ebs": {
    "content": "e9643e3dad3644fa9ff1f154f9d2bccc4615724317c8bd962ede4ddcabf5e432",
-   "rubric": "848f0290a748a31a54408ee73984d30eccb48f878df843ecc791f79b7e5932ca"
+   "rubric": "a2dbd900bf5876d67b05ed3936c295f2442829d0dc9555fa331eb93bc61911ab"
   },
   "aws-iam-least-privilege": {
    "content": "288eb0b9ec880d7b0c0ff44440aa2a4e5438744d686ec0525c8ce027f880b8ed",
@@ -644,7 +644,7 @@
   },
   "azure-u-migracja-hybrydowa": {
    "content": "013644be649f2604a4106a59ec016e269eadcb651a6529906c34ad6c5c2c5e6b",
-   "rubric": "55522a89266a04ca62a6cd73ab51d34e24f75af97d30a1e556d0478b9eee7e93"
+   "rubric": "f7cfc21e6c7a24ba9b50e74647768284a1096fc88a69a1f902a5f2e23a3ca06f"
   },
   "azure-u-odtwarzanie-po-awarii": {
    "content": "3297b93591d22c4f45eca186877a7ed8da97d294b7be02bf444eba85c81241fd",
@@ -720,7 +720,7 @@
   },
   "bash-u-while-read-podpowloka": {
    "content": "415b9e4ae5c00b9197600c891347dafcbc4b74539a90cef3dd4bc3b7445f845a",
-   "rubric": "923e7dc2da31dc3d8a9352cada762913d3b1d2a2269f4fa66e3c6c7b98bdd7b5"
+   "rubric": "bb074277de12b6de41aebce49ba0ba457c6f30bc4d4624d3837ca0949b0705bf"
   },
   "bash-u-xargs": {
    "content": "68b44bac246a4f48514506bcaff40f47f54d3f3e3fb3a2a3e1ecbf4322da3b12",
@@ -728,7 +728,7 @@
   },
   "bash-v-cytowanie-w-find-exec": {
    "content": "035347cda5b7896c0a065c6e457a63146792a469e685d124f2d7cb17abdc3448",
-   "rubric": "8e32b94e898a20c42e5eefbc6c38e214ea882aebde7742b40a89d0331e89adf6"
+   "rubric": "763913550a4870b8972088df630882b3e5717c5c41e6089f76b4b230ef2fa8a3"
   },
   "bash-v-domyslna-a-pusta-zmienna": {
    "content": "18c218e66e45b71190bbd6760867efb5f503fc5a2f8d5db1acc6cf9d2070954a",
@@ -736,7 +736,7 @@
   },
   "bash-v-pulapka-cd-w-skrypcie": {
    "content": "9865ba55d783d9dda46cd64052b5071cd41491fee3c25af8ae792e398c029eed",
-   "rubric": "07fe371af91176fb55cb33faf363d61f7ca2986d70fe0f29360e5b3a432fa06b"
+   "rubric": "21b618e446d8a1017d49966c075b43ef6b50c34df1824ae9b3fdfa7dd8714145"
   },
   "bash-v-pulapka-trap": {
    "content": "b4289da337da33b5cc86dcf52ae743d11b7de5e7f7465ba21162980c51593275",
@@ -1048,7 +1048,7 @@
   },
   "cpp-h-wirtualny-destruktor": {
    "content": "62f09f26c5f9b59a4bd396245ccff0fb358f1519e97ad3a5a1c9aecaecb479d8",
-   "rubric": "075d88f93a2e928c8a1bcda97c7c3211a96211cfa05743db625cb0f9d2f5c2c4"
+   "rubric": "8341f611bdf5a38ca69fd9721e52b1061cb488d70e82af544461c1fd43e103fa"
   },
   "cpp-hello-str": {
    "content": "51385156acbf849bcf14a525c845b2d51f8d29c4488275bf608222983d382f8e",
@@ -1092,7 +1092,7 @@
   },
   "cpp-v-const-i-wskaznik-do-elementu": {
    "content": "b0e72e2856aa6a82a497b5dbe91826ebb44418fb1c613bd1b02f89f21e9d0f68",
-   "rubric": "66d839940795abafdf175856f23cb4b199f7f6ed416d2bec17d2c84fe370bad0"
+   "rubric": "f047803697ec4ce6856b10a81e7526539f98b39309347e1888346a4a81ed44df"
   },
   "cpp-v-kolejnosc-inicjalizacji-pol": {
    "content": "a4fc9c77cda055d079566d72b6abd3c3f2b171b3a4672a0d67a5da63e4eaf1b5",
@@ -1628,7 +1628,7 @@
   },
   "docker-h-zdrowie-kontenera": {
    "content": "86bef0e3e06be83163f030cf7d2056518faa4171adbe207fea597d26e81d748e",
-   "rubric": "341f9684de95709618ce8f304e97f06e338834e2383a2cb64b27c382212ddd4c"
+   "rubric": "eb1ec549726c80cd57c163a197c668d9e80a8b4408a1b8ad57ca43417b93c3ec"
   },
   "docker-podstawy": {
    "content": "57cef5103995dd8077bf4e6fb8bd0d6479d59ce775d608252a19313204eeeab0",
@@ -1644,7 +1644,7 @@
   },
   "docker-u-multiarch": {
    "content": "b6b59227cc2ee946a9b8c86fa7a837f626d77f65dd28e29bc192faee3b904d44",
-   "rubric": "9eb6be805cea5f05d9759ee7612d93de6825f95a7d84b3de1c55aacec5faa774"
+   "rubric": "c897344a3072dc4041abcc4df0fd95e6b7126649c281342fcecfa7e0f6894f39"
   },
   "docker-u-rozmiar-i-bezpieczenstwo": {
    "content": "1e67cb7a7ad176cbb13eb6d69a7d204c29586e91edab42b5c6daf2f052c7066e",
@@ -1668,7 +1668,7 @@
   },
   "docker-v-siec-kontenerow": {
    "content": "a49ba25da8f36d9847b60a7ecb565c4d0667b5e6b01471b5607c566cc4087fa0",
-   "rubric": "7b985302efd3a03e83a241c5c472ee30f47b895313ca01e065a62bedd62b6086"
+   "rubric": "c8693ea6ce9e7ee080c0716d4593392694be980c46b05695f2d5ce2b48e9cde5"
   },
   "docker-v-user-root": {
    "content": "cdd8a4a54827d85b4ab63864bbe352958d7c3bbadd034430315c140bf065efd8",
@@ -1900,7 +1900,7 @@
   },
   "ef-u-dlugo-zyjacy-kontekst": {
    "content": "ac2834fd2c34f61fb2d0568f9d675f5f624550f8cb2cc11d9c992518ce2e7a96",
-   "rubric": "c4647969b15597b8688d9810df072dfce628cdaaac0f62bb7dfdc1b3f10af359"
+   "rubric": "79552cc7616fffe4da9de1834a8c3ee1267c59d1711481c964d7d50e9a56fcbe"
   },
   "ef-u-konflikt-wspolbieznosci": {
    "content": "e87074c425413ade0dd2281312c1a8dde0d10b983c364179248faeb91ce18250",
@@ -2344,7 +2344,7 @@
   },
   "gcp-v-prywatne-polaczenie": {
    "content": "a49407e483c41d237da95ac2fba500aab2c83990971ea5e6ca69d56c4c75f823",
-   "rubric": "ba8eadeffcd7137d97e4e43ff3eb62bb4d5a48d53b441926f93a154f83a6afee"
+   "rubric": "b6ecdf0f18ce48382722f5802726e41c51d50f56b7ce406907a980a473191e83"
   },
   "gcp-v-replika-stare-dane": {
    "content": "9a2e2001808233f87dc7263a1e7924ccc5b739696c6fbec3f7e42d8bc6f0485b",
@@ -2828,11 +2828,11 @@
   },
   "js-closure": {
    "content": "c301439d9d998d14e8399d354ef4ff1e80b2041546c759fd4b9508375b12a26c",
-   "rubric": "a10a707c4e4ad663d09600d800afb8c161ca10677246b44057757c7c442c99de"
+   "rubric": "93a18414092af45ef5ca46e0e7f7c2fa0227364da856612c67c9146de3de08e0"
   },
   "js-debounce": {
    "content": "87560da8a5110f022f6a90084d26c1cce404d0b2b496f09f43adb116cef9c786",
-   "rubric": "f24e216ce1c543f471f3e2d0ae2d4f80df5c416291fac1b843f56d0bf430fe0a"
+   "rubric": "520cafd182f3785277389a9da06815532e3778bede79500cb894c27c7cc6028e"
   },
   "js-flatten": {
    "content": "bc836bc5010d1c48d1f852cefc5505b46bd7e0f712219d2b09a476dfda6fb991",
@@ -2852,11 +2852,11 @@
   },
   "js-json-clone": {
    "content": "40411b7c70f8629cf97671452bc4fae70515c028a84141dc54162f734c459706",
-   "rubric": "a4ed33fa48558492f84ee6722aba9354bcd5fea8c8dd196d3f17485729b1a718"
+   "rubric": "e4f8ba87433b3a1f09cbfa227c7ad2fb54bea17399ff01d9baa5ab1f219ac39a"
   },
   "js-moduly": {
    "content": "b8a7f74e462ef0f8daa690bc2bf632e9c42ce466e0e71502a939d92e77c5365a",
-   "rubric": "5fb6efce24e93bf3cf361bb10ef28a6aa26f65417d79c6f9ae141d3c379d0407"
+   "rubric": "0b741597ec1af968fb60ca91b2c9488eff8befe545dd85e6c4d1edc4d9f3a537"
   },
   "js-nullish": {
    "content": "4968cc8e4a025707d62213e8409956bde3c26da1a22eb18fae7ff94ee1a21c69",
@@ -3016,7 +3016,7 @@
   },
   "k8s-svc-typ-clusterip": {
    "content": "1ec355440ac5c9f8c31b425b7eec3e89700c9d37a89f7429baa9aa1214b7e361",
-   "rubric": "b912416bba2f6d94163d4a59d22acf06f311f3287ab219a7c79080a05f284abc"
+   "rubric": "5f9a0f6c5ed2ffc47875da1dcbf1d2b97756a6c7070220b1bcbd2f5d68382e5f"
   },
   "k8s-u-dostep-do-sekretow": {
    "content": "71645a2a20f22ef24da2d6e947d93fa83338a84dccdc1dd4ed5ab0cf88b14098",
@@ -3036,7 +3036,7 @@
   },
   "k8s-u-wielosrodowiskowa-konfiguracja": {
    "content": "bb5aff113bebef1a66b5826ae3b8d75ddd969d056d54e33cf8ae30f584a6cef4",
-   "rubric": "4c925432cd3817722a0cdafb6f47a362c33122b3aca49817e4e154612a4f728e"
+   "rubric": "53028139f63880355b96b93d98153e999d8ff8c35bbe14c2dc113f0ffd1daa0a"
   },
   "k8s-v-konfiguracja-w-obrazie": {
    "content": "57ef65eda52032e2f137618f6b6fee41558bce67d4ce11c6ef1089fac51988af",
@@ -3216,7 +3216,7 @@
   },
   "kt-u-synchronized-a-korutyny": {
    "content": "219e4e0ebe9d1d621cb927e14c87e20a1311a3560f5185ba710281390df15ebd",
-   "rubric": "a0eb617a4635787d15bce83cffd242a58d9bf86c69e82b913fe4b769fec5a0a4"
+   "rubric": "d8e12a6deae878774cf8d9f1cf5f82858f88ad6c754d7dd682fd12e8f057eaed"
   },
   "kt-v-dane-rownosc": {
    "content": "d11ded11f18855a3e41887afc6de357715c6c8dd7d884d01d0cdb2a7f444a087",
@@ -4152,11 +4152,11 @@
   },
   "msbuild-config": {
    "content": "d86ebd5b6a3035718bf135021763f671e10ed8b8910a5596cc183009c02327e1",
-   "rubric": "b261bb9490d59283dc20e588dfb06c0a6c974dca510d3905c43a9589348a1bd1"
+   "rubric": "ce7ff6f26c3d3ffccad6304e4aade6df9666baceced4f19b5103730328af7f98"
   },
   "msbuild-csproj": {
    "content": "9d93f294d5d167324406860aecefb8a32c780a965929222e9df5d3caec5d6759",
-   "rubric": "ebeada7d5771e82037f831c0f85485a5e242de8066c3ab421fc43558bc3cc07f"
+   "rubric": "e6ba104912bfe041aac9b4d9eda5b6a37d12e2aa1fc7f2850bac9177244743a1"
   },
   "msbuild-directory-build": {
    "content": "51e2628512e931a1ff25e534a65081d79e44e0ed57da738e55454c77a685873a",
@@ -4188,7 +4188,7 @@
   },
   "msbuild-pulapka-copy": {
    "content": "340d2115b62a545b5aca8a6041e1c23dd1595e04e1a5ecd5213577373799bc80",
-   "rubric": "a385fa6d6d779cf489a61207543e2344c2f5243b317e7c944b93dae31feaf7cc"
+   "rubric": "6a7c37dcdb7c744726c5a1afbdefbb12e68386ceae0e12656bf3c079b558dcea"
   },
   "msbuild-target": {
    "content": "b62510843d4c0f0ebba169d5facd37f51c907109a06971af05af6c1a74826120",
@@ -4248,7 +4248,7 @@
   },
   "mvvm-h-wlasciwosc-wyliczana": {
    "content": "1bd167a25bc71fc23c81ec27e3f484cc7b1516cb1412427276620355a17b0652",
-   "rubric": "10d51e2a7f3f7655885406579c20111a6c1e40c88a703ef21b0758635ba2b966"
+   "rubric": "81f23985f619a57caf91dc6cc4641e850584ff0e556a67793263e2a6982e98fb"
   },
   "mvvm-inotify": {
    "content": "839e1dc8466f1a72ecad4d304efe9664b6916c7628e7d2cd6a27aaf21021d58a",
@@ -4392,7 +4392,7 @@
   },
   "nuget-pakowanie": {
    "content": "538a2bf8bb669d58167ed0c8b59068cff513b73a70df99f92b399c186dcc10a9",
-   "rubric": "7860fcb979f9e80afd793db1740749a3f69cfb90548a16e9c507e025a14099e8"
+   "rubric": "bcc62a45b0830f32a9f593859a4bcda0c275906b05643662c951f190bfda0728"
   },
   "nuget-pulapka-central-version": {
    "content": "dd7f6c613ae87711b1e6faeaa19cfda5715a79a4d029e588393293512d05fdbb",
@@ -4400,7 +4400,7 @@
   },
   "nuget-restore": {
    "content": "ed73d61cda3d7ee7776bb13970f68afb1f97149fde2c6e06d57e9ec0933169a5",
-   "rubric": "7850696d70184be06cfe3d8cf6f0a107981a910fb32a37452771e164225e9ae0"
+   "rubric": "8df479cd070069251a0ad3be6a4547b060dc4a120e99791dc68b2ccc08d5ac80"
   },
   "nuget-u-analiza-zuzycia": {
    "content": "ca5e7a4cfe035961f4855a20e87a48cf644ca4e3889f50c3ef99180829bebb71",
@@ -4440,7 +4440,7 @@
   },
   "nuget-v-wersjonowanie-semantyczne": {
    "content": "5b5eacaf47a8ee0ac8323099781e9f7d529ae6535ee9e70482819293024ac49f",
-   "rubric": "b78da2ccf635ccf52979528cee4eb7dbc8ba7710f1d36fd8ca730f81d11f2af9"
+   "rubric": "894ff7bca2792b3eee2e41fc534ce57e003dce325a5b19f6766ab757d612803a"
   },
   "nuget-wersjonowanie": {
    "content": "f36c2519bbdc63e3240a406f331f366b20b7773277ba5878e15245ef374a4be2",
@@ -4532,7 +4532,7 @@
   },
   "orm-n-plus-one": {
    "content": "36e2a8a3f2e334a49121f9bdadbfc7e1c2a4fc97cec63ffe5d8f58847816b2ae",
-   "rubric": "ab6f9a537c79e6e99ba57b5395e1a330bf7e38420df9982caec7fb6c7cc3499a"
+   "rubric": "f1f0b3d65bd3499770bb7f87e27d9ea1e4c016e452e59c709409b82128c5e196"
   },
   "orm-podstawy": {
    "content": "66d162d795968bd888a8f4cb0f4ff8ba6098b40a5f3bd67a5394a0bc596c59db",
@@ -4856,7 +4856,7 @@
   },
   "powershell-h-pipeline-a-zmienna": {
    "content": "f887b7a18723aa66b746d63bd2e6e0e54b43050ff7ef2a8bcd3293263236089a",
-   "rubric": "0d1f9e6670cbfd33d9f2c2579d38e2a56402667886b2856c30886145c37295e9"
+   "rubric": "55fdcee40ec05e115c6d90c592563fc4fa6c9f1dd5d1eac419d7742f43a152e5"
   },
   "prawd-h-co-najmniej-jedno": {
    "content": "ae3db14c654dd673bde78d302a3b7eafd7560a54b1120128a510ae031606328e",
@@ -5144,7 +5144,7 @@
   },
   "ps-blad-terminating": {
    "content": "7564b7023a556ba8fedb32c2c3e37ce84d80eff3b912442b9367dfd1cfe064f6",
-   "rubric": "ba5924f7d6ceefc56851d5953070d8f8f8f33425ad148c864822e4b404772eec"
+   "rubric": "5f3d3d158da0efc3a3379619e90f09fe5b585bb6553df21f30fefe654f2e94cc"
   },
   "ps-filtrowanie-obiektow": {
    "content": "b0a1e1e1e764a1221cae35cfff08ab1fb67ef72566122165ee358e4f003bf9ad",
@@ -5184,7 +5184,7 @@
   },
   "ps-u-moduly-wspoldzielone": {
    "content": "5ee9cfcfedfa35374f37c875ab67803b935cbcd8797743676c0b84fe29850df1",
-   "rubric": "af9cef8dbfd2843a861a991c8e9ffa121b2e4470ae70ed48e51963b67915c955"
+   "rubric": "7860554c4b14c25b400b969051c96985d5c6b61bc8dde568bbf20856f835bbf0"
   },
   "ps-u-obsluga-sytuacji-awaryjnej": {
    "content": "a57e897900b0d52e5cbece99cf306271f644682930bf2dc732733e37c5523b0d",
@@ -5220,7 +5220,7 @@
   },
   "pwsh-pliki": {
    "content": "5000259943386acddc20fb342ac5ca93be6b775de0cf476182376b2227875e22",
-   "rubric": "a0d6fd5899210e9588b9c5684b276e84b8d463e604db12391204a29563a1a536"
+   "rubric": "c64eb47574904d3bf520a58567a837db45a06c12279c199431bbf7d0c4eabd6b"
   },
   "pwsh-procesy": {
    "content": "77d63730c00283380f136f472bd7aeea5f71bff673c91797b96de4abd5f18904",
@@ -5860,7 +5860,7 @@
   },
   "terraform-u-modul-a-stan": {
    "content": "f90694c7c2691c42677253fb3bf87ec5bd501f2f9fb42ed37d33a53050142201",
-   "rubric": "d4aefd59c8c01a6044075be9febbf19d42a5cb71d856a391f2f5f1b23a15b9f7"
+   "rubric": "78869294f259d218a4996db4fff91d3ec43ac5fd82b1dd565c4187fec88f01cc"
   },
   "terraform-u-srodowiska-jeden-kod": {
    "content": "9559b2b52f3d525ccc75f32c93fb4ebe1f27873fad7462407cd9e68adab9be7f",
@@ -5936,7 +5936,7 @@
   },
   "tool-kubectl": {
    "content": "d25fd52a0e7fec9c10c03e1106fcac811b9299d4a4a125bca6f65cec21ff3f28",
-   "rubric": "a6a60b3e4884b75309cf03db538e293407404bb156d85f5bff36c8cb6a1c6324"
+   "rubric": "370c2b72fd13fc3da5d4024de9aae61d8fe96ad442b6ded8dbde3e5bd6c5418c"
   },
   "tool-ssh-klucze": {
    "content": "d8007423cbb7d6723faecfd9f04ebb44c3118dd54be9aae4c6337879a57bf278",
@@ -5964,7 +5964,7 @@
   },
   "tool-u-tar-przyrostowy": {
    "content": "73d1ae2a1d0aa0ba61317663719b1469df1a5eba56327ccab874128b7e665d65",
-   "rubric": "0ac998ebc46a3196a1409134b5e934cc4944b8cb810a808032511e0fefef8509"
+   "rubric": "2a264c6f41f58674ddcf782005a0f874299dc6a127015687b828c9f8d9943652"
   },
   "tool-u-umask-wspoldzielenie": {
    "content": "f7d394af35ad5b0e171281fbf366f24497bdf12a42589206b737e36e78e0e026",
@@ -5972,7 +5972,7 @@
   },
   "tool-umask": {
    "content": "475a430313ae6211a0bb6b3f3306513864b98906cf827703b88200a6fdf4891e",
-   "rubric": "1fd312c2de906185c6799b5fdc6cd91dbd3f655fb25789836baadabbe1ef52cc"
+   "rubric": "f7478387abf895051362221270c0bd24bb06ecee25e77c7045cefa20f60c0106"
   },
   "tool-v-curl-diagnostyka": {
    "content": "427761e7ef6389b62112bff17ae83a5753319a5715fc20c5e9f5c0dc156a2321",
@@ -6244,7 +6244,7 @@
   },
   "vb-procedury-zdarzenia": {
    "content": "96a768bd8f3824849586f3e1da7bc7b689b062f50a711306f82e901b14656e89",
-   "rubric": "216199e6abc9c1f78e428bded0533ffb11d4a41cd803bf9151ec4f20c1e72702"
+   "rubric": "da85df500b7791faa47f4713010ba75e289d01e45862986e993ce8f3e062421c"
   },
   "vb-pulapka-on-error": {
    "content": "f40835a5be19cabf60e559eaac582b2f97ab0ed49b4df15dc51487a02d6476cc",
@@ -6268,7 +6268,7 @@
   },
   "vb-u-watki-a-forma": {
    "content": "00354e80ca53955acce365b9e43895947d3dd41fbb618f900abb6d722e382e66",
-   "rubric": "8248811d1267d9700be28b7ecfbc1e00cd6bd5d9a46c678fac2601c3f1950e6c"
+   "rubric": "93e51e397be72f55c6564b28b2d57f18ab11f2b6f52373c6d7156ddb86e5dc59"
   },
   "vb-v-async-sub": {
    "content": "4c463aad43c2a3a39c798f094b8e08f0022c69a32a750882c29e75c623a74d44",
@@ -6528,7 +6528,7 @@
   },
   "webforms-viewstate": {
    "content": "d37d163333e4530a551b0d7c26aa76fd8926972fa005e22869c929a9fdc14045",
-   "rubric": "0fa888640d9a661f0986a736b1d9df755244c63ba000653e88c7783c8e4b0fc1"
+   "rubric": "072951d825f013fb00dba78138d22e8db9b4dfc6150077287c8ed7a2dab8868c"
   },
   "wektory-h-rzut-a-dlugosc": {
    "content": "b9bc18c0861871340b0c9246b052550849a8729aad01851767c932d63d40642c",
@@ -6656,7 +6656,7 @@
   },
   "windbg-u-heap-nie-usunieta": {
    "content": "b3b5dae69f90e1aa6c32647cce4477b7584cc0b3dc0560d096d0c24b00d3f03b",
-   "rubric": "c759e82ee0d99cd167c7ea82127932a6f051e0f8cb187f622a417d40e0a3ec4e"
+   "rubric": "f9ab25973372c4cfe9c2aeb159dfcbb13646675b077b788ccb2bb26e1e8df809"
   },
   "windbg-u-produkcja-bez-debuggera": {
    "content": "4ba1747817caffde07052af216a079ee2b846c7c33fa3e96725987ca50ee5e8f",
@@ -6688,7 +6688,7 @@
   },
   "windbg-v-symbole-prywatne": {
    "content": "afaf220461c49fd828a02ad61a01e9b42d020c612d4b5971078cd183e1041e92",
-   "rubric": "0ad44107c3ae25a841f9e679c77959e2a4f167ac206c4473ded0ca23ad1c31d2"
+   "rubric": "d21442cd9c7dbd58464102f8c1abf3064c483438988611e59c4263ee874113a2"
   },
   "winforms-h-cross-thread": {
    "content": "9e72478949f548c4c6c203aea6600c59d8e737fd48d69fd3a89cb1bd48204f52",
@@ -6720,7 +6720,7 @@
   },
   "winforms-u-doublebuffer": {
    "content": "c1b4fab883cd0fc2c861c24408928f09c6527f5dd9cecb507eb9e9ebe4287c22",
-   "rubric": "453156ed44f2917b0f608e5893458ba36205c48f4ca108fa67b0600efe2b3e75"
+   "rubric": "d97f0f368697a8d7855258ab529e95bbba05f1e0b8cd60aa41a63c1e41d0e51b"
   },
   "winforms-u-forma-blokuje": {
    "content": "3204c224add21341606523a416fe001faa431e89a14cd45a4def31c6b7444849",
@@ -6892,7 +6892,7 @@
   },
   "wpf-v-styl-i-zasoby": {
    "content": "12b38f201cc58f6cf6ecdc6a90565c74865bb1798ecf4c087a23789fbdc1fb67",
-   "rubric": "eb202bc0ad9a1c03b3f6e065358b38ca17e74ea7d141abbc328b60cf0d9ce26c"
+   "rubric": "18faaca3613d824991e576aee5592c7aa645535f4540a2362e90205fea941c9e"
   },
   "wpf-v-watki-i-ui": {
    "content": "8b8a1110630cf3d96ea9bd62e6a2322b29b773ca1c63f613b4abb723f2178593",

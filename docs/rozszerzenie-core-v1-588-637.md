@@ -394,3 +394,4 @@ Rubryki: `localbench/tasks/_internal/core_extension_588_637.py`.
 - **Błąd:** stary grader wymagał fraz „nie zmniejsza obrazu”/„zasłania” i „jednej instrukcji”: poprawne warianty dostały 0,75 i 0,5, poprawna odpowiedź Qwen 0,5, a lista słów kluczowych 1.
 - **Zmiana i dowód:** warstwy wymagają sumy lub zawartości warstw i zachowania plików między warstwami; źródła liczone jako kategorie; „czyszczenie w tej samej instrukcji nie działa” i stały koszt instrukcji zerują odpowiedź. Przeszło 11 prób karty i regresje z 2 plików (`test_0773`, `test_1129`). Qwen: 0,5 → 1.
 
+Kontynuacja: [karty 638–687](rozszerzenie-core-v1-638-687.md).
