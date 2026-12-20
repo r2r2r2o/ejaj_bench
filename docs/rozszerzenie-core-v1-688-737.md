@@ -443,3 +443,5 @@ Wynik po naprawie:
 - Kontrakty: 1786 zadań bez rozjazdów z runspec; `tools/v3_migracja.py --check` `zgodny`; `tools/v3_audyt.py` 5/5 bez błędów; `tools/rdzen_lista.py --check` 74 kandydatów, 0 przyjęć (etykieta zestawu `ts-c06f33b84353`); dobór — 18 partii `zgodna`.
 - Pełny przebieg w kopii roboczej (`/mnt/c`): 15 049 zaliczonych, 15 porażek, 249 pominiętych, 1 xfail (63 min); 14 porażek to CRLF w `.sh` (5) i limity czasu na `/mnt/c` (9), piętnasta to opisany wyścig `test_0727`.
 - Pełny przebieg na natywnym systemie plików WSL (`~/ejaj-wt` = `ac3f23a` + bieżące zmiany): **15 064 zaliczonych, 0 porażek**, 249 pominiętych, 1 xfail (34 min).
+
+Kontynuacja: [karty 738–764](rozszerzenie-core-v1-738-764.md).

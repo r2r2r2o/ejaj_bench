@@ -30,5 +30,7 @@ OLD_REFERENCE = (
 
 
 def test_old_reference_loses_reader_group():
-    assert _evaluate(get_task(KEY), OLD_REFERENCE)[0] == 0.83
+    # Karta 755 (partia 738–764): mechanizm ½ + dwie poprawki po stronie czytającego ¼ + ¼, minus ¼ za radę
+    # „ExecuteUpdate w osobnym kontekście” (kontekst pisarza nie odświeża śledzonych encji czytelnika).
+    assert _evaluate(get_task(KEY), OLD_REFERENCE)[0] == 0.75
 

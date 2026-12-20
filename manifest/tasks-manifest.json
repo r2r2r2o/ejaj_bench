@@ -1,9 +1,9 @@
 {
  "content_hash": "a39cffed213fb931f2f5a166b3570043a1521a3aff1b355dd8d5498f6613b831",
  "format": 1,
- "rubric_hash": "1478efa30c2bded1244023758ba8beba07135d912541b336e3eb77bd708f0728",
- "set_hash": "c06f33b8435306e1fb1d9225b849267cef1f4666de9f2cf6cc0ea05c2d73ba33",
- "set_label": "ts-c06f33b84353",
+ "rubric_hash": "3d6c213bada7060779b39557f30b492922e338b37fdd10668bc305b184e32252",
+ "set_hash": "f4e7d8dabd89f8c4ceb27c2fe5feedb63702af3ea01d44bf8f426af0e1b8925e",
+ "set_label": "ts-f4e7d8dabd89",
  "task_count": 1786,
  "tasks": {
   "adv-b-kwadratowe-kolo": {
@@ -1872,7 +1872,7 @@
   },
   "ef-h-kolumna-not-null-w-migracji": {
    "content": "42430607b2d826534aac009eb47975d2390fb5f9a8be34f6adbaccdef050de9a",
-   "rubric": "aa5c0ba47921881333f99464465e245556edbb5b3b542de58963a5a03d33d43c"
+   "rubric": "c3e5f260276d9264adc80a8519b4c28d61dcbbc0af26fa4085b84569a5875b3f"
   },
   "ef-h-zmiana-sledzenia": {
    "content": "558a4b132bcafae8029bb53a5daec42a43722b4dcfd450e2829bec5cf4a9caa3",
@@ -1880,11 +1880,11 @@
   },
   "ef-migracje": {
    "content": "1eb2dd016ec3f4eb5b53b645423ad0bd1799c59c128b171d4ed409898ea3e885",
-   "rubric": "7a3af42d0326f4084c1ecd231fbfec5b4c292f290e23dcb25ef00d0f5366ba45"
+   "rubric": "43188e2668bd58a62db14b3357b3924baa186881bcdafa7e4c22d10d6d3528ad"
   },
   "ef-podstawy": {
    "content": "46125a59dedab317fb7870020f70d44c5d17179776eb942cff36eca8d80a695b",
-   "rubric": "2d59b248afa83c027276877018b7e7417aabc43e382ddc8763ab38e016db33bb"
+   "rubric": "b70cfa06a5d9e6f242efe17bee0c9d11fef064a990a5dd18f3d35bef2594fcd3"
   },
   "ef-pulapka-lazy-loading": {
    "content": "c1a25c0e2cb9f537979a12b48f3e2e5dac96614d08a05fc89427f8ccc6befcb3",
@@ -1916,7 +1916,7 @@
   },
   "ef-v-executeupdate-i-tracker": {
    "content": "96d2ca5f04637076254b92140453f57b258d937ba381a1ca05a4509a58f7ace8",
-   "rubric": "97cf3e616ecaebae294d2e49f322963fb60e919b6329befa4d3ff6210b3e75ec"
+   "rubric": "5fe84891cdbbfefcb0f35e724b30fbecd46f560723e5edf4bde21a2b89ad0b31"
   },
   "ef-v-include-i-filtrowanie-nawigacji": {
    "content": "a7931ab55ccf664507e0c856167c1401b77d7d0414746ba2ba4a170a43024c83",
@@ -4240,7 +4240,7 @@
   },
   "mvvm-h-komenda-a-stan": {
    "content": "6054b8d808c1d74c5848e0121b495577509a13e4abed11e2b2ae781db1d6d690",
-   "rubric": "5c0255ea20a8310bd83f45183b81bb5b6d7c958285d7d408a62237fe6b1c3cdc"
+   "rubric": "db1e216a2df292aa34de86238eabbafce76ecb4097aa7de0f8139d6aa4716969"
   },
   "mvvm-h-powiadomienie-brak": {
    "content": "e18f98262f47746f5446ce25340ecac3ffdfa192e62d8b34fe7cdb536908c057",
@@ -4260,7 +4260,7 @@
   },
   "mvvm-pulapka-logika-w-codebehind": {
    "content": "e7cd9c518b748f1e191613814e2dad7532360fb222dc1eaad28fbbc8a829cbe8",
-   "rubric": "ce3e06802d46a1cbd70a0c1c759945ad212899d707dcd2367c8c7fabc30fa7bc"
+   "rubric": "961e016cac011aae31794a3c3b66958cd26ac91bf089869d85ea184903659978"
   },
   "mvvm-u-cykl-zycia-modelu": {
    "content": "16876d41dbd5f51608813d0f2c93e7ae2e09f202fc1f756dd9ecfcdc0f6eaee3",
@@ -4268,7 +4268,7 @@
   },
   "mvvm-u-dwukierunkowe-wiazanie": {
    "content": "07dd2807dc22fced791e576169024c81eac4b6e6ce5f9248db81193f729a9666",
-   "rubric": "079a787fc56746ec78c662a30cd2d2acbcc52a879821f87293324f41f69e5782"
+   "rubric": "f0da97424b193691f907b82bd61bc1b1730591823c635959863f45526cb56263"
   },
   "mvvm-u-stan-wielu-ekranow": {
    "content": "ebb40abff101bbdeecacfad9c80990eac62e5f7badea7595c4a8f88f30aae8e8",
@@ -4280,11 +4280,11 @@
   },
   "mvvm-u-walidacja-async": {
    "content": "d61f8b940f554506b1d464ff537ea3199b3e1e25a54205e52469fce90fb6d4b8",
-   "rubric": "d35422f3398892f14f83903c00cd749aa7c371339c42a7d648fa6083f6d655da"
+   "rubric": "09df6aa81df47c2693f4d1522adba2f8fb2855225fb15e98eedb6b89ff36d2fe"
   },
   "mvvm-v-komunikacja-okien": {
    "content": "e245a771e0e89ee7030c2f844900daf4d754fb55e6216f0fc793fba08dd267f6",
-   "rubric": "0454bc58ffb8c9282e3024a6e1ca94bbb2825b2c39756484e42c984188170845"
+   "rubric": "21144aa4da0587ba86a6e814f438007fbecef095107a76e799bc7777b95e332c"
   },
   "mvvm-v-konwersja-wartosci": {
    "content": "611e2776902d4a044981bda72e3e91a41967c08c0bd9a49eabcb02a20301b624",
@@ -4328,7 +4328,7 @@
   },
   "nh-pulapka-session-lifecycle": {
    "content": "d5f6da1faadd403c44f34aced43e8b98276390b727942883142365220079e3a8",
-   "rubric": "01376a3b0d0e154e65254b0b3d318995f353efb381090ea3f27bf580c315e59d"
+   "rubric": "40e81ad008d730bac97fbc5be01b101c659ae397bc793fb586a034bb3b565cbd"
   },
   "nh-u-bufor-i-transakcje": {
    "content": "0583741d6924e244e1b3878000a39353bc43465ff0f931d379bc5bb845cb7db4",
@@ -4536,7 +4536,7 @@
   },
   "orm-podstawy": {
    "content": "66d162d795968bd888a8f4cb0f4ff8ba6098b40a5f3bd67a5394a0bc596c59db",
-   "rubric": "7321d4edec1d885165806ee3a633e683db7653bb980d826116da1e6dd2b83382"
+   "rubric": "9db224f58dc41bc12bc12e77d1101d9eb103bfd7bb79072d29f8afe276529325"
   },
   "orm-pulapka-identity-map": {
    "content": "e4847f55590c88364af17bf81ec96a5449013067f410fdf916629cab375a9420",
@@ -4556,7 +4556,7 @@
   },
   "orm-u-warstwy-a-model": {
    "content": "204f9c3d95804821a17047ba1d4d6eba64a62af586176ffc749ecbff8260f8f9",
-   "rubric": "e632dbc15e4a0d7ce0d45dab208a811f49ba4c15531390aa1e83d0f32706c2ac"
+   "rubric": "277ee6ece7da8c19cb7d128539302b33d61067fb86c7214ed4f3a721a873a23f"
   },
   "orm-u-wspolbieznosc-optymistyczna": {
    "content": "09b4c5691013cb0bceb6bd926169d7aad36179006c7b30c3b9954f702aec5a8a",
@@ -6404,7 +6404,7 @@
   },
   "wcf-h-kontrakt-wiadomosci": {
    "content": "bc281d16a6472556137123387c15751c6a7b438ae020ba14f0a49784e41af0e9",
-   "rubric": "99c67b797223b39e051fb2b817363384185be5ce5f3f7f58cd98e3002ff54fb7"
+   "rubric": "9c2ccc522f9bdff193ceb08b42c9b199ce1e5c221506ac272209a8d7d2ffe374"
   },
   "wcf-h-serializacja-typy": {
    "content": "c3bcaacd390cd9f334fccc4b34c080d24aec4d0c74f9d1aef582c8b7d3037a12",
@@ -6464,7 +6464,7 @@
   },
   "webforms-cykl-zycia": {
    "content": "4d42dd8d4bf6c6f3016feaac58d32fdbaf596e975b9b04ed4fcee685a01bea4e",
-   "rubric": "65fbd8e2205f913146fda026b0ff435cceb428d567c96ccd64764532fd45606c"
+   "rubric": "189c9d1bff18d38b7251997f85995e3db654209b385fd54e4e63bee4811afc93"
   },
   "webforms-h-przycisk-wielokrotny": {
    "content": "b9cf9f47506a16c5fe3549fa4a81ca1abc53a3ea05ff129b1ad26e44eecf5332",
@@ -6480,7 +6480,7 @@
   },
   "webforms-h-viewstate-wielokrotnosc": {
    "content": "bf66d9b0ec8a584b700172b87d6a7ab62f8933858cb7625fc1f2b597d867e279",
-   "rubric": "0f60a14d0a2a782596b5de79a79b7afaafa3bbef5f56554998f333bc520d4889"
+   "rubric": "6ec0ed4ef9396f9e68c246e8b865935be5d39e03c2b9fd753031ec755b49fe45"
   },
   "webforms-pulapka-isenpostback": {
    "content": "008bd1ae905ab17ef39ba0d05e3e904e3455bdf5f2cb9bb061002d4760804570",
@@ -6500,11 +6500,11 @@
   },
   "webforms-u-sesja-a-postać": {
    "content": "bcdd709ea87f8222400d73b95b6212b7dd4745a75076b2f19190047f9258c5af",
-   "rubric": "e5e02f1ea44ec9b1073a0e603f59221995a88de52819f33e03825dd27f6f8eaf"
+   "rubric": "4587a834ffb6cb57da395d0e8e26672f8f98b6056e256ab38c565d210868d7f9"
   },
   "webforms-u-wydajnosc-strony": {
    "content": "7ee8414728ac439b7f0fc1679bd734bf1be1064da779dd7b8d1720133e596d32",
-   "rubric": "f6354b7f0fa23f5613f286f1703ecf8df77c3ea11a388fa4f6334ac32a32c8ba"
+   "rubric": "03342c7bf201e9d1bb55e5c2adaaa9599f0c66ca7eca4292cd82a3741028d3b2"
   },
   "webforms-v-ajax-odswiezanie": {
    "content": "e2143f10d97a9e49d9c1a1370d1e0b9e5736b3c2b682f0470a3d2586cf59959a",
@@ -6696,7 +6696,7 @@
   },
   "winforms-h-errorprovider": {
    "content": "7cd18540e1c0ffbb05ae79b4361349986dfed735db244295e4916edea8dd9a41",
-   "rubric": "0ceca77efdbc8bfefa9876cb61afde75dc7aa55e7a069cd734be2b0750d188b4"
+   "rubric": "44a206f5c7834831e72d3dff6a4e8e897e32a4484c532168a0ae5365ffae5c92"
   },
   "winforms-h-invoke-a-async": {
    "content": "cd172bfafa1583f110c449fff17aa01522660de8b5fe2a12035f96db5a4d51c6",
@@ -6712,11 +6712,11 @@
   },
   "winforms-modalny": {
    "content": "2c4aaec828aa6e7283691d164be2c8b66e1b167a91aa902314982615c501791c",
-   "rubric": "b21fe35159042a972563c91ee58d000d000a6002bb9c7b8b4254b2dbb118fc21"
+   "rubric": "fe51bda76cfe02f96e890ea4049dfb7e4ca499e416cc1cd0a2b42a372cf78290"
   },
   "winforms-u-doevents": {
    "content": "1107aab68a9f899a6c0fb0c17a660212a83d6e117aac64f1228075524afd4ab0",
-   "rubric": "6b870468b48b4db99ab7611b73b041dfea5bfe2b4d62b95217ab7a83e2fc588b"
+   "rubric": "afa55faa8a4359135632abc473e4f9ce81e410ca0b4f0940dc0d6db79246b936"
   },
   "winforms-u-doublebuffer": {
    "content": "c1b4fab883cd0fc2c861c24408928f09c6527f5dd9cecb507eb9e9ebe4287c22",
@@ -6724,11 +6724,11 @@
   },
   "winforms-u-forma-blokuje": {
    "content": "3204c224add21341606523a416fe001faa431e89a14cd45a4def31c6b7444849",
-   "rubric": "562f38d9349cb38296e8306359277a1a2c33f9b12748b810d1ec39433a3e718c"
+   "rubric": "dfa8569587c41c4145d72c6b9fa6be72969104ce61202b90d3adc78ef2af8220"
   },
   "winforms-u-layout-dpi": {
    "content": "81a36e78948bd7affd501ada5e40c37164279e78087375a4a236070a10401050",
-   "rubric": "3e7e8b60137a76d9b2be855eb64b855be7c02925b634d160fd76724b494a3b2a"
+   "rubric": "e7e9376f3afb3aa4e24834e57d061ae55287a5bb8b65fb01a7b0d069dc773343"
   },
   "winforms-u-timer-reentrancy": {
    "content": "85871d4933fe6c7148b693815e96187b9e369d93f07a9b98e5229fa0442c5517",
@@ -6756,7 +6756,7 @@
   },
   "winforms-watki-ui": {
    "content": "236bd43f9da6c451f1907d3f150f34973819d2124805befa0d846a0ec6fc18dc",
-   "rubric": "00993ff2680f2c40b32eedb1ef529b0f9adb8e367d956e8cb0b763b44ded3b1e"
+   "rubric": "c3ac8b3984c00e1a8918ce94237917d01138df1c6766013a99495afb30d1a049"
   },
   "winforms-zdarzenie-click": {
    "content": "9734123410d534e8b3926f782dd269b34f7fb4aa6e7767980a9d3cdbbb5a6462",
@@ -6832,11 +6832,11 @@
   },
   "wpf-binding": {
    "content": "764b6c22d9c0abc62e75f39e30597247f43eb7f332e48b65e7e402b6091215c5",
-   "rubric": "16a3cc652eabb526482db608862169693436c3f6aeda8bf051107ca6b080a81a"
+   "rubric": "c7cc44476f46df7ef9f251c08d364f4e5aa8e1e136b46c39d84f137c667ff5e3"
   },
   "wpf-datacontext": {
    "content": "815321297dc4f153b4885a48a3d51f0899c63326d303fe7e492759d891a885c8",
-   "rubric": "1f28c3c74b619fe04e5e6da30fcc583ae9700ff689451d604209230e463f4909"
+   "rubric": "421458831a5a901010ec0e2d394621740d8e8db9467a41e5b2dcfc7d90c230be"
   },
   "wpf-h-binding-null": {
    "content": "b56d9872ba9df9c1bbdea36578f44dab4b3b99e53a81bb37369a7a4a68ffa744",
@@ -6852,7 +6852,7 @@
   },
   "wpf-h-tryb-wiazania": {
    "content": "939cfc7f7d55fbeb13b801c9748ccd36c97a5c2ea31c62c1d679a85d0d7f894a",
-   "rubric": "6a274637710440823e352f794b5f37e2116a892053d7a1177e573f8c3a2d0e02"
+   "rubric": "be958215abc78e1d58ccc7036efdc127a335dc4174496d4d7f4718b30d9bd360"
   },
   "wpf-pulapka-mvvm-brak-powiadomien": {
    "content": "0af742f72ca2a74223a86e6ba649aa9b9db24efbda22a7a6387cb0c2bb81cc75",
@@ -6860,7 +6860,7 @@
   },
   "wpf-u-dostepnosc-i-ux": {
    "content": "b4a61f0e68cf5a969c89aa52b70fac036816bcc232f80c3bb72608cafcd11155",
-   "rubric": "03aa462800c06fb20f668434bba2f5472831b121c60b16818a4ae7cddff76f98"
+   "rubric": "3efd2444ad9f614e502e8a3e7435dda6b5ba1b6dfc3f6770f6ff1ca3defcd329"
   },
   "wpf-u-kolekcja-a-widok": {
    "content": "4be665d85de4baf0a1270e74e17ea80df4328ce41581f63c9f0312b4db6a153d",

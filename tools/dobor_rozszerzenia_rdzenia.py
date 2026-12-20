@@ -292,6 +292,15 @@ BLISKIE_DUPLIKATY = {
     "mvvm-h-powiadomienie-brak": "wpf-pulapka-mvvm-brak-powiadomien",
     "nh-h-n-plus-jeden": "orm-n-plus-one",
     "sqlite-u-synchronizacja-offline": "android-u-baza-offline-sync",
+    "orm-h-zapytanie-w-petli": "orm-n-plus-one",
+    "wpf-v-inotifypropertychanged": "wpf-pulapka-mvvm-brak-powiadomien",
+    "wpf-u-kolekcja-a-widok": "wpf-h-kolekcja-bez-odswiezania",
+    "mvvm-h-kolekcja-nowa": "wpf-h-kolekcja-bez-odswiezania",
+    "wpf-u-testowanie-modeli-widoku": "mvvm-u-testowanie-modelu",
+    "ef-u-konflikt-wspolbieznosci": "orm-u-wspolbieznosc-optymistyczna",
+    "winforms-h-cross-thread": "winforms-watki-ui",
+    "winforms-h-invoke-a-async": "winforms-watki-ui",
+    "webforms-pulapka-isenpostback": "webforms-h-viewstate-wielokrotnosc",
 }
 # dokument partii -> liczba kart na grupę (None: jawne kwoty pierwszej partii), reguła doboru
 PARTIE: tuple[tuple[str, int | None, int], ...] = (
@@ -313,6 +322,7 @@ PARTIE: tuple[tuple[str, int | None, int], ...] = (
     ("rozszerzenie-core-v1-588-637.md", 10, 5),
     ("rozszerzenie-core-v1-638-687.md", 10, 6),
     ("rozszerzenie-core-v1-688-737.md", 10, 6),
+    ("rozszerzenie-core-v1-738-764.md", 10, 6),
 )
 
 Wiersz = dict  # {"key", "domain", "kind", "level"}
