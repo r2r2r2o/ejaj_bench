@@ -35,6 +35,12 @@ def private_connectivity(text, _ref=''):
                   prywatny_dostep_do_uslug=private and not access_as_internet)
 
 
+def private_connectivity_checked(text, reference=''):
+    # Strażnik F0038 z `main_cloud_end_review` („brama NAT wraz z trasą domyślną wskazującą na nią”, test_0419).
+    from localbench.tasks._internal.main_cloud_end_review import guard
+    return guard(private_connectivity, 'nat')(text, reference)
+
+
 # --- 639 ---------------------------------------------------------------------
 
 _UI_FAMILIES = {
@@ -758,7 +764,8 @@ def virtual_destructor(text, _ref=''):
                         r'nie (?:zostanie|wykona sie|wywola sie|uruchomi sie)[^.;\n]{0,40}(?:~derived|destruktor\w* (?:klasy )?pochodn)|'
                         r'tylko destruktor\w* baz|wyciek\w*[^.;\n]{0,40}(?:zasob|pamiec|pochodn)|zasob\w*[^.;\n]{0,40}wyciek')
     fix = _has(body, r'virtual\s+~\w+|wirtualn\w* destruktor\w*[^.;\n]{0,40}(?:w baz|klasy baz|bazow)|destruktor\w*[^.;\n]{0,20}(?:musi|powinien) byc wirtualn|'
-                     r'chronion\w* (?:niewirtualn|destruktor)')
+                     r'chronion\w* (?:nie-?wirtualn|destruktor)|'
+                     r'bazow\w*[^.;\n]{0,30}(?:potrzebuj|musi miec|powinn\w* miec|wymaga)\w*[^.;\n]{0,15}wirtualn\w* destruktor')
     return _score(zachowanie_niezdefiniowane=ub, typowy_skutek=effect, poprawka=fix)
 
 
@@ -777,6 +784,12 @@ def find_exec_batches(text, _ref=''):
             or _has(raw, r'-print0[^\n]*\|\s*xargs\s+(?:-\w+\s+)*-0'))
     unsafe = _has(raw, r'find[^\n|]*\|\s*xargs\s+(?!.*-0)') and not _has(raw, r'-print0')
     return _score(roznica=per_file and batch and not all_at_once, bezpieczne_uzycie=safe and not (unsafe and not _has(raw, r'-delete|\{\}\s*\+')))
+
+
+def find_exec_checked(text, reference=''):
+    # Strażnik jawnych fałszywych tez z `shard08_contradictions` (regresje 1444, 1445), łącznie z obsługą odrzucenia.
+    from localbench.tasks._internal.shard08_contradictions import PATTERNS, wrap
+    return wrap(find_exec_batches, PATTERNS['bash-v-cytowanie-w-find-exec'])(text, reference)
 
 
 # --- 677 ---------------------------------------------------------------------
@@ -944,7 +957,7 @@ def restore_vs_build(text, _ref=''):
 
 
 RUBRICS = {
-    'gcp-v-prywatne-polaczenie': (private_connectivity, 'networking:egress-nat-and-private-service-access-v1'),
+    'gcp-v-prywatne-polaczenie': (private_connectivity_checked, 'networking:egress-nat-and-private-service-access-v2'),
     'android-pulapka-ui-watku': (android_main_thread, 'android:ui-thread-anr-reason-and-two-background-mechanisms-v1'),
     'js-debounce': (js_debounce, 'javascript:debounce-trailing-args-independent-instances-exec-v1'),
     'docker-h-zdrowie-kontenera': (container_health, 'docker:failing-healthcheck-command-cause-and-fix-v1'),
@@ -982,8 +995,8 @@ RUBRICS = {
     'powershell-h-pipeline-a-zmienna': (pipeline_shape, 'powershell:null-scalar-array-shape-and-array-subexpression-v1'),
     'wpf-v-styl-i-zasoby': (wpf_resources, 'wpf:shared-resource-dictionary-and-lookup-scope-with-keys-v1'),
     'nuget-v-wersjonowanie-semantyczne': (semver_dependencies, 'nuget:semver-meaning-and-bounded-or-locked-dependencies-v1'),
-    'cpp-h-wirtualny-destruktor': (virtual_destructor, 'cpp:delete-via-base-ub-derived-dtor-skipped-and-virtual-fix-v1'),
-    'bash-v-cytowanie-w-find-exec': (find_exec_batches, 'shell:find-exec-per-file-vs-batches-and-safe-delete-v1'),
+    'cpp-h-wirtualny-destruktor': (virtual_destructor, 'cpp:delete-via-base-ub-derived-dtor-skipped-and-virtual-fix-v2'),
+    'bash-v-cytowanie-w-find-exec': (find_exec_checked, 'shell:find-exec-per-file-vs-batches-and-safe-delete-v2'),
     'ef-u-dlugo-zyjacy-kontekst': (singleton_dbcontext, 'efcore:singleton-context-three-symptoms-and-scoped-lifetime-v1'),
     'tool-kubectl': (kubectl_pod_prefix, 'kubernetes:kubectl-three-commands-accepting-pod-prefix-v1'),
     'windbg-u-heap-nie-usunieta': (heap_growth_evidence, 'debugging:compare-heap-snapshots-attribute-allocations-growth-not-proof-v1'),

@@ -79,6 +79,16 @@ def _csv_quote_eval(text: str, _r: str = "") -> tuple[float, str]:
     return (record + rule) / 2, f'dokładny zapis pola: {record}; reguła cytowania i podwojenia: {rule}'
 
 
+# Grupy z rubryki sprzed przepisania (30e4d89): narzędzia audytu i test_0742
+# czytają `requires`; ocena ich nie używa.
+_csv_quote_eval.requires = [  # type: ignore[attr-defined]
+    ['""', 'podwojny cudzysłów', 'podwoic cudzysłów'],
+    ['cudzysłow', 'cudzyslow'],
+    ['podwojenie', 'podwoić', 'podwoic', 'dwa cudzysłowy', 'dwa cudzyslowy', 'zdublowan'],
+    ['rfc 4180', 'rfc4180', 'standard', 'konwencj'],
+]
+
+
 _T: list[Task] = [
     Task(key="csv-h-quote-escape", domain="csv", level=4, tags=["edge", "statyczna"],
              title="CSV: podwójny cudzysłów w polu (hard)",

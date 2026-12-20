@@ -3,6 +3,8 @@
 Kod przepisany verbatim; współdzielone helpery/stałe modułu zostały skopiowane.
 """
 
+import pytest
+
 from localbench.quality import _evaluate
 from localbench.tasks import get_task
 
@@ -14,8 +16,9 @@ def test_0183_windbg_each_command_meaning():
     wrong = ('!analyze -v — lista załadowanych modułów z adresami. '
              'k — stos wywołań. lm — automatyczna analiza zrzutu.')
     assert _evaluate(task, good)[0] == 1
-    assert _evaluate(task, wrong)[0] == 0
-    assert _evaluate(task, '!analyze -v — analiza zrzutu. lm — lista modułów.')[0] == 0
+    # Od karty 721 (partia 688–737) każda komenda to osobna trzecia część oceny.
+    assert _evaluate(task, wrong)[0] == pytest.approx(1 / 3)
+    assert _evaluate(task, '!analyze -v — analiza zrzutu. lm — lista modułów.')[0] == pytest.approx(2 / 3)
     assert _evaluate(task, task.solution)[0] == 1
     assert _evaluate(task, task.prompt)[0] < .5
 

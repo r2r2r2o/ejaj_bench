@@ -369,9 +369,9 @@ def _progress_line(index: int, total: int, task, records: list[dict],
     sg_txt = f"{sg_last:.1f}%" if sg_last is not None else ""
     sgc_txt = f"{sg_cum:.1f}%" if sg_cum is not None else ""
 
-    # Pewność deklarowana w kanale A, w skali 0–1.
+    # Pewność deklarowana w kanale A, w skali 0–1; brak pomiaru zostaje pusty jak samoocena.
     confidence = rec.get("channel_a_confidence")
-    confidence_txt = "—"
+    confidence_txt = ""
     if type(confidence) in (int, float) and 0 <= confidence <= 1:
         confidence_txt = f"{confidence:.0%}"
 

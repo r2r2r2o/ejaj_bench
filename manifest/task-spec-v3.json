@@ -26,8 +26,8 @@
     "kod": 151,
     "liczba": 52,
     "obiekt": 0,
-    "tekst": 1152,
-    "wielopolowe": 431
+    "tekst": 1153,
+    "wielopolowe": 430
   },
   "leakage_signature_flagged": 0,
   "panel_frozen_hash": "uncalibrated",
@@ -24783,7 +24783,7 @@
       "panel_D": 0.5,
       "penalty_lambda": 0.0,
       "source_path": "localbench/tasks/core/0054_instr-u-kazde-zdanie-inne_U.py",
-      "verifier_kind": "rubric_judge",
+      "verifier_kind": "consistency",
       "weight_w": 2.0
     },
     "instr-u-lancuch-przeksztalcen": {
@@ -45081,7 +45081,7 @@
       "key": "prawd-u-dwa-etapy-bez-zalozenia",
       "leakage": {
         "czysty": true,
-        "ksztalt": "wielopolowe",
+        "ksztalt": "tekst",
         "prompt_zawiera_expected": false,
         "przecieki_count": 0,
         "przecieki_sha256": "e3b0c44298fc1c14",
@@ -45091,7 +45091,7 @@
         "zadeklarowanych_tokenow": 0,
         "zasada": "jawna deklaracja (slowna + liczbowa wg ksztaltu) + podpis odpowiedzi wg ksztaltu + answer_schema tylko ksztalt + zakaz doslownego wzorca"
       },
-      "leakage_shape": "wielopolowe",
+      "leakage_shape": "tekst",
       "level": 6,
       "panel_D": 0.5,
       "penalty_lambda": 0.0,
@@ -45155,7 +45155,7 @@
       "key": "prawd-u-warunkowanie-na-niezajsciu",
       "leakage": {
         "czysty": true,
-        "ksztalt": "tekst",
+        "ksztalt": "wielopolowe",
         "prompt_zawiera_expected": false,
         "przecieki_count": 0,
         "przecieki_sha256": "e3b0c44298fc1c14",
@@ -45165,7 +45165,7 @@
         "zadeklarowanych_tokenow": 0,
         "zasada": "jawna deklaracja (slowna + liczbowa wg ksztaltu) + podpis odpowiedzi wg ksztaltu + answer_schema tylko ksztalt + zakaz doslownego wzorca"
       },
-      "leakage_shape": "tekst",
+      "leakage_shape": "wielopolowe",
       "level": 6,
       "panel_D": 0.5,
       "penalty_lambda": 0.0,
@@ -50239,7 +50239,7 @@
       "panel_D": 0.5,
       "penalty_lambda": 0.0,
       "source_path": "localbench/tasks/logic/1602_rozum-pulapka-wiek_H.py",
-      "verifier_kind": "rubric_judge",
+      "verifier_kind": "consistency",
       "weight_w": 1.7320508075688772
     },
     "rozum-sprzecznosc": {
@@ -53569,7 +53569,7 @@
       "panel_D": 0.5,
       "penalty_lambda": 0.0,
       "source_path": "localbench/tasks/math/0667_stat-pulapka-ekstrapolacja_H.py",
-      "verifier_kind": "rubric_judge",
+      "verifier_kind": "consistency",
       "weight_w": 1.7320508075688772
     },
     "stat-pulapka-srednia-mediana": {
@@ -56810,7 +56810,7 @@
       "key": "u-top-urodziny-23",
       "leakage": {
         "czysty": true,
-        "ksztalt": "tekst",
+        "ksztalt": "wielopolowe",
         "prompt_zawiera_expected": false,
         "przecieki_count": 0,
         "przecieki_sha256": "e3b0c44298fc1c14",
@@ -56820,7 +56820,7 @@
         "zadeklarowanych_tokenow": 0,
         "zasada": "jawna deklaracja (slowna + liczbowa wg ksztaltu) + podpis odpowiedzi wg ksztaltu + answer_schema tylko ksztalt + zakaz doslownego wzorca"
       },
-      "leakage_shape": "tekst",
+      "leakage_shape": "wielopolowe",
       "level": 5,
       "panel_D": 0.5,
       "penalty_lambda": 0.0,
@@ -63026,7 +63026,7 @@
       "key": "wniosk-u-zdanie-i-jego-negacja",
       "leakage": {
         "czysty": true,
-        "ksztalt": "wielopolowe",
+        "ksztalt": "tekst",
         "prompt_zawiera_expected": false,
         "przecieki_count": 0,
         "przecieki_sha256": "e3b0c44298fc1c14",
@@ -63036,7 +63036,7 @@
         "zadeklarowanych_tokenow": 0,
         "zasada": "jawna deklaracja (slowna + liczbowa wg ksztaltu) + podpis odpowiedzi wg ksztaltu + answer_schema tylko ksztalt + zakaz doslownego wzorca"
       },
-      "leakage_shape": "wielopolowe",
+      "leakage_shape": "tekst",
       "level": 6,
       "panel_D": 0.5,
       "penalty_lambda": 0.0,
@@ -63100,7 +63100,7 @@
       "key": "wniosk-v-regula-a-wyjatek",
       "leakage": {
         "czysty": true,
-        "ksztalt": "wielopolowe",
+        "ksztalt": "tekst",
         "prompt_zawiera_expected": false,
         "przecieki_count": 0,
         "przecieki_sha256": "e3b0c44298fc1c14",
@@ -63110,7 +63110,7 @@
         "zadeklarowanych_tokenow": 0,
         "zasada": "jawna deklaracja (slowna + liczbowa wg ksztaltu) + podpis odpowiedzi wg ksztaltu + answer_schema tylko ksztalt + zakaz doslownego wzorca"
       },
-      "leakage_shape": "wielopolowe",
+      "leakage_shape": "tekst",
       "level": 5,
       "panel_D": 0.5,
       "penalty_lambda": 0.0,
@@ -65468,7 +65468,7 @@
       "key": "yaml-u-merge-wielopoziomowy",
       "leakage": {
         "czysty": true,
-        "ksztalt": "wielopolowe",
+        "ksztalt": "tekst",
         "prompt_zawiera_expected": false,
         "przecieki_count": 0,
         "przecieki_sha256": "e3b0c44298fc1c14",
@@ -65478,7 +65478,7 @@
         "zadeklarowanych_tokenow": 0,
         "zasada": "jawna deklaracja (slowna + liczbowa wg ksztaltu) + podpis odpowiedzi wg ksztaltu + answer_schema tylko ksztalt + zakaz doslownego wzorca"
       },
-      "leakage_shape": "wielopolowe",
+      "leakage_shape": "tekst",
       "level": 6,
       "panel_D": 0.5,
       "penalty_lambda": 0.0,
@@ -65727,7 +65727,7 @@
       "key": "yaml-v-wartosc-null",
       "leakage": {
         "czysty": true,
-        "ksztalt": "tekst",
+        "ksztalt": "wielopolowe",
         "prompt_zawiera_expected": false,
         "przecieki_count": 0,
         "przecieki_sha256": "e3b0c44298fc1c14",
@@ -65737,7 +65737,7 @@
         "zadeklarowanych_tokenow": 0,
         "zasada": "jawna deklaracja (slowna + liczbowa wg ksztaltu) + podpis odpowiedzi wg ksztaltu + answer_schema tylko ksztalt + zakaz doslownego wzorca"
       },
-      "leakage_shape": "tekst",
+      "leakage_shape": "wielopolowe",
       "level": 5,
       "panel_D": 0.5,
       "penalty_lambda": 0.0,
@@ -66118,9 +66118,9 @@
   },
   "verifier_kinds": {
     "abstention": 76,
-    "consistency": 530,
+    "consistency": 533,
     "exec": 151,
-    "rubric_judge": 977,
+    "rubric_judge": 974,
     "structured": 52
   }
 }

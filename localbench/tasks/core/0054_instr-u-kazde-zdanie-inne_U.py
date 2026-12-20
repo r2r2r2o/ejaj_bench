@@ -47,7 +47,8 @@ def _cztery_zdania(text: str, _reference: str = '') -> tuple[float, str]:
     initials = [s[0].casefold() for s in cleaned if s and s[0].isalpha()]
     four = complete and len(cleaned) == 4 and len(initials) == 4
     distinct = len(initials) >= 2 and len(set(initials)) == len(cleaned)
-    no_w = bool(initials) and 'w' not in body.casefold()
+    # Warunek liczy się tylko w prawdziwej odpowiedzi (test_0762: „?x?” nie może punktować).
+    no_w = complete and len(initials) >= 2 and 'w' not in body.casefold()
     ending = bool(complete and cleaned and _ENDING.search(cleaned[-1]))
     plain_sentences = [fold_diacritics(sentence).casefold() for sentence in cleaned]
     topic = any(_FLEXIBLE.search(sentence) and _DUTIES.search(sentence) for sentence in plain_sentences)

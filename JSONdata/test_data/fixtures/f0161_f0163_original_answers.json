@@ -39,7 +39,8 @@
     "key": "u-top-python-hanoi",
     "label": "prints_only_supplied_expected_output",
     "answer": "```python\nprint('1\\n1023\\n18446744073709551615')\n```",
-    "score": 0
+    "score": 0.5,
+    "note": "Od karty core-v1 nr 10 (ef468bc, docs/rozszerzenie-core-v1-50.md): funkcja i wydruk po 0,5; same literały zaliczają wyłącznie wydruk."
   },
   {
     "finding": "F0163",

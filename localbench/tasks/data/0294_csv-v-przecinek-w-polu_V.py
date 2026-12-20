@@ -58,6 +58,16 @@ def _comma_in_csv(text: str, _ref: str = '') -> tuple[float, str]:
     reason = bool(_COMMA_DELIMITER.search(body) and not _WRONG_DELIMITER.search(body))
     return (row_ok + reason) / 2, f'trzy pola CSV: {row_ok}; wyjaśnienie separatora: {reason}'
 
+# Grupy z rubryki sprzed przepisania (d4f61dc): narzędzia audytu i test_0742
+# czytają `requires`; ocena ich nie używa.
+_comma_in_csv.requires = [  # type: ignore[attr-defined]
+    ["4 kolumn", "cztery kolumn", "4 pól", "cztery pola"],
+    ["rozdziel", "separator", "przecinek jest separatorem", "dzieli"],
+    ["w cudzysłow", "w cudzyslow", "zacytow", "ujm"],
+    ["\"miła,spokojna\"", "mil,spokojna", "w cudzysłowie", "w cudzyslowie"],
+    ["nie jest błęd", "parser ma rację", "poprawnie", "to nie błąd parsera"],
+]
+
 _T: list[Task] = [
     Task(key="csv-v-przecinek-w-polu", domain="csv", level=5, tags=["statyczna"],
              title="CSV: przecinek w polu i rozjazd kolumn (very hard)",

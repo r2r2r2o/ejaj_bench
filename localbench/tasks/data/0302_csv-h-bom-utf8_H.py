@@ -83,6 +83,15 @@ def _csv_bom(text: str, _ref: str = '') -> tuple[float, str]:
     )
     return sum(criteria) / 3, f'{diagnosis}: przyczyna, mechanizm, poprawka = {criteria}'
 
+# Grupy z rubryki sprzed przepisania (18750d0): narzędzia audytu i test_0742
+# czytają `requires`; ocena ich nie używa.
+_csv_bom.requires = [  # type: ignore[attr-defined]
+    ["bom", "byte order mark", "feff"],
+    ["pierwsz", "nagłówek", "naglowek", "pierwszej kolumn"],
+    ["utf-8-sig", "utf8-sig", "utf-8 sig", "encoding"],
+    ["niewidocz", "ukryty", "nie drukuje", "zero width", "nie widac", "nie widać"],
+]
+
 _T: list[Task] = [
     Task(key="csv-h-bom-utf8", domain="csv", level=4, tags=["edge", "statyczna"],
              title="CSV: BOM w pierwszej kolumnie (hard)",

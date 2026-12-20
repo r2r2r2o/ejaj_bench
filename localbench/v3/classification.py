@@ -51,13 +51,11 @@ _TEXT_RUBRIC_KEYS = frozenset({
     'log-dowod-wprost', 'log-obwod-bramki', 'rest-v-201-202', 'stat-odchylenie', 'yaml-v-listy-wcięcia',
     'yaml-h-norweski', 'yaml-u-merge-wielopoziomowy', 'yaml-v-wartosc-null',
     'en-h-countable', 'prob-h-moneta-pamieta-historie', 'stat-h-pvalue-to-nie-szanse',
-    'stat-pulapka-ekstrapolacja',
     'en-v-inversion', 'en-h-past-perfect-vs-past', 'json-v-jcs-kanoniczny', 'logika-u-wiedza-o-wiedzy',
     'json-u-schema-rekurencja', 'json-u-liczba-a-lancuch', 'prawd-u-warunkowanie-na-niezajsciu', 'prawd-u-dwa-etapy-bez-zalozenia',
     'basic-koty-ogon', 'log-sylogizm-1', 'pl-h-strona-bierna-podmiot', 'xml-u-mieszany-model', 'xml-h-cdata-vs-escape',
     'csv-v-przecinek-w-polu', 'csv-h-bom-utf8', 'csv-h-newline-w-polu', 'csv-h-quote-escape',
-    'rozum-h-ryczalt-czy-godziny', 'rozum-pulapka-wiek',
-    'instr-u-kazde-zdanie-inne',
+    'rozum-h-ryczalt-czy-godziny',
     'en-u-cohesion-devices', 'json-v-merge-patch-tablica', 'pl-h-biernik-żywotność', 'yaml-h-wciecie-tabulatorem',
     'stat-u-wielokrotne-testowanie', 'rozum-u-trzej-swiadkowie', 'instr-v-trzy-powody-bez-cyfr',
     'basic-sortowanie', 'en-h-false-friends', 'json-v-duze-liczby', 'yaml-zakotwiczenia',
@@ -73,6 +71,21 @@ _TEXT_RUBRIC_KEYS = frozenset({
     'logo-v-repcount',
     'rx-h-kotwica-wielolinijkowa',
 })
+
+# Kontrakt v3 jest publiczny (runspec), a kształt to dana deklaratywna (B20).
+# Przeprojektowanie core-v1 przepisało `expect` tych zadań, przez co heurystyka
+# zmieniała opublikowany kształt; przypinamy wartość z nagłówka TASK-SPEC-V3.
+# Z tego samego powodu `instr-u-kazde-zdanie-inne`, `rozum-pulapka-wiek`
+# i `stat-pulapka-ekstrapolacja` nie należą do `_TEXT_RUBRIC_KEYS` (były consistency).
+_KSZTALT_Z_KONTRAKTU = {
+    'prawd-u-dwa-etapy-bez-zalozenia': 'tekst',
+    'prawd-u-warunkowanie-na-niezajsciu': 'wielopolowe',
+    'u-top-urodziny-23': 'wielopolowe',
+    'wniosk-u-zdanie-i-jego-negacja': 'tekst',
+    'wniosk-v-regula-a-wyjatek': 'tekst',
+    'yaml-u-merge-wielopoziomowy': 'tekst',
+    'yaml-v-wartosc-null': 'wielopolowe',
+}
 
 # Po ręcznym osądzeniu promptu i wzorca: te zadania mają rozstrzygalne,
 # merytoryczne odpowiedzi; samo wystąpienie frazy „nie da się” lub domena
@@ -134,6 +147,8 @@ def klasyfikuj_ksztalt(task: Any, answer_schema: dict) -> str:
         return "liczba"
     if typ == "object":
         return "obiekt"
+    if getattr(task, "key", None) in _KSZTALT_Z_KONTRAKTU:
+        return _KSZTALT_Z_KONTRAKTU[task.key]
     exp = str(getattr(task, "expect", "") or "")
     if (re.search(r"(?:^|[\s|;])(?:[A-D1-9][:)]|\d+\))", exp)
             or " / " in exp or exp.count(":") >= 2):

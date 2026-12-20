@@ -71,6 +71,15 @@ def _cdata_and_escaping(text: str, _ref: str = '') -> tuple[float, str]:
                   and not (_WRONG_XML.search(body) or _SECOND_DECODE.search(body)))
     return (cdata + escaped + parser) / 3, f'CDATA: {cdata}; obie referencje: {escaped}; parser: {parser}'
 
+# Grupy z rubryki sprzed przepisania (d4f61dc): narzędzia audytu i test_0742
+# czytają `requires`; ocena ich nie używa.
+_cdata_and_escaping.requires = [  # type: ignore[attr-defined]
+    ["cdata", "blok cdata"],
+    ["&lt;", "&amp;", "encj", "entity"],
+    ["literalny", "dosłown", "surow"],
+    ["]]>", "nie zagnieżdż", "nie mozna zagniezdzic", "kończy blok", "konczy blok"],
+]
+
 _T: list[Task] = [
     Task(key="xml-h-cdata-vs-escape", domain="xml", level=4, tags=["edge", "statyczna"],
              title="XML: CDATA a encje (hard)",

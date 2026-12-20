@@ -341,7 +341,7 @@ Rubryki: `localbench/tasks/_internal/core_extension_638_687.py`.
 
 - **Kontrakt:** `\;` uruchamia polecenie raz na plik, `+` w partiach, które find sam dopasowuje do limitu argumentów (sama liczba plików nie powinna niczego psuć); bezpiecznie: `-exec narzędzie -- {} +`, `-delete` albo `-print0 | xargs -0`. Po ½.
 - **Błąd:** stary grader (`shard08_semantic`) liczył siedem słów: poprawny wariant z `xargs -0` dostał 0,429, sam opis różnicy 0,286, lista słów kluczowych 1, odwołana odpowiedź 0,857, a „`+` zawsze przekracza ARG_MAX, używaj `find | xargs rm`” 0,286.
-- **Zmiana i dowód:** różnica wymaga obu trybów; teza, że `+` zawsze daje wszystko jednemu procesowi i przekracza limit, zeruje ją; `xargs` bez `-0` nie jest bezpiecznym użyciem. Wariant ze średnikiem sprawdzany w surowym tekście, bo normalizacja usuwa `\;`. Strażnik `shard08_contradictions` owija nową rubrykę. Przeszło 9 prób karty i regresje z 2 plików (`test_1444`, `test_1445`). Qwen: 0,714 → 1.
+- **Zmiana i dowód:** różnica wymaga obu trybów; teza, że `+` zawsze daje wszystko jednemu procesowi i przekracza limit, zeruje ją; `xargs` bez `-0` nie jest bezpiecznym użyciem. Wariant ze średnikiem sprawdzany w surowym tekście, bo normalizacja usuwa `\;`. Strażnik `shard08_contradictions` owija nową rubrykę. Przeszło 9 prób karty i regresje z 2 plików (`test_1444`, `test_1445`). Qwen: 0,714 → 1. *Uzupełnienie z partii 688–737:* strażnika w kodzie nie było (`test_1444` padał na `ac3f23a`); dodano go w `find_exec_checked`, etykieta `-v2` — zob. [karty 688–737](rozszerzenie-core-v1-688-737.md).
 
 ### 677. `ef-u-dlugo-zyjacy-kontekst` — sprawdzony
 
@@ -424,3 +424,5 @@ Wykonane po sprawdzeniu wszystkich 50 kart, w WSL na drzewie roboczym (baza: `88
   - 5 tylko w tej kopii roboczej: `test_minimum_python_313` (3) i `test_shell_python313_fallback` (2). Skrypty `run_all.sh` i `tools/demo_offline.sh` mają tu końce CRLF, choć `.gitattributes` wymaga `eol=lf`; na świeżym checkoucie `884468d` z LF przechodzą. To znane, wcześniejsze porażki kopii roboczej, niezwiązane z partią.
   - `test_0952` (limit 90 s na `--collect-only` na `/mnt/c`) i `test_resume_sprzeczne_ref` padają także na worktree `884468d` położonym na `/mnt/c`; `test_0970` i `test_1366` przeszły w powtórce (niestabilne czasowo).
 - Lista regresji przy kartach obejmowała pliki testów wymieniające klucz, moduł lub grader; przypadki trzymane w plikach `JSONdata/test_data/fixtures` wyłapał dopiero pełny przebieg (stąd `F0038`).
+
+Kontynuacja: [karty 688–737](rozszerzenie-core-v1-688-737.md).

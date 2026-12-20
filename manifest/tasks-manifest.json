@@ -1,9 +1,9 @@
 {
- "content_hash": "e560daf3e0b079ac52ead25564a502bc2d4c6c4c8440adb78568016d19637286",
+ "content_hash": "a39cffed213fb931f2f5a166b3570043a1521a3aff1b355dd8d5498f6613b831",
  "format": 1,
- "rubric_hash": "40e52f078737f58d1e5a76b16f7838a38ab7bfd11da85a3c227c9a59056a38f0",
- "set_hash": "8701b5aee9baa7e2b58c1b167a864cf01347ead57418a56ae0b8399275800c14",
- "set_label": "ts-8701b5aee9ba",
+ "rubric_hash": "1478efa30c2bded1244023758ba8beba07135d912541b336e3eb77bd708f0728",
+ "set_hash": "c06f33b8435306e1fb1d9225b849267cef1f4666de9f2cf6cc0ea05c2d73ba33",
+ "set_label": "ts-c06f33b84353",
  "task_count": 1786,
  "tasks": {
   "adv-b-kwadratowe-kolo": {
@@ -292,7 +292,7 @@
   },
   "android-intent": {
    "content": "cbc02e039068a32a415287497f655244ab6a5ac119f067a8bf2d71dfa4ea7984",
-   "rubric": "59143ad80c0af6b219bcceea184b54726de5fc5d7337824392a578c1c18354f4"
+   "rubric": "9a17e569ca9e17a5adcfcc0979775e1756e667dc1706abe58005360a8b72aeae"
   },
   "android-pulapka-ui-watku": {
    "content": "83a1c17da007a7eddd4e47a3a97c4d314b0853c69e1ea4a8fa1f684b96e1219b",
@@ -304,7 +304,7 @@
   },
   "android-u-baza-offline-sync": {
    "content": "22ef2ecc065a12b3017dd85e4416338b26b9aff822db1eb376d0a2144be0bd5d",
-   "rubric": "ea6cce840c258a87a74a13bfe312863b5efbb53b5a6ab892773740fe3b634910"
+   "rubric": "71291d8c3f4c0a12a6bd94b1125dd6a45faaefd1066002ab9d3ac9ab3e502e1e"
   },
   "android-u-hybryda-renderowania": {
    "content": "df5957baeccb859457247c8aeecef1b14d8dddeecaea0e6d66d5c49c77a6bd18",
@@ -320,7 +320,7 @@
   },
   "android-u-obrot-a-stan": {
    "content": "321eac375a27713d5963023e43002ea6fd57b846a8ad3ec897a23154a8ccad2e",
-   "rubric": "c2f8d83f3c53ebff4cd77069d8cc07d006c602b4561725ee03c8e7e745f04311"
+   "rubric": "d894e966a6c63e9138a68652b5818375d4b0958573ab730207dc0f3a391eb922"
   },
   "android-v-kontekst-wyciek": {
    "content": "313dce4ba98c23cbeef1afd99870236a86d6a9344eee9b4b9f3b3e7751dbccb1",
@@ -336,7 +336,7 @@
   },
   "android-v-pulapka-kontekst": {
    "content": "1d3b461d80dff78413256432e803ea4bad496a5cc464649c0fb7b883516bc833",
-   "rubric": "6932da53fee4a81a4655b8c70cd45ee0001c3efe89d6ae8ac6ecb900810507f0"
+   "rubric": "c95991ff6bf3504fd863c2a4695c6e779167876d463d063f03ef714f2cef10e0"
   },
   "android-v-uprawnienia-odmowa": {
    "content": "e5053bfa890e48eb58a491c4ca7a257b3a9acee89ff933c39ff6d91f1ec302cc",
@@ -344,7 +344,7 @@
   },
   "androidsdk-adb": {
    "content": "5403cfce3dd9039ce284072a298fe8093c2692b5c49382bb62906e8cb121eca5",
-   "rubric": "6f7be74c5658bb5834b57e2125601c68f0ffd0b112b2ed2d651bd77aabafbe23"
+   "rubric": "faf4fac5419039ef3b8288ac8d7a3466694c1e839aa39f61b9ca6ab048ea618f"
   },
   "androidsdk-gradle": {
    "content": "0d508e62bea26bd523af4050f494f4a0447821c7cf5174dd2df4d1700e4b7499",
@@ -360,7 +360,7 @@
   },
   "androidsdk-h-test-instrumentalny": {
    "content": "c0ad8c9947d1900743ba007fabe833bcf439c26c599bcbc602b3be9fc8f2693b",
-   "rubric": "0876cc856cb7164b33a84f60e42b8fc7f25ccad4ef0bc542eaf3cf0c06828144"
+   "rubric": "4a366e53469bcebd44ee2c2acc06744de40ec410bcc372f264f67f88def102bc"
   },
   "androidsdk-h-uprawnienie-a-poziom": {
    "content": "ee7f40f41ec102b0925cee17cc33e3b9525fc1df6ff8a4852e86c748da0baf33",
@@ -380,7 +380,7 @@
   },
   "androidsdk-u-cicd-podpis": {
    "content": "0fafd27f38023116819eb805f85c05943b6d6954a52abc941a51c6f2b7e30c21",
-   "rubric": "59007349ac5876585f028408fb1cda15ef737be8125fd062a0874fdbfd1cec05"
+   "rubric": "1cf0226747ff98723f3972ada25e8f46efa4e5441979a86a40dc5df59d010a75"
   },
   "androidsdk-u-macierz-mac": {
    "content": "3108a6fca9d2551505a8cc94592cd15dac67b3e5906987e6ed0462b6edefd27f",
@@ -692,7 +692,7 @@
   },
   "bash-h-ifsciezka": {
    "content": "0748424e0484e61c004046660700a7a8597836a251a724918dc93082470d5cf8",
-   "rubric": "c5bd123186a5ed5b8d7201737f845e6bc6c270900020b2235ac5ef9ff1aa28ec"
+   "rubric": "2bcc6f2b40a12c79ffa1a8f5dde87376c1f3b14ac273019da7286743ac863a14"
   },
   "bash-h-kod-wyjscia-potoku": {
    "content": "c8f8cf345e1743e3673d8fe2e8c6605c4a0f3d287b375d21cc4c6a3fcd522c74",
@@ -716,7 +716,7 @@
   },
   "bash-u-rownoleglosc-bezpieczna": {
    "content": "926cf093b61db99687ca288bf1bce6eb978542e63cbaa36937fe003b8173297a",
-   "rubric": "81870457e2af6d10bc88d34baf9f620efa2d76f2bd22acf535e1a61248d61db9"
+   "rubric": "f616310c765be0288ec7cc18091eee5c78ff47f46bbeabf8d1fc4cdb52480a64"
   },
   "bash-u-while-read-podpowloka": {
    "content": "415b9e4ae5c00b9197600c891347dafcbc4b74539a90cef3dd4bc3b7445f845a",
@@ -728,7 +728,7 @@
   },
   "bash-v-cytowanie-w-find-exec": {
    "content": "035347cda5b7896c0a065c6e457a63146792a469e685d124f2d7cb17abdc3448",
-   "rubric": "763913550a4870b8972088df630882b3e5717c5c41e6089f76b4b230ef2fa8a3"
+   "rubric": "a938ac617c6eae6b396cc41fec7e198bf82ee3af0e65b00ac76fb2223c603d2d"
   },
   "bash-v-domyslna-a-pusta-zmienna": {
    "content": "18c218e66e45b71190bbd6760867efb5f503fc5a2f8d5db1acc6cf9d2070954a",
@@ -740,7 +740,7 @@
   },
   "bash-v-pulapka-trap": {
    "content": "b4289da337da33b5cc86dcf52ae743d11b7de5e7f7465ba21162980c51593275",
-   "rubric": "5b9b8df5e114748e0750f08e5516b2a925a09925d6840261b9227f549761b6dd"
+   "rubric": "002b5cc2e2390fe045d4ac49a2d662ac2c7f413eadfd80fa46e4d7d3c04ee8ba"
   },
   "bash-v-set-e": {
    "content": "43c21663482bd293c302bb747dff6888a99753f1aab58e5f779acbe0ed5c6f1f",
@@ -1048,7 +1048,7 @@
   },
   "cpp-h-wirtualny-destruktor": {
    "content": "62f09f26c5f9b59a4bd396245ccff0fb358f1519e97ad3a5a1c9aecaecb479d8",
-   "rubric": "8341f611bdf5a38ca69fd9721e52b1061cb488d70e82af544461c1fd43e103fa"
+   "rubric": "98e4190d7734bce3cf2facf6054cb2ef023efd808362cc193f4dfdf4ea5d5e0f"
   },
   "cpp-hello-str": {
    "content": "51385156acbf849bcf14a525c845b2d51f8d29c4488275bf608222983d382f8e",
@@ -1076,15 +1076,15 @@
   },
   "cpp-u-move-i-kolejnosc-oceny": {
    "content": "de500c79a9e2f7151c7aacfde70f359877651fc9981ee3c43ba40b48c590e9b4",
-   "rubric": "ff132baf346503d9eb5025fdd8586e432189e48795b945e0b62dfaeca2297a11"
+   "rubric": "d4b512b9f15dc1b10950ac7a16258e94e6db851dc9eb0f19a45b6adcce48c0b4"
   },
   "cpp-u-shared-ptr-cycle": {
    "content": "acf427a646e1d6a88b6276b53aba5a9424e9cade306642ad938b1a1079a7c7ba",
-   "rubric": "ac52a75c2b1227ebf7af10014eb9ffc48bb2f291ccb6625071518be7b6229f08"
+   "rubric": "741d13fad85e8425ed767650b2aa4c931b1facb74a6c8df3343156a10fee87b8"
   },
   "cpp-u-wyjatek-w-destruktorze": {
    "content": "688ea73053d333e1ab0feab53d222c185206ff134fa72b1c0925bb809627a63e",
-   "rubric": "be7cd5001f5f1d165efb0c6d59e6b667757ebb86c8a624db11d7b382db3dbf74"
+   "rubric": "27966af1902d88a203e7c746ea5fa7506f47aca5a56702d38724c711d62127bc"
   },
   "cpp-unique-ptr": {
    "content": "cf68de91d7711c9894c2b9154353cc32465e7f963e5119d1fce7f2be2d849de5",
@@ -1356,15 +1356,15 @@
   },
   "csv-h-bom-utf8": {
    "content": "3438d51a7df8c9da114c946d69418d49987033fd69fd16280d277db1b680e7ca",
-   "rubric": "9eab03c49068753cfa99eb8db1593f58e7f56737a77be20f26d2ede4f520145e"
+   "rubric": "ab586749f6c20fa6dfdbf1bb149cbcd2e0251625ee7e6860587b1d4d7ba21d7a"
   },
   "csv-h-newline-w-polu": {
    "content": "1e62fedd2f2c29c47016db9e3418174f019b3437b13150424d143e5fae0ceff3",
-   "rubric": "1a7b965e132ac0149112ab698f0f781327baeba748c4b65b76b820cc5d11a161"
+   "rubric": "db6a2f63d8ecd5f93554746098c36f67732dbbc5d85d3362f97a39efc49f8838"
   },
   "csv-h-quote-escape": {
    "content": "a73db5593f3f353521c17d396b481df13446e41310bc729371ef851d5382c5d8",
-   "rubric": "cfb93c8a4c3e0e971f30165abcb1fc3d0fb5f899d8cca1986d31fc946c3e7106"
+   "rubric": "402c6fe4549b1b406e373605e0613b06eab3742a61e3e3e652c2e3b15bbee471"
   },
   "csv-h-separator-locale": {
    "content": "1fc760aa2f596150a6e38bc1aa5dde273ad101d5c52ea89c219d0b51d7c78e37",
@@ -1408,7 +1408,7 @@
   },
   "csv-v-przecinek-w-polu": {
    "content": "25b6f50c50a522a06991f63e8f7522b86a1ee894028f37035ef2ba671ca86828",
-   "rubric": "e856d525caaa562601a08a272ad2c4a51e6b59acd2c66a3f246b0f56611f175d"
+   "rubric": "a34a8376a735091bc6d258c919b14dc80ea96a246a194e3048f864075fb1f0aa"
   },
   "csv-v-zaokraglanie-pieniedzy": {
    "content": "6501f6187d68871d1a152c51b995df3ca28eb1f682117abb78ff3d20ba84592f",
@@ -1888,11 +1888,11 @@
   },
   "ef-pulapka-lazy-loading": {
    "content": "c1a25c0e2cb9f537979a12b48f3e2e5dac96614d08a05fc89427f8ccc6befcb3",
-   "rubric": "37941b8e3edff959e8fa7f31ee0611c1e580604ac71dc91840e64dffc747dae3"
+   "rubric": "ce0a1166b377c1c82955c0b713bcf50a7db692f1b67d292088d4f1f4a769c9ac"
   },
   "ef-pulapka-tracking-zapis": {
    "content": "16e8b922d72b611dc45fd0e573366e7f84f136a4cd1373926a466c5015185950",
-   "rubric": "b8c097f51d0b093f6892cadd46cc5c337699775fcb210b4129951cbb17fc6f6f"
+   "rubric": "d43fba2c90d1367576b6ec5605574a64524694e2847fe6a146897b585b7938e0"
   },
   "ef-u-async-w-petli": {
    "content": "6940cd8cb9fe6bb4ff4e7c3fe037b7b09e6d79268114adaf9f5609bbee946482",
@@ -2344,7 +2344,7 @@
   },
   "gcp-v-prywatne-polaczenie": {
    "content": "a49407e483c41d237da95ac2fba500aab2c83990971ea5e6ca69d56c4c75f823",
-   "rubric": "b6ecdf0f18ce48382722f5802726e41c51d50f56b7ce406907a980a473191e83"
+   "rubric": "0a0ac63fb6fb2cfff9655737d6cde75c2c15b75270b7064092391ba8b182ff95"
   },
   "gcp-v-replika-stare-dane": {
    "content": "9a2e2001808233f87dc7263a1e7924ccc5b739696c6fbec3f7e42d8bc6f0485b",
@@ -2680,7 +2680,7 @@
   },
   "instr-u-kazde-zdanie-inne": {
    "content": "1e56a12fdc9929ea147b19b17e0be2fbd3233487468a870ebd03975f395b2208",
-   "rubric": "1f3bb89df3a047b6259901b6f2aa6cdd135ed82ea0ed315344bdeb6bc04e1b48"
+   "rubric": "ef99dd84a012f6b7ad03686e2a9ddae92a350998939ac972e26c31df4b50f1bb"
   },
   "instr-u-lancuch-przeksztalcen": {
    "content": "89ec21db453186a8f5d2671b5cb43bb2f8d1291f56dbb99a95996878e1a5e203",
@@ -4160,7 +4160,7 @@
   },
   "msbuild-directory-build": {
    "content": "51e2628512e931a1ff25e534a65081d79e44e0ed57da738e55454c77a685873a",
-   "rubric": "37cbda1c9527d42e285f2979c6964c944eeffff1c964e5cf5a34b5aeb39cc3b0"
+   "rubric": "788abd1713fb184e3f58694d9a9e622f1bfe183a6083616bd5ae317d67aba5a7"
   },
   "msbuild-dotnet-cli": {
    "content": "00ab3cf2ffcf01cb94bffd0b6bcb34a3a08a20b515c5bf08999ea8c9fdfc4d65",
@@ -4192,11 +4192,11 @@
   },
   "msbuild-target": {
    "content": "b62510843d4c0f0ebba169d5facd37f51c907109a06971af05af6c1a74826120",
-   "rubric": "4dbfe986f11c559e55d479814a3c78f3d7131843500369c95c7f79e3ee7a59d6"
+   "rubric": "920dba3c5914aef07a5aeac8843dcd60047f3a83d986f54a479862ad8745e1a3"
   },
   "msbuild-u-analiza-czasu-budowania": {
    "content": "93072b1c944331eb3682a7879b0417139af5c7f5c46d30ac229f61beba20ade3",
-   "rubric": "7196c8cddc8acb78b93928f991ab60674d25f50d7e714791cc88007b5677f8ff"
+   "rubric": "395acb9d823ea674ec07e240e891959150a27f8878b2b2c5c3a86e8637326ab4"
   },
   "msbuild-u-generowanie-kodu": {
    "content": "4d9148840b97180246f74f14a9f268daf21ec3501b23cb524a7f1337ee98b58b",
@@ -4272,11 +4272,11 @@
   },
   "mvvm-u-stan-wielu-ekranow": {
    "content": "ebb40abff101bbdeecacfad9c80990eac62e5f7badea7595c4a8f88f30aae8e8",
-   "rubric": "34388ac37f11975f9116e766ef4ede38c7c3fa9f2d5ea94a43ff299413c287bb"
+   "rubric": "11118ccfb11c75b0c1e709b1354103416fb237f9d266abd3a6baa8f74b993eaf"
   },
   "mvvm-u-testowanie-modelu": {
    "content": "3f87777b0473564a503b1a5adf9477439638af8dbf530346d5df7f9af8e1d3ce",
-   "rubric": "a8f4c0d1cdca8b50638675012f695b59339c555659f64b92734d5d94810646e0"
+   "rubric": "d6c10304f0627c572689980e671f20d23d8af65fa5990ec441ec1fa41d523696"
   },
   "mvvm-u-walidacja-async": {
    "content": "d61f8b940f554506b1d464ff537ea3199b3e1e25a54205e52469fce90fb6d4b8",
@@ -4340,11 +4340,11 @@
   },
   "nh-u-mapowanie-a-model": {
    "content": "a50317d2db8b6f79cf440be93ed7b79778c99f8c326917517e931296cba5255d",
-   "rubric": "aca3cee7f59abba06e604106ebb5c5ebe755396796b46ee9260f9547f76802d3"
+   "rubric": "a458e69b8cc3760f1795fd5e84ae946a27c7f08545035a6cc6b2b7e1e9edfcf2"
   },
   "nh-u-wydajnosc-zbioru": {
    "content": "99f1c3e999af0d7b2257a9954b9053c75b54d883c14732cc719ba4529b896e87",
-   "rubric": "c91e723a46d3b0c780df575414ef1a0f205b386ea1e228df4bda382a2fd4bf62"
+   "rubric": "8f7315441a89aa89671ddb603253b1ea65f722ddfee934fca9ef216abd666de6"
   },
   "nh-v-kaskada-usuwania": {
    "content": "6c066e7e2e941cfddd73782a1b0e92e6de72c752516501014f1130efd748ccf1",
@@ -4404,7 +4404,7 @@
   },
   "nuget-u-analiza-zuzycia": {
    "content": "ca5e7a4cfe035961f4855a20e87a48cf644ca4e3889f50c3ef99180829bebb71",
-   "rubric": "204100d61a63179b1ccb11599f88ef0def6e6f434c674690bdb0a128ab4ef600"
+   "rubric": "2adfb25698de1e4453cb12b75cfcd40d77547b7e45a6135d75421ea4ee9b9e83"
   },
   "nuget-u-lancuch-dostaw": {
    "content": "8e91dc2422124d2420d55482483fe9c340ab631163d71e5764cdac0c98cc459d",
@@ -4412,7 +4412,7 @@
   },
   "nuget-u-lock-file": {
    "content": "4252f96c1d65b92c04dc0f77131d642b7d1886c9b82472252ab71e1905a208b5",
-   "rubric": "ec001b79fb1c089702e1e988547e9b8619bf90bfa516287d4e9c541e9c248bbd"
+   "rubric": "c4759a98c52f35c38d6c228842d7b1958e36044732a6f3c6b18dd6e7e6836fa1"
   },
   "nuget-u-pakiet-wewnetrzny-standard": {
    "content": "cdbbbc53c11acfef1e62b819437a5b9a4291eb3183ccfbc782eec7126429ebbf",
@@ -4544,7 +4544,7 @@
   },
   "orm-u-model-a-wydajnosc": {
    "content": "10ffdae7e956e87ee3312fe1a12348e62efcf8e02269f6378bc69afc387310a4",
-   "rubric": "9afcb127d1887f68da74d59b97946e40162eeef52ea5d18fb4d9ef9631fe992c"
+   "rubric": "7127c08291497c2a73ae8be419467abe77b3316b2b310b075cde693cd478b586"
   },
   "orm-u-sekwencja-a-sesja": {
    "content": "b1b99f2c77ec932fb0680ed6fbb522f17a6181c56afd7b46a80f8890c2b719c1",
@@ -4560,7 +4560,7 @@
   },
   "orm-u-wspolbieznosc-optymistyczna": {
    "content": "09b4c5691013cb0bceb6bd926169d7aad36179006c7b30c3b9954f702aec5a8a",
-   "rubric": "406b6d4a29b2cd09fef09302460d81d16ce15d9d21dc1aac19ddc63bf6ca4a8c"
+   "rubric": "93e13add5a06eba79dfd00fff2fcbebc9f1fb8996da2db29fc338453489cb160"
   },
   "orm-v-identyfikator-zlozony": {
    "content": "ecdfba7f67a4561a82ec6a2bc477cabd8e62873778d996eaf5155db8978ccc94",
@@ -5168,11 +5168,11 @@
   },
   "ps-podstawy": {
    "content": "2ebec19ca0b97017807645bc7fc4d661dab3c64795104de71ba834c77b231171",
-   "rubric": "46868657cf9249995228c18394178ee521bc107cfd90666fa6fe8d6cf3a50108"
+   "rubric": "c095a654f1e0c128bbce090fa86bd91448bc3011c0e7b165e5071490a06a0417"
   },
   "ps-pulapka-pojedyncze-cudzyslowy": {
    "content": "ff1a075c6a54c6dcc3fa061b6cd47e37cdb0c6e98e835e634fb932772e7cd966",
-   "rubric": "a67c2fc7aae3886b8f8eeab906413421e121c597f2caa780442a18b55fb2b9ab"
+   "rubric": "d7df3452e9998345aeeca6c4ad47a0a4980a841c5eb3d922860de7766db4e1e1"
   },
   "ps-u-automatyzacja-bezpieczna": {
    "content": "cc74dbe280e4054ac68e206af19df3dc1b6de3c488a431dc7a6e8472856ba3f5",
@@ -5700,7 +5700,7 @@
   },
   "sqlite-u-szyfrowanie-danych": {
    "content": "c75bef74f8d454e0119d9fe333555f8e2758d295dcdefeb29d957c7715640775",
-   "rubric": "a476204a21852b928dbb1d62dedbe0f5e42c739b9f15309666dd5bc644dbca34"
+   "rubric": "4fd9e394b54a585e236a16ea7b7fc3961d08b3cf68507e30fa800718bd47ee3c"
   },
   "sqlite-u-wybor-silnika": {
    "content": "973d724b8176cb9b8d5ec18a891225ebad04647e45a3e3d50e3900beb5cb7e89",
@@ -5712,7 +5712,7 @@
   },
   "sqlite-v-jeden-pisarz": {
    "content": "4fb90121261610705f2246178a9bebcaf98a13a0c3be34f4d819fe4f77b4d8f5",
-   "rubric": "8297f21d3cd883d213e8f1ce040995a66caddef8ab42125d40f511b741ad5202"
+   "rubric": "34a922188a57b60ee63214bdc6c8e7dd9ed0fa203c4dc9e407e8bcb30104f08b"
   },
   "sqlite-v-plan-zapytania": {
    "content": "854c46e92e776d54a5e67781213e4a4131ece53f4e46e0e601a1e976591c2143",
@@ -5908,11 +5908,11 @@
   },
   "tool-curl-json": {
    "content": "13cb901e17593c36fd5235f502fdbfb4954d6064e40b6b5280d1ed6155483481",
-   "rubric": "5c8f7fac640d3d912133a409fb877bd86d178d47c7946b48a9e0fc4415f90edd"
+   "rubric": "4fcf023fcfd3dfadd8e0324d4c445299aa8d97d880784fb9623d20ddbd999684"
   },
   "tool-docker-podstawy": {
    "content": "d0c8e7af2387ef30ec5f2e8d3f66a77e27f1a39fe09c88cb954a763f24120c5b",
-   "rubric": "7034fb12ef0aeeacfb95f01f126f7ccc1c2c42ecf49dc5ee700af7d878cba558"
+   "rubric": "2baaaf5f551146423eff9fa544248a10d5d3b04a13189177b6c81fff791e6bdb"
   },
   "tool-dockerfile": {
    "content": "8b107e3499e36fc8f498fef29e420c8aaaa3d090a9edb3b178c7ce4aeb3e215f",
@@ -5920,7 +5920,7 @@
   },
   "tool-git-bisect": {
    "content": "ce842254ecb619f300bd2dc9637a1ee119a58f466891c8a242d23ae22b351bfd",
-   "rubric": "df567e96c978b683cbda520ee1f5a8fe208df26317c0ba17d1eb35c19fe10ae3"
+   "rubric": "66abe34854504f3eb4377adb29e2aaaaefc244df9c483a4a63e9909c912d159c"
   },
   "tool-h-docker-warstwy": {
    "content": "263579cdf301cc9c7b7bf5a166503a5c78a999b1a981f99e35a4cdb77adccf5a",
@@ -5928,7 +5928,7 @@
   },
   "tool-h-kubectl-rollout": {
    "content": "108297f8f9fec20a451dc70878e875b87279ae7a92f40c9573823769b9b68ac9",
-   "rubric": "fa0fcec4f56e88f4af22497baa44f69477dba9f68c1cca074428f33eace3760d"
+   "rubric": "8fe4e0ca1105500f0855696ec5313ce2a7332b3e47ad59418f883d2f26e234c9"
   },
   "tool-h-ssh-klucz-uprawnienia": {
    "content": "84e1b4856691f545881e8b8e5741c1608b854ab641ff9242e3f7177b1dc96aef",
@@ -5960,7 +5960,7 @@
   },
   "tool-u-pipefail-kod-wyjscia": {
    "content": "ae2ec1becd6b962ee0bca322085c7aa9e2d7ddfb89e0ed0d7d46721905baedf8",
-   "rubric": "be7c8ced37d47fb91b99742dfd9a991f40f10e778d320e0645268635db80a52e"
+   "rubric": "1f9e24fac63d3e88748571cb04d0dc9f00832c7c1a69c31f8163897e52c839d1"
   },
   "tool-u-tar-przyrostowy": {
    "content": "73d1ae2a1d0aa0ba61317663719b1469df1a5eba56327ccab874128b7e665d65",
@@ -5988,11 +5988,11 @@
   },
   "tool-v-kompozycja-uslug": {
    "content": "5464f9f6652dab5ecc086733516270df111475692c1a0c682668b5b37a371183",
-   "rubric": "c3a354daa5096bd04d9595dd495a154b1a133e42fb45cd8e0e8853032d8d3311"
+   "rubric": "1001b957e805690b671a0cb6405beb9c37ceda0b983491ab26046335e33c3dd8"
   },
   "tool-v-rsync-ukosnik": {
    "content": "8d9eff70dbc215f55b6139c8b9c05b187a1ce4fc8d80414b724ec5945e0defec",
-   "rubric": "973c5e0f335ba16ab9e960722e5301c631c1a51d193d673f7ad2d97075543c9d"
+   "rubric": "26b91aceff18a6b2b97c49ce161535889912f3ceff04cbb31a35215eada5eb87"
   },
   "ts-async-error": {
    "content": "bd533cc392a8985e83b36ff730a3dd77252d9bd3180959e1a15868aefb35be92",
@@ -6236,7 +6236,7 @@
   },
   "vb-h-tablica-dynamiczna": {
    "content": "4e6f8099ec94cba5c136ed72471028001658bbcb383bf69abd3715843cb0f867",
-   "rubric": "48cf71e054e63b80c203babae9e764d3c631aac781701857d342b4a37cf0191e"
+   "rubric": "ead4a692075eb2325379d6f5275fca15e2a51dd2e406c24f63333569c6017b73"
   },
   "vb-podstawy": {
    "content": "bad279f1f483d80f3730c0ac36210ab62bca487d05849a6e8dd6065a3a052914",
@@ -6252,7 +6252,7 @@
   },
   "vb-u-kultura-liczb": {
    "content": "9d1389b51c0cc22de8b7ce8c8137aeaee4d1d14070f150ac116c07d31674489f",
-   "rubric": "debdba3f9c36b88c7845656b1fb3f3e0dd314afa7c040a0db4d473604659c48a"
+   "rubric": "304f359a31a25a6323510f43a61cde6b9518ff96f79fef8bd9525352bded9b1f"
   },
   "vb-u-lambda-domkniecie": {
    "content": "8e33cc71b5e0f803cb30341bd19c3ac2641877d76858c5945a2c22a6c4d4b32c",
@@ -6260,7 +6260,7 @@
   },
   "vb-u-linq-odroczone": {
    "content": "113d692520007a50fc3ea11ae1a301488d4d3ec03b3f94b37d9c7687079c7a84",
-   "rubric": "3bf9ce4cb1dbbbf8c5557c2809be4683e7613a3c17d20a73aa5363ff4df46488"
+   "rubric": "c6aa46e526f8aa7109cab2ab4221e7e52653d9dd57bb66ec14306fce2e8271d0"
   },
   "vb-u-struktura-kopia": {
    "content": "216566ba4bc698917c4bef2b9b65ddf00c036d9f12bdc02fe56f573fd1463afb",
@@ -6416,7 +6416,7 @@
   },
   "wcf-kontrakt": {
    "content": "85fd47f5b18480370da3a2a434fe16d4820655fdc0d274461f0414a2dd65bdca",
-   "rubric": "ba048eed7917abd2bcf25dfe44d1b1861ae4beb9d66584694ca189173c2d747e"
+   "rubric": "102e4aa2651522340d532dbdfe647ad23bf69fe31800fb2187768c97e59cf0e2"
   },
   "wcf-pulapka-timeout": {
    "content": "4dd67502e29246867db43bde7d0585148afdbf44ff4ccab81eec4143a45faf08",
@@ -6440,7 +6440,7 @@
   },
   "wcf-u-wyjatek-a-fault": {
    "content": "cf45f5993e2a4698c36cd12da0ae6a55743096db6eb9c4ff62251273e255625f",
-   "rubric": "3a1a0fd6ba4c6053b3c8a4627d87de6b34c4422f0c6025a14d6a31deb1d274c6"
+   "rubric": "ca0a844c50c7b807bffdf6457f430988123a5c342b9ea996c58fcfea4b00576c"
   },
   "wcf-v-binding-dobor": {
    "content": "514f88838615b70061840bb81eb9fbb23c8156ddb753d7b1255cbbf66cc42e0e",
@@ -6472,7 +6472,7 @@
   },
   "webforms-h-sesja-a-sklep": {
    "content": "552e907d6e62aa7372e03a8af815b292b00cbff7d1b008c824ce3c7a3bb56ecd",
-   "rubric": "c1f0e017ca8188aa622e34243a193d5145d057702e6b33d245792c34f49c07fe"
+   "rubric": "8640c5f21a5341c7f04d87c35e13e352a2632033d7b21c111b7e73e0088d455d"
   },
   "webforms-h-viewstate-rozmiar": {
    "content": "c040f1419788794ce5c6ffb4508aa1085d656bee77e9b4215403715c53323a43",
@@ -6524,7 +6524,7 @@
   },
   "webforms-v-walidacja-klient-serwer": {
    "content": "7a60d0dc01eff626efbe57c5e998fb3ae3fb0c60404f2a6cce5a689cf4aeddc7",
-   "rubric": "83625e2f531562926ac5e6b048db3c10493c918627e1db99aedd2385b2862b0f"
+   "rubric": "bd3f5501bc7be7a9c5dcc52f5d461596bad44d46c67936134413251e37f897d3"
   },
   "webforms-viewstate": {
    "content": "d37d163333e4530a551b0d7c26aa76fd8926972fa005e22869c929a9fdc14045",
@@ -6624,7 +6624,7 @@
   },
   "windbg-callstack": {
    "content": "4600a87c785ca51260d46e0658558ef49a13f06bead06965b5bcc218d850a4ee",
-   "rubric": "124bdf6841c9dfe990783b35a6ad6412184e73b07b6c554a8e43906253fe7e35"
+   "rubric": "03004dd55cd10f6b9110e96e86f8533e18fccab8d65240e5b6de08948c934041"
   },
   "windbg-h-adres-funkcji": {
    "content": "f41f314b9de2b1eb7e18c2bdb0d80d250b004f7420cbd86d550a1b1efbf9cfa6",
@@ -6644,7 +6644,7 @@
   },
   "windbg-komendy": {
    "content": "68d6d4ff81959467877149317052ee973caa6915241c8f3d11cd693689a319a0",
-   "rubric": "da281270475a308a278545728b264dfdc38ff41775b3f19f7b656861b54808da"
+   "rubric": "a227427b66acf2c28fc3914eb3193f5b71a383c0df8e853e3221aaf403808460"
   },
   "windbg-pulapka-symbole": {
    "content": "0c3838b15b0918a6665650a670581fb36d58a19d85328a12ae63690afa6e2676",
@@ -6736,7 +6736,7 @@
   },
   "winforms-v-bindinglist": {
    "content": "cc89bdf4f14420c051503884e986b5614245c4ecaa6d6fd6041c4d548b84da00",
-   "rubric": "a8e371020e01223df4c343fef17ee9ecc0992082cb551c3375e6a8652bc63b8e"
+   "rubric": "9d73e69d2ff46a34824f6b175664b25866a0f4fdede30cf605e2bf544f9e9b84"
   },
   "winforms-v-dialogresult": {
    "content": "b57503f6bf8320f7d46ee70640f724b97650ff2fa46ce97203b8d518ebb89207",
@@ -6760,7 +6760,7 @@
   },
   "winforms-zdarzenie-click": {
    "content": "9734123410d534e8b3926f782dd269b34f7fb4aa6e7767980a9d3cdbbb5a6462",
-   "rubric": "c0348a73db29425966d50b4e9aa6b4a423b86c99bb5b06ea2467514021732c5e"
+   "rubric": "2b913d665b0539131506eaa4799320f49e40d0f58aeb5c90fb05376b71cbe6c6"
   },
   "wnios-falszywa-dychotomia": {
    "content": "fcda10295239184e9b69a870d6768c0e336d736c6636b56bb124b0793c657561",
@@ -6844,7 +6844,7 @@
   },
   "wpf-h-kolekcja-bez-odswiezania": {
    "content": "9e8b3ba61fbd1413f1bc12bcafa96b1933791d012b34e82bc4d360e4df33cf60",
-   "rubric": "78658c561d2b8de4606f3d4f663aff6a35571cc651d85c36b82c2e31c3a606ab"
+   "rubric": "568901cf6babec4beb09644b96d15f7df87315c4ea7ee2a9200a1df5af510a0c"
   },
   "wpf-h-konwersja-wartosci": {
    "content": "aa91de201cf85b5f48310efcfbc866de59028254be849dd843d60776baf68ea0",
@@ -6856,7 +6856,7 @@
   },
   "wpf-pulapka-mvvm-brak-powiadomien": {
    "content": "0af742f72ca2a74223a86e6ba649aa9b9db24efbda22a7a6387cb0c2bb81cc75",
-   "rubric": "1a7f294a5aa13a921777be191e9d0fe9aeb1e1b6328a5ab61c47ffd30af8422b"
+   "rubric": "b9f2c34908ad42af7f4c075b019ae5466c827847f69a0cc0d19037d20e4959c9"
   },
   "wpf-u-dostepnosc-i-ux": {
    "content": "b4a61f0e68cf5a969c89aa52b70fac036816bcc232f80c3bb72608cafcd11155",
@@ -6980,7 +6980,7 @@
   },
   "xml-h-cdata-vs-escape": {
    "content": "b1377a9ec05b18d07c8d2262cfa0aefc15c3ace91597506bde83c48ca86c86de",
-   "rubric": "0fe71bac857cbab207c869310aba25725cfbb12bcbe5b708e0a53a0baead2a2b"
+   "rubric": "fcc2b107beae910daa251edcb0a859a21ddeb23d51d35eb5753d8260d6b1306b"
   },
   "xml-h-encoding-deklaracja": {
    "content": "8b91fa436ef85a460c1b2abaabec110e53fba1a6a01502167671f0c6aa479e3b",
@@ -6996,7 +6996,7 @@
   },
   "xml-u-mieszany-model": {
    "content": "465bf135ba2a21bcaf42f824ee88045dc9444f4dcd03c199d08259a6815d01d7",
-   "rubric": "21a25ca1de45657ccee7ce5815723d47c0405a45a58356fce25323caacf629af"
+   "rubric": "908b54515c907c8c6ef717037443dff402d95fd42cd0ecfb69baa49ecf0fd097"
   },
   "xml-u-rekonstrukcja-dokumentu": {
    "content": "1cc6919696035e3034bbf1136a29c5ac5875df5f6f14c13e68b9c2f60371d09e",
@@ -7004,7 +7004,7 @@
   },
   "xml-u-schema-a-typ": {
    "content": "a9517cdbd7ab568279cedba242193d57084d7c6c14da9d7c82693aabb738f305",
-   "rubric": "ce2a80f066a13d7fed7828b5d73face593de02f55cae05a9de4f4a3244f78823"
+   "rubric": "3371b97595e2752298fcc241aa9d6538cf64e1737d4abf751a6237b38ccd8b19"
   },
   "xml-u-streaming-bardzo-duzy": {
    "content": "bc126c6dd1b66f6c28a29803a03269e9bf16ee08921beb76767b0af6840e0100",
@@ -7079,7 +7079,7 @@
    "rubric": "300bbdec7fa9da46acf4576ca8bd945ee0c5fe319df700110176470f69a2e112"
   },
   "yaml-u-merge-wielopoziomowy": {
-   "content": "1dd4f6612f6b26d92ddf17b517f4a4c599fc4de38cb3f46bb95866431ad0093f",
+   "content": "995d0fdd9cf0e59b212f9c665a6357ca8b4478380b76ff357b5dfe27ab2840cc",
    "rubric": "3eac09c3b1474a54e1e2b11d52155ab553014de30b96598b66f83403de9d3bce"
   },
   "yaml-u-porownanie-json": {

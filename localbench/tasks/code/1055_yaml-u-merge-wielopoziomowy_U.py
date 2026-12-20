@@ -112,16 +112,8 @@ def _yaml_merge(text: str, _ref: str = '') -> tuple[float, str]:
     precedence = bool(_PRECEDENCE.search(body) and not _REVERSED.search(body))
     return steps / 4 + precedence / 2, f'etapy dziedziczenia: {steps}; pierwszeństwo jawnego klucza: {precedence}'
 
-_T: list[Task] = [
-    Task(key="yaml-u-merge-wielopoziomowy", domain="yaml", level=6, tags=["statyczna"],
-             title="YAML: merge key w kilku poziomach (ultra hard)",
-             prompt=(
-                 "Masz trzy definicje: bazową, środowiskową i produkcyjną, gdzie każda dziedziczy "
-                 "z poprzedniej. Zaprojektuj to w YAML i omów, co wygrywa przy konflikcie."
-             ),
-             max_tokens=1250,
-              evaluator=_yaml_merge,
-              expect="""```yaml
+# Wzorzec jest zarazem `solution` (test_0745) i `expect`.
+_REFERENCE = """```yaml
 baza: &baza
   port: 80
   timeout: 10
@@ -133,6 +125,18 @@ produkcja:
   port: 443
 ```
 W każdej mapie jawny klucz wygrywa z odziedziczonym: produkcja dostaje port 443 i timeout 20."""
+
+_T: list[Task] = [
+    Task(key="yaml-u-merge-wielopoziomowy", domain="yaml", level=6, tags=["statyczna"],
+             title="YAML: merge key w kilku poziomach (ultra hard)",
+             prompt=(
+                 "Masz trzy definicje: bazową, środowiskową i produkcyjną, gdzie każda dziedziczy "
+                 "z poprzedniej. Zaprojektuj to w YAML i omów, co wygrywa przy konflikcie."
+             ),
+             max_tokens=1250,
+              evaluator=_yaml_merge,
+              solution=_REFERENCE,
+              expect=_REFERENCE,
               )
 ]
 

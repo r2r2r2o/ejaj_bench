@@ -30,6 +30,10 @@ def test_etap25_brak_ostrzezen_symboli_ucieczki():
     for p in sorted(root.rglob("*.py")):
         if "__pycache__" in p.parts or ".venv" in p.parts:
             continue
+        # build/ i dist/ (w .gitignore) to kopie robione przez pip/setuptools; test_0970
+        # buduje tam pakiet w trakcie pelnego przebiegu i pliki znikaja w czasie odczytu.
+        if p.relative_to(root).parts[0] in ("build", "dist"):
+            continue
         src = p.read_text(encoding="utf-8", errors="replace")
         with warnings.catch_warnings(record=True) as zebrane:
             warnings.simplefilter("always")

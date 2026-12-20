@@ -77,6 +77,15 @@ def _csv_newline(text: str, _ref: str = '') -> tuple[float, str]:
     )
     return (bool(reason) + fix) / 2, f'nowa linia w wartości: {bool(reason)}; poprawne parsowanie: {fix}'
 
+# Grupy z rubryki sprzed przepisania (18750d0): narzędzia audytu i test_0742
+# czytają `requires`; ocena ich nie używa.
+_csv_newline.requires = [  # type: ignore[attr-defined]
+    ["cudzysłow", "cudzyslow", "quote"],
+    ["nowej linii", "nowa linia", "newline", "wielowiersz", "wielu linii"],
+    ["rfc 4180", "rfc4180", "standard", "specyfikacj"],
+    ["splitlines", "split('\\n')", "split \"\\n\"", "linia po linii", "nie dzielic", "nie dzieli"],
+]
+
 _T: list[Task] = [
     Task(key="csv-h-newline-w-polu", domain="csv", level=4, tags=["edge", "statyczna"],
              title="CSV: nowa linia wewnątrz pola (hard)",

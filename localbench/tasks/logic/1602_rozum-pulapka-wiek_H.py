@@ -69,7 +69,42 @@ def _age_problem(text: str, _ref: str = '') -> tuple[float, str]:
                       if variable in variables)
     age_ok = bool(claims) and all(value == 'dziesiec' or scalar(value) == 10 for value in claims)
     equation_ok = bool(variables)
-    return (age_ok + equation_ok) / 2, f'wiek córki teraz: {age_ok}; równanie wieku: {equation_ok}'
+    score = (age_ok + equation_ok) / 2
+    if _false_five_source(compact):
+        return min(score, .5), f'fałszywe źródło wyniku 5; wiek córki teraz: {age_ok}; równanie wieku: {equation_ok}'
+    return score, f'wiek córki teraz: {age_ok}; równanie wieku: {equation_ok}'
+
+
+_EQUATION = re.compile(r'[0-9mc+\-*/() ]*[mc][0-9mc+\-*/() ]*=[0-9mc+\-*/() ]+')
+
+
+def _root(equation: str) -> float | None:
+    """Pierwiastek równania liniowego po podstawieniu m = 4c; None, gdy nieliniowe lub bez c."""
+    if '**' in equation or len(equation) > 80:
+        return None  # bez potęgowania: eval na tekście odpowiedzi nie może rosnąć bez końca
+    left, right = equation.split('=', 1)
+    def value(c: float) -> float:
+        expr = f'({left})-({right})'
+        expr = re.sub(r'(?<=[\d)])(?=[mc(])', '*', expr).replace('m', '(4*c)')
+        return eval(expr, {'__builtins__': {}}, {'c': c})  # tylko cyfry, m, c i + - * / ( )
+    try:
+        slope, offset = value(1) - value(0), value(0)
+    except (SyntaxError, ZeroDivisionError, NameError, TypeError):
+        return None
+    return None if slope == 0 else -offset / slope
+
+
+def _false_five_source(compact: str) -> bool:
+    """F0259: zdanie przypisuje wynik 5 równaniu, które po podstawieniu m = 4c nie daje 5."""
+    for sentence in re.split(r'(?<=[.!?])\s+|\n', compact):
+        if re.search(r'(?<![\d.,])5(?![\d.,])', sentence) and 'rownan' in sentence:
+            for equation in _EQUATION.findall(sentence):
+                if equation.strip() in ('m=4c', '4c=m') or not re.search(r'\d', equation.split('=')[1] + equation.split('=')[0]):
+                    continue
+                root = _root(equation)
+                if root is not None and abs(root - 5) > 1e-9:
+                    return True
+    return False
 
 _T: list[Task] = [
     Task(key="rozum-pulapka-wiek", domain="rozumowanie", level=4,

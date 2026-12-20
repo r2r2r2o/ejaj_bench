@@ -147,7 +147,8 @@ def test_progress_ma_kolumny_samooceny_i_pewnosci(
     assert "samoocena" in PROGRESS_HEADER and "sam.waż." in PROGRESS_HEADER
     assert "50.0%" in lines[1] and "83.3%" in lines[2]
     assert {len(line) for line in lines} == {len(PROGRESS_HEADER)}
-    assert [line[-4:] for line in lines] == ["pew.", " 92%", "100%", "  0%", "   —"]
+    # Brak pewności zostaje pusty, jak brak samooceny (test_0647, test_0697).
+    assert [line[-4:] for line in lines] == ["pew.", " 92%", "100%", "  0%", "    "]
 
 
 def test_raport_koncowy_i_pliki_sledzace_niosa_samoocene(tmp_path):

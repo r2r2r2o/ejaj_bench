@@ -276,6 +276,22 @@ BLISKIE_DUPLIKATY = {
     "windbg-pulapka-symbole": "windbg-v-symbole-prywatne",
     "ef-u-async-w-petli": "orm-n-plus-one",
     "msbuild-h-konfiguracja-warunkowa": "msbuild-config",
+    # decyzje autora partii 688–737
+    "ps-u-blad-a-terminacja": "ps-blad-terminating",
+    "tool-tar-archiwum": "linux-tar",
+    "tool-systemd-unit": "linux-systemd",
+    "tool-h-docker-warstwy": "docker-h-warstwy-cache",
+    "wcf-u-diagnostyka-rozproszona": "soap-u-korelacja-i-diagnostyka",
+    "nhibernate-u-sesja-a-watki": "ef-u-dlugo-zyjacy-kontekst",
+    "mvvm-u-cykl-zycia-modelu": "wzorce-v-obserwator-ktory-nie-odsubskrybowuje",
+    "orm-u-sekwencja-a-sesja": "orm-u-wspolbieznosc-optymistyczna",
+    "nh-h-aktualizacja-cala": "orm-u-wspolbieznosc-optymistyczna",
+    "android-h-obrot-ekranu": "android-u-obrot-a-stan",
+    "androidsdk-u-watki-a-glowny": "android-pulapka-ui-watku",
+    "mvvm-inotify": "wpf-pulapka-mvvm-brak-powiadomien",
+    "mvvm-h-powiadomienie-brak": "wpf-pulapka-mvvm-brak-powiadomien",
+    "nh-h-n-plus-jeden": "orm-n-plus-one",
+    "sqlite-u-synchronizacja-offline": "android-u-baza-offline-sync",
 }
 # dokument partii -> liczba kart na grupę (None: jawne kwoty pierwszej partii), reguła doboru
 PARTIE: tuple[tuple[str, int | None, int], ...] = (
@@ -296,6 +312,7 @@ PARTIE: tuple[tuple[str, int | None, int], ...] = (
     ("rozszerzenie-core-v1-538-587.md", 10, 5),
     ("rozszerzenie-core-v1-588-637.md", 10, 5),
     ("rozszerzenie-core-v1-638-687.md", 10, 6),
+    ("rozszerzenie-core-v1-688-737.md", 10, 6),
 )
 
 Wiersz = dict  # {"key", "domain", "kind", "level"}

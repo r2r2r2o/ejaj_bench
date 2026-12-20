@@ -83,6 +83,17 @@ def _schema_type_error(text: str, _ref: str = '') -> tuple[float, str]:
              'diagnoza: ' + ('ok' if diagnosis else (f'omija walidację: {bypass[0].group(0)}' if bypass else 'brak'))]
     return cause + diagnosis, ' | '.join(notes)
 
+# Grupy z rubryki sprzed przepisania (9b588cf): narzędzia audytu i test_0742
+# czytają `requires`; ocena ich nie używa.
+_schema_type_error.requires = [  # type: ignore[attr-defined]
+    ["przestrzeń nazw", "przestrzen nazw", "namespace", "xmlns"],
+    ["kolejnoś", "kolejnosc", "sekwencj", "sequence", "all"],
+    ["xs:", "xsd:", "datatype", "data w złym formacie"],
+    ["parsowanie mówi", "parsowanie mowi", "walidatora", "oczekiwany typ"],
+    ["dokument jest poprawnie zbudowany", "poprawnie zbudowany"],
+    ["porównać xmlns", "porownac xmlns", "kolejność w sequence", "kolejnosc w sequence"],
+]
+
 _T: list[Task] = [
     Task(key='xml-u-schema-a-typ', domain='xml',
              level=6,

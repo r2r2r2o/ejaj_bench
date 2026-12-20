@@ -130,6 +130,17 @@ def _mixed_content(text: str, _ref: str = '') -> tuple[float, str]:
         f'model XML: {xml_model}; mixed: {mixed}; elementy XSD: {children}; kolejność węzłów: {processing}'
     )
 
+# Grupy z rubryki sprzed przepisania (d4f61dc): narzędzia audytu i test_0742
+# czytają `requires`; ocena ich nie używa.
+_mixed_content.requires = [  # type: ignore[attr-defined]
+    ["mixed", "mixed=\"true\"", "mieszan", "model mieszany", "mixed"],
+    ["tekst i element", "tekstu i element", "przeplatan", "przeplata", "interlinia"],
+    ["text()", "węzły tekst", "wezly tekst", "in-order", "kolejno", "kolejność tekstu"],
+    ["sequence", "choice", "xs:choice", "wybór", "wybor", "naprzemien"],
+    ["normaliz", "whitespace", "białe znaki", "biale znaki", "spacj"],
+    ["nie można", "nie mozna", "utrudnion", "utrudnia", "komplikacj", "trudn"],
+]
+
 _T: list[Task] = [
     Task(key="xml-u-mieszany-model", domain="xml", level=6, tags=["statyczna"],
              title="XML: model mieszany i jego modelowanie (ultra hard)",
