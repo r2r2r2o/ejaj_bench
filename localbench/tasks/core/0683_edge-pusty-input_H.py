@@ -36,6 +36,9 @@ def _test():
     assert avg([]) is None
     assert avg([1.5, 2.5]) == 2.0
     assert avg([1]) == 1
+    assert avg([1, 2]) == 1.5
+    assert avg([0, -2.0, 0, 1]) == -0.25
+    assert avg([3.5, 3.5, -1, 2]) == 2.0
     print('PASS')
 
 _test()

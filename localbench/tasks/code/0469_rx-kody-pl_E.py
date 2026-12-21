@@ -36,6 +36,7 @@ def _test():
     assert callable(globals().get('kody')), 'wymagana funkcja kody(text)'
     assert kody('Firma A, 15-001 Białystok; Firma B, 00-950 Warszawa; kod błędny 15001.') == ['15-001', '00-950']
     assert kody('Kody 12-345 i 90-001; kod błędny 12345.') == ['12-345', '90-001']
+    assert kody('(00-001), 001-234, 19-9999; [90-990] i ponownie 00-001.') == ['00-001', '90-990', '00-001']
     assert kody('Brak kodów') == []
     print('PASS')
 _test()

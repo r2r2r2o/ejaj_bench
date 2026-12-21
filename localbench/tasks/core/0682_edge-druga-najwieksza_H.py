@@ -39,6 +39,10 @@ def _test():
     assert second_max([1]) is None
     assert second_max([-1, -3, -2]) == -2
     assert second_max([10, 20]) == 10
+    assert second_max([9, 7, 7, 8, 8, 9]) == 8
+    assert second_max([-4.5, -4.5, -1.25, -2.0, -1.25]) == -2.0
+    values = list(range(1_000, 0, -1)) + [1_000, 999]
+    assert second_max(values) == 999
     print('PASS')
 
 _test()

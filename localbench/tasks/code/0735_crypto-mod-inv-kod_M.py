@@ -37,6 +37,10 @@ def _test():
     assert modinv(17, 3120) == 2753
     assert modinv(6, 9) is None
     assert modinv(2, 7) == 4
+    assert modinv(-3, 11) == 7
+    assert modinv(53, 12) == 5
+    assert modinv(0, 13) is None
+    assert modinv(22, 33) is None
     print('PASS')
 
 _test()

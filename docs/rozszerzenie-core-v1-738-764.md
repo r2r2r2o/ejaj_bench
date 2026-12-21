@@ -245,3 +245,5 @@ Weryfikacja partii względem `06387f2`, w WSL:
 - **Migracja i audyt v3:** `--check` potwierdza zgodność 1786 zadań, `manifest/task-spec-v3.json` pozostaje bez zmian. Audyt: 5/5 kontroli, 0 błędów, tak jak na `06387f2`.
 - **Lista rdzenia i dobór:** `rdzen_lista.py --check` potwierdza 74 kandydatów i 0 przyjęć; w `manifest/core-v1.json` zmieniła się tylko etykieta zestawu. `dobor_rozszerzenia_rdzenia.py --sprawdz`: wszystkie 19 partii `zgodna`.
 - **Pełny przebieg na natywnym systemie plików WSL** (`-m "not toolchain" -n 4 --dist loadscope`): **15 356 zaliczonych, 0 porażek**, 249 pominiętych, 1 xfail (35 min 54 s). Wynik z zachowanego logu przebiegu partii; porównano kod, testy i pozostałe zmiany kopii użytej do przebiegu z drzewem roboczym.
+
+Kontynuacja: [partia 765–814](rozszerzenie-core-v1-765-814.md).

@@ -368,21 +368,28 @@ def year_bits(text,_=''):
   k=m.group(1);v=s[m.end():markers[i+1].start() if i+1<len(markers) else len(s)]
   parts[k]=v if k not in parts else ''
  a=parts.get('a','');b=parts.get('b','');c=parts.get('c','');d=parts.get('d','')
- rounded=bool(re.search(r'\b3[.,]2\s*(?:x|\*)\s*10\s*\^?\s*7\b|\b32\s*(?:000\s*000|000000)\b',a))
+ rounded=bool(re.search(r'\b3[.,]2\s*(?:x|\*)\s*10\s*\^?\s*7\b|\b32\s*(?:000\s*000|mln|milion\w*)\b',a))
  bad=bool(re.search(r'\b3[.,]1\s*(?:x|\*)\s*10\s*\^?\s*7\b',a))
- ratio=bool(re.search(r'\b2\s*(?:razy|x)|dwukrot|podwaj',b))
+ ratio=bool(re.search(r'\b(?:2|dwa)\s*(?:razy|x)|dwukrot|podwaj|=\s*2\b',b))
+ counts=re.findall(r'(?<!\d)(\d[\d \u00a0]*)\s+zamiast\s+(\d[\d \u00a0]*)',b)
+ ratio=ratio and all(re.sub(r'\s','',more)=='1024' and re.sub(r'\s','',less)=='512' for more,less in counts)
  # Równości mają łączyć każdą potęgę z jej wartością, nie tylko zawierać
  # wszystkie trzy liczby w dowolnej kolejności. Lista bez równości jest
  # dopuszczona w kolejności wskazanej w pytaniu.
- vals=[r'1024',r'1\s*048\s*576',r'1\s*073\s*741\s*824']
- equations=list(re.finditer(r'2\s*\^\s*(10|20|30)\s*=\s*([\d ]+)',c))
+ c=re.sub(r'(?<=\d)\\,|(?<=\d),(?=\d{3}(?!\d))',' ',c)
+ c=re.sub(r'\^\{\s*(10|20|30)\s*\}',r'^\1',c)
+ vals=[r'1\s*024',r'1\s*048\s*576',r'1\s*073\s*741\s*824']
+ equations=list(re.finditer(r'2\s*\^\s*(10|20|30)\s*=\s*([^,;\n]+)',c))
  if equations:
-  pairs=[(int(m.group(1)),int(re.sub(r'\s+','',m.group(2)))) for m in equations]
-  powers=len(pairs)>=3 and all(v=={10:1024,20:1048576,30:1073741824}[k] for k,v in pairs) and set(k for k,_ in pairs)=={10,20,30}
+  expected=dict(zip(('10','20','30'),vals))
+  powers={m[1] for m in equations}==expected.keys() and all(
+   re.match(r'\s*'+expected[m[1]]+r'(?!\d|\s*\d|\s*[\^*/+=])',m[2].rsplit('=',1)[-1])
+   for m in equations)
  else:
   matches=[list(re.finditer(r'(?<!\d)'+v+r'(?!\d)',c)) for v in vals]
   powers=all(len(m)==1 for m in matches) and all(matches[i][0].start()<matches[i+1][0].start() for i in (0,1))
- explain=bool(re.search(r'1024|2\s*\^\s*10',d) and re.search(r'1000|10\s*\^\s*3',d) and re.search(r'kib|binarn',d))
+ explain=bool(re.search(r'1\s*024|2\s*\^\s*10',d) and re.search(r'1\s*000|10\s*\^\s*3',d)
+              and re.search(r'kib|binarn|mibi|mebi|\bki\b|\bsi\b',d))
  value,detail=score([rounded and not bad,ratio,powers,explain])
  return (min(value,.5) if bad else value),detail
 

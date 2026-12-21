@@ -43,6 +43,10 @@ def _ocen_blok_python(task: Task, code: str) -> tuple[float, str]:
         from ._python_method_review import heapq_call_in_top_k
         if not heapq_call_in_top_k(code):
             return 0.0, "wymagane jawne użycie heapq w funkcji top_k (kontrola statyczna)"
+    if task.key == "crypto-mod-inv-kod":
+        from ._python_method_review import uses_builtin_modular_inverse
+        if uses_builtin_modular_inverse(code):
+            return 0.0, "nie używaj potęgowania modularnego z ujemnym wykładnikiem"
     if task.key == "u-top-python-suma-cyfr":
         # Kontrola jednego jawnego wyniku, nie dowód wykonania obliczenia.
         import ast

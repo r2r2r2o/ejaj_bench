@@ -2,6 +2,38 @@
 import ast
 
 
+def uses_builtin_modular_inverse(code: str) -> bool:
+    """Rozpoznaj jawne użycie trójargumentowego `pow` z ujemnym wykładnikiem."""
+    try:
+        nodes = list(ast.walk(ast.parse(code)))
+    except SyntaxError:
+        return False
+    names = {'pow'}
+    modules = {'builtins'}
+    for node in nodes:
+        if isinstance(node, ast.ImportFrom) and node.module == 'builtins' and node.level == 0:
+            names.update(alias.asname or alias.name for alias in node.names if alias.name == 'pow')
+        elif isinstance(node, ast.Import):
+            modules.update(alias.asname or alias.name for alias in node.names if alias.name == 'builtins')
+    for call in nodes:
+        if not isinstance(call, ast.Call):
+            continue
+        method = call.func
+        direct = isinstance(method, ast.Name) and method.id in names
+        qualified = (isinstance(method, ast.Attribute) and method.attr == 'pow'
+                     and isinstance(method.value, ast.Name) and method.value.id in modules)
+        if not (direct or qualified):
+            continue
+        keywords = {kw.arg: kw.value for kw in call.keywords}
+        exponent = call.args[1] if len(call.args) >= 2 else keywords.get('exp')
+        has_modulus = len(call.args) >= 3 or 'mod' in keywords
+        if (has_modulus and isinstance(exponent, ast.UnaryOp) and isinstance(exponent.op, ast.USub)
+                and isinstance(exponent.operand, ast.Constant)
+                and type(exponent.operand.value) is int and exponent.operand.value > 0):
+            return True
+    return False
+
+
 def heapq_call_in_top_k(code: str) -> bool:
     """Rozpoznaje jawne importy i wywołania API heapq w funkcji top_k.
 

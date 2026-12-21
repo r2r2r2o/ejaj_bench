@@ -41,7 +41,8 @@ def _shard08_refactor_dynamic():
     assert double_above([{'v':1}],2) is None
     assert double_above([{'v':5},{'v':6},{'v':5}],5)==[12]
     invalid=[('not-a-list',1), ([{}],1), ([{'v':True}],1),
-             ([{'v':'bad'}],1), ([2],1), ([], True), (None, 'bad')]
+             ([{'v':'bad'}],1), ([2],1), ([], True), (None, 'bad'),
+             ([{'v':-2.0}, {}], 10.0)]
     for items, threshold in invalid:
         try: double_above(items,threshold)
         except ValueError: pass
@@ -49,6 +50,7 @@ def _shard08_refactor_dynamic():
     kept=_rpc_keep_list([{'v':3},{'v':1}])
     assert double_above(kept,1)==[6]
     assert kept==[{'v':3},{'v':1}], 'funkcja zmieniła wejście'
+    assert double_above([{'v': 2.75}, {'v': -1}, {'v': -0.5}, {'v': 2.75}], -1.0) == [5.5, -1.0, 5.5]
     for _ in range(12):
         values=[secrets.randbelow(101)-50 for _ in range(8)]
         threshold=secrets.randbelow(101)-50

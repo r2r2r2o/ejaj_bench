@@ -45,6 +45,10 @@ def _test():
     assert full_name('Ala', None) == 'Ala'
     assert full_name(None, 'Kot') == 'Kot'
     assert full_name(None, None) == ''
+    assert full_name('', '') == ''
+    assert full_name('  Ala  ', '\\t ') == 'Ala'
+    assert full_name(' \\t', ' Nowak-Kot ') == 'Nowak-Kot'
+    assert full_name(' Anna Maria ', ' van der Meer ') == 'Anna Maria van der Meer'
     print('PASS')
 
 _test()

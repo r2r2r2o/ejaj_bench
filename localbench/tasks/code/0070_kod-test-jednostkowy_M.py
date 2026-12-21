@@ -60,19 +60,36 @@ def _test():
         if price <= 0:
             raise ValueError()
         return price * 0.9  # błąd: członek dostaje tylko 10% rabatu
-    caught = 0
-    for broken in (broken_1, broken_2):
+    def broken_standard(price, is_member):
+        if price <= 0:
+            raise ValueError()
+        return price * 0.85
+    def broken_zero(price, is_member):
+        if price < 0:
+            raise ValueError()
+        return price * (1 - (0.15 if is_member else 0.10))
+    def broken_negative(price, is_member):
+        if price == 0:
+            raise ValueError()
+        if price < 0:
+            return 0
+        return price * (1 - (0.15 if is_member else 0.10))
+    missing = []
+    for label, broken in (('brak rabatu', broken_1), ('rabat członka', broken_2),
+                          ('rabat zwykły', broken_standard), ('cena zero', broken_zero),
+                          ('cena ujemna', broken_negative)):
         try:
             _run_tests_on(broken, tests)
         except (AssertionError, ValueError):
-            caught += 1
+            pass
         except Exception as exc:
             # pytest.raises zgłasza Failed, kiedy oczekiwany wyjątek nie wystąpił.
             # Błąd protokołu lub przerwanie procesu nie jest wykryciem mutacji.
             if type(exc).__name__ != 'Failed':
                 raise
-            caught += 1
-    assert caught >= 1, 'testy nie wykrywają zepsutej implementacji'
+        else:
+            missing.append(label)
+    assert not missing, 'testy nie wykrywają zepsutej implementacji: ' + ', '.join(missing)
     print('PASS')
 
 _test()

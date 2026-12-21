@@ -894,6 +894,8 @@ def _load() -> None:
     core_extension_688_737.attach(_REGISTRY)
     from ._internal import core_extension_738_764
     core_extension_738_764.attach(_REGISTRY)
+    from ._internal import core_extension_765_814
+    core_extension_765_814.attach(_REGISTRY)
 
     # v3: przelicz spec PO wszystkich attach(), bo czesc z nich podmienia
     # evaluator. Bez tego 52 zadania mialyby verifier_kind z wczesnej fazy.

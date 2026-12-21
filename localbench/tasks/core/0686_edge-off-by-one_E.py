@@ -36,6 +36,9 @@ def _test():
     assert last_n([1,2,3,4], 2) == [3,4]
     assert last_n([1,2,3], 0) == [], last_n([1,2,3], 0)
     assert last_n([1,2], 5) == [1,2]
+    assert last_n(['a', 'b', 'c'], 4) == ['a', 'b', 'c']
+    assert last_n(['x', 'x', 'y'], 3) == ['x', 'x', 'y']
+    assert last_n([], 1) == []
     print('PASS')
 
 _test()

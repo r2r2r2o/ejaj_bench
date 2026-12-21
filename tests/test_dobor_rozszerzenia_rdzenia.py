@@ -1,5 +1,8 @@
 """Reguły doboru partii rozszerzenia core-v1 na syntetycznej puli (bez `results/`)."""
 
+import sys
+
+from tools import dobor_rozszerzenia_rdzenia as dobor
 from tools.dobor_rozszerzenia_rdzenia import (BLISKIE_DUPLIKATY, kolejka, kwota, podzial_wykonania, ranking,
                                               sha, warunek, wybierz)
 
@@ -139,3 +142,38 @@ def test_rule_six_adds_fifth_level_for_every_group_after_the_fourth() -> None:
     pula = [_wiersz(d, d) for d in ("aws", "narzedzia", "msbuild")]
     assert wybierz(pula, set(), 3, 5)["Liczby"] == ["aws"]
     assert wybierz(pula, set(), 3, 6)["Liczby"] == ["aws", "narzedzia", "msbuild"]
+
+
+def test_replay_keeps_sources_and_excludes_previous_cards_and_pilot(tmp_path, monkeypatch, capsys) -> None:
+    old_source = tmp_path / "old-bench.json", tmp_path / "old-runspec.json"
+    new_source = tmp_path / "new-bench.json", tmp_path / "new-runspec.json"
+    for path in (*old_source, *new_source):
+        path.touch()
+
+    old_row = _wiersz("stare", "fizyka")
+    new_row = _wiersz("nowe", "wektory")
+    pilot_row = _wiersz("pilot", "fizyka")
+    pools = {old_source: [old_row], new_source: [old_row, pilot_row, new_row]}
+    core_manifest = tmp_path / "core.json"
+    core_manifest.write_text('{"kandydaci": [{"klucz": "pilot"}]}', encoding="utf-8")
+    docs = {"old.md": [(1, "Liczby", "stare")], "new.md": [(2, "Liczby", "nowe")]}
+    loaded = []
+
+    def read_pool(*source):
+        loaded.append(source)
+        return pools[source]
+
+    monkeypatch.setattr(dobor, "WYNIKI", old_source[0])
+    monkeypatch.setattr(dobor, "RUNSPEC", old_source[1])
+    monkeypatch.setattr(dobor, "LISTA_RDZENIA", core_manifest)
+    monkeypatch.setattr(dobor, "PARTIE", (("old.md", 1, 6), ("new.md", 1, 6)))
+    monkeypatch.setattr(dobor, "ZRODLA_PARTII", {"new.md": new_source})
+    monkeypatch.setattr(dobor, "pula_z_przebiegu", read_pool)
+    monkeypatch.setattr(dobor, "karty_dokumentu", docs.__getitem__)
+    monkeypatch.setattr(sys, "argv", ["dobor", "--sprawdz"])
+
+    assert dobor.main() == 0
+    assert loaded == [old_source, new_source]
+    output = capsys.readouterr().out
+    assert "old.md: zgodna" in output
+    assert "new.md: zgodna" in output

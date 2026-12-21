@@ -3,10 +3,12 @@
 
 Procedura z `docs/rozszerzenie-core-v1-*.md`, zapisana jako kod:
 
-1. Pula: odpowiedzi z `results/bench-20261211-155835.json` z pełnym zapisem,
+1. Pierwotna pula: odpowiedzi z `results/bench-20261211-155835.json` z pełnym zapisem,
    zakończeniem `stop`, liczbą tokenów w granicach limitu wysłanego w żądaniu,
    oceną `scored` i efektywnym poleceniem (system + użytkownik) zgodnym z
    `results/runspec-9e0a390d7cb4.json`. Na tym rejestrze: 1013 odpowiedzi.
+   Partie z innego przebiegu zapisują parę ścieżek w `ZRODLA_PARTII`;
+   te same warunki obowiązują dla każdej puli.
 2. Wyłączenia: kandydaci z `manifest/core-v1.json` obecni w puli (61), klucze
    wszystkich partii z `PARTIE` oraz bliskie duplikaty z `BLISKIE_DUPLIKATY`.
 3. Kwota: rosnący SHA-256 tekstu `core-extension-v1:<klucz>`. Bliski duplikat
@@ -301,6 +303,14 @@ BLISKIE_DUPLIKATY = {
     "winforms-h-cross-thread": "winforms-watki-ui",
     "winforms-h-invoke-a-async": "winforms-watki-ui",
     "webforms-pulapka-isenpostback": "webforms-h-viewstate-wielokrotnosc",
+    # decyzje autora przy doborze partii 765–814
+    "prob-h-oczekiwana-liczba-prob": "prawd-v-pierwsza-szostka",
+    "dane-pulapka-mediana": "stat-h-srednia-a-mediana-dochnen",
+    "logo-u-drzewo-binarne": "logo-rekurencja",
+    "logo-pulapka-kat": "logo-h-petla-kat",
+    "v-top-regex-email": "rx-email",
+    "debug-mutable-default": "py-pulapka-mutable-default",
+    "adv-b-kwadratowe-kolo": "adv-b-pies-kot",
 }
 # dokument partii -> liczba kart na grupę (None: jawne kwoty pierwszej partii), reguła doboru
 PARTIE: tuple[tuple[str, int | None, int], ...] = (
@@ -323,7 +333,15 @@ PARTIE: tuple[tuple[str, int | None, int], ...] = (
     ("rozszerzenie-core-v1-638-687.md", 10, 6),
     ("rozszerzenie-core-v1-688-737.md", 10, 6),
     ("rozszerzenie-core-v1-738-764.md", 10, 6),
+    ("rozszerzenie-core-v1-765-814.md", 10, 6),
 )
+# Partie spoza pierwotnego przebiegu zapisują własną parę wynik–RunSpec.
+ZRODLA_PARTII: dict[str, tuple[pathlib.Path, pathlib.Path]] = {
+    "rozszerzenie-core-v1-765-814.md": (
+        REPO / "results/core-v1-765-814/bench-20261221-011116.json",
+        REPO / "results/core-v1-765-814/runspec-19ca1b4fefc1.json",
+    ),
+}
 
 Wiersz = dict  # {"key", "domain", "kind", "level"}
 
@@ -483,34 +501,47 @@ def main() -> int:
     args = ap.parse_args()
     if args.nastepna is not None and args.nastepna < 1:
         ap.error("--nastepna wymaga N >= 1")
-    for plik in (args.wyniki, args.runspec):
+    domyslne = (args.wyniki, args.runspec)
+    zrodla = (
+        dict.fromkeys(ZRODLA_PARTII.get(nazwa, domyslne) for nazwa, _, _ in PARTIE)
+        if args.sprawdz else (domyslne,)
+    )
+    for plik in dict.fromkeys(plik for para in zrodla for plik in para):
         if not plik.is_file():
             print(f"BŁĄD: brak pliku {plik}", file=sys.stderr)
             return 2
 
-    pula = pula_z_przebiegu(args.wyniki, args.runspec)
-    wykluczone = wykluczenia_bazowe(pula)
-    print(f"pula: {len(pula)}; kandydaci rdzenia w puli: {len(wykluczone)}")
-    po_kluczu = {w["key"]: w for w in pula}
+    pule = {}
+    for para in zrodla:
+        pula = pula_z_przebiegu(*para)
+        kandydaci = wykluczenia_bazowe(pula)
+        pule[para] = (pula, kandydaci)
+        print(f"pula: {len(pula)}; kandydaci rdzenia w puli: {len(kandydaci)} ({para[0].name})")
 
     zgodne = True
+    wykorzystane: set[str] = set()
     for nazwa, na_grupe, regula in PARTIE:
         karty = karty_dokumentu(nazwa)
-        oczekiwane = kolejka(wybierz(pula, wykluczone, na_grupe, regula))
         if args.sprawdz:
+            pula, kandydaci = pule[ZRODLA_PARTII.get(nazwa, domyslne)]
+            oczekiwane = kolejka(wybierz(pula, wykorzystane | kandydaci, na_grupe, regula))
             rozjazd = [(n, g, k) for (n, g, k), para in zip(karty, oczekiwane) if (g, k) != para]
             ok = len(karty) == len(oczekiwane) and not rozjazd
             zgodne &= ok
             print(f"{nazwa}: {'zgodna' if ok else 'ROZJAZD'} ({len(karty)} kart)")
             for n, g, k in rozjazd:
                 print(f"  karta {n}: dokument {g}/{k}, procedura {oczekiwane[n - karty[0][0]]}")
-            brak = [k for _, _, k in karty if k not in po_kluczu]
+            klucze_puli = {w["key"] for w in pula}
+            brak = [k for _, _, k in karty if k not in klucze_puli]
             if brak:
                 print(f"  poza pulą (np. zmienione polecenie): {brak}")
-        wykluczone |= {k for _, _, k in karty}
+        wykorzystane.update(k for _, _, k in karty)
     if args.sprawdz:
         return 0 if zgodne else 1
 
+    pula, kandydaci = pule[domyslne]
+    wykluczone = wykorzystane | kandydaci
+    po_kluczu = {w["key"]: w for w in pula}
     ostatnia = max(n for nazwa, _, _ in PARTIE for n, _, _ in karty_dokumentu(nazwa))
     pozostale = sum(w["key"] not in wykluczone for w in pula)
     print(f"pozostało w puli: {pozostale}; pominięte bliskie duplikaty: {sorted(BLISKIE_DUPLIKATY)}")

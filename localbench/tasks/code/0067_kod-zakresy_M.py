@@ -42,6 +42,8 @@ def _test():
     assert merge_ranges([]) == []
     assert merge_ranges([[5,6],[1,2]]) == [[1,2],[5,6]]
     assert merge_ranges([[1,10],[2,3]]) == [[1,10]]
+    assert merge_ranges([[3,6], [0,1], [1,3], [6,6], [6,8], [-3,-2]]) == [[-3,-2], [0,8]]
+    assert merge_ranges([[-4.5,-4.5], [2,3], [-4.5,-2.5], [4,5]]) == [[-4.5,-2.5], [2,3], [4,5]]
     print('PASS')
 
 _test()

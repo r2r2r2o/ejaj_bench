@@ -71,6 +71,15 @@ def _test():
     assert c6.get('B', 11) == 2, 'wygasłe A nie może wyprzeć żywego B'
     assert c6.get('A', 11) == -1
     assert c6.get('C', 11) == 3
+    # Nadpisanie jest użyciem, nie tylko odnowieniem wartości i terminu ważności.
+    c7 = TTLCache(2, 20)
+    c7.put('a', 1, 0)
+    c7.put('b', 2, 1)
+    c7.put('a', 4, 2)
+    c7.put('c', 3, 3)
+    assert c7.get('b', 3) == -1
+    assert c7.get('a', 22) == 4
+    assert c7.get('a', 23) == -1, 'odczyt nie zmienia chwili zapisu'
     print('PASS')
 
 _test()

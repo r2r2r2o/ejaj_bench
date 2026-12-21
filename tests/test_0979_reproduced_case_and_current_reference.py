@@ -14,8 +14,9 @@ cases=json.loads((FIXTURES/'f0034_f0133_original_observations.json').read_text()
 
 EXPECTED={
  'F0034':0,'F0035':0,'F0054':0,'F0063':1,
- 'F0121':0,'F0122':1,'F0127':0,'F0129':1,'F0133':0,
+ 'F0121':0,'F0122':1,'F0127':0,'F0129':0,'F0133':0,
 }
+# F0129: pakiet bez przypadku dodatniego dla członka nie wykrywa rabatu 10% zamiast 15%.
 
 
 @pytest.mark.parametrize('case',cases,ids=lambda c:c['finding']+'-'+c['key']+'-'+c['label'])

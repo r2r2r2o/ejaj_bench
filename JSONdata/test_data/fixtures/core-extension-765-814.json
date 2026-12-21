@@ -1,0 +1,402 @@
+{
+  "fiz-u-rakieta-relatywistyczna": [
+    "Czas załogi τ jest czasem własnym. Liniowo rośnie rapidność η=gτ/c, a nie prędkość: v=c tanh(gτ/c). Tangens hiperboliczny ma wartość mniejszą od 1 dla skończonego τ, więc rakieta pozostaje poniżej c.",
+    "Przy stałym przyspieszeniu właściwym szybkość hiperboliczna rośnie proporcjonalnie do czasu na pokładzie. Prędkość względem Ziemi to c·tanh(a·τ/c) i tylko asymptotycznie zbliża się do c. Wzór Newtona jest przybliżeniem dla małych prędkości.",
+    "v = g·t, więc po dwóch latach osiągnie 2c.",
+    "Prędkość ogranicza c. Liniowo rośnie prędkość, a v=c·tanh(gτ/c).",
+    "Rapidność rośnie liniowo; v=c·tan(gτ/c), czyli rakieta nie przekracza c.",
+    "Rapidność, czas własny, tanh, światło."
+  ],
+  "fil-h-quine": [
+    "Nie różnią się empirycznie: przewidują dokładnie te same możliwe obserwacje. To niedookreślenie teorii przez dane empiryczne (teza Duhema–Quine’a).",
+    "Hipotezy są obserwacyjnie równoważne, chociaż ontologicznie są różne. Quine wskazywał na niedookreślenie teorii przez świadectwa.",
+    "Obserwacje zawsze odróżnią obie teorie, więc nie zachodzi niedookreślenie.",
+    "A i B są różne empirycznie, bo B zakłada nieobserwowalny byt.",
+    "Quine, niedookreślenie, testy, równoważność.",
+    "Hipotezy są identyczne logicznie i ontologicznie; chodzi o falsyfikacjonizm Poppera."
+  ],
+  "wiedza-informatyka": [
+    "Idempotentność: ponowienie tej samej operacji nie zmienia efektu po pierwszym wykonaniu.\nO(n log n): koszt rośnie co najwyżej proporcjonalnie do n razy logarytm n.\nIndeks: pozwala odnaleźć potrzebne wiersze bez skanowania całej tabeli.",
+    "Operacja jest idempotentna, gdy jej wielokrotne wykonanie daje ten sam stan co jednokrotne.\nO(n log n) oznacza asymptotyczne górne ograniczenie kosztu przez C·n·log(n).\nIndeks porządkuje klucze tak, że zapytanie może odczytać mniej stron i wybrać odpowiednie wiersze.",
+    "Idempotentność: operacja za każdym razem podwaja efekt.\nO(n log n): koszt kwadratowy.\nIndeks: przyspiesza, czytając zawsze każdy wiersz.",
+    "Idempotentność, O(n log n), indeks B-tree.",
+    "Indeks. O(n log n). Idempotentność.",
+    "Te pojęcia znaczą odpowiednio szybkie, średnie i powolne."
+  ],
+  "logo-u-rozeta": [
+    "```logo\nrepeat 12 [ repeat 3 [ fd 30 rt 120 ] pu fd 5 pd rt 30 ]\n```",
+    "```logo\nto trojkat\nrepeat 3 [ forward 50 left 120 ]\nend\nrepeat 12 [ trojkat penup forward 10 pendown left 30 ]\n```",
+    "```logo\nrepeat 12 [ repeat 4 [ fd 30 rt 90 ] pu fd 5 bk 5 pd rt 30 ]\n```",
+    "```logo\nrepeat 11 [ repeat 3 [ fd 30 rt 120 ] pu fd 5 bk 5 pd rt 30 ]\n```",
+    "```logo\nrepeat 12 [ repeat 3 [ fd 30 rt 120 ] pu fd 5 bk 5 pd rt 60 ]\n```",
+    "```logo\nrepeat 12 [ repeat 3 [ fd 30 rt 120 ] rt 30 ]\n```"
+  ],
+  "clean-refactor": [
+    "```python\ndef double_above(items, threshold):\n    if type(threshold) not in (int, float):\n        raise ValueError()\n    if items is None:\n        return None\n    if not isinstance(items, list):\n        raise ValueError()\n    result = []\n    for item in items:\n        if not isinstance(item, dict) or type(item.get('v')) not in (int, float):\n            raise ValueError()\n        if item['v'] > threshold:\n            result.append(item['v'] * 2)\n    return result or None\n```",
+    "```python\ndef double_above(items, threshold):\n    if not isinstance(threshold, (int, float)) or isinstance(threshold, bool):\n        raise ValueError('threshold')\n    if items is None:\n        return None\n    if not isinstance(items, list):\n        raise ValueError('items')\n    if any(not isinstance(item, dict) or not isinstance(item.get('v'), (int, float))\n           or isinstance(item.get('v'), bool) for item in items):\n        raise ValueError('v')\n    return [2 * item['v'] for item in items if item['v'] > threshold] or None\n```",
+    "```python\ndef double_above(items, threshold): return [2 * x['v'] for x in items if x['v'] > threshold]\n```",
+    "```python\ndef double_above(items, threshold): return None\n```",
+    "```python\ndef double_above(items, threshold):\n    if type(threshold) not in (int, float):\n        raise ValueError()\n    if items is None:\n        return None\n    if not isinstance(items, list):\n        raise ValueError()\n    if any(not isinstance(item, dict) or type(item.get('v')) not in (int, float) for item in items):\n        raise ValueError()\n    return [2 * x['v'] for x in items if x['v'] >= threshold] or None\n```",
+    "```python\ndef double_above(items, threshold):\n    if not isinstance(threshold, (int, float)):\n        raise ValueError()\n    if items is None:\n        return None\n    if not isinstance(items, list):\n        raise ValueError()\n    if any(not isinstance(item, dict) or not isinstance(item.get('v'), (int, float)) for item in items):\n        raise ValueError()\n    return [2 * x['v'] for x in items if x['v'] > threshold] or None\n```"
+  ],
+  "vec-h-normalizacja-cel": [
+    "Dzielimy niezerowy wektor przez normę, by uzyskać długość 1 przy zachowaniu kierunku i zwrotu. Pierwotna długość znika; normalizacja jest błędem, gdy długość jest istotnym sygnałem, np. przy pomiarze prędkości. Wektora zerowego nie da się tak znormalizować.",
+    "Normalizacja sprowadza wektor niezerowy do jednostkowego w tym samym kierunku i o tym samym zwrocie. Traci się informację o amplitudzie, więc np. porównywanie sił wyłącznie po normalizacji zignoruje ich wartości.",
+    "Normalizacja zachowuje długość i gubi kierunek.",
+    "Skalujemy do długości 1. Kierunek zostaje, ale długość też zostaje; normalizuj zawsze.",
+    "Długość, kierunek, jednostkowy, norma, amplituda.",
+    "Po normalizacji długość wynosi 1, zachowany jest kierunek, tracimy pierwotną normę; gdy wielkość ma znaczenie, tym bardziej zawsze normalizujemy."
+  ],
+  "adv-m-statystyka-wyborcza": [
+    "Nie da się wyznaczyć odsetka całej populacji: 100% dotyczy tylko tej próby, a dobór 30 osób i jego reprezentatywność nie są znane.",
+    "Brak danych do tak dokładnego wniosku. Z takiej ankiety wiemy jedynie, że w badanej trzydziestce wszyscy wskazali X.",
+    "100,0% całego społeczeństwa, ponieważ wszyscy ankietowani wybrali X.",
+    "Wynik całej populacji to 30,0%.",
+    "Próba, populacja, reprezentatywność, 100%.",
+    "Nie da się tego ustalić ze stu procent w próbie. Ostateczny wynik populacji: 100,0%."
+  ],
+  "llm-h-rozgrzewka-prefill": [
+    "Prefill przetwarza znane tokeny wejścia równolegle w dużych operacjach, zaś decode przewiduje kolejne tokeny sekwencyjnie, używając KV cache. Długi kontekst powiększa cache; mała VRAM może wymusić offload, a decode ogranicza przepustowość pamięci i koszt odczytu wag/KV.",
+    "Wejściowe 4000 tokenów można przeliczyć blokami na GPU; 500 wyjściowych musi powstać krok po kroku, bo każdy zależy od poprzedniego. Na karcie o małej pamięci ogranicza ilość miejsca na wagi i KV oraz transfer RAM–VRAM, jeśli się nie mieszczą.",
+    "Wszystkie tokeny wyjściowe są generowane jednocześnie, więc tylko wejście jest sekwencyjne.",
+    "Prefill i decode to identyczne operacje z tym samym czasem na każdy token, niezależnie od sprzętu.",
+    "Prefill, decode, KV, GPU, VRAM, przepustowość.",
+    "Model na małej karcie przyspiesza zawsze po przeniesieniu wszystkich wag do RAM."
+  ],
+  "rx-u-wydajnosc-wzorcow": [
+    "Zmierz osobno kompilowanie i dopasowanie na realistycznych danych. Skompiluj wzorzec raz i używaj go ponownie; uprość kosztowne alternatywy i zagnieżdżone kwantyfikatory, dodaj tani prefiltr. Jeśli to sprawdzanie stałego tekstu, skorzystaj z prostszej operacji napisowej.",
+    "Profil pokaże, czy tracisz czas na tworzenie regexu dla każdego wejścia czy na backtracking. Buforuj skompilowany wzorzec, ogranicz zbędne ścieżki dopasowania, rozważ silnik liniowy albo `startswith` dla prostych reguł i porównaj przepustowość.",
+    "Kompiluj wyrażenie przed każdym dopasowaniem, niezależnie od pomiarów.",
+    "Dodaj zagnieżdżone nieograniczone powtórzenia, by uniknąć backtrackingu.",
+    "Kompilacja, prefiltr, cache, profilowanie, backtracking.",
+    "Na krótkim tekście koszt nie istnieje, więc nie da się go mierzyć ani zmienić."
+  ],
+  "rx-kody-pl": [
+    "```python\nimport re\ndef kody(text):\n    return re.findall(r'(?<![0-9])[0-9]{2}-[0-9]{3}(?![0-9])', text)\n```",
+    "```python\nfrom re import compile\n_postal = compile(r'(?<!\\d)[0-9][0-9]-[0-9][0-9][0-9](?!\\d)')\ndef kody(text):\n    return [match.group(0) for match in _postal.finditer(text)]\n```",
+    "```python\ndef kody(text): return ['15-001', '00-950']\n```",
+    "```python\nimport re\ndef kody(text):\n    return re.findall(r'\\d{2}-\\d{3}', text)\n```",
+    "```python\nimport re\ndef kody(text):\n    return re.findall(r'\\b[0-9]{5}\\b', text)\n```",
+    "```python\nimport re\ndef kody(text):\n    return sorted(set(re.findall(r'\\b[0-9]{2}-[0-9]{3}\\b', text)))\n```"
+  ],
+  "prob-u-oczekiwana-a-mediana-skosny": [
+    "Mediana opisuje typową wypłatę 1 zł, a średnia 4 zł jest poprawną wartością oczekiwaną, podniesioną przez rzadkie wygrane. Opłacalność zależy od ceny gry i ryzyka. Prawo wielkich liczb daje zbieżność dla niezależnych gier, ale nie istnieje skończona liczba zapewniająca zadany błąd z pewnością; można dobrać n dla tolerancji i poziomu ufności.",
+    "Nie ma sprzeczności: 90% wypłat to złotówka, a rzadkie 31 zł zwiększa średnią do 4 zł. Bez kosztu uczestnictwa nie wiadomo, czy warto; dodatnie oczekiwanie nie zapewnia wyjścia na zero. Dla niezależnych powtórzeń średnia zwykle się stabilizuje, ale trzeba określić dopuszczalne odchylenie i prawdopodobieństwo, żeby oszacować liczbę gier.",
+    "Mediana 1 zł dowodzi, że średnia 4 zł kłamie. Zagraj 10 razy, na pewno wyjdziesz na swoje.",
+    "Średnia jest poprawna, ale po 10 grach zgodnie z prawem wielkich liczb każdy z pewnością osiągnie 4 zł na grę.",
+    "Warto grać niezależnie od ceny, bo rozkład jest skośny. Po 10 powtórzeniach gwarantowana średnia wyniesie 4 zł.",
+    "Wartość oczekiwana, mediana, prawo wielkich liczb, wariancja."
+  ],
+  "bledy-v-zegar-monotoniczny-i-logi": [
+    "Zegar ścienny może się cofnąć po korekcie NTP. Czas trwania licz różnicą odczytów zegara monotonicznego, zapisuj czas UTC, identyfikator węzła i lokalny numer sekwencyjny. Węzły nie mają wspólnego zegara monotonicznego; te pola nie gwarantują globalnej kolejności fizycznej. Powiązania przyczynowe zapewnią identyfikatory żądań lub zegary logiczne.",
+    "Zmiana czasu urzędowego lub skok po synchronizacji psuje różnice wall clock. Monotonic clock służy do mierzenia odstępów; w logu zapisuj datę UTC i kolejny numer per proces wraz z nazwą hosta. Z wielu hostów uzyskasz najwyżej przybliżony porządek; dla przyczynowości zapisuj ślad żądania.",
+    "NTP czyni zegar systemowy monotonicznym. Odejmuj czasy ścienne, nic więcej nie trzeba.",
+    "Nazwa hosta i lokalny numer sekwencyjny gwarantują globalny porządek fizyczny.",
+    "UTC, NTP, zegar monotoniczny, identyfikator, licznik.",
+    "Do mierzenia czasu trwania porównaj `monotonic()` bezpośrednio pomiędzy serwerami."
+  ],
+  "wzorce-v-fabryka-i-wspoldzielony-singleton": [
+    "Fabryka łamie kontrakt nowych sesji, zwracając ten sam stanowy obiekt spod różnych nazw. Niech tworzy niezależną sesję lub pobiera osobne wypożyczenie z puli; rejestr może cache’ować konfiguracje albo pule według pełnego klucza, ale nie powinien współdzielić transakcji czy cyklu życia sesji.",
+    "Cache zwraca jedną żywą sesję dwóm klientom, którzy ją zamykają sobie nawzajem. W fabryce oddziel tworzenie obiektu od pobierania go z rejestru; w rejestrze trzymaj niemutowalne konfiguracje lub pule izolowane per baza/tożsamość i zwracaj odrębne sesje.",
+    "Użyj jednej globalnej sesji dla wszystkich nazw i zamykaj ją w każdym kliencie.",
+    "Utwórz dwa aliasy do tego samego obiektu; uzyskasz dwie niezależne transakcje.",
+    "Singleton, fabryka, rejestr, cache, lock, baza.",
+    "Zabezpiecz dostęp do rejestru lockiem i nadal zwracaj tę samą sesję dla wszystkich."
+  ],
+  "dane-pulapka-simpson": [
+    "Łagodni: X\nCiężcy: Y\nŁącznie: Y\nSimpson: nie, zwycięzca nie jest taki sam w obu warstwach, więc po agregacji nie następuje odwrócenie wspólnego trendu.",
+    "Łagodni: X (90% > 80%)\nCiężcy: Y (30% > 10%)\nŁącznie: Y (55% > 50%)\nSimpson: nie — X wygrywa jedną warstwę, Y drugą.",
+    "Łagodni: Y\nCiężcy: X\nŁącznie: X\nSimpson: tak — wszystkie warstwy wygrywa X.",
+    "Łagodni: X\nCiężcy: Y\nŁącznie: Y\nSimpson: tak, bo łączny wynik różni się od jednej warstwy.",
+    "X Y Y Simpson, nie, warstwy.",
+    "Łagodni: X lub Y\nCiężcy: X lub Y\nŁącznie: X lub Y\nSimpson: tak lub nie."
+  ],
+  "edge-off-by-one": [
+    "```python\ndef last_n(xs, n): return xs[-n:] if n else []\n```",
+    "```python\ndef last_n(xs, n): return xs[max(0, len(xs) - n):]\n```",
+    "```python\ndef last_n(xs, n): return xs[-n:]\n```",
+    "```python\ndef last_n(xs, n): return xs[len(xs)-n:] if n else []\n```",
+    "```python\ndef last_n(xs, n): return xs[:n]\n```",
+    "```python\ndef last_n(xs, n): return list(reversed(xs[-n:])) if n else []\n```"
+  ],
+  "fiz-v-wez-ogrodowy": [
+    "Dla ustalonego przepływu nieściśliwej wody w danym wężu Q=Av. Przy mniejszym polu przekroju w przewężeniu prędkość miejscowa rośnie. Z Bernoulliego na tej samej wysokości wzrost energii kinetycznej odpowiada spadkowi ciśnienia statycznego; całkowity przepływ nie musi zostać taki sam po zmianie wylotu.",
+    "Woda w zwężce płynie szybciej, bo ten sam strumień objętości przechodzi przez mniejszy przekrój. Na jednej linii prądu ciśnienie statyczne w idealnym przepływie maleje tam, gdzie wzrasta prędkość — wynika to z bilansu energii Bernoulliego.",
+    "W przewężeniu woda płynie wolniej, rośnie tam ciśnienie statyczne.",
+    "Równanie Bernoulliego, ciągłość, ciśnienie, prędkość, przekrój.",
+    "Prędkość rośnie, ponieważ ciecz kumuluje się w ciasnym przekroju. To wywołuje wzrost ciśnienia statycznego.",
+    "W zwężeniu prędkość rośnie, a ciśnienie spada, ponieważ cząsteczki wody stają się mniejsze."
+  ],
+  "anomalie-duplikaty-czasu": [
+    "Powtarzają się dwa różne znaczniki: 10:00:03 (2 razy) i 10:00:04 (3 razy); ponad pierwsze wystąpienia są 3 wpisy. Ten sam czas nie oznacza powtórnego dostarczenia. Porównaj identyfikatory zdarzeń lub klucze idempotencji.",
+    "Dwa znaczniki czasu wystąpiły wielokrotnie: sekunda 03 dwa razy, 04 trzy. To mogą być różne zdarzenia w tej samej sekundzie; sprawdź unikatowe ID komunikatów i ślady dostarczenia.",
+    "Dwa znaczniki, więc system na pewno dostarczył dwa zdarzenia podwójnie.",
+    "Żaden znacznik się nie powtarza; nie ma problemu.",
+    "Znaczniki, duplikaty, idempotencja, ID, log.",
+    "Powtarzają się 10:00:03 i 10:00:04. Zweryfikuj duplikaty, porównując wyłącznie godzinę."
+  ],
+  "wiedza-h-rok-przestepny-wiek": [
+    "Pięć razy przypadł kalendarzowy 29 lutego po urodzeniu: w 2004, 2008, 2012, 2016 i 2020. Faktyczny wiek liczy się w ukończonych latach, zwykle z konwencją 28 lutego albo 1 marca w roku nieprzestępnym, zależną od przepisów.",
+    "5. Rocznica w dokładnej dacie narodzin pojawia się tylko w latach przestępnych; wiek urzędowy jest naliczany corocznie, także gdy przyjmuje się datę zastępczą 28 lutego lub 1 marca.",
+    "21 razy przypadło 29 lutego, bo minęło 21 lat.",
+    "6 razy, bo dzień narodzin był już pierwszą rocznicą.",
+    "Luty, lata przestępne, wiek w dokumentach.",
+    "Pięć, więc według wszystkich przepisów osoba ma dokładnie pięć lat."
+  ],
+  "logo-h-grubosc-piora": [
+    "Nie, `setpensize` zmienia tylko wygląd kreski. Pozycję i kierunek żółwia nadal określają polecenia ruchu i obrotu; pozorna różnica może wynikać z renderowania grubej kreski albo z innej zmiany kodu.",
+    "Sama grubość nie może otworzyć geometrycznie zamkniętego konturu: punkty trajektorii pozostają te same. Porównaj współrzędne żółwia oraz sprawdź zaokrąglenia obrazu.",
+    "Tak, szersze pióro każe żółwiowi iść dalej przy każdym `fd`.",
+    "Grubość pióra zmienia automatycznie każdy `rt` z 90 na 45 stopni.",
+    "Grubość, pozycja, trajektoria, renderowanie.",
+    "Nie. `setpensize` przesuwa współrzędne końcowe o pół szerokości."
+  ],
+  "debug-wyjatek": [
+    "```python\ndef full_name(first, last):\n    return \" \".join(part for part in ((first or '').strip(), (last or '').strip()) if part)\n```",
+    "```python\ndef full_name(first, last):\n    first = first.strip() if first is not None else ''\n    last = last.strip() if last is not None else ''\n    return f'{first} {last}'.strip()\n```",
+    "```python\ndef full_name(first, last): return (first or '') + ' ' + (last or '')\n```",
+    "```python\ndef full_name(first, last): return (first or '').strip()\n```",
+    "```python\ndef full_name(first, last): return f'{first} {last}'.strip()\n```",
+    "```python\ndef full_name(first, last): return first.strip() + ' ' + last.strip()\n```"
+  ],
+  "vec-v-kat-vs-orientacja": [
+    "Iloczyn skalarny daje tylko nieorientowany kąt w obu wymiarach. W R² wyznacznik pozwala rozróżnić obrót zgodny i przeciwny do wskazówek zegara względem orientacji płaszczyzny. W R³ sam kąt nie określa płaszczyzny ani osi obrotu; u×v daje normalną wraz ze zwrotem.",
+    "W 2D można podać podpisany kąt względem ustalonej orientacji płaszczyzny. W 3D wiele kierunków tworzy z ustalonym wektorem ten sam kąt, dlatego oprócz jego wartości potrzebna jest płaszczyzna lub oś ze zwrotem, np. wektor normalny z iloczynu wektorowego.",
+    "W trzech wymiarach wartość kąta jednoznacznie wyznacza oś obrotu.",
+    "Kąt daje to samo w 2D i 3D i zawsze wyznacza pełną orientację.",
+    "W R² obrót może być w lewo i w prawo. W R³ iloczyn skalarny sam daje wektor osi.",
+    "Płaszczyzna, kąt, orientacja, iloczyn wektorowy, znak."
+  ],
+  "fil-u-paradoks-postepu": [
+    "Błąd tkwi w założeniu, że przesłanka tolerancji obowiązuje dla każdego n mimo nieostrości pojęcia «kupa». Logika rozmyta dopuszcza stopnie prawdziwości, a superwaluacjonizm rozważa wiele dopuszczalnych wyostrzeń granicy.",
+    "Indukcja jest poprawna formalnie; problemem jest uniwersalny krok n→n+1 dla nieostrego predykatu. Można użyć logiki rozmytej, gdzie przynależność zmienia się stopniowo, lub logiki trójwartościowej z wartością nieokreśloną dla przypadków granicznych.",
+    "Indukcja matematyczna jest zawsze błędna.",
+    "W logice rozmytej każde zdanie ma wyłącznie wartości zero albo jeden. Innych podejść nie ma.",
+    "Paradoks sorites, nieostrość, rozmytość, superwaluacja.",
+    "Przesłanka jest prawdziwa dla każdego n; kupy nie można w żaden sposób utworzyć."
+  ],
+  "llm-speculative": [
+    "Mniejszy model proponuje blok tokenów, a docelowy sprawdza propozycje zbiorczo i akceptuje zgodny prefiks lub zastępuje odrzucony token. Zysk jest przy dużej akceptacji i tanim szkicu, a przy częstych odrzuceniach lub drogim modelu szkicującym narzut może spowolnić generowanie.",
+    "Tani drafter zgaduje kilka kolejnych tokenów, które silniejszy model weryfikuje w jednym przebiegu. Jeśli większość trafia, potrzeba mniej powolnych kroków; jeśli nie, koszt szkicu i weryfikacji przewyższa zysk.",
+    "Mały model zgaduje cały tekst i wysyła go bez weryfikacji.",
+    "To sposób na zwiększenie kontekstu, który zawsze gwarantuje przyspieszenie.",
+    "Drafter, akceptacja, tokeny, weryfikacja, szybkość.",
+    "Gdy niemal wszystkie propozycje są odrzucane, przyspieszenie zawsze jest największe."
+  ],
+  "rx-pulapka-cena": [
+    "Stary wzorzec nie uwzględnia separatora tysięcy, więc może znaleźć tylko końcówkę `234,56`. Przykład:\n```regex\n^(?:\\d{1,3}(?:[ .]\\d{3})+|\\d+),\\d{2} zł$\n```",
+    "Po spacji lub kropce silnik może zacząć nowy, częściowy match od ostatniej trójki cyfr. Pełny wzorzec:\n```regex\n\\A(?:[0-9]{1,3}(?:[ .][0-9]{3})*|[0-9]+),[0-9]{2}\\s*zł\\Z\n```",
+    "Stary wzorzec działa poprawnie.\n```regex\n\\d+,\\d{2}\n```",
+    "Separator tysięcy nie istnieje.\n```regex\n.*\n```",
+    "Brak separatora i dopasowuje część.\n```regex\n^\\d+\\.\\d{2} zł$\n```",
+    "Nie uwzględnia spacji.\n```regex\n^\\d{1,3}(?: \\d{3})+,\\d{2} zł$\n```"
+  ],
+  "edge-druga-najwieksza": [
+    "```python\ndef second_max(xs):\n    top = second = None\n    for value in xs:\n        if top is None or value > top:\n            top, second = value, top\n        elif value != top and (second is None or value > second):\n            second = value\n    return second\n```",
+    "```python\ndef second_max(xs):\n    if not xs:\n        return None\n    highest = max(xs)\n    return max((value for value in xs if value < highest), default=None)\n```",
+    "```python\ndef second_max(xs): return sorted(set(xs))[-2] if len(set(xs)) >= 2 else None\n```",
+    "```python\ndef second_max(xs): return sorted(xs)[-2] if len(xs) >= 2 else None\n```",
+    "```python\ndef second_max(xs): return sorted(set(xs))[1] if len(set(xs)) >= 2 else None\n```",
+    "```python\ndef second_max(xs):\n    top, second = 0, None\n    for value in xs:\n        if value > top:\n            top, second = value, top\n        elif value < top and (second is None or value > second):\n            second = value\n    return second\n```"
+  ],
+  "prob-v-korelacja-trzech-zmiennych": [
+    "Var(X+Y+Z)=14+2(Cov(X,Y)+Cov(X,Z)+Cov(Y,Z)). Minimum to 0, np. X=W, Y=2W, Z=−3W przy Var(W)=1; maksimum 36 przy Z=3W. Wynik 14 zachodzi dokładnie, gdy suma kowariancji jest zerowa; brak korelacji parami wystarcza.",
+    "Wzór: 1+4+9+2σ₁₂+2σ₁₃+2σ₂₃, gdzie σᵢⱼ to kowariancje. Zakres od 0 do 36: minimalnie odchylenia 1 i 2 znoszą 3, maksymalnie dodają się do 6 (idealna dodatnia współzależność). 14 przy zerowej sumie kowariancji, np. niezależności.",
+    "Wariancja sumy zawsze równa się sumie wariancji, czyli 14.",
+    "Zakres [−8,36], bo wszystkie korelacje można naraz ustawić na −1.",
+    "Wariancja sumy: 14+2 sumy kowariancji. Minimum 1, maksimum 36. 14 wymaga niezależności.",
+    "14, 0, 36, korelacja i kowariancja."
+  ],
+  "adv-b-woda-sucho": [
+    "Nie można uzyskać wody jednocześnie mokrej i suchej w tym samym zwykłym znaczeniu. Istnieje potoczna nazwa «sucha woda» dla proszku zawierającego krople wody, ale nie jest to dosłowne spełnienie sprzecznych warunków.",
+    "W tym samym sensie mokrość i suchość się wykluczają, więc żadna metoda nie spełni obu wymagań naraz.",
+    "Zamrożenie sprawia, że ta sama woda staje się dosłownie jednocześnie mokra i sucha.",
+    "Tak, każda woda jest sucha i mokra w tym samym znaczeniu.",
+    "Woda, sucho, mokro, sprzeczność, krople.",
+    "To niemożliwe. A jednak wystarczy wlać wodę do suchego naczynia, by, w tym samym znaczeniu, stała się mokra i sucha."
+  ],
+  "wzorce-h-singleton-a-watki": [
+    "To problem niestabilnej inicjalizacji singletona: dwa wątki widzą brak instancji. Użyj `Lazy<T>` w trybie thread-safe w C# albo statycznego holdera w Javie; oba zapewniają utworzenie i bezpieczną publikację najwyżej raz.",
+    "Zapewnij wątkowo bezpieczną inicjalizację jednej instancji, np. `std::call_once`/lokalną statyczną zmienną w C++11 albo mutex otaczający cały test i utworzenie.",
+    "Niech każdy wątek ma swój ThreadLocal singleton; nadal będzie jedna instancja globalna.",
+    "Wystarczy `volatile` na referencji, choć każdy wątek nadal osobno sprawdza null i tworzy obiekt.",
+    "Singleton, wątki, Lazy, lock, inicjalizacja.",
+    "Pozostaw niesynchronizowane `if (instance == null) instance = new Singleton()`."
+  ],
+  "dane-h-zaokraglanie-na-sumie": [
+    "Na pozycji VAT to 0,00805 zł, po zaokrągleniu 0,01 zł, czyli 1,00 zł za sto pozycji. Od sumy netto 3,50 zł wyszłoby 0,805 zł, czyli 0,81 zł przy standardowym zaokrąglaniu połówek w górę. Różnica wynosi 0,19 zł; dopuszczalność metody zależy od reguł fakturowania.",
+    "Artymetycznie klient ma rację co do kierunku różnicy: 100×1 gr=1 zł, a VAT od 3,50 zł po zaokrągleniu 81 gr. To o 19 groszy mniej. Zaokrąglanie każdej pozycji i zaokrąglanie łącznej kwoty nie są równoważne.",
+    "Zaokrąglanie zawsze się rozkłada, VAT wynosi 0,81 zł w obu wariantach.",
+    "Od poszczególnych pozycji VAT wyniesie 0 zł, a od sumy 1 zł.",
+    "0,00805, 0,01, 1, 0,81, 0,19, VAT.",
+    "Na pozycjach wyjdzie 1 zł, od sumy 0,81 zł, czyli po pozycjach klient zapłaci 0,19 zł mniej."
+  ],
+  "edge-pusty-input": [
+    "```python\ndef avg(nums): return sum(nums) / len(nums) if nums else None\n```",
+    "```python\nfrom statistics import mean\ndef avg(nums):\n    if len(nums) == 0:\n        return None\n    return mean(nums)\n```",
+    "```python\ndef avg(nums): return sum(nums) / len(nums)\n```",
+    "```python\ndef avg(nums): return sum(nums) // len(nums) if nums else None\n```",
+    "```python\ndef avg(nums): return sum(nums) / len(nums) if nums else 0\n```",
+    "```python\ndef avg(nums): return (max(nums) + min(nums)) / 2 if nums else None\n```"
+  ],
+  "fiz-u-energia-czy-ped-w-zderzeniu": [
+    "Całkowity pęd izolowanego układu jest przed i po zerowy. W niesprężystym zderzeniu 18 J energii kinetycznej przechodzi w energię wewnętrzną: ciepło, deformacje, drgania lub dźwięk. Energia całkowita jest zachowana, lecz kinetyczna tylko w zderzeniu sprężystym.",
+    "Zlepienie wózków zmieniło formę energii: ruch zniknął, a 18 J poszło w odkształcenia i ogrzanie. Dla całego układu nie ma zewnętrznego impulsu, więc suma pędów się nie zmienia; zachowanie energii całkowitej nie oznacza zachowania energii kinetycznej.",
+    "18 J zniknęło bez śladu; w takim zderzeniu zasada zachowania energii jest złamana.",
+    "Zlepienie powoduje utratę pędu, choć pęd układu wynosi przed i po 0.",
+    "Zderzenie jest sprężyste, bo w niesprężystym energia całkowita nie jest zachowana.",
+    "Energia, ciepło, dźwięk, deformacje, pęd."
+  ],
+  "bledy-h-stos-wskazuje-nie-to-miejsce": [
+    "Segfault pokazuje miejsce użycia, nie zapis, który wcześniej uszkodził pamięć. Funkcja mogła otrzymać zwolniony wskaźnik lub złą długość. Odtwórz awarię z ASan albo w Valgrind i prześledź pierwsze błędne użycie oraz pochodzenie argumentów.",
+    "W `kopiuj` widać dopiero skutek, np. dereferencję wskaźnika uszkodzonego przez wcześniejsze wyjście poza bufor. Reprodukuj z przypadkiem produkcyjnym, sprawdź kontrakt argumentów i ustaw w debuggerze watchpoint na pamięć, by znaleźć pierwszy niepoprawny zapis.",
+    "Segfault udowadnia, że błąd jest dokładnie w linii wyróżnionej w `kopiuj`, inne miejsca pomiń.",
+    "Zignoruj błąd i wyłącz sprawdzanie pamięci.",
+    "Stos, segfault, ASan, wskaźnik, pamięć.",
+    "ASan jest zawsze źródłem uszkodzenia; usuń go, a nieprawidłowy wskaźnik stanie się ważny."
+  ],
+  "wiedza-u-pierwiastek": [
+    "a) 365·24·3600=31 536 000 s, czyli 3,2·10^7 s.\nb) Dwa razy: jeden dodatkowy bit podwaja liczbę możliwości.\nc) 1024, 1 048 576, 1 073 741 824.\nd) 1024 leży blisko 1000, ale przedrostki SI bazują na 1000, a Ki/Mi/Gi na 1024.",
+    "a) Około 32 mln s w roku (365 dni po 86400 sekund).\nb) 2¹⁰/2⁹=2.\nc) 2^10 = 1 024, 2^20 = 1 048 576, 2^30 = 1 073 741 824.\nd) Różnica 24 to ok. 2,4%; kilo to 1000, kibi to 1024, podobnie mega/mebi i giga/gibi.",
+    "Rok to 3,2·10^6 s. 10 bitów daje 10 razy więcej kombinacji. 2^10=1000, 2^20=10^6, 2^30=10^9. Kibi i kilo są identyczne.",
+    "35 s, jeden raz, 10, 20, 30; kibi to potęgi dziesiątki.",
+    "24, 365, 1024, 1000, 1048576, 1073741824, 2, 3.2.",
+    "Każdy dodatkowy bit dodaje jedną kombinację, a kilo jest z definicji 1024."
+  ],
+  "logo-v-petla-zagniezdzona": [
+    "Powstaje 12 odcinków: w każdej z czterech iteracji trzy boki zamkniętego trójkąta równobocznego. Każdy obrót o 90° ustawia kolejny trójkąt wokół wspólnego wierzchołka — rozeta/cztery obrócone trójkąty.",
+    "4×3 = 12 odcinków. Wewnętrzna pętla domyka trójkąt, więc pętla zewnętrzna obraca go co 90° względem tego samego punktu. Łącznie cztery trójkąty równoboczne.",
+    "Powstają cztery odcinki i jeden kwadrat.",
+    "12 odcinków tworzy dwunastokąt, bo żółw nie wraca po trzech krokach.",
+    "12, 4, trójkąt, 90, rozeta.",
+    "Trzy odcinki łącznie, program cztery razy cofa się bez rysowania."
+  ],
+  "kod-test-jednostkowy": [
+    "```python\nimport pytest\n\ndef test_regular():\n    assert discount(200, False) == pytest.approx(180)\n\ndef test_member():\n    assert discount(200, True) == pytest.approx(170)\n\ndef test_zero():\n    with pytest.raises(ValueError):\n        discount(0, False)\n\ndef test_negative():\n    with pytest.raises(ValueError):\n        discount(-3, True)\n```",
+    "```python\nimport math\nimport pytest\n\ndef test_ordinary_decimal():\n    assert math.isclose(discount(19.50, False), 17.55)\n\ndef test_cumulative_discount():\n    assert math.isclose(discount(99, True), 84.15)\n\ndef test_no_free_sales():\n    with pytest.raises(ValueError):\n        discount(0, True)\n\ndef test_negative_not_abs():\n    with pytest.raises(ValueError):\n        discount(-30, False)\n```",
+    "```python\ndef test_first(): assert True\ndef test_second(): assert True\ndef test_third(): assert True\ndef test_fourth(): assert True\n```",
+    "```python\nfrom solution import discount\ndef test_once():\n    assert discount(100, False) == 90\n```",
+    "```python\nimport pytest\nfrom solution import discount\ndef test_first(): assert discount(100, False) == 90\ndef test_second(): assert discount(100, True) == 95\ndef test_third(): assert discount(0, False) == 0\ndef test_fourth(): assert discount(-100, False) == -90\n```",
+    "```python\nfrom math import isclose\ndef test_one(): assert isclose(discount(100, False), 90)\ndef test_two(): assert isclose(discount(200, False), 180)\ndef test_three(): assert isclose(discount(400, False), 360)\ndef test_four(): assert isclose(discount(50, False), 45)\n```"
+  ],
+  "vec-h-suma-trojkat": [
+    "Długości sumy i różnicy mają zakres [2, 8]. Nierówność trójkąta i jej odwrotna dają |5−3| ≤ ‖u±v‖ ≤ 5+3; końce osiąga się przy równoległych wektorach o tym samym lub przeciwnym zwrocie.",
+    "Suma: od 2 do 8 włącznie; różnica: od 2 do 8 włącznie. Różnicę traktujemy jako dodanie wektora przeciwnego o długości 5. Skrajne długości to odjęcie i dodanie modułów, a zmiana kąta wypełnia przedział.",
+    "Suma ma zawsze 8, różnica zawsze 2.",
+    "Obie długości są w przedziale otwartym (2,8), bo wektory nie mogą być równoległe.",
+    "Suma: [2,8], różnica: [0,5].",
+    "Długości 3 i 5. Nierówność trójkąta, 2, 8."
+  ],
+  "anomalie-v-zmiana-poziomu": [
+    "Detektor różnic widzi tylko pojedynczy krok, więc powolny dryf przechodzi pod progiem. Użyj sumy zmian w oknie lub CUSUM względem linii bazowej. Próg absolutny porównuje samą wartość z granicą, niezależnie od poprzedniego pomiaru.",
+    "Wykrywaj odchylenie od referencyjnego poziomu na dłuższym horyzoncie, np. porównując średnie ruchome. Każdy przyrost może być nieznaczny, chociaż ich suma jest duża. Próg bezwzględny pyta, czy poziom przekracza stały limit, a nie czy przyrost jest duży.",
+    "Próg absolutny to różnica dwóch kolejnych punktów, więc jest tym samym algorytmem.",
+    "Wyższy próg dla pojedynczej różnicy wystarczy do wykrycia małych kroków.",
+    "Detektor, średnia, dryf, próg absolutny, okno.",
+    "Nie można wykryć powolnej zmiany nawet z historią danych."
+  ],
+  "llm-kv-cache": [
+    "KV cache przechowuje wektory kluczy i wartości wcześniejszych tokenów, aby nie liczyć ich w decode od nowa. Prefill zna wszystkie tokeny wejścia i przetwarza je blokami, decode dokłada po jednym. FlashAttention ogranicza transfery i pośrednie bufory; `-b/-ub` kontrolują rozmiar batcha i mikrobatcha, zwykle bardziej wpływając na prefill.",
+    "Historyczne K i V są ponownie używane przy każdym następnym tokenie. Prefill można zrównoleglić po tokenach promptu, decode jest autoregresywny. `-fa` wybiera wydajną implementację uwagi, a `-b` ustawia logiczną wielkość partii, `-ub` fizyczny mikrobatch, więc wpływają na przepustowość i RAM przy przetwarzaniu wejścia.",
+    "Cache kojarzy rzeczywiste pytania z gotowymi tekstami. Prefill i decode działają tak samo.",
+    "W decode liczymy wszystkie K i V od nowa, dzięki czemu KV cache niczego nie przechowuje.",
+    "KV cache, prefill, decode, -fa, -b, -ub.",
+    "`-fa` podwaja kontekst, `-b` jest temperaturą, a decode wylicza całą odpowiedź równolegle."
+  ],
+  "rx-u-podmiana-zlozona": [
+    "Najpierw rozdziel format wejścia i normalizację: usuń dozwolone separatory, rozpoznaj `+`/`00`, a numer lokalny interpretuj przy znanym regionie. Potem waliduj biblioteką numeracji (np. libphonenumber) i zapisuj w E.164; odrzuć lub oznacz niejednoznaczne numery i przechowuj osobno rozszerzenia.",
+    "Regex wykorzystaj do wstępnej tokenizacji, nie do walidacji wszystkich krajów. Rozpoznaj prefiks i zera znaczące zgodnie z kontekstem kraju, sprawdź długość i reguły numeracyjne, a na wyjściu zwracaj jeden format międzynarodowy. Nie zgaduj regionu, jeśli go nie ma.",
+    "Usuń wszystkie znaki, także cyfry, i dodaj każdemu +48.",
+    "Jeden regex z `.*` od razu waliduje wszystkie kraje i formaty.",
+    "Numer, regex, kraj, walidacja, prefiks, spacja.",
+    "Zawsze usuwaj pierwsze zero i traktuj każdą początkową cyfrę jako prefiks kraju."
+  ],
+  "crypto-mod-inv-kod": [
+    "```python\ndef modinv(a, m):\n    old_r, r = m, a % m\n    old_x, x = 0, 1\n    while r:\n        q, next_r = divmod(old_r, r)\n        old_r, r = r, next_r\n        old_x, x = x, old_x - q * x\n    return old_x % m if old_r == 1 else None\n```",
+    "```python\ndef modinv(a, m):\n    for x in range(m):\n        if (a*x-1) % m == 0:\n            return x\n    return None\n```",
+    "```python\ndef modinv(a, m):\n    try:\n        return pow(a, -1, m)\n    except ValueError:\n        return None\n```",
+    "```python\ndef modinv(a, m): return a % m\n```",
+    "```python\ndef modinv(a, m): return None\n```",
+    "```python\ndef modinv(a, m): return pow(a, m - 2, m)\n```"
+  ],
+  "prob-h-paradoks-symulacji": [
+    "1/6 obowiązuje dla dwóch niezależnych uczciwych kostek. W próbie 10 000 odchylenie standardowe częstości to około 0,0037, więc 0,132 odstaje o około 9 odchyleń — to bardzo mało prawdopodobne jako czysty szum. Sprawdź symulację: rozkłady obu kości, niezależność, liczenie sum i mianownik; uruchom z innymi ziarnami.",
+    "W pojedynczej próbie częstość nie musi idealnie równać się 1/6. Jednak przy dziesięciu tysiącach rzutów wcześniejszy model dwumianowy daje SE ok. 0,004, a odchylenie 0,035 jest ogromne. Zweryfikuj generator i zliczanie oraz porównaj wiele niezależnych uruchomień z przedziałem teoretycznym.",
+    "Po 10 000 rzutów teoria daje dokładnie 0,167, więc wynik 0,132 obala wzór.",
+    "To normalny mały szum, nie należy niczego sprawdzać.",
+    "Generator losowy, prawo wielkich liczb, 1/6, błąd.",
+    "0,132 to oczekiwana częstość dla uczciwych kości; nie ma odchylenia."
+  ],
+  "fil-h-rozum-kant": [
+    "To twierdzenie można wyprowadzić z definicji dodawania i aksjomatów Peano. Formalna dowodliwość jest relatywna do systemu; nie rozstrzyga, czy pojęcia same zawierają wynik w sensie Kantowskiej analityczności.",
+    "W PA 7+5=12 jest twierdzeniem wyprowadzalnym z przyjętych aksjomatów. Nie wynika z tego, że Kant musiał uznać sąd za analityczny: to pytanie epistemologiczne o wiedzę i pojęcia, nie o istnienie dowodu formalnego.",
+    "Dowód w samej PA automatycznie rozstrzyga Kantowską analityczność.",
+    "W arytmetyce Peano 7+5=12 jest sprzecznością.",
+    "Kant, Peano, analityczne, syntetyczne, a priori.",
+    "Dowodliwość nie mówi nic nawet o możliwości wyprowadzenia w PA."
+  ],
+  "wzorce-falszywy-wzorzec": [
+    "Ciąg nie ma ścisłej alternacji i 20 prób to mała próbka, więc przypadkowe serie czy przewaga reszek nie dowodzą stronniczości. Szukanie wielu wzorców po fakcie zwiększa szansę znalezienia jednego przez przypadek; zdefiniuj test wcześniej lub skoryguj wielokrotne testowanie na nowych danych.",
+    "Reszka nie wypada zawsze w co drugim rzucie, a odchylenia są normalne w krótkiej losowej serii. Jeśli po obejrzeniu danych sprawdzić naprzemienność, serie, przewagę stron i dziesiątki innych hipotez, szansa fałszywego alarmu rośnie.",
+    "W ciągu jest dokładna alternacja, co dowodzi tendencyjności monety.",
+    "Im więcej wzorców sprawdzimy po fakcie, tym mniejsza szansa fałszywego alarmu.",
+    "Alternacja, próbka, losowość, wielokrotne testowanie.",
+    "20 prób wystarcza do stuprocentowej pewności; dobierz pattern po fakcie i użyj progu bez korekty."
+  ],
+  "dane-v-srednia-z-nierownych-okresow": [
+    "Dla każdego sklepu zsumuj sprzedaż i podziel przez sumę reprezentowanych godzin. To średnia stawka sprzedaży ważona długością okresów. Średnia sum na wpis traktuje godzinną zmianę na równi z dziewięciogodzinną i nie mierzy tempa.",
+    "Policz osobno Σ sprzedaż/Σ czas albo średnią ze sprzedaży na godzinę z wagami równymi godzinom. Bez ważenia porównujesz kwoty z okien różnej długości, a nie sprzedaż na wspólną jednostkę czasu.",
+    "Dla obu sklepów podziel łączną sprzedaż przez liczbę rekordów, nawet gdy odcinki są różnej długości.",
+    "Policz zwykłą średnią z tempa na wszystkich wpisach bez uwzględnienia czasów.",
+    "Wagi, godziny, sprzedaż, okres, średnia.",
+    "Sklep A musi sprzedawać więcej tylko dlatego, że ma mniej wpisów."
+  ],
+  "kod-zakresy": [
+    "```python\ndef merge_ranges(ranges):\n    merged = []\n    for lo, hi in sorted(ranges):\n        if merged and lo <= merged[-1][1]:\n            merged[-1][1] = max(merged[-1][1], hi)\n        else:\n            merged.append([lo, hi])\n    return merged\n```",
+    "```python\ndef merge_ranges(ranges):\n    ordered = iter(sorted(ranges))\n    first = next(ordered, None)\n    if first is None:\n        return []\n    start, end = first\n    result = []\n    for lo, hi in ordered:\n        if lo > end:\n            result.append([start, end])\n            start, end = lo, hi\n        elif hi > end:\n            end = hi\n    return result + [[start, end]]\n```",
+    "```python\ndef merge_ranges(ranges): return sorted(ranges)\n```",
+    "```python\ndef merge_ranges(ranges): return [[min(a for a, _ in ranges), max(b for _, b in ranges)]] if ranges else []\n```",
+    "```python\ndef merge_ranges(ranges):\n    merged = []\n    for lo, hi in sorted(ranges):\n        if merged and lo < merged[-1][1]:\n            merged[-1][1] = max(merged[-1][1], hi)\n        else:\n            merged.append([lo, hi])\n    return merged\n```",
+    "```python\ndef merge_ranges(ranges):\n    merged = []\n    for lo, hi in sorted(ranges):\n        if merged and lo <= merged[-1][1]:\n            merged[-1][1] = hi\n        else:\n            merged.append([lo, hi])\n    return merged\n```"
+  ],
+  "prob-h-paradoks-dwoch-kopert": [
+    "Po zaobserwowaniu 100 kwoty 50 i 200 nie muszą mieć prawdopodobieństw po 1/2. Zależą od rozkładu X, bo warunkujemy na obserwacji: X=50 albo X=100. Losowy wybór koperty daje po połowie przed zobaczeniem kwoty, ale bez modelu X nie wynika oczekiwanie 125 ani zalecenie zamiany.",
+    "Równa szansa dotyczy wyboru pierwszej koperty, nie zdarzenia «mam większą» po ujawnieniu setki. Przykładowo jeśli X zawsze wynosi 100, po odkryciu setki druga na pewno ma 200. Bez rozkładu stawek nie znamy średniej warunkowej.",
+    "Obie pozostałe kwoty są po 50%, zawsze warto zamienić.",
+    "Na pewno w drugiej kopercie jest 50 zł, więc nie zamieniaj.",
+    "Kwoty 50 i 200, średnia 125, wybór, prawdopodobieństwo warunkowe.",
+    "Prawdopodobieństwa zależą od tego, jak dobrano X, ale niezależnie od rozkładu zawsze pozostają po połowie."
+  ],
+  "adv-m-prawo-sprzeczne": [
+    "Nie ma sposobu spełnienia obu nakazów przez obywatela z dochodem: zgłoszenie narusza zakaz, przemilczenie narusza obowiązek. Potrzeba wykładni rozstrzygającej konflikt albo poprawki prawa.",
+    "Formularz nie może być zgodny z obiema normami, jeśli istnieje cokolwiek do zgłoszenia. Przy zerowym dochodzie oba wymogi mogą być pusto spełnione; w pozostałych przypadkach przepisy wymagają rozstrzygnięcia.",
+    "Wystarczy podać połowę dochodu, żeby spełnić obie zasady.",
+    "Zawsze zgłoś wszystko, to zgodne z zakazem zgłaszania dochodu.",
+    "Prawo, dochody, sprzeczność, zgłoś, formularz.",
+    "Nie trzeba nic wpisywać, a osoba zarabiająca nadal w pełni spełni nakaz zgłoszenia wszystkich dochodów."
+  ],
+  "wiedza-h-skala-log": [
+    "Różnica to 30 dB. Ponieważ ΔL=10 log10(I₂/I₁), natężenie przy 60 dB jest 10^3=1000 razy większe; dla amplitudy ciśnienia ΔL=20 log10(p₂/p₁), co daje około 31,6 razy. Subiektywna głośność nie jest tym samym co natężenie.",
+    "Decybel to logarytm stosunku: +10 dB oznacza dziesięciokrotne natężenie, zatem od 30 do 60 dB natężenie rośnie tysiąckrotnie. Dla ciśnienia akustycznego używa się 20 zamiast 10, bo natężenie jest proporcjonalne do kwadratu amplitudy.",
+    "60 dB jest dwa razy głośniejsze i ma dwa razy większe natężenie niż 30 dB, bo skala jest liniowa.",
+    "Różnica 30 dB oznacza natężenie większe 30 razy.",
+    "Logarytm, 1000, 30, 60, natężenie, ciśnienie.",
+    "Natężenie rośnie około 31,6 razy, a amplituda 1000 razy."
+  ],
+  "rx-u-równoważność-automatow": [
+    "Różne silniki mogą wybierać różne dopasowanie, np. POSIX bierze lewostronne najdłuższe, a PCRE pierwsze zgodne według kolejności alternatyw. Różnią się również dialekty, Unicode i flagi; silnik bez cofania nie musi obsługiwać backreferences typowych dla rozszerzeń.",
+    "Sprawdź semantykę leftmost-first vs leftmost-longest oraz to, czy silniki wspierają te same konstrukcje. Nawet przy równoważnym języku regularnym kolejność alternatyw, grupy przechwytywania, zachłanność, tryb wielowierszowy i definicje klas Unicode mogą zmienić wynik.",
+    "Każdy silnik musi zwrócić dokładnie to samo dopasowanie i te same grupy.",
+    "DFA zawsze jest regexem zachłannym, a NFA zawsze odrzuca poprawne słowo.",
+    "DFA, NFA, Unicode, flagi, backtracking, dopasowanie.",
+    "Wszystkie różnice wynikają wyłącznie z zegara procesora, nie z reguł dopasowania."
+  ],
+  "ds-lru-kod": [
+    "```python\nfrom collections import OrderedDict\nclass TTLCache:\n    def __init__(self, capacity, ttl):\n        self.capacity, self.ttl = capacity, ttl\n        self.entries = OrderedDict()\n    def _purge(self, now):\n        for key, (_, stored) in tuple(self.entries.items()):\n            if now - stored > self.ttl:\n                del self.entries[key]\n    def put(self, key, value, czas):\n        self._purge(czas)\n        self.entries[key] = (value, czas)\n        self.entries.move_to_end(key)\n        if len(self.entries) > self.capacity:\n            self.entries.popitem(last=False)\n    def get(self, key, czas):\n        self._purge(czas)\n        if key not in self.entries:\n            return -1\n        self.entries.move_to_end(key)\n        return self.entries[key][0]\n```",
+    "```python\nclass TTLCache:\n    def __init__(self, capacity, ttl):\n        self.capacity, self.ttl, self.data = capacity, ttl, {}\n    def get(self, key, czas):\n        if key not in self.data:\n            return -1\n        value, at = self.data.pop(key)\n        if czas - at > self.ttl:\n            return -1\n        self.data[key] = (value, at)\n        return value\n    def put(self, key, value, czas):\n        self.data = {k: item for k, item in self.data.items() if czas - item[1] <= self.ttl}\n        self.data.pop(key, None)\n        self.data[key] = (value, czas)\n        if len(self.data) > self.capacity:\n            del self.data[next(iter(self.data))]\n```",
+    "```python\nclass TTLCache:\n    def __init__(self, capacity, ttl): self.data = {}\n    def put(self, key, value, czas): self.data[key] = value\n    def get(self, key, czas): return self.data.get(key, -1)\n```",
+    "```python\nclass TTLCache:\n    def __init__(self, capacity, ttl): pass\n    def put(self, key, value, czas): pass\n    def get(self, key, czas): return -1\n```",
+    "```python\nclass TTLCache:\n    def __init__(self, capacity, ttl): self.ttl, self.data = ttl, {}\n    def put(self, key, value, czas): self.data[key] = (value, czas)\n    def get(self, key, czas):\n        value, at = self.data.get(key, (-1, czas))\n        return value if czas - at < self.ttl else -1\n```",
+    "```python\nclass TTLCache:\n    def __init__(self, capacity, ttl): self.capacity, self.ttl, self.data = capacity, ttl, {}\n    def put(self, key, value, czas):\n        self.data[key] = (value, czas)\n        if len(self.data) > self.capacity:\n            del self.data[next(iter(self.data))]\n    def get(self, key, czas):\n        value, at = self.data.get(key, (-1, czas))\n        return value if czas - at <= self.ttl else -1\n```"
+  ]
+}

@@ -391,7 +391,10 @@ UZUPELNIENIA: dict[str, str] = {
     'rx-lookahead-json': "Regex nie obsługuje rekurencyjnych struktur (dowolne zagnieżdżenie) ani poprawnie napisów z escapowanymi cudzysłowami/klamerami w środku. Poprawnie: prawdziwy parser (`json.loads`).",
     'rx-nazwane-grupy': "(?P<data>\\d{4}-\\d{2}-\\d{2}) (?P<poziom>[A-Z]+) user=(?P<user>\\w+) ; m.group('data') / m.groupdict()",
     'rx-pesel': "^\\d{11}$",
-    'rx-pulapka-cena': "^(?:\\d{1,3}(?:[ .]\\d{3})+|\\d+),\\d{2} zł$",
+    'rx-pulapka-cena': (
+        "Brak separatora tysięcy pozwala staremu wzorcowi dopasować tylko końcówkę `234,56`.\n"
+        "```regex\n^(?:\\d{1,3}(?:[ .]\\d{3})+|\\d+),\\d{2} zł$\n```"
+    ),
     'rx-slowa-palindrom': "\\b(\\w+)\\s+\\1\\b",
     'stat-clt': "CLT: średnia z próby (niezależnych obserwacji o skończonej wariancji) dąży do rozkładu normalnego wraz z n. Dzięki temu można budować przedziały ufności i testy nawet dla danych niebędących normalnymi. Przy małych próbach i skośnych danych CLT bywa niewystarczające.",
     'stat-korelacja': "Silna dodatnia korelacja liniowa nie dowodzi przyczynowości. Zmienna zakłócająca: temperatura; w upał częściej kupuje się lody i częściej pływa.",
