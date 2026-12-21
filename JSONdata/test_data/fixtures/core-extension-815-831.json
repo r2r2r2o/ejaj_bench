@@ -1,0 +1,140 @@
+{
+ "alg-onp-kod": [
+  "```python\ndef rpn(expr):\n    s = []\n    for t in expr.split():\n        if t in \"+-*/\" and len(t) == 1:\n            b, a = s.pop(), s.pop()\n            s.append({\"+\": lambda: a + b, \"-\": lambda: a - b, \"*\": lambda: a * b, \"/\": lambda: a / b}[t]())\n        else:\n            s.append(float(t))\n    return s[-1]\n```",
+  "```python\nimport operator\ndef rpn(expr):\n    ops = {\"+\": operator.add, \"-\": operator.sub, \"−\": operator.sub, \"*\": operator.mul, \"/\": operator.truediv}\n    def ev(tokens):\n        t = tokens.pop()\n        if t in ops:\n            b = ev(tokens); a = ev(tokens)\n            return ops[t](a, b)\n        return float(t)\n    return ev(expr.split())\n```",
+  "```python\ndef rpn(expr):\n    s = []\n    for t in expr.split():\n        if t in \"+-*/\" and len(t) == 1:\n            b, a = s.pop(), s.pop()\n            s.append({\"+\": lambda: a + b, \"-\": lambda: a - b, \"*\": lambda: a * b, \"/\": lambda: a / b}[t]())\n        else:\n            s.append(int(t))\n    return round(s[-1], 2)\n```",
+  "```python\ndef rpn(expr):\n    s = []\n    for t in expr.split():\n        if t in \"+-*/\" and len(t) == 1:\n            b, a = s.pop(), s.pop()\n            s.append({\"+\": lambda: a + b, \"-\": lambda: a - b, \"*\": lambda: a * b, \"/\": lambda: a / b}[t]())\n        else:\n            s.append(float(t))\n    return round(s[-1], 1)\n```",
+  "```python\ndef rpn(expr):\n    s = []\n    for t in expr.split():\n        if t in \"+-*/\" and len(t) == 1:\n            b, a = s.pop(), s.pop()\n            s.append({\"+\": lambda: a + b, \"-\": lambda: a - b, \"*\": lambda: a * b, \"/\": lambda: (a // b if a % b == 0 else abs(a / b))}[t]())\n        else:\n            s.append(float(t))\n    return s[-1]\n```",
+  "```python\ndef rpn(expr):\n    s = []\n    for t in expr.split():\n        if t in \"+-*/\" and len(t) == 1:\n            b, a = s.pop(), s.pop()\n            s.append({\"+\": lambda: a + b, \"-\": lambda: b - a, \"*\": lambda: a * b, \"/\": lambda: a / b}[t]())\n        else:\n            s.append(float(t))\n    return s[-1]\n```"
+ ],
+ "json-merge-patch": [
+  "```python\ndef merge_patch(target, patch):\n    if not isinstance(patch, dict):\n        return patch\n    out = dict(target) if isinstance(target, dict) else {}\n    for k, v in patch.items():\n        if v is None:\n            out.pop(k, None)\n        else:\n            out[k] = merge_patch(out.get(k), v)\n    return out\n```",
+  "```python\ndef merge_patch(target, patch):\n    if isinstance(patch, dict):\n        if not isinstance(target, dict):\n            target = {}\n        for name in patch:\n            if patch[name] is None:\n                if name in target:\n                    del target[name]\n            else:\n                target[name] = merge_patch(target.get(name), patch[name])\n        return target\n    return patch\n```",
+  "```python\ndef merge_patch(target, patch):\n    out = dict(target)\n    for k, v in patch.items():\n        if v is None:\n            out.pop(k, None)\n        elif isinstance(v, dict) and isinstance(out.get(k), dict):\n            out[k] = merge_patch(out[k], v)\n        else:\n            out[k] = v\n    return out\n```",
+  "```python\ndef merge_patch(target, patch):\n    if not isinstance(patch, dict):\n        return patch\n    out = dict(target) if isinstance(target, dict) else {}\n    for k, v in patch.items():\n        if not v:\n            out.pop(k, None)\n        else:\n            out[k] = merge_patch(out.get(k), v)\n    return out\n```",
+  "```python\ndef merge_patch(target, patch):\n    if not isinstance(patch, dict):\n        return [x for x in patch if x is not None] if isinstance(patch, list) else patch\n    out = dict(target) if isinstance(target, dict) else {}\n    for k, v in patch.items():\n        if v is None:\n            out.pop(k, None)\n        else:\n            out[k] = merge_patch(out.get(k), v)\n    return out\n```",
+  "```python\ndef merge_patch(target, patch):\n    if not isinstance(patch, dict):\n        return patch\n    out = dict(target) if isinstance(target, dict) else {}\n    for k, v in patch.items():\n        if v is None:\n            out[k] = None\n        else:\n            out[k] = merge_patch(out.get(k), v)\n    return out\n```"
+ ],
+ "dane-pandas-czyszczenie": [
+  "```python\nimport pandas as pd\ndef clean(df):\n    df = df.copy()\n    df[\"wiek\"] = pd.to_numeric(df[\"wiek\"].astype(str).str.replace(\",\", \".\"), errors=\"coerce\")\n    df = df.dropna(subset=[\"wiek\"])\n    df[\"wiek\"] = df[\"wiek\"].astype(int)\n    df[\"miasto\"] = df[\"miasto\"].fillna(\"brak\")\n    return df\n```",
+  "```python\nimport pandas as pd\ndef clean(df):\n    def age(v):\n        try:\n            return int(float(str(v).replace(\",\", \".\")))\n        except ValueError:\n            return None\n    ages = df[\"wiek\"].map(age)\n    out = df[ages.notna()].copy()\n    out[\"wiek\"] = ages[ages.notna()].astype(\"int64\")\n    out[\"miasto\"] = out[\"miasto\"].fillna(\"brak\")\n    return out.reset_index(drop=True)\n```",
+  "```python\nimport pandas as pd\ndef clean(df):\n    df = df.copy()\n    df[\"wiek\"] = pd.to_numeric(df[\"wiek\"].astype(str).str.replace(\",0\", \"\"), errors=\"coerce\")\n    df = df.dropna(subset=[\"wiek\"])\n    df[\"wiek\"] = df[\"wiek\"].astype(int)\n    df[\"miasto\"] = df[\"miasto\"].fillna(\"brak\")\n    return df\n```",
+  "```python\nimport pandas as pd\ndef clean(df):\n    df = df.copy()\n    df[\"wiek\"] = pd.to_numeric(df[\"wiek\"].astype(str).str.replace(\",\", \".\"), errors=\"coerce\")\n    df = df.dropna(subset=[\"wiek\"])\n    df[\"wiek\"] = df[\"wiek\"].astype(int)\n    df = df.fillna(\"brak\")\n    return df\n```",
+  "```python\nimport pandas as pd\ndef clean(df):\n    df = df.copy()\n    df[\"wiek\"] = pd.to_numeric(df[\"wiek\"].astype(str).str.replace(\",\", \".\"), errors=\"coerce\")\n    df = df.dropna(subset=[\"wiek\"])\n    df[\"wiek\"] = df[\"wiek\"].astype(int)\n    df[\"miasto\"] = df[\"miasto\"].fillna(\"brak\")\n    df = df.drop_duplicates()\n    return df\n```",
+  "```python\nimport pandas as pd\ndef clean(df):\n    df = df.copy()\n    df[\"wiek\"] = pd.to_numeric(df[\"wiek\"].astype(str).str.replace(\",\", \".\"), errors=\"coerce\")\n    df = df.dropna(subset=[\"wiek\"])\n    df[\"wiek\"] = df[\"wiek\"].astype(int)\n    df = df.dropna()\n    return df\n```"
+ ],
+ "wiedza-v-wielkie-liczby": [
+  "DŁUGA: 12, KRÓTKA: 9. Pomyłki biorą się stąd, że amerykański billion to polski miliard.",
+  "**DŁUGA:** 12\n**KRÓTKA:** 9\n\nTo samo słowo oznacza w obu skalach inną liczbę: 10^12 w długiej i 10^9 w krótkiej, stąd błędne tłumaczenia.",
+  "DŁUGA: 9, KRÓTKA: 12. Pomyłki biorą się stąd, że amerykański billion to polski miliard.",
+  "DŁUGA: 12, KRÓTKA: 12. W obu skalach bilion to tyle samo, a różnice i pomyłki dotyczą miliarda.",
+  "DŁUGA: 12, KRÓTKA: 9. Poprawka: DŁUGA: 18, KRÓTKA: 12. Źródłem pomyłek jest miliard.",
+  "Skala długa, skala krótka, 12, 9, miliard, pomyłki.",
+  "DŁUGA: 12, KRÓTKA: 9. Pomyłki wynikają z tego, że amerykański billion to polski bilion, a nie miliard."
+ ],
+ "blad-kotwica-wyplaty": [
+  "Pierwszy: 3000 · 1,15 = 3450 zł. Trzeci: 10 350 − 6450 = **3900 zł**. Kontrola: 3450 + 3000 + 3900 = 10 350. Obie liczby są potrzebne.",
+  "Obie kwoty są potrzebne. Pierwszy ma 3450 zł, razem z drugim 6450 zł.\n\n**Trzeci zarabia 3 900,00 zł.**\n\nDruga droga: 3000 + 3450 + x = 10350, więc x = 3900.",
+  "Pierwszy zarabia 3450 zł. Trzeci zarabia 3450 zł. Kwota 3900 zł jest błędna.",
+  "Trzeci zarabia 3900 zł. Po sprawdzeniu: ostatecznie trzeci zarabia 4000 zł.",
+  "Trzeci nie zarabia 3900 zł, tylko 4350 zł.",
+  "Pierwszy zarabia 3900 zł, a trzeci 3450 zł.",
+  "Nie da się obliczyć pensji trzeciego. Ktoś mógłby podać 3900."
+ ],
+ "crypto-pulapka-sol-sila": [
+  "Nie. Sól utrudnia użycie gotowych tablic, ale atakujący online i tak wpisuje kolejne hasła ze słownika, a `qwerty123` trafi szybko.",
+  "**Nie** – serwer dolicza sól przy każdym logowaniu, więc popularne hasło nadal łatwo odgadnąć. Pomaga limit prób i silniejsze hasło.",
+  "Tak. Losowa sól zwiększa entropię hasła, więc atak słownikowy nie zadziała.",
+  "Nie, bo sól trzeba trzymać w tajemnicy przed atakującym.",
+  "Sól, słownik, entropia, limit prób, tablice tęczowe.",
+  "Nie, ale po dodaniu soli słabego hasła nie da się już odgadnąć ze słownika."
+ ],
+ "fil-u-godel-znaczenie": [
+  "Dotyczy to niesprzecznych, efektywnie aksjomatyzowalnych teorii zawierających arytmetykę: w każdej istnieje zdanie, którego nie da się ani udowodnić, ani obalić. Nie wynika stąd, że prawda jest względna, ani że twierdzenia matematyki są niepewne.",
+  "**Co wynika:** żaden spójny system formalny obejmujący arytmetykę liczb naturalnych nie jest zupełny i nie dowodzi własnej niesprzeczności.\n**Co nie wynika:** relatywizm prawdy ani niepewność dowiedzionych twierdzeń.\n**Granice:** twierdzenie nie obejmuje np. arytmetyki Presburgera.",
+  "Gödel udowodnił, że matematyka jest niepewna, a prawda jest względna, bo każdy system formalny z arytmetyką jest niezupełny.",
+  "Każda teoria, także geometria euklidesowa, zawiera zdania nierozstrzygalne. Nie wynika z tego względność prawdy.",
+  "Gödel, niezupełność, arytmetyka, spójność, dowód, prawda, granice.",
+  "W spójnych systemach z arytmetyką każde prawdziwe zdanie da się udowodnić. Nie wynika z tego, że prawda jest względna."
+ ],
+ "wiedza-v-daty": [
+  "a) 29.05.1453\nb) wypłynięcie 3.08.1492, lądowanie 12.10.1492\nc) 28.07.1914; zamach w Sarajewie był miesiąc wcześniej\nd) 7.11.1917 według kalendarza gregoriańskiego, czyli 25.10.1917 według juliańskiego. Różnica wynosiła 13 dni.",
+  "a) 29 maja 1453 r.\nb) Kolumb dotarł do Ameryki 12 października 1492 r.\nc) 28 lipca 1914 r. Austro-Węgry wypowiedziały wojnę Serbii.\nd) 25 października 1917 r. starego stylu to 7 listopada 1917 r. nowego stylu, stąd nazwa rewolucji.",
+  "a) 29 maja 1453\nb) 12 października 1492\nc) 1 września 1914\nd) 25 października 1917 w kalendarzu juliańskim, 7 listopada 1917 w gregoriańskim",
+  "a) 29 maja 1453\nb) 12 października 1492\nc) 28 lipca 1914\nd) 7 listopada 1917 w kalendarzu juliańskim, 25 października 1917 w gregoriańskim",
+  "a) 29 maja 1492\nb) 12 października 1453\nc) 28 lipca 1914\nd) 25 października 1917 w kalendarzu juliańskim, 7 listopada 1917 w gregoriańskim",
+  "1453, 1492, 1914, 1917, kalendarz juliański i gregoriański, 13 dni."
+ ],
+ "rx-v-granice-slow": [
+  "Silnik szuka wzorca w dowolnym miejscu tekstu, więc `kot` pasuje też wewnątrz `kotlet`. Pomaga `\\bkot\\b`. Lookaround `(?<!\\w)kot(?!\\w)` pozwala samodzielnie określić dozwolone sąsiednie znaki, np. dodać łącznik.",
+  "Bez granic regex dopasowuje podciąg. `\\b` wyznacza przejście między znakiem słowa a innym znakiem, ale podkreślenie i cyfry liczą się jako znaki słowa. W trybie ASCII polskie litery są traktowane jak separator, więc trzeba włączyć Unicode.",
+  "Wystarczy dodać kotwice `^kot$`, które oznaczają początek i koniec słowa.",
+  "Bez granic regex dopasowuje podciąg. Użyj `\\B` po obu stronach, bo oznacza granicę słowa.",
+  "Granica słowa, \\b, lookaround, Unicode, podkreślenie.",
+  "Winny jest zachłanny kwantyfikator. Zamień `*` na `*?`, a wzorzec złapie tylko całe słowa."
+ ],
+ "ml-u-wyjasnienie-decyzji": [
+  "Dla konkretnego wniosku policz wartości SHAP i pokaż, które cechy najmocniej obniżyły wynik. To przybliżenie zachowania modelu: przy skorelowanych cechach bywa niestabilne i nie wskazuje przyczyn w świecie.",
+  "Najpewniej użyć modelu interpretowalnego, np. regresji logistycznej, i podać wkład zmiennych. Wyjaśnienie kontrfaktyczne mówi, co zmieniłoby decyzję. Korelacja nie oznacza jednak przyczynowości, więc wyjaśnienie nie dowodzi, że dana cecha spowodowała ryzyko.",
+  "SHAP pokazuje cechy, które wpłynęły na decyzję, i dowodzi, że są one przyczyną niespłacania kredytu. Wyjaśnienie jest w pełni wiarygodne.",
+  "Nie trzeba niczego wyjaśniać, wystarczy podać dokładność modelu na zbiorze testowym.",
+  "Cechy, wpływ, przyczynowość, stabilność, SHAP.",
+  "Zapytaj model językowy, dlaczego odmówił. Jego uzasadnienie zawsze wiernie opisuje decyzję."
+ ],
+ "llm-u-kwantyzacja": [
+  "a) Zapisuje wagi z mniejszą precyzją; Q4 to nominalnie 4 bity na wagę.\nb) Dwa bity dają tylko cztery poziomy, więc błędy zaokrągleń rosną nieliniowo.\nc) 7·10^9 × 4 / 8 = 3,5 GB, z narzutem około 4 GB.\nd) Ważniejsze tensory dostają więcej bitów, dzięki czemu jakość pozostaje dobra przy małym rozmiarze.",
+  "a) Kwantyzacja zaokrągla wagi do małej liczby poziomów. Q4_K_M ma średnio ok. 4,8 bita na wagę, bo miesza 4 i 6 bitów.\nb) Wartości odstające rozciągają skalę i przy 2 bitach reszta wag traci rozróżnialność.\nc) 7 mld × 4,8 / 8 ≈ 4,2 GB.\nd) To mieszana precyzja: rozmiar bliski Q4, a jakość bliska Q5.",
+  "a) Kwantyzacja usuwa część warstw; Q4 to 4 bity na wagę.\nb) Q2 ma tylko 4 poziomy.\nc) 7 mld × 4 bity = 28 GB.\nd) Łączy różne precyzje.",
+  "a) Zmniejsza precyzję wag, Q4 daje 4 bajty na wagę.\nb) Q2 ma tylko 4 poziomy.\nc) 7 mld × 4 bajty = 28 GB.\nd) Mieszana precyzja.",
+  "Kwantyzacja, 4 bity, outliers, warstwy, 3,5 GB, kompromis.",
+  "a) Mniej bitów na wagę, w Q4 cztery bity.\nb) Q2 psuje model dokładnie proporcjonalnie do liczby bitów.\nc) 3,5 GB.\nd) Q4_K_M ma jakość identyczną jak FP16."
+ ],
+ "dane-v-przyrostowe-ladowanie-i-duplikaty": [
+  "Zmieniony wiersz trafia do kolejnego okna i jest dopisywany jako nowy, choć jego starsza wersja już jest w hurtowni. Znacznik został już przesunięty, więc powtórzenie pobiera pusty zakres i sumy stoją w miejscu. Naprawa: MERGE po kluczu biznesowym oraz jednorazowe usunięcie duplikatów.",
+  "Ładunek robi INSERT zamiast aktualizacji, więc każda zmiana rekordu tworzy kolejny wiersz. Stałe sumy po powtórce nie dowodzą idempotencji, bo mogła ona pobrać zero wierszy. Wprowadź upsert po kluczu i odfiltruj istniejące kopie.",
+  "Ponowne uruchomienie nic nie zmienia, więc ładunek jest idempotentny i duplikatów nie ma. Winne są raporty.",
+  "Baza działa za wolno. Dodaj indeks na znaczniku czasu i ładuj dane co minutę.",
+  "Watermark, MERGE, UPSERT, duplikaty, idempotencja.",
+  "Wiersze są pobierane ponownie i dopisywane jako duplikaty. Naprawa: częściej uruchamiaj ten sam INSERT."
+ ],
+ "ml-h-powtorzenia-zbioru": [
+  "Po losowym podziale kopie tego samego rekordu są i w treningu, i w teście, więc model odtwarza zapamiętane przykłady. Usuń duplikaty przed podziałem, a warianty tego samego obiektu trzymaj w jednej części.",
+  "To wyciek danych: test zawiera niemal te same obserwacje co zbiór uczący, więc wynik jest zawyżony. Zastosuj podział grupowy (GroupKFold), aby cała grupa trafiła do jednego zbioru.",
+  "Model jest niedouczony. Trzeba powielić rekordy i podzielić zbiór losowo.",
+  "Kopie w treningu i teście zawyżają wynik. Rozwiązaniem jest losowy podział wszystkich rekordów i większy model.",
+  "Duplikaty, wyciek, grupy, trening, test.",
+  "Świeże dane są gorszej jakości, więc trzeba je pominąć w ocenie. Duplikaty nie wpływają na wynik."
+ ],
+ "anom-v-odchylenie-jednej-metryki": [
+  "Najpierw liczby bezwzględne: ile było błędów i ile żądań w oknie, bo przy małym ruchu to może być jeden błąd. Potem trzeba sprawdzić, czy wdrożenie nie zmieniło sposobu klasyfikowania błędów. Na końcu rozbić błędy na endpointy i klientów: szybko odrzucane żądania nie zmienią czasu odpowiedzi.",
+  "1. Licznik i mianownik wskaźnika oraz istotność przy tej próbie.\n2. Zmiany w logowaniu i definicji błędu.\n3. Czy problem nie dotyczy wąskiej grupy użytkowników lub jednego endpointu.\nDopiero potem można ruszać próg.",
+  "Pozostałe metryki są w normie, więc to fałszywy alarm. Można od razu podnieść próg do 0,5%.",
+  "Trzeba sprawdzić, czy serwer ma dość pamięci i czy dysk nie jest pełny.",
+  "Mianownik, licznik, definicja, retry, agregacja, endpoint.",
+  "Wystarczy sprawdzić liczbę błędów i żądań. Definicja błędu nie ma znaczenia."
+ ],
+ "bledy-u-usuniecie-cache-pogarsza": [
+  "Cache przejmował większość odczytów, a po jego wyłączeniu każde żądanie uderzyło w bazę i powstała kolejka. Test miał mało danych i niewielu użytkowników, więc baza miała zapas. Należało zrobić test obciążeniowy z ruchem zbliżonym do produkcyjnego i wyłączyć cache najpierw dla 1% ruchu.",
+  "Baza przestała być odciążana: wszystkie zapytania, wcześniej obsługiwane z pamięci podręcznej, trafiły do niej jednocześnie. Na środowisku testowym nie było produkcyjnej współbieżności. Przed zmianą trzeba było zmierzyć hit rate i wdrażać kanarkowo.",
+  "Cache był zbędny, a winne jest nowe wdrożenie, które uszkodziło indeksy. Środowisko testowe miało taką samą skalę. Wystarczyło uruchomić testy jednostkowe.",
+  "Bez cache'u wszystkie zapytania trafiły do bazy. Test działał, bo miał identyczny ruch jak produkcja. Należało przejrzeć kod.",
+  "Cache, współczynnik trafień, skala, kanarek, metryki.",
+  "Cache obciążał bazę, więc po wyłączeniu ujawnił się wyciek pamięci. Trzeba dodać serwer testowy."
+ ],
+ "llm-mit-apache": [
+  "1. Apache 2.0 daje wyraźną licencję patentową i nie ogranicza skali użycia, a Llama 3 wymaga zgody Mety powyżej 700 mln aktywnych użytkowników miesięcznie.\n2. Llama wymaga oznaczenia „Built with Meta Llama 3”, Apache tylko zachowania licencji i informacji o prawach.\nOgraniczenie Llamy: zasady dopuszczalnego użycia (Acceptable Use Policy).",
+  "Apache jest permisywną licencją open source, a licencja Llamy to osobna umowa z listą zakazanych zastosowań. Druga różnica: przy dystrybucji produktu z Llamą trzeba umieścić oznaczenie „Built with Meta Llama 3”. Ograniczenie: wyników Llamy nie wolno używać do ulepszania innych dużych modeli językowych.",
+  "Apache 2.0 zabrania użycia komercyjnego, a Llama 3 pozwala na wszystko bez żadnych ograniczeń.",
+  "Obie licencje są identyczne i nie mają żadnych ograniczeń użytkowników ani zastosowań.",
+  "Apache, Llama, patent, 700 mln, atrybucja, Meta.",
+  "Apache 2.0 jest permisywna. Llama wymaga osobnej umowy po przekroczeniu 100 mln użytkowników."
+ ],
+ "llm-v-temperatura-a-powodzenie": [
+  "Temperatura dzieli logity przed softmaxem: niska wyostrza rozkład, wysoka go spłaszcza, więc częściej padają tokeny łamiące format. Przy 0 różnice biorą się z batchingu i zaokrągleń na GPU. Format wymusza gramatyka albo schemat JSON w dekoderze, nie temperatura.",
+  "To parametr skalujący prawdopodobieństwa kolejnych tokenów. Zero oznacza wybór zachłanny, ale obliczenia zmiennoprzecinkowe wykonywane równolegle mogą inaczej rozstrzygnąć remis. Losowość ograniczają top_p i top_k, a poprawność formatu zapewnia walidacja z ponowieniem.",
+  "Temperatura zmienia wiedzę modelu: im wyższa, tym więcej faktów zna. Zero zawsze gwarantuje identyczną odpowiedź.",
+  "Temperatura określa maksymalną długość odpowiedzi. Różnice przy 0 wynikają z batchingu.",
+  "Rozkład, próbkowanie, format, gramatyka, schemat, batching.",
+  "Temperatura skaluje rozkład tokenów. Przy 0 odpowiedzi zawsze są identyczne, a format gwarantuje sama niska temperatura."
+ ]
+}

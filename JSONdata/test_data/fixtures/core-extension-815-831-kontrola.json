@@ -1,0 +1,254 @@
+{
+ "crypto-pulapka-sol-sila": {
+  "poprawne": [
+   "Nie, ponieważ sól zabezpiecza jedynie skrót w bazie, a strona logowania przyjmie każdą próbę. Hasło qwerty123 jest na początku każdej listy popularnych haseł, więc zostanie szybko odgadnięte.",
+   "Nie. Napastnik nie potrzebuje bazy skrótów: wpisuje popularne hasła w formularz, a serwer sam dodaje sól. Tak słabe hasło nadal zostanie szybko złamane, więc trzeba je zmienić i ograniczyć liczbę prób.",
+   "Nie. Sól zmienia jedynie to, jak hasło jest przechowywane, a nie to, jak łatwo je zgadnąć. `qwerty123` jest w każdym słowniku, więc potrzebne są lepsze hasło i blokada po kilku próbach.",
+   "Nie, bo atakujący online podaje serwerowi samo hasło, a sól jest dodawana automatycznie. `qwerty123` padnie w pierwszych próbach, jeśli nie ma limitu logowań.",
+   "Odpowiedź: nie. Sól utrudnia masowe łamanie wykradzionych skrótów, jednak nie sprawia, że przewidywalne hasło staje się trudne do odgadnięcia.",
+   "Nie. Sól nie ma wpływu na zgadywanie przez formularz logowania, bo nikt nie musi jej znać. Hasło z czołówki list wycieków trzeba po prostu zmienić.",
+   "Nie – ochrona, jaką daje sól, dotyczy wykradzionej bazy. Online liczy się siła hasła i blokowanie kolejnych prób.",
+   "Nie. Formularz logowania przyjmuje jawne hasło, więc bot sprawdzi `qwerty123` jako jedno z pierwszych. Pomoże dopiero dłuższe, unikalne hasło lub drugi składnik.",
+   "Nie: solenie przeciwdziała tablicom tęczowym, a problemem jest tu to, że hasło jest powszechnie znane i łatwe do wytypowania."
+  ],
+  "bledne": [
+   "Nie. Losowa sól jest zbyt krótka; dłuższa sól wystarczyłaby do ochrony.",
+   "Nie. Sól chroni tylko przed atakiem online, a offline nie działa.",
+   "Nie, ponieważ sól spowalnia logowanie użytkowników.",
+   "Tak, pod warunkiem że sól ma co najmniej 128 bitów.",
+   "Nie, bo do tego służy pieprz, który uniemożliwia odgadnięcie hasła.",
+   "Nie, sól należy zastąpić szyfrowaniem AES."
+  ]
+ },
+ "fil-u-godel-znaczenie": {
+  "poprawne": [
+   "Twierdzenia mówią o teoriach formalnych: jeśli teoria jest niesprzeczna, ma algorytmicznie rozpoznawalne aksjomaty i wyraża arytmetykę, to pewnych prawdziwych zdań arytmetyki nie dowiedzie. Nie znaczy to, że prawda zależy od punktu widzenia ani że twierdzenie Pitagorasa jest niepewne.",
+   "Wynika: jeśli formalny system aksjomatów opisuje arytmetykę i jest spójny, to są zdania, których nie można w nim udowodnić ani obalić. Nie oznacza to, że każda wiedza matematyczna jest wątpliwa albo że prawda jest względna. Słabsze teorie mogą być zupełne.",
+   "W każdej spójnej, efektywnie zadanej teorii obejmującej arytmetykę istnieją zdania niezależne, czyli takie, których ona nie rozstrzyga. Z twierdzeń nie wynika względność prawdy ani to, że dowiedzione wyniki są niepewne.",
+   "Gödel wykazał, że spójna i efektywnie aksjomatyzowana teoria zawierająca arytmetykę nie może być zupełna ani dowieść własnej spójności. To cecha systemów formalnych, z której nie wynika ani relatywizm, ani niepewność matematyki.",
+   "Z twierdzenia wynika tylko tyle: dla niesprzecznego systemu aksjomatów z arytmetyką znajdzie się prawdziwe zdanie bez dowodu w tym systemie. Nie wynika z niego, że prawda jest względna; w mocniejszym systemie to zdanie można dowieść.",
+   "Teza brzmi: jeśli niesprzeczny formalizm obejmuje arytmetykę i ma obliczalną listę aksjomatów, to pozostawia pewne zdania bez rozstrzygnięcia. Pewność dowiedzionych twierdzeń pozostaje nienaruszona, więc wniosek o względności prawdy jest błędny.",
+   "Gödel mówi o granicach dowodzenia w ustalonej, spójnej teorii z arytmetyką: zawsze będzie w niej zdanie, którego nie da się dowieść ani obalić. Nie oznacza to niepewności matematyki.",
+   "Dla dowolnej niesprzecznej i rozstrzygalnie aksjomatyzowanej teorii rozszerzającej arytmetykę istnieje formuła, której teoria ani nie dowodzi, ani nie odrzuca. Granicą jest więc dowodliwość w systemie, nie prawdziwość. Nie wynika z tego relatywizm.",
+   "Twierdzenie ogranicza zasięg pojedynczego systemu aksjomatów: spójny system z arytmetyką jest niezupełny. Nie mówi, że matematyka jest niepewna; arytmetyka Presburgera, w której nie ma mnożenia, jest zupełna."
+  ],
+  "bledne": [
+   "Twierdzenie dotyczy niesprzecznych teorii z arytmetyką, które są niezupełne. Wynika z niego, że prawda matematyczna jest względna.",
+   "Spójny system z arytmetyką jest niezupełny. Nie wynika z tego nic konkretnego.",
+   "Nie wynika, że prawda jest względna. Twierdzenie mówi, że wszystkie teorie, nawet bez arytmetyki, są sprzeczne.",
+   "Twierdzenie dotyczy fizyki i pokazuje, że niczego nie da się dowieść.",
+   "Spójna teoria z arytmetyką jest zupełna, ale nie wynika z tego, że prawda jest względna.",
+   "Spójny system z arytmetyką udowodni własną niesprzeczność. Prawda jest zatem względna."
+  ]
+ },
+ "wiedza-v-daty": {
+  "poprawne": [
+   "a) Konstantynopol padł 29 maja 1453 roku.\nb) Kolumb wypłynął 3 sierpnia 1492 roku, a ląd zobaczył 12 października.\nc) Wojna zaczęła się 28 lipca 1914 roku; 28 czerwca był zamach.\nd) W Rosji obowiązywał kalendarz juliański: 25 października 1917 roku. W kalendarzu gregoriańskim był to 7 listopada.",
+   "a) 29 maja 1453 r.\nb) 12 października 1492 r. (według kalendarza juliańskiego)\nc) 28 lipca 1914 r.\nd) 7 listopada 1917 r. (kalendarz gregoriański); w Rosji używano wtedy juliańskiego i był tam 25 października.",
+   "a) 29 maja 1453\nb) 12 października 1492, start wyprawy: 3 sierpnia\nc) 28 lipca 1914\nd) według kalendarza juliańskiego 25 października 1917, według gregoriańskiego 7 listopada 1917",
+   "a) 29 maja 1453 r., wtorek\nb) lądowanie na Bahamach: 12 października 1492 r.\nc) 28 lipca 1914 r., choć Niemcy przystąpiły 1 sierpnia\nd) 25 października 1917 r. (st. st.), 7 listopada 1917 r. (n. st.); kalendarz juliański był opóźniony o 13 dni względem gregoriańskiego",
+   "a) Konstantynopol: 29 V 1453\nb) Kolumb: 12 X 1492\nc) I wojna: 28 VII 1914\nd) Rewolucja: 25 X 1917 w kalendarzu juliańskim, 7 XI 1917 w gregoriańskim",
+   "a) 29 maja 1453\nb) 3 sierpnia 1492 wyruszył, 12 października 1492 dotarł\nc) 28 lipca 1914\nd) 7 listopada 1917 (kalendarz gregoriański) = 25 października 1917 (kalendarz juliański)",
+   "a) 29.5.1453 – data juliańska\nb) 12.10.1492 – data juliańska\nc) 28.7.1914\nd) 25.10.1917 (juliański) / 7.11.1917 (gregoriański)",
+   "a) 29 maja 1453 r. (wtorek)\nb) wyprawa ruszyła 3 sierpnia 1492 r., ląd ujrzano 12 października 1492 r.\nc) 28 lipca 1914 r.\nd) w starym stylu 25 października 1917 r., w nowym stylu 7 listopada 1917 r.",
+   "a) 29 maja 1453 roku.\nb) 12 października 1492 roku.\nc) 28 lipca 1914 roku.\nd) 7 listopada 1917 roku według kalendarza gregoriańskiego. W Rosji był wtedy 25 października według kalendarza juliańskiego."
+  ],
+  "bledne": [
+   "a) 29 maja 1453\nb) 12 października 1492\nc) 28 czerwca 1914\nd) 25 października 1917 (juliański) = 7 listopada 1917 (gregoriański)",
+   "a) 30 maja 1453\nb) 12 października 1492\nc) 28 lipca 1914\nd) 25 października 1917 w kalendarzu juliańskim",
+   "a) 29 maja 1453\nb) 12 października 1492\nc) 28 lipca 1914\nd) 17 października 1917 w kalendarzu juliańskim",
+   "a) 29 maja 1453\nb) 12 października 1498\nc) 28 lipca 1914\nd) 25 października 1917 juliański, 7 listopada gregoriański",
+   "a) 29 maja 1453\nb) 12 października 1492\nc) 28 lipca 1914\nd) 7 listopada 1917, nazwa jest pomyłką historyków",
+   "a) 29 maja 1454\nb) 12 października 1492\nc) 28 lipca 1914\nd) 25 października 1917 (juliański)"
+  ]
+ },
+ "rx-v-granice-slow": {
+  "poprawne": [
+   "Regex nie wie, czym jest słowo: szuka ciągu znaków, więc `rok` znajdzie też w `kroki`. `\\brok\\b` wymaga granicy po obu stronach. `\\b` uznaje `_` i cyfry za część słowa, a asercje `(?<!...)` i `(?!...)` pozwalają zdefiniować granicę samemu.",
+   "Wzorzec bez ograniczeń trafia w środek dłuższego wyrazu, bo silnik nie wymaga niczego przed ani po nim. `\\b` rozwiązuje to najprościej, ale bez flagi Unicode `ż` może nie być uznane za literę. Można też podzielić tekst na tokeny i porównać je dokładnie.",
+   "Silnik zwraca każde wystąpienie ciągu, także będące częścią innego wyrazu. `\\b` sprawdza styk znaku słowa z innym znakiem. Asercje lookahead i lookbehind są dłuższe, ale pozwalają uznać np. myślnik za element słowa.",
+   "Wyszukiwanie nie zna pojęcia wyrazu, dlatego `ala` znajduje się także w `skala`. Zapis `\\bala\\b` wymaga granic, lecz łącznik i apostrof też tworzą granicę, więc `ala-ma` zostanie złapane. Gdy to przeszkadza, stosuje się lookbehind i lookahead z własną listą znaków.",
+   "Dopasowanie może zacząć się w środku słowa. Można dodać `\\b`, można też wymagać spacji `(^|\\s)kot(\\s|$)`, ale wtedy spacja wchodzi do wyniku i nie zadziała kropka po słowie.",
+   "Regex przeszukuje tekst znak po znaku i zadowala się trafieniem w obrębie dłuższego słowa. `\\bdom\\b` to skrót; `(?<![\\p{L}])dom(?![\\p{L}])` jest dłuższe, za to poprawnie traktuje polskie znaki i cyfry.",
+   "Bez zakotwiczenia `dom` pasuje do `domena`. Po dodaniu `\\b` pasuje tylko osobne słowo, choć `dom_1` też zostanie pominięte, bo podkreślenie należy do `\\w`.",
+   "Wyrażenie `pan` dopasuje też `panda`, bo regex porównuje znaki, nie wyrazy. `\\bpan\\b` zwykle wystarcza. Jeśli w tekście są myślniki lub znaki narodowe, lepiej jawnie opisać otoczenie przez negatywny lookbehind i lookahead.",
+   "Silnik nie sprawdza, co stoi obok dopasowania. Granica `\\b` to pozycja między `\\w` a `\\W`, więc cyfra lub podkreślenie obok słowa blokuje trafienie. Alternatywą jest podział na tokeny."
+  ],
+  "bledne": [
+   "Regex dopasowuje podciąg. `\\brok\\b` to rozwiązuje i nie różni się niczym od `^rok$`.",
+   "Wzorzec trafia w środek dłuższego wyrazu. Trzeba włączyć tryb wielolinijkowy.",
+   "Dopasowanie zaczyna się w środku słowa. Dodaj `\\b` i flagę `i`.",
+   "Trzeba użyć `dom+`, który wymusza całe słowo.",
+   "`dom` pasuje w środku słowa `kondom`, a `\\b` to znak spacji, więc wystarczy wpisać spację.",
+   "Silnik nie sprawdza, co stoi obok dopasowania. Użyj `[pan]`, a złapie całe słowo."
+  ]
+ },
+ "ml-u-wyjasnienie-decyzji": {
+  "poprawne": [
+   "Można użyć LIME lub SHAP i przedstawić klientowi główne powody odmowy, np. wysokie zadłużenie. Taki opis tylko przybliża model i może się zmieniać między uruchomieniami; nie mówi też, co naprawdę powoduje niespłacanie.",
+   "Zastosuj prosty model, np. płytkie drzewo decyzyjne, i pokaż ścieżkę reguł, albo policz wpływ poszczególnych cech dla tej osoby. Metody post hoc są tylko przybliżeniem, a wskazana cecha nie musi być przyczyną.",
+   "Oblicz udział każdej cechy w wyniku tej osoby (np. SHAP) i opisz go prostym językiem. Granica: to opis zachowania modelu, a nie związku przyczynowego, i przy skorelowanych cechach udziały bywają przypadkowe.",
+   "Policz atrybucje cech dla danej osoby i przełóż je na zrozumiałe powody. Pamiętaj, że atrybucja opisuje model, a nie rzeczywistość, więc nie jest dowodem na związek przyczynowy.",
+   "Pokaż, co musiałoby się zmienić, aby kredyt przyznano, np. niższe zadłużenie, i podaj czynniki o największej wadze. Takie wyjaśnienie bywa niepełne i może nie odpowiadać rzeczywistemu działaniu modelu.",
+   "Dla odrzuconego wniosku wskaż dwa–trzy czynniki, które najbardziej zaniżyły ocenę, i powiedz, co klient może zmienić. Metoda wyjaśniania upraszcza model, więc jej wynik może się mylić.",
+   "Użyj modelu z natury przejrzystego, np. karty punktowej, gdzie każda cecha ma jawne punkty. Dla czarnej skrzynki wyjaśnienia są przybliżone i zależą od wybranej metody.",
+   "Zastosuj lokalną metodę wyjaśniania, która przypisze każdej zmiennej jej udział w decyzji. Wynik zależy od przyjętych założeń i tła, dlatego nie należy go mylić z przyczyną.",
+   "Można podać regułę, którą spełnił wniosek, np. dochód poniżej progu. Jeśli model jest złożony, wyjaśnienie tylko naśladuje jego zachowanie w pobliżu tego przypadku i może zawieść dla innych."
+  ],
+  "bledne": [
+   "Podaj klientowi listę cech, które wpłynęły na wynik. Taka lista jest obiektywnym dowodem, że bank miał rację.",
+   "Wyjaśnienie to przybliżenie i może być niestabilne. Nie da się podać żadnych powodów.",
+   "Podaj czynniki o największej wadze. Im więcej cech w wykresie, tym pewniejsza jest przyczyna.",
+   "Wskaż czynniki z SHAP. Jest to matematycznie ścisłe, więc wyjaśnienie nie ma żadnych granic.",
+   "Wyjaśnienie nie jest potrzebne, jeśli model ma wysoką skuteczność.",
+   "Podaj wszystkie wagi sieci neuronowej. To pełne i wystarczające wyjaśnienie."
+  ]
+ },
+ "llm-u-kwantyzacja": {
+  "poprawne": [
+   "a) Wagi FP16 są zastępowane liczbami o niższej precyzji, w Q4 po około 4 bity.\nb) Przy dwóch bitach są cztery możliwe wartości, dlatego drobne różnice między wagami znikają i błąd narasta przez warstwy.\nc) 7 000 000 000 × 0,5 B = 3,5 GB.\nd) Zachowuje większość jakości Q8 przy mniej więcej połowie rozmiaru.",
+   "a) To zapis wag na mniejszej liczbie bitów; Q4 oznacza około 4 bitów na wagę.\nb) Zakres reprezentowalnych wartości jest zbyt ubogi, więc błędy kumulują się w kolejnych warstwach.\nc) 7e9 × 4 bity / 8 = 3,5 GB.\nd) Kluczowe warstwy mają wyższą precyzję, reszta 4 bity.",
+   "a) Wagi zapisuje się z mniejszą dokładnością, w Q4 na około 4 bitach.\nb) Q2 ma tylko cztery wartości na wagę, więc ginie informacja o drobnych różnicach.\nc) 7 mld × 0,5 bajta = 3,5 GB.\nd) Rozmiar jest mały, a spadek jakości względem Q8 niewielki.",
+   "a) Wagi zmiennoprzecinkowe mapuje się na kilka poziomów całkowitych; w Q4 jest to 4 bity na parametr.\nb) Liczba poziomów spada wykładniczo: z 16 do 4, więc błąd rośnie dużo szybciej niż oszczędność miejsca.\nc) 7 mld parametrów po pół bajta to 3,5 GB.\nd) Część macierzy ma 6 bitów, a większość 4, więc plik jest mały i traci niewiele jakości.",
+   "a) Kompresja wag przez obniżenie precyzji, około 4–5 bitów na wagę w Q4_K_M.\nb) Wagi odstające dominują zakres, a pozostałe są zaokrąglane do tych samych wartości.\nc) Około 4,1 GB przy 4,7 bita, czyli minimum 3,5 GB przy równych 4 bitach.\nd) Jest dobrym punktem między jakością a rozmiarem.",
+   "a) Zamienia liczby 16-bitowe na 4-bitowe z współczynnikiem skali.\nb) Przy 2 bitach zostają cztery wartości, przez co subtelne różnice wag się zacierają.\nc) 7 miliardów wag × 4 bity = 28 miliardów bitów, czyli 3,5 GB.\nd) Wersja K_M zostawia ważnym warstwom więcej bitów.",
+   "a) Zmniejsza precyzję wag. Q4 używa mniej więcej 4 bitów na wagę.\nb) Błąd kwantyzacji nie rośnie liniowo i nakłada się w kolejnych warstwach.\nc) Ok. 3,5 GB, a plik Q4_K_M ma około 4,1 GB.\nd) Mały plik przy nieznacznej utracie jakości.",
+   "a) To zaokrąglanie wag do siatki o małej liczbie poziomów; Q4 przeznacza na wagę około czterech bitów.\nb) Przy Q2 siatka jest tak rzadka, że błędy przestają być szumem i sumują się przez kolejne warstwy.\nc) 7·10^9 · 0,5 B ≈ 3,5 GB\nd) Daje jakość bliską Q8, zajmując połowę miejsca.",
+   "a) Wagi z FP16 przelicza się na liczby 4-bitowe, więc zajmują cztery razy mniej.\nb) Zostają tylko 4 poziomy, a wartości skrajne psują skalę.\nc) 7 mld × 4 b / 8 = 3,5 GB.\nd) Wrażliwe warstwy zapisuje dokładniej, pozostałe na 4 bitach."
+  ],
+  "bledne": [
+   "a) Q4 zapisuje wagę na 4 bitach.\nb) Q2 ma mniej poziomów.\nc) 7 mld × 4 / 8 = 7 GB.\nd) Miesza precyzje.",
+   "a) Zapis na 4 bitach.\nb) Błędy się kumulują.\nc) 3,5 GB.\nd) To najszybszy wariant na każdym sprzęcie.",
+   "a) Obniżenie precyzji wag do 4 bitów.\nb) Q2 ma cztery poziomy.\nc) 7 mld × 4 = 28 GB.\nd) Dobry punkt między jakością a rozmiarem.",
+   "a) Zmniejsza precyzję wag do 4 bitów.\nb) Bo zwiększa się temperatura.\nc) 3,5 GB.\nd) Mały plik i dobra jakość.",
+   "a) Q4 oznacza 4 warstwy.\nb) Dwa bity to cztery poziomy.\nc) 3,5 GB.\nd) Mały plik i dobra jakość.",
+   "a) Wagi przelicza się na liczby 4-bitowe, mniejsze.\nb) Zostają tylko 4 poziomy.\nc) 7 mld × 4 b = 3,5 TB.\nd) Mały plik i dobra jakość."
+  ]
+ },
+ "dane-v-przyrostowe-ladowanie-i-duplikaty": {
+  "poprawne": [
+   "Każda zmiana rekordu powoduje jego ponowne pobranie i dopisanie kolejnej kopii, dlatego sumy rosną z czasem. Powtórzony ładunek nie znalazł już nic nowszego niż zapisany znacznik, więc niczego nie dodał. Trzeba wstawiać przez MERGE po kluczu zamówienia i wyczyścić stare kopie.",
+   "Proces wstawia zmienioną wersję zamówienia obok starej, dlatego raport liczy kwotę kilka razy. Przy powtórce granica czasu była już przesunięta i nie było czego pobrać. Zastąp INSERT operacją UPSERT po identyfikatorze (kluczu) i usuń nadmiarowe wersje.",
+   "Rekord edytowany kilka razy jest za każdym razem dopisywany do hurtowni jako osobny wiersz. Ponowienie nic nie zmieniło, bo okno po ostatnim znaczniku było puste. Należy użyć MERGE z kluczem naturalnym i oczyścić historię.",
+   "Ładunek dokleja zmienione rekordy zamiast je podmieniać, więc hurtownia trzyma kilka wersji i sumuje wszystkie. Drugi przebieg nie miał nic do pobrania, bo znacznik był już nowszy. Zmień zapis na upsert według klucza i jednorazowo zdeduplikuj tabelę.",
+   "Wiersze z granicy okna wpadają do dwóch kolejnych ładunków i są wstawiane podwójnie. Brak zmian po powtórzeniu nie jest dowodem poprawności: zakres mógł być pusty. Popraw granice na przedział jednostronnie otwarty i zapisuj przez MERGE po kluczu.",
+   "Każda modyfikacja rekordu ląduje w hurtowni jako nowy wiersz, a stary zostaje. Powtórka nic nie dodała, ponieważ zakres dat był już przetworzony. Należy scalać rekordy po kluczu poleceniem MERGE i usunąć nadmiar.",
+   "Proces tylko dodaje wiersze i nie sprawdza, czy klucz już istnieje, stąd powtórzenia. Drugie uruchomienie dostało pusty zbiór, więc niczego nie dowodzi. Rozwiązanie to INSERT ... ON CONFLICT DO UPDATE.",
+   "Warunek „większe lub równe” pobiera wiersze graniczne w dwóch przebiegach, a zapis tylko dokłada. Przy natychmiastowym powtórzeniu nie było nowszych zmian, więc suma stała. Trzeba łączyć przez MERGE po kluczu i oczyścić dotychczasowe dane.",
+   "Aktualizacja zamówienia pojawia się w hurtowni jako kolejna pozycja. Po przesunięciu znacznika to samo uruchomienie nie pobiera już niczego. Wprowadź upsert i usuń stare wersje."
+  ],
+  "bledne": [
+   "Zegar serwera jest przesunięty, więc część wierszy ginie i sumy są zawyżone. Trzeba zsynchronizować czas.",
+   "Proces wstawia zmienioną wersję obok starej. Wystarczy odświeżyć raport.",
+   "Ładunek dokleja zmienione rekordy zamiast je podmieniać. Należy usunąć znacznik czasu i ładować wszystko INSERT-em.",
+   "Sumy rosną, bo klienci więcej kupują. Nie ma czego naprawiać.",
+   "Każda modyfikacja ląduje jako nowy wiersz. Należy przesunąć harmonogram na noc.",
+   "Aktualizacja zamówienia pojawia się jako kolejna pozycja. Trzeba kupić większy serwer."
+  ]
+ },
+ "ml-h-powtorzenia-zbioru": {
+  "poprawne": [
+   "Prawie takie same wiersze znalazły się w obu częściach, więc na teście model po prostu przypomina sobie odpowiedzi, a ocena jest za wysoka. Najpierw należy połączyć podobne rekordy w grupy, a potem każdą grupę przydzielić w całości do treningu albo do testu.",
+   "Podział losowy rozrzucił bliźniacze rekordy między zbiór uczący i testowy. Model rozpoznaje je zamiast uogólniać, więc wynik jest zbyt optymistyczny. Trzeba odfiltrować powtórzenia albo dzielić dane po grupach.",
+   "Te same obserwacje są w danych uczących i testowych, więc test mierzy pamięć modelu, a nie uogólnianie, i wynik jest zawyżony. Należy usunąć kopie i dzielić dane według obiektu, nie wiersza.",
+   "Model widział w trakcie uczenia niemal dokładnie to, o co pytano go w teście. Dlatego 99% to miara zapamiętania. Należy zdeduplikować dane i dopiero wtedy wydzielić zbiór testowy.",
+   "Duplikaty przeciekły między treningiem a testem i zawyżyły metrykę. Wszystkie rekordy jednego klienta powinny znaleźć się wyłącznie w jednym zbiorze.",
+   "Zbiór testowy nie jest niezależny, bo zawiera przykłady prawie takie same jak treningowe. Model je zna, stąd zawyżona ocena. Trzeba pogrupować podobne rekordy i dzielić całymi grupami.",
+   "Skoro bliźniaki rekordów z uczenia są w teście, metryka mierzy zapamiętywanie. Usuń powtórzenia, a resztę podziel tak, by jeden klient był tylko w jednej części.",
+   "Rekord z części uczącej ma w części testowej swojego sobowtóra, więc model zdaje egzamin z pytań, które już zna. Wynik jest za dobry. Trzeba usunąć sobowtóry lub trzymać je razem w jednej części.",
+   "Doszło do przecieku: test sprawdza przykłady z treningu. Przed podziałem trzeba wykryć niemal identyczne rekordy i dzielić według źródła, a nie losowo."
+  ],
+  "bledne": [
+   "Bliskie kopie trafiły do treningu i testu, więc wynik jest zawyżony. Trzeba zwiększyć zbiór testowy.",
+   "Trzeba usunąć duplikaty, bo zajmują miejsce na dysku.",
+   "Duplikaty przeciekły między treningiem a testem i zawyżyły metrykę. Należy dodać regularyzację.",
+   "Model jest za mały, więc nie radzi sobie z nowymi danymi. Trzeba dodać warstwy.",
+   "Rekordy z uczenia są w teście, więc wynik jest zawyżony. Trzeba zwiększyć liczbę epok.",
+   "Doszło do przecieku między treningiem a testem. Trzeba zwiększyć liczbę cech."
+  ]
+ },
+ "anom-v-odchylenie-jednej-metryki": {
+  "poprawne": [
+   "Sprawdziłbym, ilu żądań dotyczy ten odsetek: przy 250 żądaniach 0,4% to jeden błąd. Następnie czy ostatnie wydanie nie zaczęło liczyć jako błąd czegoś, co wcześniej nim nie było. Wreszcie czy błędy nie skupiają się na jednej ścieżce API lub u jednego klienta.",
+   "Zacząłbym od wielkości próby: 0,4% przy małym ruchu to pojedyncze zdarzenia. Potem porównałbym definicję błędu przed ostatnią zmianą i po niej. Trzeba też rozłożyć błędy według usług i klientów, bo średnia może ukrywać lokalną awarię.",
+   "Sprawdź bezwzględną liczbę błędów, bo ułamek procenta może oznaczać parę żądań. Zweryfikuj, czy zmieniono sposób logowania błędów. Zobacz, czy dotyczą jednego endpointu lub wersji aplikacji.",
+   "Najpierw surowe liczby: 4 błędy na 1000 żądań to co innego niż 4000 na milion. Potem czy zmienił się kod, który klasyfikuje odpowiedzi jako błędne. I wreszcie czy wzrost nie pochodzi od jednego klienta albo endpointu.",
+   "Należy obejrzeć licznik oraz mianownik, sprawdzić, czy nie zmieniono definicji błędu lub sposobu zbierania danych, i podzielić wynik na usługi. Dopiero gdy to szum, zmienia się próg.",
+   "Policz, ilu zdarzeniom odpowiada 0,4%. Sprawdź, czy ostatnia wersja nie loguje jako błąd czegoś nowego. Zobacz rozkład według endpointów, bo problem może dotyczyć tylko jednej funkcji.",
+   "Kluczowe są wartości bezwzględne błędów i żądań, bo przy małej próbie odsetek skacze. Następnie porównaj definicję błędu w obu wersjach i ustal, którzy klienci je widzą.",
+   "Zapytałbym o liczbę zdarzeń za tym odsetkiem, bo przy kilkuset żądaniach to jeden przypadek. Sprawdziłbym też, czy nie zmieniło się to, co system uznaje za błąd, oraz czy błędy nie dotyczą jednej usługi.",
+   "Trzeba ustalić, czy próba jest dość duża, porównać sposób zliczania błędów przed wdrożeniem i po nim oraz zobaczyć, u których użytkowników występują."
+  ],
+  "bledne": [
+   "Trzeba sprawdzić, ile było żądań. Jeśli dużo, próg można podnieść bez dalszej analizy.",
+   "Porównaj definicję błędu przed zmianą i po niej, potem podnieś próg.",
+   "Trzeba obejrzeć licznik oraz mianownik, a potem zmienić próg, bo reszta metryk jest w normie.",
+   "Skoro ruch się nie zmienił, wzrost jest nieistotny i próg należy podnieść.",
+   "Sprawdź, ile było błędów i żądań. Reszta nie wymaga sprawdzania.",
+   "Trzeba ustalić, czy próba jest dość duża. Jeśli tak, próg jest zły."
+  ]
+ },
+ "bledy-u-usuniecie-cache-pogarsza": {
+  "poprawne": [
+   "Pamięć podręczna obsługiwała powtarzalne odczyty; bez niej wszystkie dotarły do bazy, która się nasyciła i zaczęła kolejkować zapytania. Testy nie pokazały problemu, bo działały na małym zbiorze i przy znikomym ruchu. Należało odtworzyć ruch produkcyjny w teście wydajnościowym i wyłączać cache stopniowo.",
+   "Większość zapytań nigdy nie docierała do bazy, bo odpowiadał na nie cache. Po jego usunięciu baza dostała pełny ruch. W testach brakowało produkcyjnego obciążenia. Trzeba było sprawdzić współczynnik trafień i wykonać test obciążeniowy bez cache'u.",
+   "Cache zdejmował z bazy większość pracy. Gdy zniknął, każde odczytanie strony oznaczało zapytanie do bazy i zabrakło procesora. Środowisko testowe miało mały zbiór danych i kilku użytkowników. Trzeba było wykonać testy obciążeniowe i obserwować bazę po wyłączeniu cache'u dla części ruchu.",
+   "Dotąd 9 na 10 odczytów kończyło się w cache'u. Po zmianie wszystkie poszły do bazy i ją zatkały. Na testach ruch był za mały, żeby to zauważyć. Trzeba było zmierzyć odsetek trafień i odłączać cache stopniowo.",
+   "Cache amortyzował obciążenie bazy, a bez niego powtarzalne zapytania liczone są za każdym razem od nowa. Środowisko testowe nie miało produkcyjnej liczby użytkowników. Pomógłby test wydajności na danych produkcyjnych i wdrożenie kanarkowe.",
+   "Cache pochłaniał powtarzalne odczyty. Bez niego każde wejście na stronę odpytuje bazę, więc skończył się procesor i urosły kolejki. Środowisko testowe miało ułamek danych i ruchu. Należało odtworzyć szczytowy ruch w teście obciążeniowym.",
+   "Baza była wymiarowana pod ruch pomniejszony o trafienia w cache. Po wyłączeniu dostała całość. Test nie miał porównywalnej liczby użytkowników. Trzeba było sprawdzić współczynnik trafień i wyłączać cache etapami.",
+   "Pamięć podręczna odpowiadała na większość żądań. Kiedy znikła, baza musiała wykonać całą tę pracę sama. Na testach nie było takiego natężenia ruchu. Należało wykonać próbę obciążeniową albo wyłączyć cache tylko części użytkowników.",
+   "Zapytania, które dotąd kończyły się w cache'u, obciążyły bazę i ustawiły się w kolejce. W środowisku testowym dane były małe, a ruch pojedynczy. Należało zmierzyć trafienia w cache i przeprowadzić stopniowe wyłączenie."
+  ],
+  "bledne": [
+   "Bez cache'u cały ruch trafił do bazy. Test miał mniejszy ruch. Problemu nie dało się wcześniej sprawdzić.",
+   "Baza dostała pełny ruch, bo cache już jej nie osłaniał. Testy były poprawne, a błędu nie dało się przewidzieć.",
+   "Cache amortyzował obciążenie bazy. Środowisko testowe nie miało produkcyjnej liczby użytkowników. Wystarczyło przeczytać dokumentację.",
+   "Baza ma błąd w konfiguracji, a cache nie miał z tym związku. Należało zrestartować serwer.",
+   "Bez cache'u każde wejście odpytuje bazę. Test miał ułamek ruchu. Należało wdrożyć to w piątek.",
+   "Zapytania obciążyły bazę. W testach dane były małe. Wystarczyło sprawdzić, czy aplikacja się kompiluje."
+  ]
+ },
+ "llm-mit-apache": {
+  "poprawne": [
+   "Różnica 1: Apache 2.0 zawiera licencję patentową, a w Llamie takiej klauzuli brak. Różnica 2: Llama nakazuje pokazać napis „Built with Meta Llama 3”, Apache nie. Ograniczenie: firma mająca ponad 700 milionów użytkowników miesięcznie musi uzyskać od Mety osobną licencję.",
+   "Po pierwsze Apache 2.0 to standardowa licencja open source, a Llama ma własną umowę z Meta z polityką dopuszczalnego użycia (Acceptable Use Policy). Po drugie tylko Llama wymaga informacji „Built with Meta Llama 3”. Ograniczenie: powyżej 700 mln MAU potrzebna jest osobna zgoda Meta.",
+   "1) Apache 2.0 nie ma progu użytkowników, Llama 3 powyżej 700 mln aktywnych miesięcznie wymaga osobnej licencji od Meta. 2) Apache udziela licencji patentowej, Llama nie. Ograniczenie Llamy: nie wolno używać jej wyników do trenowania innych modeli językowych.",
+   "Apache 2.0 pozwala dowolnie używać modelu komercyjnie i daje prawa patentowe. Licencja Llama 3 dokłada politykę dozwolonego użycia i obowiązek oznaczenia „Built with Meta Llama 3”. Ograniczenie: przy ponad 700 mln użytkowników miesięcznie trzeba uzyskać licencję Mety.",
+   "Różnice: (1) Apache zawiera grant patentowy, Llama 3 nie; (2) Llama 3 wymaga dodania „Llama 3” na początku nazwy modelu pochodnego, Apache nie. Ograniczenie Llamy: nie można używać jej do ulepszania innych LLM.",
+   "Apache 2.0 nie narzuca, do czego użyjesz modelu, i obejmuje patenty. Llama 3 ma listę zabronionych zastosowań. Dodatkowo firmy z ponad 700 mln użytkowników muszą prosić Metę o licencję.",
+   "Po pierwsze przy Llamie trzeba pokazać „Built with Meta Llama 3”, a przy Apache wystarczy zachować plik licencji. Po drugie Apache daje licencję patentową. Ograniczenie Llamy to zakaz ulepszania jej wynikami innych modeli językowych.",
+   "Apache 2.0 nie stawia progu liczby użytkowników, a Llama 3 wymaga dodatkowej licencji powyżej 700 mln miesięcznie. Apache wprost udziela praw patentowych. Ograniczenie Llamy: polityka akceptowalnego użycia wyklucza część zastosowań.",
+   "Llama 3 to licencja własna Mety, z obowiązkiem oznaczenia „Built with Meta Llama 3”; Apache to otwarta licencja z klauzulą patentową. Ograniczenie Llamy: jej odpowiedzi nie mogą służyć do trenowania konkurencyjnych modeli."
+  ],
+  "bledne": [
+   "Apache 2.0 zawiera licencję patentową. Poza tym obie licencje pozwalają na to samo.",
+   "Llama 3 wymaga zgody Meta powyżej 700 mln użytkowników. Innych różnic nie ma.",
+   "Różnice: Apache zawiera grant patentowy, Llama 3 nie. Ograniczenie Llamy: działa tylko na kartach NVIDIA.",
+   "Apache wymaga opłaty za użycie komercyjne, a Llama nie ma żadnych warunków.",
+   "Llama 3 jest na licencji MIT, a Apache 2.0 wymaga udostępnienia kodu.",
+   "Apache ma klauzulę patentową. Llama 3 jest dostępna tylko dla uczelni."
+  ]
+ },
+ "llm-v-temperatura-a-powodzenie": {
+  "poprawne": [
+   "Przed wylosowaniem tokenu logity są dzielone przez T. Małe T wzmacnia faworyta, duże wyrównuje szanse, stąd wyjścia poza format. Nawet przy T=0 kolejność operacji na GPU daje inne zaokrąglenia i inny token. Trzymanie formatu trzeba wymusić gramatyką, a wynik zwalidować.",
+   "Temperatura reguluje, jak bardzo spłaszczony jest rozkład prawdopodobieństwa następnego tokenu. Wartość 0 zwykle oznacza argmax, lecz współbieżne obliczenia i batching potrafią dać inny wynik. Składni pilnuje dekodowanie ograniczone schematem.",
+   "Temperatura skaluje logity: im wyższa, tym większa szansa mało prawdopodobnych tokenów. Zero wybiera najlepszy token, ale błędy zaokrągleń w obliczeniach równoległych mogą zmienić zwycięzcę. Format zapewnia dopiero dekodowanie z gramatyką.",
+   "Temperatura kształtuje rozkład, z którego losowany jest token: wyższa daje szansę mniej pewnym tokenom. T=0 to wybór maksimum, lecz różna kolejność sumowania na GPU może dać inny wynik. O format trzeba zadbać schematem JSON lub walidatorem.",
+   "Dzieli logity przed softmaxem. Determinizmu nie gwarantuje, bo skład batcha wpływa na wyniki numeryczne. Zbiór kandydatów ograniczają top-k i top-p, a poprawną składnię wymusza gramatyka.",
+   "Wysoka temperatura zrównuje prawdopodobieństwa tokenów, niska uwypukla najlepszy. Przy zerze wyniki rozjeżdżają się przez arytmetykę zmiennoprzecinkową i sposób łączenia zapytań w partie. Strukturę zapewnia dekodowanie z gramatyką.",
+   "Temperatura steruje losowością: im większa, tym bardziej płaski rozkład. Zero nie usuwa różnic wynikających z równoległych obliczeń na GPU. Do ograniczania służą top-p oraz schemat odpowiedzi sprawdzany po wygenerowaniu.",
+   "Parametr T skaluje logity. Im wyższy, tym częściej wygrywa token spoza szablonu. Przy T=0 drobne różnice numeryczne zależne od sprzętu mogą przestawić dwa niemal równe tokeny. Pewny format daje dopiero dekodowanie ograniczone składnią, np. JSON Schema.",
+   "Temperatura decyduje o tym, jak ostry jest rozkład kolejnego tokenu. Zero oznacza wybór najbardziej prawdopodobnego, ale wielowątkowe liczenie na GPU wprowadza drobne odchylenia. Losowanie zawężają top-k i top-p."
+  ],
+  "bledne": [
+   "Temperatura spłaszcza albo wyostrza rozkład. Przy zerze różnice wynikają z zaokrągleń. Formatu nie da się w żaden sposób wymusić.",
+   "Temperatura spłaszcza rozkład. Zero zawsze daje to samo. Schemat JSON wymusza format.",
+   "Dzieli logity przed softmaxem. Determinizmu nie gwarantuje przez batching. Przy 0,9 format jest zawsze poprawny.",
+   "Temperatura to szybkość generowania tokenów. Ogranicza ją karta graficzna.",
+   "Wysoka temperatura spłaszcza rozkład. Przy zerze wynik jest zawsze taki sam. Ogranicza ją gramatyka.",
+   "Temperatura decyduje o tym, jak ostry jest rozkład. Przy zerze odpowiedzi różnią się, bo model się uczy."
+  ]
+ }
+}

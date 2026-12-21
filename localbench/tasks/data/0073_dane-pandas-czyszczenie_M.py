@@ -48,6 +48,15 @@ def _test():
     assert str(out['wiek'].dtype).startswith('int'), out['wiek'].dtype
     assert out['wiek'].tolist() == [30, 25, 40], out['wiek'].tolist()
     assert out['miasto'].tolist() == ['Warszawa', 'brak', 'Gdańsk'], out['miasto'].tolist()
+    df = pd.DataFrame({
+        'imie': ['Fil', 'Gaj', None, 'Iga', 'Iga'],
+        'wiek': ['30,00', '100,0', '41', '22', '22'],
+        'miasto': [None, 'Łódź', 'Opole', 'Sopot', 'Sopot'],
+    })
+    out = clean(df)
+    assert out['wiek'].tolist() == [30, 100, 41, 22, 22], out['wiek'].tolist()
+    assert out['miasto'].tolist() == ['brak', 'Łódź', 'Opole', 'Sopot', 'Sopot'], out['miasto'].tolist()
+    assert out['imie'].isna().tolist() == [False, False, True, False, False], out['imie'].tolist()
     print('PASS')
 
 _test()

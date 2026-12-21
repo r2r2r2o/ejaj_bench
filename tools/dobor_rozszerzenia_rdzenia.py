@@ -334,10 +334,15 @@ PARTIE: tuple[tuple[str, int | None, int], ...] = (
     ("rozszerzenie-core-v1-688-737.md", 10, 6),
     ("rozszerzenie-core-v1-738-764.md", 10, 6),
     ("rozszerzenie-core-v1-765-814.md", 10, 6),
+    ("rozszerzenie-core-v1-815-831.md", 10, 6),
 )
 # Partie spoza pierwotnego przebiegu zapisują własną parę wynik–RunSpec.
 ZRODLA_PARTII: dict[str, tuple[pathlib.Path, pathlib.Path]] = {
     "rozszerzenie-core-v1-765-814.md": (
+        REPO / "results/core-v1-765-814/bench-20261221-011116.json",
+        REPO / "results/core-v1-765-814/runspec-19ca1b4fefc1.json",
+    ),
+    "rozszerzenie-core-v1-815-831.md": (
         REPO / "results/core-v1-765-814/bench-20261221-011116.json",
         REPO / "results/core-v1-765-814/runspec-19ca1b4fefc1.json",
     ),

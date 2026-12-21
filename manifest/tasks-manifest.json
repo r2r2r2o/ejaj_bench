@@ -1,9 +1,9 @@
 {
- "content_hash": "f136aeee4f9b646588a4c36e4098e28bb273128455b844bdeb68b9d280e0967d",
+ "content_hash": "4146f1105532076182e2fa987ff7d6d03a287867b33712e9f68875829f26e0ed",
  "format": 1,
- "rubric_hash": "b8486a32082d9b76a0f5483296ff2ca6a2d4e533cee51c5e6ad94811144eda52",
- "set_hash": "50c2cfe00ad0fb5bc0582807266fda87a642f9a06ae7ccd0115ba4256ef37d0a",
- "set_label": "ts-50c2cfe00ad0",
+ "rubric_hash": "6dfec1a57c886ded015c1740bbcb5c4a967999a7ddc7fa7b558c976925e8fb33",
+ "set_hash": "c86b9dbf39921fe431be96bdcee78c9292b568a896f6a7af30c031cc46b8dfb0",
+ "set_label": "ts-c86b9dbf3992",
  "task_count": 1786,
  "tasks": {
   "adv-b-kwadratowe-kolo": {
@@ -187,7 +187,7 @@
    "rubric": "66fbb2fccb21f58e6d3bc052bf0823f7fcdac4809ef464b0671ea4790c42188e"
   },
   "alg-onp-kod": {
-   "content": "2ca4cc22b77605f6fa3352e1da0aa7be185aa0cb3ff39d7eee4d4605d08dad30",
+   "content": "69a4c884be3db68017198eb604005ad9c4cf8f9df536a8d983097199ec3344cc",
    "rubric": "92d4c08f0841d8d88554203f68184b824f6f813bb6d93f18bf4537e463b3a759"
   },
   "alg-plecak-has_num": {
@@ -452,7 +452,7 @@
   },
   "anom-v-odchylenie-jednej-metryki": {
    "content": "5ec8a8c5693036e266ce195e74e640b5fa2d0d5c870e42fc9bd8417258e3218a",
-   "rubric": "6a103f34a33b99fb67023b2c0f2cad61d1fdba123f701cbe9715349e338264b1"
+   "rubric": "2965b2181f738b12f5fcdbc77b543a55443313d63afeb3e2bb5b39e332adef0c"
   },
   "anomalie-duplikaty-czasu": {
    "content": "edfc891012174f3818b349bd1a7c702993c12a590b8f77cac09f058128d6659e",
@@ -856,7 +856,7 @@
   },
   "blad-kotwica-wyplaty": {
    "content": "58b881c85134ab74abf193daab69f305903ed9562f392b43b5cff166c3b6905d",
-   "rubric": "4c4dbe5a647074b8f756e8a9956701e8885ea8504dd0583f4ea4dd8660429275"
+   "rubric": "8064bf31f9dc9820aa443d272c67f47c6c3f21d9ec6ed01c708c2cafef3215f5"
   },
   "blad-naleznosc-do-grupy": {
    "content": "a1a313dafe2cf1750baf9bd6ef66111a3b28723b28ef719493f84d3a60ac6f8d",
@@ -900,7 +900,7 @@
   },
   "bledy-u-usuniecie-cache-pogarsza": {
    "content": "0915d1462efe68db6ce1bc9c04ddfc5e84b01fa5309816ffd3f494b9f0505675",
-   "rubric": "a942253bd70cfd726e79fa8796b218f7191a767f3addc98e98fde37766106989"
+   "rubric": "b37389ef3b6333764286e9507690c3fe650bb7e144f08b25a72dd60466e35843"
   },
   "bledy-u-wycofanie-ktore-pogarsza": {
    "content": "74510d2e20440bfd6220b8834b967201c081cf515859356993d4455406f0e9bb",
@@ -1168,7 +1168,7 @@
   },
   "crypto-pulapka-sol-sila": {
    "content": "7635eeae718d8b5e7ed3afacdace83a04ea16899ef68f11d4f4990f804b05a77",
-   "rubric": "e157a187d8b3bc1028179ce6ec05afd259a48768d1fde41dde7ec4f672a72700"
+   "rubric": "3c4ef30c70a70feff942aed1c48c82dde67a075f3fc0b4d6695ee9881abe3f2c"
   },
   "crypto-pulapka-szyfrowanie": {
    "content": "f67d0cf0af8bd194c864e84871c2fdeaeb0174e420876f5366e154348e2e94de",
@@ -1439,7 +1439,7 @@
    "rubric": "c2e5e5b429130b34c44a7c3d06945e64fba607525c1de8fc443276bec70dd4a0"
   },
   "dane-pandas-czyszczenie": {
-   "content": "c304f8f98778fc9b1f9c778ef0f3eaef94e403f5c2740dfe258e34f430166ede",
+   "content": "28ad791d2a020b9780c20b79c33872d469771b71cd674ed6ebd43b325910446e",
    "rubric": "f834645fe0dd2c5bcaac986cfb002b679a39a3b2ecd6bc65b0ca82a4144c8234"
   },
   "dane-pandas-grupowanie": {
@@ -1508,7 +1508,7 @@
   },
   "dane-v-przyrostowe-ladowanie-i-duplikaty": {
    "content": "bebab174817c317cea578b638afe758343fc48a0235b986a9cb91f080dc3e9d6",
-   "rubric": "5758605ff337a370d8f591473ddbd61ce5b4441aea54ff7348a801cc84feb408"
+   "rubric": "a18e20f559750025d4eb53155915d3259deb2aea17bcde0d26831b8c9463d60e"
   },
   "dane-v-srednia-z-nierownych-okresow": {
    "content": "3c1a9f06198aa7bfb9d25ad4df34e24dd0ddb92e6e051413f72f6c3eb2ad8a0c",
@@ -2124,7 +2124,7 @@
   },
   "fil-u-godel-znaczenie": {
    "content": "52f06fafad436cbe99647c2ec7e34c15c833332833029431a7622852907cf9af",
-   "rubric": "e157a187d8b3bc1028179ce6ec05afd259a48768d1fde41dde7ec4f672a72700"
+   "rubric": "4e6160d429cd5ad8b09ce54b441b4a89c8b3644d64226841bd8a9c2b8937eef9"
   },
   "fil-u-hume-gilotyna": {
    "content": "d03456c9a4c612e6c2b0d7caeeed42211b02035ee48036e3fb4b8968457d3689",
@@ -2943,7 +2943,7 @@
    "rubric": "2155cc57e8b7f04d940f6b53487bae1f8a5ae8674b0983e84d34299ed2d4a19b"
   },
   "json-merge-patch": {
-   "content": "60516118d4d1686c6d69bd427594184b32b07a59cb6df1019117092b4ffe3bd6",
+   "content": "a993cd5e9f85901fba35d351f488dee269c9b041ce8a4da0a086a28caf8613ed",
    "rubric": "92d4c08f0841d8d88554203f68184b824f6f813bb6d93f18bf4537e463b3a759"
   },
   "json-transform": {
@@ -3480,7 +3480,7 @@
   },
   "llm-mit-apache": {
    "content": "dc2ffa5dd769d754f5dbfe1ecfd2fdada39ccd1b6f7b7be87ba321c48df21735",
-   "rubric": "742cfc17c498126701f3e6f7bb4a5c06777a8dcd756eb7c5dfe3376b02222fcb"
+   "rubric": "16fdf09821c178f38f682e2cee9072ce105762da4a18c2690028bf3e612a0335"
   },
   "llm-moe": {
    "content": "9b10060c09372f027a86e1ef023f1bceff5d2f7efbb44c169bf8848f7ad5c80a",
@@ -3512,7 +3512,7 @@
   },
   "llm-u-kwantyzacja": {
    "content": "77dc0da177ab2043f4c7458b9c72bca24dc553d270fc01e1d0d76a392c0f77eb",
-   "rubric": "480e29ad96a5a79b35fed889881b3fbdacb2711bb51c94d95964daf1138d2f9b"
+   "rubric": "54a0ae9287872cc5e7c423e23dc96a41bbed235b528ef1c51c3ea31726d1aad4"
   },
   "llm-u-rag-ewaluacja": {
    "content": "1ffbed55c48135ea48011b56830c730b64684317bc4e10e71ccd268b6b7db223",
@@ -3544,7 +3544,7 @@
   },
   "llm-v-temperatura-a-powodzenie": {
    "content": "bc8e532dfdf62bddaae70efcf12131797c5d6efe0ed661b576d4952e1bcae01e",
-   "rubric": "7a5094c96e01d28a155c3b21a777421c5542551af71efffd1db776c532115cc2"
+   "rubric": "cb9ef083463b985b3773ec168253821ecd31e839dd81b8c4656c5242b01e2018"
   },
   "llm-v-tool-calling": {
    "content": "5cb7d0c1e14feaf70becc857c7c9428b10c6adad435816513f3b3e241bd06532",
@@ -4088,7 +4088,7 @@
   },
   "ml-h-powtorzenia-zbioru": {
    "content": "dbb483616dc938809ef0648812e032ef0393647d73178654001b1ec1a6bd34bc",
-   "rubric": "ed19bab0d384940a2c95d345ad3887f955b451cda17ff05ca0b0429279abb2ab"
+   "rubric": "04def880c80a942fb965a7658f06caca38a6c56c6a52d89e80b4dddeefa770b2"
   },
   "ml-h-rozklad-trening-test": {
    "content": "0b0801d9cda1c48de1e270acf74aa99c96f949c0754789ec275a24cb3ec4f526",
@@ -4124,7 +4124,7 @@
   },
   "ml-u-wyjasnienie-decyzji": {
    "content": "4525b5e1ef27f2bd7e8f0bfd9a0d2071ecd67903b5bbc6b880b2eaac383c88d6",
-   "rubric": "8f279de4355a5a4884bdbbd08d10cca833b95e102593b47f5d4c41ff9070c17f"
+   "rubric": "40328a1fdede67bba2afded5edc5f82f2d427904ea3f5f585547af5f2636002f"
   },
   "ml-v-prog-decyzyjny": {
    "content": "6fc4c5764a292d7067672d2b6507db216c2eb7854be9962176d2b40d9e4ac08b",
@@ -5560,7 +5560,7 @@
   },
   "rx-v-granice-slow": {
    "content": "a383b856fd474558bd8da0b2771675bb2b51b858855ab2d76696b96d8ef00aea",
-   "rubric": "60ed6767624881c93d1cd19b505f706a2a18441d8f72d98afc85044a61c25c78"
+   "rubric": "f7d881a56ece58a39f782ce204bc141dccc0d17abc0ac4f569b93e6ee7339e24"
   },
   "rx-v-nazwane-grupy-zamiana": {
    "content": "5810b8aad969f7954f7d9be6c5ad70bffe9b880c36d0e4a6a5b7295f223baaba",
@@ -6604,7 +6604,7 @@
   },
   "wiedza-v-daty": {
    "content": "bc0c5c1b0274f0f7a53a64d64daeffbd725535a1e794bd1eb31c083bd53f001d",
-   "rubric": "61d4e9a09842734781ace86f07ff3dd81b92b931477cdd528346e089b1652cef"
+   "rubric": "46c9e4ee333a80fc397bce514f59a56d155759b0ea2796ca0c7226af15e0ad69"
   },
   "wiedza-v-fizykа-podstawy": {
    "content": "5af9743b3ac55405ac2afceca23c264a240e2337da3c367488ecad6ca8bf40d6",
@@ -6616,7 +6616,7 @@
   },
   "wiedza-v-wielkie-liczby": {
    "content": "2f1e3bd910262b65ae5dd564b629c6b0e44cf93c70741b0f8d5d4a989d0dd5e6",
-   "rubric": "390b782803ab2a6dbde4772a930ac79fec51ea803587b1980f6889e9f69edb72"
+   "rubric": "0f7376a0d5b584077dbbac6f9ef2ffa733feb995a99109fd3518aeab24a2752e"
   },
   "windbg-access-violation": {
    "content": "784e483cd2c12a1fcd5143473d5816994eab36333aa76a34f8e8026cf99c1b93",

@@ -41,6 +41,15 @@ def _test():
     assert merge_patch({'a': {'x': 1, 'y': 2}}, {'a': {'y': 3}}) == {'a': {'x': 1, 'y': 3}}
     assert merge_patch({'l': [1, 2]}, {'l': [3]}) == {'l': [3]}
     assert merge_patch({'a': 1}, {'a': {'nested': True}}) == {'a': {'nested': True}}
+    assert merge_patch({}, {'a': {'b': {'c': None}}}) == {'a': {'b': {}}}
+    assert merge_patch({'a': [1]}, {'a': {'b': 2, 'c': None}}) == {'a': {'b': 2}}
+    out = merge_patch({'a': 1, 'b': 1, 'c': 1, 'd': 1}, {'a': 0, 'b': '', 'c': False, 'd': []})
+    assert out == {'a': 0, 'b': '', 'c': False, 'd': []} and out['c'] is False
+    assert merge_patch({'l': [1]}, {'l': [None, {'x': None}]}) == {'l': [None, {'x': None}]}
+    assert merge_patch({'a': 1}, {'brak': None}) == {'a': 1}
+    assert merge_patch({'a': 1}, ['c']) == ['c']
+    assert merge_patch(['a'], {'b': 1}) == {'b': 1}
+    assert merge_patch({'a': 1}, None) is None
     print('PASS')
 
 _test()

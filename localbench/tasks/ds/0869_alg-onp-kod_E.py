@@ -41,6 +41,11 @@ def _test():
     assert rpn('5 3 -') == 2
     assert rpn('3 5 -') == -2
     assert rpn('10 3 - 2 *') == 14
+    assert abs(rpn('1 3 /') - 1 / 3) < 1e-9
+    assert abs(rpn('1 8 /') - 0.125) < 1e-9
+    assert abs(rpn('-7 2 /') + 3.5) < 1e-9
+    assert rpn('5 1 2 + 4 * + 3 -') == 14
+    assert rpn('100 10 / 5 /') == 2
     print('PASS')
 
 _test()
