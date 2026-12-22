@@ -1,4 +1,4 @@
-"""P2 #9/#10 (2026-11-26): jawny `sandbox_status` w każdym raporcie + akcje CI.
+"""P2 #9/#10 (2026-11-26): jawny `sandbox_status` w każdym raporcie.
 
 Cel #10: „albo konteneryzacja piaskownicy (powtarzalny kernel/flagi), albo
 jawny `sandbox_status` w każdym raporcie, żeby przebiegi z różnych maszyn
@@ -9,8 +9,7 @@ miały ten sam mianownik". Wybrano drugą drogę. Te testy pilnują, żeby:
 * `status_id` zależał od jądra/izolacji/trybu (inny = inna maszyna),
 * `merge` odmawiał (fail-closed) zestawienia jakości z różną piaskownicą,
   a pliki sprzed #10 pozostały kompatybilne (``unknown``/neutralne),
-* renderowanie raportu było CZYSTE (nie odpala sondy, nie kłamie o statusie),
-* `.github/workflows/ci.yml` używał dokładnie `checkout@v5`/`setup-python@v6`.
+* renderowanie raportu było CZYSTE (nie odpala sondy, nie kłamie o statusie).
 
 Żaden test nie wymaga toolchainu ani sieci — sonda izolacji jest w testach
 podmieniana stałym słownikiem (`monkeypatch`), więc są szybkie i powtarzalne.
@@ -41,21 +40,6 @@ def _stamp(monkeypatch, status=ST_A):
     from localbench import sandbox_stamp
     monkeypatch.setattr(sandbox_stamp, "sandbox_stamp", lambda: dict(status))
     return sandbox_stamp
-
-
-# ────────────────────────────── #9: wersje akcji w CI ──────────────────────
-def test_p2_ci_uzywa_checkout_v5_i_setup_python_v6():
-    import yaml
-    wf = yaml.safe_load((ROOT / ".github/workflows/ci.yml").read_text(encoding="utf-8"))
-    uzycia = [s.get("uses", "") for j in wf["jobs"].values()
-              for s in j.get("steps", []) if isinstance(s, dict)]
-    akcje_co = [u for u in uzycia if u.startswith("actions/checkout@")]
-    akcje_sp = [u for u in uzycia if u.startswith("actions/setup-python@")]
-    assert akcje_co and all(u == "actions/checkout@v5" for u in akcje_co), akcje_co
-    assert akcje_sp and all(u == "actions/setup-python@v6" for u in akcje_sp), akcje_sp
-    # `setup-node@v4` / `upload-artifact@v4` zostają — #9 dotyczy dwóch akcji.
-    assert "actions/checkout@v4" not in uzycia
-    assert "actions/setup-python@v5" not in uzycia
 
 
 # ────────────────────────── status_id i czysty skrót ──────────────────────

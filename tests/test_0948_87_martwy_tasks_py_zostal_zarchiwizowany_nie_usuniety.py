@@ -41,8 +41,3 @@ def test_87_martwy_tasks_py_nie_wrocil_do_drzewa():
     assert not (root / "archive" / "legacy" / "tasks.py").exists()
     assert not (root / "archive" / "legacy" / "manifest.json").exists()
     assert not (root / "archive" / "README.md").exists()
-
-    # 3. CI nie może już wymagać plików, które zostały usunięte.
-    ci = (root / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
-    assert "test -f archive/legacy" not in ci, \
-        "CI znów wymaga usuniętego archiwum — job packaging będzie czerwony"

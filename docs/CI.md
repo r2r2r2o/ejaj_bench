@@ -561,6 +561,10 @@ błędem, a uszkodzony raport jest błędem w obu trybach.
 
 ## GitHub Actions
 
+> **Opis historyczny.** Workflow usunięto w `2983aad`, a później także testy, które go
+> sprawdzały (w tym strażnika limitów czasu). `tests/test_0970_*` sprawdza już tylko
+> instalację pakietu.
+
 `.github/workflows/ci.yml` — trzy joby (`on: push`, `pull_request`, `workflow_dispatch`):
 
 | job | co robi | zależy od |
