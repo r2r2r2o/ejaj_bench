@@ -165,3 +165,5 @@ W szóstym zestawie średnia ocena poprawnych odpowiedzi wyniosła 0,84; każda 
 - **Manifest zadań:** zmieniło się dokładnie 17 wpisów; etykieta `ts-c86b9dbf3992`. W `manifest/core-v1.json` zmieniła się tylko etykieta zestawu, a `manifest/task-spec-v3.json` pozostał bez zmian.
 - **TaskSpec v3:** `v3_migracja.py --check` zgodny dla 1786 zadań; `v3_audyt.py`: 5/5 kontroli, 0 błędów.
 - **Dobór i rdzeń:** `dobor_rozszerzenia_rdzenia.py --sprawdz`: 21/21 partii zgodnych; `rdzen_lista.py`: 74 kandydatów, 0 przyjętych.
+
+Kontynuacja: [partia 832–859](rozszerzenie-core-v1-832-859.md).

@@ -362,6 +362,12 @@ def _evaluate(task: Task, text: str, cs_compile: bool = False) -> tuple[float, s
         code = extract_code(text, langs)
         if not code.strip():
             return 0.0, f"brak bloku kodu {task.kind} w odpowiedzi"
+        from .tasks._internal.core_extension_832_859 import NATIVE_CHECKS
+        if details := NATIVE_CHECKS.get(task.key):
+            try:
+                return details[0](task, code)
+            except ToolchainMissing as exc:
+                raise GradingInfrastructure(str(exc)) from exc
         banned = [w for w in (task.forbid_in_code or []) if w in code]
         if banned:
             return 0.0, f"użyto zakazanej konstrukcji: {', '.join(banned)}"

@@ -1003,6 +1003,9 @@ def sygnatura_zadania(zad, oceniacz, *, grader_behaviour=None) -> dict:
     # Test `test_wersja_rozroznia_tryb_oceny_stosowanej` to złapał: wcześniej
     # tryb trafiał wyłącznie do gałęzi `wykonawcze`, więc dla zadania `text`
     # zmiana statyczne↔wykonawcze nie zmieniała RUBRIC wcale.
+    from .tasks._internal import core_extension_832_859 as core_extension_832
+    if details := core_extension_832.RUBRICS.get(zad.key) or core_extension_832.NATIVE_CHECKS.get(zad.key):
+        beh.append(details[1])
     rubric = _h(tryb, *beh)
     return {"content": content, "rubric": rubric, "behaviour": " ".join(beh)}
 

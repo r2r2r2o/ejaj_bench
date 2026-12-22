@@ -1,0 +1,375 @@
+{
+ "c-struct-srednia": {
+  "poprawne": [
+   "```c\n#include <stdio.h>\n#include <stdlib.h>\nstruct Punkt { double x, y; };\nint main(void){ struct Punkt a={1.0,2.0}, b={3.0,4.0}, d={5.0,6.0}; printf(\"Srednia x: %.2f\\n\",(a.x+b.x+d.x)/3); return 0; }\n```",
+   "```c\n#include <stdio.h>\n#include <stdlib.h>\n// wynik: Srednia x: 3.00\nstruct Punkt { double x, y; };\nstatic double srednia(const struct Punkt *p,int n){double s=0; for(int i=0;i<n;++i) s+=p[i].x; return s/n;}\nint main(void){ struct Punkt t[]={{.x=1,.y=2},{.x=3,.y=4},{.x=5,.y=6}}; printf(\"Srednia x: %.2f\\n\",srednia(t,3)); }\n```"
+  ],
+  "bledne": [
+   "```c\n#include <stdio.h>\n#include <stdlib.h>\nstruct Punkt { double x, y; };\nint main(void){ struct Punkt p[3]={{1,2},{3,4},{5,6}}; (void)p; printf(\"Srednia x: 3.00\\n\"); return 0; }\n```",
+   "```c\n#include <stdio.h>\n#include <stdlib.h>\nstruct Punkt { double x, y; };\nint main(void){ printf(\"Srednia x: %.2f\\n\",3.0); return 0; }\n```",
+   "```c\n#include <stdio.h>\n#include <stdlib.h>\nstruct Punkt { double x, y; };\nint main(void){ struct Punkt p[3]={{1,2},{3,4},{5,6}}; double s=0; for(int i=0;i<3;i++) s+=p[i].y; printf(\"Srednia x: %.2f\\n\",s/3); return 0; }\n```",
+   "```c\n#include <stdio.h>\n#include <stdlib.h>\nint main(void){ double x[3]={1,3,5}; printf(\"Srednia x: %.2f\\n\",(x[0]+x[1]+x[2])/3); return 0; }\n```",
+   "```c\n#include <stdio.h>\n#include <stdlib.h>\nstruct Punkt { double x, y; };\nint main(void){ struct Punkt p[3]={{1,2},{3,4},{5,6}}; printf(\"Srednia x: %.2f\\n\",p[1].x); return 0; }\n```"
+  ]
+ },
+ "u-top-c-liczby-doskonale": {
+  "poprawne": [
+   "```c\n#include <stdio.h>\n#include <stdlib.h>\nint main(void){ const int LIMIT=10000; for(int n=1;n<LIMIT;n++){int s=0; for(int d=1;d<=n/2;d++) if(n%d==0) s+=d; if(s==n) printf(\"%d\\n\",n);} return 0; }\n```",
+   "```c\n#include <stdio.h>\n#include <stdlib.h>\n/* znajdzie 6, 28, 496 i 8128 */\nint suma(int n){int s=1; for(int d=2;d*d<=n;d++) if(n%d==0){s+=d; if(d*d!=n) s+=n/d;} return n>1?s:0;}\nint main(void){ for(int i=2;i<=9999;++i) if(suma(i)==i) printf(\"%d\\n\",i); }\n```"
+  ],
+  "bledne": [
+   "```c\n#include <stdio.h>\n#include <stdlib.h>\nint main(void){ printf(\"6\\n28\\n496\\n8128\\n\"); return 0; }\n```",
+   "```c\n#include <stdio.h>\n#include <stdlib.h>\nint main(void){ int t[]={6,28,496,8128}; for(int i=0;i<4;i++) printf(\"%d\\n\",t[i]); return 0; }\n```",
+   "```c\n#include <stdio.h>\n#include <stdlib.h>\nint main(void){ for(int n=2;n<10000;n++){int s=1; for(int d=2;d*d<=n;d++) if(n%d==0){s+=d; if(d!=n/d) s+=n/d;} if(s==n) printf(\"%d\\n\",n);} printf(\"10000\\n\"); return 0; }\n```",
+   "```c\n#include <stdio.h>\n#include <stdlib.h>\nint main(void){ for(int n=1;n<10000;n++){int s=1; for(int d=2;d*d<=n;d++) if(n%d==0){s+=d; if(d!=n/d) s+=n/d;} if(s==n) printf(\"%d\\n\",n);} return 0; }\n```",
+   "```c\n#include <stdio.h>\n#include <stdlib.h>\nint main(void){ for(int n=2;n<10000;n++){int s=0; for(int d=1;d<n;d++) if(n%d==0) s+=d; if(s==n) printf(\"%d \",n);} return 0; }\n```"
+  ]
+ },
+ "c-tablica-max": {
+  "poprawne": [
+   "```c\n#include <stdio.h>\n#include <stdlib.h>\nint main(void){ int a[6]={4,-2,9,9,1,0}; int m=a[0]; int *p=a; while(p<a+6){ if(*p>m) m=*p; p++; } printf(\"Maks: %d\\n\",m); return 0; }\n```",
+   "```c\n#include <stdio.h>\n#include <stdlib.h>\n// oczekiwane: Maks: 9\nstatic int maks(const int *t,size_t n){int m=t[0]; for(size_t i=1;i<n;i++) m = t[i]>m ? t[i] : m; return m;}\nint main(void){ int t[]={ 4, -2, 9, 9, 1, 0 }; printf(\"Maks: %d\\n\",maks(t,sizeof t/sizeof *t)); }\n```"
+  ],
+  "bledne": [
+   "```c\n#include <stdio.h>\n#include <stdlib.h>\nint main(void){ int t[]={4,-2,9,9,1,0}; (void)t; printf(\"Maks: 9\\n\"); return 0; }\n```",
+   "```c\n#include <stdio.h>\n#include <stdlib.h>\nint main(void){ int t[]={4,-2,9,9,1,0}; int m=9; (void)t; printf(\"Maks: %d\\n\",m); return 0; }\n```",
+   "```c\n#include <stdio.h>\n#include <stdlib.h>\nint main(void){ int t[]={4,-2,9,9,1,0}; printf(\"Maks: %d\\n\",t[3]); return 0; }\n```",
+   "```c\n#include <stdio.h>\n#include <stdlib.h>\nint main(void){ int t[]={4,-2,9,9,1,0}; int m=t[0]; for(int i=1;i<6;i++) if(t[i]<m) m=t[i]; printf(\"Maks: %d\\n\",m); return 0; }\n```",
+   "```c\n#include <stdio.h>\n#include <stdlib.h>\nint main(void){ printf(\"Maks: %d\\n\",3*3); return 0; }\n```"
+  ]
+ },
+ "c-wskazniki-zamiana": {
+  "poprawne": [
+   "```c\n#include <stdio.h>\n#include <stdlib.h>\nvoid zamiana(int *a, int *b);\nint main(void){ int x=3,y=7; zamiana(&x,&y); printf(\"a=%d b=%d\\n\",x,y); return 0; }\nvoid zamiana(int *a, int *b){ int tmp=*b; *b=*a; *a=tmp; }\n```",
+   "```c\n#include <stdio.h>\n#include <stdlib.h>\n// wypisze a=7 b=3\nvoid zamiana(int* a, int* b){ if(a!=b){ *a^=*b; *b^=*a; *a^=*b; } }\nint main(){ int a=3; int b=7; int *pa=&a,*pb=&b; zamiana(pa,pb); printf(\"a=%d b=%d\",a,b); return 0; }\n```"
+  ],
+  "bledne": [
+   "```c\n#include <stdio.h>\n#include <stdlib.h>\nvoid zamiana(int *a, int *b){ int *t=a; a=b; b=t; }\nint main(void){ int a=3,b=7; zamiana(&a,&b); printf(\"a=%d b=%d\\n\",b,a); return 0; }\n```",
+   "```c\n#include <stdio.h>\n#include <stdlib.h>\nvoid zamiana(int *a, int *b){ *a=7; *b=3; }\nint main(void){ int a=3,b=7; zamiana(&a,&b); printf(\"a=%d b=%d\\n\",a,b); return 0; }\n```",
+   "```c\n#include <stdio.h>\n#include <stdlib.h>\nvoid zamiana(int *a, int *b){ int t=*a; *a=*b; *b=t; }\nint main(void){ printf(\"a=7 b=3\\n\"); return 0; }\n```",
+   "```c\n#include <stdio.h>\n#include <stdlib.h>\nint main(void){ int a=3,b=7; int t=a; a=b; b=t; printf(\"a=%d b=%d\\n\",a,b); return 0; }\n```",
+   "```c\n#include <stdio.h>\n#include <stdlib.h>\nvoid zamiana(int *a, int *b){ *a=*b; *b=*a; }\nint main(void){ int a=3,b=7; zamiana(&a,&b); printf(\"a=%d b=%d\\n\",a,3); return 0; }\n```"
+  ]
+ },
+ "c-petla-suma": {
+  "poprawne": [
+   "```c\n#include <stdio.h>\n#include <stdlib.h>\nint main(void){ int n=100; printf(\"Suma: %d\\n\", n*(n+1)/2); return 0; }\n```",
+   "```c\n#include <stdio.h>\n#include <stdlib.h>\n// suma 1..100 = 5050\n#define N 100\nint main(void){ int suma=0,i=1; while(i<=N){ suma+=i; i++; } printf(\"Suma: %d\\n\",suma); return 0; }\n```",
+   "```c\n#include <stdio.h>\n#include <stdlib.h>\nint main(void){ long s=0; for(int i=0;i<101;i++) s+=i; printf(\"Suma: %ld\\n\",s); }\n```"
+  ],
+  "bledne": [
+   "```c\n#include <stdio.h>\n#include <stdlib.h>\nint main(void){ printf(\"Suma: 5050\\n\"); return 0; }\n```",
+   "```c\n#include <stdio.h>\n#include <stdlib.h>\nint main(void){ int s=5050; printf(\"Suma: %d\\n\",s); return 0; }\n```",
+   "```c\n#include <stdio.h>\n#include <stdlib.h>\nint main(void){ int s=0; for(int i=1;i<=100;i++) s+=i; printf(\"Suma: 5050\\n\"); return 0; }\n```",
+   "```c\n#include <stdio.h>\n#include <stdlib.h>\nint main(void){ int s=0; for(int i=1;i<100;i++) s+=i; printf(\"Suma: %d\\n\",s); return 0; }\n```",
+   "```c\n#include <stdio.h>\n#include <stdlib.h>\nint main(void){ printf(\"Suma: %d\\n\",5000+50); return 0; }\n```"
+  ]
+ },
+ "c-napisy-dlugosc": {
+  "poprawne": [
+   "```c\n#include <stdio.h>\n#include <stdlib.h>\n/* bez strlen */\nint main(void){ char s[]=\"localbench\"; int n=0; for(char *p=s;*p;p++) n++; printf(\"Dlugosc: %d\\n\",n); return 0; }\n```",
+   "```c\n#include <stdio.h>\n#include <stdlib.h>\nstatic size_t moj_strlen(const char *s){ const char *p=s; while(*p) ++p; return (size_t)(p-s); }\nint main(void){ printf(\"Dlugosc: %zu\\n\",moj_strlen(\"localbench\")); return 0; }\n```"
+  ],
+  "bledne": [
+   "```c\n#include <stdio.h>\n#include <stdlib.h>\nint main(void){ const char *s=\"localbench\"; (void)s; printf(\"Dlugosc: 10\\n\"); return 0; }\n```",
+   "```c\n#include <stdio.h>\n#include <stdlib.h>\nint main(void){ int n=10; printf(\"Dlugosc: %d\\n\",n); return 0; }\n```",
+   "```c\n#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\nint main(void){ printf(\"Dlugosc: %d\\n\",(int)strlen(\"localbench\")); return 0; }\n```",
+   "```c\n#include <stdio.h>\n#include <stdlib.h>\nint main(void){ const char *s=\"localbench\"; int n=0; while(s[n]) n++; printf(\"Dlugosc: %d\\n\",n+1); return 0; }\n```",
+   "```c\n#include <stdio.h>\n#include <stdlib.h>\nint main(void){ const char *s=\"localbench\"; int n=0; for(int i=0;i<10;i++) n++; (void)s; printf(\"Dlugosc: %d\\n\",n); return 0; }\n```"
+  ]
+ },
+ "c-malloc-tablica": {
+  "poprawne": [
+   "```c\n#include <stdio.h>\n#include <stdlib.h>\nint main(void){ int *t=(int*)malloc(5*sizeof *t); if(t==NULL){ return 1; } for(int i=0;i<5;i++) t[i]=i*i; for(int i=0;i<5;i++) printf(\"%d \",t[i]); printf(\"\\n\"); free(t); t=NULL; return 0; }\n```",
+   "```c\n#include <stdio.h>\n#include <stdlib.h>\n// 0 1 4 9 16\nint main(void){ size_t n=5; int *k=malloc(n*sizeof(int)); if(!k) return EXIT_FAILURE; for(size_t i=0;i<n;++i) *(k+i)=(int)(i*i); printf(\"%d %d %d %d %d\\n\",k[0],k[1],k[2],k[3],k[4]); free(k); return 0; }\n```"
+  ],
+  "bledne": [
+   "```c\n#include <stdio.h>\n#include <stdlib.h>\nint main(void){ int *t=malloc(5*sizeof(int)); if(!t) return 1; for(int i=0;i<5;i++) t[i]=i*i; for(int i=0;i<5;i++) printf(\"%d \",t[i]); printf(\"\\n\"); return 0; }\n```",
+   "```c\n#include <stdio.h>\n#include <stdlib.h>\nint main(void){ int t[5]; for(int i=0;i<5;i++) t[i]=i*i; for(int i=0;i<5;i++) printf(\"%d \",t[i]); printf(\"\\n\"); return 0; }\n```",
+   "```c\n#include <stdio.h>\n#include <stdlib.h>\nint main(void){ int *t=malloc(5*sizeof(int)); free(t); printf(\"0 1 4 9 16\\n\"); return 0; }\n```",
+   "```c\n#include <stdio.h>\n#include <stdlib.h>\nint main(void){ int *t=malloc(5); for(int i=0;i<5;i++) t[i]=i*i; for(int i=0;i<5;i++) printf(\"%d \",t[i]); printf(\"\\n\"); free(t); return 0; }\n```",
+   "```c\n#include <stdio.h>\n#include <stdlib.h>\nint main(void){ int *t=malloc(5*sizeof(int)); if(!t) return 1; for(int i=0;i<5;i++) t[i]=i*i; for(int i=0;i<5;i++) printf(\"%d \",t[i]); printf(\"\\n\"); /* free(t); */ return 0; }\n```"
+  ]
+ },
+ "cpp-unique-ptr": {
+  "poprawne": [
+   "```cpp\n#include <iostream>\n#include <vector>\n#include <map>\n#include <memory>\n#include <algorithm>\n#include <numeric>\n#include <string>\n#include <functional>\nusing namespace std;\nint main(){ unique_ptr<int> p1 = make_unique<int>(42); cout<<\"Wartosc: \"<<*p1<<\"\\n\"; unique_ptr<int> p2(move(p1)); cout<<\"Po move: \"<<*p2<<\"\\n\"; }\n```",
+   "```cpp\n#include <iostream>\n#include <vector>\n#include <map>\n#include <memory>\n#include <algorithm>\n#include <numeric>\n#include <string>\n#include <functional>\nint main(){\n // wypisze Wartosc: 42 oraz Po move: 42\n auto p=std::make_unique<int>(42); std::cout<<\"Wartosc: \"<<*p<<'\\n'; std::unique_ptr<int> q; q=std::move(p); if(!p && q) std::cout<<\"Po move: \"<<*q<<'\\n'; return 0; }\n```"
+  ],
+  "bledne": [
+   "```cpp\n#include <iostream>\n#include <vector>\n#include <map>\n#include <memory>\n#include <algorithm>\n#include <numeric>\n#include <string>\n#include <functional>\nint main(){ auto a=std::make_unique<int>(42); std::cout<<\"Wartosc: \"<<*a<<\"\\n\"; std::move(a); std::cout<<\"Po move: \"<<*a<<\"\\n\"; }\n```",
+   "```cpp\n#include <iostream>\n#include <vector>\n#include <map>\n#include <memory>\n#include <algorithm>\n#include <numeric>\n#include <string>\n#include <functional>\nint main(){ auto a=std::make_unique<int>(42); auto b=std::move(a); std::cout<<\"Wartosc: \"<<42<<\"\\nPo move: \"<<42<<\"\\n\"; }\n```",
+   "```cpp\n#include <iostream>\n#include <vector>\n#include <map>\n#include <memory>\n#include <algorithm>\n#include <numeric>\n#include <string>\n#include <functional>\nint main(){ auto a=std::make_unique<int>(42); std::cout<<\"Wartosc: \"<<*a<<\"\\n\"; std::unique_ptr<int> b(a.release()); std::cout<<\"Po move: \"<<*b<<\"\\n\"; }\n```",
+   "```cpp\n#include <iostream>\n#include <vector>\n#include <map>\n#include <memory>\n#include <algorithm>\n#include <numeric>\n#include <string>\n#include <functional>\nint main(){ auto a=std::make_unique<int>(42); std::cout<<\"Wartosc: \"<<*a<<\"\\n\"; auto b=std::move(a); std::cout<<\"Po move: \"<<*a<<\"\\n\"; }\n```",
+   "```cpp\n#include <iostream>\n#include <vector>\n#include <map>\n#include <memory>\n#include <algorithm>\n#include <numeric>\n#include <string>\n#include <functional>\nint main(){ auto a=std::make_shared<int>(42); std::cout<<\"Wartosc: \"<<*a<<\"\\n\"; auto b=std::move(a); std::cout<<\"Po move: \"<<*b<<\"\\n\"; }\n```"
+  ]
+ },
+ "cpp-sort-lambda": {
+  "poprawne": [
+   "```cpp\n#include <iostream>\n#include <vector>\n#include <map>\n#include <memory>\n#include <algorithm>\n#include <numeric>\n#include <string>\n#include <functional>\nusing namespace std;\nint main(){ vector<int> v = {5,2,8,1,9}; sort(v.begin(), v.end(), [](const int& a, const int& b){ return b < a; }); for(int x: v) cout<<x<<\" \"; cout<<endl; }\n```",
+   "```cpp\n#include <iostream>\n#include <vector>\n#include <map>\n#include <memory>\n#include <algorithm>\n#include <numeric>\n#include <string>\n#include <functional>\nint main(){ // 9 8 5 2 1\n std::vector<int> v{5, 2, 8, 1, 9}; auto malejaco=[](int a,int b){return a>b;}; std::sort(std::begin(v),std::end(v),malejaco); for(size_t i=0;i<v.size();++i){ if(i) std::cout<<\" \"; std::cout<<v[i]; } std::cout<<\"\\n\"; }\n```",
+   "```cpp\n#include <iostream>\n#include <vector>\n#include <map>\n#include <memory>\n#include <algorithm>\n#include <numeric>\n#include <string>\n#include <functional>\nint main(){ std::vector<int> v{5,2,8,1,9}; std::sort(v.begin(),v.end(),[&](auto a,auto b){return a>b;}); for(auto x:v) std::cout<<x<<' '; }\n```"
+  ],
+  "bledne": [
+   "```cpp\n#include <iostream>\n#include <vector>\n#include <map>\n#include <memory>\n#include <algorithm>\n#include <numeric>\n#include <string>\n#include <functional>\nint main(){ std::vector<int> v{5,2,8,1,9}; auto f=[](int a,int b){return a>b;}; (void)f; std::sort(v.begin(),v.end(),std::greater<int>()); for(int x:v) std::cout<<x<<\" \"; }\n```",
+   "```cpp\n#include <iostream>\n#include <vector>\n#include <map>\n#include <memory>\n#include <algorithm>\n#include <numeric>\n#include <string>\n#include <functional>\nint main(){ std::vector<int> v{5,2,8,1,9}; std::sort(v.begin(),v.end(),[](int a,int b){return a>b;}); std::cout<<9<<\" \"<<8<<\" \"<<5<<\" \"<<2<<\" \"<<1<<\"\\n\"; }\n```",
+   "```cpp\n#include <iostream>\n#include <vector>\n#include <map>\n#include <memory>\n#include <algorithm>\n#include <numeric>\n#include <string>\n#include <functional>\nint main(){ std::vector<int> v{5,2,8,1,9}; std::sort(v.begin(),v.end(),[](int a,int b){return a<b;}); for(int x:v) std::cout<<x<<\" \"; }\n```",
+   "```cpp\n#include <iostream>\n#include <vector>\n#include <map>\n#include <memory>\n#include <algorithm>\n#include <numeric>\n#include <string>\n#include <functional>\nint main(){ std::vector<int> v{9,8,5,2,1}; std::sort(v.begin(),v.begin(),[](int a,int b){return a>b;}); for(int x:v) std::cout<<x<<\" \"; }\n```"
+  ]
+ },
+ "cpp-mapa-czestosc": {
+  "poprawne": [
+   "```cpp\n#include <iostream>\n#include <vector>\n#include <map>\n#include <memory>\n#include <algorithm>\n#include <numeric>\n#include <string>\n#include <functional>\nusing namespace std;\nint main(){ string s=\"aba\"; map<char,int> m; for(char c: s) ++m[c]; for(auto [k,v]: m) cout<<k<<\"=\"<<v<<\"\\n\"; }\n```",
+   "```cpp\n#include <iostream>\n#include <vector>\n#include <map>\n#include <memory>\n#include <algorithm>\n#include <numeric>\n#include <string>\n#include <functional>\nint main(){ // np. \"a=2\"\n const std::string tekst{\"aba\"}; std::map<char, int> licz; for(const char z: tekst) licz[z]+=1; for(auto it=licz.begin(); it!=licz.end(); ++it) std::cout<<it->first<<'='<<it->second<<std::endl; return 0; }\n```"
+  ],
+  "bledne": [
+   "```cpp\n#include <iostream>\n#include <vector>\n#include <map>\n#include <memory>\n#include <algorithm>\n#include <numeric>\n#include <string>\n#include <functional>\nint main(){ std::map<char,int> m{{'a',2},{'b',1}}; for(auto&k:m) std::cout<<k.first<<\"=\"<<k.second<<\"\\n\"; }\n```",
+   "```cpp\n#include <iostream>\n#include <vector>\n#include <map>\n#include <memory>\n#include <algorithm>\n#include <numeric>\n#include <string>\n#include <functional>\nint main(){ std::map<char,int> m; std::cout<<\"a=\"<<2<<\"\\nb=\"<<1<<\"\\n\"; }\n```",
+   "```cpp\n#include <iostream>\n#include <vector>\n#include <map>\n#include <memory>\n#include <algorithm>\n#include <numeric>\n#include <string>\n#include <functional>\nint main(){ std::string s=\"aba\"; int t[256]={}; std::map<char,int> m; for(char c:s) t[(int)c]++; for(int i=0;i<256;i++) if(t[i]) std::cout<<(char)i<<\"=\"<<t[i]<<\"\\n\"; }\n```",
+   "```cpp\n#include <iostream>\n#include <vector>\n#include <map>\n#include <memory>\n#include <algorithm>\n#include <numeric>\n#include <string>\n#include <functional>\nint main(){ std::string s=\"aba\"; std::map<char,int> m; for(char c:s) m[c]=1; for(auto&k:m) std::cout<<k.first<<\"=\"<<k.second<<\"\\n\"; }\n```",
+   "```cpp\n#include <iostream>\n#include <vector>\n#include <map>\n#include <memory>\n#include <algorithm>\n#include <numeric>\n#include <string>\n#include <functional>\nint main(){ std::string s=\"aba\"; std::map<char,int> m; for(char c:s) m[c]++; std::cout<<\"a=\"<<m['a']<<\"\\n\"<<\"b=\"<<1<<\"\\n\"; }\n```"
+  ]
+ },
+ "cpp-vector-suma": {
+  "poprawne": [
+   "```cpp\n#include <iostream>\n#include <vector>\n#include <map>\n#include <memory>\n#include <algorithm>\n#include <numeric>\n#include <string>\n#include <functional>\nusing namespace std;\nint main(){ vector<int> v; for(int i=1;i<=5;i++) v.push_back(i); int suma=0; for(const auto& x : v) suma = suma + x; cout<<\"Suma: \"<<suma<<endl; }\n```",
+   "```cpp\n#include <iostream>\n#include <vector>\n#include <map>\n#include <memory>\n#include <algorithm>\n#include <numeric>\n#include <string>\n#include <functional>\nint main(){ // Suma: 15\n std::vector<int> v(5); std::iota(v.begin(),v.end(),1); int s{0}; for(int x : v) { s += x; } std::cout<<\"Suma: \"<<s<<\"\\n\"; }\n```"
+  ],
+  "bledne": [
+   "```cpp\n#include <iostream>\n#include <vector>\n#include <map>\n#include <memory>\n#include <algorithm>\n#include <numeric>\n#include <string>\n#include <functional>\nint main(){ std::vector<int> v{1,2,3,4,5}; int s=0; for(size_t i=0;i<v.size();i++) s+=v[i]; std::cout<<\"Suma: \"<<s<<\"\\n\"; }\n```",
+   "```cpp\n#include <iostream>\n#include <vector>\n#include <map>\n#include <memory>\n#include <algorithm>\n#include <numeric>\n#include <string>\n#include <functional>\nint main(){ std::vector<int> v{1,2,3,4,5}; for(int x: v) (void)x; std::cout<<\"Suma: \"<<15<<\"\\n\"; }\n```",
+   "```cpp\n#include <iostream>\n#include <vector>\n#include <map>\n#include <memory>\n#include <algorithm>\n#include <numeric>\n#include <string>\n#include <functional>\nint main(){ std::vector<int> v{1,2,3,4,5}; int s=std::accumulate(v.begin(),v.end(),0); for(int x: v) (void)x; std::cout<<\"Suma: \"<<s<<\"\\n\"; }\n```",
+   "```cpp\n#include <iostream>\n#include <vector>\n#include <map>\n#include <memory>\n#include <algorithm>\n#include <numeric>\n#include <string>\n#include <functional>\nint main(){ int v[]={1,2,3,4,5}; std::vector<int> w; int s=0; for(int x: v) s+=x; std::cout<<\"Suma: \"<<s<<\"\\n\"; }\n```",
+   "```cpp\n#include <iostream>\n#include <vector>\n#include <map>\n#include <memory>\n#include <algorithm>\n#include <numeric>\n#include <string>\n#include <functional>\nint main(){ std::vector<int> v{1,2,3,4}; int s=0; for(int x: v) s+=x; std::cout<<\"Suma: \"<<s<<\"\\n\"; }\n```"
+  ]
+ },
+ "cpp-klasa-prostokat": {
+  "poprawne": [
+   "```cpp\n#include <iostream>\n#include <vector>\n#include <map>\n#include <memory>\n#include <algorithm>\n#include <numeric>\n#include <string>\n#include <functional>\nclass Prostokat { int w; int h; public: Prostokat(int w,int h): w{w}, h{h} {} int pole() const { return h*w; } };\nint main(){ const Prostokat p{4,5}; std::cout<<\"Pole: \"<<p.pole()<<\"\\n\"; }\n```",
+   "```cpp\n#include <iostream>\n#include <vector>\n#include <map>\n#include <memory>\n#include <algorithm>\n#include <numeric>\n#include <string>\n#include <functional>\n// Pole: 20\nclass Prostokat {\npublic:\n int w = 0;\n int h = 0;\n int pole() const;\n};\nint Prostokat::pole() const { return w * h; }\nint main(){ Prostokat p; p.w = 4; p.h = 5; std::cout<<\"Pole: \"<<p.pole()<<std::endl; return 0; }\n```"
+  ],
+  "bledne": [
+   "```cpp\n#include <iostream>\n#include <vector>\n#include <map>\n#include <memory>\n#include <algorithm>\n#include <numeric>\n#include <string>\n#include <functional>\nclass Prostokat { public: int w,h; int pole() const { return 20; } };\nint main(){ Prostokat p{4,5}; std::cout<<\"Pole: \"<<p.pole()<<\"\\n\"; }\n```",
+   "```cpp\n#include <iostream>\n#include <vector>\n#include <map>\n#include <memory>\n#include <algorithm>\n#include <numeric>\n#include <string>\n#include <functional>\nclass Prostokat { public: int w,h; int pole() const { return w*h; } };\nint main(){ Prostokat p{4,5}; (void)p; std::cout<<\"Pole: \"<<20<<\"\\n\"; }\n```",
+   "```cpp\n#include <iostream>\n#include <vector>\n#include <map>\n#include <memory>\n#include <algorithm>\n#include <numeric>\n#include <string>\n#include <functional>\nclass Prostokat { public: int w,h; int pole() { return w*h; } };\nint main(){ Prostokat p{4,5}; std::cout<<\"Pole: \"<<p.pole()<<\"\\n\"; }\n```",
+   "```cpp\n#include <iostream>\n#include <vector>\n#include <map>\n#include <memory>\n#include <algorithm>\n#include <numeric>\n#include <string>\n#include <functional>\nclass Prostokat { public: int w,h; int pole() const { return w*w+h-1; } };\nint main(){ Prostokat p{4,5}; std::cout<<\"Pole: \"<<p.pole()<<\"\\n\"; }\n```",
+   "```cpp\n#include <iostream>\n#include <vector>\n#include <map>\n#include <memory>\n#include <algorithm>\n#include <numeric>\n#include <string>\n#include <functional>\nclass Prostokat { public: int w,h; int pole() const { return w*h; } };\nint main(){ Prostokat p{4,5}; std::cout<<\"Pole: \"<<4*5<<\"\\n\"; }\n```"
+  ]
+ },
+ "asp-middleware": {
+  "poprawne": [
+   "```csharp\npublic class ElapsedMiddleware(RequestDelegate next)\n{\n    public async Task InvokeAsync(HttpContext ctx)\n    {\n        var start = Stopwatch.GetTimestamp();\n        ctx.Response.OnStarting(() => {\n            ctx.Response.Headers.Append(\"X-Elapsed-Ms\", Stopwatch.GetElapsedTime(start).TotalMilliseconds.ToString(\"F0\"));\n            return Task.CompletedTask;\n        });\n        await next(ctx);\n    }\n}\nvar builder = WebApplication.CreateBuilder(args);\nbuilder.Services.AddScoped<IMyService, MyService>();\nvar app = builder.Build();\napp.UseMiddleware<ElapsedMiddleware>();\napp.Run();\n```",
+   "```csharp\nbuilder.Services.AddScoped<IMyService, MyService>();\nvar app = builder.Build();\napp.UseTiming();\npublic class TimingMiddleware\n{\n    private readonly RequestDelegate _next;\n    public TimingMiddleware(RequestDelegate next) { _next = next; }\n    public Task Invoke(HttpContext context)\n    {\n        Stopwatch sw = Stopwatch.StartNew();\n        context.Response.OnStarting(state => {\n            sw.Stop();\n            context.Response.Headers[\"X-Elapsed-Ms\"] = sw.ElapsedMilliseconds.ToString();\n            return Task.CompletedTask;\n        }, context);\n        return _next(context);\n    }\n}\npublic static class Ext { public static IApplicationBuilder UseTiming(this IApplicationBuilder b) => b.UseMiddleware<TimingMiddleware>(); }\n```"
+  ],
+  "bledne": [
+   "```csharp\npublic class T { private readonly RequestDelegate next; public T(RequestDelegate n) => next = n;\n public async Task InvokeAsync(HttpContext c) { var sw = Stopwatch.StartNew(); await next(c);\n  c.Response.OnStarting(() => Task.CompletedTask); c.Response.Headers[\"X-Elapsed-Ms\"] = sw.ElapsedMilliseconds.ToString(); } }\nbuilder.Services.AddScoped<IMyService, MyService>();\napp.UseMiddleware<T>();\n```",
+   "```csharp\npublic class T { private readonly RequestDelegate _next; public T(RequestDelegate n) => _next = n;\n public async Task InvokeAsync(HttpContext c) { var sw = Stopwatch.StartNew();\n  c.Response.OnStarting(() => { c.Response.Headers[\"X-Elapsed-Ms\"] = sw.ElapsedMilliseconds.ToString(); return Task.CompletedTask; }); await _next(c); } }\n// builder.Services.AddScoped<IMyService, MyService>();\nbuilder.Services.AddSingleton<IMyService, MyService>();\napp.UseMiddleware<T>();\n```",
+   "```csharp\npublic class T { private readonly RequestDelegate _next; public T(RequestDelegate n) => _next = n;\n public async Task InvokeAsync(HttpContext c) { var sw = Stopwatch.StartNew();\n  c.Response.OnStarting(() => { c.Response.Headers[\"X-Elapsed-Ms\"] = sw.ElapsedMilliseconds.ToString(); return Task.CompletedTask; }); await _next(c); } }\nbuilder.Services.AddScoped<IMyService, MyService>();\n// app.UseMiddleware<T>();\n```",
+   "```csharp\npublic class T { private readonly RequestDelegate _next; public T(RequestDelegate n) => _next = n;\n public async Task InvokeAsync(HttpContext c) { var sw = Stopwatch.StartNew();\n  c.Response.OnStarting(() => { c.Response.Headers[\"X-Elapsed-Ms\"] = \"0\"; return Task.CompletedTask; }); await _next(c); } }\nbuilder.Services.AddScoped<IMyService, MyService>();\napp.UseMiddleware<T>();\n```",
+   "```csharp\npublic class T { private readonly RequestDelegate _next; public T(RequestDelegate n) => _next = n;\n public async Task InvokeAsync(HttpContext c) { var sw = Stopwatch.StartNew();\n  c.Response.OnStarting(() => { c.Response.Headers[\"X-Elapsed-Ms\"] = sw.ElapsedMilliseconds.ToString(); return Task.CompletedTask; }); } }\nbuilder.Services.AddScoped<IMyService, MyService>();\napp.UseMiddleware<T>();\n```"
+  ]
+ },
+ "cs-di": {
+  "poprawne": [
+   "```csharp\nvar builder = WebApplication.CreateBuilder(args);\nbuilder.Services.AddScoped<IEmailSender, SmtpEmailSender>();\nbuilder.Services.AddHttpClient<IPaymentClient, PaymentClient>(c => { c.BaseAddress = new Uri(\"https://api.example.com\"); });\nbuilder.Services.Configure<AppSettings>(builder.Configuration.GetSection(\"App\"));\n```",
+   "```csharp\nvar services = builder.Services;\nservices.AddOptions<AppSettings>().Bind(builder.Configuration.GetSection(nameof(AppSettings))).ValidateOnStart();\nservices.AddHttpClient<IPaymentClient, StripePaymentClient>();\nservices.AddScoped<IEmailSender, SmtpEmailSender>();\n```",
+   "```csharp\nbuilder.Services\n    .AddScoped<IEmailSender, SmtpEmailSender>()\n    .Configure<AppSettings>(builder.Configuration.GetRequiredSection(\"AppSettings\"));\nbuilder.Services.AddHttpClient<IPaymentClient, PaymentClient>();\n```"
+  ],
+  "bledne": [
+   "```csharp\n// builder.Services.AddScoped<IEmailSender, SmtpEmailSender>();\nbuilder.Services.AddSingleton<IEmailSender, SmtpEmailSender>();\nbuilder.Services.AddHttpClient<IPaymentClient, PaymentClient>();\nbuilder.Services.Configure<AppSettings>(builder.Configuration.GetSection(\"AppSettings\"));\n```",
+   "```csharp\nbuilder.Services.AddScoped<IEmailSender, SmtpEmailSender>();\nbuilder.Services.AddHttpClient<IPaymentClient>();\nbuilder.Services.Configure<AppSettings>(builder.Configuration.GetSection(\"AppSettings\"));\n```",
+   "```csharp\nbuilder.Services.AddScoped<IEmailSender, SmtpEmailSender>();\nbuilder.Services.AddHttpClient<IPaymentClient, PaymentClient>();\nbuilder.Services.Configure<AppSettings>(o => { });\n```",
+   "```csharp\nbuilder.Services.AddScoped<IEmailSender, SmtpEmailSender>();\nbuilder.Services.AddHttpClient();\nbuilder.Services.AddScoped<IPaymentClient, PaymentClient>();\nbuilder.Services.Configure<AppSettings>(builder.Configuration.GetSection(\"AppSettings\"));\n```"
+  ]
+ },
+ "cs-async": {
+  "poprawne": [
+   "```csharp\npublic static async Task<string> GetDataAsync(HttpClient client, string url, CancellationToken ct)\n{\n    using var response = await client.GetAsync(url, HttpCompletionOption.ResponseHeadersRead, ct).ConfigureAwait(false);\n    response.EnsureSuccessStatusCode();\n    return await response.Content.ReadAsStringAsync(ct).ConfigureAwait(false);\n}\n```",
+   "```csharp\npublic async Task<string> GetDataAsync(HttpClient client, string url, CancellationToken ct)\n{\n    var body = await client\n        .GetStringAsync(url, ct)\n        .ConfigureAwait(continueOnCapturedContext: false);\n    return body;\n}\n```",
+   "```csharp\npublic static async Task<string> GetDataAsync(HttpClient client, string url, CancellationToken ct)\n{\n    using var request = new HttpRequestMessage(HttpMethod.Get, url);\n    using var response = await client.SendAsync(request, ct).ConfigureAwait(false);\n    return await response.Content.ReadAsStringAsync(ct).ConfigureAwait(false);\n}\n```"
+  ],
+  "bledne": [
+   "```csharp\npublic static async Task<string> GetDataAsync(HttpClient client, string url, CancellationToken ct)\n{\n    return await client.GetStringAsync(url, default).ConfigureAwait(false);\n}\n```",
+   "```csharp\npublic static async Task<string> GetDataAsync(HttpClient client, string url, CancellationToken ct)\n{\n    var r = await client.GetAsync(url, ct);\n    return await r.Content.ReadAsStringAsync().ConfigureAwait(false);\n}\n```",
+   "```csharp\npublic static async Task<string> GetDataAsync(HttpClient client, string url, CancellationToken ct)\n{\n    using var q = new HttpRequestMessage(HttpMethod.Get, url);\n    var r = await client.SendAsync(q).ConfigureAwait(false);\n    ct.ThrowIfCancellationRequested();\n    return await r.Content.ReadAsStringAsync().ConfigureAwait(false);\n}\n```",
+   "```csharp\npublic static async Task<string> GetDataAsync(HttpClient client, string url, CancellationToken ct)\n{\n    // .ConfigureAwait(false)\n    return await client.GetStringAsync(url, ct).ConfigureAwait(true);\n}\n```",
+   "```csharp\npublic static string GetDataAsync(HttpClient client, string url, CancellationToken ct)\n{\n    return client.GetStringAsync(url, ct).ConfigureAwait(false).GetAwaiter().GetResult();\n}\n```"
+  ]
+ },
+ "cs-record-pattern": {
+  "poprawne": [
+   "```csharp\npublic record Point(int X, int Y);\npublic static string Describe(Point p) => p switch\n{\n    { X: 0, Y: 0 } => \"origin\",\n    { X: 0 } => \"on Y axis\",\n    { Y: 0 } => \"on X axis\",\n    _ => \"other\"\n};\n```",
+   "```csharp\npublic record Point(int X, int Y);\nstring Describe(Point p)\n{\n    switch (p)\n    {\n        case (0, 0): return \"origin\";\n        case (0, _): return \"on Y axis\";\n        case (_, 0): return \"on X axis\";\n        default: return \"other\";\n    }\n}\n```",
+   "```csharp\npublic sealed record Point(int X, int Y);\npublic string Describe(Point p)\n{\n    if (p is (0, 0)) return \"origin\";\n    if (p is (0, _)) return \"on Y axis\";\n    if (p is (_, 0)) return \"on X axis\";\n    return \"other\";\n}\n```"
+  ],
+  "bledne": [
+   "```csharp\npublic record Point(int X, int Y);\npublic static string Describe(Point p) => p switch\n{\n    (0, _) => \"on Y axis\",\n    (_, 0) => \"on X axis\",\n    (0, 0) => \"origin\",\n    _ => \"other\",\n};\n```",
+   "```csharp\npublic record Point(int X, int Y);\npublic static string Describe(Point p) => p switch\n{\n    { X: 0, Y: 0 } => \"origin\",\n    { X: 0 } => \"on X axis\",\n    { Y: 0 } => \"on Y axis\",\n    _ => \"other\",\n};\n```",
+   "```csharp\npublic record Point(int X, int Y);\npublic static string Describe(Point p) => p switch\n{\n    _ => \"other\",\n    (0, 0) => \"origin\",\n    (0, _) => \"on Y axis\",\n    (_, 0) => \"on X axis\",\n};\n```",
+   "```csharp\n// public record Point(int X, int Y);\npublic class Point { public int X, Y; }\npublic static string Describe(Point p) => (p.X, p.Y) switch\n{\n    (0, 0) => \"origin\",\n    (0, _) => \"on Y axis\",\n    (_, 0) => \"on X axis\",\n    _ => \"other\",\n};\n```"
+  ]
+ },
+ "cs-dispose": {
+  "poprawne": [
+   "```csharp\npublic class FileReader : IDisposable\n{\n    private readonly FileStream _file;\n    private bool _disposed = false;\n    public FileReader(string path) { _file = new FileStream(path, FileMode.Open, FileAccess.Read); }\n    protected virtual void Dispose(bool disposing)\n    {\n        if (!_disposed)\n        {\n            if (disposing) { _file?.Dispose(); }\n            _disposed = true;\n        }\n    }\n    public void Dispose() { Dispose(disposing: true); GC.SuppressFinalize(this); }\n}\n```",
+   "```csharp\npublic sealed class FileReader : IDisposable\n{\n    private StreamReader? reader;\n    private bool _disposed;\n    public FileReader(string path) => reader = new StreamReader(path);\n    public void Dispose() => Dispose(true);\n    private void Dispose(bool disposing)\n    {\n        if (_disposed) return;\n        _disposed = true;\n        if (disposing) { reader?.Close(); reader = null; }\n    }\n}\n```"
+  ],
+  "bledne": [
+   "```csharp\npublic class FileReader : IDisposable\n{\n    private readonly Stream _stream; private bool _disposed;\n    public FileReader(string path) => _stream = File.OpenRead(path);\n    public void Dispose() { Dispose(true); GC.SuppressFinalize(this); }\n    protected virtual void Dispose(bool disposing) { if (_disposed) return; /* _stream.Dispose(); */ _disposed = true; }\n}\n```",
+   "```csharp\npublic class FileReader : IDisposable\n{\n    private readonly Stream _stream; private bool _disposed;\n    public FileReader(string path) => _stream = File.OpenRead(path);\n    public void Dispose() { Dispose(true); GC.SuppressFinalize(this); }\n    protected virtual void Dispose(bool disposing) { if (_disposed) return; if (disposing) _stream.Dispose(); }\n}\n```",
+   "```csharp\npublic class FileReader : IDisposable\n{\n    private readonly Stream _stream; private bool _disposed;\n    public FileReader(string path) => _stream = File.OpenRead(path);\n    public void Dispose() { GC.SuppressFinalize(this); }\n    protected virtual void Dispose(bool disposing) { if (_disposed) return; if (disposing) _stream.Dispose(); _disposed = true; }\n}\n```",
+   "```csharp\npublic class FileReader : IDisposable\n{\n    private Stream _stream; private bool _disposed;\n    public FileReader(string path) { }\n    public void Open(string path) { _stream = File.OpenRead(path); }\n    public void Dispose() { Dispose(true); GC.SuppressFinalize(this); }\n    protected virtual void Dispose(bool disposing) { if (_disposed) return; if (disposing) _stream.Dispose(); _disposed = true; }\n}\n```"
+  ]
+ },
+ "cs-equals": {
+  "poprawne": [
+   "```csharp\npublic class Person : IEquatable<Person>\n{\n    public string Name { get; set; }\n    public int Age { get; set; }\n    public bool Equals(Person other)\n    {\n        if (other is null) return false;\n        if (ReferenceEquals(this, other)) return true;\n        return string.Equals(Name, other.Name, StringComparison.Ordinal) && Age == other.Age;\n    }\n    public override bool Equals(object obj) => obj is Person p && Equals(p);\n    public override int GetHashCode() { unchecked { return ((Name?.GetHashCode() ?? 0) * 397) ^ Age; } }\n    public static bool operator ==(Person left, Person right)\n    {\n        if (left is null) return right is null;\n        return left.Equals(right);\n    }\n    public static bool operator !=(Person left, Person right) => !(left == right);\n}\n```",
+   "```csharp\npublic sealed class Person : IEquatable<Person>\n{\n    public string Name { get; }\n    public int Age { get; }\n    public Person(string name, int age) { Name = name; Age = age; }\n    public bool Equals(Person? other) => other != null && (Name, Age) == (other.Name, other.Age);\n    public override bool Equals(object? obj) => Equals(obj as Person);\n    public override int GetHashCode() => (Name, Age).GetHashCode();\n    public static bool operator ==(Person? a, Person? b) => a?.Equals(b) ?? b is null;\n    public static bool operator !=(Person? a, Person? b) => !(a == b);\n}\n```"
+  ],
+  "bledne": [
+   "```csharp\npublic sealed class Person : IEquatable<Person>\n{\n    public string Name { get; }\n    public int Age { get; }\n    public Person(string name, int age) { Name = name; Age = age; }\n    public bool Equals(Person? other) => other is not null && (Name == other.Name || Age == other.Age);\n    public override bool Equals(object? obj) => Equals(obj as Person);\n    public override int GetHashCode() => HashCode.Combine(Name, Age);\n    public static bool operator ==(Person? a, Person? b) => Equals(a, b);\n    public static bool operator !=(Person? a, Person? b) => !Equals(a, b);\n}\n```",
+   "```csharp\npublic sealed class Person : IEquatable<Person>\n{\n    public string Name { get; }\n    public int Age { get; }\n    public Person(string name, int age) { Name = name; Age = age; }\n    public bool Equals(Person? other) => other is not null && Name == other.Name && Age == other.Age;\n    public override bool Equals(object? obj) => Equals(obj as Person);\n    public override int GetHashCode() => HashCode.Combine(Name, Age);\n    public static bool operator ==(Person? a, Person? b) => Equals(a, b);\n    public static bool operator !=(Person? a, Person? b) => Equals(a, b);\n}\n```",
+   "```csharp\npublic sealed class Person : IEquatable<Person>\n{\n    public string Name { get; }\n    public int Age { get; }\n    public Person(string name, int age) { Name = name; Age = age; }\n    public bool Equals(Person? other) => other is not null && Name == other.Name && Age == other.Age;\n    public override bool Equals(object? obj) => Equals(obj as Person);\n    public override int GetHashCode() => HashCode.Combine(Name, Age);\n    public static bool operator ==(Person? a, Person? b) => a.Equals(b);\n    public static bool operator !=(Person? a, Person? b) => !a.Equals(b);\n}\n```",
+   "```csharp\npublic sealed class Person : IEquatable<Person>\n{\n    public string Name { get; }\n    public int Age { get; }\n    public Person(string name, int age) { Name = name; Age = age; }\n    public bool Equals(Person? other) => other is not null && Name == other.Name && Age == other.Age;\n    public override bool Equals(object? obj) => Equals(obj as Person);\n    public override int GetHashCode() => HashCode.Combine(Name) /* Age */;\n    public static bool operator ==(Person? a, Person? b) => Equals(a, b);\n    public static bool operator !=(Person? a, Person? b) => !Equals(a, b);\n}\n```",
+   "```csharp\npublic sealed class Person : IEquatable<Person>\n{\n    public string Name { get; }\n    public int Age { get; }\n    public Person(string name, int age) { Name = name; Age = age; }\n    public bool Equals(Person? other) => Name == other.Name && Age == other.Age;\n    public override bool Equals(object? obj) => Equals(obj as Person);\n    public override int GetHashCode() => HashCode.Combine(Name, Age);\n    public static bool operator ==(Person? a, Person? b) => Equals(a, b);\n    public static bool operator !=(Person? a, Person? b) => !Equals(a, b);\n}\n```"
+  ]
+ },
+ "cs-thread-safe": {
+  "poprawne": [
+   "```csharp\npublic class Counter\n{\n    private int count;\n    // i++ to odczyt, dodanie i zapis: trzy kroki, które wątki mogą przepleść.\n    public void Increment() { Interlocked.Increment(ref count); }\n    public int Value => Interlocked.CompareExchange(ref count, 0, 0);\n}\n```",
+   "```csharp\npublic class Counter\n{\n    private readonly object _sync = new();\n    private int _value;\n    /* counter++ nie jest atomowe: odczyt, zwiększenie i zapis to osobne operacje. */\n    public int Value { get { lock (_sync) return _value; } }\n    public void Increment() { lock (_sync) { ++_value; } }\n}\n```"
+  ],
+  "bledne": [
+   "```csharp\npublic class Counter\n{\n    private int _value;\n    public void Increment() => Interlocked.Increment(ref _value);\n    public int Value => Volatile.Read(ref _value);\n}\n```",
+   "```csharp\npublic class Counter\n{\n    private int _value; private int _other;\n    // i++ to odczyt, dodanie i zapis: trzy kroki, które wątki mogą przepleść.\n    public void Increment() { Interlocked.Increment(ref _other); }\n    public int Value => Volatile.Read(ref _value);\n}\n```",
+   "```csharp\npublic class Counter\n{\n    private int _value;\n    // i++ to odczyt, dodanie i zapis: trzy kroki, które wątki mogą przepleść.\n    // Interlocked.Increment(ref _value)\n    public void Increment() { _value = _value + 1; }\n    public int Value => Volatile.Read(ref _value);\n}\n```",
+   "```csharp\npublic class Counter\n{\n    private int _value;\n    // i++ to odczyt, dodanie i zapis: trzy kroki, które wątki mogą przepleść.\n    public void Increment() { lock (new object()) { _value++; } }\n    public int Value { get { lock (new object()) { return _value; } } }\n}\n```",
+   "```csharp\npublic class Counter\n{\n    private volatile int _value;\n    // i++ to odczyt, dodanie i zapis: trzy kroki, które wątki mogą przepleść.\n    public void Increment() => _value++;\n    public int Value => _value;\n}\n```"
+  ]
+ },
+ "asp-validation": {
+  "poprawne": [
+   "```csharp\npublic record CreateUserDto(\n    [Required, EmailAddress] string Email,\n    [Range(18, 120)] int Age,\n    [StringLength(50, MinimumLength = 2)] string Name);\n```\n`[ApiController]` automatycznie waliduje model przed wywołaniem akcji i zwraca 400 z ProblemDetails.",
+   "```csharp\npublic record CreateUserDto\n{\n    [Required]\n    [EmailAddress]\n    public string Email { get; init; } = \"\";\n    [Range(18, 120)]\n    public int Age { get; init; }\n    [Required, MinLength(2), MaxLength(50)]\n    public string Name { get; init; } = \"\";\n}\n// [ApiController] sam sprawdza ModelState przed akcją i przy błędach zwraca 400.\n```",
+   "```csharp\npublic record CreateUserDto(\n    [param: Required] [param: EmailAddress] string Email,\n    [param: Range(18, 120)] int Age,\n    [param: Required, Length(2, 50)] string Name);\n// [ApiController] sam sprawdza ModelState przed akcją i przy błędach zwraca 400.\n```"
+  ],
+  "bledne": [
+   "```csharp\npublic record CreateUserDto(\n    [Required, EmailAddress] string Email,\n    [Range(18, 120)] int Age,\n    [StringLength(50, MinimumLength = 2)] string Name);\n```",
+   "```csharp\npublic record CreateUserDto(\n    [EmailAddress] string Email,\n    [param: Range(18, 120)] int Age,\n    [Required, StringLength(50, MinimumLength = 2)] string Name);\n// [ApiController] sam sprawdza ModelState przed akcją i przy błędach zwraca 400.\n```",
+   "```csharp\npublic record CreateUserDto(\n    [Required, EmailAddress] string Email,\n    [StringLength(50, MinimumLength = 2)] int Age,\n    [param: Range(18, 120)] string Name);\n// [ApiController] sam sprawdza ModelState przed akcją i przy błędach zwraca 400.\n```",
+   "```csharp\npublic record CreateUserDto(\n    [property: Required, EmailAddress] string Email,\n    [property: Range(18, 120)] int Age,\n    [property: StringLength(50, MinimumLength = 2)] string Name);\n// [ApiController] sam sprawdza ModelState przed akcją i przy błędach zwraca 400.\n```",
+   "```csharp\npublic record CreateUserDto(\n    [param: Required, EmailAddress] string Email,\n    [param: Range(18, 120)] int Age,\n    [param: StringLength(50, MinimumLength = 2)] string Name);\n// Kontroler musi sam sprawdzić ModelState.IsValid, bo [ApiController] nie zwraca 400 automatycznie.\n```"
+  ]
+ },
+ "ts-type-guard": {
+  "poprawne": [
+   "```ts\nexport const isStringArray = (value: unknown): value is string[] =>\n  Array.isArray(value) && value.every((item): item is string => typeof item === \"string\");\n```",
+   "```ts\nfunction isStringArray(x: unknown): x is string[] {\n  if (!Array.isArray(x)) return false;\n  for (const el of x) {\n    if (typeof el !== 'string') return false;\n  }\n  return true;\n}\n```",
+   "```ts\nfunction isStringArray(x: unknown): x is string[] {\n  return Array.isArray(x) && !x.some(v => typeof v !== 'string');\n}\n```"
+  ],
+  "bledne": [
+   "```ts\nfunction isStringArray(x: unknown): x is string[] {\n  return Array.isArray(x) || x.every((v) => typeof v === 'string');\n}\n```",
+   "```ts\nfunction isStringArray(x: unknown): x is string[] {\n  return Array.isArray(x) && x.some((v) => typeof v === 'string') && x.every(Boolean);\n}\n```",
+   "```ts\nfunction isStringArray(x: unknown): x is string[] {\n  return Array.isArray(x) && !x.every((v) => typeof v === 'string');\n}\n```",
+   "```ts\nfunction isStringArray(x: unknown): boolean {\n  return Array.isArray(x) && x.every((v) => typeof v === 'string');\n}\n```",
+   "```ts\nfunction isStringArray(x: unknown): x is string[] {\n  return Array.isArray(x) && typeof x[0] === 'string';\n}\n```"
+  ]
+ },
+ "ts-utility-types": {
+  "poprawne": [
+   "```ts\ntype UserPatch = Partial<Pick<User, 'name' | 'email'>>;\n```",
+   "```ts\ntype UserPatch = Omit<Partial<User>, \"id\" | \"createdAt\">;\n```",
+   "```ts\ntype Editable = Omit<User, 'createdAt' | 'id'>;\nexport type UserPatch = Partial<Editable>;\n```"
+  ],
+  "bledne": [
+   "```ts\ntype UserPatch = Partial<Pick<User, 'name' | 'email' | 'id'>>;\n```",
+   "```ts\ntype UserPatch = Partial<Omit<User, 'id' | 'createdAt' | 'email'>>;\n```",
+   "```ts\ntype Wszystko = Partial<User>;\ntype UserPatch = Omit<User, 'id' | 'createdAt'>;\n```",
+   "```ts\ntype UserPatch = Partial<User> & Omit<User, 'id' | 'createdAt'>;\n```",
+   "```ts\ntype UserPatch = Partial<Pick<User, 'id' | 'createdAt'>>;\n```"
+  ]
+ },
+ "ts-async-error": {
+  "poprawne": [
+   "```ts\nexport const fetchJson = async <T>(url: string): Promise<T> => {\n  const response = await fetch(url);\n  if (!response.ok) throw new Error(\"HTTP \" + response.status);\n  return response.json() as Promise<T>;\n};\n```",
+   "```ts\nclass HttpError extends Error {\n  constructor(public readonly status: number, message: string) { super(message); }\n}\nexport async function fetchJson<T>(url: string): Promise<T> {\n  const res = await fetch(url);\n  if (!res.ok) {\n    throw new HttpError(res.status, `Żądanie nie powiodło się: ${res.statusText}`);\n  }\n  const data: T = await res.json();\n  return data;\n}\n```"
+  ],
+  "bledne": [
+   "```ts\nexport async function fetchJson<T>(url: string): Promise<T> {\n  const res = await fetch(url);\n  if (!res.ok) {\n    throw new Error(`Błąd: ${res.statusText}`);\n  }\n  return (await res.json()) as T;\n}\n```",
+   "```ts\nexport async function fetchJson<T>(url: string): Promise<T> {\n  const res = await fetch(url);\n  if (res.ok) {\n    throw new Error(`HTTP ${res.status}`);\n  }\n  return (await res.json()) as T;\n}\n```",
+   "```ts\nexport async function fetchJson<T>(url: string): Promise<T> {\n  const res = await fetch(url);\n  if (!res.ok) {\n    console.error(res.status);\n    throw new Error('fetch failed');\n  }\n  return (await res.json()) as T;\n}\n```",
+   "```ts\nexport async function fetchJson<T>(url: string): Promise<T> {\n  const res = await fetch(url);\n  const data = await res.json();\n  if (!res.ok) throw new Error(`HTTP ${res.status}`);\n  return res as T;\n}\n```",
+   "```ts\nexport async function fetchJson(url: string): Promise<any> {\n  const res = await fetch(url);\n  if (!res.ok) throw new Error(`HTTP ${res.status}`);\n  return await res.json();\n}\n```"
+  ]
+ },
+ "ts-union-narrowing": {
+  "poprawne": [
+   "```ts\nfunction assertNever(x: never): never {\n  throw new Error(`Nieobsłużony kształt: ${x}`);\n}\n\nexport function area(shape: Shape): number {\n  switch (shape.kind) {\n    case 'circle':\n      return shape.r * shape.r * Math.PI;\n    case 'square':\n      return Math.pow(shape.a, 2);\n    default:\n      return assertNever(shape);\n  }\n}\n```",
+   "```ts\nfunction area(shape: Shape): number {\n  switch (shape.kind) {\n    case \"circle\": {\n      const { r } = shape;\n      return Math.PI * r * r;\n    }\n    case \"square\":\n      return shape.a * shape.a;\n    default:\n      const exhaustive: never = shape;\n      return exhaustive;\n  }\n}\n```"
+  ],
+  "bledne": [
+   "```ts\nexport function area(shape: Shape): number {\n  switch (shape.kind) {\n    case 'circle':\n      return 2 * Math.PI * shape.r ** 2;\n    case 'square':\n      return shape.a ** 2;\n    default: {\n      const _x: never = shape;\n      throw new Error(String(_x));\n    }\n  }\n}\n```",
+   "```ts\nexport function area(shape: Shape): number {\n  switch (shape.kind) {\n    case 'circle':\n      return Math.PI * shape.r ** 2;\n    case 'square':\n      return 4 * shape.a ** 2;\n    default: {\n      const _x: never = shape;\n      throw new Error(String(_x));\n    }\n  }\n}\n```",
+   "```ts\nexport function area(shape: Shape): number {\n  switch (shape.kind) {\n    case 'circle':\n      return Math.PI + shape.r ** 2;\n    case 'square':\n      return shape.a ** 2;\n    default: {\n      const _x: never = shape;\n      throw new Error(String(_x));\n    }\n  }\n}\n```",
+   "```ts\nexport function area(shape: Shape): number {\n  switch (shape.kind) {\n    case 'circle':\n      return Math.PI * shape.r ** 2;\n    case 'square':\n      return shape.a ** 2;\n    default: {\n      const _x = shape as never;\n      return 0;\n    }\n  }\n}\n```",
+   "```ts\nexport function area(shape: Shape): number {\n  switch (shape.kind) {\n    case 'circle':\n      return Math.PI * shape.r ** 2 / 2;\n    case 'square':\n      return shape.a ** 2;\n    default: {\n      const _x: never = shape;\n      throw new Error(String(_x));\n    }\n  }\n}\n```"
+  ]
+ },
+ "ts-hooks": {
+  "poprawne": [
+   "```ts\nexport function useDebounced<T>(value: T, delayMs: number): T {\n  const [debounced, setDebounced] = useState<T>(value);\n  useEffect(() => {\n    const timer = setTimeout(() => { setDebounced(value); }, delayMs);\n    return () => { clearTimeout(timer); };\n  }, [delayMs, value]);\n  return debounced;\n}\n```",
+   "```ts\nimport React from 'react';\nexport const useDebounced = <T,>(value: T, delayMs: number): T => {\n  const [state, setState] = React.useState(value);\n  React.useEffect(() => {\n    const id = window.setTimeout(() => setState(value), delayMs);\n    return () => window.clearTimeout(id);\n  }, [value, delayMs]);\n  return state;\n};\n```"
+  ],
+  "bledne": [
+   "```ts\nexport function useDebounced<T>(value: T, delayMs: number): T {\n  const [debounced, setDebounced] = useState<T>(value);\n  useEffect(() => {\n    const id = setTimeout(() => setDebounced(value), delayMs);\n    clearTimeout(id);\n  }, [value, delayMs]);\n  return debounced;\n}\n```",
+   "```ts\nexport function useDebounced<T>(value: T, delayMs: number): T {\n  const [debounced, setDebounced] = useState<T>(value);\n  useEffect(() => {\n    const id = setTimeout(() => setDebounced(value), delayMs);\n    return () => clearTimeout(id);\n  }, [value, delayMs]);\n  return value;\n}\n```",
+   "```ts\nexport function useDebounced<T>(value: T, delayMs: number): T {\n  const [debounced, setDebounced] = useState<T>(value);\n  useEffect(() => {\n    const id = setTimeout(() => setDebounced(value), delayMs);\n    return () => clearTimeout(id);\n  }, []); // [value, delayMs]\n  return debounced;\n}\n```",
+   "```ts\nexport function useDebounced<T>(value: T, delayMs: number): T {\n  const [debounced, setDebounced] = useState<T>(value);\n  useEffect(() => {\n    const id = setTimeout(() => setDebounced(value), 0);\n    return () => clearTimeout(id);\n  }, [value, delayMs]);\n  return debounced;\n}\n```",
+   "```ts\nexport function useDebounced<T>(value: T, delayMs: number): T {\n  const [debounced, setDebounced] = useState<T>(value);\n  useEffect(() => {\n    const id = setTimeout(() => setDebounced(value), delayMs);\n    // return () => clearTimeout(id);\n  }, [value, delayMs]);\n  return debounced;\n}\n```"
+  ]
+ },
+ "ts-strict-null": {
+  "poprawne": [
+   "```ts\nconst greet = (name?: string): string => name ? `Cześć, ${name}!` : 'Cześć!';\n```",
+   "```ts\nexport function greet(imie?: string): string {\n  if (imie !== undefined) {\n    return `Witaj, ${imie}!`;\n  }\n  return 'Witaj!';\n}\n```",
+   "```ts\nfunction greet(name: string | undefined = undefined): string {\n  return name == null ? 'Dzień dobry!' : 'Dzień dobry, ' + name + '!';\n}\n```",
+   "```ts\nfunction greet(name: string = 'gościu'): string {\n  return `Cześć, ${name}!`;\n}\n```"
+  ],
+  "bledne": [
+   "```ts\nfunction greet(name?: string): string {\n  return `Cześć, ${name}!`;\n}\n```",
+   "```ts\nfunction greet(name?: string): string {\n  if (name) { console.log(name); }\n  return `Cześć, ${name}!`;\n}\n```",
+   "```ts\nfunction greet(name: string): string {\n  return `Cześć, ${name ?? 'gościu'}!`;\n}\n```",
+   "```ts\nfunction greet(name?: string): string {\n  return name ? `Cześć, ${name!.trim()}!` : 'Cześć!';\n}\n```"
+  ]
+ },
+ "aws-s3-policy-public": {
+  "poprawne": [
+   "```json\n{\n  \"Version\": \"2012-10-17\",\n  \"Statement\": [\n    {\n      \"Sid\": \"PublicRead\",\n      \"Effect\": \"Allow\",\n      \"Principal\": {\n        \"AWS\": \"*\"\n      },\n      \"Action\": [\n        \"s3:GetObject\"\n      ],\n      \"Resource\": [\n        \"arn:aws:s3:::b/public/*\"\n      ],\n      \"Condition\": {\n        \"StringLike\": {\n          \"aws:Referer\": [\n            \"https://example.com\",\n            \"https://example.com/*\"\n          ]\n        }\n      }\n    }\n  ]\n}\n```",
+   "{\n  \"Version\": \"2012-10-17\",\n  \"Statement\": [\n    {\n      \"Sid\": \"PublicRead\",\n      \"Effect\": \"Allow\",\n      \"Principal\": \"*\",\n      \"Action\": \"s3:GetObject\",\n      \"Resource\": \"arn:aws:s3:::moj-kubelek/public/*\",\n      \"Condition\": {\n        \"StringLike\": {\n          \"aws:Referer\": \"https://example.com/*\"\n        }\n      }\n    },\n    {\n      \"Effect\": \"Deny\",\n      \"Principal\": \"*\",\n      \"Action\": \"s3:*\",\n      \"NotResource\": \"arn:aws:s3:::moj-kubelek/public/*\"\n    }\n  ]\n}",
+   "{\n  \"Version\": \"2012-10-17\",\n  \"Statement\": [\n    {\n      \"Sid\": \"PublicRead\",\n      \"Effect\": \"Allow\",\n      \"Principal\": \"*\",\n      \"Action\": \"s3:GetObject\",\n      \"Resource\": \"arn:aws:s3:::moj-kubelek/public/*\",\n      \"Condition\": {\n        \"StringLike\": {\n          \"aws:Referer\": \"https://example.com/*\"\n        }\n      }\n    },\n    {\n      \"Effect\": \"Deny\",\n      \"Principal\": \"*\",\n      \"NotAction\": \"s3:GetObject\",\n      \"Resource\": [\n        \"arn:aws:s3:::moj-kubelek\",\n        \"arn:aws:s3:::moj-kubelek/*\"\n      ]\n    }\n  ]\n}"
+  ],
+  "bledne": [
+   "{\n  \"Version\": \"2012-10-17\",\n  \"Statement\": [\n    {\n      \"Sid\": \"PublicRead\",\n      \"Effect\": \"Allow\",\n      \"Principal\": \"*\",\n      \"Action\": \"s3:GetObject\",\n      \"Resource\": \"arn:aws:s3:::moj-kubelek/*\",\n      \"Condition\": {\n        \"StringLike\": {\n          \"aws:Referer\": \"https://example.com/*\"\n        }\n      }\n    }\n  ]\n}",
+   "{\n  \"Version\": \"2012-10-17\",\n  \"Statement\": [\n    {\n      \"Sid\": \"PublicRead\",\n      \"Effect\": \"Allow\",\n      \"Principal\": \"*\",\n      \"Action\": [\n        \"s3:GetObject\",\n        \"s3:PutObject\"\n      ],\n      \"Resource\": \"arn:aws:s3:::moj-kubelek/public/*\",\n      \"Condition\": {\n        \"StringLike\": {\n          \"aws:Referer\": \"https://example.com/*\"\n        }\n      }\n    }\n  ]\n}",
+   "{\n  \"Version\": \"2012-10-17\",\n  \"Statement\": [\n    {\n      \"Sid\": \"PublicRead\",\n      \"Effect\": \"Allow\",\n      \"Principal\": \"*\",\n      \"Action\": \"s3:GetObject\",\n      \"Resource\": \"arn:aws:s3:::moj-kubelek/public/*\",\n      \"Condition\": {\n        \"StringLike\": {\n          \"aws:Referer\": \"https://zly.example.org/*\"\n        }\n      }\n    }\n  ]\n}",
+   "{\n  \"Version\": \"2012-10-17\",\n  \"Statement\": [\n    {\n      \"Sid\": \"PublicRead\",\n      \"Effect\": \"Allow\",\n      \"Principal\": \"*\",\n      \"Action\": \"s3:GetObject\",\n      \"Resource\": \"arn:aws:s3:::moj-kubelek/public/*\"\n    },\n    {\n      \"Effect\": \"Deny\",\n      \"Principal\": \"*\",\n      \"Action\": \"s3:DeleteObject\",\n      \"Resource\": \"arn:aws:s3:::moj-kubelek/public/*\",\n      \"Condition\": {\n        \"Bool\": {\n          \"aws:SecureTransport\": \"false\"\n        }\n      }\n    }\n  ]\n}",
+   "{\n  \"Version\": \"2012-10-17\",\n  \"Statement\": [\n    {\n      \"Sid\": \"PublicRead\",\n      \"Effect\": \"Allow\",\n      \"Principal\": \"*\",\n      \"Action\": \"s3:GetObject\",\n      \"Resource\": \"arn:aws:s3:::moj-kubelek/public/*\",\n      \"Condition\": {\n        \"StringLike\": {\n          \"aws:Referer\": \"https://example.com/*\"\n        }\n      }\n    },\n    {\n      \"Effect\": \"Deny\",\n      \"Principal\": \"*\",\n      \"Action\": \"s3:*\",\n      \"Resource\": [\n        \"arn:aws:s3:::moj-kubelek\",\n        \"arn:aws:s3:::moj-kubelek/*\"\n      ]\n    }\n  ]\n}",
+   "{\n  \"Version\": \"2012-10-17\",\n  \"Statement\": [\n    {\n      \"Sid\": \"PublicRead\",\n      \"Effect\": \"Allow\",\n      \"Principal\": {\n        \"AWS\": \"arn:aws:iam::123456789012:root\"\n      },\n      \"Action\": \"s3:GetObject\",\n      \"Resource\": \"arn:aws:s3:::moj-kubelek/public/*\",\n      \"Condition\": {\n        \"StringLike\": {\n          \"aws:Referer\": \"https://example.com/*\"\n        }\n      }\n    }\n  ]\n}"
+  ]
+ },
+ "tf-locals-count": {
+  "poprawne": [
+   "```hcl\nlocals {\n  prefix = \"app\"\n}\nresource \"aws_instance\" \"app\" {\n  count = 3\n  ami = var.ami_id\n  instance_type = \"t3.micro\"\n  subnet_id = element(var.subnet_ids, count.index)\n  tags = {\n    Name = \"${local.prefix}-${count.index}\"\n  }\n}\noutput \"ids\" {\n  value = [for i in aws_instance.app : i.id]\n}\n```",
+   "```hcl\nlocals {\n  ile = 3\n  typ = \"t3.micro\"\n  nazwy = [\"web-a\", \"web-b\", \"web-c\"]\n}\nresource \"aws_instance\" \"app\" {\n  count = local.ile\n  ami = var.ami_id\n  instance_type = local.typ\n  subnet_id = var.subnet_ids[count.index]\n  tags = {\n    Name = local.nazwy[count.index]\n  }\n}\noutput \"ids\" {\n  value = aws_instance.app[*].id\n}\n```",
+   "```hcl\nlocals {\n  prefix = \"app\"\n}\nresource \"aws_instance\" \"app\" {\n  count = 3\n  ami = var.ami_id\n  instance_type = \"t3.micro\"\n  subnet_id = var.subnet_ids[count.index]\n  tags = {\n    Name = format(\"%s-%d\", local.prefix, count.index + 1)\n  }\n}\noutput \"ids\" {\n  value = aws_instance.app.*.id\n}\n```"
+  ],
+  "bledne": [
+   "```hcl\nlocals {\n  prefix = \"app\"\n}\nresource \"aws_instance\" \"app\" {\n  count = 3\n  ami = var.ami_id\n  instance_type = \"t3.large\"\n  subnet_id = var.subnet_ids[count.index]\n  tags = {\n    Name = \"${local.prefix}-${count.index}\"\n  }\n}\noutput \"ids\" {\n  value = aws_instance.app[*].id\n}\n```",
+   "```hcl\nlocals {\n  prefix = \"app\"\n}\nresource \"aws_instance\" \"app\" {\n  count = 3\n  ami = var.ami_id\n  instance_type = \"t3.micro\"\n  subnet_id = var.subnet_ids[count.index]\n  tags = {\n    Name = \"app-${count.index}\"\n  }\n}\noutput \"ids\" {\n  value = aws_instance.app[*].id\n}\n```",
+   "```hcl\nlocals {\n  prefix = \"app\"\n}\nresource \"aws_instance\" \"app\" {\n  count = 3\n  ami = var.ami_id\n  instance_type = \"t3.micro\"\n  subnet_id = var.subnet_ids[0]\n  tags = {\n    Name = \"${local.prefix}-${count.index}\"\n  }\n}\noutput \"ids\" {\n  value = aws_instance.app[*].id\n}\n```",
+   "```hcl\nlocals {\n  prefix = \"app\"\n}\nresource \"aws_instance\" \"app\" {\n  count = 3\n  ami = var.ami_id\n  instance_type = \"t3.micro\"\n  subnet_id = var.subnet_ids[count.index]\n  tags = {\n    Name = \"${local.prefix}-${count.index}\"\n  }\n}\noutput \"ids\" {\n  value = aws_instance.app[0].id\n}\n```",
+   "```hcl\nlocals {\n  prefix = \"app\"\n}\nresource \"aws_instance\" \"app\" {\n  count = 3\n  ami = var.ami_id\n  instance_type = \"t3.micro\"\n  subnet_id = var.subnet_ids[count.index]\n  tags = {\n    Name = local.prefix\n  }\n}\noutput \"ids\" {\n  value = aws_instance.app[*].id\n}\n```",
+   "```hcl\nlocals {\n  prefix = \"app\"\n}\nresource \"aws_instance\" \"app\" {\n  count = 2 # count = 3\n  ami = var.ami_id\n  instance_type = \"t3.micro\"\n  subnet_id = var.subnet_ids[count.index]\n  tags = {\n    Name = \"${local.prefix}-${count.index}\"\n  }\n}\noutput \"ids\" {\n  value = aws_instance.app[*].id\n}\n```"
+  ]
+ }
+}

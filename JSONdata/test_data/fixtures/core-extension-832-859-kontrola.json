@@ -1,0 +1,286 @@
+{
+ "c-struct-srednia": {
+  "poprawne": [
+   "Oto rozwiązanie:\n\n```c\n#include <stdio.h>\n\nstruct Punkt { double x, y; };\nint main(void) {\n    struct Punkt punkty[] = { {1.0, 2.0}, {3.0, 4.0}, {5.0, 6.0} };\n    const int n = sizeof(punkty) / sizeof(punkty[0]);\n    double suma = 0.0;\n    for (struct Punkt *p = punkty; p < punkty + n; ++p)\n        suma += p->x;\n    printf(\"Srednia x: %.2lf\\n\", suma / n);\n    return 0;\n}\n```\n",
+   "Oto rozwiązanie:\n\n```c\n#include <stdio.h>\n\nstruct Punkt { double x, y; };\nint main() {\n    struct Punkt p1, p2, p3;\n    p1.x = 1; p1.y = 2;\n    p2.x = 3; p2.y = 4;\n    p3.x = 5; p3.y = 6;\n    double srednia = (p1.x + p2.x + p3.x) / 3.0;\n    printf(\"Srednia x: %.2f\\n\", srednia);\n    return 0;\n}\n```\n"
+  ],
+  "bledne": [
+   "Oto rozwiązanie:\n\n```c\n#include <stdio.h>\nstruct Punkt { double x, y; };\nint main(void) {\n    struct Punkt p[3] = {{1,2},{3,4},{5,6}};\n    double srednia = 3.0;\n    printf(\"Srednia x: %.2f\\n\", srednia + 0 * p[0].x);\n    return 0;\n}\n```\n",
+   "Oto rozwiązanie:\n\n```c\n#include <stdio.h>\nstruct Punkt { double x, y; };\nint main(void) {\n    struct Punkt p[3] = {{1,2},{3,4},{5,6}};\n    printf(\"Srednia x: %.1f\\n\", (p[0].x+p[1].x+p[2].x)/3);\n    return 0;\n}\n```\n"
+  ]
+ },
+ "u-top-c-liczby-doskonale": {
+  "poprawne": [
+   "Oto rozwiązanie:\n\n```c\n#include <stdio.h>\n#define LIMIT 10000\nint main(void) {\n    static int suma[LIMIT];\n    for (int d = 1; d < LIMIT; d++)\n        for (int m = 2 * d; m < LIMIT; m += d)\n            suma[m] += d;\n    for (int n = 2; n < LIMIT; n++)\n        if (suma[n] == n) printf(\"%d\\n\", n);\n    return 0;\n}\n```\n",
+   "Oto rozwiązanie:\n\n```c\n#include <stdio.h>\n#include <stdbool.h>\nbool czyDoskonala(int liczba) {\n    if (liczba < 2) return false;\n    int suma = 0, i = 1;\n    while (i <= liczba / 2) { if (liczba % i == 0) suma += i; i++; }\n    return suma == liczba;\n}\nint main() {\n    int i = 1;\n    do { if (czyDoskonala(i)) printf(\"%d\\n\", i); i++; } while (i < 10000);\n}\n```\n"
+  ],
+  "bledne": [
+   "Oto rozwiązanie:\n\n```c\n#include <stdio.h>\nint main(void) {\n    for (int i = 0; i < 1; i++) puts(\"6\\n28\\n496\\n8128\");\n    return 0;\n}\n```\n",
+   "Oto rozwiązanie:\n\n```c\n#include <stdio.h>\nint main(void) {\n    for (int n = 2; n < 10000; n++) { int s = 0; for (int d = 1; d < n; d++) if (n % d == 0) s += d; if (s == n) printf(\"%d\\n\", n); }\n    printf(\"Koniec\\n\");\n    return 0;\n}\n```\n"
+  ]
+ },
+ "c-tablica-max": {
+  "poprawne": [
+   "Oto rozwiązanie:\n\n```c\n#include <stdio.h>\n\nint main(void) {\n    const int liczby[6] = {4, -2, 9, 9, 1, 0};\n    int maks = liczby[0];\n    for (size_t i = 1; i < 6; ++i) { if (liczby[i] > maks) { maks = liczby[i]; } }\n    printf(\"Maks: %d\\n\", maks);\n    return 0;\n}\n```\n",
+   "Oto rozwiązanie:\n\n```c\n#include <stdio.h>\n#include <limits.h>\n#define MAX(a, b) ((a) > (b) ? (a) : (b))\nint main(void) {\n    int tab[] = {4,-2,9,9,1,0};\n    int wynik = INT_MIN;\n    int i = 0;\n    while (i < (int)(sizeof tab / sizeof tab[0])) { wynik = MAX(wynik, tab[i]); i++; }\n    printf(\"Maks: %d\", wynik);\n    return 0;\n}\n```\n"
+  ],
+  "bledne": [
+   "Oto rozwiązanie:\n\n```c\n#include <stdio.h>\nint main(void) {\n    int t[] = {4, -2, 9, 9, 1, 0};\n    const char *w = \"Maks: 9\";\n    puts(w);\n    return t[5];\n}\n```\n",
+   "Oto rozwiązanie:\n\n```c\n#include <stdio.h>\nint main(void) {\n    int t[] = {4, -2, 9, 9, 1, 0};\n    int m = t[0] + 5;\n    printf(\"Maks: %d\\n\", m);\n    return 0;\n}\n```\n"
+  ]
+ },
+ "c-wskazniki-zamiana": {
+  "poprawne": [
+   "Oto rozwiązanie:\n\n```c\n#include <stdio.h>\n\nvoid zamiana(int *a, int *b)\n{\n    const int kopia = *a;\n    *a = *b;\n    *b = kopia;\n}\nint main(void)\n{\n    int a = 3;\n    int b = 7;\n    zamiana(&a, &b);\n    printf(\"a=%d b=%d\\n\", a, b);\n    return 0;\n}\n```\n",
+   "Oto rozwiązanie:\n\n```c\n#include <stdio.h>\nvoid zamiana(int *a, int *b) { *a = *a + *b; *b = *a - *b; *a = *a - *b; }\nint main(int argc, char **argv) { (void)argc; (void)argv; int a = 3, b = 7; zamiana(&a, &b); printf(\"a=%d b=%d\\n\", a, b); return 0; }\n```\n"
+  ],
+  "bledne": [
+   "Oto rozwiązanie:\n\n```c\n#include <stdio.h>\nvoid zamiana(int *a, int *b) { *a = 7; *b = 3; }\nint main(void) { int a = 3, b = 7; zamiana(&a, &b); printf(\"a=%d b=%d\\n\", a, b); }\n```\n",
+   "Oto rozwiązanie:\n\n```c\n#include <stdio.h>\nvoid zamiana(int a, int b) { int t = a; a = b; b = t; }\nint main(void) { int a = 3, b = 7; zamiana(a, b); printf(\"a=%d b=%d\\n\", b, a); }\n```\n"
+  ]
+ },
+ "c-petla-suma": {
+  "poprawne": [
+   "Oto rozwiązanie:\n\n```c\n#include <stdio.h>\n\nint main(void) {\n    unsigned int suma = 0;\n    for (unsigned int i = 100; i > 0; --i) { suma += i; }\n    printf(\"Suma: %u\\n\", suma);\n    return 0;\n}\n```\n",
+   "Oto rozwiązanie:\n\n```c\n#include <stdio.h>\nstatic int suma_do(int n) { return n == 0 ? 0 : n + suma_do(n - 1); }\nint main(void) {\n    printf(\"Suma: %d\\n\", suma_do(100));\n    return 0;\n}\n```\n"
+  ],
+  "bledne": [
+   "Oto rozwiązanie:\n\n```c\n#include <stdio.h>\nint main(void) {\n    int s = 0;\n    for (int i = 1; i <= 100; i++) s += i;\n    s = 5050;\n    printf(\"Suma: %d\\n\", s);\n    return 0;\n}\n```\n",
+   "Oto rozwiązanie:\n\n```c\n#include <stdio.h>\nint main(void) {\n    int s = 0;\n    for (int i = 0; i < 10; i++) s += 505;\n    printf(\"Suma: %d\\n\", s);\n    return 0;\n}\n```\n"
+  ]
+ },
+ "c-napisy-dlugosc": {
+  "poprawne": [
+   "Oto rozwiązanie:\n\n```c\n#include <stdio.h>\n\nint main(void) {\n    const char napis[] = \"localbench\";\n    int dlugosc = 0;\n    while (napis[dlugosc]) { dlugosc++; }   // własna pętla zamiast strlen()\n    printf(\"Dlugosc: %d\\n\", dlugosc);\n    return 0;\n}\n```\n",
+   "Oto rozwiązanie:\n\n```c\n#include <stdio.h>\nint dlugosc(const char *s) { return *s ? 1 + dlugosc(s + 1) : 0; }\nint main(void) { printf(\"Dlugosc: %d\\n\", dlugosc(\"localbench\")); return 0; }\n```\n"
+  ],
+  "bledne": [
+   "Oto rozwiązanie:\n\n```c\n#include <stdio.h>\n#include <string.h>\nint main(void) { const char *s = \"localbench\"; size_t (*f)(const char *) = strlen; printf(\"Dlugosc: %zu\\n\", f(s)); return 0; }\n```\n",
+   "Oto rozwiązanie:\n\n```c\n#include <stdio.h>\nint main(void) { const char *s = \"localbench\"; int n = 0; while (s[n] != 'h') n++; printf(\"Dlugosc: %d\\n\", n + 1); return 0; }\n```\n"
+  ]
+ },
+ "c-malloc-tablica": {
+  "poprawne": [
+   "Oto rozwiązanie:\n\n```c\n#include <stdio.h>\n#include <stdlib.h>\n\n#define N 5\nint main(void) {\n    int *tab = (int *)malloc(N * sizeof(int));\n    if (tab == NULL) { fprintf(stderr, \"Brak pamieci\\n\"); return EXIT_FAILURE; }\n    for (int i = 0; i < N; ++i) tab[i] = i * i;\n    for (int i = 0; i < N; ++i) { if (i > 0) printf(\" \"); printf(\"%d\", tab[i]); }\n    putchar('\\n');\n    free(tab);\n    return EXIT_SUCCESS;\n}\n```\n",
+   "Oto rozwiązanie:\n\n```c\n#include <stdio.h>\n#include <stdlib.h>\nstatic int *kwadraty(int n) { int *t = malloc(sizeof(*t) * (size_t)n); if (t) for (int i = 0; i < n; i++) t[i] = i * i; return t; }\nint main(void) { int *t = kwadraty(5); if (!t) return 1; for (int *p = t; p != t + 5; p++) printf(\"%d \", *p); printf(\"\\n\"); free(t); return 0; }\n```\n"
+  ],
+  "bledne": [
+   "Oto rozwiązanie:\n\n```c\n#include <stdio.h>\n#include <stdlib.h>\nint main(void) {\n    int *t = malloc(5 * sizeof(int));\n    for (int i = 0; i < 5; i++) t[i] = i * i;\n    free(t);\n    for (int i = 0; i < 5; i++) printf(\"%d \", t[i]);\n    printf(\"\\n\");\n    return 0;\n}\n```\n",
+   "Oto rozwiązanie:\n\n```c\n#include <stdio.h>\n#include <stdlib.h>\nint main(void) {\n    int *t = malloc(5 * sizeof(int)); int k[5];\n    for (int i = 0; i < 5; i++) k[i] = i * i;\n    for (int i = 0; i < 5; i++) printf(\"%d \", k[i]);\n    printf(\"\\n\");\n    if (0) free(t);\n    return 0;\n}\n```\n"
+  ]
+ },
+ "cpp-unique-ptr": {
+  "poprawne": [
+   "Oto rozwiązanie:\n\n```cpp\n#include <iostream>\n#include <memory>\n#include <utility>\n\nint main()\n{\n    std::unique_ptr<int> pierwszy = std::make_unique<int>(42);\n    std::cout << \"Wartosc: \" << *pierwszy << '\\n';\n\n    std::unique_ptr<int> drugi{std::move(pierwszy)};\n    if (pierwszy == nullptr) {\n        std::cout << \"Po move: \" << *drugi << '\\n';\n    }\n}\n```\n",
+   "Oto rozwiązanie:\n\n```cpp\n#include <iostream>\n#include <memory>\nint main() {\n    const auto wypisz = [](const char* co, const std::unique_ptr<int>& p) { std::cout << co << *p << std::endl; };\n    auto a = std::make_unique<int>(42);\n    wypisz(\"Wartosc: \", a);\n    auto b = std::move(a);\n    wypisz(\"Po move: \", b);\n    return 0;\n}\n```\n"
+  ],
+  "bledne": [
+   "Oto rozwiązanie:\n\n```cpp\n#include <iostream>\n#include <memory>\nint main() {\n    int x = 42;\n    auto a = std::make_unique<int>(42);\n    auto b = std::move(a);\n    std::cout << \"Wartosc: \" << x << \"\\nPo move: \" << x << \"\\n\";\n}\n```\n",
+   "Oto rozwiązanie:\n\n```cpp\n#include <iostream>\n#include <memory>\nint main() {\n    auto a = std::make_unique<int>(42);\n    std::cout << \"Wartosc: \" << *a << \"\\n\";\n    auto b = std::make_unique<int>(*a);\n    std::cout << \"Po move: \" << *b << \"\\n\"; // std::move(a)\n}\n```\n"
+  ]
+ },
+ "cpp-sort-lambda": {
+  "poprawne": [
+   "Oto rozwiązanie:\n\n```cpp\n#include <iostream>\n#include <vector>\n#include <algorithm>\nint main() {\n    std::vector<int> liczby = {5, 2, 8, 1, 9};\n    std::sort(liczby.begin(), liczby.end(),\n              [](int lewy, int prawy) -> bool {\n                  return lewy > prawy;\n              });\n    for (std::size_t i = 0; i < liczby.size(); ++i) {\n        std::cout << liczby[i];\n        if (i + 1 < liczby.size()) std::cout << ' ';\n    }\n    std::cout << std::endl;\n}\n```\n",
+   "Oto rozwiązanie:\n\n```cpp\n#include <iostream>\n#include <vector>\n#include <algorithm>\n#include <iterator>\nusing std::vector;\nint main() {\n    vector<int> v{5,2,8,1,9};\n    const auto cmp = [](const auto& a, const auto& b) noexcept { return a > b; };\n    std::sort(v.begin(), v.end(), cmp);\n    std::copy(v.cbegin(), v.cend(), std::ostream_iterator<int>(std::cout, \" \"));\n    std::cout << \"\\n\";\n}\n```\n"
+  ],
+  "bledne": [
+   "Oto rozwiązanie:\n\n```cpp\n#include <iostream>\n#include <vector>\n#include <algorithm>\nint main() {\n    std::vector<int> v{5,2,8,1,9};\n    std::sort(v.rbegin(), v.rend());\n    std::for_each(v.begin(), v.end(), [](int x) { std::cout << x << \" \"; });\n}\n```\n",
+   "Oto rozwiązanie:\n\n```cpp\n#include <iostream>\n#include <vector>\n#include <algorithm>\nint main() {\n    std::vector<int> v{5,2,8,1,9};\n    std::stable_sort(v.begin(), v.end(), [](int a, int b) { return a > b; });\n    for (int x : v) std::cout << x << \" \";\n}\n```\n"
+  ]
+ },
+ "cpp-mapa-czestosc": {
+  "poprawne": [
+   "Oto rozwiązanie:\n\n```cpp\n#include <iostream>\n#include <map>\n#include <string>\n#include <string_view>\nint main() {\n    constexpr std::string_view napis = \"aba\";\n    std::map<char, int> czestosci;\n    for (char znak : napis) { czestosci[znak]++; }\n    for (const auto& [znak, ile] : czestosci) { std::cout << znak << '=' << ile << '\\n'; }\n}\n```\n",
+   "Oto rozwiązanie:\n\n```cpp\n#include <iostream>\n#include <map>\nint main() {\n    std::map<char,int> m;\n    const char* s = \"aba\";\n    while (*s) { auto it = m.find(*s); if (it == m.end()) m.insert({*s, 1}); else it->second++; ++s; }\n    for (std::map<char,int>::const_iterator i = m.begin(); i != m.end(); ++i) std::cout << i->first << \"=\" << i->second << std::endl;\n}\n```\n"
+  ],
+  "bledne": [
+   "Oto rozwiązanie:\n\n```cpp\n#include <iostream>\n#include <map>\n#include <string>\nint main() {\n    std::string s = \"aba\";\n    std::map<char,int> m;\n    m['a'] = 2; m['b'] = 1;\n    for (auto& p : m) std::cout << p.first << \"=\" << p.second << \"\\n\";\n}\n```\n",
+   "Oto rozwiązanie:\n\n```cpp\n#include <iostream>\n#include <unordered_map>\n#include <string>\nint main() {\n    std::string s = \"aba\"; std::unordered_map<char,int> m;\n    for (char c : s) m[c]++;\n    std::cout << \"a=\" << m['a'] << \"\\nb=\" << m['b'] << \"\\n\";\n}\n```\n"
+  ]
+ },
+ "cpp-vector-suma": {
+  "poprawne": [
+   "Oto rozwiązanie:\n\n```cpp\n#include <iostream>\n#include <vector>\n\nint main() {\n    std::vector<int> liczby = {1, 2, 3, 4, 5};\n    int suma = 0;\n    for (auto liczba : liczby) {\n        suma += liczba;\n    }\n    std::cout << \"Suma: \" << suma << '\\n';\n    return 0;\n}\n```\n",
+   "Oto rozwiązanie:\n\n```cpp\n#include <iostream>\n#include <vector>\nint sumuj(const std::vector<int>& dane) { int s = 0; for (const int& d : dane) s += d; return s; }\nint main() { std::vector<int> v; v.reserve(5); for (int i = 1; i <= 5; ++i) v.emplace_back(i); std::cout << \"Suma: \" << sumuj(v) << std::endl; }\n```\n"
+  ],
+  "bledne": [
+   "Oto rozwiązanie:\n\n```cpp\n#include <iostream>\n#include <vector>\nint main() {\n    std::vector<int> v{1,2,3,4,5};\n    int s = 0;\n    for (auto it = v.begin(); it != v.end(); ++it) s += *it;\n    std::cout << \"Suma: \" << s << \"\\n\";\n}\n```\n",
+   "Oto rozwiązanie:\n\n```cpp\n#include <iostream>\n#include <vector>\nint main() {\n    std::vector<int> v{1,2,3,4,5};\n    int s = 0;\n    for (int x : v) s += 3;\n    std::cout << \"Suma: \" << s << \"\\n\";\n}\n```\n"
+  ]
+ },
+ "cpp-klasa-prostokat": {
+  "poprawne": [
+   "Oto rozwiązanie:\n\n```cpp\n#include <iostream>\n\nclass Prostokat {\nprivate:\n    int w;\n    int h;\n\npublic:\n    Prostokat(int szerokosc, int wysokosc) : w(szerokosc), h(wysokosc) {}\n\n    [[nodiscard]] int pole() const { return w * h; }\n};\n\nint main() {\n    Prostokat prostokat(4, 5);\n    std::cout << \"Pole: \" << prostokat.pole() << '\\n';\n}\n```\n",
+   "Oto rozwiązanie:\n\n```cpp\n#include <iostream>\nclass Prostokat {\npublic:\n    int w{4};\n    int h{5};\n    int pole() const noexcept { return this->w * this->h; }\n};\nint main() { auto p = Prostokat(); std::cout << \"Pole: \" << p.pole() << \"\\n\"; }\n```\n"
+  ],
+  "bledne": [
+   "Oto rozwiązanie:\n\n```cpp\n#include <iostream>\nstruct Kwadrat { int w, h; int pole() const { return w * h; } };\nclass Prostokat {};\nint main() { Kwadrat k{4, 5}; std::cout << \"Pole: \" << k.pole() << \"\\n\"; }\n```\n",
+   "Oto rozwiązanie:\n\n```cpp\n#include <iostream>\nclass Prostokat { public: int w, h; int pole() const { return (w + 1) * (h - 1); } };\nint main() { Prostokat p{4, 5}; std::cout << \"Pole: \" << p.pole() << \"\\n\"; }\n```\n"
+  ]
+ },
+ "asp-middleware": {
+  "poprawne": [
+   "Oto rozwiązanie:\n\n```csharp\nusing System.Diagnostics;\n\nvar builder = WebApplication.CreateBuilder(args);\nbuilder.Services.AddScoped<IMyService, MyService>();\nvar app = builder.Build();\napp.UseMiddleware<RequestTimingMiddleware>();\napp.MapGet(\"/\", () => \"ok\");\napp.Run();\n\npublic class RequestTimingMiddleware\n{\n    private const string HeaderName = \"X-Elapsed-Ms\";\n    private readonly RequestDelegate _next;\n\n    public RequestTimingMiddleware(RequestDelegate next)\n    {\n        _next = next ?? throw new ArgumentNullException(nameof(next));\n    }\n\n    public async Task InvokeAsync(HttpContext context)\n    {\n        var stopwatch = Stopwatch.StartNew();\n        context.Response.OnStarting(() =>\n        {\n            stopwatch.Stop();\n            context.Response.Headers[HeaderName] = stopwatch.ElapsedMilliseconds.ToString(CultureInfo.InvariantCulture);\n            return Task.CompletedTask;\n        });\n\n        await _next(context).ConfigureAwait(false);\n    }\n}\n\npublic interface IMyService { }\npublic class MyService : IMyService { }\n```\n",
+   "Oto rozwiązanie:\n\n```csharp\nusing System.Diagnostics;\nvar builder = WebApplication.CreateBuilder(args);\nbuilder.Services.AddScoped<IMyService, MyService>();\nvar app = builder.Build();\napp.Use(async (context, next) =>\n{\n    var sw = Stopwatch.StartNew();\n    context.Response.OnStarting(() => { context.Response.Headers[\"X-Elapsed-Ms\"] = $\"{sw.Elapsed.TotalMilliseconds:F0}\"; return Task.CompletedTask; });\n    await next(context);\n});\napp.Run();\n```\n"
+  ],
+  "bledne": [
+   "Oto rozwiązanie:\n\n```csharp\npublic class RequestTimingMiddleware\n{\n    private const string HeaderName = \"X-Elapsed-Ms\";\n    private readonly RequestDelegate _next;\n\n    public RequestTimingMiddleware(RequestDelegate next)\n    {\n        _next = next ?? throw new ArgumentNullException(nameof(next));\n    }\n\n    public async Task InvokeAsync(HttpContext context)\n    {\n        var stopwatch = Stopwatch.StartNew();\n        context.Response.OnStarting(() =>\n        {\n            stopwatch.Stop();\n            context.Response.Headers[HeaderName] = stopwatch.ElapsedMilliseconds.ToString(CultureInfo.InvariantCulture);\n            return Task.CompletedTask;\n        });\n\n        await _next(context).ConfigureAwait(false);\n    }\n}\nbuilder.Services.AddTransient<IMyService, MyService>();\napp.UseMiddleware<RequestTimingMiddleware>();\n```\n",
+   "Oto rozwiązanie:\n\n```csharp\npublic class RequestTimingMiddleware\n{\n    private const string HeaderName = \"X-Elapsed-Ms\";\n    private readonly RequestDelegate _next;\n\n    public RequestTimingMiddleware(RequestDelegate next)\n    {\n        _next = next ?? throw new ArgumentNullException(nameof(next));\n    }\n\n    public async Task InvokeAsync(HttpContext context)\n    {\n        var stopwatch = Stopwatch.StartNew();\n        await _next(context);\n        context.Response.OnStarting(() =>\n        {\n            stopwatch.Stop();\n            context.Response.Headers[HeaderName] = stopwatch.ElapsedMilliseconds.ToString(CultureInfo.InvariantCulture);\n            return Task.CompletedTask;\n        });\n\n    }\n}\nbuilder.Services.AddScoped<IMyService, MyService>();\napp.UseMiddleware<RequestTimingMiddleware>();\n```\n"
+  ]
+ },
+ "cs-di": {
+  "poprawne": [
+   "Oto rozwiązanie:\n\n```csharp\nusing Microsoft.Extensions.Options;\n\nvar builder = WebApplication.CreateBuilder(args);\n\n// E-mail\nbuilder.Services.AddScoped<IEmailSender, SmtpEmailSender>();\n\n// Klient płatności\nbuilder.Services\n    .AddHttpClient<IPaymentClient, PaymentClient>((sp, client) =>\n    {\n        client.BaseAddress = new Uri(builder.Configuration[\"Payment:BaseUrl\"]!);\n    });\n\nbuilder.Services.Configure<AppSettings>(\n    builder.Configuration.GetSection(\"AppSettings\"));\n\nvar app = builder.Build();\n```\n",
+   "Oto rozwiązanie:\n\n```csharp\nbuilder.Services.AddOptions<AppSettings>().BindConfiguration(\"AppSettings\");\nbuilder.Services.AddScoped<IEmailSender, SmtpEmailSender>();\nbuilder.Services.AddHttpClient<IPaymentClient, PaymentClient>().SetHandlerLifetime(TimeSpan.FromMinutes(5));\n```\n"
+  ],
+  "bledne": [
+   "Oto rozwiązanie:\n\n```csharp\nbuilder.Services.AddScoped<SmtpEmailSender, IEmailSender>();\nbuilder.Services.AddHttpClient<IPaymentClient, PaymentClient>();\nbuilder.Services.Configure<AppSettings>(builder.Configuration.GetSection(\"AppSettings\"));\n```\n",
+   "Oto rozwiązanie:\n\n```csharp\nbuilder.Services.AddScoped<IEmailSender, SmtpEmailSender>();\nbuilder.Services.AddHttpClient<IPaymentClient, PaymentClient>();\nbuilder.Services.AddSingleton(new AppSettings());\n```\n"
+  ]
+ },
+ "cs-async": {
+  "poprawne": [
+   "Oto rozwiązanie:\n\n```csharp\npublic static async Task<string> GetDataAsync(\n    HttpClient client,\n    string url,\n    CancellationToken ct)\n{\n    ArgumentNullException.ThrowIfNull(client);\n    ct.ThrowIfCancellationRequested();\n\n    using HttpResponseMessage response = await client\n        .GetAsync(url, ct)\n        .ConfigureAwait(false);\n\n    response.EnsureSuccessStatusCode();\n\n    return await response.Content\n        .ReadAsStringAsync(ct)\n        .ConfigureAwait(false);\n}\n```\n",
+   "Oto rozwiązanie:\n\n```csharp\npublic async Task<string> GetDataAsync(HttpClient client, string url, CancellationToken cancellationToken = default)\n{\n    try\n    {\n        return await client.GetStringAsync(new Uri(url), cancellationToken).ConfigureAwait(false);\n    }\n    catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)\n    {\n        throw;\n    }\n}\n```\n"
+  ],
+  "bledne": [
+   "Oto rozwiązanie:\n\n```csharp\npublic static async Task<string> GetDataAsync(HttpClient client, string url, CancellationToken ct)\n{\n    return await client.GetStringAsync(url, CancellationToken.None).ConfigureAwait(false);\n}\n```\n",
+   "Oto rozwiązanie:\n\n```csharp\npublic static async Task<string> GetDataAsync(HttpClient client, string url, CancellationToken ct)\n{\n    return client.GetStringAsync(url, ct).Result;\n}\n```\n"
+  ]
+ },
+ "cs-record-pattern": {
+  "poprawne": [
+   "Oto rozwiązanie:\n\n```csharp\npublic record Point(int X, int Y);\n\npublic static class PointDescriber\n{\n    public static string Describe(Point p) => p switch\n    {\n        (0, 0) => \"origin\",\n        (0, var y) => \"on Y axis\",\n        (var x, 0) => \"on X axis\",\n        _      => \"other\"\n    };\n}\n```\n",
+   "Oto rozwiązanie:\n\n```csharp\npublic record Point(int X, int Y);\n\npublic static string Describe(Point p)\n{\n    return p switch\n    {\n        Point(0, 0) => \"origin\",\n        Point { X: 0, Y: not 0 } => \"on Y axis\",\n        Point { X: not 0, Y: 0 } => \"on X axis\",\n        _ => \"other\",\n    };\n}\n```\n",
+   "Oto rozwiązanie:\n\n```csharp\nstring Describe(Point p) => p switch\n{\n    { X: 0, Y: 0 } => \"origin\",\n    { X: 0, Y: _ } => \"on Y axis\",\n    { X: _, Y: 0 } => \"on X axis\",\n    var _ => \"other\"\n};\n\nrecord Point(int X, int Y);\n```\n"
+  ],
+  "bledne": [
+   "Oto rozwiązanie:\n\n```csharp\npublic record Point(int X, int Y);\n\nstring Describe(Point p) => p switch\n{\n    (0, 0) => \"origin\",\n    (0, _) => \"on Y axis\",\n    (_, 0) => \"on X axis\",\n    (_, _) => \"origin\",\n};\n```\n",
+   "Oto rozwiązanie:\n\n```csharp\npublic record Point(int X, int Y);\n\nstring Describe(Point p) => p switch\n{\n    (0, 0) => \"origin\",\n    (_, 0) => \"on Y axis\",\n    (0, _) => \"on X axis\",\n    _ => \"other\",\n};\n```\n"
+  ]
+ },
+ "cs-dispose": {
+  "poprawne": [
+   "Oto rozwiązanie:\n\n```csharp\npublic class FileReader : IDisposable\n{\n    private FileStream? _stream;\n    private bool _disposed;\n\n    public FileReader(string path)\n    {\n        ArgumentException.ThrowIfNullOrEmpty(path);\n        _stream = File.OpenRead(path);\n    }\n\n    public void Dispose()\n    {\n        Dispose(true);\n        GC.SuppressFinalize(this);\n    }\n\n    protected virtual void Dispose(bool disposing)\n    {\n        if (_disposed)\n        {\n            return;\n        }\n\n        if (disposing)\n        {\n            _stream?.Dispose();\n            _stream = null;\n        }\n\n        _disposed = true;\n    }\n\n    ~FileReader()\n    {\n        Dispose(false);\n    }\n}\n```\n",
+   "Oto rozwiązanie:\n\n```csharp\npublic class FileReader(string path) : IDisposable\n{\n    private readonly StreamReader _reader = new(path);\n    private bool _disposed;\n    public string ReadToEnd() { ObjectDisposedException.ThrowIf(_disposed, this); return _reader.ReadToEnd(); }\n    public void Dispose() { Dispose(true); GC.SuppressFinalize(this); }\n    protected virtual void Dispose(bool disposing) { if (!_disposed) { if (disposing) _reader.Dispose(); _disposed = true; } }\n}\n```\n"
+  ],
+  "bledne": [
+   "Oto rozwiązanie:\n\n```csharp\npublic class FileReader : IDisposable\n{\n    private FileStream? _stream;\n    private bool _disposed;\n\n    public FileReader(string path)\n    {\n        ArgumentException.ThrowIfNullOrEmpty(path);\n        _stream = File.OpenRead(path);\n    }\n\n    public void Dispose()\n    {\n        Dispose(false);\n        GC.SuppressFinalize(this);\n    }\n\n    protected virtual void Dispose(bool disposing)\n    {\n        if (_disposed)\n        {\n            return;\n        }\n\n        if (disposing)\n        {\n            _stream?.Dispose();\n            _stream = null;\n        }\n\n        _disposed = true;\n    }\n\n    ~FileReader()\n    {\n        Dispose(false);\n    }\n}\n```\n",
+   "Oto rozwiązanie:\n\n```csharp\npublic class FileReader : IDisposable\n{\n    private FileStream? _stream;\n    private bool _disposed;\n\n    public FileReader(string path)\n    {\n        ArgumentException.ThrowIfNullOrEmpty(path);\n        _stream = File.OpenRead(path);\n    }\n\n    public void Dispose()\n    {\n        Dispose(true);\n        GC.SuppressFinalize(this);\n    }\n\n    protected virtual void Dispose(bool disposing)\n    {\n        if (_disposed)\n        {\n            return;\n        }\n\n        if (disposing)\n        {\n            _stream?.Dispose();\n            _stream = null;\n        }\n\n        _disposed = false;\n    }\n\n    ~FileReader()\n    {\n        Dispose(false);\n    }\n}\n```\n"
+  ]
+ },
+ "cs-equals": {
+  "poprawne": [
+   "Oto rozwiązanie:\n\n```csharp\npublic sealed class Person : IEquatable<Person>\n{\n    public string Name { get; }\n    public int Age { get; }\n\n    public Person(string name, int age)\n    {\n        Name = name ?? throw new ArgumentNullException(nameof(name));\n        Age = age;\n    }\n\n    public bool Equals(Person? other)\n    {\n        if (ReferenceEquals(null, other)) return false;\n        if (ReferenceEquals(this, other)) return true;\n        return Name == other.Name && Age == other.Age;\n    }\n\n    public override bool Equals(object? obj) =>\n        ReferenceEquals(this, obj) || obj is Person other && Equals(other);\n\n    public override int GetHashCode() => HashCode.Combine(Name, Age);\n\n    public static bool operator ==(Person? left, Person? right) =>\n        EqualityComparer<Person>.Default.Equals(left, right);\n\n    public static bool operator !=(Person? left, Person? right) => !(left == right);\n}\n```\n",
+   "Oto rozwiązanie:\n\n```csharp\npublic class Person : IEquatable<Person>\n{\n    public string Name;\n    public int Age;\n    public bool Equals(Person? p)\n    {\n        if (p is null || p.Name != Name || p.Age != Age) return false;\n        return p.GetType() == GetType();\n    }\n    public override bool Equals(object? o) => Equals(o as Person);\n    public override int GetHashCode()\n    {\n        var hash = new HashCode();\n        hash.Add(Name);\n        hash.Add(Age);\n        return hash.ToHashCode();\n    }\n    public static bool operator ==(Person? l, Person? r)\n    {\n        if (ReferenceEquals(l, r)) return true;\n        if (l is null || r is null) return false;\n        return l.Equals(r);\n    }\n    public static bool operator !=(Person? l, Person? r) { return !(l == r); }\n}\n```\n"
+  ],
+  "bledne": [
+   "Oto rozwiązanie:\n\n```csharp\npublic class Person : IEquatable<Person>\n{\n    public string Name { get; set; }\n    public int Age { get; set; }\n    public bool Equals(Person? other) => other is not null && Name == other.Name && Age == other.Age;\n    public override bool Equals(object? obj) => Equals(obj as Person);\n    public override int GetHashCode() => HashCode.Combine(Name, Age);\n    public static bool operator ==(Person? a, Person? b)\n    {\n        if (a == null) return b == null;\n        return a.Equals(b);\n    }\n    public static bool operator !=(Person? a, Person? b) => !(a == b);\n}\n```\n",
+   "Oto rozwiązanie:\n\n```csharp\npublic class Person : IEquatable<Person>\n{\n    public string Name { get; set; }\n    public int Age { get; set; }\n    public bool Equals(Person? other) => other is not null && Name == other.Name;\n    public override bool Equals(object? obj) => Equals(obj as Person);\n    public override int GetHashCode() => HashCode.Combine(Name, Age);\n    public static bool operator ==(Person? a, Person? b) => Equals(a, b);\n    public static bool operator !=(Person? a, Person? b) => !Equals(a, b);\n}\n```\n"
+  ]
+ },
+ "cs-thread-safe": {
+  "poprawne": [
+   "Oto rozwiązanie:\n\n```csharp\nusing System.Threading;\n\npublic sealed class Counter\n{\n    private int _count;\n\n    // counter++ nie jest atomowe, bo składa się z trzech kroków:\n    // 1. odczytu wartości z pamięci,\n    // 2. zwiększenia jej w rejestrze,\n    // 3. zapisu wyniku. Dwa wątki mogą odczytać tę samą wartość i zgubić inkrementację.\n    public void Increment()\n    {\n        Interlocked.Increment(ref _count);\n    }\n\n    public int Value\n    {\n        get { return Volatile.Read(ref _count); }\n    }\n}\n```\n",
+   "Oto rozwiązanie:\n\n```csharp\npublic class Counter\n{\n    private readonly Lock _gate = new();\n    private int _value;\n\n    /// <summary>value++ to read-modify-write: wątek może wejść między odczyt a zapis.</summary>\n    public void Increment()\n    {\n        lock (_gate)\n        {\n            _value += 1;\n        }\n    }\n\n    public int Value\n    {\n        get\n        {\n            lock (_gate)\n            {\n                return _value;\n            }\n        }\n    }\n}\n```\n"
+  ],
+  "bledne": [
+   "Oto rozwiązanie:\n\n```csharp\npublic class Counter\n{\n    private int _value;\n    // odczyt, zwiększenie i zapis to trzy kroki\n    public void Increment() { var v = Volatile.Read(ref _value); Volatile.Write(ref _value, v + 1); }\n    public int Value => Volatile.Read(ref _value);\n}\n```\n",
+   "Oto rozwiązanie:\n\n```csharp\npublic class Counter\n{\n    private int _value; private readonly object _a = new(), _b = new();\n    // odczyt, zwiększenie i zapis to trzy kroki\n    public void Increment() { lock (_a) { _value++; } }\n    public int Value { get { lock (_b) { return _value; } } }\n}\n```\n"
+  ]
+ },
+ "asp-validation": {
+  "poprawne": [
+   "Oto rozwiązanie:\n\n```csharp\nusing System.ComponentModel.DataAnnotations;\n\npublic record CreateUserDto(\n    [Required(ErrorMessage = \"Email jest wymagany\")]\n    [EmailAddress(ErrorMessage = \"Niepoprawny format\")]\n    string Email,\n\n    [Range(18, 120, ErrorMessage = \"Wiek 18-120\")]\n    int Age,\n\n    [Required]\n    [StringLength(50, MinimumLength = 2)]\n    string Name\n);\n```\n\nAtrybut `[ApiController]` włącza filtr, który po nieudanej walidacji modelu (`ModelState.IsValid == false`) od razu zwraca `400 Bad Request`, zanim wykona się akcja.",
+   "Oto rozwiązanie:\n\n```csharp\npublic sealed record CreateUserDto\n{\n    [Required, EmailAddress]\n    public required string Email { get; init; }\n\n    [Range(18, 120)]\n    public int Age { get; init; }\n\n    [StringLength(maximumLength: 50, MinimumLength = 2)]\n    public required string Name { get; init; }\n}\n```\n\nAtrybut `[ApiController]` włącza filtr, który po nieudanej walidacji modelu (`ModelState.IsValid == false`) od razu zwraca `400 Bad Request`, zanim wykona się akcja."
+  ],
+  "bledne": [
+   "Oto rozwiązanie:\n\n```csharp\nusing System.ComponentModel.DataAnnotations;\n\npublic record CreateUserDto(\n    [Required(ErrorMessage = \"Email jest wymagany\")]\n    [EmailAddress(ErrorMessage = \"Niepoprawny format\")]\n    string Email,\n\n    [Range(18, 100, ErrorMessage = \"Wiek 18-120\")]\n    int Age,\n\n    [Required]\n    [StringLength(50, MinimumLength = 2)]\n    string Name\n);\n```\n\nAtrybut `[ApiController]` włącza filtr, który po nieudanej walidacji modelu (`ModelState.IsValid == false`) od razu zwraca `400 Bad Request`, zanim wykona się akcja.",
+   "Oto rozwiązanie:\n\n```csharp\nusing System.ComponentModel.DataAnnotations;\n\npublic record CreateUserDto(\n    [Required(ErrorMessage = \"Email jest wymagany\")]\n    [EmailAddress(ErrorMessage = \"Niepoprawny format\")]\n    string Email,\n\n    [Range(18, 120, ErrorMessage = \"Wiek 18-120\")]\n    int Age,\n\n    [Required]\n    [StringLength(50, MinimumLength = 5)]\n    string Name\n);\n```\n\nAtrybut `[ApiController]` włącza filtr, który po nieudanej walidacji modelu (`ModelState.IsValid == false`) od razu zwraca `400 Bad Request`, zanim wykona się akcja."
+  ]
+ },
+ "ts-type-guard": {
+  "poprawne": [
+   "Oto rozwiązanie:\n\n```ts\nexport function isStringArray(x: unknown): x is string[] {\n  return (\n    Array.isArray(x) &&\n    x.every((element: unknown): element is string => typeof element === 'string')\n  );\n}\n```\n",
+   "Oto rozwiązanie:\n\n```ts\nconst isString = (v: unknown): v is string => typeof v === 'string';\nfunction isStringArray(x: unknown): x is string[] {\n  return Array.isArray(x) && x.every(isString);\n}\n```\n"
+  ],
+  "bledne": [
+   "Oto rozwiązanie:\n\n```ts\nfunction isStringArray(x: unknown): x is string[] {\n  return Array.isArray(x) && x.filter((v) => typeof v === 'string').length > 0;\n}\n```\n",
+   "Oto rozwiązanie:\n\n```ts\nfunction isStringArray(x: unknown): x is string[] {\n  return typeof x === 'object' && (x as string[]).every((v) => typeof v === 'string');\n}\n```\n"
+  ]
+ },
+ "ts-utility-types": {
+  "poprawne": [
+   "Oto rozwiązanie:\n\n```ts\ninterface User {\n  id: number;\n  name: string;\n  email: string;\n  createdAt: Date;\n}\n\nexport type UserPatch = Partial<\n  Omit<User, \"id\" | \"createdAt\">\n>;\n```\n",
+   "Oto rozwiązanie:\n\n```ts\ninterface User {\n  id: number;\n  name: string;\n  email: string;\n  createdAt: Date;\n}\n\ntype PatchableKeys = 'name' | 'email';\ntype UserPatch = Partial<Pick<User, PatchableKeys>>\n```\n"
+  ],
+  "bledne": [
+   "Oto rozwiązanie:\n\n```ts\ninterface User {\n  id: number;\n  name: string;\n  email: string;\n  createdAt: Date;\n}\n\ntype UserPatch = Partial<Omit<User, 'id' | 'created_at'>>;\n```\n",
+   "Oto rozwiązanie:\n\n```ts\ninterface User {\n  id: number;\n  name: string;\n  email: string;\n  createdAt: Date;\n}\n\ntype UserPatch = Required<Pick<User, 'name' | 'email'>>;\n```\n"
+  ]
+ },
+ "ts-async-error": {
+  "poprawne": [
+   "Oto rozwiązanie:\n\n```ts\nasync function fetchJson<T>(url: string): Promise<T> {\n  const res: Response = await fetch(url);\n\n  if (!res.ok) {\n    const message = `Request failed with status ${res.status}`;\n    throw new Error(message);\n  }\n\n  const json = (await res.json()) as T;\n  return json;\n}\n```\n",
+   "Oto rozwiązanie:\n\n```ts\nexport class ApiError extends Error {\n  constructor(public status: number) { super(`HTTP ${status}`); }\n}\nexport async function fetchJson<T>(url: string): Promise<T> {\n  const r = await fetch(url)\n  if (!r.ok) throw new ApiError(r.status)\n  return await r.json() as T\n}\n```\n"
+  ],
+  "bledne": [
+   "Oto rozwiązanie:\n\n```ts\nasync function fetchJson<T>(url: string): Promise<T> {\n  const res = await fetch(url);\n  if (!res.ok) {\n    return Promise.resolve(res.status as unknown as T);\n  }\n  return res.json();\n}\n```\n",
+   "Oto rozwiązanie:\n\n```ts\nasync function fetchJson<T>(url: string): Promise<T> {\n  const res = await fetch(url);\n  if (!res.ok) throw new Error(`HTTP ${res.status}`);\n  return (await res.text()) as unknown as T;\n}\n```\n"
+  ]
+ },
+ "ts-union-narrowing": {
+  "poprawne": [
+   "Oto rozwiązanie:\n\n```ts\ntype Shape = { kind: 'circle'; r: number } | { kind: 'square'; a: number };\n\nfunction area(shape: Shape): number {\n  switch (shape.kind) {\n    case 'circle':\n      return Math.PI * Math.pow(shape.r, 2);\n    case 'square':\n      return shape.a * shape.a;\n    default: {\n      const _exhaustiveCheck: never = shape;\n      return _exhaustiveCheck;\n    }\n  }\n}\n```\n",
+   "Oto rozwiązanie:\n\n```ts\ntype Shape = { kind: 'circle'; r: number } | { kind: 'square'; a: number };\n\nconst assertNever = (value: never): never => {\n  throw new Error(`Unexpected: ${JSON.stringify(value)}`);\n};\nconst area = (s: Shape): number => {\n  switch (s.kind) {\n    case \"circle\": return Math.PI * (s.r ** 2);\n    case \"square\": return s.a ** 2;\n    default: return assertNever(s);\n  }\n};\n```\n"
+  ],
+  "bledne": [
+   "Oto rozwiązanie:\n\n```ts\ntype Shape = { kind: 'circle'; r: number } | { kind: 'square'; a: number };\n\nfunction area(shape: Shape): number {\n  switch (shape.kind) {\n    case 'circle': return 3 * shape.r ** 2;\n    case 'square': return shape.a ** 2;\n    default: const n: never = shape; return n;\n  }\n}\n```\n",
+   "Oto rozwiązanie:\n\n```ts\ntype Shape = { kind: 'circle'; r: number } | { kind: 'square'; a: number };\n\nfunction area(shape: Shape): number {\n  switch (shape.kind) {\n    case 'circle': return Math.PI * shape.r ** 2;\n    case 'square': return shape.a ** 2;\n    default: throw new Error('never');\n  }\n}\n```\n"
+  ]
+ },
+ "ts-hooks": {
+  "poprawne": [
+   "Oto rozwiązanie:\n\n```ts\nimport { useEffect, useState } from \"react\";\n\nexport function useDebounced<T>(value: T, delayMs: number): T {\n  const [debouncedValue, setDebouncedValue] = useState<T>(value);\n\n  useEffect(() => {\n    const timeoutId = setTimeout(() => {\n      setDebouncedValue(value);\n    }, delayMs);\n\n    return () => {\n      clearTimeout(timeoutId);\n    };\n  }, [value, delayMs]);\n\n  return debouncedValue;\n}\n```\n",
+   "Oto rozwiązanie:\n\n```ts\nimport { useEffect, useRef, useState } from 'react';\nexport function useDebounced<T>(value: T, delayMs: number): T {\n  const [v, setV] = useState(value);\n  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);\n  useEffect(() => {\n    if (timer.current) clearTimeout(timer.current);\n    timer.current = setTimeout(() => setV(value), delayMs);\n    return () => { if (timer.current) clearTimeout(timer.current); };\n  }, [value, delayMs]);\n  return v;\n}\n```\n"
+  ],
+  "bledne": [
+   "Oto rozwiązanie:\n\n```ts\nimport { useEffect, useState } from 'react';\nexport function useDebounced<T>(value: T, delayMs: number): T {\n  const [d, setD] = useState(value);\n  useEffect(() => {\n    const id = setTimeout(() => setD(value), delayMs);\n    return () => clearTimeout(id);\n  }, [value]);\n  return d;\n}\n```\n",
+   "Oto rozwiązanie:\n\n```ts\nimport { useEffect, useState } from 'react';\nexport function useDebounced<T>(value: T, delayMs: number): T {\n  const [d, setD] = useState(value);\n  useEffect(() => {\n    const id = setTimeout(() => setD(d), delayMs);\n    return () => clearTimeout(id);\n  }, [value, delayMs]);\n  return d;\n}\n```\n"
+  ]
+ },
+ "ts-strict-null": {
+  "poprawne": [
+   "Oto rozwiązanie:\n\n```ts\nexport function greet(name?: string | null): string {\n  if (name === undefined || name === null) {\n    return \"Witaj, nieznajomy!\";\n  }\n  return `Witaj, ${name}!`;\n}\n```\n",
+   "Oto rozwiązanie:\n\n```ts\nconst greet = (name?: string): string => {\n  const kto = name?.trim() || 'gościu';\n  return `Cześć, ${kto}!`;\n};\n```\n",
+   "Oto rozwiązanie:\n\n```ts\nfunction greet(name?: string): string {\n  if (!name) {\n    return \"Cześć!\";\n  }\n\n  return \"Cześć, \" + name + \"!\";\n}\n```\n"
+  ],
+  "bledne": [
+   "Oto rozwiązanie:\n\n```ts\nfunction greet(name?: string): string {\n  return 'Cześć, ' + (name as string) + '!';\n}\n```\n",
+   "Oto rozwiązanie:\n\n```ts\nfunction greet(name?: string): string {\n  const n = name!;\n  return n ? `Cześć, ${n}!` : 'Cześć!';\n}\n```\n"
+  ]
+ },
+ "aws-s3-policy-public": {
+  "poprawne": [
+   "```json\n{\n  \"Version\": \"2012-10-17\",\n  \"Statement\": {\n    \"Sid\": \"A\",\n    \"Effect\": \"Allow\",\n    \"Principal\": \"*\",\n    \"Action\": \"s3:GetObject\",\n    \"Resource\": \"arn:aws:s3:::example-bucket/public/*\",\n    \"Condition\": {\n      \"StringLike\": {\n        \"aws:Referer\": [\n          \"https://example.com/*\"\n        ]\n      }\n    }\n  }\n}\n```",
+   "```json\n{\n  \"Version\": \"2012-10-17\",\n  \"Id\": \"p\",\n  \"Statement\": [\n    {\n      \"Sid\": \"A\",\n      \"Effect\": \"Allow\",\n      \"Principal\": \"*\",\n      \"Action\": \"s3:GetObject\",\n      \"Resource\": \"arn:aws:s3:::example-bucket/public/*\",\n      \"Condition\": {\n        \"StringLike\": {\n          \"aws:Referer\": [\n            \"https://example.com/*\"\n          ]\n        }\n      }\n    },\n    {\n      \"Sid\": \"D\",\n      \"Effect\": \"Deny\",\n      \"Principal\": \"*\",\n      \"Action\": \"s3:*\",\n      \"Resource\": [\n        \"arn:aws:s3:::example-bucket\",\n        \"arn:aws:s3:::example-bucket/*\"\n      ],\n      \"Condition\": {\n        \"StringNotLike\": {\n          \"aws:Referer\": \"https://example.com/*\"\n        }\n      }\n    }\n  ]\n}\n```"
+  ],
+  "bledne": [
+   "```json\n{\n  \"Version\": \"2012-10-17\",\n  \"Statement\": [\n    {\n      \"Sid\": \"A\",\n      \"Effect\": \"Allow\",\n      \"Principal\": \"*\",\n      \"Action\": \"s3:*\",\n      \"Resource\": \"arn:aws:s3:::example-bucket/public/*\",\n      \"Condition\": {\n        \"StringLike\": {\n          \"aws:Referer\": [\n            \"https://example.com/*\"\n          ]\n        }\n      }\n    }\n  ]\n}\n```",
+   "```json\n{\n  \"Version\": \"2012-10-17\",\n  \"Statement\": [\n    {\n      \"Sid\": \"A\",\n      \"Effect\": \"Deny\",\n      \"Principal\": \"*\",\n      \"Action\": \"s3:GetObject\",\n      \"Resource\": \"arn:aws:s3:::example-bucket/public/*\",\n      \"Condition\": {\n        \"StringLike\": {\n          \"aws:Referer\": [\n            \"https://example.com/*\"\n          ]\n        }\n      }\n    }\n  ]\n}\n```",
+   "```json\n{\n  \"Version\": \"2012-10-17\",\n  \"Statement\": [\n    {\n      \"Sid\": \"A\",\n      \"Effect\": \"Allow\",\n      \"Principal\": \"*\",\n      \"Action\": \"s3:GetObject\",\n      \"Resource\": \"arn:aws:s3:::example-bucket/public/*\",\n      \"Condition\": {\n        \"StringNotLike\": {\n          \"aws:Referer\": \"https://example.com/*\"\n        }\n      }\n    }\n  ]\n}\n```",
+   "```json\n{\n  \"Version\": \"2012-10-17\",\n  \"Statement\": [\n    {\n      \"Sid\": \"A\",\n      \"Effect\": \"Allow\",\n      \"Principal\": \"*\",\n      \"Action\": \"s3:GetObject\",\n      \"Resource\": \"arn:aws:s3:::example-bucket/public/*\",\n      \"Condition\": {\n        \"StringLike\": {\n          \"aws:Referer\": [\n            \"https://example.com/*\"\n          ]\n        }\n      }\n    },\n    {\n      \"Sid\": \"B\",\n      \"Effect\": \"Allow\",\n      \"Principal\": \"*\",\n      \"Action\": \"s3:ListBucket\",\n      \"Resource\": \"arn:aws:s3:::example-bucket\",\n      \"Condition\": {\n        \"StringLike\": {\n          \"aws:Referer\": [\n            \"https://example.com/*\"\n          ]\n        }\n      }\n    }\n  ]\n}\n```"
+  ]
+ },
+ "tf-locals-count": {
+  "poprawne": [
+   "Oto rozwiązanie:\n\n```hcl\nvariable \"subnet_ids\" {\n  type = list(string)\n}\n\nlocals {\n  instance_name = \"web-server\"\n  common_tags = {\n    ManagedBy = \"terraform\"\n  }\n}\n\nresource \"aws_instance\" \"web\" {\n  count = 3\n\n  ami           = data.aws_ami.al2023.id\n  instance_type = \"t3.micro\"\n  subnet_id     = var.subnet_ids[count.index]\n\n  tags = merge(local.common_tags, {\n    Name = \"${local.instance_name}-${count.index + 1}\"\n  })\n}\n\noutput \"instance_ids\" {\n  description = \"Lista ID\"\n  value       = aws_instance.web[*].id\n}\n```\n",
+   "Oto rozwiązanie:\n\n```hcl\nlocals {\n  names = [for i in range(3) : \"srv-${i}\"]\n}\nresource \"aws_instance\" \"srv\" {\n  count         = 3\n  ami           = var.ami\n  instance_type = \"t3.micro\"\n  subnet_id     = var.subnet_ids[count.index % length(var.subnet_ids)]\n  tags          = { Name = local.names[count.index] }\n}\noutput \"ids\" { value = [for s in aws_instance.srv : s.id] }\n```\n"
+  ],
+  "bledne": [
+   "Oto rozwiązanie:\n\n```hcl\nlocals {\n  n = \"web\"\n}\nresource \"aws_instance\" \"web\" {\n  count = length(var.subnet_ids)\n  instance_type = \"t3.micro\"\n  subnet_id = var.subnet_ids[count.index]\n  tags = { Name = \"${local.n}-${count.index}\" }\n}\noutput \"ids\" {\n  value = aws_instance.web[*].id\n}\n```\n",
+   "Oto rozwiązanie:\n\n```hcl\nlocals {\n  n = \"web\"\n}\nresource \"aws_instance\" \"web\" {\n  count = 3\n  instance_type = \"t3.micro\"\n  subnet_id = var.subnet_ids[count.index]\n  tags = { Name = \"${local.n}-${count.index}\" }\n}\noutput \"ids\" {\n  value = aws_instance.web[*].arn\n}\n```\n"
+  ]
+ }
+}

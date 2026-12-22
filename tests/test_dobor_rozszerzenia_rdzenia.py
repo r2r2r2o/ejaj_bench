@@ -144,6 +144,14 @@ def test_rule_six_adds_fifth_level_for_every_group_after_the_fourth() -> None:
     assert wybierz(pula, set(), 3, 6)["Liczby"] == ["aws", "narzedzia", "msbuild"]
 
 
+def test_rule_seven_takes_every_code_kind_but_no_text_or_sql() -> None:
+    rodzaje = ("code", "c", "cpp", "cs", "ts", "tf", "json")
+    pula = [_wiersz(f"{r}-0", "dowolna", r) for r in rodzaje]
+    pula += [_wiersz("sql-0", "sqlite", "sql"), _wiersz("java-0", "java", "java"), _wiersz("t-0", "dowolna")]
+    assert wybierz(pula, set(), 2, 7)["Wykonanie"] == _po_sha([f"{r}-0" for r in rodzaje])
+    assert wybierz(pula, set(), 2, 6)["Wykonanie"] == ["code-0"]
+
+
 def test_replay_keeps_sources_and_excludes_previous_cards_and_pilot(tmp_path, monkeypatch, capsys) -> None:
     old_source = tmp_path / "old-bench.json", tmp_path / "old-runspec.json"
     new_source = tmp_path / "new-bench.json", tmp_path / "new-runspec.json"

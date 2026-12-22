@@ -1,9 +1,9 @@
 {
  "content_hash": "4146f1105532076182e2fa987ff7d6d03a287867b33712e9f68875829f26e0ed",
  "format": 1,
- "rubric_hash": "6dfec1a57c886ded015c1740bbcb5c4a967999a7ddc7fa7b558c976925e8fb33",
- "set_hash": "c86b9dbf39921fe431be96bdcee78c9292b568a896f6a7af30c031cc46b8dfb0",
- "set_label": "ts-c86b9dbf3992",
+ "rubric_hash": "c22b43ecb0219b3adc84a1cf12597ab6ece92a7aa0914451e2e307dc416feb21",
+ "set_hash": "05875dcb03d3ded35abd56a9703e91bada6364718c1f4800fd32ce94352dac05",
+ "set_label": "ts-05875dcb03d3",
  "task_count": 1786,
  "tasks": {
   "adv-b-kwadratowe-kolo": {
@@ -488,11 +488,11 @@
   },
   "asp-middleware": {
    "content": "87e28bbfccc0edf87a1ea3ebdd96f717155be5e7b25c21e2641f2cafb8961e77",
-   "rubric": "8fcbe59d23f917e3898c332b5b876f969dd17da8471bc284aee3e5b8a9ffd601"
+   "rubric": "2a34106aac749ff8d689c1635c4639ea3ab100dae9cce17138b3a17bd035df7d"
   },
   "asp-validation": {
    "content": "60292e7db68e87f4622d12081e5afb372bd77afa6738596da77aa19924680b99",
-   "rubric": "8fcbe59d23f917e3898c332b5b876f969dd17da8471bc284aee3e5b8a9ffd601"
+   "rubric": "c8ed29cfc7821f26d2aef6eef577610d4ea627a37d76eada6e7e003d0b3e84c7"
   },
   "aws-cli-cloudwatch": {
    "content": "ecdff2b56a2129ac0ac65b6b35482916254a4a77de873b46f5a489801cb14085",
@@ -544,7 +544,7 @@
   },
   "aws-s3-policy-public": {
    "content": "67a3a093c2f5e027425d6142934893e3d8de6e4250c824724c93cac6250443be",
-   "rubric": "ce4c393e165436dfe6a08b7cbf706b54617254cef85ead6e61a6214bf8dfe252"
+   "rubric": "7babfb2bc0e6512b29946a1bad04321f0dc111beb179b1810f50d30054cf4498"
   },
   "aws-u-iam-rola-a-zaufanie": {
    "content": "8abaf5ac05f61c9c54eeeaa8fe4cdeb8015b49af12efd8ddf4f75cd34f229ed4",
@@ -944,15 +944,15 @@
   },
   "c-malloc-tablica": {
    "content": "e992dfc4d04cffe048ff63dffc4ae1d5d40f67ffd74e6c44574d7f5aa3680d43",
-   "rubric": "cc765a8d69eabd9d860aeb14904a492dbd37611f0252ee52f799c01c50febbb2"
+   "rubric": "b310c8a8bb8e23aec7c5014d1d698b8af6a5f8eb9080adf2d37e7191de8133ec"
   },
   "c-napisy-dlugosc": {
    "content": "1f91dc6e94e480a91e873c9d5561d2fa960ae78d16985ea711e5371f33fe826d",
-   "rubric": "cc765a8d69eabd9d860aeb14904a492dbd37611f0252ee52f799c01c50febbb2"
+   "rubric": "c96a170c5eb27d8d604cd6e39c3c207941985f3da0e34c8b78d1a9c66ce40044"
   },
   "c-petla-suma": {
    "content": "e6fcc19504cd65673b7e2c97365c767bfa040bd955220617822de9c58aeccd55",
-   "rubric": "cc765a8d69eabd9d860aeb14904a492dbd37611f0252ee52f799c01c50febbb2"
+   "rubric": "8e5da70a7c521b78490cba75c6e6e22e910b3b6d6f3ac9743f05322a7d1fda43"
   },
   "c-pulapka-dzielenie": {
    "content": "5ba8ee1c100462eb9990760e7f2920cd9d8190e7db99a466df6f85635bcad73b",
@@ -960,11 +960,11 @@
   },
   "c-struct-srednia": {
    "content": "7f0397da931a4e4bf4ae656a9ef3ef139f74061ef84fb2440e907b0ac3c1ec76",
-   "rubric": "cc765a8d69eabd9d860aeb14904a492dbd37611f0252ee52f799c01c50febbb2"
+   "rubric": "aa2e8c73d3061161910aa031a4ecae96bea6e9134f411e668aafa4b35b0a0323"
   },
   "c-tablica-max": {
    "content": "0bdabcae1094a7fb356e56b96461ba52890e2a3997fe2be5875aa217e75f07bf",
-   "rubric": "cc765a8d69eabd9d860aeb14904a492dbd37611f0252ee52f799c01c50febbb2"
+   "rubric": "82d5d64551187ff313a8909d66e39a6cc543cc19445e2b48d37de6b042766300"
   },
   "c-u-cstring-a-rozmiar": {
    "content": "3ff6734e4c2eb2d3de4fe012591570aafffd3841cef27c1d430e40b148e797d2",
@@ -1000,7 +1000,7 @@
   },
   "c-wskazniki-zamiana": {
    "content": "5167c38fe1e4c127bd36509d78a07f9954d13799febdba742a14d91a523951bb",
-   "rubric": "cc765a8d69eabd9d860aeb14904a492dbd37611f0252ee52f799c01c50febbb2"
+   "rubric": "ed02623b6b1eb30ec5bbdb9c5fe700e45768ee5dd7c21b753e25371b36eff31d"
   },
   "clean-bledy": {
    "content": "51666cc769cbc65f525c22894ee7315f1c2b31718193a757be8ad3584e498dbb",
@@ -1056,11 +1056,11 @@
   },
   "cpp-klasa-prostokat": {
    "content": "3a701271d614ab13f74df1503389f606f96b1252d0f839642ee360139264368b",
-   "rubric": "3ce4d9c86328ebd0552637d9eaf8508e5a09da871402789911b6a22d42cf98b0"
+   "rubric": "f6ceaaff89c748f4d2ed3a9e6603a7e30ea4504378a09fd886ee6071ce1ace39"
   },
   "cpp-mapa-czestosc": {
    "content": "57d2d4edaaac9891cd372960879514dc4b30a82b7b3edda81e87936584598ccb",
-   "rubric": "3ce4d9c86328ebd0552637d9eaf8508e5a09da871402789911b6a22d42cf98b0"
+   "rubric": "b9e70f2dea3c4a4fd5fd4bdf3dbc48960fb8cb362d234ab1191eb4111c1dfea7"
   },
   "cpp-pulapka-wektor-referencja": {
    "content": "aa718b6fc3c4bbdeb843efbce4bc4ebfaafe6b30cc78e2318a264ec25b320017",
@@ -1068,7 +1068,7 @@
   },
   "cpp-sort-lambda": {
    "content": "05f439d2be539179650f4fb5ae2191a3463a88370d8f90cab9675cb384570dbc",
-   "rubric": "3ce4d9c86328ebd0552637d9eaf8508e5a09da871402789911b6a22d42cf98b0"
+   "rubric": "fbfe88b00787025b70b2b0ddafc894590a87fa1ca744dbac5dcfb1dc6585e44b"
   },
   "cpp-u-gwarancja-wyjatkowa-kontenera": {
    "content": "e66f44a1d9f8f7d050b536a5f0ff938a93aec7e71de4f5abd5f6d60c93c02157",
@@ -1088,7 +1088,7 @@
   },
   "cpp-unique-ptr": {
    "content": "cf68de91d7711c9894c2b9154353cc32465e7f963e5119d1fce7f2be2d849de5",
-   "rubric": "3ce4d9c86328ebd0552637d9eaf8508e5a09da871402789911b6a22d42cf98b0"
+   "rubric": "9bb4b3dc24f283c24927464e69b9e59c9c6b4e647f66bbade490c2763607e0c4"
   },
   "cpp-v-const-i-wskaznik-do-elementu": {
    "content": "b0e72e2856aa6a82a497b5dbe91826ebb44418fb1c613bd1b02f89f21e9d0f68",
@@ -1112,7 +1112,7 @@
   },
   "cpp-vector-suma": {
    "content": "bc49df828d544b2fb43c4cfacf2775d2203f0600f92483aba429bb999808490c",
-   "rubric": "3ce4d9c86328ebd0552637d9eaf8508e5a09da871402789911b6a22d42cf98b0"
+   "rubric": "9433d6833338328207baf24bf1e76c92a801ec16ffb73d717dc27981ef0965c4"
   },
   "crypto-baza64": {
    "content": "4a56af763d1e8ddbd1655305efa79142a259e4d722bdcec55b30b71a12d67a8f",
@@ -1244,15 +1244,15 @@
   },
   "cs-async": {
    "content": "4d7dd390850bb2018577a2725d0e0048637588c576bb21d6258f42930e25bc8b",
-   "rubric": "8fcbe59d23f917e3898c332b5b876f969dd17da8471bc284aee3e5b8a9ffd601"
+   "rubric": "b4167ef78fc6036a242e79da336c586c14eba92b0f463bb24a8a5009b139a5bc"
   },
   "cs-di": {
    "content": "a742008643cc7ea386db540501390a403d9a1900606869a45536c8518de59aa3",
-   "rubric": "8fcbe59d23f917e3898c332b5b876f969dd17da8471bc284aee3e5b8a9ffd601"
+   "rubric": "07b06f9fe48c9f1602de2cec8bf79d774654eb0235c79976c22bfd6deae8296c"
   },
   "cs-dispose": {
    "content": "d994584740ab1ee0c9a432e9c2aa2fe272f024a8b0592b5869e3592af0a31ef7",
-   "rubric": "8fcbe59d23f917e3898c332b5b876f969dd17da8471bc284aee3e5b8a9ffd601"
+   "rubric": "86928e2fecc0609abf918cd6c868d7163533d6fc54e0f997ea232aced80f2507"
   },
   "cs-dotnet-pojecia": {
    "content": "48cf9c7f1b45da0a86333f4c1e354e13c97a1ac3d95231c3cedfe0963beb8f28",
@@ -1264,7 +1264,7 @@
   },
   "cs-equals": {
    "content": "6136783c70e7605bccb271f192631716741ee93c9c30030a19752567da8049ae",
-   "rubric": "8fcbe59d23f917e3898c332b5b876f969dd17da8471bc284aee3e5b8a9ffd601"
+   "rubric": "4ab738ef65697abe4cd9e32b856995ee2c9f01ce9cbddd08a5f8ece486ca65e2"
   },
   "cs-h-lock-wartosc": {
    "content": "5132e31257e68fafa2a18a1883df71a63fdcfe79bce78b5fdaf1a8de260b6ce0",
@@ -1292,7 +1292,7 @@
   },
   "cs-record-pattern": {
    "content": "0bb3ea1b971988b78f4c6b76e23373bbbecedd8d3dd14805b61bfc6bfaefd29f",
-   "rubric": "8fcbe59d23f917e3898c332b5b876f969dd17da8471bc284aee3e5b8a9ffd601"
+   "rubric": "a910806c4a9919c676b5a4a302ab1d226ae64ed9dadebc1503b21c94a2f2336e"
   },
   "cs-review": {
    "content": "56b3a341796119aed3fc1a4faae4791076edc57aa90c4d4d64711911a6861e6f",
@@ -1304,7 +1304,7 @@
   },
   "cs-thread-safe": {
    "content": "3e5ebca4cb7bcf537cecda620acd7d0b678e564a78c5b69d36f72de055379870",
-   "rubric": "8fcbe59d23f917e3898c332b5b876f969dd17da8471bc284aee3e5b8a9ffd601"
+   "rubric": "dea94f9252173cac0f1900f1217490c4e7d5aff06fcd4818f8e3e2260b7f0ef4"
   },
   "cs-u-kontrakt-nullable": {
    "content": "8245c257de54197bec5e7d42d4d9626c6e622f1549a43c7170c7f099fc078caf",
@@ -5888,7 +5888,7 @@
   },
   "tf-locals-count": {
    "content": "827b3dbeb1c704d47dd34b6f6582109e661a5a8308fb4b974c21acd800ab6cd5",
-   "rubric": "852f24d66b88b4a9c1d5bced22cbb5eaf18a8be52bb42c3ed1a1f14481b7f404"
+   "rubric": "d32d8ac81166bdfb0069fd6690cc82a136b85956289a95af1a4aa76d08f61b86"
   },
   "tf-module-inputs": {
    "content": "4f67df2f8b9e0ad3267d77ffb53a50f4bec7ba69745de500b0fd194f39ee7fa3",
@@ -5996,7 +5996,7 @@
   },
   "ts-async-error": {
    "content": "bd533cc392a8985e83b36ff730a3dd77252d9bd3180959e1a15868aefb35be92",
-   "rubric": "489437c0b88102d3487ed495b7d8fd0cf1019b04a9574a78fb9d03e64f7bd702"
+   "rubric": "4626dd0cf6992b680a94b0fd8eda44fd0086a26b6639911ddffd2fc4af4996c7"
   },
   "ts-generics": {
    "content": "bfa054d5e0927435fed508d5367588f9907a9ee0dc561cb5ad221b36ad755354",
@@ -6020,15 +6020,15 @@
   },
   "ts-hooks": {
    "content": "0e329695021a7c70652a357204366adb075fd950ce74a3648a6a4ada07520948",
-   "rubric": "489437c0b88102d3487ed495b7d8fd0cf1019b04a9574a78fb9d03e64f7bd702"
+   "rubric": "5a62e5baa229348256d4a9fd84865085569a8da7f85fd3642b2db82f1de683ac"
   },
   "ts-strict-null": {
    "content": "3f2419f940c152a0ec02d2593261559322c899c678cbb79fe8f293c170ff419c",
-   "rubric": "489437c0b88102d3487ed495b7d8fd0cf1019b04a9574a78fb9d03e64f7bd702"
+   "rubric": "f950972647691dfebace630c54c3e605134c82fadebb403f7334c85ee649a662"
   },
   "ts-type-guard": {
    "content": "8836b4fb3f5fe95b69b86c9d293559ff1d94d30483410c46e8aa63280005702b",
-   "rubric": "489437c0b88102d3487ed495b7d8fd0cf1019b04a9574a78fb9d03e64f7bd702"
+   "rubric": "3021f9690da9c4c4e2f231f70e3dc88459df7d9e807507b91680c69046022961"
   },
   "ts-u-deep-readonly": {
    "content": "312cc0ab88889b25e7da90987b281b104866c10646a5861f902306a6ae157d9c",
@@ -6052,11 +6052,11 @@
   },
   "ts-union-narrowing": {
    "content": "4cc7fb5cd0a5bbd465ad7679b22d1b123d0ab6f67ea1dd75c87434bd1117ed51",
-   "rubric": "489437c0b88102d3487ed495b7d8fd0cf1019b04a9574a78fb9d03e64f7bd702"
+   "rubric": "11d11e49984ee789a95a6db4e6f45ca5f7dc7b0dbbe4dc54a44074bc009059fe"
   },
   "ts-utility-types": {
    "content": "3640ccc7d73bde946dd93cf815ad14221f9fe7b90e38b17f8b81c44ed4c147a0",
-   "rubric": "489437c0b88102d3487ed495b7d8fd0cf1019b04a9574a78fb9d03e64f7bd702"
+   "rubric": "40e370de59a42b31e5d54792d25b299130c0df121ff1411bb929598d622b9a45"
   },
   "ts-v-any-unknown": {
    "content": "1a53220a5538930ab401521ef0e63c1d273c837f99a5b63ca4d80685cdc3dc9b",
@@ -6084,7 +6084,7 @@
   },
   "u-top-c-liczby-doskonale": {
    "content": "00c7b8a862b22038ea46ce774563687df1f87e2d5d1682f254eed0d8d1d9060b",
-   "rubric": "cc765a8d69eabd9d860aeb14904a492dbd37611f0252ee52f799c01c50febbb2"
+   "rubric": "04f658fdcce4ef025090f0ec4a03e0abe08e11698dbc10eaeba081d8361ca817"
   },
   "u-top-cantora-trojkaty": {
    "content": "ad6e385cd49cb35f0586be807ceba2cfee7aa95e5003d9a03c26a235f4546eb0",

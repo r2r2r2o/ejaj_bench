@@ -14,6 +14,7 @@ public sealed class Counter
 {
     private int _value;
     private readonly object _lock = new();
+    // counter++ to odczyt, zwiększenie i zapis: trzy osobne kroki.
     public void Increment() { lock (_lock) { _value++; } }
     public int Value { get { lock (_lock) { return _value; } } }
 }
