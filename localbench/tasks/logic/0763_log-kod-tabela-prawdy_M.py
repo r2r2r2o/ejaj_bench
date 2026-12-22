@@ -32,14 +32,31 @@ _T: list[Task] = [
                  "Format zwracany: lista krotek `(bool, bool, bool)`. Zwróć kod w ```python."),
          max_tokens=900, kind="code",
          test_code="""
+def _table(tokens):
+    # Polecenie nie ustala, czy ONP jest listą tokenów, czy napisem ze spacjami.
+    try:
+        return truth_table(list(tokens))
+    except Exception:
+        return truth_table(' '.join(tokens))
+
 def _test():
-    rows = truth_table(['a', 'b', 'and'])
+    rows = _table(['a', 'b', 'and'])
     assert len(rows) == 4, rows
     assert all(isinstance(row, tuple) and len(row) == 3 and all(type(x) is bool for x in row) for row in rows), rows
     assert sorted(rows) == [(False, False, False), (False, True, False), (True, False, False), (True, True, True)], rows
-    rows2 = truth_table(['a', 'not', 'b', 'or'])
+    rows2 = _table(['a', 'not', 'b', 'or'])
     assert len(rows2) == 4 and all(isinstance(row, tuple) and len(row) == 3 and all(type(x) is bool for x in row) for row in rows2), rows2
     assert sorted(rows2) == [(False, False, True), (False, True, True), (True, False, False), (True, True, True)], rows2
+    cases = (
+        ('a b or not', lambda a, b: not (a or b)),
+        ('a b not and', lambda a, b: a and not b),
+        ('a b and not a b or and', lambda a, b: a != b),
+        ('b', lambda a, b: b),
+    )
+    for expr, formula in cases:
+        rows3 = _table(expr.split())
+        assert sorted(rows3) == [(a, b, formula(a, b)) for a in (False, True) for b in (False, True)], (expr, rows3)
+        assert all(type(x) is bool for row in rows3 for x in row), rows3
     print('PASS')
 
 _test()

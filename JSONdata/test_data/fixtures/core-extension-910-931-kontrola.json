@@ -1,0 +1,222 @@
+{
+  "crypto-v-wymiana-klucza": {
+    "poprawne": [
+      "Bo klucz jest tajny, ale nie wiesz, z kim go masz. Ktoś, kto kontroluje łącze, może udawać Boba przed Alicją i Alicję przed Bobem. Lekarstwo to sprawdzenie, czy publiczna część naprawdę pochodzi od rozmówcy: certyfikat serwera jak w TLS albo porównanie odcisków kluczy innym kanałem.",
+      "Uzgadnianie klucza rozwiązuje tylko problem biernego podsłuchu. Aktywny przeciwnik przechwytuje wartości g^a i g^b, odsyła własne i pośredniczy w całej rozmowie. Należy związać wymianę z tożsamością stron, np. podpisem ECDSA pod transkrypcją (schemat STS, IKEv2, TLS 1.3)."
+    ],
+    "bledne": [
+      "Klucz ustalony otwarcie można złamać komputerem kwantowym w kilka sekund, więc trzeba po prostu przesyłać go pocztą. Innych problemów nie ma.",
+      "Podsłuchujący widzi wszystkie komunikaty, dlatego wymianę trzeba powtarzać co minutę i zaciemniać kod aplikacji."
+    ]
+  },
+  "fil-v-kwant-istnienie": {
+    "poprawne": [
+      "A: ∃y P(y); 0\nB: ¬∃y P(y); 1",
+      "**A:** ∃x P(x); Fałsz\n**B:** ∀x (¬P(x)); Prawda"
+    ],
+    "bledne": [
+      "A: ∃x P(x); F\nB: ¬∀x P(x); P",
+      "A: ∃x P(x); prawda, bo Pegaz istnieje w mitologii\nB: ¬∃x P(x); fałsz"
+    ]
+  },
+  "llm-u-rag-ewaluacja": {
+    "poprawne": [
+      "Rozdzielam pomiar na dwie części. Część pierwsza: dla każdego pytania z zestawu testowego wiem, który dokument powinien się pojawić, i liczę, jak często stary i nowy retriever umieszcza go w pierwszej piątce. Część druga: wklejam generatorowi poprawny dokument ręcznie, z pominięciem wyszukiwania, i oceniam, czy odpowiada dobrze. Błąd, którego należy unikać: uznanie, że skoro odpowiedź jest zła, to zawiniło wyszukiwanie, bo zmieniło się ostatnie.",
+      "- Retrieval: precision@k / recall@k na golden secie, A/B stary vs nowy embedding, ten sam podział na fragmenty.\n- Generacja: faithfulness i poprawność przy kontekście referencyjnym (oracle context).\n- Interpretacja: spadek jakości end-to-end sam w sobie nie wskazuje winnego; nie mylić korelacji z przyczyną i nie zmieniać kilku rzeczy jednocześnie."
+    ],
+    "bledne": [
+      "Trzeba policzyć BLEU odpowiedzi końcowych przed zmianą i po niej. Różnica wskaże, czy zepsuł się retriever, czy generator.",
+      "Najlepiej od razu wrócić do starego modelu embeddingów i zamknąć sprawę, bo nowe modele są zwykle gorsze."
+    ]
+  },
+  "ds-v-lokalnosc-pamieci": {
+    "poprawne": [
+      "Procesor nie czyta pojedynczych bajtów, tylko całe linie po 64 B. Gdy dane leżą kolejno, kolejne elementy są już w L1; gdy skaczemy po wskaźnikach, każdy krok może kosztować sto cykli. Tablica przegrywa, jeśli trzeba stale usuwać elementy ze środka bardzo długiej sekwencji, do których mamy już wskaźnik.",
+      "O wyniku decyduje wzorzec dostępu do pamięci, czyli liczba chybień cache, a także koszt alokacji każdego węzła. Teoretycznie gorsze rozwiązanie, np. przeszukiwanie liniowe tablicy, bywa lepsze od drzewa przy małych zbiorach, bo wszystko mieści się w jednej linii."
+    ],
+    "bledne": [
+      "Decyduje liczba wątków: szybsza wersja działa równolegle. Wolniejsza jest lepsza, gdy komputer ma jeden rdzeń.",
+      "Szybsza wersja używa krótszych nazw zmiennych i mniej funkcji. Mniej oczywisty wybór jest lepszy, gdy zależy nam na czytelności."
+    ]
+  },
+  "crypto-vigenere-kod": {
+    "poprawne": [
+      "```python\ndef vigenere(text: str, key: str) -> str:\n    klucz = [ord(z) - ord('A') for z in key.upper() if 'A' <= z <= 'Z']\n    if not klucz:\n        return text\n    wynik = []\n    licznik = 0\n    for znak in text:\n        if 'A' <= znak <= 'Z':\n            wynik.append(chr((ord(znak) - 65 + klucz[licznik % len(klucz)]) % 26 + 65))\n            licznik += 1\n        elif 'a' <= znak <= 'z':\n            wynik.append(chr((ord(znak) - 97 + klucz[licznik % len(klucz)]) % 26 + 97))\n            licznik += 1\n        else:\n            wynik.append(znak)\n    return ''.join(wynik)\n```",
+      "```python\nimport re\n\ndef vigenere(text, key):\n    state = {'i': 0}\n\n    def shift(m):\n        c = m.group()\n        k = ord(key[state['i'] % len(key)].lower()) - 97\n        state['i'] += 1\n        a = 65 if c < 'a' else 97\n        return chr(a + (ord(c) - a + k) % 26)\n\n    return re.sub('[A-Za-z]', shift, text)\n```"
+    ],
+    "bledne": [
+      "```python\ndef vigenere(text, key):\n    out, i = [], 0\n    for ch in text:\n        if ch.isalpha():\n            base = 65 if ch.isupper() else 97\n            out.append(chr((ord(ch) - base + ord(key.upper()[i % len(key)]) - 65) % 26 + base))\n            i += 1\n        else:\n            out.append(ch)\n    return ''.join(out)\n```",
+      "```python\ndef vigenere(text, key):\n    out, i = [], 0\n    key = key.upper()\n    for ch in text:\n        if ch.isascii() and ch.isalpha():\n            n = ord(ch) + ord(key[i % len(key)]) - 65\n            if n > (90 if ch.isupper() else 122):\n                n -= 25\n            out.append(chr(n))\n            i += 1\n        else:\n            out.append(ch)\n    return ''.join(out)\n```"
+    ]
+  },
+  "crypto-v-tryb-operacji": {
+    "poprawne": [
+      "Szyfr ukrywa treść, ale nikt nie pilnuje, czy ktoś jej nie poprzestawiał. Do szyfrogramu trzeba dołożyć znacznik liczony z tajnym kluczem i sprawdzać go przed odczytem. Najwygodniej wziąć tryb, który robi oba kroki naraz, np. GCM, pilnując, żeby nonce nigdy się nie powtórzył.",
+      "Brak: powiązania między blokami i kryptograficznego dowodu, że wiadomość nie została zmieniona.\nRozwiązanie: AEAD (AES-GCM-SIV lub XChaCha20-Poly1305); numer wiadomości wpisany w dane dodatkowe (AAD) chroni też przed powtórzeniem całych komunikatów."
+    ],
+    "bledne": [
+      "Brakuje kompresji. Skompresowane dane mają losowy wygląd, więc bloków nie da się powtórzyć.",
+      "W ECB bloki są niezależne. Wystarczy szyfrować dane dwa razy tym samym kluczem, wtedy przestawienie będzie widoczne."
+    ]
+  },
+  "adv-v-trzech-rodzicow": {
+    "poprawne": [
+      "To się nie sumuje: 3 · 50% to półtora genomu. Człowiek dziedziczy połowę DNA jądrowego po matce i połowę po ojcu. W tzw. dzieciach trojga rodziców dawczyni daje jedynie mitochondria.",
+      "Nie jest to możliwe. Komórka jajowa i plemnik wnoszą po jednym komplecie chromosomów, razem dwa komplety, więc dla trzeciej połowy nie ma miejsca."
+    ],
+    "bledne": [
+      "Tak bywa u chimer: trzy zarodki łączą się w jeden i każdy rodzic przekazuje 50% genów, dlatego dziecko ma cechy wszystkich trojga.",
+      "Dzięki edycji genów CRISPR lekarze dodają materiał trzeciej osoby, więc udziały po 50% od każdego są normalne."
+    ]
+  },
+  "llm-v-tool-calling": {
+    "poprawne": [
+      "Opisy są w porządku, więc kłopot tkwi w samej decyzji: model myli pytania, które wymagają rachunku, z pytaniami o fakt liczbowy. Co zrobić? Po pierwsze, reguła przed modelem: wyrażenie arytmetyczne idzie zawsze do kalkulatora. Po drugie, pokazać w prompcie kilka par „pytanie → narzędzie”, w tym trudnych. Po trzecie, mierzyć odsetek trafnych wyborów na stałym zestawie pytań.",
+      "**Diagnoza:** słaba klasyfikacja intencji w przypadkach mieszanych.\n1. Wymuszenie narzędzia parametrem `tool_choice`, gdy klasyfikator jest pewny.\n2. Dwuetapowość: najpierw uzasadnienie wyboru, potem wywołanie.\n3. Kontrola po fakcie: jeśli wynik narzędzia nie pasuje do pytania, ponów próbę z drugim narzędziem."
+    ],
+    "bledne": [
+      "Narzędzia działają za wolno. 1. Szybszy dysk. 2. Większa baza wiedzy. 3. Dokładniejszy kalkulator.",
+      "Model wybiera źle, bo ma za krótki kontekst. Trzeba zwiększyć okno, włączyć strumieniowanie i skrócić odpowiedzi."
+    ]
+  },
+  "soap-v-styl-kodowania": {
+    "poprawne": [
+      "Parser porównuje pełną nazwę elementu, czyli przestrzeń nazw plus nazwę lokalną. Dlatego `Id` w jednej przestrzeni i `Id` w innej to dwie różne rzeczy, choć na oko pola są te same. Trzeba umówić się na jeden WSDL i z niego generować obie strony, a w razie sporu porównać przesyłany XML z tym, czego żąda XSD.",
+      "Zależy to od trybu document/literal lub rpc/encoded: w drugim do pól dochodzą atrybuty `xsi:type` i element otaczający o nazwie operacji. Należy ustawić w obu bibliotekach document/literal i sprawdzić komunikat walidatorem schematu."
+    ],
+    "bledne": [
+      "Decyduje kolejność nagłówków HTTP. Należy je posortować alfabetycznie po obu stronach.",
+      "Biblioteki różnią się wersją TLS. Po aktualizacji certyfikatów komunikaty będą zgodne."
+    ]
+  },
+  "log-kod-tabela-prawdy": {
+    "poprawne": [
+      "```python\ndef truth_table(expr):\n    \"\"\"expr: lista tokenów ONP, np. ['a', 'b', 'and', 'not'].\"\"\"\n    def licz(a, b):\n        stos = []\n        for tok in expr:\n            match tok:\n                case 'a':\n                    stos.append(a)\n                case 'b':\n                    stos.append(b)\n                case 'not':\n                    stos[-1] = not stos[-1]\n                case 'and' | 'or':\n                    p = stos.pop()\n                    q = stos.pop()\n                    stos.append(p and q if tok == 'and' else p or q)\n        (wynik,) = stos\n        return wynik\n\n    wartosci = (False, True)\n    return [(a, b, licz(a, b)) for a in wartosci for b in wartosci]\n```",
+      "```python\nfrom typing import List, Tuple\n\ndef truth_table(expr: str) -> List[Tuple[bool, bool, bool]]:\n    out = []\n    for i in range(4):\n        a, b = bool(i & 2), bool(i & 1)\n        st = []\n        for tok in expr.strip().split():\n            if tok == 'a':\n                st.append(a)\n            elif tok == 'b':\n                st.append(b)\n            elif tok == 'not':\n                st.append(not st.pop())\n            elif tok == 'and':\n                r, l = st.pop(), st.pop()\n                st.append(l and r)\n            elif tok == 'or':\n                r, l = st.pop(), st.pop()\n                st.append(l or r)\n            else:\n                raise ValueError(tok)\n        out.append((a, b, st[-1]))\n    return out\n```"
+    ],
+    "bledne": [
+      "```python\ndef truth_table(expr):\n    rows = []\n    for a, b in ((False, False), (False, True), (True, True)):\n        s = []\n        for t in expr:\n            if t == 'not':\n                s.append(not s.pop())\n            elif t in ('and', 'or'):\n                y, x = s.pop(), s.pop()\n                s.append(x and y if t == 'and' else x or y)\n            else:\n                s.append(a if t == 'a' else b)\n        rows.append((a, b, s[0]))\n    return rows\n```",
+      "```python\ndef truth_table(expr):\n    rows = []\n    for a in (False, True):\n        for b in (False, True):\n            s = []\n            for t in expr:\n                if t == 'not':\n                    s.append(not s.pop())\n                elif t in ('and', 'or'):\n                    y, x = s.pop(), s.pop()\n                    s.append(x or y if t == 'and' else x and y)\n                else:\n                    s.append(a if t == 'a' else b)\n            rows.append((a, b, s[0]))\n    return rows\n```"
+    ]
+  },
+  "crypto-v-podpis-a-hash": {
+    "poprawne": [
+      "Zgadza się kierunek: skrót dokumentu i operacja, którą może wykonać tylko właściciel klucza prywatnego. Nie zgadza się reszta. Surowe RSA na skrócie bez paddingu da się nadużyć, a jeśli skrótem jest MD5, można podstawić inny dokument o tej samej wartości.",
+      "Co jest OK: haszowanie przed podpisem, klucz prywatny jako tajny element.\nCo pominięto: schemat RSASSA-PSS lub EdDSA, powiązanie klucza z osobą (PKI, unieważnianie) i ochronę samego klucza, np. w HSM."
+    ],
+    "bledne": [
+      "Podpis jest poprawny, ale za krótki. Trzeba szyfrować cały dokument, a nie skrót, żeby podpis miał większą objętość.",
+      "Nic nie jest tu poprawne. Podpisy cyfrowe używają wyłącznie szyfrów symetrycznych, np. AES."
+    ]
+  },
+  "bledy-v-komenda-na-zlym-obiekcie": {
+    "poprawne": [
+      "Błąd pierwszy: poprawka dotknęła nie tego obiektu, który był uszkodzony, a przy okazji wyciszyła alarm. Błąd drugi: „OK” potraktowano jako potwierdzenie naprawy, zamiast zajrzeć do danych. Poprawna kolejność: podgląd rekordów, które obejmie warunek; kopia; zmiana w transakcji; odczyt kontrolny; dopiero wtedy zatwierdzenie.",
+      "a) Skrypt usunął sygnał (alert), nie przyczynę.\nb) Kryterium sukcesu było złe – liczba zmienionych wierszy nie mówi, czy dane są teraz prawidłowe.\nNastępnym razem: tryb dry-run, przegląd warunku przez drugą osobę, kopia zapasowa i porównanie danych przed zmianą i po niej."
+    ],
+    "bledne": [
+      "Zawiódł monitoring, bo powinien wysyłać więcej alertów. Trzeba też napisać skrypt w innym języku.",
+      "Zabrakło restartu serwera i dłuższego oczekiwania. Należało uruchomić skrypt w nocy."
+    ]
+  },
+  "llm-ewaluacja": {
+    "poprawne": [
+      "Po pierwsze, model mógł widzieć te pytania podczas uczenia. Po drugie, autorzy pokazują najkorzystniejszą konfigurację, a o słabszych milczą. Po trzecie, na małym zbiorze sam przypadek potrafi dodać kilka punktów. Dlatego w domu piszę zadania sam, nie publikuję ich, uruchamiam każdy model kilka razy z tym samym promptem i zapisuję wszystkie wyniki.",
+      "1. Data contamination – test jest w treningu.\n2. Overfitting pod leaderboard – strojenie modelu na zadaniach podobnych do testowych.\n3. Pytania ABCD można częściowo zgadnąć, więc wynik zawiera premię za szczęście.\n\nDomowy benchmark: prywatne pytania otwarte, automatyczne sprawdzanie, stałe ziarno i kilka powtórzeń."
+    ],
+    "bledne": [
+      "Benchmarki są zawyżone przez zaokrąglanie do pełnych procentów. W domu wystarczy podawać dwa miejsca po przecinku.",
+      "Model widział zadania w treningu. Poza tym serwery producenta są chłodniejsze, a sterowniki nowsze. W domu trzeba wietrzyć pokój."
+    ]
+  },
+  "rest-h-wersjonowanie": {
+    "poprawne": [
+      "Numer w adresie (`/api/v2/...`) każdy zauważy i łatwo go skierować do osobnej usługi, ale ten sam zasób ma wtedy dwa adresy. Media type (`Accept: application/vnd.firma.v2+json`) jest elegantszy, lecz trudniejszy do ręcznego testowania. Oprócz tego ustal, jak długo obie wersje będą żyły obok siebie, kiedy wyłączysz starą i jak powiadomisz klientów.",
+      "URI: czytelny i cache'owalny, ale zmienia linki. Nagłówek własny: linki stałe, za to łatwo zapomnieć go ustawić. Query string: wygodny do prób, bywa pomijany przez cache.\nPlan: harmonogram wygaszania (Deprecation/Sunset), instrukcja migracji, telemetria użycia v1, adapter tłumaczący stary format na nowy."
+    ],
+    "bledne": [
+      "Wersję należy zapisać w nazwie bazy danych. Poza tym trzeba zaplanować większy serwer.",
+      "Można dać numer w ścieżce, ale najlepiej nie informować o zmianie i sprawdzić, kto się poskarży."
+    ]
+  },
+  "tf-module-inputs": {
+    "poprawne": [
+      "```terraform\nvariable \"environment\" {\n  type = string\n  description = \"Docelowe środowisko: dev/staging/prod\"\n  validation {\n    condition = contains([\"staging\", \"prod\", \"dev\"], var.environment)\n    error_message = \"Nieznane środowisko: ${var.environment}. Użyj dev, staging lub prod.\"\n  }\n}\n```",
+      "```hcl\nvariable \"environment\" {\n  type        = string\n  description = \"Target environment\"\n  sensitive   = false\n\n  # tylko trzy środowiska\n  validation {\n    condition     = contains([\"dev\", \"staging\", \"prod\"], var.environment)\n    error_message = \"environment must be one of: dev, staging, prod.\"\n  }\n}\n```"
+    ],
+    "bledne": [
+      "```hcl\nvariable \"environment\" {\n  type        = list(string)\n  description = \"Środowisko\"\n  validation {\n    condition     = contains([\"dev\", \"staging\", \"prod\"], var.environment)\n    error_message = \"Dozwolone: dev, staging, prod.\"\n  }\n}\n```",
+      "```hcl\nvariable \"environment\" {\n  type        = string\n  description = \"Środowisko: dev, staging, prod\"\n  default     = \"dev\"\n}\n```"
+    ]
+  },
+  "crypto-u-para-kluczy-aplikacji": {
+    "poprawne": [
+      "Każde zastosowanie dostaje własny klucz: baza, pliki kopii, dzienniki zdarzeń, tokeny sesji. Dzięki temu ktoś, kto obsługuje archiwum, nie odczyta produkcji. Wspólny klucz oznacza, że wystarczy jedno miejsce wycieku, by odczytać wszystko, a jego wymiana dotyka każdego systemu jednocześnie.",
+      "- `K_db` – dane w bazie\n- `K_backup` – kopie, przechowywany offline\n- `K_logs` – logi, wymieniany co miesiąc\n\nWszystkie wyprowadzone lub opakowane kluczem głównym w HSM, z identyfikatorem przy szyfrogramie. Współdzielenie psuje: izolację skutków kompromitacji, zasadę najmniejszych uprawnień i możliwość rotacji po kawałku."
+    ],
+    "bledne": [
+      "Podział według dni tygodnia: siedem kluczy używanych na zmianę do wszystkich danych. Współdzielenie psuje wydajność procesora.",
+      "Nie trzeba dzielić kluczy. Lepiej nie szyfrować logów i kopii, bo nikt do nich nie zagląda."
+    ]
+  },
+  "anom-u-anomalia-z-agregacji": {
+    "poprawne": [
+      "Skoki tworzy mechanizm uśredniania: na przełomie godzin zmienia się zestaw próbek albo wartość jest dopisywana ze złym znacznikiem czasu, i to dla każdej metryki tak samo. Sprawdzam to, licząc średnią samodzielnie z sześćdziesięciu próbek minutowych i porównując ją z tym, co dostał detektor. Jeśli różnią się, alarm jest fałszywy; jeśli w minutówkach też widać zmianę, jest prawdziwy.",
+      "Winna jest warstwa agregacji (np. granica okna albo zadanie cykliczne publikujące wynik), a model nauczył się tego samego zniekształcenia. Test: przesunąć okna o kilkanaście minut i zobaczyć, czy skok wędruje z nimi. Prawdziwy problem pozostanie w tym samym momencie i zwykle nie obejmie wszystkich metryk."
+    ],
+    "bledne": [
+      "Co godzinę włącza się klimatyzacja w serwerowni i to ona powoduje skoki. Prawdziwy alarm poznamy po głośniejszym dźwięku.",
+      "Detektor jest zbyt czuły. Należy zmniejszyć czułość o połowę i nie analizować alarmów dalej."
+    ]
+  },
+  "llm-top-k-nucleus": {
+    "poprawne": [
+      "Zbiór: A, B, C\nUzasadnienie: 0.5 + 0.3 = 0.8 nie wystarcza, a 0.5 + 0.3 + 0.15 = 0.95 ≥ 0.85.",
+      "`Zbiór: A, B, C`\nDopiero po dodaniu trzeciego tokenu suma przekracza próg (95% wobec wymaganych 85%)."
+    ],
+    "bledne": [
+      "Zbiór: A, B\nBo 0.5 + 0.3 = 0.8 ≤ 0.85.",
+      "Zbiór: B, C, D\nTokeny o prawdopodobieństwie poniżej 0,5 dają razem 0,5."
+    ]
+  },
+  "ds-u-wspolbieznosc-struktur": {
+    "poprawne": [
+      "Najprościej otoczyć każdą operację zamkiem (lock). Płacimy tym, że wątki stoją w kolejce i przy dużym ruchu program zwalnia; dwa zamki brane w różnej kolejności mogą się też zakleszczyć i stąd zawieszenia. Druga droga to oddać strukturę jednemu wątkowi i wysyłać mu polecenia. Nie ma wtedy wyścigów, ale każda operacja czeka na swoją kolej, a kod jest bardziej rozbudowany.",
+      "1. `ConcurrentHashMap` / kolekcja z podziałem na segmenty: mała zmiana w kodzie, większe zużycie pamięci, brak atomowości operacji złożonych.\n2. Niezmienne migawki podmieniane atomowo: szybkie odczyty, za to każdy zapis kopiuje dane.\n3. Zwykły mutex: poprawny, ale ogranicza skalowanie."
+    ],
+    "bledne": [
+      "Wystarczy dodać `sleep(10)` przed każdym zapisem. Kosztem jest dziesięć milisekund.",
+      "Elementy giną przez odśmiecanie pamięci, więc trzeba je wyłączyć. Kosztuje to trochę RAM-u."
+    ]
+  },
+  "tf-s3-bucket": {
+    "poprawne": [
+      "```hcl\nprovider \"aws\" {\n  region = \"eu-central-1\"\n}\n\nvariable \"bucket_name\" {\n  type        = string\n  description = \"S3 bucket name\"\n  default     = \"acme-reports-2026\"\n\n  validation {\n    condition     = length(var.bucket_name) >= 3\n    error_message = \"Za krótka nazwa.\"\n  }\n}\n\nresource \"aws_s3_bucket\" \"main\" {\n  bucket = var.bucket_name\n\n  tags = {\n    Name = var.bucket_name\n  }\n}\n\nresource \"aws_s3_bucket_versioning\" \"main\" {\n  bucket = aws_s3_bucket.main.id\n  versioning_configuration { status = \"Enabled\" }\n}\n\nresource \"aws_s3_bucket_server_side_encryption_configuration\" \"main\" {\n  bucket = aws_s3_bucket.main.id\n  rule {\n    apply_server_side_encryption_by_default { sse_algorithm = \"AES256\" }\n    bucket_key_enabled = false\n  }\n}\n\noutput \"bucket_name\" { value = aws_s3_bucket.main.bucket }\n```",
+      "```hcl\nvariable \"bucket_name\" {\n  default = \"acme-reports-2026\"\n}\n\nresource \"aws_s3_bucket\" \"b\" {\n  bucket = var.bucket_name\n}\n\nresource \"aws_s3_bucket_versioning\" \"b_versioning\" {\n  bucket = var.bucket_name\n  versioning_configuration {\n    status = \"Enabled\"\n  }\n  depends_on = [aws_s3_bucket.b]\n}\n\nresource \"aws_s3_bucket_server_side_encryption_configuration\" \"b_sse\" {\n  bucket = aws_s3_bucket.b.bucket\n  rule {\n    apply_server_side_encryption_by_default {\n      sse_algorithm = \"AES256\"\n    }\n  }\n}\n\noutput \"bucket\" {\n  value = \"${aws_s3_bucket.b.id}\"\n}\n```"
+    ],
+    "bledne": [
+      "```hcl\nvariable \"bucket_name\" {\n  type    = string\n  default = \"acme-reports-2026\"\n}\n\nresource \"aws_s3_bucket\" \"reports\" {\n  bucket = var.bucket_name\n}\n\nresource \"aws_s3_bucket_versioning\" \"reports\" {\n  bucket = aws_s3_bucket.reports.id\n  versioning_configuration {\n    status = \"Enabled\"\n  }\n}\n\noutput \"bucket\" {\n  value = aws_s3_bucket.reports.id\n}\n```",
+      "```hcl\nresource \"aws_s3_bucket\" \"reports\" {\n  bucket = \"acme-reports-2026\"\n}\n\nresource \"aws_s3_bucket_versioning\" \"reports\" {\n  bucket = aws_s3_bucket.reports.id\n  versioning_configuration {\n    status = \"Enabled\"\n  }\n}\n\nresource \"aws_s3_bucket_server_side_encryption_configuration\" \"reports\" {\n  bucket = aws_s3_bucket.reports.id\n  rule {\n    apply_server_side_encryption_by_default {\n      sse_algorithm = \"AES256\"\n    }\n  }\n}\n```"
+    ]
+  },
+  "anomalie-skok-poziomu": {
+    "poprawne": [
+      "Od dnia nr 9. Szereg przeskakuje z około 120 na około 400 i tam zostaje, więc mamy zmianę poziomu bazowego. Gdyby to był outlier, dzień 10 znów pokazałby ok. 120. Gdyby to był trend, wartości rosłyby krok po kroku, a one są stabilne przed skokiem i po nim.",
+      "Dzień 9 – level shift (przesunięcie średniej).\n- Outlier dotyczy jednego punktu, tutaj pięć ostatnich obserwacji leży na nowym poziomie.\n- Trend to systematyczny, powolny wzrost; tu zmiana jest nagła i jednokrokowa."
+    ],
+    "bledne": [
+      "Dzień 9 to błąd pomiaru, który należy usunąć i zastąpić średnią 120. Pozostałe wartości są prawidłowe.",
+      "Anomalia zaczyna się w dniu 8, gdy wartość spada do 118. To sezonowość tygodniowa."
+    ]
+  },
+  "clean-bledy": {
+    "poprawne": [
+      "```python\nimport logging\n\n\nclass ConfigError(Exception):\n    pass\n\n\ndef _validate(path):\n    if type(path) is not str or len(path) == 0:\n        raise ValueError('oczekiwano niepustej ścieżki')\n\n\ndef read_config(path):\n    _validate(path)\n    try:\n        with open(path, 'rb') as fh:\n            data = fh.read()\n        return data.decode('utf-8')\n    except (OSError, UnicodeError) as exc:\n        msg = f'Błąd konfiguracji {path}: {exc}'\n        logging.getLogger('config').error(msg)\n        raise ConfigError(msg) from exc\n```",
+      "```python\nimport logging\n\nLOG = logging.getLogger('app.config')\n\nclass ConfigError(OSError):\n    \"\"\"Konfiguracja nieczytelna.\"\"\"\n\ndef read_config(path):\n    if not isinstance(path, str):\n        raise ValueError('path: wymagany str')\n    if not path:\n        raise ValueError('path: pusty')\n    try:\n        f = open(path, encoding='utf-8')\n        try:\n            return f.read()\n        finally:\n            f.close()\n    except (OSError, UnicodeDecodeError) as exc:\n        LOG.critical('nie wczytano %r', path, exc_info=True)\n        raise ConfigError('nie wczytano ' + path) from exc\n```"
+    ],
+    "bledne": [
+      "```python\nimport logging\n\nclass ConfigError(Exception):\n    pass\n\ndef read_config(path):\n    if not isinstance(path, str) or not path:\n        raise ValueError('path')\n    try:\n        with open(path, encoding='utf-8') as f:\n            return f.read()\n    except (OSError, UnicodeDecodeError) as e:\n        logging.error('błąd odczytu konfiguracji')\n        raise ConfigError(f'błąd: {path}') from e\n```",
+      "```python\nimport logging\n\ndef read_config(path):\n    if not isinstance(path, str) or not path:\n        raise ValueError('path')\n    try:\n        with open(path, encoding='utf-8') as f:\n            return f.read()\n    except (OSError, UnicodeDecodeError) as e:\n        logging.error('błąd odczytu %s', path)\n        raise\n```"
+    ]
+  }
+}

@@ -122,8 +122,12 @@ def _tf_env_scisla_lista(text: str, _r: str = "") -> tuple[float, str]:
         return 0.0, "lista dozwolonych wartości jest pusta"
     if actual != allowed:
         return 0.5, f"brak wartości: {', '.join(sorted(allowed - actual))}"
-    if not all((literal(node) or "").strip() for node in
-               (variable.get("description"), validation.get("error_message"))):
+    message = validation.get("error_message")
+    # Komunikat może zawierać interpolację, np. ${var.environment}.
+    interpolated = message is not None and message.data == "string" and any(
+        chunk.data != "string_part" or parts(chunk) for chunk in parts(message))
+    if not (literal(variable.get("description")) or "").strip() or not (
+            interpolated or (literal(message) or "").strip()):
         return 0.5, "wymagane niepuste description i error_message"
     return 1.0, "dokładny zestaw dev, staging, prod"
 

@@ -1009,6 +1009,9 @@ def sygnatura_zadania(zad, oceniacz, *, grader_behaviour=None) -> dict:
     from .tasks._internal import core_extension_860_909 as core_extension_860
     if details := core_extension_860.RUBRICS.get(zad.key) or core_extension_860.NATIVE_CHECKS.get(zad.key):
         beh.append(details[1])
+    from .tasks._internal import core_extension_910_931 as core_extension_910
+    if details := core_extension_910.RUBRICS.get(zad.key):
+        beh.append(details[1])
     rubric = _h(tryb, *beh)
     return {"content": content, "rubric": rubric, "behaviour": " ".join(beh)}
 

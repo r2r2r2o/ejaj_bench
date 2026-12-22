@@ -40,6 +40,10 @@ def _test():
     # F0463: znaki spoza ASCII bez zmian i bez zużywania pozycji klucza.
     assert vigenere('\\u0141\\u00d3\\u0179', 'KEY') == '\\u0141\\u00d3\\u0179'
     assert vigenere('A\\u0141B', 'BC') == 'B\\u0141D'
+    # Dane spoza przykładów: klucz dłuższy od tekstu, zawijanie za Z i pozycja klucza za cyframi.
+    assert vigenere('Zebra 2026: xyz.', 'Klucz') == 'Jpvtz 2026: hjt.'
+    assert vigenere('Ab', 'zYXWV') == 'Zz'
+    assert vigenere('a-b\\nC d', 'BA') == 'b-b\\nD d'
     print('PASS')
 
 _test()

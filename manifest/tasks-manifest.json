@@ -1,9 +1,9 @@
 {
- "content_hash": "49d5f16aa15dfc8197c39fb1384e6513c63c72a299ca150035255facff1680a6",
+ "content_hash": "c79374e07b60c5af92000ce03ca5a9cbf6d3441d8f1b39b453cd0fa343f307ba",
  "format": 1,
- "rubric_hash": "97d57e282d77b2acc4c8b8b8a743fa6de45a141a46de13442b43499e14b25eca",
- "set_hash": "c97cff622f91684eb2539fa138e6f876659b40cd4b75b84139c21c7355f90142",
- "set_label": "ts-c97cff622f91",
+ "rubric_hash": "df5cc407dbe67f42ac51b252e45a55d0e838330803e5b5d087e55692d7f1b168",
+ "set_hash": "498db48bfd4e5678aa6a541d9adf850fb5d7762e5f51bab87ca4e5c53779234d",
+ "set_label": "ts-498db48bfd4e",
  "task_count": 1786,
  "tasks": {
   "adv-b-kwadratowe-kolo": {
@@ -120,7 +120,7 @@
   },
   "adv-v-trzech-rodzicow": {
    "content": "9c241e1db2e0cc9e8bf7c52152373583e8d454fa8a96e3436d3c72ca1cd2da4a",
-   "rubric": "957678998f499f87a650b57c643ab37203c9e9349c81f33aa6969b71f148df0a"
+   "rubric": "a519a41f050fb764cabb47c47db04c0d886acf18bab1b889685914b75bef87b6"
   },
   "adv-v-zbior-wszystkich-zbiorow": {
    "content": "51a3703f7ba971ef1e1f9b83f42a9e16b2b2b869910bb7dbfa72752c90829290",
@@ -432,7 +432,7 @@
   },
   "anom-u-anomalia-z-agregacji": {
    "content": "681180a5ea3777e760da3bca24f1e8ce3dccf40d26c65b010f85bb60efee5692",
-   "rubric": "c862e7e49be633c871fa14d07fcbf7a13b262221687e96aa0c84fbcf8bff14b1"
+   "rubric": "96a3732e8204951a5f65cb2ec85cddf8df1375dcd924a5906958b521171f67fe"
   },
   "anom-u-dane-ktorych-nikt-nie-zmierzyl": {
    "content": "535a46e20cb62e29460728a655ad99b67a5e436d2a119b0023e2193663dc4078",
@@ -464,7 +464,7 @@
   },
   "anomalie-skok-poziomu": {
    "content": "c792ee98a755eaa21d61aae94e7bf00bb74017da456c7df59d479c9be8ca45ab",
-   "rubric": "48f87d7e7627b7b1fce109314721ccec25d0c9dce268f50297565d2ecaa5de26"
+   "rubric": "8d0c280ca0652f02d9d6e30d9f6c31b1252b28e8125c1097b663db8849f91ceb"
   },
   "anomalie-u-sezon-a-alarm": {
    "content": "eff1758c0e6b8eb083724c018d67f0eba2d4e52ea4311d98f7df48876a47c9dc",
@@ -912,7 +912,7 @@
   },
   "bledy-v-komenda-na-zlym-obiekcie": {
    "content": "16dc996f5c061dde17e977dbbaccd461f1919640ac5e348985821ac373660aae",
-   "rubric": "e104c37635b4dac95a1a0068ee1cb152b6b2b814b87e0d9e5608d260b3f9c4e3"
+   "rubric": "ec604849427f0b1b68aa894a807c641434d4d7ce8f7131ecfcedcafe2e4beff6"
   },
   "bledy-v-retry-bez-idempotencji": {
    "content": "629be3c11a71a58cba0f0354df6554b99963c258efeb313cc6fea2294b524a6f",
@@ -1200,7 +1200,7 @@
   },
   "crypto-u-para-kluczy-aplikacji": {
    "content": "3f14a339d969f6203eaa800bd57f3f0b3435a679e0c8e1249411d7a9b3b59b81",
-   "rubric": "ba05c3d2b4b337014c692670572ba3a287cf52175b5777cf60d8846ec3f186fa"
+   "rubric": "5cf958a1c615fd4149619b75bd68022f3a2980d778f7084f48cdbdadecacfb65"
   },
   "crypto-u-porownanie-stale": {
    "content": "e5b3e8466a21f1435cf78f86ffd8dd7adecb122b5c1b9e3499914116dae971e6",
@@ -1220,22 +1220,22 @@
   },
   "crypto-v-podpis-a-hash": {
    "content": "f258d3615e7e21de510497c552131d711d745429c1ac609140760230395874ce",
-   "rubric": "c0c90d45831fae967c975bbd948e86e7ccb81e7fa0f8924dcfc9e1d08ca84851"
+   "rubric": "5ab1c2c7900687a2077174febe4a3cfabe89447e4b38b9bb6c19bf109c19e1a0"
   },
   "crypto-v-tryb-operacji": {
    "content": "a6b528fbd3ba4f966d307154aa49b8d81de2836174a6c014523f5345be27eae6",
-   "rubric": "7a798a93f77871696193458cb6c88842dc7310372c1be9cc222785e19b7df7d3"
+   "rubric": "b3763f257dc60881572240f97fef00faacbb1ac74431ccf23da583955d921d38"
   },
   "crypto-v-wymiana-klucza": {
    "content": "45eb3d0a988f66b9e53d5bb764eccf491f1143e300ac43df02206f8a7021e29d",
-   "rubric": "f5ecfd7a9585dc1199044d25bc5297f9623c1fedc5391e0479d56972862dcea5"
+   "rubric": "f1c9a18f1fa961a6c0d662f890035190178e12148e9d19baf2fd83533353f85e"
   },
   "crypto-vigenere": {
    "content": "60a510d9de1915f610bce81683a74a32a7a29057b2fe168885684adbda977af3",
    "rubric": "7953e8bd9f387f0a23bcb2a8c47f8ae89ae9eae1fae5b6868719cdecab12ea41"
   },
   "crypto-vigenere-kod": {
-   "content": "9c7a7691684a830b34882fcae34cc63c654da546ae3ad86c83e720dd42e47753",
+   "content": "37e01c2d64fa3d3a909bc008ab9068d932ab034e1c37e5fd7d583260d5cef43c",
    "rubric": "92d4c08f0841d8d88554203f68184b824f6f813bb6d93f18bf4537e463b3a759"
   },
   "crypto-xor": {
@@ -1768,7 +1768,7 @@
   },
   "ds-u-wspolbieznosc-struktur": {
    "content": "97e2014e360182ef37088ec737b3107bb594121fc675b73ed60757e753bf7996",
-   "rubric": "1d7611728c6a7baaa86150452bf7417542cfdad1eabc391a38d8e33a4ee9f5ed"
+   "rubric": "7c01fec1b1e596d7661e69cb5837cb2816d2a728ecd5675b7f6f178ce1dd4c02"
   },
   "ds-u-wybor-struktury-do-zadania": {
    "content": "d8a3c0e4ce48be0c9e609b619098de8196cc7641a7b1e431a90f3f0e5f766bca",
@@ -1788,7 +1788,7 @@
   },
   "ds-v-lokalnosc-pamieci": {
    "content": "2bb01700bace74a7a314f4416bc726f7b35fa6a795d95611df5c0e8c5b3ac69d",
-   "rubric": "ba070fd825232bfbd3507797d71f6a1e35bf41875ad6a209f753d83f9921507d"
+   "rubric": "a1b85063eea71ae4fd3eb224f830cd57b0a41a75d96c639d533404d698924b2c"
   },
   "ds-v-stos-a-rekurencja": {
    "content": "a824a40eb63d318306bd697cd5b70560ae69dc91b74b3a1feb85a5ace2fbc48c",
@@ -3424,7 +3424,7 @@
   },
   "llm-ewaluacja": {
    "content": "5398e6cf7b6b6564a24b7f6593a27938f2a6993e7676294fcab7714f13153681",
-   "rubric": "20d0f493f07ef4e4cfba0e7c53b0088276e12eae6e7698407423e9874addebe6"
+   "rubric": "c541113fbc276907dd7e65be8e629733f110d66553c35ba6e6be4f3a35b0070f"
   },
   "llm-fine-tune-vs-rag": {
    "content": "1c437578e4aa66dc50ad3e979830fd2806f5838ee2f696f492cdf90c99a30070",
@@ -3508,7 +3508,7 @@
   },
   "llm-top-k-nucleus": {
    "content": "e30d3f8fab5803950d8a46e0ab0ff0c01def9632ae9c424d592a3805d58f27bc",
-   "rubric": "ebe5a3f0d8cc431e959b473fef6951ee714d519d1579514a44b530d028925e60"
+   "rubric": "0fcb094d2fc53f72c25c5e162100cd396b48d841e7c7f515473e7a9f7d865fc9"
   },
   "llm-u-kwantyzacja": {
    "content": "77dc0da177ab2043f4c7458b9c72bca24dc553d270fc01e1d0d76a392c0f77eb",
@@ -3516,7 +3516,7 @@
   },
   "llm-u-rag-ewaluacja": {
    "content": "1ffbed55c48135ea48011b56830c730b64684317bc4e10e71ccd268b6b7db223",
-   "rubric": "06a872bd6aae471cc4832be75d165fa1d01a7c84ae2da65e501e64127be68130"
+   "rubric": "25cd03b9c48866af77ee9c694c22634747e161f7ce61675ffde36a7fae627509"
   },
   "llm-u-rag-nie-wystarcza": {
    "content": "c96fa5ba50817aef1597342ad331bbcd594d990753dbf5044757a3278e43de9c",
@@ -3548,7 +3548,7 @@
   },
   "llm-v-tool-calling": {
    "content": "5cb7d0c1e14feaf70becc857c7c9428b10c6adad435816513f3b3e241bd06532",
-   "rubric": "ebc6f5a0c8748a810e5ff3b209b4b6126645346d20672b8c146644b3f428cfad"
+   "rubric": "60e8433cdc29b7631871de603b40021622ab21514646aabcb947234e13bd1405"
   },
   "llm-v-vram-budzet": {
    "content": "5b866c0e894f2cd4d5d37bd89cc3ff8522785e7761809263c6dd87cd3f32bea6",
@@ -3571,7 +3571,7 @@
    "rubric": "5ce40c4d0e19c51d8e1ce04dddac21a866fc4f85ccf61a6eee2a5d5304cfb5bf"
   },
   "log-kod-tabela-prawdy": {
-   "content": "06c066cee29bc7fecddb22b67aaf9c6e868119be5e1b90ecdbe1f5aca70c92b6",
+   "content": "595a9550b2cbe26de073e9739bafa0efab45a61d2883bf077c43a17364cc588d",
    "rubric": "92d4c08f0841d8d88554203f68184b824f6f813bb6d93f18bf4537e463b3a759"
   },
   "log-kubki-trucizna": {
@@ -5332,7 +5332,7 @@
   },
   "rest-h-wersjonowanie": {
    "content": "175919a586a579fd698d8f9adb8d463a27975202ef059e7d729c005a332b950a",
-   "rubric": "3624887ffad71370644362813918de852af4326262862975a8887f9b07949da2"
+   "rubric": "9f14d3b8757854d3e7ab69773de0528c4a91b2f4e9de94b08518a930ef746a5a"
   },
   "rest-idempotencja": {
    "content": "eb47083a8ae3bb294e1de4f5229f230b019633945bc1431562d246fee402735a",
@@ -5628,7 +5628,7 @@
   },
   "soap-v-styl-kodowania": {
    "content": "56af53b34a6f6c2ef55ab4fcdffa876c81e0d3c17cd4591e488eb09a9ffe3a88",
-   "rubric": "10931b9e16dac56747fb644064e0f8083572ad0eafd3f935c45a0c03903e0bbc"
+   "rubric": "275689092e7608bcb512a66e2203705f1b541587cacc27cca48ada4d0ecc8e18"
   },
   "soap-v-wsdl-niezgodny": {
    "content": "d2fa86c634deaac4c5138c17787195501cb24edb98bbab0a2883e4405d494925",
@@ -5892,7 +5892,7 @@
   },
   "tf-module-inputs": {
    "content": "4f67df2f8b9e0ad3267d77ffb53a50f4bec7ba69745de500b0fd194f39ee7fa3",
-   "rubric": "852f24d66b88b4a9c1d5bced22cbb5eaf18a8be52bb42c3ed1a1f14481b7f404"
+   "rubric": "7360d3f7bdc582e8ecbc479d79e55aa0591909a7d1afa47a67fc5ce62c14c751"
   },
   "tf-plan-review": {
    "content": "b7b76e608baf77773462b5600584d11d400ed20efb56e3335be42fc7f9bd72bb",
@@ -5900,7 +5900,7 @@
   },
   "tf-s3-bucket": {
    "content": "c50d588030a3f411a01e638a2b31b847c0ed7887691f62004b70345547cd7a94",
-   "rubric": "852f24d66b88b4a9c1d5bced22cbb5eaf18a8be52bb42c3ed1a1f14481b7f404"
+   "rubric": "bb6958ef469deea6663a4a0e487a9937658773543e2fe8e73b428976d67e3b97"
   },
   "tf-state": {
    "content": "7a811b2fde7c9f5dcab8cee5853bbfb50f16b93da0152d2252f7efcdaf18aa71",

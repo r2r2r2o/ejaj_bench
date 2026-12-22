@@ -255,4 +255,4 @@ Po napisaniu graderów powstało 116 nowych odpowiedzi w innym stylu, zmierzonyc
 - **TaskSpec v3:** `v3_migracja.py --check` zgodny dla 1786 zadań; `v3_audyt.py`: 5/5 kontroli, 0 błędów.
 - **Dobór i rdzeń:** `dobor_rozszerzenia_rdzenia.py --sprawdz`: 22/22 partii zgodnych; `rdzen_lista.py`: 74 kandydatów, 0 przyjętych.
 
-Kontynuacja: [partia 860?909](rozszerzenie-core-v1-860-909.md).
+Kontynuacja: [partia 860–909](rozszerzenie-core-v1-860-909.md).
