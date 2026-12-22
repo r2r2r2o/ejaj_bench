@@ -28,6 +28,7 @@ def test_audyt_wykrywa_odpowiedz_zaprzeczajaca():
     padać — ale nie dlatego, że audyt zepsuł się, tylko dlatego, że wybrany
     przypadek przestał być kontrprzykładem. Przełączam na `llm-lora` (wciąż
     1.0 na zaprzeczeniu w audycie), żeby bramka nadal pilnowała wykrywania.
+    Karta 877 naprawiła też `llm-lora`, więc przykładem jest teraz `llm-embeddingi`.
     """
     import os
     import sys
@@ -37,7 +38,7 @@ def test_audyt_wykrywa_odpowiedz_zaprzeczajaca():
     from localbench.tasks import get_task
     from tools.audit_answers import build_cases
 
-    t = get_task("llm-lora")
+    t = get_task("llm-embeddingi")
     etykiety = {c.label for c in build_cases(t)}
     assert "zaprzeczenie" in etykiety, etykiety
 

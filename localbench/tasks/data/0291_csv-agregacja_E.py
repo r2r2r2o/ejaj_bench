@@ -40,19 +40,26 @@ _T: list[Task] = [
             "revenue.csv": (
                 "region;miesiac;kwota\nNorth;01;100.15\nSouth;01;50.00\nNorth;02;200.35\n"
                 "South;02;25.10\nEast;01;10.00\nNorth;03;0.50\n"
+            ),
+            "inne.csv": (
+                "region;miesiac;kwota\nNorth;01;0.10\nEast;01;9.50\n\"A;B\";01;100.25\nNorth;02;0.20\nWest;01;1200.00\n"
             )
         },
         test_code=r"""
 def _test():
-    r = summary('revenue.csv')
     import re
     from decimal import Decimal
-    assert len(r) == 3, r
-    expected = [('North', Decimal('301.00')), ('South', Decimal('75.10')), ('East', Decimal('10.00'))]
-    for item, (region, value) in zip(r, expected):
-        assert isinstance(item, str), r
-        match = re.fullmatch(r'([^:]+):\s*(-?\d+(?:\.\d{1,2})?)', item)
-        assert match and match.group(1) == region and Decimal(match.group(2)) == value, r
+    cases = (
+        ('revenue.csv', [('North', '301.00'), ('South', '75.10'), ('East', '10.00')]),
+        ('inne.csv', [('West', '1200.00'), ('A;B', '100.25'), ('East', '9.50'), ('North', '0.30')]),
+    )
+    for path, expected in cases:
+        r = summary(path)
+        assert len(r) == len(expected), r
+        for item, (region, value) in zip(r, expected):
+            assert isinstance(item, str), r
+            match = re.fullmatch(r'([^:]+):\s*(-?\d+(?:\.\d{1,2})?)', item)
+            assert match and match.group(1) == region and Decimal(match.group(2)) == Decimal(value), r
     print('PASS')
 
 _test()

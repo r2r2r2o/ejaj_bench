@@ -6,6 +6,7 @@ pojawiło się słowo „repeat”.
 
 Obsługiwany podzbiór Logo:
     forward/fd, back/bk, right/rt, left/lt, penup/pu, pendown/pd, home, clearscreen/cs,
+    setheading/seth (0 = w górę, zgodnie z zegarem), setx, sety, setxy,
     repeat n [ ... ], to nazwa :a :b ... end, wywołania procedur,
     print/show (ignorowane), make "x wartość, if warunek [ ... ] (warunki < > =),
     wyrażenia: liczby, :zmienne, + - * / (łącznie od lewej).
@@ -55,6 +56,11 @@ class Turtle:
         if self.pen:
             self.segments.append(((self.x, self.y), (nx, ny)))
         self.x, self.y = nx, ny
+
+    def go_to(self, x: float, y: float) -> None:
+        if self.pen:
+            self.segments.append(((self.x, self.y), (x, y)))
+        self.x, self.y = x, y
 
     def turn(self, angle: float) -> None:
         # w Logo `right` obraca zgodnie z ruchem wskazówek zegara
@@ -185,6 +191,19 @@ class Interpreter:
             return
         if low in ("lt", "left"):
             self.turtle.turn(-self._value(env))
+            return
+        if low in ("seth", "setheading"):
+            self.turtle.heading = (90.0 - self._value(env)) % 360.0
+            return
+        if low == "setxy":
+            x = self._value(env)
+            self.turtle.go_to(x, self._value(env))
+            return
+        if low == "setx":
+            self.turtle.go_to(self._value(env), self.turtle.y)
+            return
+        if low == "sety":
+            self.turtle.go_to(self.turtle.x, self._value(env))
             return
         if low in ("pu", "penup"):
             self.turtle.pen = False

@@ -325,6 +325,10 @@ BLISKIE_DUPLIKATY = {
     "llm-kwantyzacja": "llm-u-kwantyzacja",
     "crypto-rot13": "crypto-cezar",
     "crypto-h-sol-unikalna": "crypto-v-hash-do-hasel",
+    # decyzje autora przy doborze partii 860–909
+    "logo-h-kat-zewnetrzny": "logo-h-petla-kat",
+    "llm-h-temperatura": "llm-halucynacje",
+    "ml-v-rozklad-danych": "ml-u-dryf-a-progi",
 }
 # dokument partii -> liczba kart na grupę (None: jawne kwoty pierwszej partii), reguła doboru
 PARTIE: tuple[tuple[str, int | None, int], ...] = (
@@ -350,6 +354,7 @@ PARTIE: tuple[tuple[str, int | None, int], ...] = (
     ("rozszerzenie-core-v1-765-814.md", 10, 6),
     ("rozszerzenie-core-v1-815-831.md", 10, 6),
     ("rozszerzenie-core-v1-832-859.md", 10, 7),
+    ("rozszerzenie-core-v1-860-909.md", 10, 7),
 )
 # Partie spoza pierwotnego przebiegu zapisują własną parę wynik–RunSpec.
 ZRODLA_PARTII: dict[str, tuple[pathlib.Path, pathlib.Path]] = {
@@ -360,6 +365,10 @@ ZRODLA_PARTII: dict[str, tuple[pathlib.Path, pathlib.Path]] = {
     "rozszerzenie-core-v1-815-831.md": (
         REPO / "results/core-v1-765-814/bench-20261221-011116.json",
         REPO / "results/core-v1-765-814/runspec-19ca1b4fefc1.json",
+    ),
+    "rozszerzenie-core-v1-860-909.md": (
+        REPO / "results/core-v1-860-909/bench-20261222-145232.json",
+        REPO / "results/core-v1-860-909/runspec-7795acaabc04.json",
     ),
 }
 

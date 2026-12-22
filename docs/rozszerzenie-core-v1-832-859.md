@@ -254,3 +254,5 @@ Po napisaniu graderów powstało 116 nowych odpowiedzi w innym stylu, zmierzonyc
 - **Manifest zadań:** zmieniło się dokładnie 28 wpisów; etykieta `ts-05875dcb03d3`. W `manifest/core-v1.json` zmieniła się tylko etykieta zestawu, a `manifest/task-spec-v3.json` pozostał bez zmian.
 - **TaskSpec v3:** `v3_migracja.py --check` zgodny dla 1786 zadań; `v3_audyt.py`: 5/5 kontroli, 0 błędów.
 - **Dobór i rdzeń:** `dobor_rozszerzenia_rdzenia.py --sprawdz`: 22/22 partii zgodnych; `rdzen_lista.py`: 74 kandydatów, 0 przyjętych.
+
+Kontynuacja: [partia 860?909](rozszerzenie-core-v1-860-909.md).
