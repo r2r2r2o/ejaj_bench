@@ -42,6 +42,14 @@ INSERT INTO rodzic VALUES (1,'A'),(2,'B');
 INSERT INTO dziecko VALUES (1,1,'x'),(2,2,'y'),(3,99,'sierota'),(4,NULL,'bez rodzica');
 """,
              sql_expected=[(3,)],
+             sql_ordered=True,
+             # Kilka sierot w odwrotnej kolejności, także z id mniejszym niż najwyższy rodzic.
+             sql_fixtures=(("""
+CREATE TABLE rodzic (id INT PRIMARY KEY, nazwa TEXT);
+CREATE TABLE dziecko (id INT PRIMARY KEY, rodzic_id INT, nazwa TEXT);
+INSERT INTO rodzic VALUES (5,'A'),(1,'B');
+INSERT INTO dziecko VALUES (12,3,'x'),(7,5,'y'),(9,8,'z'),(4,NULL,'w'),(2,20,'v'),(3,1,'u');
+""", [(2,), (9,), (12,)]),),
              expect="SELECT d.id FROM dziecko d WHERE d.rodzic_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM rodzic r WHERE r.id = d.rodzic_id) ORDER BY d.id;",
              solution="SELECT d.id FROM dziecko d WHERE d.rodzic_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM rodzic r WHERE r.id = d.rodzic_id) ORDER BY d.id")
 ]

@@ -40,6 +40,13 @@ _T: list[Task] = [
                  "(4,'HR',5000),(5,'HR',4000);"
              ),
              sql_expected=[("HR", 5000.0), ("HR", 4000.0), ("IT", 9000.0), ("IT", 8000.0)],
+             sql_require_windows=True,
+             # Bez remisów, bo polecenie nie ustala, jak je liczyć.
+             sql_fixtures=((
+                 "CREATE TABLE prac(id INT, dzial TEXT, pensja INT);"
+                 "INSERT INTO prac VALUES (1,'QA',100),(2,'PR',300),(3,'PR',700),(4,'BI',10),"
+                 "(5,'PR',500),(6,'BI',40),(7,'BI',20),(8,'BI',30);",
+                 [("BI", 40), ("BI", 30), ("PR", 700), ("PR", 500), ("QA", 100)]),),
              tags=["sql"],
              expect="""```sql
 SELECT dzial, pensja FROM (

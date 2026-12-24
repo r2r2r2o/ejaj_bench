@@ -41,6 +41,13 @@ INSERT INTO osoby_stare VALUES (1,'Ala'),(2,'Bob'),(3,'Cyril'),(4,'Dana');
 INSERT INTO osoby_nowe VALUES (1,'Ala'),(2,'Robert'),(4,'Dana');
 """,
              sql_expected=[(2, "Bob"), (3, "Cyril")],
+             # Zamienione imiona, wiersz tylko w nowej tabeli i odwrotna kolejność zapisu.
+             sql_fixtures=(("""
+CREATE TABLE osoby_stare (id INT, imie TEXT);
+CREATE TABLE osoby_nowe (id INT, imie TEXT);
+INSERT INTO osoby_stare VALUES (8,'Ewa'),(5,'Jan'),(3,'Ola'),(1,'Ala'),(2,'Bob');
+INSERT INTO osoby_nowe VALUES (1,'Bob'),(2,'Ala'),(5,'Jan'),(9,'Iga'),(3,'Ola');
+""", [(1, "Ala"), (2, "Bob"), (8, "Ewa")]),),
              expect="SELECT id, imie FROM osoby_stare EXCEPT SELECT id, imie FROM osoby_nowe ORDER BY id;",
              solution="SELECT id, imie FROM osoby_stare EXCEPT SELECT id, imie FROM osoby_nowe ORDER BY id")
 ]

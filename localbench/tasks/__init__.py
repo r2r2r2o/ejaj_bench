@@ -123,6 +123,7 @@ class Task:
     pg_require_series: bool = False           # wykonany generate_series w planie PostgreSQL
     pg_required_types: dict[int, tuple[int, ...]] = field(default_factory=dict)  # kolumna -> dozwolone OID typów PostgreSQL
     sql_forbid_windows: bool = False           # zakaz funkcji okienkowych i PERCENTILE_*
+    sql_require_windows: bool = False          # wymagana funkcja okienkowa
     expected_stdout: list[str] | None = None    # dla kind="c"/"cpp"/"java": oczekiwane linie wyjścia
     stdout_unordered: bool = False             # dokładny multizbiór linii, kolejność dowolna
     forbid_in_code: list[str] = field(default_factory=list)  # np. ["strlen"] — zadanie tego zakazuje
@@ -904,6 +905,8 @@ def _load() -> None:
     core_extension_860_909.attach(_REGISTRY)
     from ._internal import core_extension_910_931
     core_extension_910_931.attach(_REGISTRY)
+    from ._internal import core_extension_932_981
+    core_extension_932_981.attach(_REGISTRY)
 
     # v3: przelicz spec PO wszystkich attach(), bo czesc z nich podmienia
     # evaluator. Bez tego 52 zadania mialyby verifier_kind z wczesnej fazy.

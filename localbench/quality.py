@@ -285,6 +285,8 @@ def _evaluate(task: Task, text: str, cs_compile: bool = False) -> tuple[float, s
         if task.kind == "sql":
             if task.sql_forbid_windows and _sql_has_forbidden_window(query):
                 return 0.0, "zadanie zabrania funkcji okienkowych i PERCENTILE_*"
+            if task.sql_require_windows and not _sql_has_forbidden_window(query):
+                return 0.0, "zadanie wymaga funkcji okienkowej"
             result = _run_sql(query, task.sql_setup or "", task.sql_expected or [],
                               ordered=task.sql_ordered, required_columns=task.sql_required_columns)
             if result.get("blocked"):
@@ -362,8 +364,9 @@ def _evaluate(task: Task, text: str, cs_compile: bool = False) -> tuple[float, s
         code = extract_code(text, langs)
         if not code.strip():
             return 0.0, f"brak bloku kodu {task.kind} w odpowiedzi"
-        from .tasks._internal import core_extension_832_859, core_extension_860_909
-        native_checks = core_extension_832_859.NATIVE_CHECKS | core_extension_860_909.NATIVE_CHECKS
+        from .tasks._internal import core_extension_832_859, core_extension_860_909, core_extension_932_981
+        native_checks = (core_extension_832_859.NATIVE_CHECKS | core_extension_860_909.NATIVE_CHECKS
+                         | core_extension_932_981.NATIVE_CHECKS)
         if details := native_checks.get(task.key):
             try:
                 return details[0](task, code)

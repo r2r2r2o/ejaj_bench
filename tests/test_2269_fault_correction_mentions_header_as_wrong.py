@@ -18,6 +18,6 @@ def test_fault_correction_mentions_header_as_wrong():
  old=load('_internal/soap_review')
  from localbench.tasks import get_task
  ev=old.fault_body(get_task('soap-h-koperta-blad').evaluator)
- answer='W kopercie XML nie jest prawdą, że Fault jest w Header. Fault jest w Body; przechwyć surową odpowiedź i sprawdź kod błędu.'
+ answer='W kopercie XML nie jest prawdą, że Fault jest w Header. Fault jest w Body; przechwyć surową odpowiedź i sprawdź kod błędu. Przy błędzie połączenia nie ma żadnej odpowiedzi.'
  assert ev(answer)[0]==1,ev(answer)
 

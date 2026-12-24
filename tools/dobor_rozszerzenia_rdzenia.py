@@ -37,12 +37,14 @@ Procedura z `docs/rozszerzenie-core-v1-*.md`, zapisana jako kod:
    spoza wcześniejszych poziomów, przypisanych grupom tematycznie.
 11. Reguła 7 (od partii 832–859): grupy tekstowe jak w regule 6, a Wykonanie
    bierze kod każdego rodzaju z `RODZAJE_REGULY_7`, nie tylko `code`.
+12. Reguła 8 (od partii 932–981): jak reguła 7, a Wykonanie bierze też `sql`,
+   które należało do tej grupy w regule 1.
 
 Narzędzie nie czyta treści odpowiedzi ani ocen: z zapisu bierze tylko metadane
 zakończenia i to, czy odpowiedź istnieje.
 
     python tools/dobor_rozszerzenia_rdzenia.py --sprawdz     # odtwórz partie z PARTIE
-    python tools/dobor_rozszerzenia_rdzenia.py --nastepna 3  # zaproponuj kolejną partię (reguła 7)
+    python tools/dobor_rozszerzenia_rdzenia.py --nastepna 3  # zaproponuj kolejną partię (reguła 8)
 
 Nową partię dopisz do `PARTIE` razem z jej dokumentem; ocenę bliskiego
 duplikatu (decyzja autora) dopisz do `BLISKIE_DUPLIKATY` i opisz w dokumencie.
@@ -132,7 +134,10 @@ DZIEDZINY_REGULY_6 = {
 # zadania kodowe innych rodzajów niż `code`. C i C++ mają gcc/g++ w izolacji WSL,
 # pozostałe rodzaje ocenia analiza statyczna.
 RODZAJE_REGULY_7 = frozenset({"code", "c", "cpp", "cs", "ts", "tf", "json"})
-REGULA_BIEZACA = 7
+# Reguła 8 (partia 932–981): z rodzajów reguły 7 zostało 5 zadań. `sql` działa w izolacji
+# WSL i było w Wykonaniu od reguły 1. Java, Kotlin i PostgreSQL nie mają tam narzędzi.
+RODZAJE_REGULY_8 = RODZAJE_REGULY_7 | {"sql"}
+REGULA_BIEZACA = 8
 # klucz pominięty -> karta, której jest bliskim duplikatem (decyzja autora partii)
 BLISKIE_DUPLIKATY = {
     "instr-u-wieloetapowe": "instr-u-lancuch-przeksztalcen",
@@ -329,6 +334,14 @@ BLISKIE_DUPLIKATY = {
     "logo-h-kat-zewnetrzny": "logo-h-petla-kat",
     "llm-h-temperatura": "llm-halucynacje",
     "ml-v-rozklad-danych": "ml-u-dryf-a-progi",
+    # decyzje autora przy doborze partii 932–981
+    "sqlite-h-wspolbiezny-dostep": "sqlite-v-wsad-bulk",
+    "pbi-v-dax-ignorowanie-filtru": "pbi-pulapka-dax-filtr",
+    "olap-u-współczynnik-u-dynamiczny": "pbi-pulapka-dax-filtr",
+    "olap-u-grupowanie-sets-macierz": "olap-h-grupowanie-sets",
+    "llm-u-zanieczyszczenie-testu": "llm-ewaluacja",
+    "anom-u-dane-ktorych-nikt-nie-zmierzyl": "anom-u-dwie-metryki-przeciwne",
+    "adv-e-kwadrat-trojkat": "adv-b-pies-kot",
 }
 # dokument partii -> liczba kart na grupę (None: jawne kwoty pierwszej partii), reguła doboru
 PARTIE: tuple[tuple[str, int | None, int], ...] = (
@@ -356,6 +369,7 @@ PARTIE: tuple[tuple[str, int | None, int], ...] = (
     ("rozszerzenie-core-v1-832-859.md", 10, 7),
     ("rozszerzenie-core-v1-860-909.md", 10, 7),
     ("rozszerzenie-core-v1-910-931.md", 10, 7),
+    ("rozszerzenie-core-v1-932-981.md", 10, 8),
 )
 # Partie spoza pierwotnego przebiegu zapisują własną parę wynik–RunSpec.
 ZRODLA_PARTII: dict[str, tuple[pathlib.Path, pathlib.Path]] = {
@@ -375,6 +389,10 @@ ZRODLA_PARTII: dict[str, tuple[pathlib.Path, pathlib.Path]] = {
         REPO / "results/core-v1-860-909/bench-20261222-145232.json",
         REPO / "results/core-v1-860-909/runspec-7795acaabc04.json",
     ),
+    "rozszerzenie-core-v1-932-981.md": (
+        REPO / "results/core-v1-932-981/bench-20261224-003829.json",
+        REPO / "results/core-v1-932-981/runspec-3804e83e4a1c.json",
+    ),
 }
 
 Wiersz = dict  # {"key", "domain", "kind", "level"}
@@ -391,6 +409,8 @@ def warunek(etykieta: str) -> Callable[[Wiersz], bool]:
         return lambda w: w["domain"] in DZIEDZINY_SQL and w["kind"] == "sql"
     if etykieta == "kod*":
         return lambda w: w["kind"] in RODZAJE_REGULY_7
+    if etykieta == "kod+sql":
+        return lambda w: w["kind"] in RODZAJE_REGULY_8
     if etykieta == "code*":
         return lambda w: w["kind"] == "code"
     return lambda w: w["domain"] == etykieta and w["kind"] == "text"
@@ -415,7 +435,7 @@ def poziomy(grupa: str, regula: int = 1) -> list[list[str]]:
 
     Reguła 1: malejąco wg kwot pierwszej partii (remis wg listy); reguła 2:
     `DZIEDZINY_REGULY_2`; reguły 3–6 dodają kolejne poziomy do reguły 2,
-    a reguła 7 ma dziedziny reguły 6.
+    a reguły 7 i 8 mają dziedziny reguły 6.
     """
     if regula >= 2:
         poziomy_dziedzin = (DZIEDZINY_REGULY_2, DZIEDZINY_REGULY_3, DZIEDZINY_REGULY_4,
@@ -432,6 +452,11 @@ def ranking(grupa: str, regula: int = 1) -> list[str]:
 def podzial_wykonania(na_grupe: int) -> tuple[tuple[str, int], tuple[str, int]]:
     kod = (2 * na_grupe * 7 + 10) // 20      # round(N * 0,7), połowa w górę
     return ("code", kod), ("sql", na_grupe - kod)
+
+
+def etykieta_wykonania(regula: int) -> str:
+    """Warunek grupy Wykonanie od reguły 2."""
+    return "kod+sql" if regula >= 8 else "kod*" if regula == 7 else "code*"
 
 
 def wybierz(pula: list[Wiersz], wykluczone: set[str], na_grupe: int | None,
@@ -463,7 +488,7 @@ def _wybierz(pula: list[Wiersz], wykluczone: set[str], na_grupe: int | None,
     for grupa in GRUPY:
         wybrane: list[str] = []
         if grupa == "Wykonanie" and regula >= 2:
-            wybrane = kwota(pula, warunek("kod*" if regula >= 7 else "code*"), cele[grupa], zajete)
+            wybrane = kwota(pula, warunek(etykieta_wykonania(regula)), cele[grupa], zajete)
         elif grupa == "Wykonanie":
             kwoty = WYKONANIE_PIERWSZEJ if na_grupe is None else podzial_wykonania(na_grupe)
             for etykieta, ile in kwoty:
@@ -531,7 +556,7 @@ def main() -> int:
     tryb = ap.add_mutually_exclusive_group(required=True)
     tryb.add_argument("--sprawdz", action="store_true", help="odtwórz partie z PARTIE i porównaj z dokumentami")
     tryb.add_argument("--nastepna", type=int, metavar="N", help="zaproponuj partię po N kart na grupę")
-    ap.add_argument("--regula", type=int, choices=(1, 2, 3, 4, 5, 6, 7), default=REGULA_BIEZACA,
+    ap.add_argument("--regula", type=int, choices=(1, 2, 3, 4, 5, 6, 7, 8), default=REGULA_BIEZACA,
                     help=f"reguła doboru dla --nastepna (domyślnie {REGULA_BIEZACA})")
     ap.add_argument("--wyniki", type=pathlib.Path, default=WYNIKI)
     ap.add_argument("--runspec", type=pathlib.Path, default=RUNSPEC)
@@ -597,7 +622,7 @@ def main() -> int:
             print(f"UWAGA: {grupa}: dziedziny {faktyczne} zamiast {plan} — wyczerpana dziedzina "
                   "oddała miejsce następnej; opisz to w dokumencie partii", file=sys.stderr)
     kwoty_wykonania = (podzial_wykonania(args.nastepna) if args.regula == 1
-                       else (("kod*" if args.regula >= 7 else "code*", args.nastepna),))
+                       else ((etykieta_wykonania(args.regula), args.nastepna),))
     for etykieta, ile in kwoty_wykonania:
         dostepne = kwota(pula, warunek(etykieta), ile, wykluczone)
         if len(dostepne) < ile:

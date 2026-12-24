@@ -28,8 +28,8 @@ from localbench.tasks._internal.ext import git_eval
 SETUP_BASIC = [
     "git init -q -b main",
     "printf 'a\n' > a.txt && git add . && git commit -qm 'init'",
-    "printf 'b\n' > b.txt && git add . && git commit -qm 'drugi'",
-    "printf 'c\n' > c.txt && git add . && git commit -qm 'trzeci'",
+    "printf 'b\n' > b.txt && git add . && git commit -qm 'feat: a'",
+    "printf 'c\n' > c.txt && git add . && git commit -qm 'feat: b'",
 ]
 
 _T: list[Task] = [

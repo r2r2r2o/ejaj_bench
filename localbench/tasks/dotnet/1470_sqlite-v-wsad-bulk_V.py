@@ -39,6 +39,11 @@ CREATE TABLE logi (id INTEGER PRIMARY KEY, poziom TEXT, czas INTEGER);
 INSERT INTO logi VALUES (1,'INFO',100),(2,'ERROR',300),(3,'ERROR',200),(4,'WARN',400),(5,'ERROR',500),(6,'INFO',450),(7,'WARN',150),(8,'ERROR',500);
 """,
              sql_expected=[("ERROR", 8, 500), ("INFO", 6, 450), ("WARN", 4, 400)],
+             # Największe id nie ma największego czasu, a maksimum jednego poziomu występuje też w innym.
+             sql_fixtures=(("""
+CREATE TABLE logi (id INT, poziom TEXT, czas INTEGER);
+INSERT INTO logi VALUES (3,'WARN',70),(9,'WARN',70),(12,'WARN',50),(4,'INFO',90),(11,'INFO',70),(2,'ERROR',50),(1,'ERROR',10);
+""", [("ERROR", 2, 50), ("INFO", 4, 90), ("WARN", 9, 70)]),),
              expect="SELECT poziom, id, czas FROM logi l WHERE id = (SELECT l2.id FROM logi l2 WHERE l2.poziom = l.poziom ORDER BY l2.czas DESC, l2.id DESC LIMIT 1) ORDER BY poziom;",
              solution="SELECT poziom, id, czas FROM logi l WHERE id = (SELECT l2.id FROM logi l2 WHERE l2.poziom = l.poziom ORDER BY l2.czas DESC, l2.id DESC LIMIT 1) ORDER BY poziom")
 ]

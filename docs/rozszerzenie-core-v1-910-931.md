@@ -203,3 +203,5 @@ Odpowiedzi Mistrala przeczytano dopiero po poprawkach. Za pierwszym razem 20 z 2
 - **Manifest zadań:** zmieniło się 20 wpisów, wszystkie z partii (bez `fil-v-kwant-istnienie` i `clean-bledy`); etykieta `ts-498db48bfd4e`. W `manifest/core-v1.json` zmieniła się tylko etykieta zestawu, a `manifest/task-spec-v3.json` pozostał bez zmian.
 - **TaskSpec v3:** `v3_migracja.py --check` zgodny dla 1786 zadań; `v3_audyt.py`: 5/5 kontroli, 0 błędów.
 - **Dobór i rdzeń:** `dobor_rozszerzenia_rdzenia.py --sprawdz`: 24/24 partii zgodnych; `rdzen_lista.py --check`: 74 kandydatów, 0 przyjętych.
+
+Kontynuacja: [partia 932–981](rozszerzenie-core-v1-932-981.md).

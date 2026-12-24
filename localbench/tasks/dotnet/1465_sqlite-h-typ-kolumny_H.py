@@ -41,6 +41,11 @@ CREATE TABLE pomiary (id INTEGER PRIMARY KEY, wartosc NUMERIC);
 INSERT INTO pomiary VALUES (1,'10'),(2,10),(3,'12.5'),(4,'brak'),(5,NULL),(6,'3'),(7,'1e3'),(8,0),(9,-7);
 """,
              sql_expected=[(9, -7), (8, 0), (6, 3.0), (1, 10.0), (2, 10.0), (3, 12.5), (7, 1000.0)],
+             # Kolumna bez typu: napis '10' zostaje napisem, a liczby bywają ułamkowe i równe.
+             sql_fixtures=(("""
+CREATE TABLE pomiary (id INT, wartosc);
+INSERT INTO pomiary VALUES (9,2.5),(4,2.5),(1,'10'),(2,NULL),(3,7),(5,'2.5'),(6,-1.25),(7,x'31');
+""", [(6, -1.25), (4, 2.5), (9, 2.5), (3, 7)]),),
              expect="SELECT id, wartosc FROM pomiary WHERE typeof(wartosc) IN ('integer','real') ORDER BY wartosc, id;",
              solution="SELECT id, wartosc FROM pomiary WHERE typeof(wartosc) IN ('integer','real') ORDER BY wartosc, id")
 ]

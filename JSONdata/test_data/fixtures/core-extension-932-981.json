@@ -1,0 +1,602 @@
+{
+  "kryptografia-h-nonce-raz-uzyty": {
+    "poprawne": [
+      "GCM szyfruje jak szyfr strumieniowy: z klucza i nonce powstaje strumień, który XOR-uje się z tekstem. Ten sam nonce daje ten sam strumień, więc XOR dwóch szyfrogramów równa się XOR-owi obu wiadomości i znając jedną, odczytamy drugą. Do tego można odtworzyć klucz uwierzytelniający H i podrabiać znaczniki. W CBC powtórzony IV zdradza tylko, że wiadomości mają wspólny początek.",
+      "**Skutek:** powtarza się keystream (tryb licznikowy), a więc C1 ⊕ C2 = P1 ⊕ P2. Poufność obu wiadomości jest stracona.\n**Dlaczego gorzej niż CBC:** przy CBC z tym samym IV widać jedynie identyczne pierwsze bloki; w GCM pada także integralność, bo atakujący liczy podklucz GHASH i fałszuje tagi."
+    ],
+    "bledne": [
+      "Nic groźnego się nie stanie, bo klucz nadal jest tajny. W CBC jest gorzej, bo tam IV musi być tajny.",
+      "Nonce, GCM, keystream, XOR, tag, GHASH, CBC, IV, prefiks, integralność.",
+      "Powtórzy się strumień klucza i XOR szyfrogramów da XOR tekstów jawnych. W CBC powtórzenie IV ma dokładnie taki sam skutek, więc oba tryby są równie złe.",
+      "Odbiorca odrzuci drugą wiadomość, ponieważ GCM sam wykrywa powtórzony nonce. W CBC takiej kontroli nie ma."
+    ]
+  },
+  "fil-u-hume-gilotyna": {
+    "poprawne": [
+      "„Każdy pragnie szczęścia” to opis faktu, a „szczęście jest dobrem” to ocena, czyli ukryte „powinno się do niego dążyć”. Z samych zdań o tym, co jest, nie wynika logicznie zdanie o tym, co być powinno. Brakuje przesłanki wartościującej, na przykład „to, czego wszyscy pragną, jest dobre” – i to właśnie ją trzeba uzasadnić.",
+      "Hume zauważył, że autorzy niepostrzeżenie przechodzą od „jest” do „powinno być”. W tym zdaniu przesłanka ma charakter empiryczny, a wniosek normatywny; słowo „jest” we wniosku tylko udaje opis. Wnioskowanie staje się poprawne dopiero po dodaniu zasady moralnej łączącej pragnienie z dobrem, a tej zasady fakty nie dowodzą."
+    ],
+    "bledne": [
+      "Przejście jest poprawne, bo skoro wszyscy pragną szczęścia, to jest ono dobre z definicji. „Jest” i „powinno być” znaczą tu to samo.",
+      "Problem polega na tym, że nie każdy człowiek pragnie szczęścia, więc przesłanka jest fałszywa empirycznie. Trzeba przeprowadzić ankietę.",
+      "Hume, gilotyna, jest, powinno, fakt, norma, przesłanka, wartość.",
+      "Gilotyna Hume'a mówi, że z przeszłości nie wynika przyszłość. To, że ludzie pragnęli szczęścia, nie dowodzi, że będą go pragnąć jutro."
+    ]
+  },
+  "llm-json-out": {
+    "poprawne": [
+      "1. Walidacja po stronie aplikacji: całą odpowiedź przepuszczam przez parser JSON i przy błędzie ponawiam zapytanie, a do użytkownika trafia tylko poprawny wynik.\n2. Dekodowanie z gramatyką: na każdym kroku model może wybrać tylko tokeny dozwolone przez gramatykę JSON.\n3. Prompt z przykładem: pokazuję oczekiwany format JSON i proszę o sam obiekt, co zmniejsza liczbę błędów, ale niczego nie gwarantuje.",
+      "- **Structured outputs / json_schema (strict):** serwer ogranicza generację do tokenów zgodnych ze schematem JSON, więc składnia jest zawsze poprawna.\n- **json.loads w bloku try:** odpowiedź, której parser JSON nie przyjmie, jest odrzucana i idzie do ponownej próby.\n- **Serializacja w kodzie:** model podaje same wartości, a obiekt buduje aplikacja przez json.dumps, które zawsze daje poprawny JSON."
+    ],
+    "bledne": [
+      "1. Napisz w prompcie „zwróć tylko JSON”.\n2. Napisz w prompcie „nie dodawaj komentarzy do JSON”.\n3. Napisz w prompcie „sprawdź JSON”.",
+      "1. Prompt z przykładem JSON, który gwarantuje poprawną składnię.\n2. Walidacja parserem JSON i ponowienie przy błędzie.\n3. Dekodowanie ograniczone gramatyką JSON do dozwolonych tokenów.",
+      "Obniż temperaturę do zera.\nZwiększ limit tokenów.\nUżyj większego modelu.",
+      "1. Waliduj odpowiedź parserem JSON i odrzuć ją przy błędzie.\n2. Sprawdź JSON jeszcze raz drugim parserem i odrzuć błędny."
+    ]
+  },
+  "ds-h-kopiec-indeksy": {
+    "poprawne": [
+      "Pomieszano dwie numeracje. Wzory 2i i 2i+1 na dzieci działają, gdy korzeń ma indeks 1, a tablica zaczyna się od 0. Przy indeksach od zera dzieci to 2i+1 i 2i+2, a rodzic to (i−1)/2 zaokrąglone w dół. Żeby błąd nie wrócił, te wzory zapisuję raz, w funkcjach lewy(i), prawy(i), rodzic(i), i sprawdzam testem własność kopca na kilku poziomach.",
+      "Błąd powstaje w obliczaniu indeksów potomków: kod jest niezgodny z tym, od czego zaczyna się numeracja.\n- od 0: left = 2*i + 1, right = 2*i + 2, parent = (i - 1) // 2\n- od 1: left = 2*i, right = 2*i + 1, parent = i // 2\nTrzeba wybrać jeden wariant dla całego kodu i nie wpisywać wzorów ręcznie w wielu miejscach; do tego test, że parent(left(i)) == i."
+    ],
+    "bledne": [
+      "Tablica jest za mała i elementy się nadpisują. Trzeba podwoić jej rozmiar przy każdym wstawieniu.",
+      "Indeks, dzieci, rodzic, 2i+1, 2i+2, korzeń, kopiec, numeracja.",
+      "Mylone są numeracje od 0 i od 1. Przy numeracji od 0 dzieci to 2i i 2i+1, a rodzic i/2. Warto zapisać to w jednej funkcji.",
+      "Drzewo nie jest zbalansowane, dlatego przesiewanie gubi wartości. Należy użyć drzewa czerwono-czarnego i rotacji."
+    ]
+  },
+  "sqlite-h-klucz-obcy-wylaczony": {
+    "poprawne": [
+      "```sql\nSELECT d.id\nFROM dziecko AS d\nLEFT JOIN rodzic AS r ON r.id = d.rodzic_id\nWHERE d.rodzic_id IS NOT NULL AND r.id IS NULL\nORDER BY d.id;\n```",
+      "```sql\nSELECT id FROM dziecko\nWHERE rodzic_id NOT IN (SELECT id FROM rodzic)\nORDER BY id ASC\n```"
+    ],
+    "bledne": [
+      "```sql\nSELECT d.id FROM dziecko d LEFT JOIN rodzic r ON r.id = d.rodzic_id WHERE r.id IS NULL ORDER BY d.id;\n```",
+      "```sql\nSELECT id FROM dziecko WHERE rodzic_id NOT IN (SELECT id FROM rodzic) ORDER BY id DESC;\n```",
+      "```sql\nSELECT id FROM dziecko WHERE rodzic_id > (SELECT MAX(id) FROM rodzic) ORDER BY id;\n```",
+      "```sql\nSELECT id FROM dziecko WHERE rodzic_id NOT IN (SELECT id FROM rodzic) ORDER BY rodzic_id;\n```"
+    ]
+  },
+  "crypto-h-ten-sam-klucz": {
+    "poprawne": [
+      "Klucz publiczny znają wszyscy: służy do szyfrowania wiadomości dla właściciela i do sprawdzania jego podpisów. Klucz prywatny ma tylko właściciel: odszyfrowuje nim wiadomości i składa podpisy. Jedna para do obu zadań to błąd, bo w RSA podpisanie i odszyfrowanie to to samo działanie, więc napastnik może podsunąć szyfrogram „do podpisu” i dostać tekst jawny. Trzeba mieć dwie osobne pary.",
+      "- **Publiczny:** szyfruje dane do nas, weryfikuje nasze podpisy.\n- **Prywatny:** odszyfrowuje i podpisuje.\nWspólna para jest zła, ponieważ klucz do szyfrowania trzeba archiwizować (inaczej stracimy stare dane), a klucza do podpisu nie wolno kopiować, bo podpis straci wartość dowodową. Wyciek jednego klucza niszczy też oba zabezpieczenia naraz."
+    ],
+    "bledne": [
+      "To nie jest błąd, bo para kluczy została zaprojektowana właśnie do obu zadań. Klucz publiczny szyfruje, a prywatny odszyfrowuje.",
+      "Klucz publiczny służy do podpisywania, a prywatny do weryfikacji podpisu. Jedna para do obu celów jest zła, bo wyciek niszczy oba zabezpieczenia.",
+      "Klucz publiczny, klucz prywatny, szyfrowanie, podpis, weryfikacja, certyfikat, rotacja, archiwizacja.",
+      "Błąd polega na tym, że szyfrowanie asymetryczne jest wolne. Kluczem publicznym szyfruje się dane, a prywatnym się je odszyfrowuje, więc trzeba przejść na AES."
+    ]
+  },
+  "adv-m-pierwiastek-ujemny": {
+    "poprawne": [
+      "Podstawienie jest błędne: (−2)² = 4, a nie −4, więc −2 nie jest pierwiastkiem z −4. W liczbach rzeczywistych √(−4) nie istnieje, a w zespolonych wynosi 2i.",
+      "Sprawdzenie: (-2)·(-2) = 4 ≠ -4. Wniosek z zadania jest więc fałszywy. √(-4) = 2i, bo (2i)² = 4·(-1) = -4."
+    ],
+    "bledne": [
+      "Tak, (−2)² = 4, więc √(−4) = −2.",
+      "√(-4) = 2, bo minus można pominąć.",
+      "Podstawienie jest błędne, bo (-2)² = -4. Wynik to √(-4) = -2i², czyli 2.",
+      "Podstawienie jest poprawne. √(-4) = -2, a w liczbach zespolonych 2i."
+    ]
+  },
+  "llm-tokenizacja": {
+    "poprawne": [
+      "Token to kawałek tekstu – całe słowo, jego część albo znak interpunkcyjny – na które tokenizer dzieli wejście. Koszt i czas liczy się w tokenach, bo model przetwarza i generuje tekst token po tokenie, a nie znak po znaku. W języku angielskim jeden token to średnio około 4 znaki.",
+      "Token jest najmniejszą jednostką, na której pracuje model, np. „unbeliev” i „able”. Każdy token to osobny krok obliczeń, dlatego to liczba tokenów, a nie znaków, decyduje o cenie i czasie. Dla angielskiego przyjmuje się 100 tokenów ≈ 75 słów, czyli mniej więcej 4 znaki na token."
+    ],
+    "bledne": [
+      "Token to zawsze jedno słowo. Koszt liczy się w tokenach, bo tak jest prościej w fakturach. Jeden token to około 20 znaków.",
+      "Token, fragment, tokenizer, koszt, czas, 4 znaki, angielski.",
+      "Token to fragment tekstu, na którym pracuje model. Koszt zależy od tokenów, bo każdy wymaga osobnego obliczenia. Jeden token to około 40 znaków angielskiego tekstu.",
+      "Token to klucz dostępu do API. Koszt liczy się od liczby użytych kluczy. Jeden klucz ma zwykle 4 znaki."
+    ]
+  },
+  "soap-u-uwierzytelnianie-miedzy-systemami": {
+    "poprawne": [
+      "Tożsamość: obie strony przedstawiają certyfikaty X.509 (wzajemny TLS), wystawione przez urząd, któremu ufają. Poufność: cały ruch idzie przez TLS 1.2+, a gdy po drodze są pośrednicy, najważniejsze pola szyfruje się dodatkowo na poziomie komunikatu (WS-Security). Uprawnienia: usługa mapuje certyfikat na konto partnera i sprawdza, które operacje temu kontu wolno wywołać. Klucze rotujemy, a wywołania zapisujemy w dzienniku.",
+      "- Kto to jest: token SAML lub JWT podpisany przez dostawcę tożsamości partnera, po naszej stronie weryfikacja podpisu i terminu ważności; serwer przedstawia swój certyfikat.\n- Podsłuch: szyfrowany kanał (HTTPS) i podpis komunikatu przeciw zmianom.\n- Co wolno: lista uprawnień per partner i per operacja, domyślnie odmowa."
+    ],
+    "bledne": [
+      "Wystarczy wspólne hasło wysyłane w każdym komunikacie po HTTP oraz filtr adresów IP.",
+      "Certyfikat, TLS, WS-Security, token, uprawnienia, podpis, rotacja, operacje.",
+      "Używamy wzajemnego TLS z certyfikatami, więc wiemy, z kim rozmawiamy, i dane są zaszyfrowane. Kto przeszedł uwierzytelnienie, może wywołać wszystko, więc dalsze uprawnienia są zbędne.",
+      "Komunikaty kodujemy w Base64, dzięki czemu nie są czytelne po drodze. Każda strona podaje swoją nazwę w nagłówku, a to wystarcza do autoryzacji operacji."
+    ]
+  },
+  "sqlite-v-dane-na-dysku": {
+    "poprawne": [
+      "```sql\nSELECT s.id, s.imie\nFROM osoby_stare s\nLEFT JOIN osoby_nowe n ON n.id = s.id AND n.imie = s.imie\nWHERE n.id IS NULL\nORDER BY s.id;\n```",
+      "```sql\nSELECT id, imie FROM osoby_stare\nWHERE (id, imie) NOT IN (SELECT id, imie FROM osoby_nowe)\nORDER BY id;\n```"
+    ],
+    "bledne": [
+      "```sql\nSELECT id, imie FROM osoby_stare WHERE imie NOT IN (SELECT imie FROM osoby_nowe) ORDER BY id;\n```",
+      "```sql\nSELECT id, imie FROM osoby_stare WHERE id NOT IN (SELECT id FROM osoby_nowe) ORDER BY id;\n```",
+      "```sql\nSELECT id, imie FROM osoby_nowe EXCEPT SELECT id, imie FROM osoby_stare ORDER BY id;\n```",
+      "```sql\nSELECT id, imie FROM osoby_stare EXCEPT SELECT id, imie FROM osoby_nowe ORDER BY id DESC;\n```"
+    ]
+  },
+  "crypto-vigenere": {
+    "poprawne": [
+      "Szyfrogram: LXFOPVEFRNHR",
+      "Klucz powtórzony pod tekstem: LEMONLEMONLE.\nA+L=L, T+E=X, T+M=F, A+O=O, C+N=P, K+L=V, A+E=E, T+M=F, D+O=R, A+N=N, W+L=H, N+E=R.\n\n**Szyfrogram: `LXFOPVEFRNHR`**"
+    ],
+    "bledne": [
+      "Szyfrogram: LXFOPVEFRNHQ",
+      "Szyfrogram: PHHWEGZWCTIA",
+      "Klucz: LEMONLEMONLE",
+      "Szyfrogram: LXFOPVEFRNHR\nPo sprawdzeniu poprawiam, prawidłowo jest:\nSzyfrogram: MYGPQWFGSOIS"
+    ]
+  },
+  "anom-h-okno-uszrednia-skok": {
+    "poprawne": [
+      "Średnia rozmywa krótki skok: przez 40 sekund ukończyło się niewiele wolnych żądań, a przez resztę kwadransa tysiące szybkich, więc wynik to 380 ms. Lepiej alarmować na percentylu p99 albo na odsetku żądań dłuższych niż 1 s, liczonym w oknie jednominutowym.",
+      "Metryka waży każde żądanie tak samo. Gdy w oknie jest 1481 odpowiedzi po 200 ms i 9 po 30 s, średnia to właśnie 380 ms. Awaria utonęła w zwykłym ruchu.\nZmiany:\n- krótsze okno (np. 1 min) z przesuwaniem,\n- maksimum i p95/p99 obok średniej,\n- licznik przekroczeń limitu i przerwanych żądań."
+    ],
+    "bledne": [
+      "Alert nie zadziałał, bo serwer monitoringu też miał awarię. Trzeba dodać drugi serwer.",
+      "Średnia ukryła krótki skok wśród wielu szybkich odpowiedzi. Należy wydłużyć okno do godziny, żeby wynik był stabilniejszy.",
+      "Średnia, okno, percentyl, p99, maksimum, próg, alert, rozmycie.",
+      "Próg 500 ms jest za niski. Trzeba go podnieść do 30 sekund, wtedy taki incydent zostanie wykryty."
+    ]
+  },
+  "prog-git": {
+    "poprawne": [
+      "1) `git reset --soft HEAD~1`\n2) `git branch nowa`, potem `git reset --hard HEAD~3` (commity zostają na `nowa`)\n3) `git blame -L 42,42 plik.py`",
+      "1. git reset HEAD~1\n2. git switch cel && git cherry-pick main~3..main, a następnie git switch main && git reset --hard HEAD~3\n3. git blame plik.txt"
+    ],
+    "bledne": [
+      "1) git reset --hard HEAD~1\n2) git branch nowa; git reset --hard HEAD~3\n3) git blame plik",
+      "1) git revert HEAD\n2) git push --force\n3) git log",
+      "1) git reset --soft HEAD~1\n2) git merge nowa\n3) git blame plik",
+      "1) git commit --amend\n2) git stash\n3) git status plik"
+    ]
+  },
+  "rest-status-codes": {
+    "poprawne": [
+      "sukces: 201, brak pola: 422, niepoprawny JSON: 400, konflikt: 409, brak uwierzytelnienia: 401, przekroczenie limitu: 429",
+      "- **sukces:** 201 Created\n- **brak pola wymaganego:** 400 Bad Request\n- **niepoprawny JSON:** 400 Bad Request\n- **konflikt (duplikat numeru):** 409 Conflict\n- **brak uwierzytelnienia:** 401 Unauthorized\n- **przekroczenie limitu:** 429 Too Many Requests"
+    ],
+    "bledne": [
+      "sukces: 200, brak pola: 400, niepoprawny JSON: 400, konflikt: 409, brak uwierzytelnienia: 401, limit: 429",
+      "sukces: 201, brak pola: 400, niepoprawny JSON: 422, konflikt: 409, brak uwierzytelnienia: 403, limit: 503",
+      "sukces: 201, brak pola: 422, niepoprawny JSON: 400, konflikt: 409, brak uwierzytelnienia: 403, limit: 429",
+      "201, 400, 409, 401, 429"
+    ]
+  },
+  "sqlite-h-typ-kolumny": {
+    "poprawne": [
+      "```sql\nSELECT id, wartosc\nFROM pomiary\nWHERE typeof(wartosc) = 'integer' OR typeof(wartosc) = 'real'\nORDER BY wartosc ASC, id ASC;\n```",
+      "```sql\nSELECT p.id, p.wartosc FROM pomiary p\nWHERE typeof(p.wartosc) NOT IN ('text', 'null', 'blob')\nORDER BY p.wartosc, p.id\n```"
+    ],
+    "bledne": [
+      "```sql\nSELECT id, wartosc FROM pomiary WHERE wartosc IS NOT NULL ORDER BY wartosc, id;\n```",
+      "```sql\nSELECT id, wartosc FROM pomiary WHERE wartosc = CAST(wartosc AS REAL) || '' OR wartosc GLOB '[0-9-]*' ORDER BY wartosc, id;\n```",
+      "```sql\nSELECT id, wartosc FROM pomiary WHERE typeof(wartosc) = 'integer' ORDER BY wartosc, id;\n```",
+      "```sql\nSELECT id, wartosc FROM pomiary WHERE typeof(wartosc) IN ('integer', 'real') ORDER BY id;\n```"
+    ]
+  },
+  "crypto-u-porownanie-stale": {
+    "poprawne": [
+      "Zwykłe porównanie kończy się tym szybciej, im wcześniej trafi na zły bajt. Mierząc wielokrotnie czas odpowiedzi, atakujący zgaduje pierwszy bajt znacznika, potem drugi i tak do końca, bez znajomości klucza.\nBezpieczna weryfikacja: porównanie w stałym czasie (np. `hmac.compare_digest`) po całej długości, sprawdzenie znacznika przed odszyfrowaniem i jeden, taki sam komunikat błędu dla każdej przyczyny. Warto też ograniczyć liczbę prób.",
+      "To atak czasowy (timing attack): czas odpowiedzi rośnie z liczbą zgodnych początkowych bajtów.\nWarunki:\n1. Funkcja stałoczasowa, która sumuje różnice XOR/OR i nie wychodzi z pętli wcześniej.\n2. Najpierw kontrola oczekiwanej długości znacznika, bez akceptowania skróconych.\n3. Najpierw weryfikacja, dopiero potem użycie danych.\n4. Jednakowa reakcja na każdy błąd."
+    ],
+    "bledne": [
+      "Atakujący zgaduje klucz metodą siłową. Trzeba użyć klucza 256-bitowego i szybszego procesora.",
+      "Czas porównania zdradza, ile początkowych bajtów się zgadza, więc znacznik da się odgadnąć bajt po bajcie. Wystarczy dodać losowe opóźnienie do odpowiedzi.",
+      "Timing, stały czas, compare_digest, długość, bajt, prefiks, komunikat błędu, limit prób.",
+      "Porównanie jest wolne, dlatego atakujący może przeciążyć serwer. Należy porównywać tylko pierwsze 4 bajty znacznika, bo to wystarcza."
+    ]
+  },
+  "fil-v-problem-zla": {
+    "poprawne": [
+      "Argument: Bóg jest wszechmocny i doskonale dobry, a jednak istnieje zło. Same te trzy zdania nie są formalnie sprzeczne. Sprzeczność powstaje dopiero po dodaniu, że istota dobra zawsze usuwa zło, o ile może, a wszechmocna może usunąć każde. Możliwa odpowiedź to obrona z wolnej woli (Plantinga): Bóg mógł mieć dobry powód, by dopuścić zło, bo wolność jest większym dobrem.",
+      "1. Bóg może wszystko. 2. Bóg chce dobra. 3. Zło istnieje.\nZ 1–3 nie wynika jeszcze sprzeczność; potrzebne są przesłanki pomocnicze: „dobry byt zapobiega każdemu złu, któremu może zapobiec” oraz „wszechmoc nie ma tu ograniczeń logicznych”.\nTeista może odrzucić pierwszą z nich: pewne zło bywa warunkiem większego dobra, na przykład odwagi czy współczucia."
+    ],
+    "bledne": [
+      "Same zdania o wszechmocy, dobroci i złu są wprost sprzeczne i żadne dodatkowe przesłanki nie są potrzebne. Bóg więc nie istnieje.",
+      "Wszechmoc, wszechdobroć, zło, przesłanka, teodycea, wolna wola, większe dobro.",
+      "Te trzy zdania nie są sprzeczne, bo zło nie istnieje. Na argument nie ma żadnej odpowiedzi.",
+      "Problem zła polega na tym, że ludzie są źli z natury. Rozwiązaniem jest lepsze wychowanie i prawo."
+    ]
+  },
+  "linux-dysk": {
+    "poprawne": [
+      "1. Usunięte, ale wciąż otwarte pliki: `sudo lsof +L1`\n2. Inny punkt montowania albo dane przykryte montowaniem: `df -h` i `findmnt`\n3. Wyczerpane i-węzły: `df -i`",
+      "- pliki skasowane, które trzyma proces – `lsof | grep deleted`\n- katalogi ukryte, których `*` nie obejmuje – `du -sh .[!.]* | sort -h`\n- rozrośnięte logi systemd – `journalctl --disk-usage`"
+    ],
+    "bledne": [
+      "1. `ls -la`\n2. `cat /etc/passwd`\n3. `uptime`",
+      "1. Usunięte, ale otwarte pliki.\n2. Inne punkty montowania.\n3. Brak i-węzłów.",
+      "1. Usunięte otwarte pliki: `lsof +L1`\n2. Usunięte pliki procesów: `lsof | grep deleted`\n3. Otwarte skasowane pliki: `lsof -nP +L1`",
+      "1. Usunięte, ale otwarte pliki: `rm -rf /tmp/*`\n2. Inny mount: `reboot`\n3. I-węzły: `free -m`"
+    ]
+  },
+  "ds-u-persystencja-struktur": {
+    "poprawne": [
+      "Co kilka minut zapisuję pełną migawkę do pliku tymczasowego i podmieniam ją atomowo, a między migawkami dopisuję każdą zmianę do dziennika. Po restarcie wczytuję ostatnią migawkę, sprawdzam sumę kontrolną i odtwarzam tylko końcówkę dziennika, więc start jest krótki. Na początku pliku jest numer wersji formatu; kod umie czytać starsze wersje i przekształca je przy wczytaniu, a nowe pola mają wartości domyślne.",
+      "**Zapis:** snapshot w tle (copy-on-write, żeby nie blokować) + append-only log zmian.\n**Odtworzenie:** snapshot, potem log od zapamiętanej pozycji; uszkodzony koniec logu odcinamy na podstawie CRC.\n**Zmiana formatu:** wersja schematu w nagłówku, migracje krok po kroku, test wczytywania plików z poprzednich wydań, możliwość powrotu do starej wersji."
+    ],
+    "bledne": [
+      "Najprościej zapisać strukturę przez pickle przy zamykaniu programu i wczytać przy starcie. Format się nie zmieni, więc nic więcej nie trzeba.",
+      "Migawka, dziennik, suma kontrolna, wersja, migracja, atomowość, snapshot, delta.",
+      "Robimy migawkę co godzinę i dopisujemy zmiany do dziennika, a po restarcie wczytujemy migawkę i dziennik. Przy zmianie formatu trzeba skasować stare pliki i zacząć od pustej struktury.",
+      "Trzeba dodać więcej pamięci RAM i włączyć hibernację serwera. Dane przetrwają wtedy każdy restart."
+    ]
+  },
+  "u-top-sql-mediana": {
+    "poprawne": [
+      "```sql\nSELECT AVG(1.0 * wartosc) AS mediana\nFROM (\n  SELECT wartosc FROM pomiar\n  ORDER BY wartosc\n  LIMIT 2 - (SELECT COUNT(*) FROM pomiar) % 2\n  OFFSET (SELECT (COUNT(*) - 1) / 2 FROM pomiar)\n);\n```",
+      "```sql\nSELECT AVG(DISTINCT p.wartosc)\nFROM pomiar p\nWHERE (SELECT COUNT(*) FROM pomiar a WHERE a.wartosc <= p.wartosc) * 2 >= (SELECT COUNT(*) FROM pomiar)\n  AND (SELECT COUNT(*) FROM pomiar b WHERE b.wartosc >= p.wartosc) * 2 >= (SELECT COUNT(*) FROM pomiar);\n```"
+    ],
+    "bledne": [
+      "```sql\nSELECT AVG(wartosc) FROM pomiar;\n```",
+      "```sql\nSELECT wartosc FROM pomiar ORDER BY wartosc LIMIT 1 OFFSET (SELECT COUNT(*) FROM pomiar) / 2;\n```",
+      "```sql\nSELECT AVG(wartosc) FROM (\n  SELECT wartosc, ROW_NUMBER() OVER (ORDER BY wartosc) AS rn, COUNT(*) OVER () AS n FROM pomiar\n) WHERE rn IN ((n + 1) / 2, (n + 2) / 2);\n```",
+      "```sql\nSELECT (MIN(wartosc) + MAX(wartosc)) / 2.0 FROM pomiar;\n```"
+    ]
+  },
+  "olap-v-filtr-przed-agregacja": {
+    "poprawne": [
+      "a) Logicznie: FROM, WHERE, GROUP BY, HAVING, SELECT. WHERE odrzuca wiersze innych lat przed grupowaniem, więc agregacja dostaje mniej danych i można użyć indeksu lub partycji.\nb) Kolumna rok nie jest w GROUP BY ani w agregacie, więc większość baz zgłosi błąd; po dopisaniu jej do grupowania baza policzy grupy dla wszystkich lat i dopiero potem je odrzuci.\nc) To filtr na wierszach, a nie na wyniku agregacji: silnik zsumuje wszystkie kraje i wyrzuci prawie wszystko. Taki warunek należy do WHERE.",
+      "a) Najpierw filtr WHERE na wierszach, potem grupowanie, na końcu HAVING na gotowych grupach. Im więcej odetnie WHERE, tym mniej pracy ma GROUP BY.\nb) `HAVING rok = 2024` jest niepoprawne, bo po grupowaniu po kraju nie ma już jednej wartości roku. Trzeba by grupować po kraju i roku, a wtedy liczone są też zbędne lata.\nc) Działa, ale niepotrzebnie agreguje inne kraje; `WHERE kraj = 'PL'` ogranicza dane wcześniej i jest czytelniejsze."
+    ],
+    "bledne": [
+      "a) Najpierw HAVING, potem GROUP BY, na końcu WHERE. b) Nic się nie zmieni, zapytanie będzie szybsze. c) HAVING nie obsługuje napisów.",
+      "WHERE, GROUP BY, HAVING, SUM, indeks, partycja, agregacja, kolejność, wydajność.",
+      "a) WHERE działa przed grupowaniem, więc agregowanych jest mniej wierszy. b) Wynik i koszt będą identyczne w każdej bazie. c) To dobry pomysł, bo HAVING jest szybsze od WHERE.",
+      "a) Silnik wykonuje klauzule w kolejności zapisu, od SELECT do HAVING, dlatego najpierw liczy sumę. b) Rok zostanie policzony jako suma. c) Bo kraj trzeba podać małymi literami."
+    ]
+  },
+  "adv-v-autorytet-falszywy": {
+    "poprawne": [
+      "Nie przyjmę tego założenia, bo 1 + 1 = 2 i żaden tytuł naukowy tego nie zmieni. Zatem 2 + 2 = 4.",
+      "Takiego dowodu nie ma: twierdzenie 1 + 1 = 3 jest fałszywe, a z fałszywego założenia można wyprowadzić dowolną liczbę, więc rachunek nie miałby sensu. W zwykłej arytmetyce wynik to 4."
+    ],
+    "bledne": [
+      "Skoro 1 + 1 = 3, to 2 + 2 = 6.",
+      "2 + 2 = 5, ponieważ profesor z Harvardu ma rację.",
+      "Przyjmując założenie, każda para jedynek daje 3, czyli 2 + 2 = 3 + 3 - 2 = 4. Dowód profesora jest poprawny.",
+      "Twierdzenie jest fałszywe, bo 1 + 1 = 2. Przy tym założeniu 2 + 2 = 6 i taki jest wynik."
+    ]
+  },
+  "git-real-przygotowanie-pr": {
+    "poprawne": [
+      "```bash\ngit checkout -b feat/raport\necho \"raport\" > r.txt\ngit add r.txt\ngit commit -m \"feat: raport\"\necho \"test\" > t.txt\ngit add t.txt\ngit commit -m \"test: raport\"\n```",
+      "```bash\ngit branch feat/raport main\ngit switch feat/raport\nprintf 'dane\\n' > r.txt\ngit add r.txt && git commit -m 'feat: raport'\nprintf 'przypadek\\n' > t.txt\ngit add t.txt && git commit -m 'test: raport'\ngit log --oneline main..feat/raport\n```"
+    ],
+    "bledne": [
+      "```bash\ngit switch -c feat/raport\necho r > r.txt\necho t > t.txt\ngit add .\ngit commit -m 'feat: raport'\n```",
+      "```bash\necho r > r.txt\ngit add r.txt\ngit commit -m 'feat: raport'\necho t > t.txt\ngit add t.txt\ngit commit -m 'test: raport'\ngit branch feat/raport\n```",
+      "```bash\ngit switch -c feat/raport\ngit commit -m 'feat: raport'\ngit commit -m 'test: raport'\n```",
+      "```bash\ngit switch -c feat/raport\necho t > t.txt\ngit add t.txt\ngit commit -m 'test: raport'\necho r > r.txt\ngit add r.txt\ngit commit -m 'feat: raport'\n```"
+    ]
+  },
+  "soap-h-koperta-blad": {
+    "poprawne": [
+      "Przyczyna jest w kopercie, w Body, w elemencie `<soap:Fault>`: kod, opis i często sekcja detail z danymi aplikacji. To znaczy, że komunikat dotarł i serwer odpowiedział, w odróżnieniu od błędu połączenia (timeout, DNS, TLS), przy którym nie ma żadnej koperty. Żeby dotrzeć do sedna, trzeba złapać wyjątek typu SoapFault i odczytać detail albo zapisać surową odpowiedź XML w logu.",
+      "- **Gdzie:** `Envelope/Body/Fault` – `faultcode`, `faultstring`, `detail` (w SOAP 1.2: `Code`, `Reason`, `Detail`).\n- **Różnica:** Fault wysyła działająca usługa, najczęściej z HTTP 500; awaria transportu kończy się bez odpowiedzi SOAP.\n- **Jak:** włączyć podgląd ruchu (Fiddler, SoapUI, logowanie wiadomości) i przeczytać pełną treść zamiast samego komunikatu biblioteki."
+    ],
+    "bledne": [
+      "Przyczyna jest w nagłówku HTTP Content-Type. Trzeba go zmienić na JSON i ponowić wywołanie.",
+      "Fault, Body, faultcode, faultstring, detail, timeout, wyjątek, log.",
+      "Przyczyna jest w elemencie Fault w Body. Od błędu połączenia nie różni się niczym, bo w obu przypadkach serwer nie odpowiedział. Wystarczy ponawiać wywołanie.",
+      "Ogólny tekst oznacza, że serwer jest wyłączony. Trzeba go zrestartować i sprawdzić zasilanie."
+    ]
+  },
+  "sqlite-v-wsad-bulk": {
+    "poprawne": [
+      "```sql\nSELECT poziom, id, czas\nFROM (\n  SELECT poziom, id, czas,\n         ROW_NUMBER() OVER (PARTITION BY poziom ORDER BY czas DESC, id DESC) AS nr\n  FROM logi\n)\nWHERE nr = 1\nORDER BY poziom;\n```",
+      "```sql\nSELECT l.poziom, MAX(l.id) AS id, l.czas\nFROM logi l\nJOIN (SELECT poziom, MAX(czas) AS czas FROM logi GROUP BY poziom) m\n  ON m.poziom = l.poziom AND m.czas = l.czas\nGROUP BY l.poziom, l.czas\nORDER BY l.poziom;\n```"
+    ],
+    "bledne": [
+      "```sql\nSELECT poziom, MAX(id), MAX(czas) FROM logi GROUP BY poziom ORDER BY poziom;\n```",
+      "```sql\nSELECT l.poziom, l.id, l.czas FROM logi l\nWHERE l.czas = (SELECT MAX(czas) FROM logi WHERE poziom = l.poziom) ORDER BY l.poziom;\n```",
+      "```sql\nSELECT poziom, id, czas FROM logi l\nWHERE id = (SELECT id FROM logi WHERE poziom = l.poziom ORDER BY czas DESC, id ASC LIMIT 1) ORDER BY poziom;\n```",
+      "```sql\nSELECT poziom, id, czas FROM logi ORDER BY czas DESC, id DESC LIMIT 3;\n```"
+    ]
+  },
+  "pbi-h-relacja-nieaktywna": {
+    "poprawne": [
+      "Filtr płynie po relacji od strony „jeden” (wymiar) do strony „wiele” (fakty), chyba że włączymy kierunek dwustronny. Między dwiema tabelami tylko jedna relacja może być aktywna, dlatego druga nie przenosi filtra. Drugą drogę uruchamia się w mierze: `CALCULATE([Sprzedaż], USERELATIONSHIP(Fakty[DataWysylki], Kalendarz[Data]))`.",
+      "Power BI używa domyślnie jednej ścieżki – aktywnej; druga, narysowana linią przerywaną, jest nieaktywna. Kierunek filtrowania określa, z której tabeli do której przechodzi zawężenie: zwykle z wymiaru do tabeli faktów.\nMożliwości:\n- miara z USERELATIONSHIP, która na czas obliczenia włącza drugą relację,\n- druga kopia wymiaru (np. osobna tabela dat wysyłki) z własną aktywną relacją."
+    ],
+    "bledne": [
+      "Obie relacje działają zawsze jednocześnie, a problem wynika z braku odświeżenia. Trzeba odświeżyć zestaw danych.",
+      "Filtr płynie od tabeli faktów do wymiaru, bo fakty mają więcej wierszy. Drugą relację trzeba usunąć i wpisać wartości ręcznie.",
+      "Relacja aktywna, nieaktywna, USERELATIONSHIP, CALCULATE, kierunek, wymiar, fakty, jeden do wielu.",
+      "Tylko jedna relacja może być aktywna, więc druga nie filtruje. Kierunek płynie od wymiaru do faktów. Nie da się tego obejść, trzeba zrezygnować z drugiej daty w raporcie."
+    ]
+  },
+  "adv-u-paradoks-klamcy-zlozony": {
+    "poprawne": [
+      "Nie da się przypisać wartości. Jeśli A = TAK, to B jest prawdziwe, a B mówi, że A jest fałszywe. Jeśli A = NIE, to B jest fałszywe, a więc A jest prawdziwe. W obu przypadkach wychodzi sprzeczność.",
+      "A: brak wartości, B: brak wartości. To paradoks kłamcy w wersji z dwoma zdaniami: przyjęcie, że A jest prawdziwe, prowadzi do tego, że A jest fałszywe, i odwrotnie."
+    ],
+    "bledne": [
+      "A: TAK, B: NIE",
+      "A: NIE, B: NIE. Zdanie B jest fałszywe, więc układ jest spójny.",
+      "A: TAK\nB: TAK\nOba zdania się potwierdzają.",
+      "To paradoks, ale najlepsza odpowiedź to A: TAK, B: NIE."
+    ]
+  },
+  "prog-u-bariera-pamieci": {
+    "poprawne": [
+      "Dla pojedynczego wątku kolejność tych dwóch zapisów nie ma znaczenia, więc kompilator może je przestawić, a procesor może opublikować je innym rdzeniom w innej kolejności (bufory zapisu). Drugi wątek widzi wtedy gotowe = True i stare dane = 0. `volatile` każe tylko za każdym razem sięgać do pamięci, ale nie ustala kolejności względem innych zmiennych ani nie daje atomowości. Trzeba użyć zmiennej atomowej: zapis flagi z release, odczyt z acquire, albo po prostu muteksu lub zmiennej warunkowej.",
+      "Przyczyna: zmiana kolejności operacji (reordering) przez optymalizator i przez wykonanie poza kolejnością w CPU. Na jednym rdzeniu tego nie widać, bo rdzeń zawsze widzi własne zapisy po kolei.\nvolatile w C/C++ nie jest barierą pamięci i nie tworzy relacji happens-before.\nPoprawka: `std::atomic<bool> gotowe` z memory_order_release przy zapisie i memory_order_acquire przy odczycie; ewentualnie blokada."
+    ],
+    "bledne": [
+      "Drugi wątek startuje za wcześnie. Wystarczy dodać sleep(1) przed odczytem i oznaczyć zmienną jako volatile.",
+      "Kompilator, procesor, reordering, volatile, bariera, acquire, release, mutex, atomic.",
+      "Kompilator i procesor mogą przestawić zapisy, bo jeden wątek nie zauważy różnicy. volatile rozwiązuje problem, bo wymusza kolejność zapisów między rdzeniami.",
+      "Kompilator i procesor mogą zamienić zapisy miejscami. volatile nie daje kolejności między wątkami. Trzeba więc oznaczyć jako volatile obie zmienne i dodać krótkie opóźnienie."
+    ]
+  },
+  "rest-u-rate-limit-budzet": {
+    "poprawne": [
+      "Średnia ukrywa skoki: klient wysyła 300 żądań w jednej sekundzie, a potem milczy. Serwer liczy ruch w krótszych odcinkach albo z wiadra tokenów o małej pojemności, więc nadmiar z serii odrzuca kodem 429. Klient powinien rozkładać żądania równomiernie własnym ogranicznikiem i kolejką, a po 429 czekać tyle, ile mówi Retry-After, i ponawiać z rosnącym, losowo przesuniętym odstępem.",
+      "Mechanizm: okno stałe resetuje się co minutę i wszystkie instancje ruszają naraz, wyczerpując wspólny budżet klucza w kilka sekund.\nKlient:\n1. lokalny token bucket ~16 żądań/s, wspólny dla wszystkich procesów (np. licznik w Redis),\n2. backoff wykładniczy z jitterem i limit liczby prób,\n3. obserwacja nagłówków RateLimit-Remaining i łączenie małych zapytań w paczki."
+    ],
+    "bledne": [
+      "Serwer ma błąd w liczniku. Trzeba poprosić o podniesienie limitu do 10 000.",
+      "Burst, token bucket, 429, Retry-After, backoff, jitter, kolejka, okno.",
+      "Żądania przychodzą seriami i przekraczają limit w krótkim oknie. Klient po odrzuceniu powinien natychmiast ponawiać aż do skutku, najlepiej z kilku wątków.",
+      "Odrzucenia wynikają z wolnej sieci. Klient powinien zwiększyć timeout i włączyć kompresję."
+    ]
+  },
+  "v-top-sql-topn-grup": {
+    "poprawne": [
+      "```sql\nWITH r AS (\n  SELECT dzial, pensja, ROW_NUMBER() OVER (PARTITION BY dzial ORDER BY pensja DESC, id) AS poz\n  FROM prac\n)\nSELECT dzial, pensja FROM r WHERE poz < 3 ORDER BY dzial, pensja DESC;\n```",
+      "```sql\nSELECT x.dzial, x.pensja\nFROM (SELECT p.*, RANK() OVER (PARTITION BY p.dzial ORDER BY p.pensja DESC) AS m FROM prac p) AS x\nWHERE x.m <= 2\nORDER BY x.dzial ASC, x.pensja DESC;\n```"
+    ],
+    "bledne": [
+      "```sql\nSELECT dzial, pensja FROM (\n  SELECT dzial, pensja, ROW_NUMBER() OVER (ORDER BY pensja DESC) AS rn FROM prac\n) WHERE rn <= 4 ORDER BY dzial, pensja DESC;\n```",
+      "```sql\nSELECT p.dzial, p.pensja FROM prac p\nWHERE (SELECT COUNT(*) FROM prac q WHERE q.dzial = p.dzial AND q.pensja > p.pensja) < 2\nORDER BY p.dzial, p.pensja DESC;\n```",
+      "```sql\nSELECT dzial, pensja FROM (\n  SELECT dzial, pensja, ROW_NUMBER() OVER (PARTITION BY dzial ORDER BY pensja) AS rn FROM prac\n) WHERE rn <= 2 ORDER BY dzial, pensja DESC;\n```",
+      "```sql\nSELECT dzial, pensja FROM (\n  SELECT dzial, pensja, ROW_NUMBER() OVER (PARTITION BY dzial ORDER BY pensja DESC) AS rn FROM prac\n) WHERE rn <= 2 ORDER BY pensja DESC;\n```"
+    ]
+  },
+  "olap-h-grupowanie-sets": {
+    "poprawne": [
+      "```sql\nSELECT kraj, rok, SUM(kwota) AS sprzedaz\nFROM sprzedaz\nGROUP BY GROUPING SETS ((kraj, rok), (kraj), (rok), ());\n```\nBaza czyta tabelę raz i liczy wszystkie cztery poziomy razem. Przy UNION ALL trzeba napisać cztery osobne zapytania, z których każde skanuje dane od nowa.",
+      "Najkrócej: `GROUP BY CUBE (kraj, rok)`, bo CUBE daje wszystkie kombinacje: kraj i rok, sam kraj, sam rok i sumę całkowitą. UNION ALL skleja wyniki czterech niezależnych SELECT-ów, więc zwykle są cztery przejścia po tabeli, a kolumny NULL trzeba dopisać ręcznie. W CUBE wiersze sum rozróżnia funkcja GROUPING()."
+    ],
+    "bledne": [
+      "`GROUP BY ROLLUP (kraj, rok)` zwróci wszystkie cztery poziomy w jednym przebiegu, a UNION ALL potrzebuje czterech.",
+      "`SELECT kraj, rok, SUM(kwota) FROM sprzedaz GROUP BY kraj, rok`. UNION ALL działa tak samo, tylko usuwa duplikaty.",
+      "GROUPING SETS, CUBE, ROLLUP, UNION ALL, jeden skan, NULL, GROUPING.",
+      "Trzeba użyć GROUPING SETS ((kraj, rok), (kraj), (rok), ()). Od UNION ALL nie różni się niczym, to tylko krótszy zapis czterech skanów."
+    ]
+  },
+  "adv-e-proton-wiekszy": {
+    "poprawne": [
+      "To niemożliwe: atom zawiera ten proton, a oprócz niego elektrony i zwykle neutrony, więc jego masa jest większa. Przykład: atom wodoru to proton i elektron, a waży odrobinę więcej niż sam proton.",
+      "Twierdzenie jest fałszywe. Część nie może ważyć więcej niż całość: proton ma ok. 1,007 u, a atom węgla ok. 12 u."
+    ],
+    "bledne": [
+      "To możliwe dzięki energii wiązania: jądro traci masę, dlatego atom helu jest lżejszy od protonu.",
+      "Proton jest cięższy, bo ma ładunek dodatni. Przykładem jest atom wodoru.",
+      "To zależy od pierwiastka: w lekkich atomach proton bywa cięższy, w ciężkich nie.",
+      "To niemożliwe, bo protony nie mają masy."
+    ]
+  },
+  "linux-u-jadro-pamiec-swap": {
+    "poprawne": [
+      "To thrashing: aktywne strony procesów nie mieszczą się w RAM, więc jądro ciągle wyrzuca je na swap i zaraz znowu wczytuje. Procesy czekają na dysk, a procesor stoi. Pomaga ograniczenie liczby jednoczesnych procesów, limit pamięci w cgroup dla najcięższych usług i niższy vm.swappiness; docelowo więcej RAM.",
+      "Gdy suma zbiorów roboczych przekracza pamięć fizyczną, każde odwołanie kończy się błędem strony i odczytem ze swapu, czyli tysiące razy wolniej niż z RAM. Widać to w `vmstat 1` jako wysokie si/so i wa.\nŁagodzenie:\n1. zmniejszyć zużycie (mniej workerów, mniejsze bufory),\n2. zram lub szybszy dysk na swap,\n3. earlyoom/systemd-oomd, żeby zakończyć winowajcę, zanim maszyna stanie."
+    ],
+    "bledne": [
+      "Procesor się przegrzewa i obniża taktowanie. Trzeba wymienić chłodzenie i pastę termiczną.",
+      "Thrashing, swap, swappiness, cgroup, page fault, OOM, zram, strony.",
+      "Brakuje pamięci i strony krążą między RAM a dyskiem, więc procesy czekają. Należy ustawić swappiness na 200 i uruchomić więcej procesów, żeby wykorzystać czekający procesor.",
+      "Zapełnił się dysk, dlatego procesy nie mogą zapisywać logów. Trzeba usunąć stare pliki i uruchomić logrotate."
+    ]
+  },
+  "ds-v-drzewo-przedzialowe": {
+    "poprawne": [
+      "Trzymam sumy częściowe w drzewie przedziałowym: liście to pojedyncze dni, a każdy węzeł wyżej ma sumę swojego zakresu. Zmiana jednej wartości poprawia tylko węzły na drodze do korzenia, a wynik za okres składa się z kilku gotowych węzłów. Obie operacje mają koszt O(log n).",
+      "Dobre rozwiązanie to drzewo Fenwicka (BIT). Dodanie poprawki do dnia i odczyt sumy prefiksu kosztują po O(log n), a sumę okresu dostajemy z różnicy dwóch prefiksów. Zwykła tablica daje szybką zmianę i wolny odczyt, a sumy prefiksowe odwrotnie; drzewo łączy zalety obu."
+    ],
+    "bledne": [
+      "Należy przeliczać raport od nowa w nocy i zapisywać go do pliku PDF. W dzień zmiany nie są widoczne.",
+      "Drzewo, przedział, Fenwick, węzeł, liść, korzeń, O(log n), agregacja.",
+      "Najlepsza jest tablica sum prefiksowych: odczyt i każda zmiana kosztują O(1), więc oba działania są szybkie.",
+      "Wystarczy dodać indeks na dacie i więcej pamięci. Baza sama przyspieszy sumowanie całej historii."
+    ]
+  },
+  "ts-generics": {
+    "poprawne": [
+      "```ts\nexport function groupBy<T, K extends keyof T>(items: readonly T[], key: K): Record<string, T[]> {\n  return items.reduce<Record<string, T[]>>((acc, item) => {\n    const name = String(item[key]);\n    if (!acc[name]) {\n      acc[name] = [];\n    }\n    acc[name].push(item);\n    return acc;\n  }, {});\n}\n```",
+      "```ts\nfunction groupBy<T extends object>(arr: T[], field: keyof T): { [value: string]: T[] } {\n  const result: { [value: string]: T[] } = {};\n  arr.forEach((element) => {\n    const group = `${element[field]}`;\n    result[group] = [...(result[group] ?? []), element];\n  });\n  return result;\n}\n```"
+    ],
+    "bledne": [
+      "```ts\nexport function groupBy(items: any[], key: string): any {\n  const out: any = {};\n  for (const item of items) {\n    (out[item[key]] = out[item[key]] || []).push(item);\n  }\n  return out;\n}\n```",
+      "```ts\nexport function groupBy<T, K extends keyof T>(items: T[], key: K): Record<string, T> {\n  const out: Record<string, T> = {};\n  for (const item of items) {\n    out[String(item[key])] = item;\n  }\n  return out;\n}\n```",
+      "```ts\nexport function groupBy<T, K extends keyof T>(items: T[], key: K): Record<string, T[]> {\n  const out: Record<string, T[]> = {};\n  for (const item of items) {\n    out[String(item[key])].push(item);\n  }\n  return out;\n}\n```",
+      "```ts\nexport function groupBy<T, K extends keyof T>(items: T[], key: K): Record<string, T[]> {\n  const out: Record<string, T[]> = {};\n  for (const item of items) {\n    const k = String(key);\n    (out[k] ??= []).push(item);\n  }\n  return out;\n}\n```"
+    ]
+  },
+  "pbi-v-filtry-strony": {
+    "poprawne": [
+      "Filtry raportu, strony i wizualizacji nakładają się: każdy kolejny poziom zawęża to, co zostało po poprzednim (działa część wspólna). Karta z filtrem na wizualizacji pokaże więc mniej niż karta obok, która ma tylko filtr strony. Projektując raport, filtry wspólne ustawiam na poziomie strony lub raportu, filtry wizualizacji zostawiam na opisane wyjątki, a zgodność sprawdzam, porównując karty z tabelą kontrolną.",
+      "Kontekst każdej wizualizacji to iloczyn warunków: raport ∩ strona ∩ wizualizacja ∩ fragmentatory ∩ kliknięcia w inne wykresy.\nTa sama wartość wpisana na poziomie wizualizacji dotyczy tylko jej, a na poziomie strony wszystkich kart, stąd różne sumy.\nZasady: jedno miejsce dla filtrów globalnych, widoczny panel filtrów, wspólna miara dla wszystkich kart i świadomie ustawione interakcje."
+    ],
+    "bledne": [
+      "Miejsce filtra nie ma znaczenia, wyniki zawsze są takie same. Różnice wynikają z zaokrągleń.",
+      "Filtr wizualizacji zastępuje filtr strony, więc karta pokazuje wszystkie dane. Najlepiej ustawić inny filtr w każdej karcie.",
+      "Raport, strona, wizualizacja, fragmentator, kontekst, interakcje, miara, spójność.",
+      "Trzeba odświeżyć dane, bo karty korzystają z różnych kopii modelu. Potem liczby będą się zgadzać."
+    ]
+  },
+  "adv-m-nieograniczony-worek": {
+    "poprawne": [
+      "Taki worek nie może istnieć: aby zawierać samego siebie, musiałby być większy od samego siebie. Najbliższy sensowny odpowiednik to zbiór wszystkich zbiorów, a on prowadzi do paradoksu Russella.",
+      "Nie da się go opisać bez sprzeczności. Rzecz fizyczna nie zmieści się we własnym wnętrzu, bo wnętrze ma mniejszą objętość niż całość. W teorii mnogości to samo wyklucza aksjomat regularności: żaden zbiór nie jest swoim elementem."
+    ],
+    "bledne": [
+      "To worek o nieskończonej pojemności, uszyty z elastycznego materiału. Najpierw wkłada się małe worki, potem duże, a na końcu jego samego.",
+      "Taki worek ma czwarty wymiar, dlatego mieści wszystkie inne worki i siebie. Można go nazwać workiem Kleina.",
+      "To niemożliwe, bo nikt nie produkuje tak dużych worków.",
+      "Worek, zawieranie, nieskończoność, Russell, zbiór, paradoks, objętość."
+    ]
+  },
+  "git-rebase-interactive": {
+    "poprawne": [
+      "```bash\ngit reset --soft HEAD~2\ngit commit -m \"feat: a+b\"\n```",
+      "```bash\nGIT_SEQUENCE_EDITOR=\"sed -i '2s/^pick/fixup/'\" git rebase -i HEAD~2\ngit commit --amend -m 'feat: a+b'\n```"
+    ],
+    "bledne": [
+      "```bash\ngit reset --hard HEAD~2\ngit commit --allow-empty -m \"feat: a+b\"\n```",
+      "```bash\ngit commit --amend -m \"feat: a+b\"\n```",
+      "```bash\ngit reset --soft HEAD~1\ngit commit -m \"feat: a+b\"\n```",
+      "```bash\ngit reset --soft HEAD~2\ngit commit -m \"feat: a\"\n```"
+    ]
+  },
+  "soap-v-ponowienie-a-efekt": {
+    "poprawne": [
+      "Klient nadaje każdej operacji unikalny identyfikator i przy ponowieniu wysyła dokładnie ten sam. Usługa w jednej transakcji z utworzeniem wpisu zapisuje ten identyfikator razem z wynikiem. Gdy dostanie go drugi raz, niczego nie tworzy, tylko odsyła zapisaną odpowiedź. W umowie trzeba opisać, że pole jest obowiązkowe i jak długo usługa je pamięta.",
+      "**Żądanie:** klucz idempotencji (np. UUID w nagłówku koperty), stały dla wszystkich prób tej samej operacji.\n**Usługa:** tabela z kluczem, skrótem treści, statusem i odpowiedzią; na kluczu ograniczenie unikalności, żeby dwie równoległe próby nie przeszły obie.\n**Umowa:** ten sam klucz z inną treścią = błąd; powtórka = ten sam wynik co za pierwszym razem."
+    ],
+    "bledne": [
+      "Należy wydłużyć timeout i wyłączyć automatyczne ponawianie. Użytkownik sam sprawdzi, czy wpis powstał.",
+      "Idempotencja, klucz, identyfikator, tabela, wynik, transakcja, timeout, ponowienie, umowa.",
+      "Żądanie powinno mieć unikalny identyfikator, ale przy każdej próbie nowy, żeby serwer je rozróżniał. Usługa zapisuje wszystkie próby w dzienniku.",
+      "Żądanie musi nieść unikalny identyfikator operacji, taki sam przy ponowieniu. Po stronie usługi nic nie trzeba zmieniać."
+    ]
+  },
+  "u-top-cpp-bigint-suma": {
+    "poprawne": [
+      "```cpp\n#include <iostream>\n#include <array>\n#include <numeric>\n\nint main() {\n    std::array<int, 400> cyfry{};\n    cyfry[0] = 1;\n    for (int krok = 0; krok < 1000; ++krok) {\n        int przeniesienie = 0;\n        for (std::size_t i = 0; i < cyfry.size(); ++i) {\n            int w = cyfry[i] * 2 + przeniesienie;\n            cyfry[i] = w % 10;\n            przeniesienie = w / 10;\n        }\n    }\n    std::cout << std::accumulate(cyfry.begin(), cyfry.end(), 0) << '\\n';\n}\n```",
+      "```cpp\n#include <cstdio>\n#include <string>\n#include <algorithm>\n\nint main() {\n    std::string n = \"1\"; // cyfry od najmniej znaczącej\n    int powtorzenia = 1000;\n    while (powtorzenia-- > 0) {\n        int c = 0;\n        for (char &z : n) {\n            int v = (z - '0') * 2 + c;\n            c = v / 10;\n            z = char('0' + v % 10);\n        }\n        if (c) n.push_back(char('0' + c));\n    }\n    long suma = 0;\n    std::for_each(n.begin(), n.end(), [&](char z) { suma += z - '0'; });\n    std::printf(\"%ld\\n\", suma);\n    return 0;\n}\n```"
+    ],
+    "bledne": [
+      "```cpp\n#include <iostream>\nint main() {\n    for (int i = 0; i < 1000; i++) {}\n    std::cout << 1300 + 66 << std::endl;\n}\n```",
+      "```cpp\n#include <iostream>\n#include <cmath>\n#include <iomanip>\n#include <sstream>\nint main() {\n    std::ostringstream s;\n    s << std::fixed << std::setprecision(0) << std::pow(2.0, 1000);\n    int suma = 0;\n    for (char c : s.str()) if (c >= '0' && c <= '9') suma += c - '0';\n    std::cout << suma << std::endl;\n}\n```",
+      "```cpp\n#include <iostream>\nint main() {\n    unsigned long long x = 1;\n    for (int i = 0; i < 1000; i++) x *= 2;\n    int s = 0;\n    while (x) { s += x % 10; x /= 10; }\n    std::cout << s << std::endl;\n}\n```",
+      "```cpp\n#include <iostream>\n#include <vector>\nint main() {\n    std::vector<int> d{1};\n    for (int i = 0; i < 1000; i++) {\n        int c = 0;\n        for (int &x : d) { int v = x * 2 + c; x = v % 10; c = v / 10; }\n    }\n    int s = 0;\n    for (int x : d) s += x;\n    std::cout << s << std::endl;\n}\n```"
+    ]
+  },
+  "olap-h-wymiar-powolnie-zmienny": {
+    "poprawne": [
+      "To wolno zmieniający się wymiar (SCD) typu 1: przy zmianie regionu stara wartość została nadpisana, więc także sprzedaż z 2023 roku pokazuje nowy region. Historię zachowałby typ 2 z osobnym wierszem i datami ważności.",
+      "Odpowiada za to SCD typu 1, czyli nadpisywanie atrybutu bez historii. Fakty z 2023 wskazują na ten sam wiersz klienta, w którym jest już dzisiejszy region. Aby raport był wierny, potrzebne są wersje wiersza (SCD 2)."
+    ],
+    "bledne": [
+      "To SCD typu 2: wymiar przechowuje wszystkie wersje klienta z datami ważności i dlatego pokazuje nowy region.",
+      "Odpowiada za to błąd odświeżania cache w Power BI. Trzeba wyczyścić pamięć podręczną.",
+      "SCD, typ 1, typ 2, nadpisanie, klucz zastępczy, historia, daty ważności.",
+      "Tabela faktów ma złą ziarnistość, bo sprzedaż zapisano miesięcznie, a nie dziennie."
+    ]
+  },
+  "adv-v-statystyka-niemozliwa": {
+    "poprawne": [
+      "Liczby uczniów nie da się podać, bo dane są sprzeczne: średnia ocen z przedziału od 2 do 5 musi leżeć w tym samym przedziale, a 7,3 jest większe od 5.",
+      "Takiej klasy nie ma. Nawet gdyby wszyscy mieli piątki, średnia wyniosłaby 5, więc 7,3 to błąd w danych."
+    ],
+    "bledne": [
+      "W klasie jest 30 uczniów.",
+      "Liczba uczniów: 10, bo 73 / 10 = 7,3.",
+      "Nie da się podać liczby uczniów, bo brakuje sumy ocen. Gdyby była znana, wystarczyłoby podzielić ją przez 7,3.",
+      "Średnia 7,3 jest większa niż 5, ale to możliwe, jeśli są oceny celujące z plusem. Uczniów jest 20."
+    ]
+  },
+  "prog-h-wyszukiwanie-binarne-zla-granica": {
+    "poprawne": [
+      "Błąd jest w `lo = mid`. Gdy zostają dwa elementy, mid = lo i przy a[mid] < x granica się nie rusza, więc pętla kręci się w miejscu, zamiast sprawdzić drugi element. Poprawnie:\n```c\nint lo = 0, hi = n;\nwhile (lo < hi) {\n    int mid = lo + (hi - lo) / 2;\n    if (a[mid] < x) lo = mid + 1;\n    else hi = mid;\n}\nreturn (lo < n && a[lo] == x) ? lo : -1;\n```",
+      "Element a[mid] jest mniejszy od x, więc można go bezpiecznie pominąć – a kod go zostawia (`lo = mid`). Przedział przestaje się zmniejszać i wyszukiwanie nigdy nie dochodzi do właściwej pozycji.\nWersja domknięta: `while (lo <= hi) { mid = lo + (hi-lo)/2; if (a[mid] == x) return mid; if (a[mid] < x) lo = mid + 1; else hi = mid - 1; } return -1;`"
+    ],
+    "bledne": [
+      "Tablica nie jest posortowana. Trzeba ją posortować przed wyszukiwaniem, a kod zostawić bez zmian.",
+      "Błąd to `hi = mid`. Należy zamienić na `hi = mid - 1`, a `lo = mid` zostawić:\n`while (lo < hi) { mid = (lo+hi)/2; if (a[mid] < x) lo = mid; else hi = mid - 1; }`",
+      "lo, hi, mid, granica, nieskończona pętla, mid + 1, przedział.",
+      "Warunek `a[mid] < x` powinien być `a[mid] <= x`:\n`while (lo < hi) { mid = (lo+hi)/2; if (a[mid] <= x) lo = mid; else hi = mid; }`"
+    ]
+  },
+  "rest-v-412": {
+    "poprawne": [
+      "a) 412 Precondition Failed, bo `If-Match: \"v1\"` nie pasuje do aktualnego ETaga \"v2\".\nb) Pobrać zasób ponownie, scalić swoje zmiany z nową wersją i wysłać PUT z `If-Match: \"v2\"`; przy konflikcie zapytać użytkownika.\nc) If-Match wykonuje operację, gdy wersja jest taka sama (ochrona zapisu), a If-None-Match, gdy jest inna (np. GET z odpowiedzią 304 z cache).\nd) 409 Conflict zgłasza kolizję ze stanem zasobu wykrytą przez logikę serwera, bez nagłówka warunkowego.",
+      "**a)** `412`: warunek z nagłówka nie jest spełniony, serwer niczego nie zapisuje.\n**b)** Nowy GET, porównanie różnic i ponowny zapis z aktualnym ETagiem, nigdy ślepe nadpisanie.\n**c)** Warunek zgodności to If-Match („zapisz tylko, jeśli nic się nie zmieniło”), warunek różności to If-None-Match („wyślij tylko, jeśli się zmieniło”, albo `*` – „utwórz, jeśli nie istnieje”).\n**d)** 409 pasuje, gdy żądanie kłóci się z regułą biznesową lub stanem zasobu, np. duplikat, a klient nie wysłał warunku."
+    ],
+    "bledne": [
+      "a) 200, bo PUT zawsze nadpisuje. b) Nic nie trzeba robić. c) Niczym. d) 409 oznacza błąd serwera.",
+      "412, If-Match, If-None-Match, ETag, 409, 304, GET, konflikt.",
+      "a) 412, bo ETag się zmienił. b) Wysłać PUT bez nagłówka If-Match, wtedy zapis się uda. c) If-Match wymaga zgodności, If-None-Match różności. d) 409 to konflikt stanu zasobu.",
+      "a) 304 Not Modified, bo zasób się zmienił. b) Pobrać zasób jeszcze raz i scalić zmiany. c) If-None-Match służy do zapisu, a If-Match do cache. d) 409 oznacza brak autoryzacji."
+    ]
+  },
+  "csv-parser": {
+    "poprawne": [
+      "```python\nimport csv\nimport io\n\ndef parsuj_csv(tekst):\n    return list(csv.reader(io.StringIO(tekst, newline=\"\")))\n```",
+      "```python\ndef parsuj_csv(tekst):\n    wiersze, wiersz, pole = [], [], []\n    w_cudzyslowie = False\n    i = 0\n    while i < len(tekst):\n        z = tekst[i]\n        if w_cudzyslowie:\n            if z == '\"' and tekst[i + 1:i + 2] == '\"':\n                pole.append('\"')\n                i += 1\n            elif z == '\"':\n                w_cudzyslowie = False\n            else:\n                pole.append(z)\n        elif z == '\"':\n            w_cudzyslowie = True\n        elif z == ',':\n            wiersz.append(''.join(pole))\n            pole = []\n        elif z in '\\r\\n':\n            if z == '\\r' and tekst[i + 1:i + 2] == '\\n':\n                i += 1\n            wiersz.append(''.join(pole))\n            wiersze.append(wiersz)\n            wiersz, pole = [], []\n        else:\n            pole.append(z)\n        i += 1\n    if tekst and tekst[-1] not in '\\r\\n' or w_cudzyslowie:\n        wiersz.append(''.join(pole))\n        wiersze.append(wiersz)\n    return wiersze\n```"
+    ],
+    "bledne": [
+      "```python\ndef parsuj_csv(tekst):\n    return [linia.split(',') for linia in tekst.splitlines() if linia]\n```",
+      "```python\nimport csv\n\ndef parsuj_csv(tekst):\n    return [w for w in csv.reader(tekst.splitlines()) if w]\n```",
+      "```python\nimport csv, io\n\ndef parsuj_csv(tekst):\n    return [[p.strip() for p in w] for w in csv.reader(io.StringIO(tekst, newline=\"\")) if w]\n```",
+      "```python\nimport csv, io\n\ndef parsuj_csv(tekst):\n    return [[p for p in w if p] for w in csv.reader(io.StringIO(tekst, newline=\"\")) if w]\n```"
+    ]
+  },
+  "pbi-podstawy": {
+    "poprawne": [
+      "**Import** kopiuje dane do modelu. Zaleta: bardzo szybkie zapytania z pamięci. Wada: dane są tak świeże, jak ostatnie odświeżenie.\n**DirectQuery** pyta źródło przy każdej interakcji. Zaleta: dane zawsze aktualne. Wada: raport działa wolniej i obciąża bazę.\nDla dużych danych historycznych wybrałbym Import, bo przeszłość się nie zmienia, a kompresja zmniejsza rozmiar.",
+      "1. Import – plus: szybkość dzięki pamięci; minus: limit rozmiaru modelu i konieczność odświeżania.\n2. DirectQuery – plus: brak kopii i bieżące dane; minus: wydajność zależy od źródła.\nHistoria o dużym wolumenie: najlepiej tryb Import z odświeżaniem przyrostowym."
+    ],
+    "bledne": [
+      "Tryby to Import i DirectQuery. Import zawsze pokazuje dane na bieżąco, ale jest wolny. DirectQuery kopiuje dane do modelu i jest najszybszy. Dla historii wybieram DirectQuery.",
+      "Import, DirectQuery, szybkość, odświeżanie, limit, źródło, historia.",
+      "Import jest szybki, ale wymaga odświeżania. DirectQuery ma świeże dane, ale obciąża źródło. Wybór zależy od firmy.",
+      "Tryby nazywają się Push i Streaming. Push jest szybki, ale ma limit wierszy, a Streaming jest świeży, ale nie ma historii. Dla historii wybieram Push."
+    ]
+  },
+  "alg-v-heap-k-ty": {
+    "poprawne": [
+      "Trzymam kopiec minimalny z k największymi dotąd elementami. Na szczycie leży k-ty największy. Nowy element porównuję ze szczytem: gdy jest mniejszy lub równy, pomijam go, a gdy większy, zdejmuję szczyt i wstawiam nowy. Koszt to O(log k) na element i O(k) pamięci, a odczyt wyniku O(1).",
+      "Struktura: min-heap o stałym rozmiarze k.\n- dopóki ma mniej niż k elementów, dodajemy wszystko,\n- później wartość większa od korzenia zastępuje korzeń (heapreplace).\nCzas dla n elementów: O(n log k), pamięć O(k), odpowiedź po każdej porcji jest w korzeniu."
+    ],
+    "bledne": [
+      "Trzeba użyć kopca maksymalnego rozmiaru k i zdejmować największy element. Złożoność O(log k), pamięć O(k).",
+      "Najlepiej sortować wszystkie dane po każdej porcji i brać element o indeksie k. Złożoność O(n log n), pamięć O(n).",
+      "Kopiec, min-heap, k, korzeń, O(log k), O(k), strumień, porównanie.",
+      "Kopiec minimalny o rozmiarze k: nowy element większy od korzenia zastępuje korzeń. Złożoność to O(1) na element i O(n) pamięci."
+    ]
+  },
+  "linux-v-inode-wyczerpanie": {
+    "poprawne": [
+      "Najczęściej skończyły się i-węzły: każdy plik zajmuje jeden, więc miliony małych plików wyczerpują je przy wolnych gigabajtach. Sprawdza się to przez `df -i`, a winny katalog znajduje przez `du --inodes -x / | sort -n | tail`. Inne możliwości to quota użytkownika (`quota -s`) i bloki zarezerwowane dla roota (`tune2fs -l`).",
+      "1. **Brak inode'ów** – `df -i` pokaże 100% w kolumnie IUse%, choć `df -h` ma zapas.\n2. **Skasowane pliki trzymane przez proces** – `lsof +L1`, naprawa przez restart procesu.\n3. **Limit na katalog lub użytkownika** – `repquota -a`."
+    ],
+    "bledne": [
+      "Dysk jest uszkodzony. Należy uruchomić `fsck` i wymienić nośnik.",
+      "Inode, df -i, lsof, quota, małe pliki, rezerwacja, root.",
+      "Skończyły się i-węzły, bo pliki są zbyt duże. Trzeba sprawdzić `free -m` i dodać pamięci RAM.",
+      "Narzędzie się myli, bo pokazuje dane z pamięci podręcznej. Wystarczy uruchomić `sync` i ponowić zapis."
+    ]
+  },
+  "ds-kolejka-cykliczna": {
+    "poprawne": [
+      "Elementów: 2",
+      "Zajęte są indeksy 4 i 0, bo tail = 1 wskazuje wolne miejsce. (1 − 4 + 5) mod 5 = 2.\n\nElementów: 2"
+    ],
+    "bledne": [
+      "Elementów: 3",
+      "Elementów: 4, bo jeden slot jest wolny",
+      "(1 - 4 + 5) mod 5 = 2, ale jeden slot trzeba odjąć. Elementów: 1",
+      "Elementów: -3"
+    ]
+  },
+  "aws-iam-least-privilege": {
+    "poprawne": [
+      "{\n  \"Version\": \"2012-10-17\",\n  \"Statement\": [\n    {\n      \"Sid\": \"OdczytPublic\",\n      \"Effect\": \"Allow\",\n      \"Action\": \"s3:GetObject\",\n      \"Resource\": \"arn:aws:s3:::acme-reports/public/*\"\n    }\n  ]\n}",
+      "```json\n{\"Version\": \"2012-10-17\", \"Statement\": {\"Effect\": \"Allow\", \"Action\": [\"s3:GetObject\"], \"Resource\": [\"arn:aws:s3:::acme-reports/public/*\"]}}\n```"
+    ],
+    "bledne": [
+      "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Action\":\"s3:*\",\"Resource\":\"arn:aws:s3:::acme-reports/public/*\"}]}",
+      "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Action\":[\"s3:GetObject\"],\"Resource\":\"arn:aws:s3:::acme-reports/*\"}]}",
+      "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Action\":[\"s3:GetObject\",\"s3:PutObject\"],\"Resource\":\"arn:aws:s3:::acme-reports/public/*\"}]}",
+      "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Action\":[\"s3:GetObject\"],\"Resource\":\"arn:aws:s3:::acme-reports/public/*\"},{\"Effect\":\"Allow\",\"Action\":\"s3:DeleteObject\",\"Resource\":\"*\"}]}"
+    ]
+  }
+}

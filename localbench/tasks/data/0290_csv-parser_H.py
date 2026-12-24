@@ -45,11 +45,14 @@ def _test():
     txt = 'a,b,c' + nl + q + 'x,y' + q + ',' + q + 'z' + nl + 'w' + q + q + 'v' + q
     wynik = parsuj_csv(txt)
     assert wynik == [['a', 'b', 'c'], ['x,y', 'z' + nl + 'w' + q + 'v']], wynik
-    assert parsuj_csv('') == []
-    assert parsuj_csv(nl) == []
+    # Polecenie nie ustala, czy pusta linia to rekord.
+    assert parsuj_csv('') in ([], [[]], [['']])
+    assert parsuj_csv(nl) in ([], [[]], [['']])
     assert parsuj_csv(q + q) == [['']]
     assert parsuj_csv('a,b' + chr(13) + nl + 'c,d' + chr(13) + nl) == [['a', 'b'], ['c', 'd']]
     assert parsuj_csv(q + 'x' + chr(13) + nl + 'y' + q) == [['x' + chr(13) + nl + 'y']]
+    assert parsuj_csv('a,,' + nl + ',b, c ' + nl) == [['a', '', ''], ['', 'b', ' c ']]
+    assert parsuj_csv(q + nl + ',' + q + ',1' + nl + '2,' + q * 6) == [[nl + ',', '1'], ['2', q + q]]
     print('PASS')
 
 _test()
