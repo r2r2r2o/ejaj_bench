@@ -318,8 +318,11 @@ def _evaluate(task: Task, text: str, cs_compile: bool = False) -> tuple[float, s
             return 1.0, result["output"][:600]
 
         from .native_ext import ToolchainMissing as ExtMissing, run_postgres
+        from .tasks._internal.core_extension_1045_1119 import NATIVE_CHECKS as postgres_checks
 
         try:
+            if details := postgres_checks.get(task.key):
+                return details[0](task, query)
             result = run_postgres(query, task.sql_setup or "", task.sql_expected or [],
                                   required_columns=task.sql_required_columns,
                                   required_types=task.pg_required_types,
@@ -330,6 +333,7 @@ def _evaluate(task: Task, text: str, cs_compile: bool = False) -> tuple[float, s
 
     if task.kind == "kotlin":
         from .native_ext import ToolchainMissing as ExtMissing, evaluate_kotlin
+        from .tasks._internal.core_extension_1045_1119 import NATIVE_CHECKS as kotlin_checks
         code = extract_code(text, ("kotlin", "kt"))
         if not code.strip():
             return 0.0, "brak bloku kodu kotlin w odpowiedzi"
@@ -337,6 +341,8 @@ def _evaluate(task: Task, text: str, cs_compile: bool = False) -> tuple[float, s
         if banned:
             return 0.0, f"użyto zakazanej konstrukcji: {', '.join(banned)}"
         try:
+            if details := kotlin_checks.get(task.key):
+                return details[0](task, code)
             return evaluate_kotlin(task, code)
         except ExtMissing as exc:
             raise GradingInfrastructure(str(exc)) from exc
@@ -365,9 +371,10 @@ def _evaluate(task: Task, text: str, cs_compile: bool = False) -> tuple[float, s
         if not code.strip():
             return 0.0, f"brak bloku kodu {task.kind} w odpowiedzi"
         from .tasks._internal import (
-            core_extension_832_859, core_extension_860_909, core_extension_932_981, core_extension_982_1031)
+            core_extension_832_859, core_extension_860_909, core_extension_932_981, core_extension_982_1031, core_extension_1045_1119)
         native_checks = (core_extension_832_859.NATIVE_CHECKS | core_extension_860_909.NATIVE_CHECKS
-                         | core_extension_932_981.NATIVE_CHECKS | core_extension_982_1031.NATIVE_CHECKS)
+                         | core_extension_932_981.NATIVE_CHECKS | core_extension_982_1031.NATIVE_CHECKS
+                         | core_extension_1045_1119.NATIVE_CHECKS)
         if details := native_checks.get(task.key):
             try:
                 return details[0](task, code)

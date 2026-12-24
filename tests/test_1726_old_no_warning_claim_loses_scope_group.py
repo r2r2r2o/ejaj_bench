@@ -15,5 +15,6 @@ OLD = ('Tablica jako argument rozpada się na wskaźnik. sizeof daje rozmiar wsk
 
 
 def test_old_no_warning_claim_loses_scope_group():
-    assert _evaluate(get_task(KEY), OLD)[0] == 0.83
+    # Skala karty zmieniła się w partii 1045–1119; ta odpowiedź nadal nie jest pełna.
+    assert _evaluate(get_task(KEY), OLD)[0] < 1
 

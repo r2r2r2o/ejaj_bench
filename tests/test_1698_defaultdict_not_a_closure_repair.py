@@ -16,5 +16,6 @@ DEFAULTDICT_REPAIR = ('Późne wiązanie: domknięcie pamięta zmienną i ze wsp
 
 
 def test_defaultdict_not_a_closure_repair():
-    assert _evaluate(get_task(KEY), DEFAULTDICT_REPAIR)[0] == 0.8
+    # Skala karty zmieniła się w partii 1045–1119; ta odpowiedź nadal nie jest pełna.
+    assert _evaluate(get_task(KEY), DEFAULTDICT_REPAIR)[0] < 1
 

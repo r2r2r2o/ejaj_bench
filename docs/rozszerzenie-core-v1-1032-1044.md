@@ -151,3 +151,5 @@ Obie partie, 982–1031 i 1032–1044, sprawdzono razem.
 - **Manifest zadań:** ta partia zmienia 13 wpisów; etykieta `ts-86041069894c`. `manifest/task-spec-v3.json` zmienił się z powodu nowego polecenia `debug-u-wyscig`.
 - **TaskSpec v3:** `v3_migracja.py --check` zgodny dla 1786 zadań; `v3_audyt.py`: 5/5 kontroli, 0 błędów.
 - **Dobór i rdzeń:** `dobor_rozszerzenia_rdzenia.py --sprawdz`: 27/27 partii zgodnych; `rdzen_lista.py --check`: 74 kandydatów, 0 przyjętych.
+
+Ciąg dalszy: [karty 1045–1119](rozszerzenie-core-v1-1045-1119.md).

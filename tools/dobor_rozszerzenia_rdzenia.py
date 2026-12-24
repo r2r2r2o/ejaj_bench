@@ -42,12 +42,14 @@ Procedura z `docs/rozszerzenie-core-v1-*.md`, zapisana jako kod:
 
 13. Reguła 9 (partia 1032–1044): wszystkie zadania z `PRZYWROCONE`, bez kwot. Grupa
     wynika z rodzaju i dziedziny, a w grupie kolejność ustala SHA jak w kroku 3.
+14. Reguła 10 (od partii 1045–1119): jak reguła 8, a Wykonanie bierze też `java`, `kotlin`
+    i `postgres`.
 
 Narzędzie nie czyta treści odpowiedzi ani ocen: z zapisu bierze tylko metadane
 zakończenia i to, czy odpowiedź istnieje.
 
     python tools/dobor_rozszerzenia_rdzenia.py --sprawdz     # odtwórz partie z PARTIE
-    python tools/dobor_rozszerzenia_rdzenia.py --nastepna 3  # zaproponuj kolejną partię (reguła 8)
+    python tools/dobor_rozszerzenia_rdzenia.py --nastepna 3  # zaproponuj kolejną partię (reguła 10)
 
 Nową partię dopisz do `PARTIE` razem z jej dokumentem; ocenę bliskiego
 duplikatu (decyzja autora) dopisz do `BLISKIE_DUPLIKATY` i opisz w dokumencie.
@@ -140,7 +142,10 @@ RODZAJE_REGULY_7 = frozenset({"code", "c", "cpp", "cs", "ts", "tf", "json"})
 # Reguła 8 (partia 932–981): z rodzajów reguły 7 zostało 5 zadań. `sql` działa w izolacji
 # WSL i było w Wykonaniu od reguły 1. Java, Kotlin i PostgreSQL nie mają tam narzędzi.
 RODZAJE_REGULY_8 = RODZAJE_REGULY_7 | {"sql"}
-REGULA_BIEZACA = 8
+# Reguła 10 (partia 1045–1119): zadania reguły 8 się wyczerpały. JDK i kotlinc leżą w `tools/`,
+# a `postgres` działa przez PGlite z `tools/pg`; wszystkie trzy uruchamia izolacja WSL.
+RODZAJE_REGULY_10 = RODZAJE_REGULY_8 | {"java", "kotlin", "postgres"}
+REGULA_BIEZACA = 10
 # klucz pominięty -> karta, której jest bliskim duplikatem (decyzja autora partii)
 BLISKIE_DUPLIKATY = {
     "instr-u-wieloetapowe": "instr-u-lancuch-przeksztalcen",
@@ -359,6 +364,14 @@ BLISKIE_DUPLIKATY = {
     "pbi-h-metryka-nie-liczy": "powerbi-u-context-transition",
     "hurtownia-h-scd2": "hurtownia-v-scd2-a-raport",
     "py-v-domyslny-argument-a-rekurencja": "py-v-domyslny-argument-mutowalny",
+    # decyzje autora przy doborze partii 1045–1119
+    "azure-h-prywatny-punkt": "azure-h-private-endpoint-a-dns",
+    "ts-v-never-wyczerpanie": "ts-h-wyczerpujaca-unia",
+    "grpc-v-deadline-propagacja": "grpc-v-deadline-przez-posrednika",
+    "grpc-h-strumien-wolny-konsument": "grpc-u-backpressure-strumien",
+    "grpc-h-streaming-bez-backpressure": "grpc-u-backpressure-strumien",
+    "java-u-poziom-izolacji": "postgres-v-read-committed-i-niepowtarzalny-odczyt",
+    "java-v-flaga-stopu": "java-u-watki-a-widocznosc",
 }
 # Zadania uznane za duplikaty, które po ponownym przeglądzie sprawdzają co innego niż
 # wskazana karta. Dawne wpisy zostają powyżej, bo bez nich wcześniejsze partie wybrałyby inne klucze.
@@ -406,6 +419,7 @@ PARTIE: tuple[tuple[str, int | None, int], ...] = (
     ("rozszerzenie-core-v1-932-981.md", 10, 8),
     ("rozszerzenie-core-v1-982-1031.md", 10, 8),
     ("rozszerzenie-core-v1-1032-1044.md", 10, 9),
+    ("rozszerzenie-core-v1-1045-1119.md", 15, 10),
 )
 # Partie spoza pierwotnego przebiegu zapisują własną parę wynik–RunSpec.
 ZRODLA_PARTII: dict[str, tuple[pathlib.Path, pathlib.Path]] = {
@@ -437,6 +451,10 @@ ZRODLA_PARTII: dict[str, tuple[pathlib.Path, pathlib.Path]] = {
         REPO / "results/core-v1-1032-1044/bench-20261224-105914.json",
         REPO / "results/core-v1-1032-1044/runspec-6519fc41610a.json",
     ),
+    "rozszerzenie-core-v1-1045-1119.md": (
+        REPO / "results/core-v1-1045-1119/bench-20261224-151745.json",
+        REPO / "results/core-v1-1045-1119/runspec-a2a450626f8d.json",
+    ),
 }
 
 Wiersz = dict  # {"key", "domain", "kind", "level"}
@@ -455,6 +473,8 @@ def warunek(etykieta: str) -> Callable[[Wiersz], bool]:
         return lambda w: w["kind"] in RODZAJE_REGULY_7
     if etykieta == "kod+sql":
         return lambda w: w["kind"] in RODZAJE_REGULY_8
+    if etykieta == "kod+jvm+pg":
+        return lambda w: w["kind"] in RODZAJE_REGULY_10
     if etykieta == "code*":
         return lambda w: w["kind"] == "code"
     return lambda w: w["domain"] == etykieta and w["kind"] == "text"
@@ -479,7 +499,7 @@ def poziomy(grupa: str, regula: int = 1) -> list[list[str]]:
 
     Reguła 1: malejąco wg kwot pierwszej partii (remis wg listy); reguła 2:
     `DZIEDZINY_REGULY_2`; reguły 3–6 dodają kolejne poziomy do reguły 2,
-    a reguły 7 i 8 mają dziedziny reguły 6.
+    a reguły 7, 8 i 10 mają dziedziny reguły 6.
     """
     if regula >= 2:
         poziomy_dziedzin = (DZIEDZINY_REGULY_2, DZIEDZINY_REGULY_3, DZIEDZINY_REGULY_4,
@@ -500,6 +520,8 @@ def podzial_wykonania(na_grupe: int) -> tuple[tuple[str, int], tuple[str, int]]:
 
 def etykieta_wykonania(regula: int) -> str:
     """Warunek grupy Wykonanie od reguły 2."""
+    if regula >= 10:
+        return "kod+jvm+pg"
     return "kod+sql" if regula >= 8 else "kod*" if regula == 7 else "code*"
 
 
@@ -613,7 +635,7 @@ def main() -> int:
     tryb = ap.add_mutually_exclusive_group(required=True)
     tryb.add_argument("--sprawdz", action="store_true", help="odtwórz partie z PARTIE i porównaj z dokumentami")
     tryb.add_argument("--nastepna", type=int, metavar="N", help="zaproponuj partię po N kart na grupę")
-    ap.add_argument("--regula", type=int, choices=(1, 2, 3, 4, 5, 6, 7, 8), default=REGULA_BIEZACA,
+    ap.add_argument("--regula", type=int, choices=(1, 2, 3, 4, 5, 6, 7, 8, 10), default=REGULA_BIEZACA,
                     help=f"reguła doboru dla --nastepna (domyślnie {REGULA_BIEZACA})")
     ap.add_argument("--wyniki", type=pathlib.Path, default=WYNIKI)
     ap.add_argument("--runspec", type=pathlib.Path, default=RUNSPEC)

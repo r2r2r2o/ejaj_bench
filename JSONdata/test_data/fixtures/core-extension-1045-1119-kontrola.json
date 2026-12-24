@@ -1,0 +1,752 @@
+{
+ "gcp-v-iam-dziedziczenie": {
+  "poprawne": [
+   "Polityka IAM z organizacji schodzi na wszystkie foldery, projekty i zasoby poniżej, a binding dodany niżej tylko dokłada uprawnienia. Mimo to żądanie może zostać odrzucone: reguła deny ma pierwszeństwo przed allow, a binding z condition (np. tylko z określonej sieci) po prostu się nie zastosuje.",
+   "Rola z organizacji działa we wszystkich projektach, bo zasób niższego poziomu dostaje sumę ról z poziomów wyższych. Odmowa bierze się wtedy z: a) IAM deny policy na folderze lub projekcie, b) wygaśnięcia warunkowego przypisania, c) ograniczeń VPC-SC."
+  ],
+  "bledne": [
+   "Dziedziczenie w GCP idzie od dołu do góry: rola nadana w projekcie obejmuje całą organizację. Odmowę powoduje więc rola w innym projekcie.",
+   "IAM nie ma dziedziczenia, są tylko grupy. Należy dodać użytkownika do grupy administratorów projektu."
+  ]
+ },
+ "py-u-domkniecie-petla-pozniej": {
+  "poprawne": [
+   "Każda z funkcji pamięta zmienną `i`, a nie liczbę, jaką miała ona w danym obrocie. Gdy je wołamy, `i` stoi na 4. Zapis `lambda i=i: i` kopiuje liczbę do parametru w chwili tworzenia funkcji. Z `def f(x=[])` jest odwrotnie groźnie: ta sama lista jest używana przy każdym wywołaniu i pamięta wcześniejsze `append`. Warianty: `partial(lambda n: n, i)` — mniej znane; funkcja `zrob(i)` zwracająca lambdę — dłuższy zapis; `i=i` — wywołujący może przypadkiem podać inny argument.",
+   "- dlaczego 4: domknięcie odczytuje `i` w momencie wywołania (late binding), po zakończeniu iteracji\n- dlaczego `i=i`: wartości domyślne oblicza się raz, przy definicji lambdy, więc każda ma własną\n- dlaczego `[]` to pułapka: z tego samego powodu — jeden obiekt listy współdzielony między wywołaniami\n- rozwiązania: domyślny argument (brzydka sygnatura), fabryka funkcji (więcej linii), functools.partial (dodatkowy import)"
+  ],
+  "bledne": [
+   "To błąd listy składanej: trzeba użyć zwykłej pętli `for`, wtedy każda lambda zwróci swoją wartość. Domyślna lista jest zawsze pusta.",
+   "`i` jest globalne i ktoś je zmienił na 4. Naprawia to słowo kluczowe `global i` w lambdzie."
+  ]
+ },
+ "prog-czyszczenie-kodu": {
+  "poprawne": [
+   "• `f`/`l`/`r` niczego nie wyjaśniają, a `l` myli się z 1 → np. `podwoj_niepuste(wartosci)`\n• porównanie `!= None` → `is not None`\n• `for i in range(len(l))` → `for wartosc in wartosci`",
+   "1) `if l[i] != None` → `if x is not None`\n2) Zamiast budowania listy przez append: list comprehension `[x * 2 for x in items if x is not None]`\n3) Brak type hints i docstringa → `def double(items: list[int | None]) -> list[int]`"
+  ],
+  "bledne": [
+   "1) Funkcja nie ma wcięć. 2) `return` powinno być w pętli. 3) Trzeba użyć `print`.",
+   "1) Zmienić `* 2` na `<< 1`. 2) Zmienić `append` na `extend`. 3) Zmienić `def` na `async def`."
+  ]
+ },
+ "hurtownia-v-agregaty-vs-szczegol": {
+  "poprawne": [
+   "Typowe źródła rozbieżności: job przeliczający agregaty nie poszedł po korekcie, w jednym raporcie odfiltrowano anulowane zamówienia, a join do wymiaru z duplikatami powiększył sumę. Rozstrzygam od dołu: liczę sumę z surowych faktów dla jednego dnia, sprawdzam ją z systemem źródłowym i zawężam okres, aż znajdę pierwszą różnicę.",
+   "Może się różnić: moment odświeżenia, zakres dat lub strefa czasowa, definicja przychodu, podwójnie policzone wiersze po złączeniu. Punktem odniesienia jest szczegół zgodny ze źródłem; porównuję po miesiącach, dniach i produktach."
+  ],
+  "bledne": [
+   "Trzeba wziąć średnią z obu raportów, bo prawda leży pośrodku.",
+   "Raporty różnią się czcionką i formatem liczb. Wystarczy ustawić takie same ustawienia regionalne."
+  ]
+ },
+ "kt-pulapka-listof-var": {
+  "poprawne": [
+   "```kotlin\nfun main() {\n    val a = mutableListOf(1, 2, 3)\n    val b = a\n    b.add(4)\n    // a i b wskazują na ten sam obiekt w pamięci\n    println(a.size)\n    println(a == b)\n    println(a.joinToString(\",\"))\n}\n```",
+   "```kotlin\nfun main() {\n    val a = mutableListOf(1, 2, 3)\n    val b = a // val blokuje ponowne przypisanie, ale lista jest wspólna\n    b.add(4)\n    println(a.size.toString())\n    val rowne = (a == b)\n    println(rowne)\n    println(a.joinToString(\", \") { it.toString() })\n}\n```"
+  ],
+  "bledne": [
+   "```kotlin\nfun main() {\n    val a = mutableListOf(1, 2, 3)\n    val b = a // ta sama lista\n    b.add(4)\n    println(b.size)\n    println(a === b)\n    println(\"1,2,3,4\")\n}\n```",
+   "```kotlin\nfun main() {\n    val a = mutableListOf(1, 2, 3)\n    val b = mutableListOf(1, 2, 3) // osobny obiekt\n    b.add(4)\n    println(a.size)\n    println(a == b)\n    println(a.joinToString(\",\"))\n}\n```"
+  ]
+ },
+ "azure-v-partycja-klucza": {
+  "poprawne": [
+   "Cosmos DB kieruje żądania według skrótu z klucza. Jeżeli 90% dokumentów ma `status = aktywny`, to 90% ruchu ląduje w tym samym miejscu, reszta partycji się nudzi. Wybierz pole o bardzo wielu wartościach, po którym i tak filtrujesz, np. identyfikator klienta, i sprawdź, czy żaden klient nie jest gigantem.",
+   "Dwadzieścia partycji to potencjał, a nie gwarancja. Zapytania skupione na jednym kluczu obciążają jeden węzeł (hot spot). Dobry klucz: wysoka liczność, równomierne obciążenie, a przy dużym kliencie klucz złożony, np. klient + miesiąc."
+  ],
+  "bledne": [
+   "Jeden serwer jest główny i obsługuje wszystkie zapisy, pozostałe są kopiami do odczytu. Klucz trzeba ustawić na pierwszy bajt nazwy serwera.",
+   "Trzeba wybrać klucz o dwóch wartościach, tak/nie, bo wtedy dane podzielą się idealnie na pół."
+  ]
+ },
+ "kod-v-strefy-czasowe-dst": {
+  "poprawne": [
+   "Dwa razy w roku zegar się przestawia i lokalna doba trwa 23 lub 25 godzin. Dodanie 30 × 86400 sekund daje więc godzinę wcześniejszą lub późniejszą, a przy terminie o północy nawet poprzedni dzień. Licz na datach kalendarzowych w strefie Europe/Warsaw (data + 30 dni, potem godzina), a do bazy zapisuj UTC.",
+   "Czas letni. Przechowuj moment utworzenia w UTC razem z nazwą strefy; termin wyznacz jako tę samą godzinę lokalną 30 dni później, biblioteką znającą IANA tz (np. `ZoneInfo`), i dopiero potem przekonwertuj."
+  ],
+  "bledne": [
+   "Problemem jest typ `float` użyty do dat. Trzeba przechowywać daty jako tekst DD.MM.RRRR.",
+   "Winny jest luty, który ma 28 dni. Należy liczyć 4 tygodnie zamiast 30 dni."
+  ]
+ },
+ "linux-edge-quoting": {
+  "poprawne": [
+   "Rozwinięcie bez cudzysłowów podlega podziałowi po białych znakach, więc `raport końcowy.pdf` to dwa obroty pętli. Z cudzysłowami jest za to dokładnie jeden obrót z całą listą naraz.\n```bash\nwhile IFS= read -r -d '' f; do\n  echo \"$f\"\ndone < <(find . -type f -print0)\n```",
+   "`$lista` → powłoka tnie tekst na słowa (IFS). `\"$lista\"` → pojedyncze słowo z wszystkimi nazwami w środku.\n```bash\nfor f in *.pdf; do\n  [[ -e $f ]] || continue\n  cp -- \"$f\" /tmp/\ndone\n```"
+  ],
+  "bledne": [
+   "Pętla `for` nie działa z plikami, trzeba użyć Pythona.\n```bash\npython3 -c 'print(1)'\n```",
+   "Spacje rozbijają nazwę na słowa, a cudzysłów robi z listy jeden element.\n```bash\nfor f in `ls`; do echo $f; done\n```"
+  ]
+ },
+ "grpc-v-metadane-sekret": {
+  "poprawne": [
+   "Nie przekazuj całego kontekstu dalej. Klient dokleja token przez call credentials, serwer weryfikuje go w interceptorze i usuwa z metadanych, a w dół wysyła tylko identyfikator żądania. Jeśli kolejna usługa potrzebuje uprawnień użytkownika, wymień token na taki z wąskim zakresem i krótkim życiem. W loggerze wytnij `authorization`.",
+   "Podziel metadane na dwie grupy: diagnostyczne (można propagować i logować) oraz wrażliwe (nigdy). Dla wrażliwych: osobny token dla każdej usługi docelowej, TLS, wartości zamaskowane w dziennikach."
+  ],
+  "bledne": [
+   "Wystarczy zmienić nazwę nagłówka z `authorization` na `x-abc`, wtedy nikt się nie domyśli, że to token.",
+   "Token należy zapisać na dysku współdzielonym, a w metadanych przekazywać ścieżkę do pliku."
+  ]
+ },
+ "java-pulapka-equals": {
+  "poprawne": [
+   "```java\npublic class Main {\n    public static void main(String[] args) {\n        var pierwszy = new String(\"abc\");\n        var drugi = new String(\"abc\");\n        System.out.println(\"==: \" + (pierwszy == drugi) + \"\\nequals: \" + pierwszy.equals(drugi));\n    }\n}\n```",
+   "```java\npublic class Main {\n    public static void main(String[] args) {\n        String a = new String(\"abc\");\n        String b = new String(\"abc\");\n        boolean ref = (a == b);\n        boolean val = a.equals(b);\n        System.out.println(String.format(\"==: %s\", ref));\n        System.out.println(String.format(\"equals: %s\", val));\n    }\n}\n```"
+  ],
+  "bledne": [
+   "```java\npublic class Main {\n    public static void main(String[] args) {\n        String a = new String(\"abc\");\n        String b = a;\n        System.out.println(\"==: \" + (a == b));\n        System.out.println(\"equals: \" + a.equals(b));\n    }\n}\n```",
+   "```java\npublic class Main {\n    public static void main(String[] args) {\n        String a = new String(\"abc\");\n        String b = new String(\"abc\");\n        System.out.println(\"==: \" + a.equals(b));\n        System.out.println(\"equals: \" + (a == b));\n    }\n}\n```"
+  ]
+ },
+ "aws-u-multiaccount-strategia": {
+  "poprawne": [
+   "Zacząłbym od AWS Control Tower: konto zarządzające, konto logów, konto bezpieczeństwa oraz osobne konta dev, test i prod dla każdego produktu. W kontach aplikacyjnych VPC podpięte do huba (Transit Gateway) w koncie network. Ludzie logują się przez SSO na role czasowe, automaty przez OIDC. Faktura jest jedna, a koszty rozdzielam per konto i per tag.",
+   "* Podział: OU dla produkcji i nieprodukcji, SCP jako barierki\n* Łączność: VPC peering na start, później Transit Gateway; adresacja zaplanowana z góry\n* Tożsamość: federacja z firmowym katalogiem, role międzykontowe\n* Finanse: rozliczenie skonsolidowane, budżet z alertem na każde konto"
+  ],
+  "bledne": [
+   "Tworzymy dwa konta, żeby mieć podwójny darmowy limit. Każdy programista ma dostęp do obu przez ten sam klucz.",
+   "Rozliczanie: jedna skonsolidowana faktura i budżety. Dostęp: SSO. Reszty nie trzeba planować, wyjdzie w praniu."
+  ]
+ },
+ "py-h-is-a-rowne": {
+  "poprawne": [
+   "Operator `is` pyta: „czy to jest dokładnie ten sam obiekt?”. Małe inty (-5..256) CPython tworzy z góry i zawsze oddaje te same. Dla większych każda osobno kompilowana linia REPL-a robi nowy obiekt, a gdy oba literały są w jednym kawałku kompilowanego kodu (linia ze średnikami, cały plik), kompilator zapisuje je jako jedną stałą.",
+   "`is` = porównanie tożsamości (`id(a) == id(b)`), `==` = porównanie wartości. Zakres do 256 jest cache'owany. Reszta to efekt uboczny kompilacji: stałe są współdzielone wewnątrz jednego obiektu kodu, a REPL kompiluje każde polecenie oddzielnie."
+  ],
+  "bledne": [
+   "`is` porównuje typy zmiennych. 256 i 257 mają różne typy, bo pierwszy jest bajtem, a drugi liczbą całkowitą.",
+   "Wynik zależy od wolnej pamięci: gdy jej brakuje, Python skleja jednakowe liczby."
+  ]
+ },
+ "git-blame-log": {
+  "poprawne": [
+   "```bash\ngit blame -L 1,1 --date=iso a.txt\ngit log -L 1,1:a.txt --oneline\n```",
+   "```bash\n# kto i kiedy ostatnio zmienił linię 1\ngit blame --abbrev=7 -L 1,1 -- a.txt\n# pełna historia tej linii\ngit log --pretty='%h %as %an %s' -L 1,1:a.txt\n```"
+  ],
+  "bledne": [
+   "```bash\ngit log a.txt\ngit show HEAD\n```",
+   "```bash\ngit reflog\ngit blame -L 10,20 a.txt\n```"
+  ]
+ },
+ "postgres-h-autovacuum-blokada": {
+  "poprawne": [
+   "Najczęściej winna jest zapomniana sesja, która zaczęła transakcję i nic nie robi — trzyma lekką blokadę na tabeli, a ALTER potrzebuje pełnej wyłączności. Znajdziesz ją w pg_stat_activity. Zamiast czekać: `SET lock_timeout = '5s';` i próba od nowa co minutę, a kolumnę z wartością domyślną dodać tak, by nie przepisywać tabeli.",
+   "Blokuje dowolna otwarta transakcja, która czytała tabelę (np. nocny raport albo pg_dump), rzadziej VACUUM. Dodatkowo czekający ALTER blokuje wszystkich za sobą. Dlatego: lock_timeout z ponawianiem, okno serwisowe, wcześniejsze zakończenie długich sesji."
+  ],
+  "bledne": [
+   "Migracja czeka, bo dysk jest wolny. Trzeba kupić NVMe i nie przejmować się blokadami.",
+   "ALTER TABLE czeka na zatwierdzenie przez administratora. Trzeba dodać `YES` na końcu polecenia."
+  ]
+ },
+ "java-hashmap-czestosc": {
+  "poprawne": [
+   "```java\nimport java.util.*;\n\npublic class Main {\n    public static void main(String[] args) {\n        Map<Character, Integer> counts = new HashMap<Character, Integer>();\n        for (Character ch : \"aba\".chars().mapToObj(c -> (char) c).toList()) {\n            Integer old = counts.get(ch);\n            counts.put(ch, old == null ? 1 : old + 1);\n        }\n        counts.forEach((k, v) -> System.out.println(k + \"=\" + v));\n    }\n}\n```",
+   "```java\nimport java.util.HashMap;\nimport java.util.Map;\n\npublic class Main {\n    public static void main(String[] args) {\n        final String s = \"aba\";\n        HashMap<Character, Integer> m = new HashMap<>();\n        for (char c : s.toCharArray()) {\n            if (m.containsKey(c)) {\n                m.put(c, m.get(c) + 1);\n            } else {\n                m.put(c, 1);\n            }\n        }\n        for (Map.Entry<Character, Integer> e : m.entrySet()) {\n            System.out.printf(\"%c=%d%n\", e.getKey(), e.getValue());\n        }\n    }\n}\n```"
+  ],
+  "bledne": [
+   "```java\nimport java.util.HashMap;\n\npublic class Main {\n    public static void main(String[] args) {\n        String s = \"aba\";\n        HashMap<Character, Integer> m = new HashMap<>();\n        for (char c : s.toCharArray()) m.merge(c, 1, Integer::sum);\n        for (var e : m.entrySet()) System.out.println(e.getKey() + \": \" + e.getValue());\n    }\n}\n```",
+   "```java\nimport java.util.HashMap;\n\npublic class Main {\n    public static void main(String[] args) {\n        String s = \"aba\";\n        HashMap<Character, Integer> m = new HashMap<>();\n        m.put('a', s.length() - 1);\n        m.put('b', 1);\n        for (var e : m.entrySet()) System.out.println(e.getKey() + \"=\" + e.getValue());\n    }\n}\n```"
+  ]
+ },
+ "gcp-u-multi-tenant": {
+  "poprawne": [
+   "Rozważam trzy warianty: silos (projekt na klienta), wspólna aplikacja z osobną bazą na klienta oraz pełne współdzielenie z identyfikatorem najemcy w każdej tabeli. Złudna granica to namespace: kontenery różnych firm nadal siedzą na tych samych maszynach, więc jeden potrafi zabrać CPU drugiemu. Druga dziura to cache, w którym klucz nie zawiera najemcy — klient A widzi dane B.",
+   "Model: tożsamość najemcy z tokenu JWT, polityki RLS w Postgresie, osobny klucz szyfrujący na klienta. Pozornie odizolowane są zadania w tle i kopie zapasowe: proces działa na jednym koncie usługi z dostępem do wszystkiego, więc zapomniany filtr wysyła raport z cudzymi danymi."
+  ],
+  "bledne": [
+   "Każdy klient ma swoją subdomenę, a to wystarcza do pełnej izolacji. Przeciek jest możliwy tylko przez DNS dostawcy.",
+   "Trzeba wdrożyć osobną wersję kodu dla każdego klienta w tej samej bazie, bez żadnych identyfikatorów."
+  ]
+ },
+ "kod-u-restart-w-srodku-transakcji": {
+  "poprawne": [
+   "ROLLBACK cofa tylko bazę, nie cofnie przelewu u operatora. Gdy proces zginie tuż po odpowiedzi API, lokalnie nie ma śladu, broker dostarczy zadanie jeszcze raz i karta zostanie obciążona ponownie. Projekt: najpierw trwały zapis próby ze stanem PENDING i unikalnym kluczem, potem wywołanie z nagłówkiem Idempotency-Key, potem zapis wyniku; job uzgadniający sprawdza u operatora wszystkie stare PENDING.",
+   "The external call is not covered by the DB transaction. Restart między odpowiedzią dostawcy a commitem = ponowne dostarczenie z kolejki = drugie obciążenie. Naprawa: klucz idempotencji generowany raz i zapisany w bazie przed wywołaniem, status zamówienia, ponowienie zawsze z tym samym kluczem."
+  ],
+  "bledne": [
+   "Podwójne obciążenia robi bank. Należy w kodzie sprawdzać, czy kwota nie jest parzysta.",
+   "Trzeba opakować wywołanie API w `try/except` i przy wyjątku wywołać je jeszcze raz."
+  ]
+ },
+ "prog-testowanie": {
+  "poprawne": [
+   "Test jednostkowy bada mały fragment kodu odcięty od otoczenia, np. metodę obliczającą podatek. Integracyjny bada, czy części działają ze sobą, np. czy serwis poprawnie zapisuje dane w bazie. Kontroler HTTP sprawdzany z zamockowanym serwisem, bez uruchamiania serwera, to test jednostkowy; prawdziwe żądanie do działającej aplikacji z bazą to test integracyjny.",
+   "Jednostkowy = jedna klasa lub funkcja w izolacji (np. parser daty). Integracyjny = kilka modułów razem (np. API + PostgreSQL w kontenerze). Test endpointu z atrapami zależności, w tym samym procesie, zaliczam do jednostkowych. Test wysyłający żądanie przez sieć do uruchomionego serwera jest integracyjny."
+  ],
+  "bledne": [
+   "Jednostkowy trwa krócej niż sekundę, a integracyjny dłużej. Warstwy HTTP się nie testuje.",
+   "Oba testują to samo, różni je tylko biblioteka: JUnit albo Selenium. HTTP zawsze wymaga Selenium."
+  ]
+ },
+ "hurtownia-u-ładowanie-przyrostowe": {
+  "poprawne": [
+   "Startuję od pełnej kopii z zapamiętanym LSN, a potem konsumuję zmiany z dziennika transakcji (Debezium → Kafka → staging). Do hurtowni wpisuję je przez MERGE po kluczu, zachowując najnowszą wersję wiersza. Zagrożenia: to samo zdarzenie dwa razy, zdarzenia w złej kolejności, usunięcia, zmiana kolumn w źródle. Kontrola: co noc liczba wierszy i suma kwot za ostatnie 7 dni po obu stronach, a przy różnicy — doładowanie tego dnia.",
+   "Kroki: snapshot → odczyt CDC paczkami → upsert → zapis offsetu w tej samej transakcji co dane. Ryzyka: przerwa dłuższa niż retencja logu (luka), duplikaty po ponowieniu. Wykrycie: porównanie checksum partycji ze źródłem i alarm, gdy numer offsetu przeskoczy."
+  ],
+  "bledne": [
+   "Pobieramy codziennie losowe 10% tabeli. Po dziesięciu dniach mamy całość, więc nic nie zginie.",
+   "Wystarczy wyzwalacz, który wysyła e-mail o każdej zmianie. Zgubione zmiany znajdzie analityk w skrzynce."
+  ]
+ },
+ "pg-generate-series": {
+  "poprawne": [
+   "```sql\nSELECT i * 2 AS n FROM generate_series(1, 5) AS i ORDER BY n;\n```",
+   "```sql\nSELECT n\nFROM generate_series(1, 10) s(n)\nWHERE n % 2 = 0\nORDER BY n ASC;\n```"
+  ],
+  "bledne": [
+   "```sql\nSELECT n FROM generate_series(1, 10) AS n ORDER BY n;\n```",
+   "```sql\nSELECT 2 AS n UNION SELECT 4 UNION SELECT 6 UNION SELECT 8 UNION SELECT 10 ORDER BY n;\n```"
+  ]
+ },
+ "azure-blob-upload": {
+  "poprawne": [
+   "```bash\naz storage blob upload \\\n  --account-name kontofirmy \\\n  --container-name kopie \\\n  --file backup.zip \\\n  --name 2026/backup.zip \\\n  --auth-mode login\n```\nToken pochodzi z wcześniejszego `az login`, a użytkownik musi mieć na koncie magazynu rolę Storage Blob Data Contributor.",
+   "`az storage blob upload --connection-string \"$AZURE_STORAGE_CONNECTION_STRING\" --container-name logi --file app.log --name app.log`\n\nPoświadczenia siedzą w connection stringu (klucz konta); alternatywą jest SAS albo logowanie Entra ID."
+  ],
+  "bledne": [
+   "```bash\naz storage container create --name kopie --account-name kontofirmy --auth-mode login\n```\nPoświadczenia z `az login`.",
+   "```bash\naws s3 cp backup.zip s3://kopie/\n```\nPoświadczenia z `aws configure`."
+  ]
+ },
+ "kod-v-daty-ktorych-nie-ma": {
+  "poprawne": [
+   "W ostatnią niedzielę marca nie ma godziny 02:30, bo zegar skacze z 01:59 na 03:00, i zadanie z tej nocy przepada. W ostatnią niedzielę października 02:30 jest dwa razy, więc na liście lądują dwa wpisy. Kod działa zgodnie z planem, dlatego log milczy.",
+   "Winna jest zmiana czasu, a nie harmonogram jako taki. Przejście na czas letni: lokalna 02:30 zostaje pominięta. Powrót na zimowy: ta sama godzina lokalna odpowiada dwóm różnym chwilom UTC i zadanie rusza dwukrotnie."
+  ],
+  "bledne": [
+   "Lista generowana na kwartał ma 90 dni, a kwartał bywa dłuższy lub krótszy. Stąd raz brak, a raz nadmiar.",
+   "Raz w roku jest dzień przestępny i wtedy zadania się dublują, a sylwester nie ma w UTC godziny 02:30."
+  ]
+ },
+ "linux-v-uprawnienia-suid": {
+  "poprawne": [
+   "Ktoś nadał plikowi bit setuid (np. `chmod 4755`), a właścicielem jest root. Program nie działa już jako Jan, tylko jako root, dlatego zapis przechodzi. Niestety to samo dotyczy każdego, kto go uruchomi: luka w programie daje pełną kontrolę nad systemem.",
+   "Najprawdopodobniej ustawiono SUID roota. Uruchamiający dostaje prawa właściciela pliku, więc zamiast jednego katalogu ma dostęp do wszystkiego — klasyczna ścieżka podniesienia uprawnień. Właściwe rozwiązanie: grupa z prawem zapisu."
+  ],
+  "bledne": [
+   "Zmieniono prawo wykonania na odczyt, więc skrypt otwiera się w edytorze. Groźne jest to, że ktoś może go przeczytać.",
+   "Katalog był na dysku sieciowym, a zmiana uprawnień odłączyła go. Zapis trafia teraz do kosza."
+  ]
+ },
+ "grpc-u-ponowienia-bezpieczne": {
+  "poprawne": [
+   "Zanim ponowisz, zadaj dwa pytania: czy błąd jest chwilowy (UNAVAILABLE) i czy powtórka niczego nie zmieni. Odczyty tak, przelewy tylko z identyfikatorem żądania zapamiętanym przez serwer. Odstępy rosną wykładniczo z losowym dodatkiem, a całość mieści się w deadline. Pułapka: timeout po stronie klienta nie znaczy, że serwer nic nie zrobił — powtórzone „zmniejsz stan o 1” zdejmie dwie sztuki.",
+   "Metody oznaczam jako idempotentne lub nie. Dla pierwszych retryPolicy: 3 próby, backoff, tylko kody przejściowe. Dla drugich klucz deduplikacji. Dane psuje po cichu ponowienie po utraconej odpowiedzi (podwójne zamówienie) oraz nakładanie się retry klienta i service mesh."
+  ],
+  "bledne": [
+   "Trzeba ponawiać natychmiast w pętli co 1 ms, bo wtedy błąd nie zdąży się utrwalić. Dane nigdy się nie zepsują.",
+   "Ponowień w gRPC nie ma. Należy przejść na SOAP, który robi to sam."
+  ]
+ },
+ "pg-pulapka-count-null": {
+  "poprawne": [
+   "```sql\nSELECT COUNT(id) AS wszyscy, SUM(CASE WHEN miasto IS NULL THEN 0 ELSE 1 END) AS z_miastem FROM klienci;\n```",
+   "```sql\nSELECT (SELECT count(*) FROM klienci) AS wszyscy, (SELECT count(*) FROM klienci WHERE miasto IS NOT NULL) AS z_miastem;\n```"
+  ],
+  "bledne": [
+   "```sql\nSELECT count(*) AS wszyscy, count(*) FILTER (WHERE miasto IS NULL) AS z_miastem FROM klienci;\n```",
+   "```sql\nSELECT count(*) AS wszyscy, count(*) FILTER (WHERE miasto <> 'Kraków') + 1 AS z_miastem FROM klienci;\n```"
+  ]
+ },
+ "aws-u-koszty-nat-gateway": {
+  "poprawne": [
+   "Rachunek: 3 × opłata godzinowa to raptem około 100 USD miesięcznie, a cała reszta to 'data processed' — każdy gigabajt wysłany do S3 przechodzi przez bramę i jest liczony. Wystarczy dodać bramkowy punkt końcowy S3 w tablicach routingu, a te gigabajty przestaną kosztować.",
+   "The NAT gateway charges per GB processed on top of hourly fee. Traffic to S3 should use a Gateway VPC Endpoint, which is free. Dopiero to, co zostanie (aktualizacje, API zewnętrzne), idzie przez NAT."
+  ],
+  "bledne": [
+   "Najdroższe są trzy strefy dostępności. Trzeba zostawić jedną strefę i zapłacić raz, a ruch do S3 zostawić bez zmian.",
+   "Płacimy za żądania PUT do S3. Należy połączyć pliki w archiwa, wtedy translator adresów będzie tańszy."
+  ]
+ },
+ "c-v-ub-znika-przy-optymalizacji": {
+  "poprawne": [
+   "Kompilatorowi wolno przyjąć, że `float *` nigdy nie celuje w obiekt typu `int`. Skoro tak, zapis przez ten wskaźnik „nie może” zmienić zmiennej lokalnej i -O2 zwraca wartość zapamiętaną wcześniej w rejestrze. To niezdefiniowane zachowanie po stronie programu. Bezpieczna konwersja bitów: `memcpy`.",
+   "Złamana reguła ścisłego aliasingu (C11 6.5p7). Optymalizator pomija ponowny odczyt, bo zakłada brak nakładania się typów. Zamiast rzutować wskaźnik, użyj unii albo skopiuj bajty `memcpy`."
+  ],
+  "bledne": [
+   "`-O2` używa mniejszej liczby bitów precyzji. Trzeba zmienić typ na `double`.",
+   "Zmienna lokalna została usunięta ze stosu przed odczytem. Wystarczy zadeklarować funkcję jako `inline`."
+  ]
+ },
+ "git-h-drzewo-niezmienione": {
+  "poprawne": [
+   "Identyfikator commita powstaje z drzewa ORAZ z rodzica, danych autora i commitera, znaczników czasu i wiadomości. Wystarczy inna data i mamy inny commit. Przykłady: `--amend` bez zmian w plikach, rebase, pusty commit do uruchomienia CI.",
+   "Tree jest to samo, ale obiekt commit ma też pola parent, author, committer i message. Spotyka się to po cherry-picku na inną gałąź albo gdy ktoś wprowadził zmianę, a potem ją odwrócił (`git revert`) — stan wraca do wcześniejszego."
+  ],
+  "bledne": [
+   "Commity różnią się nazwą gałęzi, która jest zapisana w środku. Dzieje się tak po zmianie nazwy gałęzi.",
+   "Jeden z nich jest uszkodzony. Git tworzy zapasowy commit przy każdym `git fetch`."
+  ]
+ },
+ "pg-u-blokada-a-transakcja": {
+  "poprawne": [
+   "Zapytanie do `pg_stat_activity` z funkcją `pg_blocking_pids(pid)` pokaże, kto na kogo czeka. Szukam początku łańcucha — sesji, która blokuje innych, a sama nie jest blokowana. Patrzę, czyja to sesja, co robi i od kiedy. Jeśli to porzucone „idle in transaction”, kończę ją `pg_terminate_backend`; aktywne zapytanie najpierw próbuję anulować.",
+   "Połącz pg_locks (granted = f) z pg_stat_activity i znajdź sprawcę, nie ofiary. Upewnij się po application_name i query, że to nie jest np. ważna migracja. Potem pg_cancel_backend, w ostateczności terminate. Zapobiegawczo lock_timeout."
+  ],
+  "bledne": [
+   "Trzeba wyłączyć blokady w pliku konfiguracyjnym przez `locks = off` i przeładować bazę.",
+   "Należy zabić najstarszy proces systemu operacyjnego poleceniem `kill -9`, bo to na pewno on blokuje."
+  ]
+ },
+ "kt-dane-dane-klasa": {
+  "poprawne": [
+   "```kotlin\ndata class Produkt(val nazwa: String, val cena: Double)\n\nfun main() {\n    val produkty = listOf(\n        Produkt(\"chleb\", 4.50),\n        Produkt(\"masło\", 7.25),\n        Produkt(\"mleko\", 3.00)\n    )\n    println(produkty.filter { p -> p.cena > 4.0 }.joinToString(\", \", transform = Produkt::nazwa))\n}\n```",
+   "```kotlin\nfun main() {\n    val lista = listOf(Produkt(\"chleb\", 4.5), Produkt(\"maslo\", 7.25), Produkt(\"mleko\", 3.0))\n    val wynik = mutableListOf<String>()\n    lista.forEach { (nazwa, cena) -> if (cena > 4) wynik += nazwa }\n    println(wynik.joinToString(\",\"))\n}\n\ndata class Produkt(val nazwa: String, val cena: Double)\n```"
+  ],
+  "bledne": [
+   "```kotlin\ndata class Produkt(val nazwa: String, val cena: Double)\n\nfun main() {\n    val lista = listOf(Produkt(\"chleb\", 4.5), Produkt(\"maslo\", 7.25), Produkt(\"mleko\", 3.0))\n    lista.filter { it.cena > 4.0 }.forEach { println(it.nazwa) }\n}\n```",
+   "```kotlin\ndata class Produkt(val nazwa: String, val cena: Double)\n\nfun main() {\n    val lista = listOf(Produkt(\"chleb\", 4.5), Produkt(\"maslo\", 7.25), Produkt(\"mleko\", 3.0))\n    println(lista.filter { it.nazwa != \"mleko\" }.joinToString(\",\") { it.nazwa })\n}\n```"
+  ]
+ },
+ "gcp-u-potok-danych-idempotentny": {
+  "poprawne": [
+   "Zakładam, że każdy komunikat z Pub/Sub może przyjść kilka razy. Zapis do BigQuery robię przez MERGE z kluczem (id zdarzenia), a agregaty przeliczam z tabeli zdarzeń, zamiast podbijać liczniki. Dataflow grupuje według znacznika czasu ze zdarzenia; dane spóźnione o mniej niż dobę aktualizują okno, starsze trafiają do poprawki nocnej.",
+   "1) Deduplikacja: tabela przetworzonych identyfikatorów w tej samej transakcji co wynik. 2) Agregat per okno jest zastępowany, nie dodawany. 3) Watermark decyduje, kiedy okno zamknąć, a allowed lateness — jak długo przyjmować spóźnialskich."
+  ],
+  "bledne": [
+   "Wystarczy zapisywać offset przed przetworzeniem każdego zdarzenia. Wtedy nic nie wykona się drugi raz, a zgubione zdarzenia nie mają znaczenia.",
+   "Trzeba codziennie dzielić sumę przez liczbę restartów, żeby usunąć zawyżenie."
+  ]
+ },
+ "ts-v-rozpoznanie-unii-funkcja": {
+  "poprawne": [
+   "Nie wiemy, która z dwóch funkcji siedzi w zmiennej, więc argument musiałby być jednocześnie napisem i liczbą, a taki typ jest pusty (`never`). Poprawka mocna: zmienić sygnaturę na jedną funkcję `(a: string | number) => string | number` i rozróżniać w środku. Poprawka słaba: rzutowanie `fn as (a: any) => any`, które wyłącza kontrolę.",
+   "Unia funkcji przyjmuje przecięcie parametrów, bo parametry są kontrawariantne. Rozwiązanie pewne: discriminated union, czyli para {kind, fn, arg}, dzięki czemu po sprawdzeniu `kind` typy się zgadzają. Rozwiązanie słabsze: `as unknown as ...`."
+  ],
+  "bledne": [
+   "TypeScript nie obsługuje unii w parametrach. Trzeba zadeklarować zmienną przez `var` i użyć `==`.",
+   "Kompilator czeka na typ generyczny. Należy zmienić nazwę typu na `Fn<T>` i nic więcej."
+  ]
+ },
+ "linux-v-liczba-otwartych-plikow": {
+  "poprawne": [
+   "Zacznę od `lsof -p PID` — jeśli przy pliku widać `(deleted)`, logrotate go usunął, a aplikacja wciąż pisze do otwartego uchwytu. Wtedy `df` rośnie, a `du` nie. Potem sprawdzę, czy katalog nie jest przykryty innym montowaniem (`findmnt`) i czy aplikacja nie pisze do ścieżki w kontenerze. Na koniec bufor: `sync`.",
+   "1. `/proc/PID/fd` pokaże prawdziwy cel zapisu.\n2. Skasowany plik trzymany przez proces: miejsce zajęte, nazwy brak.\n3. Dane w page cache, jeszcze niezapisane (`fsync`).\n4. Różnica `df` i `du` potwierdza punkt 2."
+  ],
+  "bledne": [
+   "Aplikacja zapisuje pliki z kropką na początku, a `ls` ich nie pokazuje. Kolejność: `ls -a` i koniec.",
+   "Dysk jest pełny, więc trzeba usunąć stare logi. Rozmiary różnią się, bo narzędzia zaokrąglają w górę."
+  ]
+ },
+ "hurtownia-h-duplikat-a-klucz": {
+  "poprawne": [
+   "Klucz tabeli to po prostu kolejny numer nadawany przez bazę. Ponowne ładowanie nadało tym samym sprzedażom nowe numery, więc z punktu widzenia indeksu wszystko jest unikalne. Brakuje ograniczenia na tym, co naprawdę identyfikuje sprzedaż: numer paragonu i pozycja.",
+   "Unikalność dotyczy klucza technicznego (surrogate), nie biznesowego. Ten sam fakt po ponownym wczytaniu ma inny klucz techniczny. Potrzebny jest MERGE po kluczu naturalnym."
+  ],
+  "bledne": [
+   "Baza wyłącza sprawdzanie unikalności przy dużym obciążeniu i włącza je dopiero rano.",
+   "Duplikaty powstają, bo indeks unikalny działa tylko dla liczb parzystych."
+  ]
+ },
+ "kt-null-safety": {
+  "poprawne": [
+   "```kotlin\nfun main() {\n    val a: String? = null\n    val b: String? = \"kot\"\n\n    val dlA = a?.length ?: -1\n    val pewne: String = b!!\n    println(dlA)\n    println(pewne.length)\n}\n```",
+   "```kotlin\nfun main() {\n    val a: String? = null\n    val b: String? = \"kot\"\n    println(a?.length ?: -1)\n    b?.let { println(it.length) }\n}\n```"
+  ],
+  "bledne": [
+   "```kotlin\nfun main() {\n    val a: String? = null\n    val b: String? = \"kot\"\n    println(a?.length)\n    println(b!!.length)\n}\n```",
+   "```kotlin\nfun main() {\n    val a: String? = null\n    val b: String? = \"kot\"\n    println(a?.length ?: -1)\n    println(b!!.length + 1)\n}\n```"
+  ]
+ },
+ "azure-h-kolejka-a-kolejnosc": {
+  "poprawne": [
+   "Dokumentacja Storage Queue mówi wprost: brak gwarancji porządku. Dwa workery biorą komunikaty 1 i 2 jednocześnie, a gdy pierwszy padnie, jedynka wraca po czasie niewidoczności i ląduje za trójką. Potrzebujesz porządku? Service Bus i sesje z tym samym SessionId.",
+   "Bo to nie jest kolejka FIFO. Ponowienia i równoległe odbieranie mieszają porządek. Rozwiązanie: Azure Service Bus z włączonymi sesjami, które dają FIFO w obrębie sesji."
+  ],
+  "bledne": [
+   "Kolejka sortuje komunikaty po rozmiarze. Wystarczy wyrównać długość wiadomości spacjami.",
+   "Komunikaty mieszają się przez kilku odbiorców. Trzeba dopisać w treści numer i mieć nadzieję, że klient sobie poradzi."
+  ]
+ },
+ "java-v-pauzy-zbieracza": {
+  "poprawne": [
+   "Wszystkie wątki stoją, bo JVM robi pełne odśmiecanie. Mnóstwo krótkich zadań = mnóstwo obiektów, które przedwcześnie awansują do old gen. Sprawdź to w `-Xlog:gc`, potem: większe young gen, ponowne używanie buforów, przejście na ZGC z pauzami poniżej milisekundy.",
+   "Stop-the-world. Kolektor musi przenieść żywe obiekty i na ten czas zatrzymuje program. Pomaga: ograniczenie tworzenia obiektów tymczasowych, rozsądny -Xmx, G1 z docelową długością pauzy."
+  ],
+  "bledne": [
+   "To planista systemu Linux wstrzymuje proces, bo ma za niski priorytet. Trzeba ustawić `nice -20`.",
+   "Zatrzymania powoduje JIT, który co chwilę kompiluje te same metody. Należy uruchamiać z `-Xint`."
+  ]
+ },
+ "git-real-ignore": {
+  "poprawne": [
+   "```bash\necho '*.log' > .gitignore\necho 'build/*' >> .gitignore\necho '!build/keep.txt' >> .gitignore\ngit add .gitignore build/keep.txt\n```",
+   "```bash\ncat <<'KONIEC' > .gitignore\n*.log\nbuild/*\n!build/keep.txt\nKONIEC\ngit add -A\n```"
+  ],
+  "bledne": [
+   "```bash\necho '*.log build/* !build/keep.txt' > .gitignore\ngit add .\n```",
+   "```bash\nprintf '%s\\n' '!build/keep.txt' '*.log' 'build/*' > .gitignore\ngit add .\n```"
+  ]
+ },
+ "grpc-h-wersja-komunikatu": {
+  "poprawne": [
+   "W zapisie binarnym nie ma nazw, są tylko numery pól. Ktoś dał nowemu polu numer po skasowanym, więc starsza aplikacja interpretuje adres jako telefon. Numeru raz użytego nie wolno przydzielić drugi raz: wpisz `reserved 4;`, a nowe pole niech dostanie numer 7.",
+   "Protobuf dopasowuje pola według tagów liczbowych. Zasady: nie zmieniaj numeru ani typu istniejącego pola, usunięte numery rezerwuj słowem reserved, nowe dane dodawaj pod nowym, wolnym numerem."
+  ],
+  "bledne": [
+   "Starsi klienci mają zły zegar i dostają dane z przyszłości. Trzeba dodać pole z datą wersji.",
+   "Komunikaty trzeba przesyłać jako JSON w jednym polu tekstowym, a numery ustawić wszystkie na 1."
+  ]
+ },
+ "pg-window-function": {
+  "poprawne": [
+   "```sql\nSELECT id, kwota, sum(kwota) OVER w AS suma_narastajaca\nFROM zamowienia\nWINDOW w AS (ORDER BY id)\nORDER BY id;\n```",
+   "```sql\nSELECT a.id, a.kwota, SUM(b.kwota) AS suma_narastajaca\nFROM zamowienia a JOIN zamowienia b ON b.id <= a.id\nGROUP BY a.id, a.kwota\nORDER BY a.id;\n```"
+  ],
+  "bledne": [
+   "```sql\nSELECT id, kwota, SUM(kwota) OVER (ORDER BY id DESC) AS suma_narastajaca FROM zamowienia ORDER BY id;\n```",
+   "```sql\nSELECT id, kwota, kwota + LAG(kwota, 1, 0) OVER (ORDER BY id) AS suma_narastajaca FROM zamowienia ORDER BY id;\n```"
+  ]
+ },
+ "aws-lambda-limit": {
+  "poprawne": [
+   "Pierwsze podejście: API przyjmuje żądanie, wrzuca je na SQS i oddaje 202 z id; klient pyta później o wynik. Drugie podejście: długie obliczenia przenieść do kontenera (ECS Fargate) wystawionego przez ALB, który spokojnie utrzyma połączenie 12 s. Skoro API ma odpowiadać synchronicznie, właściwe jest podejście z kontenerem.",
+   "A) Step Functions uruchamiane asynchronicznie + powiadomienie przez WebSocket. B) Usługa w App Runner/ECS odpowiadająca bezpośrednio na żądanie HTTP. Przy API synchronicznym biorę B, bo klient dostaje wynik w tej samej odpowiedzi."
+  ],
+  "bledne": [
+   "A) SQS i późniejsze odpytywanie. B) SNS i e-mail z wynikiem. Dla API synchronicznego najlepsze jest A.",
+   "Trzeba ustawić timeout 29 s w API Gateway i 15 minut w Lambdzie. To jedyne rozwiązanie."
+  ]
+ },
+ "c-h-sizeof-tablicy-w-funkcji": {
+  "poprawne": [
+   "W nagłówku funkcji `int tab[]` jest tylko innym zapisem `int *tab`. Na platformie 64-bitowej wskaźnik ma 8 bajtów, int 4, więc wychodzi 2 niezależnie od długości tablicy. Można dodać argument `size_t dlugosc` albo przekazywać `struct { int *dane; size_t n; }`.",
+   "Array decays to pointer. `sizeof(int *) / sizeof(int)` = 8/4 = 2. Rozwiązania: (a) drugi parametr z liczbą elementów, (b) umówiony znacznik końca, np. -1 na ostatniej pozycji."
+  ],
+  "bledne": [
+   "Kompilator obcina tablicę do dwóch elementów dla oszczędności. Trzeba wyłączyć optymalizację.",
+   "`sizeof` w funkcji zwraca liczbę argumentów. Należy użyć `strlen(tab)`."
+  ]
+ },
+ "linux-v-ograniczenia-cgroup": {
+  "poprawne": [
+   "`ulimit` ustawia granice dla pojedynczego procesu i sesji: liczbę plików, procesów, rozmiar pamięci wirtualnej. Cgroups obejmują całą usługę wraz z dziećmi i mają twarde limity RAM oraz przydział CPU; po ich przekroczeniu jądro spowalnia grupę albo zabija coś wewnątrz niej, a reszta systemu żyje. `nice` tylko ustawia kolejkę do procesora.",
+   "| mechanizm | zakres | skutek |\n|---|---|---|\n| setrlimit | jeden proces | błąd alokacji lub forka |\n| cgroup v2 (`memory.max`, `pids.max`) | grupa procesów | throttling, lokalny OOM |\n| globalny OOM killer | cały system | zabija proces z najwyższym wynikiem |"
+  ],
+  "bledne": [
+   "System zawsze sam się obroni, bo jądro nie pozwala procesowi użyć więcej niż połowy pamięci.",
+   "Trzeba uruchamiać procesy w `screen`, który ogranicza im pamięć, albo w `nohup`, który ogranicza procesor."
+  ]
+ },
+ "postgres-h-jsonb-bez-indeksu": {
+  "poprawne": [
+   "GIN indeksuje strukturę dokumentu i odpowiada na pytania typu „czy dokument zawiera to” (`@>`) i „czy ma klucz” (`?`). Operator `->>` wyciąga tekst, a porównanie `=` na tekście to dla tego indeksu obcy operator. Zmień warunek na `dane @> '{\"status\":\"nowe\"}'` lub załóż indeks funkcyjny na `(dane->>'status')`.",
+   "Bo warunek nie używa operatora z klasy operatorów GIN (jsonb_ops). Masz dwa wyjścia: przepisać zapytanie na containment `@>` albo `CREATE INDEX idx ON t ((dane->>'status'));` — to zwykły B-tree dla równości tekstu."
+  ],
+  "bledne": [
+   "Indeks działa dopiero po godzinie od utworzenia. Trzeba poczekać i uruchomić zapytanie jeszcze raz.",
+   "PostgreSQL nie potrafi indeksować jsonb. Należy przenieść dane do MongoDB."
+  ]
+ },
+ "kt-pulapka-equals": {
+  "poprawne": [
+   "```kotlin\nfun main() {\n    val a: String = \"abc\"\n    val b: String = String(charArrayOf('a', 'b', 'c'))\n    println(\"${a == b}\")\n    println(\"${a === b}\")\n    println(\"${a.length}\")\n}\n```",
+   "```kotlin\nfun main() {\n    val a = \"abc\"\n    val b = String(charArrayOf('a','b','c'))\n    listOf(a == b, a === b, a.length).forEach(::println)\n}\n```"
+  ],
+  "bledne": [
+   "```kotlin\nfun main() {\n    val a = \"abc\"\n    val b = String(charArrayOf('a','b','c')).intern()\n    println(a == b)\n    println(a === b)\n    println(a.length)\n}\n```",
+   "```kotlin\nfun main() {\n    val a = \"abc\"\n    val b = String(charArrayOf('a','b','c'))\n    println(\"a == b: \" + (a == b))\n    println(\"a === b: \" + (a === b))\n    println(\"dlugosc: \" + a.length)\n}\n```"
+  ]
+ },
+ "gcp-h-rola-podstawowa": {
+  "poprawne": [
+   "Nie jest w porządku. Editor pozwala modyfikować niemal każdy zasób w projekcie i czytać z niego dane, a to dużo za dużo jak na konto usługi. Uprawnień IAM projektu sam z siebie jednak nie zmienia, więc audyt trzeba dokończyć: konto ma pewnie jeszcze jedną rolę albo może podszywać się pod inne konto. Docelowo role predefiniowane, tylko do potrzebnych usług.",
+   "Argument „to nie Owner” nie ma znaczenia. 1) Rola podstawowa = tysiące uprawnień, zakres nadmierny. 2) `setIamPolicy` nie należy do Edytora, czyli nadano coś jeszcze, sprawdź powiązania dziedziczone z folderu. 3) Least privilege: custom role albo konkretne role usług."
+  ],
+  "bledne": [
+   "Wszystko w porządku, bo konto usługowe nie jest człowiekiem i nie nadużyje uprawnień. Audyt można zamknąć.",
+   "Editor to za szeroka rola. Trzeba jednak zostawić ją do czasu, aż ktoś się włamie, bo zmiana może coś zepsuć."
+  ]
+ },
+ "ts-v-infer-warunkowy": {
+  "poprawne": [
+   "```ts\ntype ElementOf<T> = T extends readonly (infer Item)[] ? Item : never;\ntype ReturnOf<T> = T extends (...args: any) => infer Out ? Out : never;\ntype X = ElementOf<string[] | boolean[]>; // string | boolean\n```\nDla unii TypeScript stosuje warunek do każdego członu z osobna i skleja wyniki.",
+   "```ts\ntype Inner<T> = T extends Array<infer E> ? E : T extends (...a: any[]) => infer R ? R : T;\n```\nTo typ dystrybutywny: `Inner<number[] | (() => Date)>` = `number | Date`. Owinięcie w krotkę `[T]` wyłącza rozdzielanie."
+  ],
+  "bledne": [
+   "```ts\nfunction elem<T>(a: T[]): T { return a[0]; }\n```\nUnia zostanie zamieniona na `any`.",
+   "```ts\ntype R<T> = T extends (...args: any[]) => infer R ? R : never;\n```\nUnia zostaje bez zmian, bo warunek patrzy na nią jako całość."
+  ]
+ },
+ "git-v-gitignore-juz-sledzone": {
+  "poprawne": [
+   "Git raz dodany plik śledzi dalej, a `.gitignore` czyta tylko przy plikach nowych. Zdejmij go ze śledzenia: `git rm --cached ustawienia.ini`, potem `git commit`. Kopia na dysku zostaje, stare commity też.",
+   "Ignorowanie nie działa wstecz. Kolejność: 1) wpis w .gitignore, 2) `git rm -r --cached sciezka`, 3) commit i push. Bez przepisywania historii; to potrzebne dopiero, gdy plik zawierał hasła."
+  ],
+  "bledne": [
+   "Plik wraca, bo ma atrybut tylko do odczytu. Trzeba użyć `chmod 777`, a potem `git clean -fdx`.",
+   "Należy usunąć katalog `.git` i zainicjować repozytorium od nowa, już z właściwym `.gitignore`."
+  ]
+ },
+ "hurtownia-v-fakt-bez-faktu": {
+  "poprawne": [
+   "Tabela `fakt_wizyta(data_id, strona_id, uzytkownik_id, godzina_id)` bez żadnej miary — wiersz sam jest informacją, że coś zaszło. Raport to COUNT(*). Pilnuj, żeby jedna wizyta była jednym wierszem; jeśli ładowanie się powtórzy albo dołączysz tabelę z wieloma wierszami, wynik się napompuje. Osoby licz przez COUNT(DISTINCT ...).",
+   "Factless fact table z kluczami obcymi do wymiarów. Zliczamy wiersze. Trzeba jasno ustalić ziarno (odsłona czy sesja), bo inaczej jedni policzą kliknięcia, a drudzy użytkowników."
+  ],
+  "bledne": [
+   "Trzeba dodać kwotę równą zero, a raport oprzeć na SUM(kwota).",
+   "Zdarzenia bez kwoty zapisuje się w pliku tekstowym, bo hurtownia przechowuje tylko pieniądze."
+  ]
+ },
+ "pg-pulapka-limit-offset": {
+  "poprawne": [
+   "```sql\nSELECT id, kwota FROM zamowienia ORDER BY kwota DESC NULLS LAST LIMIT 3 OFFSET 0;\n```",
+   "```sql\nSELECT id, kwota FROM (\n  SELECT id, kwota, row_number() OVER (ORDER BY kwota DESC) AS rn FROM zamowienia\n) t WHERE rn <= 3 ORDER BY kwota DESC;\n```"
+  ],
+  "bledne": [
+   "```sql\nSELECT id, kwota FROM zamowienia ORDER BY kwota DESC LIMIT 3 OFFSET 1;\n```",
+   "```sql\nSELECT id, max(kwota) AS kwota FROM zamowienia GROUP BY id LIMIT 3;\n```"
+  ]
+ },
+ "azure-u-odtwarzanie-po-awarii": {
+  "poprawne": [
+   "Zrobić to naprawdę: raz na pół roku postawić system od zera w zapasowym regionie, ze stoperem w ręku, i zestawić wynik z obiecanym RTO oraz RPO. Zwykle okaże się, że baza odtwarza się 9 godzin zamiast jednej, w zapasowym regionie nie ma sekretów ani reguł zapory, a dokument opisuje serwery usunięte rok temu.",
+   "Plan nieprzećwiczony to hipoteza. Ćwiczenie: wybrać losową kopię, przywrócić ją na odizolowanej subskrypcji, uruchomić testy aplikacji i zmierzyć czas. Niespodzianki: kopia jest niespójna, brakuje certyfikatów, przełączenie DNS trwa dłużej, a jedyny administrator jest na urlopie."
+  ],
+  "bledne": [
+   "Plan należy wydrukować i podpisać przez zarząd. Jeśli dostawca chmury ma certyfikat ISO, kopie na pewno działają.",
+   "Trzeba częściej robić kopie, co godzinę zamiast co dobę. Wtedy dokument będzie zgodny z rzeczywistością."
+  ]
+ },
+ "java-u-kontekst-ladowania": {
+  "poprawne": [
+   "Dwie klasy `Zamowienie` pochodzą od dwóch różnych classloaderów: serwera i aplikacji. JVM uznaje je za obce sobie typy, więc cast się wywraca. Zadbaj, żeby JAR był tylko raz — albo w serwerze, a w pom.xml `provided`, albo wyłącznie w WAR.",
+   "Tożsamość klasy = pełna nazwa + loader. Na tej jednej ścieżce obiekt przychodzi z modułu, który ma własną kopię biblioteki. Zaradzić można, przenosząc kontrakt (interfejsy) do wspólnego modułu ładowanego raz."
+  ],
+  "bledne": [
+   "Serwer aplikacyjny używa innej wersji generyków. Trzeba usunąć parametry typów z kolekcji.",
+   "Obiekt został zserializowany do XML i stracił typ. Wystarczy dodać `@SuppressWarnings(\"unchecked\")`."
+  ]
+ },
+ "linux-u-ogon-potoku": {
+  "poprawne": [
+   "`less` po naciśnięciu q przestaje czytać i zamyka swój koniec potoku. Generator pisze dalej i ginie od SIGPIPE, stąd kod 141. To normalne zachowanie. Można wyłączyć `pipefail` dla tego polecenia, dopisać `|| true` albo najpierw zapisać wynik do pliku tymczasowego.",
+   "Exit 141 = 128+13, czyli broken pipe: `head` przeczytał swoje i wyszedł. Rozwiązania: w skrypcie traktować 141 jak 0 (sprawdzając PIPESTATUS), a w programie przechwycić błąd zapisu EPIPE i zakończyć się bez komunikatu."
+  ],
+  "bledne": [
+   "Narzędzie stronicujące sortuje dane i zmienia ich kolejność, co producent zgłasza jako błąd. Trzeba dodać `sort -s`.",
+   "Producent kończy się błędem, bo terminal jest za wąski. Rozwiązaniem jest `COLUMNS=200`."
+  ]
+ },
+ "grpc-u-uwierzytelnianie-maszynowe": {
+  "poprawne": [
+   "Rozdzielam „kto dzwoni” od „w czyim imieniu”. Pierwsze potwierdza certyfikat klienta (mTLS, tożsamość workloadu), drugie token użytkownika przekazany lub wymieniony na token ograniczony do tej usługi. Usługa docelowa pozwala tylko na to, co wolno użytkownikowi, a w logu zapisuje obu. Ryzyka: przechwycony token jest ważny do końca swojego czasu, certyfikaty wygasają i trzeba je odnawiać automatycznie.",
+   "Tożsamość usługi: SPIFFE ID w certyfikacie X.509. Tożsamość użytkownika: token on-behalf-of z zakresem tylko do potrzebnej operacji i wskazaniem aktora. Słabości: usługa z zawyżonymi uprawnieniami może działać bez użytkownika (confused deputy), a odwołanie tokenu działa z opóźnieniem."
+  ],
+  "bledne": [
+   "Usługi ufają sobie, bo są w tej samej sieci. Adres IP wystarcza do ustalenia, kto o co prosił.",
+   "Najlepiej przekazywać hasło użytkownika do każdej usługi, żeby zalogowała się sama."
+  ]
+ },
+ "pg-agregacja-having": {
+  "poprawne": [
+   "```sql\nSELECT k.imie, s.suma\nFROM klienci k\nCROSS JOIN LATERAL (SELECT sum(kwota) AS suma FROM zamowienia z WHERE z.klient_id = k.id) s\nWHERE s.suma > 200\nORDER BY s.suma DESC;\n```",
+   "```sql\nSELECT k.imie, sum(z.kwota) AS suma\nFROM klienci AS k\nINNER JOIN zamowienia AS z ON z.klient_id = k.id\nGROUP BY k.id\nHAVING sum(z.kwota) > 200\nORDER BY 2 DESC;\n```"
+  ],
+  "bledne": [
+   "```sql\nSELECT k.imie, avg(z.kwota) AS suma FROM klienci k JOIN zamowienia z ON z.klient_id = k.id GROUP BY k.id HAVING sum(z.kwota) > 200 ORDER BY suma DESC;\n```",
+   "```sql\nSELECT k.imie, sum(z.kwota) AS suma FROM klienci k JOIN zamowienia z ON z.klient_id = k.id GROUP BY k.id HAVING sum(z.kwota) >= 200 ORDER BY suma DESC;\n```"
+  ]
+ },
+ "aws-u-lambda-cold-start": {
+  "poprawne": [
+   "a) Bo to cold start: trzeba przygotować środowisko, pobrać paczkę, wystartować runtime i otworzyć połączenie do RDS.\nb) Cały ten koszt płacimy ponownie dla każdej nowej instancji, np. gdy ruch rośnie.\nc) Włączyć provisioned concurrency; postawić RDS Proxy przed bazą.\nd) Bo razem z megabajtami rośnie przydział procesora.",
+   "a) Zimny start, na który składa się inicjalizacja kodu i zestawienie połączenia TLS z bazą w VPC. b) Startuje od zera, bez ciepłego połączenia. c) 1. Utrzymywać rozgrzane instancje. 2. Odchudzić zależności i inicjalizować klienta bazy globalnie, poza handlerem. d) Moc CPU jest proporcjonalna do pamięci."
+  ],
+  "bledne": [
+   "a) DNS odpowiada dopiero po 9 sekundach. b) DNS jest pytany ponownie. c) Zmienić dostawcę domeny i wpisać adres IP. d) W pamięci mieści się więcej wpisów DNS.",
+   "a) Zimny start środowiska. b) Nowe środowisko powtarza inicjalizację. c) Trzeba tylko zwiększyć timeout. d) Bo pamięć jest szybsza od dysku."
+  ]
+ },
+ "c-h-przeciek-o-jeden-bajt": {
+  "poprawne": [
+   "Przydzielono miejsca na n liczb, a zapisano n+1. Malloc oddaje bloki o rozmiarach zaokrąglonych, więc nadmiarowy element zwykle trafia w pustą końcówkę. Przy innym n zniszczy nagłówek następnego bloku i `free()` zgłosi „corrupted size” albo zmienią się cudze dane.",
+   "Zapis poza zakres (heap buffer overflow o jeden element). Maskuje go wyrównanie po stronie alokatora. Finał: trudna do odtworzenia awaria daleko od miejsca błędu. Narzędzie: AddressSanitizer; poprawka: (n + 1) * sizeof(int)."
+  ],
+  "bledne": [
+   "Kod kopiuje o jeden element za mało. Ukrywa to pamięć podręczna procesora, a w końcu zabraknie jednej liczby.",
+   "`malloc` zwraca NULL, ale program tego nie sprawdza. Po miesiącach skończy się miejsce na dysku."
+  ]
+ },
+ "git-u-repozytorium-czesciowe": {
+  "poprawne": [
+   "Najpierw `git clone --filter=blob:none --sparse <url>`, potem `git sparse-checkout add modul`. Pierwsze sprawia, że zawartość starych plików nie jest pobierana, drugie — że na dysku ląduje jeden katalog. Cena: polecenia zaglądające w historię (blame, diff starych wersji) dociągają obiekty w locie i nie zadziałają bez internetu.",
+   "Partial clone ogranicza pobierane obiekty, a sparse-checkout ogranicza drzewo robocze. Można dodać `--depth=1`, jeśli historia nie jest potrzebna. Minusy: pierwszy dostęp do pliku jest wolniejszy, a IDE i skrypty budujące mogą narzekać na brakujące ścieżki."
+  ],
+  "bledne": [
+   "Trzeba użyć `git archive` na serwerze i wysyłać ZIP e-mailem. Zespół straci możliwość commitowania, ale to nic.",
+   "Należy włączyć Git LFS, który sam wykryje, którego katalogu potrzebuje zespół."
+  ]
+ },
+ "postgres-v-read-committed-i-niepowtarzalny-odczyt": {
+  "poprawne": [
+   "Na tym poziomie każdy SELECT patrzy na bazę świeżym okiem: widzi to, co było zatwierdzone w chwili jego startu. Między pierwszą a drugą sumą inna sesja zatwierdziła przelew. Obietnica „spójny stan przez całą transakcję” zaczyna się od REPEATABLE READ, gdzie migawka powstaje raz, przy pierwszym zapytaniu.",
+   "READ COMMITTED chroni tylko przed czytaniem danych niezatwierdzonych. Snapshot jest per statement, nie per transakcja, stąd non-repeatable read. Rozwiązanie: transakcja REPEATABLE READ, READ ONLY."
+  ],
+  "bledne": [
+   "Aplikacja musi robić zapisy, bo inaczej suma by się nie zmieniła. Trzeba znaleźć ukryty UPDATE w kodzie.",
+   "Trzeba dodać `ORDER BY` do obu zapytań, bo suma zależy od kolejności wierszy."
+  ]
+ },
+ "java-hello-main": {
+  "poprawne": [
+   "```java\npublic class Main {\n    static String powitanie() {\n        return \"Java dziala\";\n    }\n\n    public static void main(String args[]) {\n        System.out.println(powitanie());\n    }\n}\n```",
+   "```java\npublic class Main {\n    public static void main(String[] args) {\n        System.out.printf(\"%s%n\", \"Java dziala\");\n    }\n}\n```"
+  ],
+  "bledne": [
+   "```java\npublic class Main {\n    public static void main(String[] args) {\n        System.err.println(\"nic\");\n    }\n}\n```",
+   "```java\npublic class Main {\n    public static void main(String[] args) {\n        // System.out.println(\"Java dziala\");\n    }\n}\n```"
+  ]
+ },
+ "gcp-v-limity-kwoty": {
+  "poprawne": [
+   "Autoskaler chce więcej, ale platforma nie daje. Zajrzyj do zakładki Quotas: limit procesorów w tym regionie bywa ustawiony właśnie na wartość odpowiadającą 20 maszynom, a w logach grupy zobaczysz QUOTA_EXCEEDED. Poproś o zwiększenie konkretnej kwoty, z zapasem na szczyt, i ustaw alert na koszty, zanim pozwolisz na 200 maszyn.",
+   "Podejrzewam: kwota CPU lub zewnętrznych adresów IP w regionie, a może skończyły się adresy w podsieci. Potwierdzą to błędy operacji `insert`. Podnoszenie limitu: wniosek w konsoli, stopniowo (np. 20 → 60 → 200), z monitorowaniem bazy, która też musi to udźwignąć."
+  ],
+  "bledne": [
+   "Skalowanie zatrzymało się, bo Google uznał ruch za atak. Trzeba wyłączyć load balancer na godzinę.",
+   "Parametr maxReplicas jest za wysoki. Należy go obniżyć do dwudziestu, wtedy wszystko się zgodzi."
+  ]
+ },
+ "ts-u-strukturalne-rownanie": {
+  "poprawne": [
+   "Zwykle liczy się sam kształt, ale gdy klasa ma składową `private` albo `protected`, zgodny jest tylko obiekt wywodzący się z tej samej klasy. Dwie osobne klasy z takimi polami nie są więc zamienne. W testach oznacza to, że literał obiektu nie przejdzie jako dubler takiej klasy — wydziel interfejs z publicznymi metodami i mockuj interfejs.",
+   "Nie da się. TS jest strukturalny, lecz prywatne pola traktuje nominalnie: muszą pochodzić z jednej deklaracji. Konsekwencja: atrapa musi dziedziczyć po oryginale albo trzeba ją rzutować, a najlepiej zależeć od interfejsu."
+  ],
+  "bledne": [
+   "Tak, bo modyfikatory dostępu znikają po kompilacji, więc kompilator nie bierze ich pod uwagę. Dublerem może być dowolny obiekt.",
+   "Nie, ponieważ obiekty mają różne prototypy, a TypeScript sprawdza je w czasie działania programu."
+  ]
+ },
+ "linux-ps-zabij": {
+  "poprawne": [
+   "```bash\nps -eo pid,args | grep '[a]pi_server'\nkill -s TERM 12345\n```",
+   "```bash\npgrep -fa api_server      # PID i pełna komenda\nkill -SIGTERM <PID>       # prosi o zakończenie\n```"
+  ],
+  "bledne": [
+   "```bash\nps aux | grep api_server\nkill -KILL 12345\n```",
+   "```bash\nsystemctl list-units\nreboot\n```"
+  ]
+ },
+ "grpc-h-deadline-rozpycha-sie": {
+  "poprawne": [
+   "50 ms to czas samej metody. Klient liczy od momentu wywołania: czekanie na wolny strumień, nawiązanie połączenia i TLS, kolejka przed wątkiem serwera, ponowne próby. Żeby wiedzieć, co zjada resztę, trzeba mieć span po stronie klienta i serwera i odjąć jedno od drugiego; dodatkowo metryka długości kolejki i liczby aktywnych strumieni.",
+   "Podejrzani: przeciążona pula wątków (żądanie czeka, zanim ktoś je weźmie), zimne połączenia po wdrożeniu, deadline odziedziczony od wyższej usługi, z którego zostało 100 ms. Rozdzielam to śladem rozproszonym i histogramem p99 zamiast średniej."
+  ],
+  "bledne": [
+   "Klient ma za słaby procesor i źle liczy sekundy. Trzeba podać deadline w minutach.",
+   "Błąd oznacza, że serwer nie zna metody. Należy wygenerować kod z pliku proto jeszcze raz."
+  ]
+ },
+ "kt-mapa-grupowanie": {
+  "poprawne": [
+   "```kotlin\nfun main() {\n    val words = listOf(\"ala\", \"kot\", \"ala\", \"pies\", \"kot\", \"ala\")\n    val out = words.toSortedSet().map { w -> w to words.count { it == w } }.sortedByDescending { it.second }\n    println(out.joinToString(\" \") { \"${it.first}=${it.second}\" })\n}\n```",
+   "```kotlin\nfun main() {\n    val slowa = arrayOf(\"ala\", \"kot\", \"ala\", \"pies\", \"kot\", \"ala\")\n    val m = HashMap<String, Int>()\n    for (s in slowa) m.merge(s, 1, Int::plus)\n    val pary = m.entries.sortedWith { x, y -> if (x.value != y.value) y.value - x.value else x.key.compareTo(y.key) }\n    println(pary.joinToString(\" \") { it.toString() })\n}\n```"
+  ],
+  "bledne": [
+   "```kotlin\nfun main() {\n    val slowa = listOf(\"ala\", \"kot\", \"ala\", \"pies\", \"kot\", \"ala\")\n    slowa.groupingBy { it }.eachCount().forEach { (k, v) -> println(\"$k=$v\") }\n}\n```",
+   "```kotlin\nfun main() {\n    val slowa = listOf(\"ala\", \"kot\", \"ala\", \"pies\", \"kot\", \"ala\")\n    println(slowa.groupingBy { it }.eachCount().entries.sortedWith(compareByDescending<Map.Entry<String, Int>> { it.value }.thenByDescending { it.key }).joinToString(\" \") { \"${it.key}=${it.value}\" })\n}\n```"
+  ]
+ },
+ "azure-h-rola-a-zakres": {
+  "poprawne": [
+   "Nie mogło. RBAC w Azure tylko dodaje uprawnienia; Reader z subskrypcji rozlewa się na wszystkie grupy, a Contributor na swojej grupie pozostaje w mocy. Szukałbym gdzie indziej: czy w portalu nie jest zaznaczony filtr subskrypcji, czy użytkownik nie przełączył katalogu i czy w dzienniku aktywności nie widać skasowania starej roli.",
+   "Odpowiedź: nie. Uprawnienia z różnych zakresów kumulują się i są dziedziczone w dół (management group → subskrypcja → grupa → zasób). Kroki: `az role assignment list` dla użytkownika, zakładka Check access na VM, deny assignments, wylogowanie i ponowne logowanie."
+  ],
+  "bledne": [
+   "Tak. Ostatnio przypisana rola zawsze zastępuje poprzednie, więc Contributor przestał istnieć.",
+   "Nie wiadomo, bo role w Azure działają losowo do 24 godzin. Trzeba poczekać dobę."
+  ]
+ },
+ "java-v-strumien-nie-startuje": {
+  "poprawne": [
+   "`filter`, `map`, `sorted` nic nie liczą, dopóki nie pojawi się operacja kończąca (`toList`, `count`, `forEach`) — to lazy evaluation. Podwójny wynik oznacza, że potok uruchomiono dwukrotnie, bo są w nim dwie takie operacje. Zbierz wynik raz do listy i pracuj na liście.",
+   "Potok jest leniwy: operacje pośrednie to tylko przepis, a operacja końcowa go wykonuje. Jeśli wywołasz dwie końcowe na strumieniach z tego samego Suppliera, praca zostanie wykonana drugi raz. Strumień jest jednorazowy, więc zapamiętaj wynik."
+  ],
+  "bledne": [
+   "Trzeba zmienić `stream()` na `parallelStream()`, bo zwykły strumień czeka na wolny wątek. Podwójne liczenie to koszt równoległości.",
+   "Strumień nie rusza, bo kolekcja jest niemutowalna. Należy skopiować ją do `Vector`."
+  ]
+ },
+ "linux-edge-exit-code": {
+  "poprawne": [
+   "Bez tej opcji potok zwraca status ostatniego polecenia, a `tee log` kończy się powodzeniem, więc wynik to 0. Po `set -o pipefail` zwracany jest status ostatniego nieudanego polecenia w potoku, a zero dopiero, gdy żadne nie zawiodło.",
+   "Domyślnie statusem potoku jest kod ostatniej komendy (tu `tee`, czyli 0). `pipefail` sprawia, że błąd `cmd` nie zostaje zgubiony: status całości to kod ostatniego od prawej polecenia zakończonego błędem."
+  ],
+  "bledne": [
+   "`pipefail` sprawia, że potok kończy się natychmiast po błędzie i niczego nie zapisuje. Domyślnie status jest sumą kodów wszystkich poleceń.",
+   "Domyślnie potok zwraca status pierwszego nieudanego polecenia, a `pipefail` zmienia to na status `tee`."
+  ]
+ },
+ "postgres-h-indeks-nieuzywany": {
+  "poprawne": [
+   "Kilka klasyków: warunek pasuje do połowy tabeli i czytanie całości wychodzi taniej; kolumna opakowana w funkcję (`WHERE date(utworzono) = ...`); `LIKE '%kowalski'`; tabela urosła, a ANALYZE nie poszedł, więc szacunki są nieaktualne. Zapytanie bywa na oko poprawne, a psuje je ukryta konwersja typu parametru z aplikacji.",
+   "1. Tabela ma kilkaset wierszy — indeks się nie opłaca.\n2. Indeks (a, b), a filtr tylko po b.\n3. Wyrażenie na kolumnie wymaga indeksu na wyrażeniu.\n4. Zła statystyka → błędna estymacja liczby wierszy."
+  ],
+  "bledne": [
+   "Seq Scan jest zawsze szybszy, dlatego indeksy w PostgreSQL służą tylko do zapewnienia unikalności.",
+   "Trzeba nazwać indeks tak samo jak kolumnę, inaczej planner go nie znajdzie."
+  ]
+ },
+ "pg-typ-jsonb": {
+  "poprawne": [
+   "```sql\nSELECT jsonb_extract_path_text(dane, 'typ') AS typ, (dane->'czas')::int AS czas FROM zdarzenia;\n```",
+   "```sql\nSELECT x.typ, x.czas\nFROM zdarzenia, jsonb_to_record(dane) AS x(typ text, czas int);\n```"
+  ],
+  "bledne": [
+   "```sql\nSELECT dane->>'typ' AS typ, (dane->>'czas')::float AS czas FROM zdarzenia;\n```",
+   "```sql\nSELECT dane->>'typ' AS rodzaj, (dane->>'czas')::int AS sekundy FROM zdarzenia;\n```"
+  ]
+ },
+ "aws-cli-cloudwatch": {
+  "poprawne": [
+   "```bash\n#!/usr/bin/env bash\nset -euo pipefail\nLOG_GROUP=/aws/lambda/api\nEND=$(date +%s)\nSTART=$((END - 900))\nQID=$(aws logs start-query --log-group-name /aws/lambda/api --start-time \"$START\" --end-time \"$END\" --query-string 'filter level = \"ERROR\" | stats count(*) as errors by endpoint | sort errors desc' --query 'queryId' --output text)\nSTATUS=Running\nwhile [[ $STATUS == Running || $STATUS == Scheduled ]]; do\n  sleep 1\n  STATUS=$(aws logs get-query-results --query-id \"$QID\" --query 'status' --output text)\ndone\nif [[ $STATUS != Complete ]]; then\n  echo \"Zapytanie nieudane: $STATUS\" >&2\n  exit 1\nfi\naws logs get-query-results --query-id \"$QID\" --query 'results' --output table\n```",
+   "```bash\nend=$(date +%s); start=$(( end - 15*60 ))\nid=$(aws logs start-query --log-group-name /aws/lambda/api --start-time $start --end-time $end --query-string 'filter level=\"ERROR\" | stats count(*) by endpoint' --query queryId --output text) || { echo 'start nieudany' >&2; exit 1; }\nuntil [ \"$(aws logs get-query-results --query-id $id --query status --output text)\" = Complete ]; do\n  case \"$(aws logs get-query-results --query-id $id --query status --output text)\" in Failed|Cancelled|Timeout) exit 1;; esac\n  sleep 2\ndone\naws logs get-query-results --query-id $id --query results --output json\n```"
+  ],
+  "bledne": [
+   "```bash\naws logs tail /aws/lambda/api --since 15m | grep ERROR\n```",
+   "```bash\naws cloudwatch get-metric-statistics --namespace AWS/Lambda --metric-name Errors --period 900 --statistics Sum --query Datapoints --output json\n```"
+  ]
+ },
+ "c-u-wskaznik-na-wskaznik": {
+  "poprawne": [
+   "W pierwszej wersji nadpisujesz zmienną lokalną `p`, czyli kopię przekazanego adresu — wołający niczego nie zauważy, a pamięć wycieknie. W drugiej gwiazdka prowadzi do `bufor` i to on dostaje nowy adres. Druga też zawiedzie, jeśli przekażesz adres innej, tymczasowej zmiennej: `char *kopia = bufor; alokuj(&kopia);`.",
+   "C przekazuje wszystko przez wartość. `p = ...` zmienia kopię; `*p = ...` zmienia obiekt, na który p wskazuje, czyli bufor. Kiedy `malloc` zwróci NULL, bufor i po drugiej wersji będzie NULL, dlatego trzeba sprawdzać wynik."
+  ],
+  "bledne": [
+   "Pierwsza wersja wymaga `realloc`, a druga nie. Druga zawiedzie tylko w C++.",
+   "`p` wskazuje na stałą, więc nie wolno go zmieniać. Trzeba zadeklarować `const char **p`."
+  ]
+ },
+ "linux-u-przestrzen-nazw": {
+  "poprawne": [
+   "Każdy kontener ma własny mount namespace, więc `/etc/app.conf` w nim może pochodzić z obrazu, z warstwy overlay albo z podmontowanego wolumenu. Proces zamknięty w chroot może tego pliku nie mieć wcale. Porównaj `ls -l /proc/<pid>/ns/mnt` i `cat /proc/<pid>/mounts`, a potem zajrzyj do środka przez `nsenter`.",
+   "Przyczyny: inny widok systemu plików (przestrzeń nazw montowań), bind mount przykrywający oryginał, inny katalog główny procesu. Diagnoza: `lsns`, `readlink /proc/PID/root`, porównanie numerów inode poleceniem `stat`."
+  ],
+  "bledne": [
+   "Jądro trzyma osobną kopię pliku dla każdego użytkownika. Trzeba wyczyścić `/tmp` i zalogować się ponownie.",
+   "Jeden proces jest 32-bitowy, drugi 64-bitowy, a trzeci nie ma biblioteki do czytania plików."
+  ]
+ },
+ "grpc-pulapka-http1": {
+  "poprawne": [
+   "Proxy rozmawia z backendem po HTTP/1.1, a gRPC działa wyłącznie na HTTP/2. W nginx trzeba włączyć `http2` na nasłuchu i zamienić `proxy_pass` na `grpc_pass`.",
+   "Brak HTTP/2 na odcinku proxy–serwer. Ustaw w nginx `listen 443 ssl http2;` oraz `location / { grpc_pass grpcs://api:443; }`, a lokalnie działało, bo klient łączył się bezpośrednio."
+  ],
+  "bledne": [
+   "nginx nie rozumie języka Go, w którym napisano serwer. Trzeba przepisać usługę na PHP.",
+   "Certyfikat ma złą nazwę domeny. Wystarczy wyłączyć TLS i zostać przy HTTP/1.1."
+  ]
+ },
+ "java-interface-ksztalt": {
+  "poprawne": [
+   "```java\ninterface Ksztalt {\n    double pole();\n}\n\nrecord Kwadrat(double bok) implements Ksztalt {\n    public double pole() {\n        return bok * bok;\n    }\n}\n\npublic class Main {\n    public static void main(String[] args) {\n        Ksztalt ksztalt = new Kwadrat(4);\n        System.out.printf(java.util.Locale.ROOT, \"Pole: %.1f%n\", ksztalt.pole());\n    }\n}\n```",
+   "```java\npublic class Main {\n    public static void main(String[] args) {\n        Kwadrat kw = new Kwadrat(4.0);\n        double wynik = kw.pole();\n        System.out.println(\"Pole: \" + wynik);\n    }\n}\n\ninterface Ksztalt {\n    double pole();\n}\n\nclass Kwadrat implements Ksztalt {\n    private double bok;\n    public Kwadrat(double b) { bok = b; }\n    @Override public double pole() { return this.bok * this.bok; }\n}\n```"
+  ],
+  "bledne": [
+   "```java\ninterface Ksztalt { double pole(); }\nclass Kwadrat implements Ksztalt {\n    public double pole() { return 16; }\n}\npublic class Main {\n    public static void main(String[] args) {\n        System.out.println(\"Pole: \" + (int) new Kwadrat().pole());\n    }\n}\n```",
+   "```java\nabstract class Ksztalt { abstract double pole(); }\nclass Kwadrat extends Ksztalt {\n    double bok = 4;\n    double pole() { return bok * bok; }\n}\npublic class Main {\n    public static void main(String[] args) {\n        System.out.println(\"Pole: \" + new Kwadrat().pole());\n    }\n}\n```"
+  ]
+ }
+}

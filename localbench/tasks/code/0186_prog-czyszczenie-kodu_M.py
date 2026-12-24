@@ -49,6 +49,9 @@ _T: list[Task] = [
         ),
         max_tokens=700,
         evaluator=lambda text, _r=(""): _eval_review(text),
+        solution=("1. Nazwy `f`, `l`, `r` nic nie mówią: użyć opisowych, np. `double_values(values)`.\n"
+                  "2. `l[i] != None`: porównywać przez `is not None`.\n"
+                  "3. Pętla po indeksach: iterować wprost, najkrócej `[v * 2 for v in values if v is not None]`."),
         expect="nazwy, Python idiom, 'is not None'",
     )
 ]
