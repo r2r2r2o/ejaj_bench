@@ -1,0 +1,502 @@
+{
+  "olap-u-semi-additive": {
+    "poprawne": [
+      "a) Bo stan opisuje chwilę, a nie przepływ: paleta, która stoi cały maj, zostałaby doliczona 31 razy.\nb) Semi-additive measure. Koniec miesiąca: weź ostatni zapis w miesiącu; kwartał: zsumuj magazyny w obrębie doby, a potem zrób z tego średnią arytmetyczną po dniach.\nc) WITH o AS (SELECT produkt_id, EXTRACT(YEAR FROM data) r, EXTRACT(MONTH FROM data) m, MAX(data) AS d FROM stany GROUP BY 1,2,3) SELECT s.* FROM stany s JOIN o ON s.produkt_id=o.produkt_id AND s.data=o.d.\nd) Przychód można dodawać wzdłuż każdego wymiaru, z kalendarzem włącznie; to jest miara addytywna.",
+      "a) Suma dziennych stanów liczy tę samą sztukę wiele razy i nie odpowiada żadnemu momentowi.\nb) To miara częściowo addytywna (póładdytywna): po produktach sumujemy, po czasie bierzemy ostatnią wartość albo średnią z dni.\nc) QUALIFY RANK() OVER (PARTITION BY magazyn, miesiac ORDER BY data DESC) = 1\nd) W pełni addytywna daje poprawny wynik przy sumowaniu po dowolnym wymiarze, w tym po czasie."
+    ],
+    "bledne": [
+      "a) Bo stan bywa ujemny. b) To miara wyliczana, agreguje się ją przez MAX. c) SELECT MAX(stan) FROM fakt GROUP BY miesiac. d) Addytywna jest zawsze dodatnia.",
+      "To miara semi-additive. Najlepiej trzymać w tabeli od razu wartości miesięczne i nie zajmować się dziennymi."
+    ]
+  },
+  "alg-v-planowanie-przerwania": {
+    "poprawne": [
+      "Porządkujemy przedziały według momentu, w którym się kończą, i idziemy od lewej, biorąc każdy, który nie nachodzi na poprzednio wybrany. Im wcześniej coś się skończy, tym więcej miejsca zostaje.\nGdyby kierować się początkiem, jedno całodniowe spotkanie zaczynające się o 8:00 wykluczyłoby wszystkie inne. Gdyby kierować się czasem trwania, krótkie spotkanie na styku dwóch długich zabrałoby oba.",
+      "Sort by end time. \n\nDlaczego nie inaczej:\n* wg startu – kontrprzykład (0,10), (1,2), (3,4): wybierze 1 zamiast 2,\n* wg długości – kontrprzykład (0,5), (4,7), (6,11): wybierze 1 zamiast 2."
+    ],
+    "bledne": [
+      "Sortujemy malejąco po długości, żeby najpierw załatwić największe zadania. Pozostałe kryteria zostawiają dziury w grafiku.",
+      "Kolejność nie ma znaczenia, bo i tak trzeba sprawdzić wszystkie 2^n podzbiorów. Sortowanie po starcie i po końcu tylko marnuje czas."
+    ]
+  },
+  "gh-znajdz-konfiguracje": {
+    "poprawne": [
+      "```bash\ngh api repos/pallets/flask/contents/pyproject.toml --jq '.content | @base64d'\ngh api repos/pallets/flask/contents/pyproject.toml --jq '.content | @base64d' | python3 -c 'import tomllib,sys;d=tomllib.loads(sys.stdin.read());print(d[\"project\"][\"requires-python\"])'\n```\nDla innej gałęzi: `gh api 'repos/pallets/flask/contents/pyproject.toml?ref=2.3.x'`.",
+      "```bash\n# 1\ngh api repos/pallets/flask/contents/pyproject.toml -H 'Accept: application/vnd.github.raw'\n# 2\ngh api repos/pallets/flask/contents/pyproject.toml -H 'Accept: application/vnd.github.raw' | python3 -c 'import sys,tomllib; print(tomllib.load(sys.stdin.buffer)[\"project\"][\"requires-python\"])'\n```\nBranch podajemy w zapytaniu, np. `...pyproject.toml?ref=develop`."
+    ],
+    "bledne": [
+      "```bash\ncurl https://github.com/pallets/flask/blob/main/pyproject.toml | grep requires-python\n```\nInny branch: zmień `main` w adresie.",
+      "```bash\ngh api repos/pallets/flask/contents/pyproject.toml\ngh api repos/pallets/flask/contents/pyproject.toml | grep python\n```\nInny branch wskazuje `?ref=`."
+    ]
+  },
+  "ds-h-hash-przebudowa": {
+    "poprawne": [
+      "Winna jest rozbudowa tablicy. Numer szufladki wynika z reszty z dzielenia hasha przez liczbę szufladek; po podwojeniu ich liczby reszta wychodzi inna, tymczasem rekordy przepisano pod te same numery co wcześniej. Trzeba w trakcie rozbudowy obliczyć dla każdego rekordu nową szufladkę i tam go włożyć.",
+      "Klasyczny błąd w `resize()`: `memcpy(new, old)`. Indeks = h % capacity, a capacity się zmieniło, więc lookup patrzy pod zły adres i stare klucze są niewidoczne. Fix:\n```\nfor e in old: insert(new_table, e.key, e.value)\n```\nczyli pełny rehash."
+    ],
+    "bledne": [
+      "Hash jest zbyt krótki i elementy się nadpisują. Zmień MD5 na SHA-256.",
+      "Tablica się przepełnia, bo ktoś dodaje duplikaty. Należy przed dodaniem sprawdzić, czy element już istnieje."
+    ]
+  },
+  "c-hello-args": {
+    "poprawne": [
+      "```c\n#include <stdio.h>\n#include <stdlib.h>\n\nint main(int argc, char **argv)\n{\n    const char *lang = \"C\";\n    printf(\"Hello, %s!\\n\", lang);\n    printf(\"Liczba argumentów: %i\\n\", argc);\n    return EXIT_SUCCESS;\n}\n```\n`argc` obejmuje nazwę programu, dlatego bez argumentów wynosi 1.",
+      "```c\n#include <stdio.h>\n\nint main(int argc, char *argv[])\n{\n\tprintf(\"Hello, C!\\n\"\n\t       \"Liczba argumentów: %d\\n\", argc);\n\treturn 0;\n}\n```"
+    ],
+    "bledne": [
+      "```c\n#include <stdio.h>\nint main(void) {\n    printf(\"Hello, C!\\n\");\n    printf(\"Liczba argumentów: %d\\n\", 0);\n    return 0;\n}\n```",
+      "```c\n#include <iostream>\nint main() {\n    std::cout << \"Hello, C!\" << std::endl;\n    std::cout << \"Liczba argumentów: 1\" << std::endl;\n}\n```"
+    ]
+  },
+  "pbi-h-odswiezanie-danych": {
+    "poprawne": [
+      "Otwórz w Power BI Service listę odświeżeń modelu – zobaczysz, czy ostatnie się nie powiodło i dlaczego. Najczęściej wygasło hasło konta, którym usługa łączy się z bazą, albo komputer z bramą lokalną był wyłączony. Plan odświeżania też musi być aktywny, a po kilku kolejnych porażkach bywa automatycznie wyłączany.",
+      "1) Refresh history → komunikat o błędzie.\n2) Data source credentials: czy są nadal ważne (OAuth wygasa).\n3) On-premises data gateway: online, aktualna wersja, zmapowane źródło.\n4) Scheduled refresh: włączony, strefa czasowa.\nBez 2 i 3 odświeżenie nie przejdzie."
+    ],
+    "bledne": [
+      "Raport trzeba zapisać pod nową nazwą i opublikować na innym obszarze roboczym. Wtedy usługa zauważy, że dane się zmieniły.",
+      "Winna jest przeglądarka użytkownika, która trzyma stare obrazki wykresów. Warunkiem udanego odświeżenia jest szybkie łącze internetowe."
+    ]
+  },
+  "debug-u-blad-niedeterministyczny": {
+    "poprawne": [
+      "Najpierw instrumentacja: do każdej odpowiedzi doklejamy request id i logujemy parametry, wersję builda oraz nazwę maszyny. Gdy pojawi się zła odpowiedź, zestawiamy ją z tysiącem dobrych i szukamy, co je różni. Podejrzewam współdzielony bufor lub warunek wyścigu. Następnie nagrany ruch puszczamy ponownie na środowisku testowym przy dużej współbieżności, aż błąd zacznie wychodzić regularnie.",
+      "- Wykryć: sprawdzać niezmiennik odpowiedzi i przy naruszeniu zachować komplet danych wejściowych oraz zrzut pamięci.\n- Zawęzić: czy zawsze ten sam węzeł, ta sama pora, ten sam rozmiar danych? Czy kolejność wywołań jest inna?\n- Sprowokować: stress test, ThreadSanitizer, losowe opóźnienia w sekcjach krytycznych.\n- Potwierdzić poprawkę statystycznie na odpowiednio dużej próbie."
+    ],
+    "bledne": [
+      "Trzeba dodać ponowienie żądania po stronie klienta. Jeśli druga odpowiedź jest taka sama, uznajemy, że wszystko jest w porządku.",
+      "Najlepiej poprosić użytkownika o zrzut ekranu i zamknąć zgłoszenie, jeśli w ciągu tygodnia go nie dostarczy."
+    ]
+  },
+  "linux-find": {
+    "poprawne": [
+      "```bash\nfind /var/log -type f -name '*.log' -mtime +7 -exec rm -- '{}' \\;\n```\nDla pustej listy `rm` się nie uruchomi.",
+      "```bash\nsudo find /var/log -type f \\\n    -name \"*.log\" \\\n    -mtime +7 \\\n    -print -delete\n```"
+    ],
+    "bledne": [
+      "```bash\nrm -f $(find /var/log -type f -name '*.log' -mtime +7)\n```",
+      "```bash\nfind /var/log -name '*.log' -mtime 7 -delete\n```"
+    ]
+  },
+  "soap-h-wersja-kontraktu": {
+    "poprawne": [
+      "WSDL należy traktować jak publiczne API: gdy dostawca zmienia nazwy elementów, łamie kompatybilność i powinien wystawić nowy endpoint obok starego. Po naszej stronie kod generowany trzymamy w osobnym module, a reszta systemu rozmawia z nim przez cienką klasę tłumaczącą na nasze obiekty domenowe. Aktualizacja to wtedy zmiana jednego pliku.",
+      "To jest umowa, więc zmiana nazwy = breaking change; pilnujemy wersji w przestrzeni nazw i trzymamy WSDL w repo. Skutki ograniczamy wzorcem Gateway/Adapter: jedno miejsce mapowania DTO → model aplikacji, plus testy kontraktowe w CI."
+    ],
+    "bledne": [
+      "Definicję usługi generuje się automatycznie, więc nie ma sensu jej przeglądać. Po każdej zmianie wystarczy przywrócić projekt z kopii zapasowej.",
+      "Trzeba przejść z SOAP na REST, bo tam nazwy pól nigdy się nie zmieniają."
+    ]
+  },
+  "olap-v-grupowanie-po-null": {
+    "poprawne": [
+      "Efekt pierwszy: dla GROUP BY dwa NULL-e są „takie same”, więc tysiąc rekordów bez regionu daje dokładnie jeden wiersz. Efekt drugi: raport zapewne łączy fakty z wymiarem przez INNER JOIN; rekordy bez klucza nie mają odpowiednika i odpadają, dlatego suma jest niższa niż w detalu.",
+      "Brakujące wartości lądują w jednym kubełku „(puste)”, stąd liczba wierszy mniejsza od spodziewanej. Kwoty się nie zgadzają, bo gdzieś po drodze jest filtr w rodzaju `WHERE region <> 'X'`, który po cichu odrzuca NULL (porównanie daje UNKNOWN), a detal takiego filtra nie ma."
+    ],
+    "bledne": [
+      "Raport ma ustawiony limit wierszy, więc część grup się nie mieści. Suma jest liczona tylko z pierwszej strony.",
+      "NULL-e są zamieniane na zera i dlatego grupa zerowa zawiera wszystko. Suma nie zgadza się, bo zera zawyżają średnią."
+    ]
+  },
+  "alg-binary-search-porownania": {
+    "poprawne": [
+      "Każdy krok połowi zakres: 1000 → 500 → 250 → 125 → 62 → 31 → 15 → 7 → 3 → 1.\n\nPorównania: 10",
+      "floor(log2(1000)) + 1 = 9 + 1 = 10, zatem\n`Porównania: 10`."
+    ],
+    "bledne": [
+      "Porównania: 20",
+      "Porównania: 32, czyli pierwiastek z 1000."
+    ]
+  },
+  "git-v-trzy-drzewa": {
+    "poprawne": [
+      "Edytujesz pliki w katalogu roboczym, `git add` przenosi zmianę do poczekalni (indeksu), a `git commit` zapisuje ją w historii.\n\nreset --soft HEAD~1 – przesuwa wyłącznie wskaźnik gałęzi; poczekalnia i pliki pozostają nietknięte.\nreset --mixed HEAD~1 – dodatkowo opróżnia poczekalnię, ale edycje w plikach zachowuje.\nreset --hard HEAD~1 – przywraca też pliki do stanu z commita, przez co lokalne zmiany giną.",
+      "Trzy miejsca: working directory, index, repozytorium.\n1. `--soft`: zmienia się tylko HEAD, wszystko inne zostaje.\n2. `--mixed`: HEAD + index (zmiany są odstage'owane), pliki na dysku bez zmian.\n3. `--hard`: HEAD + index + pliki na dysku – utracisz niezacommitowaną pracę."
+    ],
+    "bledne": [
+      "Zmiana może być w gałęzi main, w gałęzi roboczej lub w tagu. Cofanie w jednej z nich cofa ją we wszystkich.",
+      "Trzy miejsca to katalog roboczy, indeks i HEAD. `--soft` jest dla początkujących, `--mixed` dla zespołów, a `--hard` dla administratorów; wynik jest taki sam."
+    ]
+  },
+  "rest-h-cache-control": {
+    "poprawne": [
+      "`Cache-Control: max-age=600, stale-while-revalidate=60` ustala, przez ile sekund odpowiedź uchodzi za świeżą. `Last-Modified` albo `ETag` pozwalają później tanio sprawdzić, czy coś się zmieniło (304). Klasyczna wpadka: rok w `max-age` na adresie bez wersji – po wdrożeniu użytkownicy miesiącami widzą stary cennik i nie ma jak ich odświeżyć.",
+      "Świeżość: Cache-Control: max-age / s-maxage (dla CDN), dawniej Expires.\nRewalidacja: ETag i If-None-Match, w odpowiedzi 304.\nBłąd: zapominamy unieważnić CDN po zmianie danych albo mylimy no-cache z no-store, przez co klient dostaje przestarzałą kopię."
+    ],
+    "bledne": [
+      "Do buforowania służy nagłówek `Accept-Encoding: gzip`. Błąd powstaje, gdy serwer nie umie rozpakować danych.",
+      "Najlepiej w ogóle nie używać buforowania, bo jest niebezpieczne. Wystarczy `Connection: close`."
+    ]
+  },
+  "pbi-u-model-pod-rozwoj": {
+    "poprawne": [
+      "Zacznij od inwentaryzacji: każda miara dostaje opis, właściciela i oznaczenie, czy jest oficjalna. Plik modelu (TMDL/PBIP) trzymaj w repo i wdrażaj przez dev → test → prod, a przed wdrożeniem porównuj wyniki kluczowych wskaźników ze starą wersją. Miary, których od pół roku nikt nie użył, przenoś do folderu „do usunięcia” i kasuj po miesiącu.",
+      "• dokumentacja miar w samym modelu (pole Description) i jednolite nazwy, z zatwierdzonymi miarami w osobnym folderze;\n• code review zmian i testy automatyczne DAX w potoku wdrożeniowym;\n• cykliczne porządki: usuwanie zduplikowanych i nieużywanych tabel na podstawie analizy zależności."
+    ],
+    "bledne": [
+      "Należy zablokować model i zabronić wszelkich zmian. Nowe potrzeby niech zespoły realizują w Excelu.",
+      "Raporty psują się, bo jest za dużo stron. Trzeba podzielić raport na mniejsze i zmienić motyw kolorystyczny."
+    ]
+  },
+  "debug-v-blokada-zakleszczenie": {
+    "poprawne": [
+      "Kandydaci: zatrzymanie świata przez odśmiecanie pamięci; wątki stojące w kolejce do jednego muteksu; zapytanie do bazy, które blokuje wszystkie połączenia z puli. Sprawdzam to tak: włączam logowanie GC i zestawiam pauzy z czasem przestoju; w trakcie zacięcia robię `jstack` trzy razy co sekundę; w bazie przeglądam listę wolnych zapytań i czekających sesji.",
+      "1. Pula wątków/połączeń się wyczerpuje → metryka „active vs max” i czas oczekiwania w kolejce.\n2. Lock contention → thread dump w momencie freeze'u.\n3. Zależność zewnętrzna odpowiada po timeoucie → distributed tracing.\n4. Host dławi się na I/O lub swapie → iostat, vmstat."
+    ],
+    "bledne": [
+      "Serwer prawdopodobnie aktualizuje system. Trzeba wyłączyć aktualizacje i poczekać.",
+      "Hipoteza jest jedna: atak hakerski. Potwierdzeniem jest to, że w logach nie ma błędów."
+    ]
+  },
+  "prog-h-lock-po-await": {
+    "poprawne": [
+      "Prawdopodobnie sekcja krytyczna jest za wąska: `v = await get()` stoi przed `async with lock`, a pod blokadą jest już samo `set(v + 1)`. Dwa zadania pobierają 5 i oba zapisują 6. Zasada: pod blokadę wchodzi cały cykl odczyt → obliczenie → zapis, a wszystkie zadania używają jednego obiektu blokady.",
+      "Każdy request tworzy nowy obiekt `Lock`, więc blokada niczego nie synchronizuje. Reguła mówi, że wszyscy, którzy dotykają tego samego stanu, muszą brać tę samą blokadę i nie oddawać jej między odczytaniem wartości a jej zapisaniem."
+    ],
+    "bledne": [
+      "Winny jest brak słowa `volatile`. Reguła: w kodzie asynchronicznym każda zmienna musi być globalna.",
+      "Blokady spowalniają program, dlatego część aktualizacji przekracza limit czasu. Trzeba usunąć blokadę i użyć większego serwera."
+    ]
+  },
+  "rest-u-narzut-transportu": {
+    "poprawne": [
+      "Koszt małych żądań to głównie handshake TCP/TLS i nagłówki. Pomaga więc ponowne używanie połączeń, przejście na HTTP/2 (wiele strumieni w jednym gnieździe, skompresowane nagłówki) i endpoint przyjmujący kilkadziesiąt operacji naraz. Trzeba uważać na utratę pakietów, bo jedno gniazdo TCP zatrzymuje wtedy wszystkie strumienie, na limity serwera oraz na częściowe niepowodzenia w paczce.",
+      "Mechanizmy: connection pooling z keep-alive, multipleksowanie HTTP/2 lub QUIC, format binarny (gRPC/Protobuf), grupowanie wywołań.\nPilnować: timeoutów na bezczynnych połączeniach, wyczerpania puli, rozmiaru paczki (opóźnienie!) i tego, żeby ponawiać wyłącznie wywołania idempotentne."
+    ],
+    "bledne": [
+      "Trzeba wysyłać każde żądanie dwa razy, wtedy szybsza odpowiedź wygra. Należy pilnować, aby pliki cookie były włączone.",
+      "Wystarczy kupić szybszy procesor po stronie klienta. Transport nie wpływa na narzut."
+    ]
+  },
+  "olap-u-kostka-przyrostowa": {
+    "poprawne": [
+      "Kostkę dzielimy na partycje (miesiące zamknięte, dni bieżące) i co godzinę doładowujemy tylko dzisiejszą. Świeżo policzoną partycję wstawiamy w miejsce starej w jednej transakcji. Co może pójść źle: rekordy, które przyszły z opóźnieniem, należą do partycji uznanych za gotowe – trzymamy listę „brudnych” dni i nocą je przeliczamy; ponowione ładowanie może zdublować fakty – usuwamy i wstawiamy całą godzinę zamiast dopisywać.",
+      "Incremental refresh: watermark + partycje po dacie; okno 3 dni wstecz jest przetwarzane ponownie za każdym razem, żeby złapać korekty. Ryzyka: agregaty niezgodne z detalem w trakcie ładowania (podmiana wersji po walidacji sum kontrolnych), zmiany w wymiarach, które wymagają przebudowy starszych partycji."
+    ],
+    "bledne": [
+      "Należy zrezygnować z kostki i pozwolić użytkownikom pytać bezpośrednio system transakcyjny. Spójność będzie idealna.",
+      "Kostkę można przebudowywać co 6 godzin zamiast co godzinę i poinformować użytkowników, że dane są stare."
+    ]
+  },
+  "alg-v-lcs-pamiec": {
+    "poprawne": [
+      "Rekurencja sięga tylko do poprzedniego rzędu, dlatego zamiast 10^12 komórek trzymamy dwa rzędy po 10^6. Wychodzi długość, ale nie wiemy, które litery się na nią złożyły: do cofania się po decyzjach potrzebna byłaby cała tablica.",
+      "Rolling array: `prev` i `curr` o długości krótszego napisu. Pamięć liniowa zamiast kwadratowej, czas bez zmian. Tracimy możliwość backtrackingu, więc konkretnego wspólnego podciągu nie wypiszemy (chyba że metodą Hirschberga)."
+    ],
+    "bledne": [
+      "Pamięć zmniejszy zapis macierzy jako typ bool. Wszystko da się potem odtworzyć, trzeba tylko dłużej czekać.",
+      "Wystarczy porównać zbiory liter obu ciągów. Nie odtworzymy kolejności, ale długość podciągu to rozmiar części wspólnej."
+    ]
+  },
+  "linux-glob-ryzyko": {
+    "poprawne": [
+      "Kiedy `$DIR` nie ma wartości, powłoka wykona `rm /*.log`, czyli sięgnie do katalogu głównego systemu. Najprościej kazać powłoce przerwać skrypt, gdy zmiennej brakuje:\n```bash\nrm -f -- \"${DIR:?}\"/*.log\n```",
+      "Bez cudzysłowów nazwa katalogu ze spacją zostanie podzielona na osobne słowa, a pusta zmienna skieruje polecenie do `/`. Wejdź najpierw do katalogu i kasuj tylko, jeśli to się uda.\n```bash\ncd \"$DIR\" && rm -- ./*.log\n```"
+    ],
+    "bledne": [
+      "`rm` pyta o potwierdzenie każdego pliku, co bywa męczące. Lepiej wyłączyć pytania.\n```bash\nyes | rm $DIR/*.log\n```",
+      "Problem polega na tym, że logi mogą być potrzebne. Bezpieczniej je przenieść.\n```bash\nmv $DIR/*.log /tmp\n```"
+    ]
+  },
+  "rest-v-problem-details": {
+    "poprawne": [
+      "Jeden schemat dla całego API: `code` (stały identyfikator błędu), `message` (dla człowieka), `status` i lista `errors`, w której każdy wpis ma `field`, `code` i `message`. Kody HTTP: 400 – nie da się odczytać żądania, 422 – pole nie spełnia reguł, 401/403 – brak uprawnień, 404 – brak zasobu, 5xx – wina serwera.",
+      "RFC 9457: `Content-Type: application/problem+json`; `type`, `title`, `status`, `detail`, `instance`. Rozszerzenie `invalid-params: [{\"name\": \"kod\", \"reason\": \"za krótki\"}]` mówi, co poprawić. Walidacja → 422 (albo konsekwentnie 400), konflikt wersji → 409."
+    ],
+    "bledne": [
+      "Każda odpowiedź powinna zawierać stos wywołań serwera, żeby klient widział dokładnie, co się stało. Kod zawsze 500.",
+      "Błędy najlepiej zwracać jako stronę HTML z ładnym opisem, a kod statusu zostawić 200, by nie straszyć klienta."
+    ]
+  },
+  "pbi-v-relacja-wiele-do-wielu": {
+    "poprawne": [
+      "Produkt przypisany do dwóch kategorii oddaje całą swoją sprzedaż każdej z nich, więc po zsumowaniu kategorii kwota wychodzi podwójna, choć w tabeli jest jedna. Właściwy projekt: wymiar produktu z unikalnym kluczem, relacja jeden-do-wielu do sprzedaży i osobna tabela przypisań produkt–kategoria (bridge), ewentualnie z udziałem procentowym.",
+      "Zawyżenie bierze się z tego, że filtr z jednej tabeli trafia w wiele wierszy drugiej i te same fakty wchodzą do kilku grup. Naprawa: star schema, czyli wspólny wymiar bez duplikatów między obiema tabelami i relacje 1:N od wymiaru."
+    ],
+    "bledne": [
+      "To kwestia formatowania liczb: Power BI dodaje kwoty netto i brutto. Trzeba zmienić typ kolumny na tekst.",
+      "Relacje spowalniają model, dlatego sumy liczą się dwa razy. Najlepiej usunąć wszystkie relacje i użyć jednej płaskiej tabeli z duplikatami."
+    ]
+  },
+  "debug-v-stan-wspoldzielony": {
+    "poprawne": [
+      "Argument to ta sama lista co u wywołującego, tylko pod inną nazwą, więc `.sort()` albo `+=` w środku funkcji widać na zewnątrz. Żeby złapać winowajcę, przekaż `tuple(dane)`: pierwsza próba modyfikacji rzuci AttributeError i traceback wskaże wiersz. Docelowo niech funkcja buduje i zwraca nową listę (`sorted(dane)`), a nie zmienia argumentu.",
+      "Przyczyna: przekazanie przez referencję + operacja in-place.\nJak szukać: zrób `przed = list(xs)`, wywołaj podejrzane funkcje po kolei i po każdej porównaj `xs == przed`.\nZapobieganie: kopia na wejściu, nazwy funkcji mówiące o mutacji, testy sprawdzające niezmienność argumentów."
+    ],
+    "bledne": [
+      "Lista jest za długa i Python ją przycina. Trzeba użyć tablicy NumPy.",
+      "Winna jest zmienna globalna o tej samej nazwie. Wystarczy zmienić nazwę listy."
+    ]
+  },
+  "git-u-odzyskiwanie-usunietych": {
+    "poprawne": [
+      "Każde przesunięcie gałęzi zostaje w dzienniku refloga, więc zaczynam od `git reflog --all` i szukam wpisu sprzed rebase'u; potem `git switch -c odzyskane <hash>`. Jeżeli dziennik niczego nie pokazuje, `git fsck --no-reflogs --unreachable` wypisze osierocone commity. O tym, czy jest co ratować, decyduje to, czy uruchomiło się już odśmiecanie (`git gc`): nieosiągalne obiekty są trzymane zwykle kilka tygodni.",
+      "Gdzie: (a) `git reflog show <gałąź>`, (b) `origin/<gałąź>` lub kopia u innego programisty, (c) dangling commits z `git fsck`.\nCzy się da: `git cat-file -p <sha>` zwraca treść → tak; „bad object” → obiekt został usunięty przez `git prune` i pozostaje tylko zdalne repozytorium."
+    ],
+    "bledne": [
+      "Trzeba przywrócić system z punktu przywracania Windows. Git nie przechowuje żadnych informacji o starych commitach.",
+      "Należy wykonać `git pull --rebase` tyle razy, aż gałąź się pojawi. Praca jest do uratowania, jeśli pliki mają niedawną datę."
+    ]
+  },
+  "hurtownia-u-ziarno-faktu": {
+    "poprawne": [
+      "a) Dokument z pięcioma pozycjami po złączeniu występuje w pięciu wierszach i jego kwota wchodzi do sumy pięć razy.\nb) Policz `SELECT COUNT(*) AS w, COUNT(DISTINCT id_dokumentu) AS d` z wyniku złączenia: gdy w > d, nagłówki są powielone. Różnica między SUM po złączeniu a SUM z samego `dokument` pokazuje skalę.\nc) Zsumuj pozycje do poziomu dokumentu i dopiero wtedy dołącz nagłówek, albo po prostu sumuj wartość pozycji.",
+      "a) Mieszamy dwa ziarna: atrybut dokumentu został rozlany na wiersze pozycji, przez co jest liczony wielokrotnie.\nb) `SELECT SUM(kwota_dokumentu) FROM dokument` daje np. 1 mln, a zapytanie z JOIN 3,4 mln – porównanie tych dwóch liczb ujawnia błąd.\nc) Kwota z nagłówka ma własną tabelę faktów na poziomie dokumentu; w raporcie pozycji używamy kwoty pozycji."
+    ],
+    "bledne": [
+      "a) Kwoty są zawyżone, bo dokumenty są w różnych walutach. b) Sprawdzić kursy. c) Przeliczyć na złote.",
+      "a) Zawyżenie wynika z błędu w sterowniku ODBC. b) Uruchomić zapytanie ponownie. c) Zaktualizować sterownik."
+    ]
+  },
+  "pbi-h-tabela-kalendarza": {
+    "poprawne": [
+      "W modelu nie ma porządnego wymiaru czasu. TOTALYTD czy DATEADD przesuwają się po kolumnie dat i zakładają, że nie ma w niej przerw ani powtórek; data z tabeli faktów tego nie spełnia, bo w niedzielę nikt nie kupuje, a w poniedziałek kupuje stu klientów. Utwórz tabelę z jednym wierszem na dzień, połącz ją z faktami i oznacz jako tabelę dat.",
+      "Brakuje Date Table: `Kalendarz = CALENDARAUTO()`, ciągła, od 1 stycznia do 31 grudnia, relacja 1:* z faktami, „Mark as date table”. Osie wykresów muszą używać jej kolumn, a nie daty z transakcji."
+    ],
+    "bledne": [
+      "Brakuje licencji Pro. Funkcje czasowe w wersji darmowej losowo zwracają puste wyniki.",
+      "W modelu brakuje miary ze średnią. Po dodaniu AVERAGE wartości przestaną skakać."
+    ]
+  },
+  "alg-h-tablica-mieszajaca-pamiec": {
+    "poprawne": [
+      "Przy 50 mln wpisów każdy dodatkowy bajt się liczy: węzeł listy ma referencję `next`, zapamiętany hash i nagłówek obiektu, a tablica główna po ostatnim podwojeniu jest w połowie pusta. Oszczędność daje struktura z sondowaniem liniowym, gdzie klucz i wartość leżą obok siebie w płaskich tablicach `long[]`, oraz zagęszczenie jej do ok. 85%. Średni czas pozostaje O(1).",
+      "Narzut = metadane alokacji + wskaźniki + wolne miejsca (niski load factor).\nPomysły: (1) open addressing zamiast łańcuchów; (2) wartości prymitywne zamiast obiektów opakowujących; (3) zarezerwować rozmiar od razu, żeby nie zostać z tablicą dwa razy za dużą."
+    ],
+    "bledne": [
+      "Pamięć zużywają komentarze w kodzie. Trzeba skompilować program w trybie release.",
+      "Tablica trzyma historię wszystkich zmian każdego klucza. Wystarczy wyłączyć historię."
+    ]
+  },
+  "gh-znajdz-mechanizm-retry": {
+    "poprawne": [
+      "```bash\ngh search code \"Retry\" --repo psf/requests --language python\ngh api repos/psf/requests/contents/src/requests/adapters.py -H \"Accept: application/vnd.github.raw+json\" | grep -n max_retries\n```\nZa ponowienia odpowiada `HTTPAdapter` w `requests/adapters.py`, a samą logikę wykonuje `Retry` z biblioteki urllib3. Przekazuje się ją jako `HTTPAdapter(max_retries=Retry(total=3))`. Oznacza to do trzech ponowień, a z pierwszym żądaniem do 4 prób łącznie.",
+      "```bash\ngh search code 'max_retries repo:psf/requests'\n```\nModuł `requests.adapters`, klasa `HTTPAdapter`, parametr konstruktora `max_retries` (liczba albo obiekt `urllib3.util.Retry`). Dla `total=3`: 3 ponowienia, 4 próby wszystkich żądań razem z pierwszym."
+    ],
+    "bledne": [
+      "```bash\ngh issue list --repo psf/requests --search retry\n```\nMechanizm jest w klasie `RetrySession`, parametr `attempts`. Maksymalnie 3 próby łącznie.",
+      "```bash\ngh repo clone psf/requests\n```\nW module `requests.api` jest dekorator `@retry(3)`. Ponowień jest 3 i prób też 3."
+    ]
+  },
+  "grpc-h-blad-bez-tresci": {
+    "poprawne": [
+      "Aplikacja dostaje gołe „call failed”. Po stronie serwera trzeba ustawiać kod z katalogu gRPC i dołączać opis: `status.WithDetails(&errdetails.BadRequest{...})`. Klient na podstawie kodu decyduje: przy UNAVAILABLE ponawia z opóźnieniem, przy INVALID_ARGUMENT albo PERMISSION_DENIED nie próbuje więcej, tylko pokazuje przetłumaczony komunikat.",
+      "Nie ma informacji, co się stało, ani czy warto próbować dalej. Uzupełnienie:\n- status code zamiast UNKNOWN,\n- error details w trailers (kod domenowy, nazwa pola, tekst),\n- tabela w kliencie: przejściowe (niedostępność, przekroczony czas) → retry z backoffem; trwałe (złe dane, brak zasobu) → komunikat dla użytkownika."
+    ],
+    "bledne": [
+      "Brakuje większego limitu rozmiaru wiadomości. Trzeba go zwiększyć do 100 MB.",
+      "Należy przechwycić wyjątek i nic nie robić, bo użytkownik i tak nie zrozumie błędu."
+    ]
+  },
+  "pbi-u-model-dla-wielu-odbiorcow": {
+    "poprawne": [
+      "Hub and spoke: w centrum jeden zatwierdzony zestaw danych z definicjami miar, wokół raporty działowe podłączone na żywo. Zespół, który potrzebuje czegoś ekstra, rozszerza go modelem złożonym zamiast kopiować. Kłopotliwe bywa dogadanie się, co znaczy „aktywny klient”, oraz to, że poprawka dla jednego działu psuje liczby drugiego.",
+      "Architektura: hurtownia → wspólny model semantyczny (golden dataset) → cienkie raporty.\nTrudności: 1) kto decyduje o definicji wskaźnika, 2) centralny zespół staje się wąskim gardłem, 3) model rośnie i trzeba dbać o jego szybkość, 4) uprawnienia per dział."
+    ],
+    "bledne": [
+      "Wybieramy model zespołu, który ma największy budżet, i kasujemy resztę bez uprzedzenia. Najtrudniejsze będzie wybranie kolorów.",
+      "Liczby nie zgadzają się przez różne strefy czasowe komputerów. Trzeba ustawić wszystkim ten sam zegar."
+    ]
+  },
+  "alg-h-pamiec-quicksort": {
+    "poprawne": [
+      "Kiedy element dzielący wypada stale na skraju (tablica uporządkowana, a bierzemy pierwszy), każde wywołanie odcina tylko jeden element i ramek stosu robi się tyle, ile danych. Lekarstwo: po podziale zejdź rekurencyjnie do krótszej części, a dłuższą potraktuj w tej samej funkcji przez zmianę granic i powrót na początek pętli. Wtedy ramek jest najwyżej około 24.",
+      "Worst case: sorted input + naive pivot ⇒ recursion depth ~ n = 10^7.\nPoprawki bez zmiany algorytmu: (1) randomizacja pivota, (2) tail-call elimination na większej połówce, rekurencja na mniejszej ⇒ depth ≤ log2 n."
+    ],
+    "bledne": [
+      "Przepełnienie wynika z porównywania liczb zmiennoprzecinkowych. Trzeba rzutować je na int.",
+      "Sortowanie działa w miejscu, więc stos nie jest używany. To musi być błąd kompilatora; należy go zaktualizować."
+    ]
+  },
+  "linux-u-ulimit-proces": {
+    "poprawne": [
+      "Demon odziedziczył 1024 deskryptory po tym, kto go uruchomił, i nowe ustawienie go nie obejmuje. Na dodatek limits.conf jest czytany przez PAM przy logowaniu, a usługa startuje z systemd z pominięciem PAM. Dodaj `systemctl edit nazwa` → `[Service] LimitNOFILE=100000`, uruchom usługę ponownie i obejrzyj `/proc/$(pidof nazwa)/limits`.",
+      "Zmieniony plik zadziała dopiero dla procesów uruchomionych po zmianie; sprawdź też, czy nie zatrzymuje Cię limit twardy. Kroki: podnieś hard i soft limit w konfiguracji usługi, zrestartuj ją, potwierdź przez `prlimit -p PID`."
+    ],
+    "bledne": [
+      "Trzeba zmniejszyć liczbę użytkowników do tysiąca, bo tyle przewiduje licencja serwera WWW.",
+      "Pliki są otwarte, bo antywirus je skanuje. Wyłączenie antywirusa rozwiąże problem."
+    ]
+  },
+  "pg-rls-statycznie": {
+    "poprawne": [
+      "```sql\nALTER TABLE dokumenty ENABLE ROW LEVEL SECURITY;\n\nCREATE POLICY wlasne_dokumenty\n  ON dokumenty\n  FOR SELECT\n  TO PUBLIC\n  USING (current_user = wlasciciel);\n```\nPo wykonaniu tylko pierwszego polecenia obowiązuje „deny all”: nikt poza właścicielem tabeli i superużytkownikiem nie dostanie wierszy, dopóki nie dodamy polityki.",
+      "ALTER TABLE dokumenty ENABLE ROW LEVEL SECURITY;\nCREATE POLICY p_owner ON dokumenty USING (wlasciciel = current_user) WITH CHECK (wlasciciel = current_user);\n\nWłączone RLS bez polityk oznacza domyślny zakaz – SELECT zwraca pusty wynik."
+    ],
+    "bledne": [
+      "```sql\nGRANT SELECT ON dokumenty TO current_user;\nREVOKE ALL ON dokumenty FROM public;\n```\nDomyślnie nikt nie ma dostępu.",
+      "```sql\nALTER TABLE dokumenty ENABLE ROW LEVEL SECURITY;\nCREATE POLICY p ON dokumenty USING (tresc = current_user);\n```\nBez polityki obowiązuje default deny."
+    ]
+  },
+  "pbi-v-kontekst-filtru": {
+    "poprawne": [
+      "Miara nie ma jednej wartości: Power BI liczy ją na nowo w każdej komórce, po zawężeniu danych przez wiersz, kolumnę i fragmentatory. Warunek wpisany w CALCULATE zajmuje miejsce warunku wizualizacji na tej samej kolumnie, więc wykres po kolorze pokaże „czerwony” przy każdym słupku. Chcesz część wspólną – KEEPFILTERS; chcesz mianownik niezależny od układu – REMOVEFILTERS na konkretnej kolumnie.",
+      "Dlaczego się różni: inne pola na osi = inny kontekst filtru; CALCULATE(…, Tabela[Kol]=x) zastępuje filtr tej kolumny.\nDobre praktyki: używać ALLSELECTED/ALLEXCEPT świadomie, unikać ALL na całej tabeli, sprawdzać HASONEVALUE i testować miarę w macierzy oraz na karcie."
+    ],
+    "bledne": [
+      "Błędne liczby wynikają z tego, że wykres kołowy pokazuje procenty. Należy zawsze używać tabeli.",
+      "Miarę trzeba zamienić na kolumnę tekstową, wtedy filtr nie będzie miał na nią wpływu."
+    ]
+  },
+  "alg-h-sortowanie-stabilne": {
+    "poprawne": [
+      "Przy drugim sortowaniu rekordy z tym samym działem są dla algorytmu nierozróżnialne i niestabilna metoda może je wymieszać, gubiąc kolejność nazwisk. Potrzebna jest metoda stabilna: mergesort albo Timsort (używa go Python i Java dla obiektów). Sortujemy najpierw po nazwisku, potem po dziale.",
+      "Brak stabilności. Quicksort/heapsort nie gwarantują, że równe elementy zachowają kolejność względną. Wybierz: sortowanie przez wstawianie, przez scalanie, Timsort. Alternatywa: jedno sortowanie po kluczu złożonym (pole2, pole1)."
+    ],
+    "bledne": [
+      "Drugie sortowanie zawsze jest dokładniejsze od pierwszego. Wystarczy użyć sortowania malejącego.",
+      "Lista jest zbyt długa, by pamiętać dwa porządki. Trzeba użyć sortowania bogosort."
+    ]
+  },
+  "git-u-rebase-push-force": {
+    "poprawne": [
+      "Twoje commity po rebase to nowe obiekty z nowymi hashami, więc serwer widzi rozbieżność i wymaga siły. Siłowy push ustawił zdalną gałąź na twój szczyt, w którym nie ma pracy kolegi wypchniętej w międzyczasie.\n\n`--force`: „ustaw i nie pytaj”, bez względu na to, co jest na serwerze.\n`--force-with-lease`: ustawi tylko wtedy, gdy na serwerze jest wciąż to, co widziałeś przy ostatnim fetch; inaczej zgłosi „stale info”.",
+      "1) Rebase przepisał historię (inne SHA), push nadpisał ref na origin i commity współpracownika nie są już częścią gałęzi – nadal ma je lokalnie albo w reflogu.\n2) -f / --force nadpisuje bezwarunkowo; --force-with-lease odrzuci push, jeśli ktoś dodał coś po twoim ostatnim pobraniu."
+    ],
+    "bledne": [
+      "Współpracownik miał za starą wersję gita. Warianty wymuszenia różnią się tylko prędkością wysyłania.",
+      "Rebase zaszyfrował commity. `--force` je odszyfrowuje, a `--force-with-lease` robi to na określony czas dzierżawy."
+    ]
+  },
+  "hurtownia-h-mostek-tabela": {
+    "poprawne": [
+      "Między wymiarem klienta a wymiarem opiekuna wstawiam tabelę przypisań z ważnością od–do i procentem odpowiedzialności. Przy raporcie po opiekunach kwotę mnożę przez ten procent (w sumie 100% na klienta), więc total się zgadza; przy raporcie po klientach mostka w ogóle nie dołączam.",
+      "Bridge: (klient_sk, opiekun_sk, valid_from, valid_to, weight). Join z faktem po klient_sk AND data_faktu BETWEEN valid_from AND valid_to. Weight = 1/liczba aktywnych opiekunów, inaczej ta sama sprzedaż policzy się kilka razy."
+    ],
+    "bledne": [
+      "Należy zapisać opiekunów jako listę po przecinku w kolumnie klienta. Historia będzie widoczna w kopii zapasowej.",
+      "Każdemu klientowi zostawiamy tylko ostatniego opiekuna i nadpisujemy poprzedniego. Miary się nie zdublują."
+    ]
+  },
+  "pbi-h-kolumna-obliczana": {
+    "poprawne": [
+      "Formuła kolumny wykonuje się dla każdego rekordu osobno i zna tylko pola tego rekordu. Relacja nie działa tu automatycznie, dlatego `SUM(Cennik[Cena])` daje w każdym wierszu łączną sumę, a gołe `Cennik[Cena]` błąd. Po stronie „wiele” użyj `RELATED(Cennik[Cena])`; jeśli chcesz zebrać wiele rekordów z drugiej strony, `CALCULATE(SUM(...))` lub RELATEDTABLE.",
+      "Row context ≠ filter context. Kolumna ma ten pierwszy, więc agregat bez CALCULATE ignoruje relację i zwraca stałą. Rozwiązanie: RELATED (wiele→jeden), a przy braku relacji LOOKUPVALUE po kluczu."
+    ],
+    "bledne": [
+      "Kolumna obliczana działa dopiero po publikacji raportu. Trzeba go opublikować i odczekać godzinę.",
+      "Tabele są w różnych językach, więc wartości się nie dopasowują. Należy ustawić wspólne ustawienia regionalne."
+    ]
+  },
+  "py-v-obiekt-mutowalny-w-kluczu": {
+    "poprawne": [
+      "`d[obj] = 1` odłożyło wpis do przegródki wyliczonej z ówczesnego hasha. Zmiana pola zmieniła wynik `hash(obj)`, więc wyszukiwanie zagląda do innej przegródki; przy iteracji po słowniku obiekt nadal widać. Wyjścia: niezmienna klasa (NamedTuple, frozen dataclass) jako klucz albo słownik kluczowany stałym `obj.id`.",
+      "Hash policzony przy wstawianiu ≠ hash po mutacji, a słownik nie przelicza go sam.\nA) `__hash__` oparty tylko na polach, które po utworzeniu są stałe (np. numer PESEL).\nB) Wyjmij wpis przed modyfikacją i włóż go z powrotem po niej."
+    ],
+    "bledne": [
+      "Słownik ma limit wielkości i usuwa najstarsze klucze. Trzeba użyć OrderedDict.",
+      "KeyError oznacza literówkę w nazwie zmiennej. Należy użyć `dict.get`, które zawsze znajdzie obiekt."
+    ]
+  },
+  "gh-pr-analiza": {
+    "poprawne": [
+      "```bash\ngh pr list --repo django/django --state closed --label async --search 'closed:2025-01-01..2025-12-31' --limit 1000 --json number,title --jq '.[] | [.number, .title] | @tsv'\ngh pr view 12345 --repo django/django --json files --jq '.files[].path'\n```\nJeśli lista osiągnie 1000 pozycji, podziel zakres dat na kwartały i połącz wyniki. Jeśli PR ma więcej niż 100 plików, użyj `gh api --paginate repos/django/django/pulls/12345/files`, które pobiera kolejne strony.",
+      "```bash\ngh pr list -R django/django --state all --label async --search \"closed:2025-01-01..2025-12-31\" --limit 1000\ngh pr diff 12345 -R django/django --name-only\n```\nPowyżej limitu 1000 wyników dzielę rok na mniejsze przedziały dat. Powyżej 100 plików korzystam z API ze stronicowaniem (`gh api ... --paginate`)."
+    ],
+    "bledne": [
+      "```bash\ngh search repos django --label async\ngh pr checkout 12345\n```\nOgraniczeń nie ma.",
+      "```bash\ngh pr list --repo django/django --label async --limit 1000\ngh pr view 12345 --repo django/django\n```"
+    ]
+  },
+  "grpc-v-rownowazenie-polaczen": {
+    "poprawne": [
+      "Klient nawiązuje połączenie raz i trzyma je godzinami, a wszystkie RPC idą nim jako strumienie HTTP/2. Klasyczny balanser rozstrzyga w chwili nawiązania TCP, więc później nie ma już nic do rozdzielania. Rozwiązania: balansowanie w kliencie (resolver DNS + round_robin, w Kubernetes usługa headless) albo proxy L7, które rozdziela poszczególne wywołania, np. Envoy.",
+      "L4 LB balansuje połączenia, nie requesty; gRPC multipleksuje requesty na jednym połączeniu ⇒ jeden backend. Co zmienić: L7 (Envoy/Linkerd), client-side LB, a jako półśrodek ograniczyć wiek połączenia po stronie serwera (max connection age), żeby klienci łączyli się od nowa."
+    ],
+    "bledne": [
+      "Dziewięć instancji ma niższy priorytet w DNS alfabetycznym. Wystarczy zmienić ich nazwy.",
+      "Trzeba wyłączyć szyfrowanie, bo balanser nie widzi portu. Wtedy ruch rozłoży się po równo."
+    ]
+  },
+  "pbi-v-bezpieczenstwo-wierszy": {
+    "poprawne": [
+      "W modelu definiuję rolę „Klient” z filtrem DAX `Klienci[Login] = USERPRINCIPALNAME()`; relacja 1:* przenosi ograniczenie na sprzedaż. Do roli przypisuję grupę Entra ID, a raport udostępniam przez aplikację z prawem samego odczytu. Dziury: kto ma uprawnienie do edycji obszaru roboczego, omija filtr; tabela bez relacji do Klientów pokaże wszystko; w scenariuszu embedded trzeba przekazać tożsamość.",
+      "Organizacja: tabela mapowań użytkownik–klient + jedna dynamiczna rola RLS.\nSłabe punkty: Admin/Member/Contributor nie podlegają RLS; miary z sumą całkowitą ujawniają dane pośrednio; dwukierunkowe filtrowanie nie zawsze jest stosowane do zabezpieczeń. Testować przez „View as”."
+    ],
+    "bledne": [
+      "Najlepiej umieścić dane każdego klienta na osobnej stronie raportu i poprosić, by nie zaglądał na cudze.",
+      "Wystarczy fragmentator z nazwą klienta ustawiony domyślnie na właściwą wartość. Nikt nie będzie wiedział, że można go zmienić."
+    ]
+  },
+  "algorytmika-h-zla-funkcja-hashujaca": {
+    "poprawne": [
+      "Nazwy mają zwykle od 3 do 20 znaków, więc funkcja przyjmuje kilkanaście wartości i używa kilkunastu kubełków z 97; reszta stoi pusta. W zajętych tworzą się listy po kilkaset pozycji, które trzeba przejść, licząc przy okazji hash. Średnia na kubełek: 10 000 : 97 ≈ 103,09.",
+      "Wszystkie pięcioliterowe klucze kolidują ze sobą. Zamiast O(1) mamy O(n) w obrębie kubełka. Średnie obciążenie α = 10000/97 ≈ 103, ale to średnia z pustymi kubełkami; popularne długości mają ich po tysiąc."
+    ],
+    "bledne": [
+      "Lista jest szybsza, bo procesor ma pamięć podręczną. W kubełku jest średnio 10 elementów.",
+      "Funkcja mieszająca jest zbyt skomplikowana obliczeniowo. Trzeba zwiększyć liczbę kubełków do 10 000, a teraz przypada ich 970 na element."
+    ]
+  },
+  "linux-bash-real-sum": {
+    "poprawne": [
+      "```bash\n#!/usr/bin/env bash\nset -euo pipefail\nawk -F',' '\n  NR == 1 { next }\n  { total += $3 }\n  NR == 2 || $3 + 0 > best { best = $3 + 0; best_id = $1 }\n  END { printf \"SUMA: %.2f\\n\", total; printf \"MAX: %s\\n\", best_id }\n' data.csv\n```",
+      "```bash\nsuma=$(awk -F, 'NR>1 {s+=$3} END {printf \"%.2f\", s}' data.csv)\nmax_id=$(tail -n +2 data.csv | sort -t, -k3 -g | tail -n 1 | cut -d, -f1)\necho \"SUMA: $suma\"\necho \"MAX: $max_id\"\n```"
+    ],
+    "bledne": [
+      "```bash\nawk -F';' 'NR>1 {s+=$3; if (NR==2 || $3>m) {m=$3; id=$1}} END {printf \"SUMA: %.2f\\nMAX: %s\\n\", s, id}' data.csv\n```",
+      "```bash\nawk -F, 'NR>1 {s+=$3; if (NR==2 || $3<m) {m=$3; id=$1}} END {printf \"SUMA: %.2f\\nMAX: %s\\n\", s, id}' data.csv\n```"
+    ]
+  },
+  "pg-v-autovacuum-blokada": {
+    "poprawne": [
+      "W Postgresie skasowany wiersz fizycznie zostaje, bo może go jeszcze widzieć inna transakcja. Autovacuum przychodzi później i zwalnia te miejsca dla nowych wierszy, lecz plik na dysku pozostaje duży, z wyjątkiem pustych stron na samym końcu. Jeśli czyszczenie nie nadąża, zapytania brną przez śmieci. Jednorazowo: `VACUUM FULL tabela` (uwaga, blokuje) lub pg_repack; na stałe: częstsze autovacuum dla tej tabeli i brak wielogodzinnych transakcji.",
+      "Bloat. DELETE = xmax ustawiony, krotka martwa. Autovacuum: usuwa martwe krotki z map i indeksów, aktualizuje visibility map i statystyki; nie skraca pliku. Fix: sprawdź n_dead_tup w pg_stat_user_tables, zabij stare transakcje, VACUUM (ANALYZE), potem pg_repack / VACUUM FULL."
+    ],
+    "bledne": [
+      "Tabela jest zapisana w formacie Excel i dlatego nie maleje. Autovacuum to usługa odkurzająca serwerownię.",
+      "Trzeba usunąć indeksy i już ich nie zakładać. Autovacuum tworzy kopie zapasowe, dlatego pliki rosną."
+    ]
+  },
+  "gcp-u-sa-impersonacja": {
+    "poprawne": [
+      "Aplikacja uruchamia się jako konto A (przypięte do instancji), które ma na koncie B rolę Service Account Token Creator. Dzięki temu woła `generateAccessToken` i dostaje token ważny godzinę. Uprawnienia do bucketów i BigQuery nadajemy wyłącznie kontu B. Klucz JSON kasujemy.",
+      "Role w łańcuchu:\n• wywołujący → `roles/iam.serviceAccountTokenCreator` na docelowym koncie usługi (nie na całym projekcie),\n• docelowe konto usługi → role na zasobach, np. `roles/pubsub.publisher`.\nW kodzie: `impersonated_credentials.Credentials(source, target_principal=..., lifetime=3600)`; tokeny krótkotrwałe zamiast pliku."
+    ],
+    "bledne": [
+      "Plik klucza należy zaszyfrować hasłem i trzymać w repozytorium. Potrzebna jest rola Editor.",
+      "Impersonacja polega na zalogowaniu się na konto Google kolegi. Wystarczy rola Viewer."
+    ]
+  },
+  "kod-v-kolejka-i-ponowienia": {
+    "poprawne": [
+      "Potwierdzenie i wysyłka to dwie osobne czynności; gdy proces padnie pomiędzy nimi, broker nie wie, że robota została wykonana, i oddaje wiadomość drugi raz. Konsument musi więc umieć rozpoznać powtórkę: w tabeli `wyslane` trzyma ID wiadomości z indeksem unikalnym i zanim wyśle e-mail, próbuje je tam wstawić. Jeśli już jest – tylko ACK.",
+      "To cecha kolejek at-least-once, nie usterka. Rozwiązaniem jest idempotentny konsument (deduplikacja po message id przechowywanym w bazie) oraz przekazanie tego samego klucza do API poczty. Sama polityka ponowień może zostać."
+    ],
+    "bledne": [
+      "Trzeba wyłączyć ponawianie całkowicie. Jeśli e-mail nie dojdzie, użytkownik napisze reklamację.",
+      "Należy dodać w kodzie wysyłki `sleep(60)`, żeby kolejka zdążyła odpocząć."
+    ]
+  },
+  "git-h-blokada-indeksu": {
+    "poprawne": [
+      "Git tworzy `.git/index.lock`, gdy coś zapisuje w indeksie, i usuwa go na końcu. Jeżeli plik jest, to albo inne polecenie nadal trwa (sprawdź `ps -ef | grep git`, wtyczkę w IDE, otwarty edytor), albo poprzednie padło. W pierwszym wypadku zaczekaj. W drugim, po upewnieniu się, że żaden git nie pracuje, skasuj sam plik blokady i obejrzyj `git status`.",
+      "Diagnoza: `lsof .git/index.lock` lub Menedżer zadań → czy jest żywy proces git.exe.\nWyjście: proces żyje – poczekać lub zamknąć go normalnie; proces nie żyje – `rm .git/index.lock`. Nie ruszać innych plików w `.git`."
+    ],
+    "bledne": [
+      "Plik blokady zakłada GitHub, gdy skończy się abonament. Trzeba opłacić konto.",
+      "Należy zmienić uprawnienia całego dysku na 777 i sklonować repozytorium ponownie, porzucając zmiany."
+    ]
+  },
+  "hurtownia-v-late-arriving": {
+    "poprawne": [
+      "Agregaty kwietnia zostały policzone bez tego faktu, więc kostka pokazuje mniej niż tabela szczegółowa. Proces powinien wykrywać, do jakiego dnia należy rekord (event_date, nie load_date), oznaczać ten dzień jako wymagający odświeżenia i przeliczać tylko tę partycję. Odbiorcy widzą przy miesiącu etykietę „dane wstępne”, aż minie okno na spóźnienia.",
+      "Bez reakcji: raport opublikowany w poniedziałek i ten sam raport w czwartek dadzą różne sumy albo agregat pozostanie nieaktualny.\nProjekt: idempotentny reload ostatnich N dni, wpis korygujący dla okresów zamkniętych księgowo, kolumna z datą załadunku do audytu."
+    ],
+    "bledne": [
+      "Spóźniony fakt należy przypisać do następnego klienta, żeby bilans się zgadzał.",
+      "Kostka przestaje działać i trzeba kupić nową licencję. Raporty najlepiej wysyłać raz w roku."
+    ]
+  },
+  "azure-h-replikacja-a-odczyt-po-przelaczeniu": {
+    "poprawne": [
+      "Managed disk żyje w jednym regionie: LRS trzyma trzy kopie w jednym centrum danych, ZRS w trzech strefach, ale żadna nie wychodzi poza region. Jeżeli nie było Site Recovery ani kopii migawek gdzie indziej, dysk trzeba odtworzyć z backupu.\nStorage GRS wysyła zmiany do regionu pary z poślizgiem, dlatego pliki z ostatnich minut mogły nie dojechać; sprawdź `lastSyncTime`.\nPlan: włączyć ASR dla maszyn, codziennie testowo przywracać backup, a listę brakujących plików ustalić, porównując dziennik aplikacji z zawartością konta.",
+      "Dysk: brak opcji geo, więc failover aplikacji go nie przenosi → Azure Backup z cross-region restore lub ASR.\nGRS: replikacja asynchroniczna, RPO > 0 → utrata najnowszych zapisów jest wpisana w usługę.\nPlan odtworzenia: przywrócenie dysku z ostatniego recovery point, uzgodnienie plików po Last Sync Time, próba generalna dwa razy w roku."
+    ],
+    "bledne": [
+      "Pliki zniknęły, bo skończył się limit nazw w kontenerze. Plan: skrócić nazwy.",
+      "Azure automatycznie przenosi dyski między regionami, ale trwa to do 30 dni. Trzeba cierpliwie poczekać."
+    ]
+  }
+}

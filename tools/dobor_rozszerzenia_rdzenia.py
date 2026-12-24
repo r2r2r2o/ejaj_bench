@@ -342,6 +342,20 @@ BLISKIE_DUPLIKATY = {
     "llm-u-zanieczyszczenie-testu": "llm-ewaluacja",
     "anom-u-dane-ktorych-nikt-nie-zmierzyl": "anom-u-dwie-metryki-przeciwne",
     "adv-e-kwadrat-trojkat": "adv-b-pies-kot",
+    # decyzje autora przy doborze partii 982–1031
+    "ds-v-hash-atak-kolizjami": "alg-v-hash-kolizje",
+    "prog-u-hash-i-degeneracja": "alg-v-hash-kolizje",
+    "git-bisect": "tool-git-bisect",
+    "u-top-jozefat-100": "v-top-jozefat-python",
+    "linux-awk-suma": "linux-awk-sum",
+    "linux-xargs": "linux-h-null-separator",
+    "debug-u-wyscig": "prog-u-wspoldzielony-licznik-watki",
+    "debug-u-pamiec-rosnaca": "java-u-wyciek-pamieci",
+    "aws-v-iam-policy-arn": "aws-u-iam-rola-a-zaufanie",
+    "hurtownia-u-obrazenia-wolumenowe": "olap-u-semi-additive",
+    "pbi-h-metryka-nie-liczy": "powerbi-u-context-transition",
+    "hurtownia-h-scd2": "hurtownia-v-scd2-a-raport",
+    "py-v-domyslny-argument-a-rekurencja": "py-v-domyslny-argument-mutowalny",
 }
 # dokument partii -> liczba kart na grupę (None: jawne kwoty pierwszej partii), reguła doboru
 PARTIE: tuple[tuple[str, int | None, int], ...] = (
@@ -370,6 +384,7 @@ PARTIE: tuple[tuple[str, int | None, int], ...] = (
     ("rozszerzenie-core-v1-860-909.md", 10, 7),
     ("rozszerzenie-core-v1-910-931.md", 10, 7),
     ("rozszerzenie-core-v1-932-981.md", 10, 8),
+    ("rozszerzenie-core-v1-982-1031.md", 10, 8),
 )
 # Partie spoza pierwotnego przebiegu zapisują własną parę wynik–RunSpec.
 ZRODLA_PARTII: dict[str, tuple[pathlib.Path, pathlib.Path]] = {
@@ -392,6 +407,10 @@ ZRODLA_PARTII: dict[str, tuple[pathlib.Path, pathlib.Path]] = {
     "rozszerzenie-core-v1-932-981.md": (
         REPO / "results/core-v1-932-981/bench-20261224-003829.json",
         REPO / "results/core-v1-932-981/runspec-3804e83e4a1c.json",
+    ),
+    "rozszerzenie-core-v1-982-1031.md": (
+        REPO / "results/core-v1-982-1031/bench-20261224-101506.json",
+        REPO / "results/core-v1-982-1031/runspec-8926858777e8.json",
     ),
 }
 

@@ -364,9 +364,10 @@ def _evaluate(task: Task, text: str, cs_compile: bool = False) -> tuple[float, s
         code = extract_code(text, langs)
         if not code.strip():
             return 0.0, f"brak bloku kodu {task.kind} w odpowiedzi"
-        from .tasks._internal import core_extension_832_859, core_extension_860_909, core_extension_932_981
+        from .tasks._internal import (
+            core_extension_832_859, core_extension_860_909, core_extension_932_981, core_extension_982_1031)
         native_checks = (core_extension_832_859.NATIVE_CHECKS | core_extension_860_909.NATIVE_CHECKS
-                         | core_extension_932_981.NATIVE_CHECKS)
+                         | core_extension_932_981.NATIVE_CHECKS | core_extension_982_1031.NATIVE_CHECKS)
         if details := native_checks.get(task.key):
             try:
                 return details[0](task, code)

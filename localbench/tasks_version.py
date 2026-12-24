@@ -1015,6 +1015,9 @@ def sygnatura_zadania(zad, oceniacz, *, grader_behaviour=None) -> dict:
     from .tasks._internal import core_extension_932_981 as core_extension_932
     if details := core_extension_932.RUBRICS.get(zad.key) or core_extension_932.NATIVE_CHECKS.get(zad.key):
         beh.append(details[1])
+    from .tasks._internal import core_extension_982_1031 as core_extension_982
+    if details := core_extension_982.RUBRICS.get(zad.key) or core_extension_982.NATIVE_CHECKS.get(zad.key):
+        beh.append(details[1])
     if zad.sql_require_windows:
         beh.append('sqlite:window-function-required-v1')
     rubric = _h(tryb, *beh)

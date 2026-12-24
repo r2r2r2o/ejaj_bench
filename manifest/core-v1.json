@@ -2,7 +2,7 @@
   "schema": "localbench-core-membership-v1",
   "etykieta_rdzenia": "core-v1",
   "status": "kandydaci",
-  "rejestr_set_label": "ts-ba178cf83b6b",
+  "rejestr_set_label": "ts-b02dc863d739",
   "polityka_oceny": "runtime-preflight-v2",
   "pomiar": {
     "wykonany": true,

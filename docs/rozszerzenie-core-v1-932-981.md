@@ -404,7 +404,7 @@ Odpowiedzi Mistrala przeczytano dopiero po poprawkach. Za pierwszym razem 38 z 5
 
 ## Sprawdzenia zbiorcze
 
-- **Pełny pytest** (`-m "not toolchain" -n 4 --dist loadscope`, WSL, klon na dysku Linuksa): 17 562 zaliczone, 3 porażki, 249 pominiętych, 1 xfail. Porażki (`test_0440`, `test_0760`, `test_0762`) były błędami nowych graderów kart 954 i 955. Poprawiono je po tym przebiegu i sprawdzono testami powiązanymi, bez powtórki całości.
+- **Pełny pytest** (`-m "not toolchain" -n 4 --dist loadscope`, WSL, klon na dysku Linuksa): 17 562 zaliczone, 3 porażki, 249 pominiętych, 1 xfail. Porażki (`test_0440`, `test_0760`, `test_0762`) były błędami nowych graderów kart 954 i 955. Poprawiono je po tym przebiegu i sprawdzono testami powiązanymi. Pełna powtórka na zatwierdzonym `e544159` (`-n 3`): 17 565 zaliczonych, 0 porażek, 249 pominiętych, 1 xfail.
 - **Testy z kompilatorami** (`-m toolchain -n 4`): 351 zaliczonych, 17 porażek, 19 pominiętych. 16 porażek występuje też na czystym `f01d08a`. Siedemnasta (`test_0848`) miała tę samą przyczynę w karcie 954 i po poprawce przechodzi.
 - **Po poprawkach:** próby partii i testy tych porażek: 589 zaliczonych, 1 pominięty; kod w trybie `isolated`.
 - **Regresje znalezione po drodze:** wcześniejszy przebieg testów powiązanych wykrył 10 porażek. Dziewięć wynikało z nowych graderów, m.in. „gramatyka polska” liczona jako gramatyka JSON, wartość 4i z połową punktów i brak wyboru trybu Power BI powyżej progu; poprawiono je.
@@ -413,3 +413,5 @@ Odpowiedzi Mistrala przeczytano dopiero po poprawkach. Za pierwszym razem 38 z 5
 - **Manifest zadań:** zmieniło się 49 wpisów, wszystkie z partii (bez `u-top-sql-mediana`); etykieta `ts-ba178cf83b6b`. W `manifest/core-v1.json` zmieniła się tylko etykieta zestawu, a `manifest/task-spec-v3.json` pozostał bez zmian.
 - **TaskSpec v3:** `v3_migracja.py --check` zgodny dla 1786 zadań; `v3_audyt.py`: 5/5 kontroli, 0 błędów.
 - **Dobór i rdzeń:** `dobor_rozszerzenia_rdzenia.py --sprawdz`: 25/25 partii zgodnych; `rdzen_lista.py --check`: 74 kandydatów, 0 przyjętych.
+
+Ciąg dalszy: [karty 982–1031](rozszerzenie-core-v1-982-1031.md).
