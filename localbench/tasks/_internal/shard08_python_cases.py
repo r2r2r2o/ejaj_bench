@@ -139,6 +139,8 @@ def _shard08_xml_dynamic():
              '<book genre="scifi"><title>'+c+'</title><year>2020</year></book></library>')
         assert scifi_titles(xml)==[b,c], 'kolejność, granica roku lub bezpośrednie dzieci'
     assert scifi_titles('<library/>') == []
+    order = ''.join(f'<book genre="scifi"><title>{t}</title><year>{y}</year></book>' for t, y in (('Zet', 1990), ('Alfa', 1961), ('Mars', 2001)))
+    assert scifi_titles('<library>' + order + '</library>') == ['Zet', 'Alfa', 'Mars'], 'kolejnosc dokumentu'
 _shard08_xml_dynamic()
 ''',
 }

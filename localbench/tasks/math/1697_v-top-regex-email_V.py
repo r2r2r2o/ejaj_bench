@@ -46,6 +46,8 @@ def _test():
     assert ok('zly@@example.com') is False
     assert ok('a@b') is False
     assert ok('nowy@example.x') is False
+    assert ok('jan kowalski@example.com') is False
+    assert ok('@example.com') is False
     print('PASS')
 _test()
 """,

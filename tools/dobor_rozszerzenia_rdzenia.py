@@ -40,6 +40,9 @@ Procedura z `docs/rozszerzenie-core-v1-*.md`, zapisana jako kod:
 12. Reguła 8 (od partii 932–981): jak reguła 7, a Wykonanie bierze też `sql`,
    które należało do tej grupy w regule 1.
 
+13. Reguła 9 (partia 1032–1044): wszystkie zadania z `PRZYWROCONE`, bez kwot. Grupa
+    wynika z rodzaju i dziedziny, a w grupie kolejność ustala SHA jak w kroku 3.
+
 Narzędzie nie czyta treści odpowiedzi ani ocen: z zapisu bierze tylko metadane
 zakończenia i to, czy odpowiedź istnieje.
 
@@ -357,6 +360,23 @@ BLISKIE_DUPLIKATY = {
     "hurtownia-h-scd2": "hurtownia-v-scd2-a-raport",
     "py-v-domyslny-argument-a-rekurencja": "py-v-domyslny-argument-mutowalny",
 }
+# Zadania uznane za duplikaty, które po ponownym przeglądzie sprawdzają co innego niż
+# wskazana karta. Dawne wpisy zostają powyżej, bo bez nich wcześniejsze partie wybrałyby inne klucze.
+PRZYWROCONE = frozenset({
+    "adv-e-woda-50-stopni",
+    "algorytmika-h-pamiec-rekurencji",
+    "debug-h-off-by-one-indeks",
+    "debug-u-wyscig",
+    "en-h-present-perfect-past",
+    "k8s-pulapka-brak-limits",
+    "mac-v-rzad-a-istnienie-rozwiązania",
+    "mat-vhard-5-logika-liczba",
+    "stat-h-odchylenie-n-czy-n-minus-1",
+    "v-top-regex-email",
+    "v-top-rycerze-trzy",
+    "vec-u-rozklad-na-baze",
+    "xml-parse",
+})
 # dokument partii -> liczba kart na grupę (None: jawne kwoty pierwszej partii), reguła doboru
 PARTIE: tuple[tuple[str, int | None, int], ...] = (
     ("rozszerzenie-core-v1-50.md", None, 1),
@@ -385,6 +405,7 @@ PARTIE: tuple[tuple[str, int | None, int], ...] = (
     ("rozszerzenie-core-v1-910-931.md", 10, 7),
     ("rozszerzenie-core-v1-932-981.md", 10, 8),
     ("rozszerzenie-core-v1-982-1031.md", 10, 8),
+    ("rozszerzenie-core-v1-1032-1044.md", 10, 9),
 )
 # Partie spoza pierwotnego przebiegu zapisują własną parę wynik–RunSpec.
 ZRODLA_PARTII: dict[str, tuple[pathlib.Path, pathlib.Path]] = {
@@ -411,6 +432,10 @@ ZRODLA_PARTII: dict[str, tuple[pathlib.Path, pathlib.Path]] = {
     "rozszerzenie-core-v1-982-1031.md": (
         REPO / "results/core-v1-982-1031/bench-20261224-101506.json",
         REPO / "results/core-v1-982-1031/runspec-8926858777e8.json",
+    ),
+    "rozszerzenie-core-v1-1032-1044.md": (
+        REPO / "results/core-v1-1032-1044/bench-20261224-105914.json",
+        REPO / "results/core-v1-1032-1044/runspec-6519fc41610a.json",
     ),
 }
 
@@ -486,6 +511,8 @@ def wybierz(pula: list[Wiersz], wykluczone: set[str], na_grupe: int | None,
     zapełniły swój cel, w kolejności `GRUPY`, aż partia ma `5 * na_grupe`
     kluczy albo żadna grupa nie ma zapasu.
     """
+    if regula == 9:
+        return wybierz_przywrocone(pula, wykluczone)
     if na_grupe is None:
         return _wybierz(pula, wykluczone, None, {}, 1)
     cele = {grupa: na_grupe for grupa in GRUPY}
@@ -497,6 +524,17 @@ def wybierz(pula: list[Wiersz], wykluczone: set[str], na_grupe: int | None,
         for grupa in pelne[:brak]:
             cele[grupa] += 1
         wynik = _wybierz(pula, wykluczone, na_grupe, cele, regula)
+    return wynik
+
+
+def wybierz_przywrocone(pula: list[Wiersz], wykluczone: set[str]) -> dict[str, list[str]]:
+    """Reguła 9: każde przywrócone zadanie, w grupie swojego rodzaju albo dziedziny."""
+    wynik: dict[str, list[str]] = {grupa: [] for grupa in GRUPY}
+    for w in sorted(pula, key=lambda w: sha(w["key"])):
+        if w["key"] in PRZYWROCONE and w["key"] not in wykluczone:
+            grupa = "Wykonanie" if w["kind"] in RODZAJE_REGULY_8 else next(
+                g for g in KWOTY_PIERWSZEJ if w["domain"] in ranking(g) + ranking(g, 8))
+            wynik[grupa].append(w["key"])
     return wynik
 
 

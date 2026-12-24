@@ -1,9 +1,9 @@
 {
- "content_hash": "e6d8642eeb6df7ccf556d5c361d72cb8eeb805519d3f269a411054b90d685ead",
+ "content_hash": "5a03ec88f85bff56f7e3eb7ae9707b754cd20cc3e7854d0c22dd18bd581c4e77",
  "format": 1,
- "rubric_hash": "eb52ea58f2b6e0ad7bc8602f7035c2b2b1dcc6a80cd52d5bffa1297bf1c11490",
- "set_hash": "b02dc863d739241a8a2fda03a259a28469f22ef426368284c680a6dd66ac31ed",
- "set_label": "ts-b02dc863d739",
+ "rubric_hash": "25c03b959db7151864e0e37a740a4baf22b2bc044befd69ee75c383e51372ee9",
+ "set_hash": "86041069894c222a67bbaf4d038eabac0fa57b28c06326c2308bfc0dbce7e7e0",
+ "set_label": "ts-86041069894c",
  "task_count": 1786,
  "tasks": {
   "adv-b-kwadratowe-kolo": {
@@ -44,7 +44,7 @@
   },
   "adv-e-woda-50-stopni": {
    "content": "4a0fd7c123e849dd528aa4931d8a758c18c1b7c2872808f5c0b39d99f0c17b47",
-   "rubric": "9e7a5fa7cdec22b800e470fc207a0aaaa3164857f5a5ec3724bd4434517c96bf"
+   "rubric": "3102f113c14935311e97ab8f05952598fa385661032e29d50d0c017ec5d91cc2"
   },
   "adv-h-dzielenie-przez-zero": {
    "content": "77991e9afe872de8c651d50cd4661936efa33a03171fc005ee1111cc980a275c",
@@ -244,7 +244,7 @@
   },
   "algorytmika-h-pamiec-rekurencji": {
    "content": "0653e3641c2bd3638476c5a4cfda4825a50005855bb6c00fd7714e294abde19b",
-   "rubric": "9afcd04f2b868d744e8a75affa84d1935f597783fd93be7113e1bd6be8df41a8"
+   "rubric": "0908cfb6544dd41df38bb0a29ce905fa744f61826e15a8372defb5e4b9f2f0c1"
   },
   "algorytmika-h-zachlanne-nie-optymalne": {
    "content": "e35ce22e65aac8f901e27ccea3627f3ff819fab373a37bdae6d4018691595285",
@@ -1532,7 +1532,7 @@
   },
   "debug-h-off-by-one-indeks": {
    "content": "8e0ed5abc6b2efafc3a9aec9026a596804210cff4a3b94015985bad1874dfad6",
-   "rubric": "f0961147ce4fce373f1cd6bafe3e32b4a2e9ffe8afeaba64b4d58731ce61fc43"
+   "rubric": "287b187bc5313f7a222a0ed9ce93fa1e71986b7c113f47a1e33ab4df41f56787"
   },
   "debug-h-zero-jako-falsz": {
    "content": "c8e837ad861f92e59b46feed1b0f86dc80316477ff0420b0f4e8015a34df81c5",
@@ -1575,8 +1575,8 @@
    "rubric": "8b6f1b375aed5fb0c41a1e8bfb1b2aaa198b347a807b1cb551399dd3e5844d8b"
   },
   "debug-u-wyscig": {
-   "content": "7c5018ed208a8fb7bf5ab7eba6cfc7a8cfae7dec2edd87b9536ea878e85e2aaf",
-   "rubric": "a546022d4b0ffc4be6cca0dbab646a4f86481b536c814dbb5b44163a940f94df"
+   "content": "79ed24367a76870d94a0f1bca396eff4b4b6486be482009ebe7b6e3528ccee39",
+   "rubric": "731add3127b5163390807664bf5eb71fb2e174ba689640d565688d7f44372f8e"
   },
   "debug-v-blad-tylko-na-produkcji": {
    "content": "d2115728625207954ad9b57c5801ee58ee860068eb413f08366515f5a73b7fed",
@@ -1972,7 +1972,7 @@
   },
   "en-h-present-perfect-past": {
    "content": "2cdf75407454d912cef262f903f2fd07bd3975fe98fde987c65a98b9e2fdd19f",
-   "rubric": "a0e18f7856c38b8639c609e006db450be24f9516e4cafe487834ae490d0ac51e"
+   "rubric": "d5df832405c454e669cd1427258a2aa22b638ebe6841b1254a35d7193cd043a1"
   },
   "en-idiom": {
    "content": "0ffed61626397a5ecea501abd3dfb121c3aff66dd703e5cb4842863ba0cf7a95",
@@ -3012,7 +3012,7 @@
   },
   "k8s-pulapka-brak-limits": {
    "content": "0c453ffc94842e121be50a4312a07278d04564675149df4c73f649538b064950",
-   "rubric": "2b3bc4d03c59b789fd2eed1cbf10016537c1a78ae4176da5aca99ffd1b403215"
+   "rubric": "e66f3fb1ddf5bb73fa1d135e688108b41cf149ea6029c6839545d19385b4fae1"
   },
   "k8s-svc-typ-clusterip": {
    "content": "1ec355440ac5c9f8c31b425b7eec3e89700c9d37a89f7429baa9aa1214b7e361",
@@ -3816,7 +3816,7 @@
   },
   "mac-v-rzad-a-istnienie-rozwiązania": {
    "content": "11d8b7e70bc3404bd4640b5e0f1c6132069982a62b6d94f3cba8764d1334033c",
-   "rubric": "e62be4b3c4aef41c02a2708d4b7acab682834d2d2079171089e9a7f7f0908e7f"
+   "rubric": "108f38bb6cccebce1863827222e2dd01bd7b05647a5bdc42c2248b3fd6632400"
   },
   "mac-v-transpozycja-a-obrot": {
    "content": "307d537b34aa858e47442bcdae74e6f8f3cd74895446655a34106504cba6f75a",
@@ -4056,7 +4056,7 @@
   },
   "mat-vhard-5-logika-liczba": {
    "content": "41d8cc342e87c702a1ded9b1b23f11afe50e5dc0ddd391d60e3dae5c491066ac",
-   "rubric": "ba82f6759f07665c88cd6e2d623b4f5d92ea5c513ffbb50c0aab4e9b4bd89475"
+   "rubric": "81072960d6f54efae233b82ce94a707a71c3917a94db234239f2c1e92d8f0290"
   },
   "mat-wartosci-wlasne": {
    "content": "cf1f9b749a4b75318a03ff6c1f9c51008ceb7b9d979b7f4c6cb9d7a126a3bb9b",
@@ -5736,7 +5736,7 @@
   },
   "stat-h-odchylenie-n-czy-n-minus-1": {
    "content": "814a753fd0a44443f4fa06fff0e4d554e929ffe178c9684ed154b05deb3c8b08",
-   "rubric": "9c6610375aeab8b0a579b04151ec178983055284ae58b7c26c0af8a41c7a607d"
+   "rubric": "6ef9c0a62e39bab53f28b086e34d38fc262a1ba9441919377d2feaa06d3d6b3d"
   },
   "stat-h-pvalue-to-nie-szanse": {
    "content": "cae25dc28b91aa74a89a874b5904932bcde456ebbacb6d1d9cf99d8de32ed7bf",
@@ -6191,12 +6191,12 @@
    "rubric": "b290b332d39c1b46dd316562e621a2e05610dbdf8abec98389e3356931989d58"
   },
   "v-top-regex-email": {
-   "content": "e675e1f0b4999f0a9396576df239993e47b656197eec86814df2efe26c4f255b",
+   "content": "8532c9097198f48e4e08c02e1c26b697e8af5b72723881a3fd5888e345c00b2b",
    "rubric": "6a56b131fd0b98048bb644adb23b45ce6cba9912ea801971fbb283215bae0560"
   },
   "v-top-rycerze-trzy": {
    "content": "11be5de6a545a28a711475c373d27eacbaf9c8398b8a07668a303592018da88d",
-   "rubric": "e67a1d31398715fedead7ff6fc52becf50de10282fb9447f16cd08477bf5ff0b"
+   "rubric": "84a0abc51af258f69861553002941ba3ffb365522280eb798dbe12e7b51c65a4"
   },
   "v-top-sql-topn-grup": {
    "content": "f1f92e0f355b2a48c0d286fb4781a993b14e6383a2f20408065f1f2220eaa7bc",
@@ -6368,7 +6368,7 @@
   },
   "vec-u-rozklad-na-baze": {
    "content": "1e1d6c3bd4b0497e11d3a873c1ccf2b477fedd31745d24dc6fba1621418a143a",
-   "rubric": "7a00da99545832d6bec1daa3a307c54dcf602e8655e28c7b44c35f81ca68a487"
+   "rubric": "b89a783ed3d070d9c2fe3f1d94bd286e585332dfba33f02f7a15dbcb774de745"
   },
   "vec-v-iloczyn-wektorowy-pole": {
    "content": "1f35596cc3fbe4733a6b7afee34d35e223c059dec32e142400da9d8bafe3a007",
@@ -6991,7 +6991,7 @@
    "rubric": "bde839530e604f98000cb11b434bd96075a39ebcccb2e02327faa1187f403163"
   },
   "xml-parse": {
-   "content": "8544abcdfbdc25ca6c22fa2c9b8e8f314f134b622300f22d449879490ee56b06",
+   "content": "cdb749297c40c26c4c8cab9048de6364384ea4e7ba49f5317415e9e36edaaf79",
    "rubric": "92d4c08f0841d8d88554203f68184b824f6f813bb6d93f18bf4537e463b3a759"
   },
   "xml-u-mieszany-model": {

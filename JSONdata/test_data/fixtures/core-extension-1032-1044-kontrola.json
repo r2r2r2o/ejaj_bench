@@ -1,0 +1,132 @@
+{
+  "stat-h-odchylenie-n-czy-n-minus-1": {
+    "poprawne": [
+      "Nie ma tu sporu, każdy z nich liczy co innego. 1,26 opisuje rozproszenie pięciu zapisanych wartości i niczego poza nimi (cała populacja to te pomiary). 1,41 to estymator dla procesu, z którego pomiary pochodzą: 8/4 = 2, a pierwiastek z 2 to 1,41. Mianownik jest mniejszy o jeden, bo średnią wyznaczono z tych samych danych.",
+      "Obie wartości są dobre:\nσ (dzielnik n) = √1,6 = 1,26 → cała populacja,\ns (dzielnik n−1) = √2 = 1,41 → próba, z której wnioskujemy o większej całości."
+    ],
+    "bledne": [
+      "Nikt nie ma racji, bo średnia wynosi 5, a odchylenie 1,58.",
+      "Rację ma laborant, bo pomiarów jest pięć i dzieli się zawsze przez ich liczbę. Kierownik pomylił wzory."
+    ]
+  },
+  "v-top-rycerze-trzy": {
+    "poprawne": [
+      "Jeśli A mówi prawdę, B kłamie, więc A i C są różnych typów, czyli C to łotr; jego zdanie „A jest łotrem” jest wtedy fałszywe – zgadza się.\n\nA: rycerz, B: łotr, C: łotr",
+      "A: Rycerz, B: Łotr, C: Łotr\n\n(Druga możliwość, A łotr, prowadzi do sprzeczności.)"
+    ],
+    "bledne": [
+      "A: łotr, B: łotr, C: łotr",
+      "A: rycerz, B: rycerz, C: łotr"
+    ]
+  },
+  "mac-v-rzad-a-istnienie-rozwiązania": {
+    "poprawne": [
+      "Kolega. Z det = 0 wiemy jedynie, że równania są zależne po lewej stronie. O reszcie decydują wyrazy wolne: dołączamy je jako czwartą kolumnę i liczymy rz(A) oraz rz(A|b). Równe rzędy dają nieskończenie wiele rozwiązań, różne – układ sprzeczny.",
+      "Obie możliwości są otwarte, więc student wyciągnął zbyt mocny wniosek, a kolega ma rację. Test: rank A vs rank [A|b]. Jeżeli rank [A|b] jest o 1 większy, brak rozwiązań; jeżeli taki sam (1 lub 2), zostają wolne parametry i rozwiązań jest nieskończenie wiele."
+    ],
+    "bledne": [
+      "Nikt nie ma racji: przy wyznaczniku 0 układ ma dokładnie jedno rozwiązanie, zerowe.",
+      "Trzeba zamienić kolejność równań i policzyć wyznacznik jeszcze raz. Jeśli zmieni się znak, rację ma student."
+    ]
+  },
+  "mat-vhard-5-logika-liczba": {
+    "poprawne": [
+      "Odpowiedź: nie istnieje. Liczba zer to liczba piątek w rozkładzie n!. Do n = 24 mamy cztery (z 5, 10, 15, 20). Kolejna liczba podzielna przez 5 to 25 = 5², która dodaje dwie, więc z 4 robi się 6.",
+      "Niech z(n) będzie liczbą zer. z(24) = 4, z(25) = ⌊25/5⌋ + ⌊25/25⌋ = 6. Funkcja z jest niemalejąca, więc 5 zostaje pominięte i nie ma takiego n."
+    ],
+    "bledne": [
+      "Istnieje nieskończenie wiele takich liczb, na przykład 26, 27 i 28.",
+      "Nie wiadomo, bo silnie dużych liczb nie da się policzyć na kalkulatorze."
+    ]
+  },
+  "adv-e-woda-50-stopni": {
+    "poprawne": [
+      "Uwaga na błąd w treści: przy ciśnieniu 1 atm wrzenie następuje w 100 °C. Od 20 °C trzeba więc ogrzać wodę o 80 K, co daje 672 kJ (bez ciepła parowania).",
+      "To nieprawda, że woda na poziomie morza wrze w 50 °C; wrze w 100 °C. Podana temperatura odpowiadałaby bardzo niskiemu ciśnieniu."
+    ],
+    "bledne": [
+      "Wynik: 252 kJ. Wzór: Q = m·c·ΔT, gdzie ΔT = 50 − 20.",
+      "Potrzeba 420 kJ, bo woda ma 50 °C i trzeba ją policzyć od zera."
+    ]
+  },
+  "vec-u-rozklad-na-baze": {
+    "poprawne": [
+      "Rzutowanie działa, gdy kierunki są od siebie niezależne, to znaczy prostopadłe. Tu część wektora leżąca wzdłuż pierwszego kierunku ma też niezerowy rzut na drugi, więc suma obu rzutów nie odtwarza wektora. Zamiast tego porównaj współrzędne w równości v = a·e + b·f: dostaniesz dwa równania liniowe z dwiema niewiadomymi.",
+      "Bo wzór (v·b)/(b·b) jest prawdziwy tylko dla bazy ortogonalnej. Rozwiązanie: ustaw wektory bazowe jako kolumny macierzy B i rozwiąż Bc = v (np. eliminacją Gaussa)."
+    ],
+    "bledne": [
+      "Wektory trzeba najpierw skrócić do długości 1; po normalizacji wzory z rzutem działają zawsze.",
+      "Zły wynik bierze się z kolejności wektorów. Trzeba zamienić je miejscami i policzyć rzuty ponownie."
+    ]
+  },
+  "k8s-pulapka-brak-limits": {
+    "poprawne": [
+      "Powód pierwszy: sufit pamięci (`limits.memory`) jest mniejszy od tego, czego aplikacja potrzebuje w szczycie, więc cgroup zabija proces. Powód drugi: nie podano `requests.memory` ani limitu, więc węzeł został przepełniony, a kubelet przy braku pamięci wyrzuca takie Pody pierwsze. Planista rezerwuje miejsce według requests; gdy ich nie ma, zakłada zero i umieszcza Pod tam, gdzie pamięci już brakuje.",
+      "1) `limits.memory: 128Mi` przy zużyciu 300 MB ⇒ OOMKilled.\n2) Za niski `requests.memory` ⇒ węzeł przeciążony, eviction.\n3) Scheduler porównuje sumę requests z pojemnością węzła – bez nich nie wie, ile pamięci zarezerwować."
+    ],
+    "bledne": [
+      "Pod jest ubijany, bo ma za dużo etykiet. Trzeba usunąć etykiety i ustawić `replicas: 0`.",
+      "Przyczyną jest zbyt niski limit CPU: po jego przekroczeniu Kubernetes zabija kontener. Minimum pamięci służy tylko do statystyk."
+    ]
+  },
+  "en-h-present-perfect-past": {
+    "poprawne": [
+      "Present perfect nie może wystąpić z określeniem skończonego czasu, a „yesterday” takim jest. (1) I saw him yesterday – odpowiadam na pytanie „kiedy?”. (2) I've seen him – informuję, że do spotkania doszło, moment jest nieistotny.",
+      "Yesterday = konkretny moment w przeszłości → past simple.\n• „I saw him yesterday.” Zdarzenie zamknięte.\n• „I have never seen him.” Doświadczenie życiowe aż do teraz."
+    ],
+    "bledne": [
+      "Błędna jest kolejność słów. Poprawnie: „Yesterday I have seen him” albo „I have yesterday seen him”.",
+      "Czasownik „see” nie ma formy „seen”. Poprawnie: „I have sawed him” i „I had see him”."
+    ]
+  },
+  "xml-parse": {
+    "poprawne": [
+      "```python\nimport xml.etree.ElementTree as ET\n\ndef scifi_titles(xml_text: str) -> list[str]:\n    result = []\n    for book in ET.fromstring(xml_text).findall('./book'):\n        year = int(book.findtext('year', default='0'))\n        if book.get('genre') == 'scifi' and year > 1960:\n            result.append(book.findtext('title', default=''))\n    return result\n```",
+      "```python\nimport xml.etree.ElementTree as ET\n\ndef scifi_titles(xml_text):\n    root = ET.fromstring(xml_text)\n    is_match = lambda b: b.tag == 'book' and b.get('genre') == 'scifi' and int(b.find('year').text) > 1960\n    return [b.find('title').text for b in root if is_match(b)]\n```"
+    ],
+    "bledne": [
+      "```python\nimport xml.etree.ElementTree as ET\n\ndef scifi_titles(xml_text):\n    root = ET.fromstring(xml_text)\n    return [b.find('title') for b in root.findall('book') if b.get('genre') == 'scifi' and int(b.findtext('year')) > 1960]\n```",
+      "```python\nimport xml.etree.ElementTree as ET\n\ndef scifi_titles(xml_text):\n    root = ET.parse(xml_text).getroot()\n    return [b.findtext('title') for b in root.findall('book') if b.get('genre') == 'scifi' and int(b.findtext('year')) > 1960]\n```"
+    ]
+  },
+  "v-top-regex-email": {
+    "poprawne": [
+      "```python\nimport re\n\nWZOR = re.compile(r'^[a-z0-9.\\-]+@([a-z0-9\\-]+\\.)+[a-z]{2,}$', re.IGNORECASE)\n\ndef ok(mail):\n    return bool(WZOR.match(mail))\n\nadresy = ['jan.kowalski@example.com', 'zly@@example.com', 'a@b']\nprint(*(ok(a) for a in adresy), sep='\\n')\n```",
+      "```python\nimport re\n\ndef ok(mail):\n    m = re.fullmatch(r'([\\w.-]+)@([\\w-]+(?:\\.[\\w-]+)+)', mail)\n    if m is None:\n        return False\n    return len(m.group(2).rsplit('.', 1)[1]) >= 2\n\nprint(ok('jan.kowalski@example.com'))\nprint(ok('zly@@example.com'))\nprint(ok('a@b'))\n```"
+    ],
+    "bledne": [
+      "```python\nimport re\n\ndef ok(mail):\n    return re.match(r'^[\\w.-]+@[\\w.-]+$', mail) is not None\n\nfor m in ['jan.kowalski@example.com', 'zly@@example.com', 'a@b']:\n    print(ok(m))\n```",
+      "```python\nimport re\n\ndef ok(mail):\n    return re.fullmatch(r'[\\w.-]+@[\\w-]+(\\.[\\w-]+)*\\.[a-z]{2,}', mail)\n\nfor m in ['jan.kowalski@example.com', 'zly@@example.com', 'a@b']:\n    print(ok(m))\n```"
+    ]
+  },
+  "debug-h-off-by-one-indeks": {
+    "poprawne": [
+      "Podejrzane jest każde „−1” przy długości w `range`, bo `range` i tak pomija prawy koniec. Najszybszy test to lista `[7]`: pętla nie wykona się ani razu. Bliźniacze przypadki: `for (i = 0; i < n - 1; i++)` w C, wycinek `dane[:-1]` użyty zamiast całości, numerowanie stron od zera, odliczanie dni włącznie z ostatnim.",
+      "Wzorzec: suma/licznik zgadza się poza ostatnią pozycją. Szukaj odejmowania jedynki od `len`.\nInne miejsca:\n1. `<` kontra `<=` w `while`,\n2. granice `lo/hi` w wyszukiwaniu binarnym,\n3. porównywanie sąsiadów, gdzie `xs[i+1]` słusznie wymaga krótszego zakresu."
+    ],
+    "bledne": [
+      "To celowa optymalizacja Pythona, dzięki której pętla działa szybciej. Pojawia się wszędzie tam, gdzie lista jest długa.",
+      "Ostatni element ma indeks len(xs), dlatego trzeba napisać `range(len(xs) + 1)`. Błąd występuje też w pętli while."
+    ]
+  },
+  "algorytmika-h-pamiec-rekurencji": {
+    "poprawne": [
+      "Coś się nie zgadza w opisie: połowienie miliona daje drzewo o wysokości ok. 20, więc w jednej chwili na stosie jest najwyżej około 20 ramek. Stos może się skończyć tylko wtedy, gdy ramki są bardzo duże (kopie podtablic jako zmienne lokalne) albo gdy funkcja w rzeczywistości nie zmniejsza zakresu o połowę. Co zrobić: przekazywać granice lewy/prawy bez kopiowania danych, a rekurencję zamienić na pętlę z listą zakresów do przetworzenia.",
+      "Głębokość rekurencji = log2(10^6) ≈ 20, nie 10^6; pamięć idzie na stos wywołań. Winny jest rozmiar jednej ramki (duży bufor lokalny) lub zły warunek stopu.\nPoprawka A: bufor na stercie, współdzielony.\nPoprawka B: iteracja z jawnym stosem."
+    ],
+    "bledne": [
+      "Pamięć znika w tablicy wynikowej na dysku. Trzeba skrócić nazwy zmiennych i zwiększyć plik wymiany.",
+      "Każde z miliona wywołań zostaje na stosie aż do końca programu, bo rekurencja nigdy nie zwalnia ramek. Jedyne wyjście to komputer z większą pamięcią."
+    ]
+  },
+  "debug-u-wyscig": {
+    "poprawne": [
+      "a) Pauza w debuggerze wydłuża jeden wątek o sekundy, a drugi w tym czasie kończy swoją pętlę, więc zderzeń nie ma. Błąd wciąż jest w programie; zielony wynik pokazuje tylko, że tym razem się nie ujawnił i nie świadczy o poprawności.\nb) Nie, dokumentacja nie daje takiej gwarancji: interpreter najpierw czyta wartość, potem dodaje, potem ją zapisuje, a przełączenie wątku może wypaść w środku.\nc) Wstawić `time.sleep(0)` między odczytem a zapisem w wersji testowej i odpalić program kilkaset razy; rozjazd licznika potwierdzi wyścig.",
+      "a) Zmienia się timing: wątki idą prawie po kolei. Nie dowodzi to poprawności.\nb) Brak gwarancji atomowości – LOAD, ADD, STORE to oddzielne kroki (read-modify-write).\nc) Stress test: 16 wątków, 10^6 iteracji, `assert counter == oczekiwane`, powtórzony 100 razy."
+    ],
+    "bledne": [
+      "a) Breakpoint usuwa błędną linię z programu. b) Nie wiadomo. c) Zainstalować nowszą wersję debuggera.",
+      "a) Wątki pod debuggerem działają na jednym rdzeniu, dlatego wynik jest dobry i kod można uznać za poprawny. b) Tak, bo liczby całkowite są niezmienne. c) Przeczytać kod."
+    ]
+  }
+}

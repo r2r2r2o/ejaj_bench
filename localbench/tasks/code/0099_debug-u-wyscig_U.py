@@ -30,12 +30,11 @@ _T: list[Task] = [
     Task(key="debug-u-wyscig", domain="debug", level=6, tags=["statyczna"],
              title="Debug: wyścig, który znika w debuggerze (ultra hard)",
              prompt=(
-                 "W pewnym środowisku licznik w dwóch wątkach: `counter += 1` w pętli 100 000 razy daje "
-                 "wynik mniejszy niż 200 000. Po dodaniu breakpointa wynik jest poprawny.\n"
-                 "a) Dlaczego wynik jest za mały — podaj mechanizm na poziomie instrukcji?\n"
-                 "b) Dlaczego breakpoint „naprawia” błąd?\n"
-                 "c) Podaj dwie poprawki w Pythonie.\n"
-                 "d) Czy Python gwarantuje atomowość `+=` na int?"
+                 'Dwa wątki w Pythonie zwiększają wspólny licznik przez `counter += 1` bez blokady i czasem gubią '
+                 'aktualizacje. Po ustawieniu punktu przerwania w pętli wynik jest zawsze poprawny.\na) Dlaczego '
+                 'punkt przerwania ukrywa błąd i czy poprawny wynik pod debuggerem dowodzi, że kod jest poprawny?\n'
+                 'b) Czy `+=` na liczbie całkowitej jest w Pythonie operacją atomową? Uzasadnij.\nc) Podaj sposób '
+                 'potwierdzenia wyścigu bez zatrzymywania programu w debuggerze.'
              ),
              max_tokens=800,
              evaluator=must_have([
@@ -47,15 +46,15 @@ _T: list[Task] = [
                  ["wolniejsz", "synchroniz", "przestaje", "zmienia timing", "timing"],
              ]),
              solution=(
-                 "Jeśli wystąpi PRZEPLOT między ODCZYTEM i ZAPISEM, dwa wątki mogą "
-                 "odczytać tę samą wartość, a jedna aktualizacja zostanie utracona. "
-                 "Breakpoint zmienia TIMING i może ukryć błąd, ale nie jest synchronizacją. "
-                 "Użyj threading.Lock wokół całej operacji albo queue.Queue do pojedynczego "
-                 "właściciela stanu. Python nie gwarantuje ogólnie atomowości +=; "
-                 "zachowanie GIL i miejsca przełączeń zależą od implementacji, wersji "
-                 "i instrumentacji, nie od samej liczby instrukcji bajtowych."
+                 'a) Zatrzymanie w punkcie przerwania zmienia moment przełączania wątków: wykonują się prawie po '
+                 'kolei, więc przeplot prawie nie zachodzi. Poprawny wynik niczego nie dowodzi, bo wyścig nadal '
+                 'jest w kodzie: breakpoint nie jest synchronizacją.\nb) Nie ma takiej gwarancji. `+=` to osobno '
+                 'odczyt, dodawanie i zapis, a przełączenie wątku może nastąpić między nimi; GIL chroni '
+                 'interpreter, nie całą tę sekwencję.\nc) Uruchomić program wiele razy z większą liczbą wątków i '
+                 'małym `sys.setswitchinterval`, i porównać licznik z oczekiwaną sumą. Drugi test z '
+                 '`threading.Lock` powinien zawsze dać pełny wynik.'
              ),
-             expect="Możliwy przeplot read-modify-write; breakpoint zmienia timing; Lock albo kolejka.")
+             expect="Breakpoint zmienia timing i ukrywa przeplot; += nie jest atomowe (odczyt, dodanie, zapis); test wielokrotny z małym switchinterval.")
 ]
 
 
