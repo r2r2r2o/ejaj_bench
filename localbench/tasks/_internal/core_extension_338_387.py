@@ -591,13 +591,17 @@ _INDUCTION = r'indukc\w*|indukcyjn\w*|uogolnieni\w*|uogolnia\w*|generalizac\w*'
 _OTHER_REASONING = r'(?:to|jest|zastosowal\w*)\s+(?:\w+\s+)?(?:dedukc\w*|dedukcyjn\w*|abdukc\w*|abdukcyjn\w*)'
 _UNCERTAIN = (r'nie\s+(?:jest\s+)?pewn\w*|niepewn\w*|nie\s+gwarantuj\w*|(?:moze|mogl\w*|wystarczy|potrafi)\s+(?:\w+\s+){0,3}obal\w*|obal\w*'
               r'|nie\s+wyklucza\w*|zawodn\w*|tylko\s+prawdopodobn\w*|nie\s+wynika\s+(?:\w+\s+)?koniecznie')
+# „Wniosek nie jest pewny” stoi już w pytaniu, więc samo to zdanie nie jest powodem.
+_UNCERTAINTY_REASON = (r'\b(?:bo|bowiem|poniewaz|gdyz|skoro)\b|przeslan|obserwac|\bnastepn|\bkolejn|czarn|\binn(?:y|e|a|ych|ego|ej)\b|\bmoze|\bmog|istnie|wyjat'
+                       r'|przyklad|przypadk|skonczon|przyszl|wszystkich|gwarant|obal|zawodn|wyklucz|prawdopodobn|koniecznie'
+                       r'|\bprob(?:a|y|ie|ka|ki|ce)\b|populacj|\bkazd|\bpoza\b|\bnie\s+(?:\w+\s+){0,2}(?:widzia|sprawdz|zbada|obejrz|\bzna)')
 _CLAIMS_CERTAIN = r'(?<!\bnie )\bjest\s+pewn\w*(?!\s*\?)|daje\s+pewnosc'
 
 
 def induction_problem(text, _ref=''):
     body = _text(text)
     kind = _has(body, _INDUCTION) and not _has(body, _OTHER_REASONING)
-    reason = _has(body, _UNCERTAIN) and not _has(body, _CLAIMS_CERTAIN)
+    reason = _has(body, _UNCERTAIN) and _has(body, _UNCERTAINTY_REASON) and not _has(body, _CLAIMS_CERTAIN)
     return _score(indukcja=kind, niepewnosc=reason)
 
 
@@ -884,7 +888,7 @@ RUBRICS = {
     'fil-e-syllogizm': (syllogism_darii, 'logic:some-philosophers-are-mathematicians-or-converse-v1'),
     'ds-hash-probing': (number_card(6, r'\bprob\w*\s*[:=]', what='próby'), 'data-structures:single-probe-count-6-v1'),
     'fiz-ped': (inelastic_velocity, 'physics:single-final-velocity-in-m-per-s-v1'),
-    'fil-e-problem-indukcji': (induction_problem, 'logic:induction-type-and-uncertainty-reason-v1'),
+    'fil-e-problem-indukcji': (induction_problem, 'logic:induction-type-and-uncertainty-reason-v2'),
     'llm-u-rag-nie-wystarcza': (rag_hallucinated_numbers, 'llm:parametric-gap-filling-and-two-mitigations-v1'),
     'soap-u-ws-security': (soap_credentials, 'soap:body-credentials-ws-security-header-and-tls-v1'),
     'fiz-fala': (unit_card(220, r'(?<![\w])v\s*(?:[:=≈]|\bwynosi\b)', r'm\s*/\s*s|metr\w*\s+na\s+sekund\w*', 'v w m/s', 0.01),

@@ -296,6 +296,7 @@ Wspólne dla rubryk partii (`localbench/tasks/_internal/core_extension_338_387.p
 - **Kontrakt:** dwa pytania po 0,5: typ rozumowania (indukcja, uogólnienie; nie dedukcja ani abdukcja) i powód niepewności (przesłanki nie gwarantują wniosku, jeden czarny łabędź go obala). Twierdzenie, że wniosek jest pewny, odbiera drugi punkt.
 - **Błąd:** stary grader (`_logika`) dał 1 odpowiedzi „indukcja czarny łabędź”, a 0 odpowiedziom z jedną poprawną częścią („To dedukcja. Wniosek nie jest pewny…”, „indukcyjne; wniosek jest pewny…”).
 - **Zmiana i dowód:** rubryka ocenia typ i powód osobno; powód wymaga zdania o niepewności. Przeszło 8 prób karty; innych testów tego klucza nie ma. `TaskSpec` v3 zgodny z zapisanym przebiegiem. Qwen: 1 → 1.
+- **Poprawka (2026-12-24):** przepisane polecenie dostawało 0,5, bo samo mówi, że wniosek nie jest pewny. Drugi punkt wymaga teraz powodu, a nie powtórzenia tego zdania. Dodano 6 prób.
 
 ### 368. `llm-u-rag-nie-wystarcza` — sprawdzony
 

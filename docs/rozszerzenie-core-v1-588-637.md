@@ -339,6 +339,7 @@ Rubryki: `localbench/tasks/_internal/core_extension_588_637.py`.
 - **Kontrakt:** brakuje części DNS: prywatny punkt końcowy sam nie zmienia rozwiązywania nazwy, więc potrzebna jest prywatna strefa `privatelink.*` z rekordem A na adres punktu końcowego, połączona z siecią aplikacji (albo przekazywanie warunkowe z własnego DNS). Po ½: diagnoza DNS oraz strefa z powiązaniem.
 - **Błąd:** stary grader wymagał fraz w rodzaju „nie ma wpisu”/„nie podłączono”: poprawne warianty dostały po 0,6, poprawna odpowiedź Qwen 0,6, a lista słów kluczowych 1.
 - **Zmiana i dowód:** diagnoza wymaga DNS lub rozwiązywania nazw i braku albo nadal publicznego adresu; druga część wymaga strefy prywatnej razem z połączeniem z siecią, rekordem A lub przekazywaniem warunkowym; NSG lub firewall jako przyczyna i przywrócenie dostępu publicznego zerują odpowiedź. Przeszło 11 prób karty; karta nie ma wcześniejszych regresji. Qwen: 0,6 → 1.
+- **Poprawka (2026-12-24):** odpowiedzi z „podpiąć strefę” albo z celem „żeby nazwa wskazywała adres prywatny” dostawały 0 lub 0,5, choć były poprawne. Rubryka przyjmuje teraz te czasowniki, brak zapisany przeczeniem („nie podpięto”) i cel naprawy. Sama naprawa bez wskazania braku nadal daje 0,5. Dodano 6 prób.
 
 ### 629. `ts-u-wariancja-funkcji` — sprawdzony
 

@@ -816,7 +816,7 @@ def sygnatura_zadania(zad, oceniacz, *, grader_behaviour=None) -> dict:
             'adv-h-rownanie-bez-rozwiazania': 'logic:incompatible-inequalities-empty-solution-v1',
             'anomalie-wzorzec-sekwencji': 'logic:next-prime-and-bound-composite-outlier-v1',
             'adv-h-zero-jako-ostateczna': 'math:zero-difference-of-repeating-nine-v1',
-            'adv-u-dowod-1-rownasie-2': 'logic:division-step-and-zero-divisor-v1',
+            'adv-u-dowod-1-rownasie-2': 'logic:division-step-and-zero-divisor-v2',
             'llm-uwaga': 'llm:quadratic-pairs-and-io-aware-tiles-v1',
             'rest-idempotencja': 'http:complete-verdicts-and-conditional-idempotence-v3',
             'stat-h-pvalue-to-nie-szanse': 'statistics:null-conditional-tail-and-inference-v3',

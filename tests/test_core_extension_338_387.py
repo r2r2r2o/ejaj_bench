@@ -365,6 +365,13 @@ CASES["fil-e-problem-indukcji"] = [
     ("To dedukcja. Wniosek nie jest pewny, bo jeden czarny łabędź go obali.", 0.5),
     ("Rozumowanie indukcyjne; wniosek jest pewny, bo próba jest ogromna.", 0.5),
     ("indukcja czarny łabędź", 0.5),
+    # Pytanie samo mówi, że wniosek nie jest pewny; to nie jest powód.
+    ("Widziałeś 10 000 białych łabędzi i wnioskujesz: „wszystkie łabędzie są białe”. Jaki typ rozumowania zastosowałeś i dlaczego wniosek nie jest pewny? Odpowiedz krótko.", 0),
+    ("Indukcja. Wniosek nie jest pewny.", 0.5),
+    ("Indukcja; nie widziałem każdego łabędzia, więc wniosek jest niepewny.", 1),
+    ("Indukcja niezupełna. Wniosek nie jest pewny: próba nie obejmuje całej populacji.", 1),
+    ("Rozumowanie indukcyjne. Wniosek jest niepewny, ponieważ nie sprawdzono wszystkich łabędzi.", 1),
+    ("Indukcja niezupełna: z kilku tysięcy obserwacji nie wynika koniecznie, że każdy łabędź jest biały.", 1),
     ("To abdukcja — wnioskowanie do najlepszego wyjaśnienia.", 0),
 ]
 CASES["llm-u-rag-nie-wystarcza"] = [

@@ -519,6 +519,7 @@ _REPEATING_DECIMAL_CASES = [
 ]
 
 
+_PROOF = get_task("adv-u-dowod-1-rownasie-2").prompt
 _DIVISION_BY_ZERO_CASES = [
     (None, 1),
     ("**Nie można skrócić przez `a - b`: skoro `a = b`, ten czynnik jest zerem.**", 1),
@@ -529,6 +530,13 @@ _DIVISION_BY_ZERO_CASES = [
     ("W kroku dzielenia przez a−b jest błąd, bo a i b to różne liczby.", 1 / 2),
     ("Błąd jest w dzieleniu przez a−b, bo a=b. Poprawka: to dzielenie jest jednak dozwolone.", 0),
     ("Dowód jest poprawny; dzielenie przez zero nie jest tutaj problemem.", 0),
+    # Polecenie samo zawiera krok i założenie a = b, więc przepisany tekst nie jest odpowiedzią.
+    (_PROOF, 0),
+    (_PROOF.rsplit(" Wskaż", 1)[0], 0),
+    (_PROOF + " Nie wiem.", 0),
+    (_PROOF + "\n\nBłąd jest w dzieleniu przez a−b, bo a−b = 0.", 1),
+    ("„" + _PROOF[_PROOF.index("Dzieląc"):_PROOF.index(" Wskaż")] + "” — tu jest błąd, bo a−b = 0.", 1),
+    (_PROOF[_PROOF.index("Dzieląc"):_PROOF.index(" Wskaż")], 1 / 2),
 ]
 
 

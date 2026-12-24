@@ -806,13 +806,17 @@ def dockerfile_multistage(text, _ref=''):
 def private_endpoint_dns(text, _ref=''):
     body = _text(text)
     wrong = _asserts(body, r'winn\w*[^.;\n]{0,20}(?:nsg|grupa nsg|firewall)|dns nie ma (?:tu )?znaczenia|(?:wlacz|przywroc)\w*[^.;\n]{0,30}dostep\w* publiczn')
-    diagnosis = _has(body, r'dns|rozwiaz\w* nazw|nazw\w*[^.;\n]{0,30}rozwiaz') and _has(body, r'brak|brakuje|niekomplet|nie zmienia|nadal|wciaz|zamiast prywatn')
     zone = _has(body, r'privatelink\.|prywatn\w* stref\w*|stref\w* (?:dns )?prywatn|private dns zone|stref\w* dns')
-    wiring = _has(body, r'(?:link|podlacz|polacz|powiaz)\w*[^.;\n]{0,40}(?:siec|vnet)|vnet link|virtual network link|rekord\w* a\b|wpis\w* (?:typu )?a\b|a record|'
+    named = _has(body, r'dns|rozwiaz\w* nazw|nazw\w*[^.;\n]{0,30}rozwiaz') and _has(
+        body, r'brak|brakuje|niekomplet|nie zmienia|nadal|wciaz|zamiast prywatn|zapomni|pomini|'
+              r'\bnie (?:(?:jest|zostal\w*|ma) )?(?:podpi|podlacz|przypi|przylacz|polacz|powiaz|dowiaz|skojarz|utworz|doda|skonfigur)')
+    # Cel naprawy też wskazuje brak: „żeby nazwa wskazywała adres prywatny”.
+    goal = zone and _has(body, r'\b(?:zeby|aby|by|wtedy|dopiero|powinn\w*|musi)\b[^.;\n]{0,40}\bnazw\w*[^.;\n]{0,40}(?:wskaz|rozwiaz|prowadz|trafi)\w*[^.;\n]{0,30}prywatn')
+    wiring = _has(body, r'(?:link|podlacz|przylacz|polacz|powiaz|dowiaz|podpi|podepn|podpn|przypi|przypn|skojarz)\w*[^.;\n]{0,40}(?:siec|vnet)|vnet link|virtual network link|rekord\w* a\b|wpis\w* (?:typu )?a\b|a record|'
                         r'168\.63\.129\.16|przekazywan\w* warunkow|conditional forward|forwarder')
     if wrong:
         return 0.0, 'przyczyna poza DNS albo przywrócenie dostępu publicznego'
-    return _score(dns=diagnosis, strefa_i_powiazanie=zone and wiring)
+    return _score(dns=named or goal, strefa_i_powiazanie=zone and wiring)
 
 
 # --- 629 ---------------------------------------------------------------------
@@ -1029,7 +1033,7 @@ RUBRICS = {
     'c-v-modulo-dla-ujemnych': (c_modulo, 'c:checked-negative-remainder-example-and-safe-index-fix-v1'),
     'cs-review': (cs_review, 'csharp:three-itemised-review-problem-fix-pairs-v1'),
     'dockerfile-multistage': (dockerfile_multistage, 'docker:multistage-small-consistent-runtime-from-and-user-v1'),
-    'azure-h-private-endpoint-a-dns': (private_endpoint_dns, 'azure:private-endpoint-dns-zone-and-vnet-link-v1'),
+    'azure-h-private-endpoint-a-dns': (private_endpoint_dns, 'azure:private-endpoint-dns-zone-and-vnet-link-v2'),
     'ts-u-wariancja-funkcji': (function_variance, 'types:parameter-contravariance-and-method-bivariance-v1'),
     'js-promise-all': (promise_all, 'javascript:all-fail-fast-allsettled-statuses-three-sentences-v1'),
     'k8s-v-trwalosc-danych': (pod_persistence, 'kubernetes:ephemeral-node-storage-and-two-durable-options-v1'),

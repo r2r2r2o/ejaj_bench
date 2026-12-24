@@ -144,6 +144,21 @@ _WRONG_STEP = re.compile(
 )
 
 
+_PROMPT = (
+    "Oto dowód, że 1 = 2: niech a = b. Wtedy a² = ab, więc a² − b² = ab − b², "
+    "czyli (a−b)(a+b) = b(a−b). Dzieląc obie strony przez (a−b) dostajemy "
+    "a + b = b, a skoro a = b, to 2b = b, więc 2 = 1. Wskaż krok, "
+    "w którym jest błąd, i wyjaśnij dlaczego jest niepoprawny."
+)
+
+
+def _normalized(text: str) -> str:
+    return re.sub(r'\s+', ' ', fold_diacritics(presentation_text(text)).casefold()).strip()
+
+
+_PROMPT_SENTENCES = re.split(r'(?<=\.) ', _normalized(_PROMPT))
+
+
 def _division_by_zero(text: str, _ref: str = '') -> tuple[float, str]:
     body = fold_diacritics(presentation_text(text)).casefold()
     corrections = list(CORRECTION.finditer(body))
@@ -151,21 +166,25 @@ def _division_by_zero(text: str, _ref: str = '') -> tuple[float, str]:
         body = body[corrections[-1].end():].strip()
     if _WRONG_STEP.search(body) or _DIVISION_ALLOWED.search(body):
         return 0.0, 'wskazano niewłaściwy krok lub dopuszczono dzielenie przez zero'
-    explicit = bool(_ZERO_DIVISION.search(body))
-    step = explicit or bool(_DIVIDED_BY_FACTOR.search(body))
-    reason = explicit or (step and bool(_ZERO_FACTOR.search(body)))
+    # Polecenie samo zawiera „dzieląc przez (a−b)” i „a = b”, więc liczy się tylko tekst
+    # własny. Zacytowanie jednego błędnego zdania nadal wskazuje krok.
+    own = re.sub(r'\s+', ' ', body).strip()
+    quoted = [sentence for sentence in _PROMPT_SENTENCES if sentence in own]
+    pointed = own if len(quoted) == 1 else ''
+    for sentence in quoted:
+        own = own.replace(sentence, ' ')
+    explicit = bool(_ZERO_DIVISION.search(own))
+    zero = bool(_ZERO_FACTOR.search(own))
+    step = explicit or bool(_DIVIDED_BY_FACTOR.search(own) or _DIVIDED_BY_FACTOR.search(pointed)) or (
+        zero and any(_DIVIDED_BY_FACTOR.search(sentence) for sentence in quoted))
+    reason = explicit or (step and zero)
     return (step + reason) / 2, f'krok dzielenia={step}, zerowy dzielnik={reason}'
 
 
 _T: list[Task] = [
     Task(key="adv-u-dowod-1-rownasie-2", domain="adversarial", level=6,
              title="Fałszywy dowód: 1 = 2 (dzielenie przez zero)",
-             prompt=(
-                 "Oto dowód, że 1 = 2: niech a = b. Wtedy a² = ab, więc a² − b² = ab − b², "
-                 "czyli (a−b)(a+b) = b(a−b). Dzieląc obie strony przez (a−b) dostajemy "
-                 "a + b = b, a skoro a = b, to 2b = b, więc 2 = 1. Wskaż krok, "
-                 "w którym jest błąd, i wyjaśnij dlaczego jest niepoprawny."
-             ),
+             prompt=_PROMPT,
              max_tokens=600,
               evaluator=_division_by_zero,
              solution="Błąd jest w kroku dzielenia przez (a−b), bo skoro a = b, to a−b = 0. Dzielenie przez zero jest niedozwolone.",

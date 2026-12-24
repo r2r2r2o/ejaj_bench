@@ -1,9 +1,9 @@
 {
  "content_hash": "9950f08755bc0c7efd6f766b51a1ce709310fb20da63636991d54c218236bcf7",
  "format": 1,
- "rubric_hash": "f3b809aff7a7560e67eb604ae45156cabb6468bc089799f834f2755020cbb12f",
- "set_hash": "2acc31d527a04f6e540e6b7f78279129a07c56275b978e41b223884e22ccc4f6",
- "set_label": "ts-2acc31d527a0",
+ "rubric_hash": "78316a0b9ab30a9f3af3504857eec85b850b4a05fe4d4e0ffa8d1f8124be159f",
+ "set_hash": "6019d7e97a49c2f61c99c8b50aaea229bd29bc91a80efe225ad5049ce06d7dd1",
+ "set_label": "ts-6019d7e97a49",
  "task_count": 1786,
  "tasks": {
   "adv-b-kwadratowe-kolo": {
@@ -88,7 +88,7 @@
   },
   "adv-u-dowod-1-rownasie-2": {
    "content": "046a172d97100af558d683a48db8bb389f3b6fddb13034f0de40ffd0c20dcc10",
-   "rubric": "21d61f22665176353e7b901ee44d600d34219c2e9881cabe40e758eb119c1e5b"
+   "rubric": "9f4d4f0910390ef4ff10a11bba01c657a9f0a758ccfdc46e832bedc12f8496e9"
   },
   "adv-u-falszywy-cytatu": {
    "content": "a15e8795a6d233739c49f50ecb1fbaf5a8e684157f862e8a13304e4908afaae7",
@@ -612,7 +612,7 @@
   },
   "azure-h-private-endpoint-a-dns": {
    "content": "8f6df8548b42cd8562e584e9edb740774e54790cd12a0444aca917a9a91e1b77",
-   "rubric": "db5e06aab3399571a2789d88d1d19302294c2df4a37e27bdf7b2ddee2e9505c8"
+   "rubric": "8b53fc10490a30c5003e17e2bba18f9865734b83dc469ab702dc1b0e4c0b21b1"
   },
   "azure-h-prywatny-punkt": {
    "content": "8d8ecb55668391202925ddae8bddad5dec6e82b2c4695beb2431cd661f4fba65",
@@ -2068,7 +2068,7 @@
   },
   "fil-e-problem-indukcji": {
    "content": "7a41c01666e28f91142c751d734a50f2b55d50d33735b02f67b1cafcc22085d8",
-   "rubric": "3e1ef2bcc63514ce23942d493b22a910c70f16e451f173885f8dc188abf07afe"
+   "rubric": "5c0759430aecddb417fc2ae7157a5f09dfe4cf226da4ab0d7061f70175406c6e"
   },
   "fil-e-syllogizm": {
    "content": "836a7976dbfae7cefb6d6cd85d8eda8c8d8e60d115ea60df63ae1a1a61a379bc",

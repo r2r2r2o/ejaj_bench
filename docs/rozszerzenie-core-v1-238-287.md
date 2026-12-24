@@ -372,6 +372,7 @@ Próby trafiają do `tests/test_core_extension_238_287.py`. Wyniki w części �
 - **Kontrakt:** po 0,5 za wskazanie skrócenia przez `a−b` i wyjaśnienie, że ten czynnik jest zerem. „Błąd jest w dzieleniu przez zero” identyfikuje krok i jego wadę.
 - **Błąd:** poprawne „skrócić przez `a−b`” z wyjaśnieniem dostawało 0,5, a wskazanie przejścia do `a+b=b` z zerowym dzielnikiem dostało 0. Przypisanie błędu odejmowaniu oraz późniejsze stwierdzenie, że dzielenie jednak jest dozwolone, dostały po 1.
 - **Zmiana i dowód:** rubryka wiąże zerowy czynnik z krokiem dzielenia i odrzuca zły krok lub wycofanie odpowiedzi w jawnej poprawce. Przeszło 9 prób karty i 4 istniejące regresje w WSL. Qwen: 1 → 1.
+- **Poprawka (2026-12-24):** przepisane polecenie dostawało 1, bo samo zawiera „dzieląc przez (a−b)” i „a = b”. Liczy się teraz tylko tekst własny; zacytowanie jednego błędnego zdania nadal wskazuje krok (0,5). Dodano 6 prób.
 
 ### 285. `wiedza-u-doba-gwiazdowa` — sprawdzony
 

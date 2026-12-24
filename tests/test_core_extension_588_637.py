@@ -539,6 +539,13 @@ def probe(task, variant):
     ('azure-h-private-endpoint-a-dns', 'Trzeba z powrotem włączyć dostęp publiczny do konta Storage, bo private endpoint nie działa z aplikacjami w tej samej sieci.', 0),
     ('azure-h-private-endpoint-a-dns', 'strefa prywatna rozwiązuje nazwa nie ma wpisu przekierowanie', 0),
     ('azure-h-private-endpoint-a-dns', 'Utwórz prywatną strefę `privatelink.blob.core.windows.net` i podłącz ją do sieci wirtualnej.', 0.5),
+    # poprawne odpowiedzi, którym poprzednia wersja dawała 0 lub 0,5
+    ('azure-h-private-endpoint-a-dns', 'Trzeba podpiąć prywatną strefę DNS do sieci wirtualnej, żeby nazwa usługi wskazywała adres prywatny.', 1),
+    ('azure-h-private-endpoint-a-dns', 'Brakuje prywatnej strefy DNS. Należy ją utworzyć i podpiąć do sieci aplikacji.', 1),
+    ('azure-h-private-endpoint-a-dns', 'Nazwa usługi już wskazuje adres prywatny, więc strefa DNS podpięta do sieci jest w porządku.', 0.5),
+    ('azure-h-private-endpoint-a-dns', 'Nie podpięto prywatnej strefy DNS do sieci VNet.', 1),
+    ('azure-h-private-endpoint-a-dns', 'Trzeba dodać do strefy prywatnej rekord A, aby nazwa konta prowadziła do prywatnego adresu.', 1),
+    ('azure-h-private-endpoint-a-dns', 'Trzeba dodać regułę w firewallu, żeby nazwa wskazywała adres prywatny.', 0),
     ('ts-u-wariancja-funkcji', 'Bezpieczne zawsze — TypeScript ściśle sprawdza wszystkie funkcje i metody kontrawariantnie, więc nic nie może zawieść.', 0),
     ('ts-u-wariancja-funkcji', 'kontrawariancja typowo bezpieczne metod przechodzi strictfunctiontypes', 0),
     ('ts-u-wariancja-funkcji', 'Zawodzi przy metodach: TypeScript sprawdza je biwariantnie, więc metoda oczekująca Dog może dostać Cat.', 0.5),
