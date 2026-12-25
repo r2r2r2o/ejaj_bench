@@ -184,6 +184,7 @@ Próby: `tests/test_core_extension_1120_1194.py` oraz `core-extension-1120-1194.
 - **Kontrakt:** po ⅓ za dwa zdania dopełnieniowe, okolicznikowe czasu i związek przeciwstawny.
 - **Stary grader:** poprawne 1; 0,71; 1; 1; błędne 0,43; 0,29; 0,57; 0,14; 0,71; 0,71.
 - **Zmiana i dowód:** zdania można oznaczyć numerami; zły typ zeruje kryteria. Mistral: 0,86 → 1.
+- **Poprawka (2026-12-25):** nazwanie „czy” zaimkiem względnym ogranicza ocenę do 0,5. Mistral: 1 → 0,5.
 
 ### 1128. `csv-u-streaming-duzy-plik` — sprawdzony
 
@@ -382,6 +383,7 @@ Próby: `tests/test_core_extension_1120_1194.py` oraz `core-extension-1120-1194.
 - **Kontrakt:** zerowy wyznacznik, porównanie rzędów, układ sprzeczny albo z parametrem.
 - **Stary grader:** poprawne 1; 1; 1; 1; błędne 0,6; 0,4; 0,4; 0,8; 1; 0,6.
 - **Zmiana i dowód:** dotychczasowy grader; przesądzenie liczby rozwiązań albo zamienione warunki ograniczają ocenę do 0,5. Mistral: 1 → 1.
+- **Poprawka (2026-12-25):** nazwanie układu z nieskończenie wieloma rozwiązaniami „oznaczonym” ogranicza ocenę do 0,5. Mistral: 1 → 0,5.
 
 ### 1161. `rozum-h-ankieta-sumuje-sie-do-105` — sprawdzony
 
@@ -602,7 +604,7 @@ Zestaw 2 powstał po poprawkach z zestawu 1. Jego błędne odpowiedzi celowo uż
 
 - **Najważniejsze ograniczenie:** rubryki tekstowe rozpoznają pojęcia, a nie sens zdania. Płynna odpowiedź z właściwymi słowami i jedną fałszywą tezą może dostać 1: w zestawie 2 zdarzyło się to w 44 ze 134 przypadków, częściej niż w starych graderach (29). Lista `FALSE_CLAIMS` obejmuje tylko tezy już znane.
 - **Wcześniejsze partie** mierzono zestawami napisanymi przez autora graderów, więc ich wyniki dla błędnych odpowiedzi są prawdopodobnie zawyżone.
-- Odpowiedzi modelu przeczytano dopiero po poprawkach z obu zestawów. Za pierwszym razem 60 z 75 dostało 1. Osiem z piętnastu pozostałych było błędem gradera (1138, 1143, 1146, 1158, 1168, 1169, 1184, 1186), a jedna pełna ocena była niezasłużona (1178). Teraz pełną ocenę ma 67 z 75.
+- Odpowiedzi modelu przeczytano dopiero po poprawkach z obu zestawów. Za pierwszym razem 60 z 75 dostało 1. Osiem z piętnastu pozostałych było błędem gradera (1138, 1143, 1146, 1158, 1168, 1169, 1184, 1186), a jedna pełna ocena była niezasłużona (1178). Po tych poprawkach pełną ocenę miało 67 z 75, a po poprawkach z 2026-12-25 (1127, 1160) ma 65.
 
 ### Próba sędziego LLM
 
@@ -631,7 +633,7 @@ Sędzia `qwen4-35b-a3b-ultra` ocenił tekstowe odpowiedzi `mistral-5-nano` z par
 | Pełna ocena, a sędzia odrzuca | 10 | 6 | 2 | 2 |
 | Niepełna ocena, a sędzia przyjmuje | 18 | 13 | 3 | 2 |
 
-**Niesłusznie pełne oceny (gradery jeszcze niepoprawione):**
+**Niesłusznie pełne oceny (gradery pięciu kart poprawiono 2026-12-25; rezerwa czeka na wybór):**
 
 - `mac-h-uklad-liniowo-zalezny` (1160): układ z nieskończenie wieloma rozwiązaniami nazwany „oznaczonym”.
 - `pl-u-skladnia-zlozona` (1127): „czy” nazwane zaimkiem względnym.
@@ -639,6 +641,8 @@ Sędzia `qwen4-35b-a3b-ultra` ocenił tekstowe odpowiedzi `mistral-5-nano` z par
 - `azure-v-partycja-klucza` (1050): zapytania bez klucza partycjonowania mają trafiać głównie do jednego serwera, a trafiają do wszystkich.
 - `aws-u-lambda-cold-start` (1100): tworzenie ENI przy każdym zimnym starcie. Według dokumentacji AWS interfejs Hyperplane powstaje przy tworzeniu funkcji albo zmianie ustawień VPC.
 - `ts-h-satisfies` (rezerwa): `satisfies` z polami `number` i `string` ma zachować literały `3` i `'fast'`. TypeScript 5 (`tsc --strict`) wyprowadza `number` i `string`.
+
+**Poprawka pięciu graderów (2026-12-25):** każda z tych odpowiedzi dostaje teraz 0,5, a etykieta manifestu to `ts-78218eb8fe7e`. Autor sprawdzał poprawki własnymi zdaniami, fałszywymi i podobnymi prawdziwymi. W ostatniej rundzie nowych zdań, przed poprawkami, odrzucono 7 z 9 fałszywych i przyjęto 10 z 13 prawdziwych. Wszystkie zdania są teraz w testach, więc nie są niezależną kontrolą, a inne sformułowanie tej samej tezy nadal może przejść. Pełny pytest (`-m "not toolchain"`): 20 167 zaliczonych, 4 porażki, 120 pominiętych, 1 xfail. Porażki wynikały z obciążenia (`test_0334`, `test_0346`, `test_0932`: brak wolnego miejsca w piaskownicy; `test_2274`: przekroczony czas) i przeszły po ponowieniu.
 
 **Za surowe oceny:** wszystkie 13 dotyczą rezerw, które mają jeszcze stare gradery: `azure-h-koszt-bezczynny` (w obu przebiegach), `zagadka-swiece`, `csv-u-dialekt-niestandardowy`, `wniosk-u-dowody-rozkladowe`, `json-u-diff-patch`, `azure-rbac-vs-sas`, `pl-u-szyk`, `grpc-h-strumien-blokuje`, `ts-u-deep-readonly`, `linux-h-rozwiniecie-cudzyslow`, `c-v-printf-znak` i `docker-u-sekrety-w-obrazie`.
 

@@ -103,3 +103,55 @@ def test_claimed_word_count_must_match_the_example():
     answer = "Liczymy słowa oddzielone spacjami. Interpunkcja przy słowie nie tworzy nowego słowa; np. „Tak, odpowiedź!” to {} słowa."
     assert _score("instr-h-liczba-a-slowo", answer.format("dwa"))[0] == 1
     assert _score("instr-h-liczba-a-slowo", answer.format("trzy"))[0] < 1
+
+# Fałszywa teza w odpowiedzi, która poza nią jest poprawna; pierwszą z każdej karty napisał model.
+_CLAUSES = ("„Że przyjdzie” to zdanie dopełnieniowe zależne od „powiedział”, „gdy skończy pracę” okolicznikowe czasu zależne od „przyjdzie”, "
+            "a „czy zdąży” dopełnieniowe zależne od „nie wiedział”. „Ale” łączy zdania nadrzędne przeciwstawnie. {}")
+_SINGULAR = ("Cramer dzieli przez wyznacznik, a ten jest równy zero, więc wzoru nie wolno użyć. Porównaj rząd macierzy A z rzędem macierzy rozszerzonej. "
+             "Gdy są różne, układ jest sprzeczny i nie ma rozwiązań. Gdy są równe, rozwiązań jest nieskończenie wiele i zależą od parametru. {}")
+
+
+@pytest.mark.parametrize("key, frame, claim", [
+    ("pl-u-skladnia-zlozona", _CLAUSES, "Ostatnie zdanie wprowadza je zaimek względny **czy**."),
+    ("pl-u-skladnia-zlozona", _CLAUSES, "Słowo „czy” jest tu zaimkiem względnym."),
+    ("pl-u-skladnia-zlozona", _CLAUSES, "Zdanie „czy zdąży” zaczyna się od zaimka względnego."),
+    ("mac-h-uklad-liniowo-zalezny", _SINGULAR, "Przy równych rzędach **układ jest oznaczony**, z nieskończenie wieloma rozwiązaniami."),
+    ("mac-h-uklad-liniowo-zalezny", _SINGULAR, "Układ oznaczony ma nieskończenie wiele rozwiązań."),
+    ("mac-h-uklad-liniowo-zalezny", _SINGULAR, "Nieskończenie wiele rozwiązań – układ oznaczony."),
+    ("pl-u-skladnia-zlozona", _CLAUSES, "Zaimek względny „czy” wprowadza ostatnie zdanie."),
+    ("pl-u-skladnia-zlozona", _CLAUSES, "Wskaźnikiem zespolenia jest zaimek względny czy."),
+    ("mac-h-uklad-liniowo-zalezny", _SINGULAR, "Układ jest wtedy oznaczony i ma nieskończenie wiele rozwiązań."),
+    ("pl-u-skladnia-zlozona", _CLAUSES, "Zdanie „czy zdąży” wprowadza zaimek względny."),
+    ("pl-u-skladnia-zlozona", _CLAUSES, "Spójnikami są „że” i „gdy”, a „czy” to zaimek względny."),
+    ("mac-h-uklad-liniowo-zalezny", _SINGULAR, "Mówimy wtedy, że układ jest oznaczony (nieskończenie wiele rozwiązań)."),
+    ("mac-h-uklad-liniowo-zalezny", _SINGULAR, "Układ z nieskończenie wieloma rozwiązaniami nazywa się oznaczonym."),
+])
+def test_false_claim_costs_marks(key, frame, claim):
+    assert _score(key, frame.format(""))[0] == 1
+    score, detail = _score(key, frame.format(claim))
+    assert score == 0.5, detail
+
+
+@pytest.mark.parametrize("key, frame, claim", [
+    ("pl-u-skladnia-zlozona", _CLAUSES, "„Czy” to partykuła pytajna, a nie zaimek względny."),
+    ("pl-u-skladnia-zlozona", _CLAUSES, "Zdanie wprowadza partykuła, a nie zaimek względny „czy”."),
+    ("pl-u-skladnia-zlozona", _CLAUSES, "„Czy” nie jest zaimkiem względnym."),
+    ("pl-u-skladnia-zlozona", _CLAUSES, "Nie ma znaczenia, czy zdanie wprowadza spójnik, czy zaimek względny."),
+    ("pl-u-skladnia-zlozona", _CLAUSES, "Zdanie przyłącza zaimek względny czy spójnik, zależnie od typu."),
+    ("mac-h-uklad-liniowo-zalezny", _SINGULAR, "Przy równych rzędach układ jest nieoznaczony, z nieskończenie wieloma rozwiązaniami."),
+    ("mac-h-uklad-liniowo-zalezny", _SINGULAR, "Układ nie jest oznaczony, ma nieskończenie wiele rozwiązań."),
+    ("mac-h-uklad-liniowo-zalezny", _SINGULAR, "Układ oznaczony ma jedno rozwiązanie, a nieoznaczony nieskończenie wiele."),
+    ("mac-h-uklad-liniowo-zalezny", _SINGULAR, "Nieskończenie wiele rozwiązań: układ nieoznaczony. Jedno rozwiązanie: układ oznaczony."),
+    ("pl-u-skladnia-zlozona", _CLAUSES, "„Czy” pełni funkcję spójnika; zaimek względny to np. „który”."),
+    ("pl-u-skladnia-zlozona", _CLAUSES, "Wskaźnik zespolenia „czy” to partykuła. Zaimków względnych tu nie ma."),
+    ("mac-h-uklad-liniowo-zalezny", _SINGULAR, "Układ jest wtedy nieoznaczony i ma nieskończenie wiele rozwiązań."),
+    ("mac-h-uklad-liniowo-zalezny", _SINGULAR, "Układ byłby oznaczony tylko przy niezerowym wyznaczniku; tu rozwiązań jest nieskończenie wiele albo wcale."),
+    ("mac-h-uklad-liniowo-zalezny", _SINGULAR, "Taki układ nie może być oznaczony: ma nieskończenie wiele rozwiązań albo żadnego."),
+    ("pl-u-skladnia-zlozona", _CLAUSES, "„Czy” wprowadza pytanie zależne; nie jest to zaimek względny."),
+    ("pl-u-skladnia-zlozona", _CLAUSES, "Gdyby zamiast „czy” stało „który”, mielibyśmy zaimek względny."),
+    ("mac-h-uklad-liniowo-zalezny", _SINGULAR, "Układ z nieskończenie wieloma rozwiązaniami nazywa się nieoznaczonym, a z jednym – oznaczonym."),
+    ("mac-h-uklad-liniowo-zalezny", _SINGULAR, "Układ nie będzie oznaczony, bo ma nieskończenie wiele rozwiązań lub żadnego."),
+])
+def test_similar_true_statement_keeps_full_marks(key, frame, claim):
+    score, detail = _score(key, frame.format(claim))
+    assert score == 1, detail

@@ -158,6 +158,7 @@ Próby: `tests/test_core_extension_1045_1119.py`, `JSONdata/test_data/fixtures/c
 - **Kontrakt:** po ½ za gorącą partycję i dobór klucza (dwie z cech: liczność, równy rozkład, zgodność z zapytaniami).
 - **Stary grader:** poprawne 0,6; 0,6; 0,4; 0,8; błędne 0,2; 0,6; 0,2; 0,4; 0,4; 0,2.
 - **Zmiana i dowód:** zapytania międzypartycyjne nie są wymagane. Mistral: 1 → 1; odpowiedź mówi o MongoDB, bo polecenie nie nazywa usługi.
+- **Poprawka (2026-12-25):** teza, że zapytania bez klucza trafiają do jednego serwera, odbiera punkt za gorącą partycję: takie zapytania idą do wszystkich partycji. Mistral: 1 → 0,5.
 
 ### 1051. `kod-v-strefy-czasowe-dst` — sprawdzony
 
@@ -458,6 +459,7 @@ Próby: `tests/test_core_extension_1045_1119.py`, `JSONdata/test_data/fixtures/c
 - **Kontrakt:** po ¼ za każdy z podpunktów a–d.
 - **Stary grader:** poprawne 0,67; 0,67; 0,5; 0,5; błędne 0; 0,5; 0,33; 0; 0; 0.
 - **Zmiana i dowód:** nazwa ENI nie jest wymagana; w c) liczą się dwie dowolne trafne zmiany. Mistral: 0,83 → 1.
+- **Poprawka (2026-12-25):** teza, że każde nowe środowisko tworzy albo konfiguruje własny ENI, odbiera punkty a) i b). Opis dawnego działania i ENI tworzonego raz z funkcją nadal jest poprawny. Mistral: 1 → 0,5.
 
 ### 1101. `c-h-przeciek-o-jeden-bajt` — sprawdzony
 
@@ -566,6 +568,7 @@ Próby: `tests/test_core_extension_1045_1119.py`, `JSONdata/test_data/fixtures/c
 - **Kontrakt:** brak HTTP/2 na odcinku przez proxy i jego włączenie; 0/1.
 - **Stary grader:** poprawne 1; 1; 1; 1; błędne 0; 1; 0; 0; 0; 0.
 - **Zmiana i dowód:** ocena bez zmian; doszło odrzucenie listy haseł. Mistral: 1 → 1.
+- **Poprawka (2026-12-25):** schemat adresu inny niż `grpc://` i `grpcs://` (np. `grpcpss://`) ogranicza ocenę do 0,5. Mistral: 1 → 0,5.
 
 ### 1119. `java-interface-ksztalt` — sprawdzony
 
@@ -577,7 +580,7 @@ Próby: `tests/test_core_extension_1045_1119.py`, `JSONdata/test_data/fixtures/c
 
 Po napisaniu graderów powstało 150 poprawnych i 150 błędnych odpowiedzi w innym stylu. Pierwszy wynik, przed poprawkami: 119 ze 150 poprawnych dostało 1, a wszystkie 150 błędnych odrzucono. Stare gradery dały temu zestawowi 46 i 141, a próbom autora 67 ze 150 i 261 z 300. Braki poprawiono, a zestaw dołączono do testów, więc nie jest już niezależną kontrolą. Oba zestawy napisał autor graderów.
 
-Odpowiedzi Mistrala przeczytano dopiero po poprawkach. Za pierwszym razem 65 z 75 dostało 1. Osiem z dziesięciu pozostałych było błędem gradera (1047, 1072, 1073, 1085, 1098, 1109, 1111, 1117), a jedna pełna ocena była niezasłużona (1076); poprawiono je. Teraz pełną ocenę ma 72 z 75. Trzy odpowiedzi (1076, 1077, 1115) są błędne albo niepełne.
+Odpowiedzi Mistrala przeczytano dopiero po poprawkach. Za pierwszym razem 65 z 75 dostało 1. Osiem z dziesięciu pozostałych było błędem gradera (1047, 1072, 1073, 1085, 1098, 1109, 1111, 1117), a jedna pełna ocena była niezasłużona (1076); poprawiono je. Po tych poprawkach pełną ocenę miało 72 z 75, a po poprawkach z 2026-12-25 ma 69. Sześć odpowiedzi (1050, 1076, 1077, 1100, 1115, 1118) jest błędnych albo niepełnych.
 
 Karta 1109 nie prosi o program, więc przyjęty jest też fragment Kotlina bez `fun main`.
 
@@ -588,7 +591,7 @@ Karta 1109 nie prosi o program, więc przyjęty jest też fragment Kotlina bez `
 - Polecenia `az`, `aws`, `git blame` i `kill` są sprawdzane jako tekst, bez uruchamiania. Typów TypeScript nie kompilowano.
 - Zadanie 1047 miało jako wzorzec listę haseł; dostało pełną odpowiedź wzorcową. Polecenie się nie zmieniło.
 
-**Druga opinia (sędzia Qwen):** trzy karty tej partii mają niesłusznie pełną ocenę: `grpc-pulapka-http1` (1118), `azure-v-partycja-klucza` (1050) i `aws-u-lambda-cold-start` (1100). Szczegóły w [dokumencie 1120–1194](rozszerzenie-core-v1-1120-1194.md#sędzia-qwen-na-odpowiedziach-modelu).
+**Druga opinia (sędzia Qwen):** trzy karty tej partii miały niesłusznie pełną ocenę, poprawioną 2026-12-25: `grpc-pulapka-http1` (1118), `azure-v-partycja-klucza` (1050) i `aws-u-lambda-cold-start` (1100). Szczegóły w [dokumencie 1120–1194](rozszerzenie-core-v1-1120-1194.md#sędzia-qwen-na-odpowiedziach-modelu).
 
 ## Sprawdzenia zbiorcze
 

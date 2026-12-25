@@ -32,13 +32,22 @@ def _inherited_access(text, _ref=''):
     return _score(dziedziczenie=down, co_odbiera_dostep=block)
 
 
+def _one_shard_without_key(body):
+    """Zapytanie bez klucza trafia do wszystkich partycji, więc nie tłumaczy przeciążenia jednej."""
+    return any(
+        _has(sentence, r'zapytan|\bfiltr|odczyt') and not _has(sentence, r'kolekcj|\bmit\b|nieprawd') and _asserts(
+            sentence, r'\b(?:bez|brak\w*|nie (?:zawier|uzywa|maj|podaj|wskaz)\w*) (?:\w+ ){0,2}klucz\w*(?:(?!(?:do|na|po|we?) wszystk|wszystk\w* (?:\w+ )?(?:shard|serwer|partycj|wez|maszyn)|kazd|rozs[yl]|, a |\bnie\b|\bz klucz)[^.;\n]){0,80}?'
+                      r'\b(?:trafi|odpyt|skier|kier|id[az]|obciaz|uderz|laduj|czyta|obslug)\w*(?: \w+){0,3} (?:jed(?:n|en)\w*|pojedyncz\w*|t\w+ sam\w*) (?:\w+ )?(?:shard|serwer|partycj|wez[el]|maszyn)')
+        for sentence in _sentences(body))
+
+
 def hot_partition(text, _ref=''):
     body = _concepts(text)
     cause = _has(body, r'gorac|\bhot\b|t[aey] sam\w* wartos|jedn\w* wartos|dominuj|nierownomiern|niskiej kardynaln|(?:wiekszosc|caly|prawie wszystk|\bruch|zadan|dokument)\w*[^.;\n]{0,60}(?:\bjedn|t[ey]j sam|tym sam)')
     key = _count(body, r'kardynaln|licznos|(?:duzo|wiele|wielu) (?:\w+ )?(?:rozn|wartos)|unikaln', r'rowno|rozprasz|rozlo[zk]|rozklad',
                  r'zapytan|\bfiltr|\bwhere\b|syntety|sufiks|\bhash|zlozon') >= 2
     key &= not _asserts(body, r'klucz moze byc dowolny|najlepszy klucz to data')
-    return _score(goraca_partycja=cause, dobor_klucza=key)
+    return _score(goraca_partycja=cause and not _one_shard_without_key(body), dobor_klucza=key)
 
 
 def account_split(text, _ref=''):
@@ -115,14 +124,28 @@ def recovery_drill(text, _ref=''):
     return _score(probne_odtworzenie=drill, rozjazdy=gaps)
 
 
+def _interface_per_start(body):
+    """Interfejs sieciowy powstaje przy tworzeniu funkcji albo zmianie ustawień VPC. Opis dawnego działania jest poprawny."""
+    return any(
+        _has(sentence, r'\beni\b|interfejs\w* sieci')
+        and _has(sentence, r'tworz|powsta|przydziel|przydzial|konfigur|(?:now|wlasn|osobn)\w* (?:eni\b|interfejs)')
+        and _has(sentence, r'zimn|\bcold\b|(?:kazd|now)\w* (?:\w+ ){0,2}(?:srodowisk|instancj|kontener|start)')
+        and not _has(sentence, r'histor|dawn|kiedys|niegdys|wczesniej|starsz|\b(?:przed|do)\b[^.;\n]{0,20}20\d\d|\bbyl\w*|tworzono|(?:tworz|konfigur|przydziel|powsta)\w*[aiy]l[aoy]?\b|'
+                               r'istniej|gotow|wspoln(?:y|ego|ym)\b|wspoldzielon|juz nie|\bmit\b|nieprawd|zamiast|usun|wyelimin|\bbez (?:tworz|konfigur)|'
+                               r'\bnie (?:(?:\w+ ){0,3}(?:u?tworz|powsta|konfigur|przydziel)|(?:przy|dla|w|z)\b)|'
+                               r'nie (?:wymaga|potrzebuj)|(?:przy|podczas) (?:u?tworzeni|wdrozeni|zmian|aktualizacj)\w* (?:\w+ )?(?:funkcji|ustawien|konfiguracji|vpc)')
+        for sentence in _sentences(body))
+
+
 def lambda_cold_start(text, _ref=''):
     body = _concepts(text)
+    myth = _interface_per_start(body)
     why = _has(body, r'zimn|cold') and _has(body, r'inicjaliz|\btworz|uruch|\bladuj|polaczen|\beni\b|interfejs\w* sieci|\btls\b|runtime')
     each = _has(body, r'(?:powtarz|od zera|od nowa|ponown|jeszcze raz|osobn|wlasn|now\w* polaczen|inicjaliz)') and _has(body, r'(?:kazd|now|zimn)\w* (?:\w+ ){0,2}(?:srodowisk|instancj|kontener)|\bb\)')
     each &= not _asserts(body, r'wspoldziela stan|baza zasypia')
     fixes = _count(body, r'provisioned|ciepl\w* srodowisk|podgrzew|rozgrzew|warm', r'rds proxy|pul\w* (?:\w+ )?polacz', r'poza (?:\w+ )?handler|zakres\w* globaln|globaln\w*', r'mniejsz\w* (?:\w+ )?(?:pakiet|paczk)|zaleznosc', r'snapstart', r'poza vpc|bez vpc') >= 2
     memory = _adjacent(body, r'pamiec|\bmb\b|\bram\b|megabajt', r'\bv?cpu|procesor|moc\w* oblicz')
-    return _score(mechanizm=why, kazde_nowe_srodowisko=each, dwie_zmiany=fixes, pamiec_a_cpu=memory)
+    return _score(mechanizm=why and not myth, kazde_nowe_srodowisko=each and not myth, dwie_zmiany=fixes, pamiec_a_cpu=memory)
 
 
 def _regional_quota(text, _ref=''):
@@ -551,10 +574,17 @@ def default_pipe_status(previous):
     return evaluate
 
 
-def sentence_required(previous):
-    """Dotychczasowa rubryka, ale lista samych haseł nie jest odpowiedzią."""
+def http2_through_proxy(previous):
+    """Dotychczasowa rubryka; lista samych haseł nie jest odpowiedzią, a nginx zna tylko `grpc://` i `grpcs://`."""
     def evaluate(text, reference=''):
-        return previous(text, reference) if _concepts(text) else (0.0, 'lista haseł bez wyjaśnienia')
+        body = _concepts(text)
+        if not body:
+            return 0.0, 'lista haseł bez wyjaśnienia'
+        score, detail = previous(text, reference)
+        body = re.sub(r'\bnie (?:istnieje|ma) schemat\w* \S+', '', body)
+        if _asserts(body, r'\bgrpc(?!s?://)[a-z0-9]+://(?![^.;\n]{0,15}\bnie istniej)'):
+            return min(score, 0.5), f'{detail}; nieistniejący schemat adresu'
+        return score, detail
     return evaluate
 
 
@@ -730,7 +760,7 @@ planner_choice = main_explanations.postgres_history_guard(_planner_choice, 'cast
 
 RUBRICS = {
     'gcp-v-iam-dziedziczenie': (inherited_access, 'gcp:inherited-roles-and-denial-v1'),
-    'azure-v-partycja-klucza': (hot_partition, 'azure:hot-partition-and-key-choice-v1'),
+    'azure-v-partycja-klucza': (hot_partition, 'azure:hot-partition-and-key-choice-v2'),
     'aws-u-multiaccount-strategia': (account_split, 'aws:accounts-network-access-billing-v1'),
     'gcp-u-multi-tenant': (tenant_isolation, 'gcp:tenant-model-and-apparent-isolation-v1'),
     'azure-blob-upload': (connection_string_login, 'azure:upload-command-with-connection-string-v1'),
@@ -740,7 +770,7 @@ RUBRICS = {
     'aws-lambda-limit': (slow_request, 'aws:two-architectures-and-synchronous-choice-v1'),
     'gcp-h-rola-podstawowa': (editor_role, 'gcp:broad-editor-iam-source-and-narrow-roles-v1'),
     'azure-u-odtwarzanie-po-awarii': (recovery_drill, 'azure:measured-restore-and-gaps-v1'),
-    'aws-u-lambda-cold-start': (lambda_cold_start, 'aws:cold-start-four-answers-v1'),
+    'aws-u-lambda-cold-start': (lambda_cold_start, 'aws:cold-start-four-answers-v2'),
     'gcp-v-limity-kwoty': (regional_quota, 'gcp:regional-quota-source-and-safe-raise-v1'),
     'azure-h-rola-a-zakres': (additive_roles, 'azure:additive-roles-scope-and-diagnosis-v1'),
     'aws-cli-cloudwatch': (counted_by_endpoint, 'aws:logs-insights-count-forms-v1'),
@@ -787,7 +817,7 @@ RUBRICS = {
     'postgres-v-read-committed-i-niepowtarzalny-odczyt': (statement_snapshot, 'postgres:statement-snapshot-and-stable-sum-v1'),
     'grpc-h-deadline-rozpycha-sie': (lost_time, 'grpc:two-time-losses-and-separation-v1'),
     'postgres-h-indeks-nieuzywany': (planner_choice, 'postgres:three-reasons-for-seq-scan-v1'),
-    'grpc-pulapka-http1': (sentence_required, 'grpc:http2-proxy-sentence-required-v1'),
+    'grpc-pulapka-http1': (http2_through_proxy, 'grpc:http2-proxy-sentence-required-v2'),
 }
 # Rubryki, które opakowują dotychczasowy grader zamiast go zastąpić.
 _WRAPPERS = {'aws-cli-cloudwatch', 'azure-blob-upload', 'grpc-pulapka-http1', 'linux-edge-exit-code'}

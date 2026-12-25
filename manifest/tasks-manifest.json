@@ -1,9 +1,9 @@
 {
  "content_hash": "14569e5c66ce2cef96e1066406ab0699f9c436a255098e6c5089bd6bac02b20a",
  "format": 1,
- "rubric_hash": "b865cd6725c813f0e98ea0be0ad0088c4c72ef7e9a40e2064c0c162cdfdaa496",
- "set_hash": "807268475bc28cc1ec75ed20ca623ce4189b8b02124c5e16c6d6ab1afaeab571",
- "set_label": "ts-807268475bc2",
+ "rubric_hash": "9603d3567ede6bd2ff64cce7e01c91bed604fb15f84000d1c7f41c355d977399",
+ "set_hash": "78218eb8fe7e2f1aa963751095c198d79d7f22afbcb4da4569d6406f958c31d2",
+ "set_label": "ts-78218eb8fe7e",
  "task_count": 1786,
  "tasks": {
   "adv-b-kwadratowe-kolo": {
@@ -556,7 +556,7 @@
   },
   "aws-u-lambda-cold-start": {
    "content": "fcd536565fe48febc55f7f91c8bf199f97e3b1ce47672a57500de3b81f4f060a",
-   "rubric": "8f81587630684c6567932955b2456bba1fa076f7c6638161b6733217b0541504"
+   "rubric": "1e95e633510879be1a8dabda6c4f847b626cebdfd5cecebb6f19abdcbcf9f2b2"
   },
   "aws-u-multiaccount-strategia": {
    "content": "c8372812b345056db9bcc602268931dd89dfa004b194bc8a04d401995b8e70ae",
@@ -664,7 +664,7 @@
   },
   "azure-v-partycja-klucza": {
    "content": "49b99d8a9ad7176ea3f0b4c43d1992b7a83664e289394a70f487e63c5222140e",
-   "rubric": "9ccd3985047a3d3d51c057b1d63d5e9a24f663a6b1ba315e6947fd148673bd00"
+   "rubric": "58eee1a826ca40b99de1b32979aabb7bb472100c5d130d65b5291729d6ddbf86"
   },
   "azure-v-ponowienia-burza": {
    "content": "37c214af929ac7ffe5b29eb7fd5b2bee66db46a9620da7aae365e6a8c56ab015",
@@ -2524,7 +2524,7 @@
   },
   "grpc-pulapka-http1": {
    "content": "79a3d93eace7b03173dee71e0d6881cc816a15aafc9900fc7eb0c179576d3d7c",
-   "rubric": "efbc23c0e5f02604e10f9b7a6317328c2ac40520f73ebbd2a299063f796e1c8f"
+   "rubric": "f783ecfa82c64dac07215e1b9b964f7c1459b3dfe7a426fbc42deb6c00a4c714"
   },
   "grpc-rodzaje-wywolan": {
    "content": "722f9a43afd3bc686c64460d96bc8e23b6f3ca6e7ef6d45b9c1c6c1423cc867c",
@@ -3792,7 +3792,7 @@
   },
   "mac-h-uklad-liniowo-zalezny": {
    "content": "03e96b7106d319d0ec309e85bfcd216003f015b95b6748b391cc10c71c8d6612",
-   "rubric": "2c546feb2c69748b693d7e73e45b661ed6e76578e5269f3e8e7b082ca2899170"
+   "rubric": "1656f6054d3bbde24dd19d775b21c6254a178a4dd77c861d66c4a5202c0413e9"
   },
   "mac-h-wyznacznik-sumy-nie-jest-suma": {
    "content": "7ed7ca703e93d942b7d934dc56ab6aff587f4413d6b00396620e5c3c27720d3f",
@@ -4776,7 +4776,7 @@
   },
   "pl-u-skladnia-zlozona": {
    "content": "384ae37109f4d8d9cd190f5ae805546221cfe7d6f3511e391c9fad746ec98af2",
-   "rubric": "27b1e91a2949ef87c173bebad9e717ef33d5eb914d32b87eaa5dd87db8e8bf55"
+   "rubric": "c6038a623dc9918c04d72cccccd4ef93ed013a293330275056842a9731e8bc9e"
   },
   "pl-u-stylistyka-urzędowa": {
    "content": "d665c4d18d19a9a96cf52f8d7bc86cb3f72f7b8d30a3be87a4f3f896b3a25f58",

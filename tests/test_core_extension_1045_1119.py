@@ -187,3 +187,75 @@ def test_shared_list_without_a_comment_gets_half():
     program = _CASES["kt-pulapka-listof-var"]["poprawne"][0]
     without = "\n".join(line for line in program.splitlines() if "//" not in line)
     assert _score("kt-pulapka-listof-var", without)[0] == 0.5
+
+# Fałszywa teza w odpowiedzi, która poza nią jest poprawna; pierwszą z każdej karty napisał model.
+_HOT = "Prawie cały ruch dotyczy jednej wartości klucza, więc powstaje gorąca partycja. {} Klucz powinien mieć wysoką kardynalność i równy rozkład."
+_COLD = ("a) To zimny start: uruchomienie środowiska, inicjalizacja kodu i połączenie z RDS. {}\nb) Każde nowe środowisko powtarza inicjalizację.\n"
+         "c) Provisioned Concurrency i RDS Proxy.\nd) Więcej pamięci to więcej CPU.")
+_PROXY = "gRPC wymaga HTTP/2, a nginx przekazuje żądania po HTTP/1.1. Włącz HTTP/2 i użyj `grpc_pass`. {}"
+
+
+@pytest.mark.parametrize("key, frame, claim", [
+    ("azure-v-partycja-klucza", _HOT, "Filtry nie zawierają klucza partycjonowania albo trafiają w jedną wartość, powodując odpytywanie głównie jednego shard’a."),
+    ("azure-v-partycja-klucza", _HOT, "Zapytania bez klucza trafiają do jednego serwera."),
+    ("azure-v-partycja-klucza", _HOT, "Bez klucza partycjonowania w filtrze zapytanie jest kierowane zawsze do tej samej partycji."),
+    ("aws-u-lambda-cold-start", _COLD, "Każde nowe środowisko wykonawcze powtarza inicjalizację, w tym konfigurację ENI i sieci VPC."),
+    ("aws-u-lambda-cold-start", _COLD, "Przy każdym zimnym starcie Lambda tworzy interfejs sieciowy w VPC."),
+    ("aws-u-lambda-cold-start", _COLD, "Każda nowa instancja dostaje własny ENI."),
+    ("grpc-pulapka-http1", _PROXY, "Dla backendu z TLS: `grpcpss://`."),
+    ("grpc-pulapka-http1", _PROXY, "Przy TLS wpisz `grpc_pass grpctls://api:443;`."),
+    ("azure-v-partycja-klucza", _HOT, "Jeśli zapytania nie używają klucza, wszystkie lądują na jednym węźle."),
+    ("azure-v-partycja-klucza", _HOT, "Odczyty bez klucza partycjonowania obciążają głównie jeden serwer."),
+    ("aws-u-lambda-cold-start", _COLD, "W VPC zimny start obejmuje też utworzenie ENI."),
+    ("aws-u-lambda-cold-start", _COLD, "Nowy kontener wymaga przydzielenia interfejsu sieciowego."),
+    ("grpc-pulapka-http1", _PROXY, "Dla TLS użyj grpcs2://host."),
+    ("azure-v-partycja-klucza", _HOT, "Gdy w filtrze brakuje klucza, całe zapytanie obsługuje jeden shard."),
+    ("azure-v-partycja-klucza", _HOT, "Zapytania bez podanego klucza są kierowane na pojedynczy serwer."),
+    ("aws-u-lambda-cold-start", _COLD, "Nowe środowisko musi najpierw utworzyć ENI w podsieci."),
+    ("aws-u-lambda-cold-start", _COLD, "Zimne środowisko konfiguruje interfejs sieciowy i pobiera adres IP."),
+    ("grpc-pulapka-http1", _PROXY, "Backend z szyfrowaniem: grpc_pass grpctls://10.0.0.5:443"),
+])
+def test_false_claim_costs_marks(key, frame, claim):
+    assert _score(key, frame.format(""))[0] == 1
+    score, detail = _score(key, frame.format(claim))
+    assert score == 0.5, detail
+
+
+@pytest.mark.parametrize("key, frame, claim", [
+    ("azure-v-partycja-klucza", _HOT, "Zapytania bez klucza trafiają do wszystkich partycji, a zapytania z kluczem do jednej partycji."),
+    ("azure-v-partycja-klucza", _HOT, "Zapytania z kluczem trafiają do jednej partycji, a bez klucza odpytują wszystkie serwery."),
+    ("azure-v-partycja-klucza", _HOT, "Gdy filtry nie zawierają klucza partycjonowania, router nie może skierować zapytania do jednej partycji i pyta każdą."),
+    ("azure-v-partycja-klucza", _HOT, "Dokumenty bez klucza partycjonowania trafiają do jednej partycji."),
+    ("azure-v-partycja-klucza", _HOT, "To mit, że zapytania bez klucza trafiają do jednego serwera."),
+    ("aws-u-lambda-cold-start", _COLD, "Dawniej przy każdym zimnym starcie Lambda tworzyła ENI."),
+    ("aws-u-lambda-cold-start", _COLD, "Do 2019 roku każde nowe środowisko dostawało własny ENI."),
+    ("aws-u-lambda-cold-start", _COLD, "ENI powstaje przy tworzeniu funkcji, a nie przy każdym zimnym starcie."),
+    ("aws-u-lambda-cold-start", _COLD, "Interfejs sieciowy nie jest już tworzony dla każdego nowego środowiska."),
+    ("aws-u-lambda-cold-start", _COLD, "Nowe środowisko podłącza się do istniejącego ENI, utworzonego razem z funkcją."),
+    ("grpc-pulapka-http1", _PROXY, "Dla backendu z TLS: `grpc_pass grpcs://api:443;`, a bez TLS `grpc://api:50051`."),
+    ("grpc-pulapka-http1", _PROXY, "gRPC-Web przez `https://api` to osobny przypadek."),
+    ("azure-v-partycja-klucza", _HOT, "Zapytanie bez klucza to fan-out: idzie do wszystkich dwudziestu partycji i jest drogie."),
+    ("azure-v-partycja-klucza", _HOT, "Bez klucza w filtrze zapytanie odpytuje każdą partycję, a nie jeden serwer."),
+    ("azure-v-partycja-klucza", _HOT, "Zapytania bez klucza rozchodzą się po wszystkich serwerach, więc nie one duszą jeden serwer."),
+    ("azure-v-partycja-klucza", _HOT, "Unikaj zapytań bez klucza partycjonowania. Filtr z kluczem trafia do jednej partycji."),
+    ("aws-u-lambda-cold-start", _COLD, "Historycznie ENI (interfejs sieciowy w VPC) był tworzony przy każdym zimnym środowisku."),
+    ("aws-u-lambda-cold-start", _COLD, "Dzięki Hyperplane zimny start nie obejmuje już tworzenia ENI."),
+    ("aws-u-lambda-cold-start", _COLD, "ENI jest współdzielony: powstaje raz, przy konfiguracji VPC."),
+    ("aws-u-lambda-cold-start", _COLD, "Od 2019 r. ENI powstaje podczas tworzenia funkcji, dlatego zimny start w VPC jest krótszy."),
+    ("aws-u-lambda-cold-start", _COLD, "Zimny start w VPC nie wymaga nowego ENI."),
+    ("aws-u-lambda-cold-start", _COLD, "Każde nowe środowisko korzysta ze wspólnego ENI utworzonego wcześniej."),
+    ("grpc-pulapka-http1", _PROXY, "Nie istnieje schemat grpcss://, poprawny to grpcs://."),
+    ("grpc-pulapka-http1", _PROXY, "Użyj grpc_pass grpc://backend;"),
+    ("azure-v-partycja-klucza", _HOT, "Zapytania bez klucza partycjonowania czytają każdą partycję po kolei."),
+    ("azure-v-partycja-klucza", _HOT, "Jeśli zapytania nie zawierają klucza, koszt rośnie, bo pytane są wszystkie partycje, nawet gdy dane leżą na jednym serwerze."),
+    ("azure-v-partycja-klucza", _HOT, "Odczyt bez klucza rozsyłany jest do 20 partycji, a odczyt punktowy trafia do jednej partycji."),
+    ("aws-u-lambda-cold-start", _COLD, "Zimny start nie tworzy ENI, bo Lambda używa wspólnego interfejsu Hyperplane."),
+    ("aws-u-lambda-cold-start", _COLD, "Konfiguracja VPC dodaje ENI raz dla funkcji; kolejne zimne starty używają tego samego interfejsu."),
+    ("aws-u-lambda-cold-start", _COLD, "Przed zmianą AWS z 2019 roku nowe środowisko czekało na utworzenie ENI."),
+    ("aws-u-lambda-cold-start", _COLD, "W starym modelu każde nowe środowisko tworzyło ENI, dziś robi to raz usługa."),
+    ("grpc-pulapka-http1", _PROXY, "Schemat grpcs:// oznacza TLS, a grpc:// ruch bez szyfrowania."),
+    ("grpc-pulapka-http1", _PROXY, "Nie używaj http:// w grpc_pass."),
+])
+def test_similar_true_statement_keeps_full_marks(key, frame, claim):
+    score, detail = _score(key, frame.format(claim))
+    assert score == 1, detail
