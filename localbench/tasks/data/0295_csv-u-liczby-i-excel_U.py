@@ -50,9 +50,9 @@ _T: list[Task] = [
                  'b) Excel trzyma liczby w double: dokładnie 15 cyfr znaczących, powyżej '
                  'tego zaokrągla. Identyfikatory 16-cyfrowe tracą cyfry na końcu i mogą '
                  'przejść w notację naukową (1,23E+15).\n'
-                 'c) Naprawy: (1) poprzedzić apostrofem / zaimportować kolumnę jako tekst, '
-                 '(2) użyć kreatora importu (Power Query / Dane zewnętrzne) i ustawić typ '
-                 'kolumny ręcznie, zamiast otwierać plik dwuklikiem.'
+                 'c) Naprawy: (1) zamiast otwierać plik dwuklikiem, wczytać go kreatorem importu '
+                 '(Power Query) z `id` jako tekst i polskimi ustawieniami dla `kwota`, '
+                 '(2) eksportować do XLSX z `id` w komórkach tekstowych i kwotą jako liczbą.'
              ),
              expect="""Excel gubi precyzję powyżej 15 cyfr; naprawy: tekst/apostrof + kreator importu.
 

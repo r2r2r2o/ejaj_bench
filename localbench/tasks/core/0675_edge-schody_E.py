@@ -41,7 +41,7 @@ def _stairs(text: str) -> tuple[float, str]:
 _T: list[Task] = [
     Task(key="edge-schody", domain="logika", level=2, lang="pl", tags=["edge"],
          title="Pułapka: schody",
-         prompt=("Wchodzisz na 4. piętro. Ile kondygnacji pokonujesz, jeśli parter to poziom 0? "
+         prompt=("Wchodzisz z parteru (poziom 0) na 4. piętro. O ile kondygnacji wyżej się znajdziesz? "
                  "Format: `Kondygnacje: <liczba>`."),
          max_tokens=250,
          evaluator=lambda t, _=(""): _stairs(t),

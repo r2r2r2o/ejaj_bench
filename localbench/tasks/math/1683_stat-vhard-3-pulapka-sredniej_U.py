@@ -28,9 +28,9 @@ from localbench.static_eval import must_have
 _T: list[Task] = [
     Task(key="stat-vhard-3-pulapka-sredniej", domain="statystyka", level=6,
              title="Statystyka: ten sam zbiór, dwie sprzeczne średnie (ekstremalne)",
-             prompt=("Firma podaje: „nasz klient wydaje średnio 120 zł”. Analityk liczy na tych "
-                     "samych danych sprzedażowych z kwartału średnią 45 zł; populacja to klienci "
-                     "z co najmniej jednym zakupem. Obie liczby są poprawne przy różnych założeniach. "
+             prompt=("Firma podaje: „nasz klient wydaje średnio 120 zł”. Analityk dzieli "
+                     "tę samą łączną kwotę sprzedaży z tego samego kwartału i dostaje 45 zł. Wielu klientów "
+                     "kupiło więcej niż raz. Obie liczby są poprawnie policzone. "
                      "Wyjaśnij, jak to możliwe, i podaj, która liczba jest właściwa do pytania "
                      "„ile średnio wydaje jeden klient”."),
              max_tokens=600,

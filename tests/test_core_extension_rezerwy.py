@@ -19,11 +19,14 @@ _CASES = _cases()
 # Zestawy kontrolne pisał osobny agent z samych poleceń i wzorców, bez wglądu w gradery.
 # Dołączono je po zmierzeniu wyniku i poprawkach. Obejmują też kartę 1157, która dostała nowe polecenie.
 _CONTROL, _CONTROL_2 = _cases("-kontrola"), _cases("-kontrola2")
+# Trzeci zestaw obejmuje też karty partii 1120–1194 z doprecyzowanym poleceniem.
+_CONTROL_3 = _cases("-kontrola3")
 
 
 def test_every_task_has_probes():
     assert set(_CASES) == set(RUBRICS)
     assert set(_CONTROL) == set(_CONTROL_2) == set(RUBRICS) | {"pl-h-aspekt"}
+    assert set(_CONTROL) < set(_CONTROL_3)
     assert set(FALSE_CLAIMS) <= set(RUBRICS)
 
 
@@ -38,7 +41,7 @@ def test_reference_and_prompt(key):
 
 @pytest.mark.parametrize("key, correct, answer", [
     pytest.param(key, group == "poprawne", answer, id=f"{name}-{key}-{group}-{index}")
-    for name, cases in (("autor", _CASES), ("kontrola", _CONTROL), ("kontrola2", _CONTROL_2))
+    for name, cases in (("autor", _CASES), ("kontrola", _CONTROL), ("kontrola2", _CONTROL_2), ("kontrola3", _CONTROL_3))
     for key, groups in cases.items()
     for group, answers in groups.items()
     for index, answer in enumerate(answers, 1)

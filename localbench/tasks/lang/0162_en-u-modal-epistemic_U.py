@@ -34,8 +34,8 @@ _T: list[Task] = [
                  "open.” (3) „You ___ be tired.” (w każde luki wstaw „must”)\n"
                  "a) Zaklasyfikuj każde odczytanie, używając standardowego dwudzielnego "
                  "podziału w semantyce modalności.\n"
-                 "b) Jedno z nich ma dwa możliwe odczytania — które i dlaczego?\n"
-                 "c) Jak angielski wyraża przeszłość zdania (1)?\n"
+                 "b) Zdanie (3) ma dwa możliwe odczytania. Jakie i dlaczego?\n"
+                 "c) Zdanie (1) mówi o przeszłości. Która część konstrukcji ją wyraża?\n"
                  "d) Dlaczego „You must have must left” jest niegramatyczne?"
              ),
              max_tokens=800,

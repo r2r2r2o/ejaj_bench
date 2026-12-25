@@ -33642,7 +33642,7 @@
       "discrimination_a": 0.0,
       "domain": "logika",
       "execution_requirement": "none",
-      "expected_sha256": "d2de03ca2113212c",
+      "expected_sha256": "5c5ae49436bb9407",
       "forbidden_in_prompt_sha256": "e3b0c44298fc1c14",
       "interface_version": "task-spec-v3",
       "key": "logika-planowanie",

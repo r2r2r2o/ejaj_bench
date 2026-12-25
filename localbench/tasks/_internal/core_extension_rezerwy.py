@@ -52,6 +52,9 @@ def deep_readonly(text, _ref=''):
     flat = _has(code, r'\bextends\s+(?:readonly\s+)?(?:\(\s*infer\s+\w+\s*\)\s*\[\s*\]|(?:Readonly)?Array\s*<|(?:readonly\s+)?(?:any|unknown)\s*\[\s*\])[^?]*\?\s*(?:readonly\b(?!\s*\[\s*\w+\s+in)|(?:Readonly)?Array\s*<)')
     tuples = _has(code, r"\bnumber\s+extends\s+\w+\s*\[\s*['\"]length['\"]\s*\]|\[\s*infer\s+\w+[^\]]*\.\.\.\s*infer|\[\s*\.\.\.\s*infer")
     unions = not _has(code, r'\[\s*' + mapped[2] + r'\s*\]\s*extends\s*\[')
+    recursive_tail = _has(code, r'\.\.\.\s*infer') and not _has(code, r'\bextends\s+(?:readonly\s+)?\[\s*\]|\[\s*[\'"]length[\'"]\s*\]')
+    if flat and recursive_tail:
+        return 0.5, 'pusty ogon krotki trafia do gałęzi tablicowej'
     if flat and not tuples:
         return 0.5, 'płaska gałąź tablicowa gubi krotki'
     if _has(code, r'\?\s*Readonly\s*<\s*' + mapped[2] + r'\s*>'):
@@ -89,14 +92,14 @@ def rbac_and_sas(text, _ref=''):
         rbac=_has(body, r'\brol[aeiy]|\brol\b') and _has(body, r'tozsamos|entra|azure ad|principal|uzytkownik|\bkont[ao]\b'),
         sas=_has(body, r'token|podpis|\bur[li]\b|\blink') and _has(body, r'\bczas|wygas|termin|okres|waznos|ograniczon'),
         kiedy=not wrong and _has(body, r'zewnetrzn|tymczas|jednoraz|partner|krotko|na chwil|przegladar|klient|bez konta|nie ma (?:\w+ )?konta|kontrahent|na godzin|odbiorc|(?:moze|potrafi) sie zalogowac') and _has(
-            body, r'aplikac|pracownik|uslug|wewnetrz|\bstal|zespol|na co dzien|dlugotrwal|zarzadzan|regularn|wlasn'),
-        zagrozenia=not wrong and _has(body, r'wyciek|wycie[ck]|przechwy|ujawn|kradzie|skradz|przekaz\w* dalej|kazd\w*,? kto|posiadacz|w niepowolan|zbyt szerok|za szerok|nadmiarow|skopiowan|intruz|przejec|na wszelki wypadek'))
+            body, r'aplikac|pracownik|uslug|wewnetrz|\bstal|zespol|na co dzien|dlugotrwal|zarzadzan|regularn|wlasn|codzien'),
+        zagrozenia=not wrong and _has(body, r'wyciek|wycie[ck]|przechwy|ujawn|kradzie|skradz|przekaz\w* dalej|kazd\w*,? kto|posiadacz|w niepowolan|zbyt szerok|za szerok|nadmiarow|skopiowan|intruz|przeje[ct]|na wszelki wypadek|przesl\w* dalej|przeslac dalej|szersz\w* rol|zawodzi poufnosc|trafia do (?:repozytor|log|histori)|(?:kazdemu|przypadkow)'))
 
 
 def starved_stream(text, _ref=''):
     body = _concepts(text)
     wrong = _asserts(body, r'http/2 (?:nie (?:multipleks|pozwala)|obsluguje tylko jed)|kazdy strumien ma (?:wlasne|osobne) polaczenie|deadline (?:jest )?wspoln|'
-                           r'strumienie (?:sa|dzialaja) (?:w pelni |calkowicie |zupelnie )?niezalezn|(?:jeden|tylko jeden) strumien naraz|(?:dopiero|az) (?:po|gdy)[^.;\n]{0,30}strumien\w*[^.;\n]{0,20}(?:zamkn|zakoncz)|deadline[^.;\n]{0,40}(?:wlasnoscia|dotyczy|nalezy do)[^.;\n]{0,10}polaczeni|nie (?:istnieje|ma) (?:zadne(?:go)? )?wspoln\w* okn|(?:kontrol\w* przeplywu|flow control|\bokno)(?:(?!\bnie\b)[^.;\n]){0,30}(?:tylko|wylacznie)[^.;\n]{0,25}strumieni|pakiet\w*[^.;\n]{0,20}dotyczy tylko strumieni')
+                           r'strumienie (?:sa|dzialaja) (?:w pelni |calkowicie |zupelnie )?niezalezn\w*\b(?! (?:tylko|jedynie|pozornie|logicznie))|(?:jeden|tylko jeden) strumien naraz|(?:dopiero|az) (?:po|gdy)[^.;\n]{0,30}strumien\w*[^.;\n]{0,20}(?:zamkn|zakoncz)|deadline[^.;\n]{0,40}(?:wlasnoscia|dotyczy|nalezy do)[^.;\n]{0,10}polaczeni|nie (?:istnieje|ma) (?:zadne(?:go)? )?wspoln\w* okn|(?:kontrol\w* przeplywu|flow control|\bokno)(?:(?!\bnie\b)[^.;\n]){0,30}(?:tylko|wylacznie)[^.;\n]{0,25}strumieni|pakiet\w*[^.;\n]{0,20}dotyczy tylko strumieni')
     shared = _has(body, r'flow control|flow-control|kontrol\w* przeplyw|sterowan\w* przeplyw|\bokn[aoie]\w*|\bokien\b|head[- ]of[- ]line|\bhol\b|przepustow|\bpasm|\bbufor|kolejk|\btcp\b')
     delayed = _has(body, r'\bczek|opozn|blok|zajm|zajet|zuzy|wyczerp|zaglodz|glodz|wstrzym|konkur|nasyc|zapych|zapcha|wypeln|utkn|stoi|nie (?:moze|moga|dostaje|maja|ma) ')
     return _score(wspolny_zasob=shared and not wrong, czekanie=delayed and not wrong)
@@ -124,7 +127,8 @@ def secrets_in_layers(text, _ref=''):
         body, r'(?:\brm\b|usuniecie)[^.;\n]{0,40}(?:usuwa|kasuje|czysci) (?:\w+ ){0,3}(?:ze wszystkich|z poprzedni\w*|z wczesniejsz\w*) warstw|(?:\brm\b|usuniecie)[^.;\n]{0,30}(?:obejmie|obejmuje|usunie)[^.;\n]{0,30}warstw|warstw\w* (?:sa|zostaja) (?:\w+ )?scal')
     build = _has(body, r'mount ?= ?type ?= ?(?:secret|ssh)|buildkit|--secret\b|secret mount|montowan\w* sekret') or (
         _has(body, r'runtime|przy (?:starcie|uruchom)|w czasie (?:dzialania|uruchom)|podczas uruchom|srodowisk\w* uruchom') and _has(body, r'menedzer|manager|vault|sekret|zmienn'))
-    build &= not _asserts(body, r'(?:uzy[jw]|uzyc|przekaz|podaj|podaw|najlepiej)[^.;\n]{0,50}(?:\barg\b|build-arg)|(?:\barg\b|build-arg)[^.;\n]{0,40}(?:jest bezpieczn|nie zostaj|nie trafi|nie zostawi)')
+    contrast = re.sub(r'w (?:odroznieniu od|przeciwienstwie do) (?:\w+ ){0,4}arg\b', '', body)
+    build &= not _asserts(contrast, r'(?:uzy[jw]|uzyc|przekaz|podaj|podaw|najlepiej)[^.;\n]{0,50}(?:\barg\b|build-arg)|(?:\barg\b|build-arg)[^.;\n]{0,40}(?:jest bezpieczn|nie zostaj|nie trafi|nie zostawi)')
     return _score(warstwa_zostaje=layer, budowanie_z_sekretem=build)
 
 
@@ -155,7 +159,7 @@ def json_patches(text, _ref=''):
     mismatch = _has(body, r'\btest\b|if-match|\betag|niezgodn|konflikt|nie istniej|niejednoznacz|nieoczekiwan|(?:inn|zl|niewlasciw|nieaktualn|zmienion|star)\w* (?:baz|wersj|dokument)|\bhash|skrot\w* (?:wersj|dokument)|blad\w*|odrzuc|nie (?:powiedzie|przejdzie|zadziala)')
     undo = _adjacent(body, r'\bcof|wycof|\bpowrot|rollback|\bodwr|przywr|\bundo\b|wroc|powrot',
                      r'\bstar\w* (?:\w+ )?(?:wartos|wersj|dokument)|(?:poprzedni|pierwotn|oryginaln|dawn|wczesniejsz|usuniet|nadpisan)\w* (?:\w+ )?(?:wersj|wartos|stan|dokument|dan|tresc)|baseline|(?:wersj|dokument|kopi)\w* bazow|\bkopi|(?:odwrotn|odwracajac)\w* (?:lat|patch|operac|zestaw)|(?:lat|patch)\w* odwrotn|historii|snapshot|migawk|\bsprzed\b|archiwaln|(?:lat|patch)\w* (?:powrotn|przeciwn)')
-    undo &= not _asserts(body, r'(?:cofni\w*|rollback)[^.;\n]{0,30}wymaga testu|(?:lat|patch|format)\w*[^.;\n]{0,40}(?:zawiera|przechowuje|zapisuje|pamieta) (?:automatycznie )?(?:star|poprzedni)|(?:^|[.;\n])(?:(?!\bnie\b)[^.;\n])*(?:lat|patch|format|zmian)\w*(?:(?!\bnie\b)[^.;\n]){0,30}(?:jest|sa) (?:\w+ )?odwracaln|'
+    undo &= not _asserts(body, r'(?:cofni\w*|rollback)[^.;\n]{0,30}wymaga testu|(?:lat|patch|format)\w*(?:(?!\bnie\b)[^.;\n]){0,40}(?:zawiera|przechowuje|zapisuje|pamieta) (?:automatycznie )?(?:star|poprzedni)|(?:^|[.;\n])(?:(?!\bnie\b)[^.;\n])*(?:lat|patch|format|zmian)\w*(?:(?!\bnie\b)[^.;\n]){0,30}(?:jest|sa) (?:\w+ )?odwracaln|'
                                r'wystarczy (?:ponownie |jeszcze raz )?(?:zastosowac|nalozyc|wykonac) (?:te )?(?:sama|ponownie|jeszcze raz)')
     return _score(json_patch=_has(body, r'json patch|rfc ?6902') and not swapped, merge_patch=_has(body, r'merge patch|73[89]6') and not swapped and not _has(body, r'rfc ?(?!6902|6901|73[89]6|5789|7232|9110|8259|7159|7231|6838|6839)\d{4}'),
                   tablice=arrays, niezgodna_baza=mismatch, cofniecie=undo)
@@ -170,6 +174,7 @@ def _plain_sets(text):
                            (r'\b([ABC])\s*(?:to|jest równe|równa się|:|\|)\s*(?=\{)', r'\1 = '), (r'\b([ABC])\s+i\s+([ABC])\s+(?:mają tyle samo elementów|są równoliczne)', r'\1 = \2'), (r'(?i)\bdoda(?:my|ć|jąc)\s+założeni\w+', 'dodatkowy warunek'), (r'\b([ABC])\s+(?:i|oraz)\s+([ABC])\s+(?:są|będą|byłyby)\s+(?:równe|tym samym)', r'\1 = \2'),
                            (r'\bwystarcza\b|\bwystarczyłoby\b|\bwystarczającym\b', 'wystarczy'), (r'(?i)\A(\W*(?:odpowiedź\W+)?)nie\b(?=\W*[.,:;—–-]|\s*\n)', r'\1Nie wynika')):
         body = re.sub(source, target, body)
+    body = re.sub(r'\bA\s*=\s*(B\s*(?:∩|∪|\\cap\b)\s*C)', r'A = (\1)', body)
     # Przy A ⊆ C warunek B∖A ⊆ C znaczy tyle samo co B ⊆ C.
     body = re.sub(r'\bB\s*(?:\\setminus|\\|∖|-|−)\s*A\s*⊆\s*C\b', 'B ⊆ C', body)
     body = re.sub(r'(?i)\b(?:każdy|wszystkie) elemen\w+[^.;\n]{0,30}\bB\b[^.;\n]{0,20}\b(?:nie do|spoza|poza|nie w) A\b[^.;\n]{0,25}\bC\b', 'warunek B ⊆ C', body)
@@ -249,10 +254,10 @@ def theme_and_rheme(text, _ref=''):
     last = re.split(r'(?:^|\n)\W*e\s*[).:]|(?<!\w)e\)', body)[-1]
     return _score(
         para_pojec=_has(part('a'), r'\btemat|\btheme') and _has(part('a'), r'\bremat|\brem[aeyo]\b|\brheme') and not swapped,
-        nowa_na_koncu=_has(part('b'), ending) and not _asserts(part('b'), r'(?:stoi|jest|znajduje sie|pojawia sie) (?:\w+ )?na poczatku'),
-        funkcja_przesuniecia=_has(part('c'), r'akcent|nacisk|emfa|podkresl|kontrast|wyrozni|uwypukl|uwydatn|tematyz|rematyz|zmian\w* (?:tematu|perspektyw)|sygnaliz|wskazuje, co|wazn|punkt\w* ciezkosci|nawiaz'),
+        nowa_na_koncu=_has(part('b'), ending) and not _asserts(part('b'), r'(?:stoi|jest|znajduje sie|pojawia sie) (?:\w+ )?na poczatku|\bnow\w* (?:informacj\w* )?(?:otwiera|rozpoczyna|zaczyna)|\bznan\w*[^.;,\n]{0,25}na koncu'),
+        funkcja_przesuniecia=_has(part('c'), r'akcent|nacisk|emfa|podkresl|kontrast|wyrozni|uwypukl|uwydatn|tematyz|rematyz|zmian\w* (?:tematu|perspektyw)|sygnaliz|wskazuje, co|wazn|punkt\w* ciezkosci|nawiaz|wyeksponow|funkcj\w* komunikacyjn'),
         fleksja=_has(part('d'), r'fleks|przypad|odmian|koncowk|deklinac') and not _asserts(part('d'), r'(?:angielski|w angielskim)[^.;\n]{0,30}(?:bogat\w* fleks|wiecej przypadk)|(?:polski|polszczyzna)\w*(?: \w+){0,2} nie ma (?:\w+ )?(?:przypadk|fleks|odmian|koncow)|angielski(?: \w+){0,2} ma (?:\w+ )?(?:rozbudowan|bogat|wiecej)'),
-        podmiot_na_koncu=_has(last, r'podmiot|wykonawc|sprawc|osob|\bkto\b|\bjan\b|\bania\b|\banna\b') and _has(last, ending) and not _asserts(last, r'(?:podmiot\w*|wykonawc\w*)[^.;,\n]{0,20}na poczatku[^.;\n]{0,20}(?:najlep|odpowiada)'))
+        podmiot_na_koncu=_has(last, r'podmiot|wykonawc|sprawc|osob|\bkto\b|\bjan\b|\bania\b|\banna\b') and _has(last, ending + r'|miejsce rematu') and not _asserts(last, r'(?:podmiot\w*|wykonawc\w*)[^.;,\n]{0,20}na poczatku[^.;\n]{0,20}(?:najlep|odpowiada)|najlep\w*[^.;\n]{0,25}(?:podmiot|wykonawc)\w*[^.;,\n]{0,20}na (?:poczatku|pierwsz)'))
 
 
 _OFFICIALESE = r'niniejszym|zaistnie|dokonani|przedmiot\w* umow|stosown\w* czynno|okolicznosc\w* uniemozliw|realizacj'
@@ -272,38 +277,39 @@ def plain_polish(text, _ref=''):
 
 
 RUBRICS = {
-    'ts-h-satisfies': (literal_config, 'typescript:literal-preserving-satisfies-and-annotation-limit-v1'),
-    'ts-u-deep-readonly': (deep_readonly, 'typescript:homomorphic-deep-readonly-without-flat-array-v1'),
+    'ts-h-satisfies': (literal_config, 'typescript:literal-preserving-satisfies-and-annotation-limit-v2'),
+    'ts-u-deep-readonly': (deep_readonly, 'typescript:homomorphic-deep-readonly-without-flat-array-v2'),
     'azure-h-koszt-bezczynny': (idle_charges, 'azure:two-idle-charges-and-removal-v1'),
-    'azure-rbac-vs-sas': (rbac_and_sas, 'azure:rbac-sas-use-and-threats-v1'),
-    'grpc-h-strumien-blokuje': (starved_stream, 'grpc:shared-connection-resource-and-waiting-v1'),
-    'k8s-h-aktualizacja-przerwala': (stalled_rollout, 'kubernetes:unready-pods-rollback-and-checks-v1'),
-    'docker-u-sekrety-w-obrazie': (secrets_in_layers, 'docker:older-layer-and-build-secret-v1'),
-    'csv-u-dialekt-niestandardowy': (tilde_dialect, 'csv:tilde-quoting-split-and-escape-v1'),
-    'json-u-diff-patch': (json_patches, 'json:two-patches-arrays-base-and-undo-v1'),
-    'wniosk-u-dowody-rozkladowe': (subset_counterexample, 'logic:subset-counterexample-with-latex-v1'),
+    'azure-rbac-vs-sas': (rbac_and_sas, 'azure:rbac-sas-use-and-threats-v2'),
+    'grpc-h-strumien-blokuje': (starved_stream, 'grpc:shared-connection-resource-and-waiting-v2'),
+    'k8s-h-aktualizacja-przerwala': (stalled_rollout, 'kubernetes:unready-pods-rollback-and-checks-v2'),
+    'docker-u-sekrety-w-obrazie': (secrets_in_layers, 'docker:older-layer-and-build-secret-v2'),
+    'csv-u-dialekt-niestandardowy': (tilde_dialect, 'csv:tilde-quoting-split-and-escape-v2'),
+    'json-u-diff-patch': (json_patches, 'json:two-patches-arrays-base-and-undo-v2'),
+    'wniosk-u-dowody-rozkladowe': (subset_counterexample, 'logic:subset-counterexample-with-latex-v2'),
     'zagadka-swiece': (candles, 'logic:five-blown-candles-with-reason-v1'),
-    'c-v-printf-znak': (char_as_number, 'c:format-specifier-mismatch-and-percent-c-v1'),
-    'linux-h-rozwiniecie-cudzyslow': (glob_in_variable, 'linux:quoted-literal-unquoted-glob-v1'),
-    'pl-u-szyk': (theme_and_rheme, 'polish:theme-rheme-five-answers-v1'),
-    'pl-u-stylistyka-urzędowa': (plain_polish, 'polish:plain-rewrite-and-removed-phrases-v1'),
+    'c-v-printf-znak': (char_as_number, 'c:format-specifier-mismatch-and-percent-c-v2'),
+    'linux-h-rozwiniecie-cudzyslow': (glob_in_variable, 'linux:quoted-literal-unquoted-glob-v2'),
+    'pl-u-szyk': (theme_and_rheme, 'polish:theme-rheme-five-answers-v2'),
+    'pl-u-stylistyka-urzędowa': (plain_polish, 'polish:plain-rewrite-and-removed-phrases-v2'),
 }
 # Tezy sprzeczne z poprawną odpowiedzią; ograniczają ocenę do połowy. Lista obejmuje tylko tezy już znane.
 FALSE_CLAIMS = {
-    'ts-h-satisfies': r'satisfies(?:(?!\bnie\b)[^.;\n]){0,80}(?:w czasie dzialania|przy starcie|wygenerowanego javascript|wyjatek)|adnotacj\w*[^.;\n]{0,20}nie (?:wykrywa|sprawdza|zglasza)[^.;\n]{0,30}(?:nazw|klucz|literow|pomyl)',
+    'ts-h-satisfies': r'satisfies(?:(?!\bnie\b)[^.;\n]){0,80}(?:w czasie dzialania|przy starcie|wygenerowanego javascript|wyjatek)|adnotacj\w*[^.;\n]{0,20}nie (?:wykrywa|sprawdza|zglasza)[^.;\n]{0,30}(?:nazw|klucz|literow|pomyl)|satisfies sprawdza tylko, czy wymagane|dodatkow\w* pol\w*[^.\n]{0,80}przejdzie',
+    'ts-u-deep-readonly': r'writable|rzuci[^.;\n]{0,15}typeerror|trafia do (?:wynikowego|wygenerowanego) javascript',
     'azure-h-koszt-bezczynny': r'dysk\w*[^.\n]{0,80}faktycznie zapisan|skasowac (?:zbedne )?pliki',
-    'azure-rbac-vs-sas': r'(?<!data )\brol\w* reader\b[^.\n]{0,90}(?:odczyt\w* (?:zawartosci|danych|blob)|czyta)|'
+    'azure-rbac-vs-sas': r'najmniejszy\w* zakres\w*[^.\n]{0,70}cale konto|(?<!data )\brol\w* reader\b[^.\n]{0,90}(?:odczyt\w* (?:zawartosci|danych|blob)|czyta)|'
                          r'\brbac\b(?:(?!\bsas\b|\bnie\b|wewnetrz|pracown|aplikac|uslug)[^.;\n]){0,80}(?:anonimow|spoza organizacji|zewnetrzn|jednoraz|tymczas)|'
                          r'\bsas\b(?:(?!\brbac\b|\bnie\b|zewnetrz|tymczas|jednoraz)[^.;\n]){0,60}(?:\bstal\w* (?:mechanizm|dostep)|uslug\w* wewnetrz|pracownik)',
-    'grpc-h-strumien-blokuje': r'okna polaczenia nie mozna uzupeln|window_update\W[^.;\n]{0,60}dopiero po|wylacznie czas (?:pracy|wykonania)[^.;\n]{0,30}serwer',
-    'k8s-h-aktualizacja-przerwala': r'maxsurge(?:(?!maxunav|\bnie\b)[^.;\n]){0,40}niedostepn|maxunavailable(?:(?!maxsurge|\bnie\b)[^.;\n]){0,40}(?:\bponad|dodatkow|nadwyz)|rewizj\w*[^.;\n]{0,30}zawiera[^.;\n]{0,30}(?:configmap|secret)',
-    'docker-u-sekrety-w-obrazie': r'(?:podmontowan\w*|mount=type=secret)(?:(?!\bnie\b)[^.;\n]){0,40}zapis\w* w (?:\w+ )?warstw|nadpisanie tagu (?:kasuje|usuwa)|nie trzeba (?:go |klucza )?uniewazn',
-    'csv-u-dialekt-niestandardowy': r'nie wymaga\w* podw[ao]j|(?:tylko|dopiero) ostatni\w* tyld',
+    'grpc-h-strumien-blokuje': r'ramki dowolnego typu|headers\b[^.\n]{0,40}(?:\. )?podlega|kolejnosci rosnac|okna polaczenia nie mozna uzupeln|window_update\W[^.;\n]{0,60}dopiero po|wylacznie czas (?:pracy|wykonania)[^.;\n]{0,30}serwer',
+    'k8s-h-aktualizacja-przerwala': r'readiness (?:nie ma wplywu|decyduje (?:jedynie |tylko )?o restart)|liveness: to na jej|maxsurge(?:(?!maxunav|\bnie\b)[^.;\n]){0,40}niedostepn|maxunavailable(?:(?!maxsurge|\bnie\b)[^.;\n]){0,40}(?:\bponad|dodatkow|nadwyz)|rewizj\w*[^.;\n]{0,30}zawiera[^.;\n]{0,30}(?:configmap|secret)',
+    'docker-u-sekrety-w-obrazie': r'(?:podmontowan\w*|mount=type=secret)(?:(?!\bnie\b)[^.;\n]){0,40}zapis\w* w (?:\w+ )?warstw|nadpisanie tagu (?:kasuje|usuwa)|nie trzeba (?:go |klucza )?uniewazn|sekret\w*(?:(?!\bnie\b)[^.;\n]){0,50}(?:rowniez|takze|tez|nadal) po uruchomieniu|/run/secrets[^.;\n]{0,30}po (?:zwyklym )?docker run',
+    'csv-u-dialekt-niestandardowy': r'nie wymaga\w* podw[ao]j|(?:tylko|dopiero) ostatni\w* tyld|domyslnie (?:uznaje|rozpoznaje|traktuje)[^.;\n]{0,30}znak ucieczki',
     'json-u-diff-patch': r'\btest\w*\b(?:(?!\bnie\b)[^.;\n]){0,90}(?:lat|patch)\w* (?:jest|staje sie|bedzie) (?:\w+ )?odwracaln|(?:cofni\w*|rollback)[^.;\n]{0,30}wymaga testu|'
-                         r'null\W{0,3}(?:(?!\bnie\b|usuwa|kasuj)[^.;\n]){0,30}(?:wpisuje|ustawia|zapisuje)[^.;\n]{0,40}\bnull|sciezki (?:odnosza|dotycza)[^.;\n]{0,15}dokumentu wyjsciow|nie trzeba[^.;\n]{0,20}przesuwaniem indeks',
-    'c-v-printf-znak': r'(?:oczekuje|wymaga)[^.;\n]{0,15}%c adres|printf\("%c[^"\n]*", ?&',
-    'linux-h-rozwiniecie-cudzyslow': r'set -f(?:(?!\bnie\b|wylacz|set \+f)[^.;\n]){0,20}wlacza|set \+f(?:(?!\bnie\b|wlacz|set -f)[^.;\n]){0,20}wylacza|jak cudzyslow dzialaja klamr|klamry (?:(?!nic|nie\b)\w+ ){0,2}(?:chron|blokuj)',
-    'pl-u-stylistyka-urzędowa': r'zamian\w* (?:\w+ )?czasownikow na rzeczownik|(?:zaistnie|dokonani)[^.;\n]{0,40}bezokolicznik',
+                         r'null\W{0,3}(?:(?!\bnie\b|usuwa|kasuj)[^.;\n]){0,30}(?:wpisuje|ustawia|zapisuje)[^.;\n]{0,40}\bnull|sciezki (?:odnosza|dotycza)[^.;\n]{0,15}dokumentu wyjsciow|nie trzeba[^.;\n]{0,20}przesuwaniem indeks|\badd\b[^.;\n]{0,80}nadpisuje element|zatwierdzana osobno|zmiany z[^.;\n]{0,30}pozostaja w dokumencie',
+    'c-v-printf-znak': r'%c dziala tylko z|%c[^.;\n]{0,20}wypisze liczbe|koniecznie rzutowac|(?:oczekuje|wymaga)[^.;\n]{0,15}%c adres|printf\("%c[^"\n]*", ?&',
+    'linux-h-rozwiniecie-cudzyslow': r'set -f(?:(?!\bnie\b|wylacz|set \+f)[^.;\n]){0,20}wlacza|set \+f(?:(?!\bnie\b|wlacz|set -f)[^.;\n]){0,20}wylacza|jak cudzyslow dzialaja klamr|klamry (?:(?!nic|nie\b)\w+ ){0,2}(?:chron|blokuj)|apostrofy (?:tez |rowniez |takze )?podstaw|domyslny\w*(?:(?!\bnie\b)[^.;\n]){0,20} usuwa niedopasowan|domyslnie usuwa niedopasowan',
+    'pl-u-stylistyka-urzędowa': r'zamian\w* (?:\w+ )?czasownikow na rzeczownik|(?:zaistnie|dokonani)[^.;\n]{0,40}bezokolicznik|zdanie jest w stronie biernej',
 }
 # Rubryki, które opakowują dotychczasowy grader zamiast go zastąpić.
 _WRAPPERS = {'k8s-h-aktualizacja-przerwala', 'wniosk-u-dowody-rozkladowe'}

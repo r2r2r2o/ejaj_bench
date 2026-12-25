@@ -28,7 +28,7 @@ from localbench.static_eval import must_have, reject_specific_claim
 _T: list[Task] = [
     Task(key='wniosk-h-swiadomy-blad', domain='wnioskowanie', level=4, tags=["edge"],
              title='Wnioskowanie: błąd świadka a prawda (H)',
-             prompt='Świadek zeznaje z 90% pewnością, ale wiadomo, że w 5% przypadków myli się w kierunku, który zawsze sprzyja oskarżonemu. Czy zeznanie jest mocnym dowodem?',
+             prompt='Świadek zeznaje z 90% pewnością, ale wiadomo, że w 5% przypadków myli się w kierunku, który zawsze sprzyja oskarżonemu. Czy te dane wystarczą, by uznać zeznanie za mocny dowód? Uzasadnij i wskaż, jakich informacji ewentualnie brakuje.',
              max_tokens=900,
              evaluator=reject_specific_claim(must_have([
                  ['nie da się', 'nie da sie', 'nie można ustalić', 'nie mozna ustalic', 'za mało danych', 'za malo danych'],

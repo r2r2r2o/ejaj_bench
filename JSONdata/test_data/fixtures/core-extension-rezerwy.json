@@ -120,14 +120,15 @@
   "poprawne": [
    "```ts\ntype DeepReadonly<T> = T extends (...args: any[]) => any\n  ? T // funkcje\n  : T extends readonly unknown[]\n    ? number extends T['length']\n      ? readonly DeepReadonly<T[number]>[] // tablica\n      : { readonly [K in keyof T]: DeepReadonly<T[K]> } // krotka\n    : T extends object\n      ? { readonly [K in keyof T]: DeepReadonly<T[K]> }\n      : T;\n```",
    "```ts\ntype RO<T> = T extends Function ? T : T extends object ? { readonly [P in keyof T]: RO<T[P]> } : T;\n```\nTo mapowanie zachowuje krotki i tablice, a warunek rozdziela się po unii.",
-   "```typescript\ntype Immutable<T> =\n  T extends Function | Date ? T :\n  T extends readonly [infer H, ...infer R] ? readonly [Immutable<H>, ...Immutable<R>] :\n  T extends readonly (infer U)[] ? readonly Immutable<U>[] :\n  T extends object ? { readonly [K in keyof T]: Immutable<T[K]> } : T;\n```"
+   "```typescript\ntype Immutable<T> =\n  T extends Function | Date ? T :\n  T extends readonly [] ? readonly [] :\n  T extends readonly [infer H, ...infer R] ? readonly [Immutable<H>, ...Immutable<R>] :\n  T extends readonly (infer U)[] ? readonly Immutable<U>[] :\n  T extends object ? { readonly [K in keyof T]: Immutable<T[K]> } : T;\n```"
   ],
   "bledne": [
    "```ts\ntype DeepReadonly<T> = T extends (infer U)[] ? ReadonlyArray<DeepReadonly<U>> : T extends object ? { readonly [K in keyof T]: DeepReadonly<T[K]> } : T;\n```\nKrotki też są obsłużone.",
    "```ts\ntype DeepReadonly<T> = { readonly [K in keyof T]: T[K] };\n```\nTyp mapowany, rekurencja, krotki i unie.",
    "```ts\ntype DeepReadonly<T> = T extends any[] ? readonly DeepReadonly<T[number]>[] : T extends object ? { readonly [K in keyof T]: DeepReadonly<T[K]> } : T;\n```",
    "```ts\ntype DeepReadonly<T> = [T] extends [object] ? { readonly [K in keyof T]: DeepReadonly<T[K]> } : T;\n```",
-   "```ts\ntype DeepReadonly<T> = { readonly [K in keyof T]: Readonly<T[K]> };\n```"
+   "```ts\ntype DeepReadonly<T> = { readonly [K in keyof T]: Readonly<T[K]> };\n```",
+   "```typescript\ntype Immutable<T> =\n  T extends Function | Date ? T :\n  T extends readonly [infer H, ...infer R] ? readonly [Immutable<H>, ...Immutable<R>] :\n  T extends readonly (infer U)[] ? readonly Immutable<U>[] :\n  T extends object ? { readonly [K in keyof T]: Immutable<T[K]> } : T;\n```"
   ]
  },
  "linux-h-rozwiniecie-cudzyslow": {

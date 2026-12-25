@@ -233,7 +233,7 @@ UZUPELNIENIA: dict[str, str] = {
     'logika-blad-wnioskowania': "Niepoprawne: afirmacja następnika (odwrócenie implikacji).",
     'logika-decyzje': "Decyzja: eskaluj, ponieważ kwota 25000 przekracza 10000 (reguła 2 ma pierwszeństwo przed regułą 3).",
     'logika-paradoks': "Paradoks Epimenidesa: zdanie może być fałszywe, bo ktoś z Kreteńczyków czasem mówi prawdę.",
-    'logika-planowanie': "napełnij(5)\nprzelej(5→3)\nwylej(3)\nprzelej(5→3) — w wiadrze 3 l zostają 2 l\nnapełnij(5)\nprzelej(5→3) — w wiadrze 5 l zostaje 4 l",
+    'logika-planowanie': "Minimum: 6 kroków.\nnapełnij(5)\nprzelej(5→3)\nwylej(3)\nprzelej(5→3) — w wiadrze 3 l zostają 2 l\nnapełnij(5)\nprzelej(5→3) — w wiadrze 5 l zostaje 4 l",
     'logika-rycerze': "A: łotr, B: rycerz",
     'logika-ryzyko': "16.7% (0.0099 / (0.0099+0.0495))",
     'logika-sylogizm': "Tak. Wszystkie zwierzęta z tej zagrody są ssakami, a żaden ssak nie jest gadem.",

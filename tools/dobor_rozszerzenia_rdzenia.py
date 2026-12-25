@@ -486,6 +486,11 @@ ZRODLA_PARTII: dict[str, tuple[pathlib.Path, pathlib.Path]] = {
 # Polecenia doprecyzowane po doborze partii: SHA-256 wysłanej treści. Karta zostaje w odtwarzanej partii,
 # ale odpowiedź na dawne polecenie nie nadaje się już do oceny.
 POLECENIA_PRZED_ZMIANA = {
+    "en-u-modal-epistemic": "04f6c270f94713f28a873b7847dcd497b9486f8bac46c0fb0c978a2be61e5cca",
+    "logika-planowanie": "f43b4474ce54f604fa238db817485b066dae2cb8f9e4eac19e03cbfa62180de7",
+    "stat-vhard-3-pulapka-sredniej": "ac937066c8c9df58fd6977ccf49d3d7466b59eead699203791995ba48c5e9696",
+    "edge-schody": "137a553bf03cc2c8fe98e896b0a6938d48cec441ca4be6a8b6b12374779516ac",
+    "wniosk-h-swiadomy-blad": "60cfcbdb850bf872635f9b11b8d3452c026b587b19eb28eeb28e6872b0caf899",
     "pl-h-aspekt": "2673ce6d2149e02547d3fb211f97a1025d7c272ee339fc4836b10e5e4b836001",
     "instr-v-zakaz-litera": "3a46e1428d0c4185d3ba3af7155a4c990e0747d79742aff571ec1fa35a132a63",
 }

@@ -42,7 +42,8 @@ _T: list[Task] = [
              solution=(
                  "YAML 1.1 parsuje `on` jako BOOLEAN `true` (podobnie `yes`, `off`), więc klucz w "
                  "mapie to `True`, a nie `\"on\"`. Analogicznie `1.0` staje się kluczem LICZBOWY "
-                 "(float 1.0), nie stringiem — to typowy problem w wersjach zadań/numerach. "
+                 "(float 1.0), nie stringiem. W Pythonie `True == 1.0`, więc PyYAML zleje oba klucze w jeden: "
+                 "`{True: 'wartosc'}`. "
                  "Rozwiązanie: cytować klucze (`\"on\":`, `\"1.0\":`), żeby wymusić STRING."
              ),
              expect="""on → True (bool), 1.0 → float; trzeba cytować klucze.

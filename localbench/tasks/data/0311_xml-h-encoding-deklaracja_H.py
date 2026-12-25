@@ -41,8 +41,8 @@ _T: list[Task] = [
              ]),
              solution=(
                  "Parser ufa DEKLARACJI z prologu, nie zawartości pliku — zdekoduje bajty jako "
-                 "ISO-8859-2, więc polskie znaki wyjdą jako krzaki albo pojawi się błąd "
-                 "(nieprawidłowy bajt). Rozpoznanie: porównać deklarację z faktycznym kodowaniem "
+                 "ISO-8859-2, więc polskie znaki wyjdą jako krzaki, np. `Ä` zamiast `ą`. Błędu zwykle nie "
+                 "będzie, bo w ISO-8859-2 każdy bajt ma znaczenie. Rozpoznanie: porównać deklarację z faktycznym kodowaniem "
                  "bajtów (np. sprawdzić BOM albo zdekodować oba sposoby). Poprawka: naprawić "
                  "deklarację albo przekodować plik — nigdy nie „łatać” przez podmianę znaków."
              ),

@@ -70,12 +70,12 @@ _T: list[Task] = [
         title="Nawodnienie wiader (planowanie)",
         prompt=(
             "Masz wiadro 5 l i wiadro 3 l oraz nieograniczony kran. Odmierz dokładnie 4 l.\n"
-            "Opisz minimalną liczbę przelewów i podaj sekwencję kroków (każdy krok w osobnej linii, "
-            "nazwy: `napełnij(X)`, `przelej(X→Y)`, `wylej(X)`)."
+            "Podaj minimalną liczbę kroków i ich sekwencję. Krokiem jest każde `napełnij(X)`, `przelej(X→Y)` "
+            "i `wylej(X)`; każdy zapisz w osobnej linii."
         ),
         max_tokens=800,
         evaluator=lambda text, _r=(""): _eval_jugs(text),
-        expect=("napełnij(5)\nprzelej(5→3)\nwylej(3)\nprzelej(5→3) — w wiadrze 3 l zostają 2 l\n"
+        expect=("Minimum: 6 kroków.\nnapełnij(5)\nprzelej(5→3)\nwylej(3)\nprzelej(5→3) — w wiadrze 3 l zostają 2 l\n"
                 "napełnij(5)\nprzelej(5→3) — w wiadrze 5 l zostaje 4 l"),
     )
 ]

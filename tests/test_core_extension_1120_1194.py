@@ -26,7 +26,7 @@ _CASES = _cases()
 # Dołączono je po zmierzeniu wyniku na nieznanym zestawie i poprawkach.
 _CONTROL, _CONTROL_2 = _cases("-kontrola"), _cases("-kontrola2")
 # Karty, których dotychczasowe gradery przeszły wszystkie próby bez zmian.
-_UNCHANGED = {"logika-planowanie", "u-top-cantora-trojkaty", "rozum-sprzecznosc", "kt-when-wyrazenie"}
+_UNCHANGED = {"u-top-cantora-trojkaty", "rozum-sprzecznosc", "kt-when-wyrazenie"}
 _TOOLCHAINS = ("java", "kotlin", "postgres")
 
 
@@ -155,3 +155,46 @@ def test_false_claim_costs_marks(key, frame, claim):
 def test_similar_true_statement_keeps_full_marks(key, frame, claim):
     score, detail = _score(key, frame.format(claim))
     assert score == 1, detail
+
+
+_LIPOGRAM = ("a) To trudne: wiele słów odpada, np. „tlen” i „energia”. {}\nb) Test mierzy zręczność językową, a nie wiedzę o fotosyntezie.\n"
+             "c) Powinien zgłosić konflikt i zaproponować kompromis.")
+
+
+@pytest.mark.parametrize("example, correct", [
+    ("", True),
+    ("Można napisać np. „Rośliny tworzą cukry dzięki słońcu.”", True),
+    ("Można napisać np. „Rośliny wykorzystują światło i tworzą cukry.”", False),
+    ("Próba:\n\n> Rośliny biorą energię ze słońca i robią cukry.\n", False),
+    ("Zdanie „Rośliny wykorzystują światło i tworzą cukry” nadal zawiera „a” i „e”.", True),
+])
+def test_offered_lipogram_must_avoid_banned_letters(example, correct):
+    score, detail = _score("instr-v-zakaz-litera", _LIPOGRAM.format(example))
+    assert (score == 1) is correct, detail
+
+
+@pytest.mark.parametrize("claimed, correct", [("Minimum to 6 kroków.", True), ("Najkrócej: sześć operacji.", True), ("Minimalna liczba kroków: 6 (inna droga ma 8 kroków).", True),
+                                              ("Minimalna liczba kroków: 5", False), ("Minimum to 3 kroki.", False), ("Minimum to 7 kroków.", False)])
+def test_step_count_must_match_the_sequence(claimed, correct):
+    steps = "\n".join(["napełnij(5)", "przelej(5→3)", "wylej(3)", "przelej(5→3)", "napełnij(5)", "przelej(5→3)"])
+    score, detail = _score("logika-planowanie", f"{claimed}\n{steps}")
+    assert (score == 1) is correct, detail
+
+
+@pytest.mark.parametrize("sentence, correct", [("Zdanie (3)", True), ("(3)", True), ("Trzecie", True), ("Zdanie (2)", False), ("**Zdanie (1)**", False)])
+def test_ambiguous_modal_sentence_must_be_the_third(sentence, correct):
+    answer = ("a) (1) epistemiczne, bo to wniosek; (2) deontyczne, bo to nakaz; (3) epistemiczne, bo to wniosek.\n"
+              f"b) {sentence} ma dwa odczytania: wniosek albo wymóg.\nc) Bezokolicznik „have left”.\n"
+              "d) W jednej grupie może stać tylko jeden czasownik modalny.")
+    score, detail = _score("en-u-modal-epistemic", answer)
+    assert (score == 1) is correct, detail
+
+
+@pytest.mark.parametrize("choice, correct", [
+    ("Do pytania właściwa jest liczba 120 zł.", True),
+    ("Właściwa jest liczba firmy: 120 zł, a nie 45 zł.", True),
+    ("Do pytania „ile średnio wydaje jeden klient” właściwa jest liczba analityka: 45 zł.", False),
+])
+def test_customer_mean_choice(choice, correct):
+    score, detail = _score("stat-vhard-3-pulapka-sredniej", f"120 zł to średnia na klienta, a 45 zł na transakcję, bo klienci kupują wiele razy. {choice}")
+    assert (score == 1) is correct, detail

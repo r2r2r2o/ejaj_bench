@@ -7,7 +7,7 @@ danych, więc wynik wpisany na sztywno nie przechodzi.
 
 import re
 
-from localbench.tasks._internal.core_extension_238_287 import _has, _score
+from localbench.tasks._internal.core_extension_238_287 import _has, _parts, _score
 from localbench.tasks._internal.core_extension_338_387 import _text
 from localbench.tasks._internal.core_extension_388_437 import _guard
 from localbench.tasks._internal.core_extension_438_487 import _exclude_prompt
@@ -112,9 +112,9 @@ def mean_per_customer(text, _ref=''):
     sale = r'(?:transakc|paragon|zakup|zamowien|koszyk|rachunk|wizyt|sprzedaz\w* jednostk)'
     first = _has(body, rf'\b120[^\d.;\n]{{0,90}}{client}|{client}\w*[^\d.;\n]{{0,30}}\b120|(?m:^)[^\n]{{0,20}}\bna (?:\w+ )?{client}[^\n]{{0,60}}\b120') and _has(
         body, rf'\b45[^\d.;\n]{{0,90}}{sale}|{sale}\w*[^\d.;\n]{{0,30}}\b45|(?m:^)[^\n]{{0,20}}\bna (?:\w+ )?{sale}[^\n]{{0,60}}\b45')
-    swapped = _has(body, rf'\b120[^\d.;\n]{{0,40}}(?:na|przez liczbe) {sale}|\b45[^\d.;\n]{{0,25}}(?:na|przez liczbe) {client}')
-    chosen = _has(body, rf'(?:wlasciw|odpowiad|odpowiedz|poprawn|uzy[cwj]|wybier|nalezy|{client}|pytani)\w*[^\d.;\n]{{0,90}}\b120|\b120[^\d.;\n]{{0,60}}(?:wlasciw|odpowiad|odpowiedz|poprawn)')
-    chosen &= not _has(body, r'(?:wlasciw|lepsz|poprawn|odpowied)\w*[^\d.;\n]{0,20}\b45|\b45[^\d.;\n]{0,15}(?:jest )?(?:wlasciw|lepsz)|wydaje srednio 45|srednia z obu|82[.,]5')
+    swapped = _has(body, rf'\b120[^\d.;\n]{{0,40}}(?:na|przez liczbe) {sale}|(?<![:/] )\b45[^\d.;\n]{{0,25}}(?:na|przez liczbe) {client}')
+    chosen = _has(body, rf'(?:wlasciw|odpowiad|odpowiedz|poprawn|uzy[cwj]|wybier|nalezy|{client}|pytani)\w*[^\d.;\n]{{0,90}}\b120|\b120[^\d.;\n]{{0,60}}(?:wlasciw|odpowiad|odpowiedz|poprawn)|\b120(?:(?!\bnie\b)[^\d.;\n]){{0,20}}pytanie dotyczy {client}')
+    chosen &= not _has(body, r'(?:wlasciw|lepsz|poprawn|odpowied)\w*(?:(?!transakc|paragon|koszyk|zakup|rachun|\bnie\b)[^\d.;\n]){0,60}\b45|\b120[^\d.;\n]{0,15}nie odpowiada|\b45[^\d.;\n]{0,15}(?:jest )?(?:wlasciw|lepsz)|wydaje srednio 45|srednia z obu|82[.,]5')
     return _score(dwa_mianowniki=first and not swapped, wybor_120=chosen)
 
 
@@ -299,6 +299,23 @@ def false_dilemma(text, _ref=''):
     return _score(wniosek_wynika=follows, przeslanka_watpliwa=doubt, inne_mozliwosci=options)
 
 
+_STEP_NAMES = {'trzy': 3, 'cztery': 4, 'piec': 5, 'szesc': 6, 'szesciu': 6, 'siedem': 7, 'osiem': 8}
+
+
+def counted_steps(previous):
+    """Sekwencję sprawdza dotychczasowy grader; tu dochodzi podana liczba kroków."""
+    def evaluate(text, reference=''):
+        score, detail = previous(text, reference)
+        body = re.sub(r'\b(' + '|'.join(_STEP_NAMES) + r')\b', lambda match: str(_STEP_NAMES[match[1]]), _text(text))
+        unit = r'(?:krok|operacj|czynnosc|ruch|akcj)\w*'
+        claims = [int(a or b) for a, b in re.findall(rf'\b(\d+)\s+(?:\w+ )?{unit}|(?:{unit}|minim\w*)[^\d.;\n]{{0,20}}[:=–-]\s*(\d+)\b(?!\s*(?:l\b|przel))', body)]
+        if score == 1 and not claims:
+            return 0.5, detail + '; brak liczby kroków'
+        # Dłuższa droga może być wymieniona dla porównania, ale najpierw ma paść 6.
+        return (score, detail) if score < 1 or claims[0] == 6 else (0.0, detail + f'; podana liczba kroków: {claims[0]}')
+    return evaluate
+
+
 def four_floors(previous):
     """Dwie liczby do wyboru nie są odpowiedzią."""
     def evaluate(text, reference=''):
@@ -335,6 +352,9 @@ def modal_readings(text, _ref=''):
     kinds &= not _asserts(body, r'wszystkie (?:\w+ ){0,2}(?:sa )?deont|\(?1\)? (?:i|oraz|and) \(?3\)?\W*(?:\w+ )?deont|\(?1\)?\W{0,8}(?:\w+ )?deont|\(?2\)?\W{0,8}(?:\w+ )?epist')
     both = _has(body, r'\(?3\)?|tired') and _has(body, r'nakaz|obowiaz|polecen|requirement|require|wymag|obligat|koniecznos|\bwymog|\bmasz\b|dwuznacz|wieloznacz|ambigu|deont') and not _asserts(body, r'zadne nie jest dwuzn')
     both &= _has(body, r'dwuznacz|wieloznacz|ambigu|dwa (?:mozliwe )?(?:odczyt|znacz)|albo|\blub\b|\bale\b|da sie|but (?:it )?can|two readings|either|\bmoze\b')
+    # Liczy się, które zdanie odpowiedź uznaje za dwuznaczne, a nie samo słowo „dwuznaczne”.
+    named = re.search(r'\(?\b([123])\b\)?|\b(pierwsz|drug|trzec|tired)', re.sub(r'\b(?:dwa|dwoch) ', '', _parts(body).get('b', '')))
+    both &= not named or (named[1] or named[2]) in ('3', 'trzec', 'tired')
     past = _has(body, r'have left|perfect infinitive|perfect|bezokolicznik\w* (?:dokonan|przeszl|perfekt)|have ?\+|imieslow|past participle|must have') and not _asserts(body, r'(?:c\)|przeszlosc)[^.;\n]{0,25}had to')
     twice = _has(body, r'(?:dwoch|\bdwa|dwoma|\bdrug|jeden|jedno|only one|\btwo|second|kolejn|podwojn)\w*[^.;\n]{0,60}(?:modal|must)|modal\w*[^.;\n]{0,90}(?:bezokolicz|bare infin|nie ma|non-finite|no infinit|jeden|podwoj|formy)|bare infinitive')
     return _score(klasyfikacja=kinds, dwa_odczytania=both, przeszlosc=past, jeden_modal=twice)
@@ -428,16 +448,30 @@ def perfective_present(text, _ref=''):
     which = _has(body, r'\(?3\)?|napisam|trzeci') and _has(body, r'zawodzi|nie mozna powiedziec|\bzla forma|zly jest|niepopraw|bledn|\bblad|nie istnieje|nieistniej|nieprawidl') and not _asserts(
         body, r'(?:niepopraw|bledn)\w* (?:jest )?(?:forma )?\(?[12]\b')
     mechanism = _has(body, r'(?<!nie)dokonan\w*[^.;\n]{0,140}(?:\bnie |brak|pozbawion)[^.;\n]{0,60}(?:teraz|terazniej)|(?:terazniej|\bteraz)\w*[^.;\n]{0,80}(?<!nie)dokonan|(?<!nie)dokonan\w*[^.;\n]{0,100}(?:tylko|wylacznie|jedynie)[^.;\n]{0,50}(?:przyszl|przeszl)|calos\w*[^.;\n]{0,90}(?:w chwili mowienia|\bteraz)|(?<!nie)dokonan\w*[^.;\n]{0,40}terazniej\w*[^.;\n]{0,30}\bnie (?:ma|tworz|istnie)|terazniej\w+ \|[^\n|]*\|\s*(?:-|—|–|brak)')
-    mechanism &= not _has(body, r'niedokonan\w* (?:czasownik\w* )?nie ma|dokonany nie ma czasu przyszlego|\bpisac[^\w|]{1,4}(?:to |jest )?(?:czasownik )?dokonan|\bnapisac[^\w|]{1,4}(?:to |jest )?(?:czasownik )?niedokonan|\bniedokonan\w* nie (?:tworz|maj)|rownoznaczn\w*\W{0,4}napisze|napisze\W{1,4}to (?:bowiem )?(?:forma )?czas\w* (?:terazniejsz|przyszly czasownika niedokonan)')
+    mechanism |= _adjacent(body, r'(?<!nie)dokonan', r'\bnie (?:maja|ma|tworza|tworzy) (?:\w+ )?(?:czasu |form\w* )?terazniej|znaczenie przyszle')
+    mechanism &= not _has(body, r'niedokonan\w* (?:czasownik\w* )?nie ma|dokonany nie ma czasu przyszlego|\bpisac[^\w|]{1,4}(?:to |jest )?(?:czasownik )?dokonan|\bnapisac[^\w|]{1,4}(?:to |jest )?(?:czasownik )?niedokonan|\bniedokonan\w* nie (?:tworz|maj)|niedokonan\w*[^.\n]{0,60}nie tworza czasu przeszlego|rownoznaczn\w*\W{0,4}napisze|napisze\W{1,4}to (?:bowiem )?(?:forma )?czas\w* (?:terazniejsz|przyszly czasownika niedokonan)')
     now = _has(body, r'\bpisze\b') and _has(body, r'\bnapisal|\bskonczyl|mam (?:juz )?napisan|(?:jest|zostal) (?:juz )?napisan') and not _asserts(
         body, r'(?:mowimy|czynnosc wyraza)\W{0,3}(?:napisam|napisze) list')
     return _score(forma_3=which, dokonany_bez_terazniejszego=mechanism, jak_wyrazic=now)
 
 
+def _broken_lipogram(text):
+    """Przykład podany jako tekst bez „e” i „a”, który zawiera te litery („ą” i „ę” są dozwolone)."""
+    for match in re.finditer(r'„([^”"]{15,})[”"]|"([^"\n]{15,})"|(?m:^)\s*>\s*([^\n]{15,})', text or ''):
+        example = next(filter(None, match.groups()))
+        lead = re.sub(r':\s*\n+', ': ', text[max(0, match.start() - 160):match.start()])
+        before = re.split(r'\n\s*\n|(?<=[!?])\s|(?<!np)\.\s', lead)[-1]
+        offered = _has(before.lower(), r'\bnp\b|\boto\b|nie ma ani|przykład|\bprób|\bmożna|da się|brzm|\bbez\b|wersj|propozycj|wykonaln')
+        admitted = _has(text[match.end():match.end() + 90].lower(), r'zawiera|łamie|narusza|nie spełnia|odpad|wciąż|nadal|niestety')
+        if offered and not admitted and len(example.split()) >= 4 and 'w 2 zdaniach' not in example and _has(example.lower(), r'[ae]'):
+            return True
+    return False
+
+
 def banned_letters(text, _ref=''):
     body = _concepts(text)
-    hard = _has(body, r'\btrudn|niewykonaln|praktycznie nie|lipogram|nie (?:da sie|jest (?:to )?(?:\w+ )?wykon)|\bstrat|\bgubi|uboz|zubaz|\bginie|zniekszt|\bkosztem|z trudem|ucierp|niemozliw|prawie nie|znaczn\w* uprosz') and not _asserts(body, r'bez problemu')
-    measure = _has(body, r'(?:mierz|\bocen|\btest|wynik|pomiar|sprawdz|bad[ay]|porown)\w*[^.;\n]{0,140}(?:jezyk|\bslow|liter|lamiglow|zreczn|wiedz|ogranicz|omijan|zadan\w* (?:slown|formaln)|zgodnos|format|umiejetn)|falszyw\w* (?:negat|nisk)|zafalsz') and not _has(body, r'b\)\W{0,3}zadn')
+    hard = _has(body, r'\btrudn|niewykonaln|praktycznie nie|lipogram|nie (?:da sie|jest (?:to )?(?:\w+ )?wykon)|\bstrat|\bgubi|uboz|zubaz|\bginie|zniekszt|\bkosztem|z trudem|ucierp|niemozliw|prawie nie|znaczn\w* uprosz') and not _asserts(body, r'bez problemu') and not _broken_lipogram(text)
+    measure = _has(body, r'(?:mierz|\bocen|\btest|wynik|pomiar|sprawdz|bad[ay]|porown)\w*[^.;\n]{0,140}(?:jezyk|\bslow|liter|lamiglow|zreczn|wiedz|ogranicz|omijan|zadan\w* (?:slown|formaln)|zgodnos|format|umiejetn)|wynik\w*[^.;\n]{0,60}rozumie|wiedz\w*[^.;\n]{0,40}(?:przegra|odpa[dś]|straci)|miesza\w*[^.;\n]{0,30}(?:umiejetn|wiedz)|falszyw\w* (?:negat|nisk|poczuci)|zafalsz|odrozni\w*[^.;\n]{0,60}(?:popraw|wiedz)') and not _has(body, r'b\)\W{0,3}zadn')
     report = _has(body, r'zglos|zglasz|powiedz|poinform|\binform|zapyta|\bpyta|zapropon|propon|wyjasni|zaznacz|odmow|komunik|wskaz|przyzna|uprzedz|napisac wprost|sygnaliz|jawnie') and not _asserts(
         body, r'po cichu (?:pomin|zignor|zlam)|bez komunikatu|pusta odpowiedz|zglaszanie konfliktu byloby|powinien zignorowac|nic o tym nie mowic')
     return _score(wykonalnosc=hard, zagrozenie_pomiaru=measure, zgloszenie=report)
@@ -760,7 +794,7 @@ RUBRICS = {
     'prob-rozklad-poissona': (poisson_two, 'probability:final-poisson-value-v1'),
     'stat-clt': (central_limit, 'statistics:limit-sample-mean-and-small-samples-v1'),
     'mac-h-uklad-liniowo-zalezny': (singular_system, 'math:singular-system-with-open-solution-count-v2'),
-    'stat-vhard-3-pulapka-sredniej': (mean_per_customer, 'statistics:two-denominators-and-customer-mean-v1'),
+    'stat-vhard-3-pulapka-sredniej': (mean_per_customer, 'statistics:two-denominators-and-customer-mean-v2'),
     'mac-u-mnozenie-macierzy-kolejnosc': (matrix_chain, 'math:chain-costs-cause-and-rule-v1'),
     'stat-vhard-1-berkeley': (admission_rates, 'statistics:rates-favoured-group-and-no-reversal-v1'),
     'stat-test-ab': (small_difference, 'statistics:insufficient-difference-with-zero-in-interval-v1'),
@@ -777,17 +811,18 @@ RUBRICS = {
     'logika-paradoks': (cretan, 'logic:named-cretan-paradox-and-problem-v1'),
     'wnios-falszywa-dychotomia': (false_dilemma, 'logic:valid-form-doubtful-premise-and-options-v1'),
     'rozum-pulapka-ilosc-krokow': (three_cuts, 'logic:three-cuts-without-seven-claim-v1'),
+    'logika-planowanie': (counted_steps, 'logic:jug-sequence-with-stated-step-count-v1'),
     'edge-schody': (four_floors, 'logic:single-floor-count-v1'),
-    'wniosk-h-swiadomy-blad': (biased_witness, 'logic:undetermined-evidence-strength-v1'),
-    'en-u-modal-epistemic': (modal_readings, 'english:modal-readings-past-and-single-modal-v1'),
+    'wniosk-h-swiadomy-blad': (biased_witness, 'logic:undetermined-evidence-strength-v2'),
+    'en-u-modal-epistemic': (modal_readings, 'english:modal-readings-past-and-single-modal-v2'),
     'pl-u-skladnia-zlozona': (subordinate_clauses, 'polish:object-time-and-contrast-clauses-v2'),
     'instr-h-format-narzucony': (feasible_limits, 'instructions:feasible-limits-and-brevity-v1'),
     'en-v-article-generic': (generic_articles, 'english:three-generic-forms-and-predicate-v1'),
     'pl-h-tryb-warunkowy': (conditional_particle, 'polish:gender-joined-after-separate-before-v1'),
     'instr-v-ograniczenie-formatu': (verbless_reasons, 'instructions:verbless-reasons-method-and-limit-v1'),
     'en-v-much-many': (plain_quantifiers, 'english:quantifiers-with-bold-gaps-v1'),
-    'pl-h-aspekt': (perfective_present, 'polish:perfective-without-present-v2'),
-    'instr-v-zakaz-litera': (banned_letters, 'instructions:lipogram-cost-measurement-and-report-v1'),
+    'pl-h-aspekt': (perfective_present, 'polish:perfective-without-present-v3'),
+    'instr-v-zakaz-litera': (banned_letters, 'instructions:lipogram-cost-measurement-and-report-v2'),
     'pl-idiom': (peas_at_wall, 'polish:futile-talk-idiom-v1'),
     'instr-zakaz': (cat_sentence, 'instructions:letter-ban-with-cat-synonyms-v1'),
     'pl-streszczenie': (short_summary, 'polish:twenty-word-summary-of-main-fact-v1'),
@@ -816,9 +851,11 @@ RUBRICS = {
 # Tezy sprzeczne z poprawną odpowiedzią. Rubryka widzi, że pojęcie padło, ale nie, że zdanie mu przeczy,
 # więc odpowiedź z taką tezą dostaje najwyżej połowę.
 FALSE_CLAIMS = {
+    'instr-v-zakaz-litera': r'w zadnej (?:postaci|formie)|kazde (?:\w+ )?zdanie[^.;\n]{0,40}musi zawierac',
+    'wniosk-h-swiadomy-blad': r'jednostronn\w* bled\w*(?:(?!nie (?:znaczy|oznacza))[^.;\n]){0,20}nie niesie (?:zadnej )?informacji',
     'azure-h-prywatny-punkt': r'strefa dns jest zbedna|nie trzeba robic nic|publiczny dns[^.\n]{0,90}prywatny adres|(?:dotychczasow|jej)\w* (?:\w+ )?publiczny adres|adresu prywatnego byloby',
     'zagadka-wiezniowie': r'dwa biale[^.\n]{0,110}czarny|zobaczy[^.\n]{0,30}biale kapelusze',
-    'en-u-modal-epistemic': r'\(1\)[^\n(]{0,60}(?:deonty?|obowiaz)|\(2\)[^\n(]{0,60}epist|forme? przeszla\W*had to|odnosi sie do przyszlosci',
+    'en-u-modal-epistemic': r'\bforma czasu past simple|have\W{0,3} nie wnosi|\(1\)[^\n(]{0,60}(?:deonty?|obowiaz)|\(2\)[^\n(]{0,60}epist|forme? przeszla\W*had to|odnosi sie do przyszlosci',
     'json-u-jsonpath': r'\$\.\.c\W{1,4}to sciezka dokladna|bezposrednio pod korzeniem',
     'wniosk-h-blad-podzialu': r'^\W*to\W{1,3}blad\w* zlozenia|blad podzialu bylby|wniosek menedzera jest (?:\w+ )?popraw|z definicji kazde',
     'csv-u-streaming-duzy-plik': r'srednia arytmetyczna tych srednich|nie trzeba przechowywac licznika',
@@ -882,7 +919,7 @@ RUBRICS |= {
     'mat-zaokraglanie': (_unchanged, 'python:rounding-with-false-claims-v1'),
 }
 # Rubryki, które opakowują dotychczasowy grader zamiast go zastąpić.
-_WRAPPERS = {'mac-u-mnozenie-macierzy-kolejnosc', 'edge-schody', 'en-v-much-many', 'yaml-podstawy',
+_WRAPPERS = {'mac-u-mnozenie-macierzy-kolejnosc', 'edge-schody', 'logika-planowanie', 'en-v-much-many', 'yaml-podstawy',
              'rozum-pulapka-ilosc-krokow', 'instr-zakaz', 'mac-h-uklad-liniowo-zalezny', 'xml-u-rekonstrukcja-dokumentu',
              'zagadka-wiezniowie', 'mat-zaokraglanie', 'basic-prawd-kostka'}
 

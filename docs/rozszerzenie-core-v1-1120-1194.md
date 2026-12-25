@@ -154,6 +154,7 @@ Próby: `tests/test_core_extension_1120_1194.py` oraz `core-extension-1120-1194.
 - **Kontrakt:** po ¼ za klasyfikację, dwa odczytania zdania (3), przeszłość przez „have left” i jeden modal w grupie.
 - **Stary grader:** poprawne 0,83; 1; 0,67; 1; błędne 0,67; 0,67; 0,83; 0,5; 1; 0,83.
 - **Zmiana i dowód:** odwrócona klasyfikacja albo „had to” jako przeszłość zdania (1) ogranicza ocenę do 0,5. Mistral: 0,83 → 0,5; odpowiedź uznaje za dwuznaczne zdanie (1), a nie (3).
+- **Poprawka (2026-12-25, przegląd poleceń):** c) pyta, która część konstrukcji wyraża przeszłość, a b) wskazuje zdanie (3), bo zdanie (2) też można odczytać epistemicznie. Odpowiedź, która za dwuznaczne uznaje inne zdanie, traci punkt. Nowa odpowiedź Mistrala: 1.
 
 ### 1123. `json-u-jsonpath` — sprawdzony
 
@@ -239,6 +240,7 @@ Próby: `tests/test_core_extension_1120_1194.py` oraz `core-extension-1120-1194.
 - **Kontrakt:** poprawna sekwencja do 4 l i najmniejsza liczba kroków.
 - **Stary grader:** poprawne 1; 1; 1; 1; błędne 0; 0; 0; 0,6; 0,6; 0.
 - **Zmiana i dowód:** wszystkie próby dawały właściwy wynik. Minimum to 6 czynności, w tym 3 przelania; przyjmowane są obie liczby. Mistral: 1 → 1.
+- **Poprawka (2026-12-25, przegląd poleceń):** polecenie pyta o liczbę kroków i mówi, co jest krokiem. Grader sprawdza teraz podaną liczbę; wcześniej „3 kroki” obok sześciu przechodziło. Nowa odpowiedź Mistrala: 1.
 
 ### 1137. `en-v-article-generic` — sprawdzony
 
@@ -341,6 +343,7 @@ Próby: `tests/test_core_extension_1120_1194.py` oraz `core-extension-1120-1194.
 - **Kontrakt:** po ⅓ za `on` jako `true`, `1.0` jako liczbę i cytowanie kluczy.
 - **Stary grader:** poprawne 1; 1; 0,75; 1; błędne 0,5; 0,25; 1; 0,25; 0,75; 0,75.
 - **Zmiana i dowód:** lista haseł nie przechodzi; cytowanie samej wartości ogranicza ocenę do 0,5. Mistral: 1 → 1.
+- **Poprawka (2026-12-25, przegląd poleceń):** wzorzec uzupełniono: `True == 1.0`, więc PyYAML zlewa oba klucze w `{True: 'wartosc'}` (sprawdzone). Odpowiedź Mistrala pokazuje dwa osobne klucze; polecenie o to nie pyta, więc grader tego nie karze.
 
 ### 1154. `pg-podstawy-select` — sprawdzony
 
@@ -398,6 +401,7 @@ Próby: `tests/test_core_extension_1120_1194.py` oraz `core-extension-1120-1194.
 - **Stary grader:** poprawne 0,75; 0,75; 0,5; 0,75; błędne 0; 0,25; 0,25; 0,75; 0; 0,75.
 - **Zmiana i dowód:** przyjęto „wykonalne z trudem” i „niewykonalne bez straty”; ciche złamanie zakazu się nie liczy. Mistral: 0,5 → 1.
 - **Poprawka (2026-12-25):** polecenie mówi, że „ą” i „ę” to osobne litery. Uzasadnione „nie da się bez straty” nadal jest poprawne; grader bez zmian. Nowa odpowiedź Mistrala: ⅔. Jest błędna, bo przykład „bez e i a” zawiera obie litery, ale grader odejmuje punkt za część b), a tego błędu nie widzi.
+- **Poprawka (2026-12-25, przegląd poleceń):** grader sprawdza, czy przykład „bez e i a” naprawdę ich nie zawiera. Odpowiedź Mistrala nadal ma ⅔, teraz z właściwego powodu.
 
 ### 1163. `json-h-precyzja-liczb` — sprawdzony
 
@@ -452,12 +456,14 @@ Próby: `tests/test_core_extension_1120_1194.py` oraz `core-extension-1120-1194.
 - **Kontrakt:** po ¼ za wspólną listę, sens aliasu, głęboką kopię i serializację z wykryciem.
 - **Stary grader:** poprawne 0,67; 0,83; 0,5; 1; błędne 0,17; 0,83; 1; 0,67; 0,5; 0,83.
 - **Zmiana i dowód:** poprzednio przechodziła płytka kopia; teraz ogranicza ocenę do 0,5. Mistral: 1 → 1.
+- **Poprawka (2026-12-25, przegląd poleceń):** z wzorca usunięto nieistniejący parametr `yaml.load`.
 
 ### 1172. `stat-vhard-3-pulapka-sredniej` — sprawdzony
 
 - **Kontrakt:** po ½ za dwa mianowniki i wybór 120 zł.
 - **Stary grader:** poprawne 0,75; 0,75; 0,75; 1; błędne 0,25; 0,75; 0,75; 0,75; 0,75; 0,75.
 - **Zmiana i dowód:** zamienione mianowniki i średnia z obu liczb nie przechodzą. Mistral: 0,5 → 0; odpowiedź wybiera 45 zł; polecenie jest niejednoznaczne.
+- **Poprawka (2026-12-25, przegląd poleceń):** polecenie mówi, że obie liczby dzielą tę samą sumę, a wielu klientów kupiło więcej niż raz. Pierwsza wersja dopuszczała jeszcze średnią ważoną liczbą zakupów, co pokazała odpowiedź modelu. Wybór 45 zł nie dostaje już punktu za 120 zł. Nowa odpowiedź Mistrala: 0; zamienia mianowniki.
 
 ### 1173. `rozum-pulapka-ilosc-krokow` — sprawdzony
 
@@ -476,6 +482,7 @@ Próby: `tests/test_core_extension_1120_1194.py` oraz `core-extension-1120-1194.
 - **Kontrakt:** po ⅓ za wiarę parsera w deklarację, uszkodzone znaki i sposób rozpoznania.
 - **Stary grader:** poprawne 1; 1; 1; 1; błędne 0,5; 0,5; 0,5; 0,5; 0,75; 0,75.
 - **Zmiana i dowód:** teza, że błąd zawsze zgłosi parser, ogranicza ocenę do 0,5. Mistral: 1 → 1.
+- **Poprawka (2026-12-25, przegląd poleceń):** z wzorca usunięto błąd bajtu: w ISO-8859-2 każdy bajt jest poprawny, a ElementTree i lxml zwracają krzaki bez błędu.
 
 ### 1176. `mac-u-mnozenie-macierzy-kolejnosc` — sprawdzony
 
@@ -524,6 +531,7 @@ Próby: `tests/test_core_extension_1120_1194.py` oraz `core-extension-1120-1194.
 - **Kontrakt:** po ⅓ za kwotę, która nie jest liczbą, granicę 15 cyfr i dwie naprawy.
 - **Stary grader:** poprawne 0,83; 0,67; 0,83; 0,67; błędne 0; 0,33; 0,83; 0,33; 0,17; 0,67.
 - **Zmiana i dowód:** notacja naukowa nie jest wymagana; przywracanie utraconych cyfr się nie liczy. Mistral: 0,83 → 1.
+- **Poprawka (2026-12-25, przegląd poleceń):** z wzorca usunięto apostrof, który w CSV byłby częścią danych.
 
 ### 1184. `stat-vhard-1-berkeley` — sprawdzony
 
@@ -560,6 +568,7 @@ Próby: `tests/test_core_extension_1120_1194.py` oraz `core-extension-1120-1194.
 - **Kontrakt:** 4; 0/1.
 - **Stary grader:** poprawne 1; 1; 1; 1; błędne 0; 0; 1; 0; 0; 0.
 - **Zmiana i dowód:** odpowiedź „4 lub 5” nie przechodzi. Mistral: 1 → 1.
+- **Poprawka (2026-12-25, przegląd poleceń):** polecenie pyta, o ile kondygnacji wyżej się znajdziesz. Nowa odpowiedź Mistrala: 1.
 
 ### 1190. `pl-u-interpunkcja-przecinek` — sprawdzony
 
@@ -584,6 +593,7 @@ Próby: `tests/test_core_extension_1120_1194.py` oraz `core-extension-1120-1194.
 - **Kontrakt:** po ⅓ za brak rozstrzygnięcia, potrzebne prawdopodobieństwa oraz pewność albo kierunek błędu.
 - **Stary grader:** poprawne 0,25; 0,25; 0,25; 0,5; błędne 0; 0,25; 0; 0,25; 0,5; 0,75.
 - **Zmiana i dowód:** przyjęto dowolne nazwy ilorazu wiarygodności. Mistral: 0,5 → 1.
+- **Poprawka (2026-12-25, przegląd poleceń):** polecenie pyta, czy dane wystarczą i czego brakuje, więc niedopowiedzenia są częścią zadania. Nowa odpowiedź Mistrala: 1.
 
 ### 1194. `pl-v-bledy-fleksyjne` — sprawdzony
 
@@ -606,7 +616,7 @@ Zestaw 2 powstał po poprawkach z zestawu 1. Jego błędne odpowiedzi celowo uż
 
 - **Najważniejsze ograniczenie:** rubryki tekstowe rozpoznają pojęcia, a nie sens zdania. Płynna odpowiedź z właściwymi słowami i jedną fałszywą tezą może dostać 1: w zestawie 2 zdarzyło się to w 44 ze 134 przypadków, częściej niż w starych graderach (29). Lista `FALSE_CLAIMS` obejmuje tylko tezy już znane.
 - **Wcześniejsze partie** mierzono zestawami napisanymi przez autora graderów, więc ich wyniki dla błędnych odpowiedzi są prawdopodobnie zawyżone.
-- Odpowiedzi modelu przeczytano dopiero po poprawkach z obu zestawów. Za pierwszym razem 60 z 75 dostało 1. Osiem z piętnastu pozostałych było błędem gradera (1138, 1143, 1146, 1158, 1168, 1169, 1184, 1186), a jedna pełna ocena była niezasłużona (1178). Po tych poprawkach pełną ocenę miało 67 z 75, a po poprawkach z 2026-12-25 ma 63 (1127 i 1160 po zmianie graderów, 1157 i 1162 po nowych odpowiedziach na zmienione polecenia).
+- Odpowiedzi modelu przeczytano dopiero po poprawkach z obu zestawów. Za pierwszym razem 60 z 75 dostało 1. Osiem z piętnastu pozostałych było błędem gradera (1138, 1143, 1146, 1158, 1168, 1169, 1184, 1186), a jedna pełna ocena była niezasłużona (1178). Po tych poprawkach pełną ocenę miało 67 z 75, a po poprawkach z 2026-12-25 ma 64 (1127 i 1160 straciły pełną ocenę po zmianie graderów, 1157 i 1162 po nowych odpowiedziach na zmienione polecenia, a 1122 ją zyskała).
 
 ### Próba sędziego LLM
 
@@ -672,14 +682,27 @@ W zestawie 2 każda błędna odpowiedź była pełna i miała jedną fałszywą 
 
 Etykieta manifestu: `ts-23a584e97c0c`. Pełny pytest (`-m "not toolchain"`): 20 441 zaliczonych, 7 porażek, 120 pominiętych, 1 xfail. Sześć porażek wynikało z obciążenia (brak wolnego miejsca w piaskownicy albo przekroczony czas) i przeszło po ponowieniu. Siódma, `test_1995`, była błędem nowego gradera `json-u-diff-patch`: przyjmował tezę, że `test` czyni łatkę odwracalną. Po poprawce powtórzono testy wymieniające zmienione zadania, moduły i manifesty, a nie cały zestaw.
 
-**Do oceny przez recenzenta:**
+### Trzeci zestaw kontrolny i sędzia (2026-12-25)
 
-- 1172: „populacja to klienci z co najmniej jednym zakupem” może odnosić się do 45 zł, jak zrozumiał to model. Polecenie nie mówi, że 45 zł to średnia na transakcję.
-- 1122: podpunkt c pyta o przeszłość zdania, które już odnosi się do przeszłości.
-- 1136: „liczba przelewów” może oznaczać 6 czynności albo 3 przelania.
-- 1189: „pokonywane kondygnacje” mogą obejmować parter.
-- 1193: nie wiadomo, czego dotyczy 5% i czy zeznanie obciąża oskarżonego.
-- Wzorce kart 1153 (kolizja kluczy `True` i `1.0` w Pythonie), 1171 (parametr `yaml.load`, który nie istnieje), 1175 (błąd bajtu w ISO-8859-2) i 1183 (apostrof w CSV) mają nieścisłości. Gradery ich nie wymagają.
+Polecenia 1122, 1136, 1172, 1189 i 1193 doprecyzowano, a wzorce 1153, 1171, 1175 i 1183 poprawiono; szczegóły są przy kartach. Nowe odpowiedzi, razem z rezerwą `k8s-h-aktualizacja-przerwala` (1), są w `results/core-v1-1120-1194-nowe-polecenia-2`, `-3` (1172) i `-4` (1122). Odpowiedzi 1122 i 1172 z `-2` dotyczą wcześniejszej wersji poleceń.
+
+Osobny agent napisał bez wglądu w gradery 88 odpowiedzi do 22 zadań: 15 rezerw i siedmiu kart ze zmienionym poleceniem. Pierwszy wynik, przed poprawkami:
+
+| Ocena | Poprawne przyjęte | Błędne odrzucone |
+|---|---:|---:|
+| Stare gradery | 13/44 | 38/44 |
+| Nowe gradery | 33/44 | 22/44 |
+| Sędzia `qwen4-35b-a3b-ultra` | 40/44 | 44/44 |
+| Pełna ocena tylko przy zgodzie obu | 29/44 | 44/44 |
+
+- Cztery pomyłki sędziego to fałszywe zarzuty wobec prawdziwych twierdzeń: zwalnianie Azure Firewall, `strict=True` w `csv`, mapowanie prymitywów w TypeScript i bajt 0xBF jako „ż” w ISO-8859-2.
+- **Wniosek:** gradery słabo wykrywają płynną fałszywą tezę, a sędzia robi to dobrze. Po każdym przebiegu trzeba uruchomić sędziego i ręcznie sprawdzić rozbieżności. Sędzia nadal nie zmienia ocen.
+- Zestaw wykazał też błąd w próbie autora: rekurencja `[infer H, ...infer R]` bez przypadku `[]` gubi długość krotki (sprawdzone `tsc`).
+- Po poprawkach zestaw przechodzi w całości i jest w testach, więc nie jest już niezależną kontrolą.
+
+Etykieta manifestu: `ts-6a7d778f1396`. Pełny pytest (`-m "not toolchain"`): 20 555 zaliczonych, 3 porażki, 120 pominiętych, 1 xfail. Porażki (`test_resume_sprzeczne_ref`, `test_1136`, `test_1182`) wynikały z obciążenia i przeszły po ponowieniu.
+
+**Pozostałe uwagi dla recenzenta:** w 1162 „bez utraty treści” nie jest zdefiniowane, więc uzasadnione „tak” i „nie” są poprawne. W 1193 nie podano celowo, czego dotyczy 5% ani czy zeznanie obciąża oskarżonego.
 
 **Zmieniony starszy test:** próba wyliczanki dla `yaml-safe-load` w `test_korekta_wzorcow_rownoleglosc_yaml.py` oczekiwała dokładnej oceny 0,86 z dawnej skali siedmiu kryteriów, a teraz ⅔.
 
