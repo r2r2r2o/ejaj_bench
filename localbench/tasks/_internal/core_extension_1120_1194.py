@@ -425,11 +425,11 @@ def plain_quantifiers(previous):
 
 def perfective_present(text, _ref=''):
     body = _concepts(text)
-    which = _has(body, r'\(?3\)?|napisam') and _has(body, r'niepopraw|bledn|\bblad|nie istnieje|nieistniej|nieprawidl') and not _asserts(
+    which = _has(body, r'\(?3\)?|napisam|trzeci') and _has(body, r'zawodzi|nie mozna powiedziec|\bzla forma|zly jest|niepopraw|bledn|\bblad|nie istnieje|nieistniej|nieprawidl') and not _asserts(
         body, r'(?:niepopraw|bledn)\w* (?:jest )?(?:forma )?\(?[12]\b')
-    mechanism = _has(body, r'(?<!nie)dokonan\w*[^.;\n]{0,140}(?:\bnie |brak|pozbawion)[^.;\n]{0,60}(?:teraz|terazniej)|(?:terazniej|\bteraz)\w*[^.;\n]{0,80}(?<!nie)dokonan|(?<!nie)dokonan\w*[^.;\n]{0,100}(?:tylko|wylacznie|jedynie)[^.;\n]{0,50}(?:przyszl|przeszl)|calos\w*[^.;\n]{0,90}(?:w chwili mowienia|\bteraz)|terazniejszy \|[^\n|]*\|\s*(?:-|—|–|brak)')
-    mechanism &= not _has(body, r'niedokonan\w* (?:czasownik\w* )?nie ma|dokonany nie ma czasu przyszlego')
-    now = _has(body, r'\bpisze\b|niedokonan\w*[^.;\n]{0,60}(?:teraz|terazniej)|terazniej\w*[^.;\n]{0,40}niedokonan|wlasnie (?:\w+ )?(?:napisa|koncz|skoncz)|juz napisa|napisal[ae]?m') and not _asserts(
+    mechanism = _has(body, r'(?<!nie)dokonan\w*[^.;\n]{0,140}(?:\bnie |brak|pozbawion)[^.;\n]{0,60}(?:teraz|terazniej)|(?:terazniej|\bteraz)\w*[^.;\n]{0,80}(?<!nie)dokonan|(?<!nie)dokonan\w*[^.;\n]{0,100}(?:tylko|wylacznie|jedynie)[^.;\n]{0,50}(?:przyszl|przeszl)|calos\w*[^.;\n]{0,90}(?:w chwili mowienia|\bteraz)|(?<!nie)dokonan\w*[^.;\n]{0,40}terazniej\w*[^.;\n]{0,30}\bnie (?:ma|tworz|istnie)|terazniej\w+ \|[^\n|]*\|\s*(?:-|—|–|brak)')
+    mechanism &= not _has(body, r'niedokonan\w* (?:czasownik\w* )?nie ma|dokonany nie ma czasu przyszlego|\bpisac[^\w|]{1,4}(?:to |jest )?(?:czasownik )?dokonan|\bnapisac[^\w|]{1,4}(?:to |jest )?(?:czasownik )?niedokonan|\bniedokonan\w* nie (?:tworz|maj)|rownoznaczn\w*\W{0,4}napisze|napisze\W{1,4}to (?:bowiem )?(?:forma )?czas\w* (?:terazniejsz|przyszly czasownika niedokonan)')
+    now = _has(body, r'\bpisze\b') and _has(body, r'\bnapisal|\bskonczyl|mam (?:juz )?napisan|(?:jest|zostal) (?:juz )?napisan') and not _asserts(
         body, r'(?:mowimy|czynnosc wyraza)\W{0,3}(?:napisam|napisze) list')
     return _score(forma_3=which, dokonany_bez_terazniejszego=mechanism, jak_wyrazic=now)
 
@@ -786,7 +786,7 @@ RUBRICS = {
     'pl-h-tryb-warunkowy': (conditional_particle, 'polish:gender-joined-after-separate-before-v1'),
     'instr-v-ograniczenie-formatu': (verbless_reasons, 'instructions:verbless-reasons-method-and-limit-v1'),
     'en-v-much-many': (plain_quantifiers, 'english:quantifiers-with-bold-gaps-v1'),
-    'pl-h-aspekt': (perfective_present, 'polish:perfective-without-present-v1'),
+    'pl-h-aspekt': (perfective_present, 'polish:perfective-without-present-v2'),
     'instr-v-zakaz-litera': (banned_letters, 'instructions:lipogram-cost-measurement-and-report-v1'),
     'pl-idiom': (peas_at_wall, 'polish:futile-talk-idiom-v1'),
     'instr-zakaz': (cat_sentence, 'instructions:letter-ban-with-cat-synonyms-v1'),

@@ -43,7 +43,7 @@ _T: list[Task] = [
              ]),
              solution=(
                  "`RUN rm` dodaje NOWĄ warstwę — plik z kluczem nadal jest w POPRZEDNIEJ WARSTWIE "
-                 "i da się go wyciągnąć z historii (`docker history`, rozpakowanie warstw). Co "
+                 "i da się go wyciągnąć, rozpakowując warstwy (`docker save`). Co "
                  "gorsza, obraz mógł już zostać wypchnięty do REGISTRY, a pod starym tagiem leży w "
                  "cache — więc trzeba OBRÓCIĆ (unieważnić) klucz, a nie tylko zbudować nowy obraz. "
                  "Budowanie z sekretami: BuildKit `RUN --mount=type=secret`, sekrety wstrzykiwane "

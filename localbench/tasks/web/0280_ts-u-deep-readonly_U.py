@@ -55,12 +55,11 @@ _T: list[Task] = [
                  "tablicy — tablicę. Dlatego osobna gałąź tablicowa wyciągająca element "
                  "przez infer i zwracająca płaską tablicę tylko do odczytu jest nie tylko "
                  "zbędna, ale SZKODLIWA: mutable `[string, number]` pasuje do niej z "
-                 "`U = string | number` i zwraca płaską tablicę unii zamiast krotki. Trzy "
-                 "kontrakty. Po pierwsze: funkcje i typy wbudowane (Date, Map) nie są mapowane "
-                 "w głąb (gałąź `Function` / jawna lista). Po drugie: unia rozdziela się "
-                 "dystrybutywnie, więc warunek trzeba czasem opakować w krotkę, by nie zjadło "
-                 "`null`. Po trzecie: REKURENCJA musi mieć warunek stopu (gałąź `: T`), inaczej "
-                 "na typach cyklicznych kompilator się zapętli."
+                 "`U = string | number` i zwraca płaską tablicę unii zamiast krotki. Dwa "
+                 "kontrakty. Po pierwsze: funkcji nie mapujemy w głąb (gałąź `Function`), a typy "
+                 "wbudowane, np. Date i Map, można wyłączyć tak samo. Po drugie: unia rozdziela się "
+                 "dystrybutywnie, bo warunek sprawdza goły parametr `T`; opakowanie go w krotkę "
+                 "wyłączyłoby to rozdzielanie. REKURENCJA kończy się na gałęzi `: T`."
              ),
              expect="""Mapped type + readonly + keyof, osobna gałąź dla krotek, warunek stopu.
 

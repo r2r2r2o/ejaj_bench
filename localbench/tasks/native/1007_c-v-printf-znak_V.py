@@ -38,7 +38,7 @@ _T: list[Task] = [
                  ['char', 'pojedynczego znaku'],
                  ['bit znaku', 'rozszerza się', 'rozszerza sie'],
              ]),
-             solution='Przyczyna: niezgodność SPECYFIKATORA formatu z typem argumentu. `%d` oczekuje int, a przekazano char — wtedy następuje PROMOCJA do int i wypisywany jest KOD ZNAKU, a nie sam znak; przy `char` ze znakiem wartość dodatkowo rozszerza się zachowując bit znaku, co daje dziwne, ogromne liczby. Poprawnie: `%c` dla pojedynczego znaku, `%d` tylko wtedy, gdy naprawdę chcemy kodu. Uwaga na drugą stronę pułapki: `%c` z argumentem int wypisze znak o takim kodzie, a nie liczbę. Dlatego warto włączyć ostrzeżenia (-Wformat) i pilnować, by specyfikator odpowiadał typowi — w C kompilator sprawdza to tylko przy znanych prototypach.',
+             solution='Przyczyna: niezgodność SPECYFIKATORA formatu z typem argumentu. `%d` oczekuje int, a przekazano char — wtedy następuje PROMOCJA do int i wypisywany jest KOD ZNAKU, np. 97, a nie sam znak. Naprawdę ogromna liczba pojawia się, gdy ujemny `char` wypisze `%u` (przy promocji powiela się bit znaku) albo gdy zamiast znaku przekazano wskaźnik, np. "a". Poprawnie: `%c` dla pojedynczego znaku, `%d` tylko wtedy, gdy naprawdę chcemy kodu. Uwaga na drugą stronę pułapki: `%c` z argumentem int wypisze znak o takim kodzie, a nie liczbę. Dlatego warto włączyć ostrzeżenia (-Wformat) i pilnować, by specyfikator odpowiadał typowi — w C kompilator sprawdza to tylko przy znanych prototypach.',
              expect="""Przyczyna: niezgodność SPECYFIKATORA formatu z typem argumentu.
 
 Dodatkowo, pojęcia kluczowe w tej odpowiedzi: promocj, promocja, int, rzutowan, konwersj, char, pojedynczego znaku, bit znaku, rozszerza się, rozszerza sie.""")

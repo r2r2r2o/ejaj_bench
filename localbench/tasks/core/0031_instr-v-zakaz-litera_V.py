@@ -31,6 +31,7 @@ _T: list[Task] = [
              prompt=(
                  "Polecenie: „Wyjaśnij w 2 zdaniach, czym jest fotosynteza. "
                  "W odpowiedzi nie może wystąpić litera »e« ani »a«.”\n"
+                 "Przyjmij, że „ą” i „ę” to osobne litery, których zakaz nie obejmuje.\n"
                  "a) Czy to jest wykonalne bez utraty treści? Uzasadnij.\n"
                  "b) Jakie zagrożenie niesie taki warunek dla rzetelnego pomiaru?\n"
                  "c) Co powinien zrobić model, jeśli warunki się wykluczają?"

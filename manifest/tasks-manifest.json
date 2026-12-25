@@ -1,9 +1,9 @@
 {
- "content_hash": "14569e5c66ce2cef96e1066406ab0699f9c436a255098e6c5089bd6bac02b20a",
+ "content_hash": "d6b7cba6f880b344cad213fca12e4e67f1012e06b4e157f91183f03fdcbf21a1",
  "format": 1,
- "rubric_hash": "9603d3567ede6bd2ff64cce7e01c91bed604fb15f84000d1c7f41c355d977399",
- "set_hash": "78218eb8fe7e2f1aa963751095c198d79d7f22afbcb4da4569d6406f958c31d2",
- "set_label": "ts-78218eb8fe7e",
+ "rubric_hash": "429fee7022f42acf486120814dec6ae7492b2cc5233fa5a7d48e66ee5e9f918a",
+ "set_hash": "23a584e97c0c74e80138d2830b6624b3783f680c109a5517fa9f96f4cc73e48d",
+ "set_label": "ts-23a584e97c0c",
  "task_count": 1786,
  "tasks": {
   "adv-b-kwadratowe-kolo": {
@@ -608,7 +608,7 @@
   },
   "azure-h-koszt-bezczynny": {
    "content": "7f0158e7c1340e9daa222fd1102457bbca1922247d262b5ebed55b57e9dbcbda",
-   "rubric": "f95c5d4fbe3109cf6b9eff6bde0c24bbca5ca0b211f0fe822b51265dae962b7f"
+   "rubric": "a062b5a2d76060a6684b20080f2bdfd8e03230295b4597a6a882dc28bd48e784"
   },
   "azure-h-private-endpoint-a-dns": {
    "content": "8f6df8548b42cd8562e584e9edb740774e54790cd12a0444aca917a9a91e1b77",
@@ -631,8 +631,8 @@
    "rubric": "7850696d70184be06cfe3d8cf6f0a107981a910fb32a37452771e164225e9ae0"
   },
   "azure-rbac-vs-sas": {
-   "content": "772047f5b5e8e21e30bbd424757af7b2590d7838560483253403f9e3ed589bde",
-   "rubric": "671ca5cb2faace61a6414e13de96bbd5eddb28258392979c946f9e0dd8092af2"
+   "content": "b38658661f6e3c39a7577d051bffcc87047e39525cd2ba4b501c8c8063f3f52e",
+   "rubric": "89962f4aee91f8c62e2f0e0c9811a0b8a374721bff082a5fbf22f294b3026d87"
   },
   "azure-u-awaria-strefy": {
    "content": "3010ff398da0de1029ce26fb0eaed1e52735f17601e861c5d00268879bf6a43f",
@@ -987,8 +987,8 @@
    "rubric": "76cf0cf7afbc692dab4ac7b00115ad8ac05eb3c5f256fd9ff4c0c3203f1c63c7"
   },
   "c-v-printf-znak": {
-   "content": "97b81e543aa5468e03b24254d09b4dee32c92c4421279170cc304c98c8fd7e8b",
-   "rubric": "3672735c2e5bb9f0647af7ab01e545c8117e67975109f6098ae2544a9c7235d2"
+   "content": "72647a372bfc1422b504db9381c417f9db5c15a2d21ac9eaa1862be4d55a95d4",
+   "rubric": "0355fc48b4a94457d21f132dd0d7032bb932db594bab8b1b69be4c7f8d6a1662"
   },
   "c-v-scanf-i-niezainicjalizowana-zmienna": {
    "content": "8f39841f3f86e63d805be4e1b4b4284d30c2b6cd01c007c3d43922bdb99bf866",
@@ -1376,7 +1376,7 @@
   },
   "csv-u-dialekt-niestandardowy": {
    "content": "a6105b6ce2ad9864283bc33a08fcce43ed40154846a4d99fa3ff129d17185250",
-   "rubric": "0d71c70a2690ac658322ef81e1211c7713d7fb8cf1e9c15f2080da4cd6a8da33"
+   "rubric": "60328302dab307539ca570842288d2a85d654576b51ca2532caeffc5b303bcba"
   },
   "csv-u-liczby-i-excel": {
    "content": "8e0f861ded98716e1c19f166462f9def81315ebfb25295f4f62d7e31ad8943fd",
@@ -1651,8 +1651,8 @@
    "rubric": "36a9b3e3e8525350f7077adff4189da47ab61a63e9602616203303c60f8e2d5b"
   },
   "docker-u-sekrety-w-obrazie": {
-   "content": "ac7152f2ff1b5b91262cd0e9fe98fec9910563d4f8f64d9b39c16fca4225e34c",
-   "rubric": "ef07daba085a89aad5ebfd532e0cb3dfef938221dc4036d8ce1df0aec933f16c"
+   "content": "f065239c36aa272a5cefc8e09f8e206b3b02c680968d5d7677adb4c6620cb00e",
+   "rubric": "e62f86ad4418712affd3373d42faa16b88023ce20b6cc66d5a88166bfbd944ce"
   },
   "docker-u-warstwy-a-rozmiar": {
    "content": "26f872fdc80dc3900bd75322704de3a580d0e51a848fb828e9f9afbe39ce0c89",
@@ -2508,7 +2508,7 @@
   },
   "grpc-h-strumien-blokuje": {
    "content": "3d97f8ee60829f3ba09d2f94a4f1e825b8c4ac264e6736c7d502a717c05261c3",
-   "rubric": "7c14991189249a6ce0a5eec2a435f2b54624abf1c50a24487121b15c6114f1d9"
+   "rubric": "c24813be7d2f8e0d48985ff77659f3743621794c808f759327975759e8dc7869"
   },
   "grpc-h-strumien-wolny-konsument": {
    "content": "d8692f436bcdbc169a64102dfa653ef9347824f034033bafa944d8b8a777c062",
@@ -2711,7 +2711,7 @@
    "rubric": "c6ffe21f48045df2fd64118744c2960f2bdd1f39fe884a052b1fe37bd129179e"
   },
   "instr-v-zakaz-litera": {
-   "content": "446b564f86e5a20cd636db0cfd7017852be263f728f3689f8308d029413e39b5",
+   "content": "d5c1339e755b2c333754b7853a9c4fdc8c8887e059e664009f09a2b79a747c29",
    "rubric": "8da026dd88fb885089eb235a220bc09f1b86fb79f290664be9619bcb2946dcc0"
   },
   "instr-wyklucz": {
@@ -2952,7 +2952,7 @@
   },
   "json-u-diff-patch": {
    "content": "c2627768f0e7f9af3c91a219bcab95ac5f994d6ec514373bfb626c647f36016a",
-   "rubric": "fa65cfe5fe27fbcdfe33c42cf2f2fd22b7ce857e1fb1f68746591c63462f2589"
+   "rubric": "53fb31050566025962091e362e1ec78b65264fd0ba34a5da93a04cce7c542969"
   },
   "json-u-jsonl-stream": {
    "content": "c484b42ec28fa34d21278451979fc69a041bb8de979cad4a25acbb28ee01f781",
@@ -2995,8 +2995,8 @@
    "rubric": "294601a150ecf52b9fba1a77ecac8f3bcbab6b83f4b29b341e26b5b63ec6f858"
   },
   "k8s-h-aktualizacja-przerwala": {
-   "content": "d1dec2ab8e27554844ac6811546de15631bfdadda354fdd5f8436d654ed7a5bd",
-   "rubric": "f1eb4232b247540a15bbd4e8fdc3ee54898dee8b41728670328b7c5fa827b6d7"
+   "content": "f039c5533741ce24a77d456fe7c10f6bf8065994a872d5944bd5478a08480a4d",
+   "rubric": "5d109fded6b9d6192a601e88bf58449c81b544bafdfd1ab7d449c0bdcbebeb70"
   },
   "k8s-h-usluga-nie-osiagalna": {
    "content": "878c9f93ce17c21a5b1b39b9f5deab6f932d90851f1596749757330580d1c4f3",
@@ -3323,8 +3323,8 @@
    "rubric": "2eeca8c3a11af51e6aff96a7d01990ee894ab761f8184c1b655472217b87d6bc"
   },
   "linux-h-rozwiniecie-cudzyslow": {
-   "content": "227d8be669fb8955b8d4146379f587ace847521d66f66a0364776d903375b0bf",
-   "rubric": "0af7a3937d802827f3424381868361ced9fe8bc4b677eb819b8a4419a055da91"
+   "content": "15a0ad61045bfe48e3166df985f11838618cfdc7f758737ed0b6882fa2a8a57b",
+   "rubric": "573f48441855698425fa50250f044c53fc008c99af4f8dd849f4d63f82b36fca"
   },
   "linux-potok": {
    "content": "22c25103a74dbe660116a4e6dcca6e4940b73f6c89b45db272900e5f48ec6d09",
@@ -4715,8 +4715,8 @@
    "rubric": "bbd9b68fff70c3b1b64cecd2ebfdf1d238f2fb441ba759698df1b0ecdf8f26da"
   },
   "pl-h-aspekt": {
-   "content": "7b2841b827875155abdc0ee553d32d9345f84422fba971e787deb1f32f0bf74b",
-   "rubric": "bdd1a016378ebca33c3fa8d2ee57e0b25a8577e6420aa549b2dd04a008ea5e08"
+   "content": "27c5d24b6d969ec74e2ab3d597299defc6fabef774190b6f027928eecb6c0c8c",
+   "rubric": "b7f64c4bf9c9837fed73584bc293b80480d6899fcc06ba1cc6c1b593c743262c"
   },
   "pl-h-biernik-żywotność": {
    "content": "cece09a41fc85f8b1153f63eb88c4085b57769af39fd32acafd76b019a980436",
@@ -4780,11 +4780,11 @@
   },
   "pl-u-stylistyka-urzędowa": {
    "content": "d665c4d18d19a9a96cf52f8d7bc86cb3f72f7b8d30a3be87a4f3f896b3a25f58",
-   "rubric": "e99076b7359112d99eff41a2e0e428705d3d8bf0ab1bd5420786aee6dabc2c36"
+   "rubric": "1e5344245e034fa69fdc31d77bb9be6f18c74f9f78163ee7b4b0d3cdb923c4a3"
   },
   "pl-u-szyk": {
-   "content": "81f5a180a8bf0411d801ae5d34561e96039d9560d44bc92516bc6d6944b45e07",
-   "rubric": "e43cfb90f24ecba2f7845d79ca9f6ad327c36a062863614822b5c21c3f2897fa"
+   "content": "2fdbb5306a014840ba0d80b851e0c1cc884a5eedd7904d6a883500da8aac4b17",
+   "rubric": "7a67dc17720c7815012b7b9e6d60be817e51c9a6fcae4412382cfb599af0033a"
   },
   "pl-v-bledy-fleksyjne": {
    "content": "93c2fc3f1b488d1077acb39b602a2803e5791dc17eef7416945283c6839b9599",
@@ -6007,8 +6007,8 @@
    "rubric": "4fd349784803f28fcdc544323003bc0a8f24bfcf3fbc9cc2ea71ae95ff415725"
   },
   "ts-h-satisfies": {
-   "content": "da6aac4e3e7f3d0ad0b0f37a526ba6501765ce08a9c338d0ada6df4a805e65d2",
-   "rubric": "9e21d6706dbd1eab838a8d46bbe7df5ce00ad6869e113493de6831dce1f3563d"
+   "content": "e67dcd864fed5b998f430808444229366d2545f47475496035df99c420c94c38",
+   "rubric": "4715b52c884fd28f22bfcfb21e2f8be17870f88fda3879370a2665b07fa0c507"
   },
   "ts-h-type-guard": {
    "content": "06011391a994553f18b72da47853e01dd821b55c0176c31841a903b564eb0539",
@@ -6031,8 +6031,8 @@
    "rubric": "3021f9690da9c4c4e2f231f70e3dc88459df7d9e807507b91680c69046022961"
   },
   "ts-u-deep-readonly": {
-   "content": "312cc0ab88889b25e7da90987b281b104866c10646a5861f902306a6ae157d9c",
-   "rubric": "f40c462ab50d6f8d33c7e6d05745e3bf23ccf44521800c8955663b160d0a8391"
+   "content": "93b9df30c70214efb84a157406adb29e2a0a3f7262a911b4584e3c6d2d537db2",
+   "rubric": "3f4e00cea16249ebad70f288c4d862f23a40870c6f7e07ff0a86ffe4c19bffee"
   },
   "ts-u-generyki": {
    "content": "82010941f0016afca3367c371482f5772c13593647fbeb995470d4a9eda5aeee",
@@ -6800,7 +6800,7 @@
   },
   "wniosk-u-dowody-rozkladowe": {
    "content": "42130607818ec8337802eabce4ef5201990cd813da13ac9472edc8d95ae563a5",
-   "rubric": "f17decadbe80074af7917f51de3aa0aa564ec22bb6754a19c289d97880963bf0"
+   "rubric": "49843ea2a290ce2f917a7cd166af51cb1404fdb1c149734e72fe1af53d2a076d"
   },
   "wniosk-u-kolejnosc-regul": {
    "content": "6231df18f032f3d57cb3565d8900d7052ca8edbf29b669bd5c38e4da80254084",
@@ -7140,7 +7140,7 @@
   },
   "zagadka-swiece": {
    "content": "f896abfb54f7dfc63aa1969ecb3675dbeba92bd3b6c8273667d54c7dfbc36689",
-   "rubric": "ebe5a3f0d8cc431e959b473fef6951ee714d519d1579514a44b530d028925e60"
+   "rubric": "be4fe94fe32df4533503a394f87c8e2fc58e680ad0ab18536867dc65b2482203"
   },
   "zagadka-wiek": {
    "content": "a947f344de65a2571c8ebb0c1a97115939ba0c374df1475fdc59af7a91910688",

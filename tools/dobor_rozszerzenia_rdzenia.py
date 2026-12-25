@@ -483,6 +483,13 @@ ZRODLA_PARTII: dict[str, tuple[pathlib.Path, pathlib.Path]] = {
     ),
 }
 
+# Polecenia doprecyzowane po doborze partii: SHA-256 wysłanej treści. Karta zostaje w odtwarzanej partii,
+# ale odpowiedź na dawne polecenie nie nadaje się już do oceny.
+POLECENIA_PRZED_ZMIANA = {
+    "pl-h-aspekt": "2673ce6d2149e02547d3fb211f97a1025d7c272ee339fc4836b10e5e4b836001",
+    "instr-v-zakaz-litera": "3a46e1428d0c4185d3ba3af7155a4c990e0747d79742aff571ec1fa35a132a63",
+}
+
 Wiersz = dict  # {"key", "domain", "kind", "level"}
 
 
@@ -649,7 +656,9 @@ def pula_z_przebiegu(wyniki: pathlib.Path, runspec: pathlib.Path) -> list[Wiersz
                 or not w.get("answer") or w.get("answer_truncated")
                 or not w.get("generation_attempted") or w.get("grade_status") != "scored"
                 or not isinstance(w.get("tokens_out"), int) or w["tokens_out"] > w["max_tokens"]
-                or zadanie.system != polecenie["system"] or build_user_prompt(zadanie) != polecenie["user"]):
+                or zadanie.system != polecenie["system"]
+                or (build_user_prompt(zadanie) != polecenie["user"]
+                    and hashlib.sha256(polecenie["user"].encode()).hexdigest() != POLECENIA_PRZED_ZMIANA.get(w["key"]))):
             continue
         pula.append({"key": w["key"], "domain": w["domain"],
                      "kind": getattr(zadanie, "kind", "text"), "level": zadanie.level})

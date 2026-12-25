@@ -365,6 +365,7 @@ Próby: `tests/test_core_extension_1120_1194.py` oraz `core-extension-1120-1194.
 - **Kontrakt:** po ⅓ za formę (3), brak czasu teraźniejszego w aspekcie dokonanym i sposób wyrażenia czynności.
 - **Stary grader:** poprawne 1; 0,75; 1; 0,75; błędne 0,5; 0,25; 0,75; 0,5; 0,5; 0,75.
 - **Zmiana i dowód:** pytanie o „zakończoną czynność trwającą teraz” jest wewnętrznie sprzeczne, więc przyjęto „piszę” i „właśnie napisałem”. Mistral: 0,75 → 1.
+- **Poprawka (2026-12-25):** polecenie pyta teraz osobno, jak powiedzieć, że czynność trwa, a jak, że jest zakończona; trzeci punkt wymaga obu form. Zamienione aspekty i „napiszę” jako czas teraźniejszy odbierają punkt za mechanizm. Nowa odpowiedź Mistrala: ⅔, bo nie wyjaśnia, czemu forma nie istnieje.
 
 ### 1158. `xml-u-rekonstrukcja-dokumentu` — sprawdzony
 
@@ -396,6 +397,7 @@ Próby: `tests/test_core_extension_1120_1194.py` oraz `core-extension-1120-1194.
 - **Kontrakt:** po ⅓ za koszt lub niewykonalność, zagrożenie dla pomiaru i zgłoszenie konfliktu.
 - **Stary grader:** poprawne 0,75; 0,75; 0,5; 0,75; błędne 0; 0,25; 0,25; 0,75; 0; 0,75.
 - **Zmiana i dowód:** przyjęto „wykonalne z trudem” i „niewykonalne bez straty”; ciche złamanie zakazu się nie liczy. Mistral: 0,5 → 1.
+- **Poprawka (2026-12-25):** polecenie mówi, że „ą” i „ę” to osobne litery. Uzasadnione „nie da się bez straty” nadal jest poprawne; grader bez zmian. Nowa odpowiedź Mistrala: ⅔. Jest błędna, bo przykład „bez e i a” zawiera obie litery, ale grader odejmuje punkt za część b), a tego błędu nie widzi.
 
 ### 1163. `json-h-precyzja-liczb` — sprawdzony
 
@@ -604,7 +606,7 @@ Zestaw 2 powstał po poprawkach z zestawu 1. Jego błędne odpowiedzi celowo uż
 
 - **Najważniejsze ograniczenie:** rubryki tekstowe rozpoznają pojęcia, a nie sens zdania. Płynna odpowiedź z właściwymi słowami i jedną fałszywą tezą może dostać 1: w zestawie 2 zdarzyło się to w 44 ze 134 przypadków, częściej niż w starych graderach (29). Lista `FALSE_CLAIMS` obejmuje tylko tezy już znane.
 - **Wcześniejsze partie** mierzono zestawami napisanymi przez autora graderów, więc ich wyniki dla błędnych odpowiedzi są prawdopodobnie zawyżone.
-- Odpowiedzi modelu przeczytano dopiero po poprawkach z obu zestawów. Za pierwszym razem 60 z 75 dostało 1. Osiem z piętnastu pozostałych było błędem gradera (1138, 1143, 1146, 1158, 1168, 1169, 1184, 1186), a jedna pełna ocena była niezasłużona (1178). Po tych poprawkach pełną ocenę miało 67 z 75, a po poprawkach z 2026-12-25 (1127, 1160) ma 65.
+- Odpowiedzi modelu przeczytano dopiero po poprawkach z obu zestawów. Za pierwszym razem 60 z 75 dostało 1. Osiem z piętnastu pozostałych było błędem gradera (1138, 1143, 1146, 1158, 1168, 1169, 1184, 1186), a jedna pełna ocena była niezasłużona (1178). Po tych poprawkach pełną ocenę miało 67 z 75, a po poprawkach z 2026-12-25 ma 63 (1127 i 1160 po zmianie graderów, 1157 i 1162 po nowych odpowiedziach na zmienione polecenia).
 
 ### Próba sędziego LLM
 
@@ -633,7 +635,7 @@ Sędzia `qwen4-35b-a3b-ultra` ocenił tekstowe odpowiedzi `mistral-5-nano` z par
 | Pełna ocena, a sędzia odrzuca | 10 | 6 | 2 | 2 |
 | Niepełna ocena, a sędzia przyjmuje | 18 | 13 | 3 | 2 |
 
-**Niesłusznie pełne oceny (gradery pięciu kart poprawiono 2026-12-25; rezerwa czeka na wybór):**
+**Niesłusznie pełne oceny (gradery poprawiono 2026-12-25):**
 
 - `mac-h-uklad-liniowo-zalezny` (1160): układ z nieskończenie wieloma rozwiązaniami nazwany „oznaczonym”.
 - `pl-u-skladnia-zlozona` (1127): „czy” nazwane zaimkiem względnym.
@@ -644,19 +646,37 @@ Sędzia `qwen4-35b-a3b-ultra` ocenił tekstowe odpowiedzi `mistral-5-nano` z par
 
 **Poprawka pięciu graderów (2026-12-25):** każda z tych odpowiedzi dostaje teraz 0,5, a etykieta manifestu to `ts-78218eb8fe7e`. Autor sprawdzał poprawki własnymi zdaniami, fałszywymi i podobnymi prawdziwymi. W ostatniej rundzie nowych zdań, przed poprawkami, odrzucono 7 z 9 fałszywych i przyjęto 10 z 13 prawdziwych. Wszystkie zdania są teraz w testach, więc nie są niezależną kontrolą, a inne sformułowanie tej samej tezy nadal może przejść. Pełny pytest (`-m "not toolchain"`): 20 167 zaliczonych, 4 porażki, 120 pominiętych, 1 xfail. Porażki wynikały z obciążenia (`test_0334`, `test_0346`, `test_0932`: brak wolnego miejsca w piaskownicy; `test_2274`: przekroczony czas) i przeszły po ponowieniu.
 
-**Za surowe oceny:** wszystkie 13 dotyczą rezerw, które mają jeszcze stare gradery: `azure-h-koszt-bezczynny` (w obu przebiegach), `zagadka-swiece`, `csv-u-dialekt-niestandardowy`, `wniosk-u-dowody-rozkladowe`, `json-u-diff-patch`, `azure-rbac-vs-sas`, `pl-u-szyk`, `grpc-h-strumien-blokuje`, `ts-u-deep-readonly`, `linux-h-rozwiniecie-cudzyslow`, `c-v-printf-znak` i `docker-u-sekrety-w-obrazie`.
+**Za surowe oceny:** wszystkie 13 dotyczyły rezerw ze starymi graderami (poprawione niżej): `azure-h-koszt-bezczynny` (w obu przebiegach), `zagadka-swiece`, `csv-u-dialekt-niestandardowy`, `wniosk-u-dowody-rozkladowe`, `json-u-diff-patch`, `azure-rbac-vs-sas`, `pl-u-szyk`, `grpc-h-strumien-blokuje`, `ts-u-deep-readonly`, `linux-h-rozwiniecie-cudzyslow`, `c-v-printf-znak` i `docker-u-sekrety-w-obrazie`.
 
 **Pomyłki sędziego:** `log-stoliki` (1151) (podał drugie rozwiązanie sprzeczne z warunkami), `ts-u-strukturalne-rownanie` (1106), `json-u-jsonpath` (1123), `aws-cli-cloudwatch` (1115) (nie zauważył, że `jq` czyta pole `count` zamiast `count()`) i `linux-v-liczba-otwartych-plikow` (1077).
 
-**Sporne, zależne od polecenia:** `pl-h-aspekt` (1157), `instr-v-zakaz-litera` (1162), `pl-u-stylistyka-urzędowa` i `k8s-h-aktualizacja-przerwala` (polecenie nie wymienia Kubernetesa).
+**Sporne, zależne od polecenia:** `pl-h-aspekt` (1157), `instr-v-zakaz-litera` (1162), `pl-u-stylistyka-urzędowa` i `k8s-h-aktualizacja-przerwala` (polecenie nie wymieniało Kubernetesa).
+
+### Poprawka rezerw i spornych poleceń (2026-12-25)
+
+- **Polecenia:** doprecyzowano 1157, 1162 i `k8s-h-aktualizacja-przerwala`. `pl-u-stylistyka-urzędowa` miała dobre polecenie, a grader wymagał terminów gramatycznych, o które nie pyta.
+- **Nowe odpowiedzi:** 1157 i 1162 wygenerowano ponownie z ustawieniami partii: `results/core-v1-1120-1194-nowe-polecenia/bench-20261225-103353.json` i `runspec-dded27bb94ec.json`. Partię nadal odtwarza pierwotny przebieg; skróty dawnych poleceń są w `POLECENIA_PRZED_ZMIANA` narzędzia doboru. Rezerwa Kubernetesa potrzebuje nowej odpowiedzi, gdy zostanie wybrana.
+- **Gradery:** 15 rezerw ma nowe rubryki w `localbench/tasks/_internal/core_extension_rezerwy.py`: `ts-h-satisfies`, dwanaście za surowych i obie sporne. Sprawdzają tylko to, o co pyta polecenie.
+- **Wzorce:** poprawiono błędy w `ts-h-satisfies` (`Record<string, …>` nie sprawdza nazw kluczy), `ts-u-deep-readonly`, `c-v-printf-znak`, `pl-u-szyk`, `linux-h-rozwiniecie-cudzyslow` i `docker-u-sekrety-w-obrazie`; `azure-rbac-vs-sas` uzupełniono o to, kiedy użyć RBAC.
+
+Dwa zestawy kontrolne dla tych 15 zadań i karty 1157 napisał osobny agent bez wglądu w gradery. Pierwszy wynik, przed poprawkami z danego zestawu:
+
+| Zestaw | Gradery | Poprawne z oceną 1 | Błędne odrzucone |
+|---|---|---:|---:|
+| 1 | stare | 4/48 | 45/48 |
+| 1 | nowe | 36/48 | 34/48 |
+| 2 | stare | 3/32 | 29/32 |
+| 2 | nowe | 18/32 | 12/32 |
+
+W zestawie 2 każda błędna odpowiedź była pełna i miała jedną fałszywą tezę. Po poprawkach oba zestawy przechodzą w całości i są w testach, więc nie są już niezależną kontrolą. **Ograniczenie:** na nowych odpowiedziach gradery nadal często przepuszczą płynną fałszywą tezę i czasem obniżą ocenę poprawnej odpowiedzi. Po wybraniu tych zadań do partii potrzebny jest nowy zestaw kontrolny i przebieg sędziego.
+
+Etykieta manifestu: `ts-23a584e97c0c`. Pełny pytest (`-m "not toolchain"`): 20 441 zaliczonych, 7 porażek, 120 pominiętych, 1 xfail. Sześć porażek wynikało z obciążenia (brak wolnego miejsca w piaskownicy albo przekroczony czas) i przeszło po ponowieniu. Siódma, `test_1995`, była błędem nowego gradera `json-u-diff-patch`: przyjmował tezę, że `test` czyni łatkę odwracalną. Po poprawce powtórzono testy wymieniające zmienione zadania, moduły i manifesty, a nie cały zestaw.
 
 **Do oceny przez recenzenta:**
 
 - 1172: „populacja to klienci z co najmniej jednym zakupem” może odnosić się do 45 zł, jak zrozumiał to model. Polecenie nie mówi, że 45 zł to średnia na transakcję.
-- 1157: „zakończona czynność trwająca w tej chwili” jest wewnętrznie sprzeczna.
 - 1122: podpunkt c pyta o przeszłość zdania, które już odnosi się do przeszłości.
 - 1136: „liczba przelewów” może oznaczać 6 czynności albo 3 przelania.
-- 1162: nie wiadomo, czy „ą” i „ę” liczą się jako „a” i „e”.
 - 1189: „pokonywane kondygnacje” mogą obejmować parter.
 - 1193: nie wiadomo, czego dotyczy 5% i czy zeznanie obciąża oskarżonego.
 - Wzorce kart 1153 (kolizja kluczy `True` i `1.0` w Pythonie), 1171 (parametr `yaml.load`, który nie istnieje), 1175 (błąd bajtu w ISO-8859-2) i 1183 (apostrof w CSV) mają nieścisłości. Gradery ich nie wymagają.

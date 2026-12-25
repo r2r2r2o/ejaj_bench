@@ -41,11 +41,10 @@ _T: list[Task] = [
              ]),
              solution=(
                  "W PODWÓJNYCH cudzysłowach podstawiona zmienna jest traktowana DOSŁOWNIE — gwiazdka "
-                 "zostaje znakiem gwiazdki i nie działa jako GLOB, bo rozwijanie wzorca nie obejmuje "
-                 "wyniku podstawienia. Bez cudzysłowów albo przez `eval` / `bash -c` wynik "
-                 "podstawienia jest ponownie analizowany i gwiazdka zaczyna pasować do nazw plików. "
-                 "Stąd reguła: cytuj zmienne zawsze, a gdy naprawdę chcesz rozwinąć wzorzec — "
-                 "przekaż go osobnym argumentem i pozwól powłoce rozwinąć go przed wywołaniem."
+                 "zostaje znakiem gwiazdki i nie działa jako GLOB. Bez cudzysłowów wynik podstawienia "
+                 "przechodzi jeszcze przez rozwijanie nazw plików i gwiazdka zaczyna pasować do plików. "
+                 "Stąd reguła: aby gwiazdka była dosłowna, zawsze pisz `\"$zmienna\"` (albo wyłącz "
+                 "globbing przez `set -f`), a gdy chcesz rozwinąć wzorzec, użyj `$zmienna` bez cudzysłowów."
              ),
              expect="""W cudzysłowach brak globu; bez nich (albo przez eval) wzorzec się rozwija.
 

@@ -49,13 +49,13 @@ _T: list[Task] = [
                   "wykonawca na koncu"],
              ]),
              solution=(
-                 'a) Para pojęć to TEMAT (informacja znana, dana z kontekstu) i REMA '
+                 'a) Para pojęć to TEMAT (informacja znana, dana z kontekstu) i REMAT '
                  '(informacja nowa, która jest celem wypowiedzi).\n'
-                 'b) W zdaniu neutralnym rema stoi NA KOŃCU — polski ma tendencję do '
+                 'b) W zdaniu neutralnym remat stoi NA KOŃCU — polski ma tendencję do '
                  'stawiania nowej informacji w pozycji finalnej.\n'
                  'c) Przesunięcie elementu zmienia akcent informacyjny (focus): element '
-                 'przeniesiony na koniec staje się rematem, a przesunięty do środka — '
-                 'kontrastowany.\n'
+                 'przeniesiony na koniec staje się rematem, a wysunięty na początek — '
+                 'tematem albo elementem kontrastowanym.\n'
                  'd) Polski ma bogatą FLEKSJĘ (przypadki, końcówki), więc funkcje '
                  'gramatyczne nie zależą od pozycji — stąd swoboda szyku większa niż '
                  'w angielskim, gdzie szyk zastępuje przypadki.\n'

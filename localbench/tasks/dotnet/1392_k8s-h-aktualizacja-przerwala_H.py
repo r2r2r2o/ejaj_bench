@@ -30,8 +30,8 @@ _T: list[Task] = [
              tags=["edge", "statyczna"],
              title="Kubernetes: wdrożenie nowej wersji zatrzymało się w połowie",
              prompt=(
-                 "Aktualizacja zatrzymała się, część zasobów działa w starej wersji, część w "
-                 "nowej, a kolejne próby nie ruszają. Wyjaśnij, dlaczego aktualizacja stoi, i "
+                 "Aktualizacja Deploymentu w Kubernetesie zatrzymała się: część Podów działa w starej "
+                 "wersji, część w nowej, a kolejne próby nie ruszają. Wyjaśnij, dlaczego aktualizacja stoi, i "
                  "jak bezpiecznie wrócić do działającej wersji."
              ),
              max_tokens=600,

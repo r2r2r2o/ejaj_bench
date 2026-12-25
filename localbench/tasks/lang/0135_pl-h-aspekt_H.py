@@ -31,7 +31,7 @@ _T: list[Task] = [
              prompt=(
                  "Trzy formy: (1) „Piszę list.” (2) „Napiszę list.” (3) „Napisam list.”\n"
                  "Jedna jest niepoprawna. Wskaż którą, wyjaśnij mechanizm gramatyczny "
-                 "i podaj, jak wyrazić zakończoną czynność trwającą w tej chwili."
+                 "i podaj, jak powiedzieć, że czynność trwa w tej chwili, a jak, że jest już zakończona."
              ),
              max_tokens=550,
              evaluator=must_have([
@@ -44,9 +44,9 @@ _T: list[Task] = [
                  'Niepoprawne jest (3) „Napisam list.” — czasowniki DOKONANE nie mają '
                  'formy czasu teraźniejszego, bo dokonana czynność jest z natury '
                  'zakończona i nie może dziać się „teraz”. Aspekt dokonany ma tylko czas '
-                 'przyszły („napiszę”) i przeszły („napisałem”). Zakończoną czynność '
-                 'trwającą w tej chwili wyraża czas teraźniejszy czasownika '
-                 'NIEDOKONANEGO („piszę”) albo konstrukcja z „już” („już napisałem”).'
+                 'przyszły („napiszę”) i przeszły („napisałem”). Czynność trwającą '
+                 'w tej chwili wyraża czas teraźniejszy czasownika NIEDOKONANEGO („piszę”), '
+                 'a zakończoną czas przeszły czasownika dokonanego („już napisałem”).'
              ),
              expect="""(3) błędne — aspekt dokonany nie ma czasu teraźniejszego.
 

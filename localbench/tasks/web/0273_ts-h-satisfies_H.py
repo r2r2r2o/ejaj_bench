@@ -42,12 +42,13 @@ _T: list[Task] = [
                  ["utrac", "gubi", "traci", "rozszerz"],
              ]),
              solution=(
-                 "const cfg = { retries: 3, mode: 'fast' } as const satisfies Record<string, number | string>;\n\n"
-                 "Adnotacja `: Record<string, number | string>` sprawdza klucze, ale ROZSZERZA typy "
+                 "const cfg = { retries: 3, mode: 'fast' } as const satisfies { retries: number; mode: string };\n\n"
+                 "Adnotacja `: { retries: number; mode: string }` sprawdza klucze, ale ROZSZERZA typy "
                  "wartości do szerszego `number`/`string` i traci informację, że `mode` to "
                  "dokładnie literał 'fast'. `satisfies` weryfikuje zgodność bez UTRATY zawężenia: "
-                 "`cfg.mode` pozostaje literałem 'fast', a `cfg.retries` liczbą 3. Samo `as const` "
-                 "bez `satisfies` nie sprawdzi zgodności z typem."
+                 "dzięki `as const` `cfg.mode` pozostaje literałem 'fast', a `cfg.retries` liczbą 3. Samo "
+                 "`as const` nie sprawdzi zgodności z typem, a samo `satisfies` z polami `number` i "
+                 "`string` nie zachowa literałów."
              ),
              expect="""satisfies zachowuje literały; adnotacja je rozszerza.
 
