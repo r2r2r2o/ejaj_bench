@@ -39,16 +39,14 @@ _T: list[Task] = [
                  ['tę książkę', 'tę ksiażkę', 'biernik'],
                  ['nie istnieją', 'nie istnieje', 'nie ma takiej', 'błędn'],
              ]),
+             # „W każdym bądź razie” też jest błędem (kontaminacja z „bądź co bądź”), więc dawny wzorzec był zły.
              solution=(
-                 "„Wziąść” to błąd — poprawna forma to WZIĄĆ (bez ś). „Włanczać” to błąd — "
-                 "poprawnie WŁĄCZAĆ (od „włączyć”). „W każdym BĄDŹ razie” pisze się przez „bądź” "
-                 "(od „bądź”), a nie „bądz”. „TĄ książkę” też jest błędem w bierniku: poprawnie "
-                 "TĘ książkę — „tą” jest formą narzędnika. Wspólny mianownik: to formy, które "
-                 "NIE ISTNIEJĄ w odmianie, a upowszechniły się ze słuchu."
+                 "„Wziąść” → WZIĄĆ: bezokolicznik kończy się na -ąć, jak „zacząć”, a „ś” przyszło od „siąść”. "
+                 "„Włanczać” → WŁĄCZAĆ: rdzeń to „łącz”, bez „n”. „W każdym bądz razie” → W KAŻDYM RAZIE: "
+                 "to skrzyżowanie z „bądź co bądź”, więc samo dopisanie kreski nie wystarcza. "
+                 "„Tą książkę” → TĘ KSIĄŻKĘ: w bierniku „tę”, w narzędniku „tą książką”."
              ),
-             expect="""wziąć, włączać, bądź razie, tę książkę — formy nieistniejące, utrwalone ze słuchu.
-
-Dodatkowo, pojęcia kluczowe w tej odpowiedzi: nie istnieją, nie istnieje, nie ma takiej, błędn.""")
+             expect="wziąć, włączać, w każdym razie, tę książkę — z powodem każdej poprawki.")
 ]
 
 

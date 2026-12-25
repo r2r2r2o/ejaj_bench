@@ -44,12 +44,14 @@ Procedura z `docs/rozszerzenie-core-v1-*.md`, zapisana jako kod:
     wynika z rodzaju i dziedziny, a w grupie kolejność ustala SHA jak w kroku 3.
 14. Reguła 10 (od partii 1045–1119): jak reguła 8, a Wykonanie bierze też `java`, `kotlin`
     i `postgres`.
+15. Reguła 11 (od partii 1120–1194): jak reguła 10, ale grupy tekstowe biorą najpierw z dziedzin
+    reguły 1, do których reguły 2–10 nie sięgały, a zadania z `PIERWSZENSTWO` idą pierwsze w grupie.
 
 Narzędzie nie czyta treści odpowiedzi ani ocen: z zapisu bierze tylko metadane
 zakończenia i to, czy odpowiedź istnieje.
 
     python tools/dobor_rozszerzenia_rdzenia.py --sprawdz     # odtwórz partie z PARTIE
-    python tools/dobor_rozszerzenia_rdzenia.py --nastepna 3  # zaproponuj kolejną partię (reguła 10)
+    python tools/dobor_rozszerzenia_rdzenia.py --nastepna 3  # zaproponuj kolejną partię (reguła 11)
 
 Nową partię dopisz do `PARTIE` razem z jej dokumentem; ocenę bliskiego
 duplikatu (decyzja autora) dopisz do `BLISKIE_DUPLIKATY` i opisz w dokumencie.
@@ -145,7 +147,7 @@ RODZAJE_REGULY_8 = RODZAJE_REGULY_7 | {"sql"}
 # Reguła 10 (partia 1045–1119): zadania reguły 8 się wyczerpały. JDK i kotlinc leżą w `tools/`,
 # a `postgres` działa przez PGlite z `tools/pg`; wszystkie trzy uruchamia izolacja WSL.
 RODZAJE_REGULY_10 = RODZAJE_REGULY_8 | {"java", "kotlin", "postgres"}
-REGULA_BIEZACA = 10
+REGULA_BIEZACA = 11
 # klucz pominięty -> karta, której jest bliskim duplikatem (decyzja autora partii)
 BLISKIE_DUPLIKATY = {
     "instr-u-wieloetapowe": "instr-u-lancuch-przeksztalcen",
@@ -365,13 +367,29 @@ BLISKIE_DUPLIKATY = {
     "hurtownia-h-scd2": "hurtownia-v-scd2-a-raport",
     "py-v-domyslny-argument-a-rekurencja": "py-v-domyslny-argument-mutowalny",
     # decyzje autora przy doborze partii 1045–1119
-    "azure-h-prywatny-punkt": "azure-h-private-endpoint-a-dns",
     "ts-v-never-wyczerpanie": "ts-h-wyczerpujaca-unia",
     "grpc-v-deadline-propagacja": "grpc-v-deadline-przez-posrednika",
     "grpc-h-strumien-wolny-konsument": "grpc-u-backpressure-strumien",
     "grpc-h-streaming-bez-backpressure": "grpc-u-backpressure-strumien",
     "java-u-poziom-izolacji": "postgres-v-read-committed-i-niepowtarzalny-odczyt",
     "java-v-flaga-stopu": "java-u-watki-a-widocznosc",
+    # decyzje autora przy doborze partii 1120–1194
+    "json-h-null-a-brak-klucza": "json-h-null-vs-brak",
+    "stat-pulapka-srednia-mediana": "stat-h-srednia-a-mediana-dochnen",
+    "prob-pulapka-urodziny": "u-top-urodziny-23",
+    "stat-h-korelacja-nie-przyczynowosc": "stat-korelacja",
+    "mat-pulapka-0-9": "prog-h-porownanie-float",
+    "wnios-klamca-paradoks": "fil-v-paradoks-klamcy-formalnie",
+    "v-top-bayes-medyczny": "prob-bayes-test",
+    "stat-p-wartosc": "stat-h-pvalue-to-nie-szanse",
+    "yaml-u-bezpieczne-wczytywanie": "yaml-safe-load",
+    "yaml-v-kotwice-merge": "yaml-zakotwiczenia",
+    "json-v-merge-patch-null": "json-v-merge-patch-tablica",
+    "edge-przelanie": "logika-planowanie",
+    "v-top-waga-dziewiec": "zagadka-falszywa-moneta",
+    "yaml-v-tabulator": "yaml-h-wciecie-tabulatorem",
+    "log-rycerze-trzy": "v-top-rycerze-trzy",
+    "log-paradoks-stos": "fil-u-paradoks-postepu",
 }
 # Zadania uznane za duplikaty, które po ponownym przeglądzie sprawdzają co innego niż
 # wskazana karta. Dawne wpisy zostają powyżej, bo bez nich wcześniejsze partie wybrałyby inne klucze.
@@ -390,6 +408,9 @@ PRZYWROCONE = frozenset({
     "vec-u-rozklad-na-baze",
     "xml-parse",
 })
+# Zadania przywrócone po ponownym przeglądzie, których żadna wcześniejsza pula nie zawiera: od reguły 11
+# idą pierwsze w swojej grupie.
+PIERWSZENSTWO = frozenset({"azure-h-prywatny-punkt", "csv-u-wielowierszowy-parse"})
 # dokument partii -> liczba kart na grupę (None: jawne kwoty pierwszej partii), reguła doboru
 PARTIE: tuple[tuple[str, int | None, int], ...] = (
     ("rozszerzenie-core-v1-50.md", None, 1),
@@ -420,6 +441,7 @@ PARTIE: tuple[tuple[str, int | None, int], ...] = (
     ("rozszerzenie-core-v1-982-1031.md", 10, 8),
     ("rozszerzenie-core-v1-1032-1044.md", 10, 9),
     ("rozszerzenie-core-v1-1045-1119.md", 15, 10),
+    ("rozszerzenie-core-v1-1120-1194.md", 15, 11),
 )
 # Partie spoza pierwotnego przebiegu zapisują własną parę wynik–RunSpec.
 ZRODLA_PARTII: dict[str, tuple[pathlib.Path, pathlib.Path]] = {
@@ -454,6 +476,10 @@ ZRODLA_PARTII: dict[str, tuple[pathlib.Path, pathlib.Path]] = {
     "rozszerzenie-core-v1-1045-1119.md": (
         REPO / "results/core-v1-1045-1119/bench-20261224-151745.json",
         REPO / "results/core-v1-1045-1119/runspec-a2a450626f8d.json",
+    ),
+    "rozszerzenie-core-v1-1120-1194.md": (
+        REPO / "results/core-v1-1120-1194/bench-20261224-202211.json",
+        REPO / "results/core-v1-1120-1194/runspec-1967a59ae36d.json",
     ),
 }
 
@@ -499,8 +525,10 @@ def poziomy(grupa: str, regula: int = 1) -> list[list[str]]:
 
     Reguła 1: malejąco wg kwot pierwszej partii (remis wg listy); reguła 2:
     `DZIEDZINY_REGULY_2`; reguły 3–6 dodają kolejne poziomy do reguły 2,
-    a reguły 7, 8 i 10 mają dziedziny reguły 6.
+    a reguły 7, 8 i 10 mają dziedziny reguły 6. Reguła 11 stawia przed nimi dziedziny reguły 1.
     """
+    if regula >= 11:
+        return poziomy(grupa, 1) + poziomy(grupa, 10)
     if regula >= 2:
         poziomy_dziedzin = (DZIEDZINY_REGULY_2, DZIEDZINY_REGULY_3, DZIEDZINY_REGULY_4,
                             DZIEDZINY_REGULY_5, DZIEDZINY_REGULY_6)
@@ -579,6 +607,9 @@ def _wybierz(pula: list[Wiersz], wykluczone: set[str], na_grupe: int | None,
             for dziedzina, ile in KWOTY_PIERWSZEJ[grupa]:
                 wybrane += kwota(pula, warunek(dziedzina), ile, zajete | set(wybrane))
         else:
+            if regula >= 11:
+                wybrane = sorted((w["key"] for w in pula if w["key"] in PIERWSZENSTWO - zajete
+                                  and w["domain"] in ranking(grupa, regula)), key=sha)[:cele[grupa]]
             for aktywne in poziomy(grupa, regula):
                 while len(wybrane) < cele[grupa] and aktywne:
                     for dziedzina in list(aktywne):
@@ -635,7 +666,7 @@ def main() -> int:
     tryb = ap.add_mutually_exclusive_group(required=True)
     tryb.add_argument("--sprawdz", action="store_true", help="odtwórz partie z PARTIE i porównaj z dokumentami")
     tryb.add_argument("--nastepna", type=int, metavar="N", help="zaproponuj partię po N kart na grupę")
-    ap.add_argument("--regula", type=int, choices=(1, 2, 3, 4, 5, 6, 7, 8, 10), default=REGULA_BIEZACA,
+    ap.add_argument("--regula", type=int, choices=(1, 2, 3, 4, 5, 6, 7, 8, 10, 11), default=REGULA_BIEZACA,
                     help=f"reguła doboru dla --nastepna (domyślnie {REGULA_BIEZACA})")
     ap.add_argument("--wyniki", type=pathlib.Path, default=WYNIKI)
     ap.add_argument("--runspec", type=pathlib.Path, default=RUNSPEC)

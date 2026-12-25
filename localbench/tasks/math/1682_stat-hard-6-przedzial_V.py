@@ -114,10 +114,10 @@ _T: list[Task] = [
              title="Statystyka: co naprawdę znaczy przedział ufności 95%",
              prompt=("Z próby policzono przedział ufności 95%: [12, 18]. Trzy osoby podają "
                      "interpretacje:\n"
-                     "(A) „Prawdziwa wartość z prawdopodobieństwem 95%% leży w [12, 18]”.\n"
+                     "(A) „Prawdziwa wartość z prawdopodobieństwem 95% leży w [12, 18]”.\n"
                      "(B) „Przy powtarzanym losowaniu prób i liczeniu takich przedziałów pewien "
                      "odsetek z nich pokrywa prawdziwą wartość”.\n"
-                     "(C) „95%% obserwacji z populacji leży w [12, 18]”.\n"
+                     "(C) „95% obserwacji z populacji leży w [12, 18]”.\n"
                      # B.2x: PROMPT PRZEFORMULOWANY — konkretny format. Powód: odpowiedź,
                      # która WYBIERA (A) i tylko wspomina (B), dostawała 1/3 punktu
                      # (grupa „interpretacja b jest poprawna" trafiała w zdanie

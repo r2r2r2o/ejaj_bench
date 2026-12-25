@@ -152,6 +152,24 @@ def test_rule_seven_takes_every_code_kind_but_no_text_or_sql() -> None:
     assert wybierz(pula, set(), 2, 6)["Wykonanie"] == ["code-0"]
 
 
+def test_rule_eleven_takes_first_rule_domains_before_later_levels() -> None:
+    assert ranking("Liczby", 11) == ranking("Liczby", 1) + ranking("Liczby", 10)
+    pula = [_wiersz(d, d) for d in ("aws", "statystyka", "matematyka")]
+    assert wybierz(pula, set(), 3, 11)["Liczby"] == ["matematyka", "statystyka", "aws"]
+    assert wybierz(pula, set(), 3, 10)["Liczby"] == ["aws"]
+
+
+def test_restored_task_goes_first_in_its_group_from_rule_eleven() -> None:
+    przywrocone = "azure-h-prywatny-punkt"
+    assert przywrocone not in BLISKIE_DUPLIKATY
+    klucze = [przywrocone, *(f"azure-{i}" for i in range(20))]
+    pula = [_wiersz(k, "azure") for k in klucze]
+    assert _po_sha(klucze)[0] != przywrocone, "dobierz inne klucze: przywrócone nie może być pierwsze wg SHA"
+    pula.append(_wiersz("mat-0", "matematyka"))
+    assert wybierz(pula, set(), 2, 11)["Liczby"][:2] == [przywrocone, "mat-0"]
+    assert wybierz(pula, set(), 2, 10)["Liczby"][:2] == _po_sha(klucze)[:2]
+
+
 def test_replay_keeps_sources_and_excludes_previous_cards_and_pilot(tmp_path, monkeypatch, capsys) -> None:
     old_source = tmp_path / "old-bench.json", tmp_path / "old-runspec.json"
     new_source = tmp_path / "new-bench.json", tmp_path / "new-runspec.json"

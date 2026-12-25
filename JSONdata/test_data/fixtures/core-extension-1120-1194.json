@@ -1,0 +1,902 @@
+{
+ "azure-h-prywatny-punkt": {
+  "poprawne": [
+   "Potrzebny jest Private Endpoint: interfejs sieciowy z prywatnym adresem IP w podsieci Twojego VNetu, przypięty do konkretnej usługi (np. konta Storage).\nNazwa usługi się nie zmienia. Trzeba utworzyć prywatną strefę DNS `privatelink.*`, połączyć ją z siecią wirtualną i dodać rekord A, wtedy zapytanie z tej sieci zwraca adres prywatny. Na koniec można zablokować dostęp publiczny.",
+   "1. Utwórz prywatny punkt końcowy usługi w sieci aplikacji, dostanie on adres z puli podsieci.\n2. Skonfiguruj DNS: strefa prywatna podlinkowana do VNetu albo przekazywanie warunkowe z własnego serwera DNS, tak aby ta sama nazwa rozwiązywała się na prywatny IP.\n3. Sprawdź `nslookup` z maszyny wirtualnej."
+  ],
+  "bledne": [
+   "Wystarczy otworzyć w NSG port 443 do adresu publicznego usługi. DNS nie ma tu nic do rzeczy, bo nazwa i tak wskazuje usługę.",
+   "Private endpoint, podsieć, DNS, strefa prywatna, adres prywatny.",
+   "Trzeba utworzyć private endpoint w podsieci. Aplikacja od razu zacznie z niego korzystać, w nazwach niczego nie trzeba zmieniać.",
+   "Dodaj w aplikacji publiczny adres IP usługi do pliku hosts i wyłącz zaporę. Dzięki temu nazwa trafi od razu we właściwe miejsce."
+  ]
+ },
+ "zagadka-wiezniowie": {
+  "poprawne": [
+   "Nie, nie zawsze. A zna swój kolor tylko wtedy, gdy widzi dwa czarne kapelusze, bo czarne są tylko dwa i jego musi być biały. Gdy B i C mają białe albo jeden z nich czarny, dla A możliwe są oba kolory. Odpowiedzi C i B nic nie wnoszą: C nikogo nie widzi, a B widzi jeden kapelusz i też nie może niczego wykluczyć.",
+   "**Nie zawsze.** „Nie wiem” od C jest oczywiste, a B, widząc jeden kapelusz, nigdy nie zna swojego. Zostaje to, co A widzi sam: przy dwóch czarnych jest pewny, że ma biały, w pozostałych przypadkach może mieć biały lub czarny."
+  ],
+  "bledne": [
+   "Tak, A zawsze może ustalić kolor. Skoro C i B nie wiedzą, to A musi mieć biały kapelusz.",
+   "Tak: gdyby A widział dwa czarne, wiedziałby, że ma biały. Skoro inni mówią „nie wiem”, A zawsze ma biały.",
+   "Nie, A nigdy nie może ustalić swojego koloru, niezależnie od tego, co widzi.",
+   "Nie zawsze."
+  ]
+ },
+ "en-u-modal-epistemic": {
+  "poprawne": [
+   "a) (1) epistemiczne – wnioskuję, że zostawiłeś drzwi otwarte; (2) deontyczne – masz obowiązek; (3) epistemiczne – na pewno jesteś zmęczony.\nb) (3): zwykle to wniosek, ale w nietypowym kontekście może być nakaz („rola wymaga, żebyś był zmęczony”).\nc) Przez bezokolicznik dokonany po modalu: must + have + imiesłów. Samo „must” nie ma formy przeszłej.\nd) Po modalu może stać tylko bezokolicznik bez „to”, a modal nie ma formy bezokolicznika, więc dwa „must” w jednej grupie czasownikowej są niemożliwe.",
+   "a) Epistemic: (1) and (3), a deduction from evidence. Deontic: (2), an obligation.\nb) Sentence (3) is ambiguous: normally a deduction, but it can also be a requirement, e.g. for an experiment that needs tired people.\nc) The past is carried by the perfect infinitive: must have + past participle.\nd) English allows only one central modal per verb phrase and it must be followed by a bare infinitive; “must” has no non-finite form."
+  ],
+  "bledne": [
+   "a) (1) i (3) deontyczne, (2) epistemiczne.\nb) (3), bo może znaczyć wniosek albo nakaz.\nc) must have + imiesłów.\nd) Nie można użyć dwóch czasowników modalnych.",
+   "a) (1), (3) epistemiczne, (2) deontyczne.\nb) (3) jest dwuznaczne: wniosek albo nakaz.\nc) „had to leave”.\nd) Bo brakuje przecinka między „must” a „left”.",
+   "Epistemic, deontic, ambiguous, perfect infinitive, two modals.",
+   "a) Wszystkie trzy zdania są deontyczne, bo „must” zawsze oznacza obowiązek.\nb) Żadne nie jest dwuznaczne.\nc) must have left.\nd) Dwa modale obok siebie są niedozwolone."
+  ]
+ },
+ "json-u-jsonpath": {
+  "poprawne": [
+   "a) `[1, 2, 3]` – wszystkie wartości `c` z całego dokumentu.\nb) `$.a.b[*].c` idzie jedną konkretną ścieżką i daje `[1, 2]`; `..` schodzi rekurencyjnie na każdy poziom, więc łapie też `d`.\nc) Wszystkie węzły pod korzeniem: obiekty, tablice i liczby. Trzeba odwiedzić całe drzewo i zwrócić wynik wielkości dokumentu.\nd) Przez lata był tylko opis Goessnera, bez normy; RFC 9535 powstało w 2024 r., a starsze biblioteki mają własne dialekty (filtry, kolejność, brak ścieżki).",
+   "a) 1, 2, 3\nb) `$..c` szuka klucza na dowolnej głębokości, druga ścieżka tylko w `a.b` (wynik 1, 2).\nc) Każdego potomka dokumentu; koszt rośnie z liczbą węzłów, bo przegląda się wszystko.\nd) Długo brakowało standardu, implementacje rozwijały się niezależnie, a RFC 9535 nie wszędzie jest wdrożone."
+  ],
+  "bledne": [
+   "a) `[1, 2]`\nb) Niczym, to dwa zapisy tej samej ścieżki.\nc) Tylko klucze najwyższego poziomu, więc jest tanie.\nd) Bo RFC 9535 pozwala na dowolność.",
+   "a) `[1, 2, 3]`\nb) `$..c` szuka na każdym poziomie, druga ścieżka tylko w `a.b`.\nc) Zwraca `a` i `d`, bo to dzieci korzenia.\nd) Bo starsze implementacje powstały przed standardem.",
+   "[1, 2, 3], rekurencja, potomkowie, RFC 9535, dialekty.",
+   "a) `[3]`\nb) `$..c` szuka na każdym poziomie, a druga ścieżka tylko w `a.b`.\nc) Wszystkie węzły, trzeba przejść całe drzewo.\nd) Implementacje powstały przed standardem RFC 9535."
+  ]
+ },
+ "pg-pulapka-null": {
+  "poprawne": [
+   "```sql\nSELECT count(*) FROM klienci WHERE miasto <> 'Warszawa' OR miasto IS NULL;\n```",
+   "```sql\nSELECT count(*) AS liczba\nFROM klienci\nWHERE coalesce(miasto, '') <> 'Warszawa';\n```\nWarunek `<>` pomija NULL, stąd COALESCE."
+  ],
+  "bledne": [
+   "```sql\nSELECT count(*) FROM klienci WHERE miasto <> 'Warszawa';\n```",
+   "```sql\nSELECT 2;\n```",
+   "```sql\nSELECT count(miasto) FROM klienci WHERE miasto IS DISTINCT FROM 'Warszawa';\n```",
+   "```sql\nSELECT count(*) FROM klienci WHERE miasto <> 'Warszawa' OR miasto = NULL;\n```"
+  ]
+ },
+ "mat-pulapka-kolejnosc": {
+  "poprawne": [
+   "Wynik: 9\nLiczymy od lewej: 6 ÷ 2 = 3, a 3 · 3 = 9, ale gdy całe 2(1 + 2) stoi w mianowniku, dostajemy 6/6 = 1.",
+   "**Wynik: 9** — przy zapisie 6 / [2(1+2)] cały iloczyn równy 6 jest dzielnikiem i wynik zmienia się na 1."
+  ],
+  "bledne": [
+   "Wynik: 1\nNajpierw liczymy 2(1 + 2) = 6, a potem 6 ÷ 6 = 1.",
+   "Wynik: 9\nMnożenie i dzielenie wykonujemy od lewej.",
+   "Wynik: 9\nPo zgrupowaniu mianownika wynik się nie zmienia i nadal wynosi 9.",
+   "Wynik: 7\nPo zgrupowaniu mianownika wychodzi 1."
+  ]
+ },
+ "wniosk-h-blad-podzialu": {
+  "poprawne": [
+   "To błąd podziału (fallacy of division): własność całości, tu średnia, została przypisana każdemu elementowi. Średnia 2 dni może pochodzić z zadań trwających od godziny do dwóch tygodni. Do planowania trzeba znać rozkład, np. medianę i 85. percentyl.",
+   "Menedżer przenosi cechę zbioru na jego części, czyli popełnia **błąd dekompozycji/podziału** (pokrewny błędowi ekologicznemu). Wartość przeciętna nic nie mówi o konkretnym zadaniu, bo czasy bardzo się różnią. Dodatkowo zespół może pracować równolegle."
+  ],
+  "bledne": [
+   "To błąd złożenia: z własności pojedynczych zadań menedżer wnioskuje o całym zespole. Średnia jest w porządku.",
+   "Błędu nie ma. Jeśli średnia wynosi 2 dni, każde zadanie zajmie około 2 dni, a podział zadań niczego nie zmienia.",
+   "Średnia nie mówi, ile potrwa konkretne zadanie, bo jedne trwają krócej, a inne dłużej.",
+   "To błąd podziału. Polega na tym, że menedżer źle policzył średnią: powinien podzielić przez liczbę programistów."
+  ]
+ },
+ "pl-u-skladnia-zlozona": {
+  "poprawne": [
+   "Zdania składowe: 1) Powiedział, 2) że przyjdzie, 3) gdy skończy pracę, 4) ale nie wiedział, 5) czy zdąży.\n- 2 to podrzędne dopełnieniowe do 1 (powiedział co?).\n- 3 to podrzędne okolicznikowe czasu do 2 (przyjdzie kiedy?).\n- 4 jest współrzędne przeciwstawne względem 1.\n- 5 to podrzędne dopełnieniowe do 4 (nie wiedział czego?).",
+   "Mamy dwa zdania nadrzędne połączone współrzędnie, przeciwstawnie spójnikiem „ale”: „Powiedział” i „nie wiedział”. Od „powiedział” zależy zdanie dopełnieniowe „że przyjdzie”, a od niego okolicznikowe czasu „gdy skończy pracę”. Od „nie wiedział” zależy pytajne zależne, czyli dopełnieniowe „czy zdąży”."
+  ],
+  "bledne": [
+   "„Że przyjdzie” to zdanie przydawkowe, „gdy skończy pracę” to okolicznikowe miejsca, a „czy zdąży” to podmiotowe. „Ale” łączy zdania wynikowe.",
+   "Podrzędne dopełnieniowe, okolicznikowe czasu, współrzędne przeciwstawne.",
+   "„Że przyjdzie” to dopełnieniowe, „gdy skończy pracę” to okolicznikowe warunku zależne od „powiedział”, „czy zdąży” to dopełnieniowe. „Ale” łączy zdania łącznie.",
+   "Zdanie jest pojedyncze rozwinięte, bo ma jeden domyślny podmiot. „Gdy skończy pracę” to okolicznik czasu."
+  ]
+ },
+ "csv-u-streaming-duzy-plik": {
+  "poprawne": [
+   "1. Czytaj plik wiersz po wierszu albo w porcjach (`read_csv(chunksize=…)`), nigdy w całości.\n2. Trzymaj dwie zmienne: sumę i liczbę poprawnych kwot; średnia = suma/liczba na końcu.\n3. Sumy na kontrahenta zbieraj w słowniku, jeśli różnych kontrahentów jest mało; jeśli mogą nie zmieścić się w RAM, agreguj na dysku (SQLite, DuckDB) albo partycjonuj plik po haszu.\n4. Z gotowych sum weź 10 największych (`heapq.nlargest`).\nPułapki: średnia ze średnich porcji, wybór top 10 z każdej porcji osobno, puste kwoty i przecinek dziesiętny.",
+   "Najprościej DuckDB z limitem pamięci: `SELECT sum(kwota), avg(kwota)` i `GROUP BY kontrahent ORDER BY sum DESC LIMIT 10`; silnik czyta strumieniowo i zrzuca stan na dysk.\nRęcznie: iteracja po wierszach, licznik i suma, częściowe agregaty zapisywane do plików i scalane po kluczu, na końcu kopiec 10 elementów.\nŁatwo pomylić się, uśredniając średnie z kawałków albo sumując kwoty wczytane jako tekst."
+  ],
+  "bledne": [
+   "Wczytaj plik przez `pd.read_csv(plik)`, a potem `df.kwota.mean()` i `groupby`. Pandas sam zadba o pamięć. Błędów nie ma.",
+   "Czytaj porcjami. W każdej porcji policz średnią, a na końcu uśrednij średnie. Top 10 to dziesięciu najlepszych z pierwszej porcji. Uważaj na kodowanie.",
+   "Strumień, suma, licznik, kopiec, SQLite, chunksize.",
+   "Czytaj plik wiersz po wierszu, trzymaj sumę i licznik, a średnią policz na końcu. Uważaj na puste pola."
+  ]
+ },
+ "java-wyjatek-try": {
+  "poprawne": [
+   "```java\npublic class Main {\n    static int podziel(int a, int b) { return a / b; }\n    public static void main(String[] args) {\n        try {\n            System.out.println(podziel(10, 0));\n        } catch (ArithmeticException ex) {\n            System.out.println(\"Przechwycono\");\n        } finally {\n            System.out.println(\"Koniec\");\n        }\n    }\n}\n```",
+   "```java\nclass Main {\n    public static void main(String[] args) {\n        int zero = 0;\n        try {\n            int wynik = 10 / zero;\n            System.out.println(\"Wynik: \" + wynik);\n        } catch (final ArithmeticException e) {\n            System.out.printf(\"Przechwycono%n\");\n        } finally {\n            System.out.println(\"Koniec\");\n        }\n    }\n}\n```"
+  ],
+  "bledne": [
+   "```java\npublic class Main {\n    public static void main(String[] args) {\n        System.out.println(\"Przechwycono\");\n        System.out.println(\"Koniec\");\n    }\n}\n```",
+   "```java\npublic class Main {\n    public static void main(String[] args) {\n        try {\n            int x = 10 / 0;\n        } catch (ArithmeticException e) {\n            System.out.println(\"Przechwycono\");\n        }\n        System.out.println(\"Koniec\");\n    }\n}\n```",
+   "```java\npublic class Main {\n    public static void main(String[] args) {\n        try {\n            double x = 10.0 / 0;\n            System.out.println(x);\n        } catch (ArithmeticException e) {\n            System.out.println(\"Przechwycono\");\n        } finally {\n            System.out.println(\"Koniec\");\n        }\n    }\n}\n```",
+   "```java\npublic class Main {\n    public static void main(String[] args) {\n        try {\n            throw new ArithmeticException();\n        } catch (ArithmeticException e) {\n            System.out.println(\"Przechwycono\");\n        } finally {\n            System.out.println(\"Koniec\");\n        }\n    }\n}\n```"
+  ]
+ },
+ "prawd-u-ruina-gracza": {
+  "poprawne": [
+   "Prawdopodobieństwo dojścia do 20 zł wynosi ok. **11,9%**.\nTo ruina gracza: r = q/p = 0,55/0,45 ≈ 1,222 i P = (1 − r^10)/(1 − r^20) = 1/(1 + r^10) ≈ 0,1185.\nKapitał wchodzi do wzoru jako wykładnik, więc każda dodatkowa złotówka zmienia szanse mniej więcej o stały czynnik. Mała przewaga kasyna w jednej rundzie kumuluje się w długiej grze.",
+   "Oznaczmy przez h(i) szansę wygranej przy kapitale i. Z równania h(i) = 0,45·h(i+1) + 0,55·h(i−1), h(0) = 0, h(20) = 1 dostajemy h(i) = (r^i − 1)/(r^20 − 1), r = 11/9. Dla i = 10 wychodzi około 0,12.\nZależność od i jest wykładnicza, dlatego start z 15 zł daje już około 35%, a start z 5 zł tylko około 3%."
+  ],
+  "bledne": [
+   "Prawdopodobieństwo wynosi 50%, bo gracz startuje dokładnie w połowie drogi między 0 a 20 zł. Kapitał startowy nie zmienia wyniku.",
+   "Szansa wygranej to 45%, bo tyle wynosi prawdopodobieństwo wygrania rundy. Kapitał wpływa wykładniczo na długość gry.",
+   "Szansa wynosi około 88%, bo q/p = 1,222, a kapitał startowy wchodzi do wzoru jako wykładnik.",
+   "Wynik to około 12%. Wysokość kapitału startowego nie ma znaczenia, liczy się tylko prawdopodobieństwo wygranej w rundzie."
+  ]
+ },
+ "rozum-v-wniosek-ktory-nie-wynika": {
+  "poprawne": [
+   "Pierwsze rozumowanie jest poprawne. Każdy, kto zdał, uczył się z notatek; Ala zdała; więc się uczyła. To zwykłe zastosowanie reguły ogólnej do jednej osoby (modus ponens).\nOdwrotność nie wynika: ktoś mógł uczyć się z notatek i mimo to oblać. Notatki są warunkiem koniecznym zdania, a nie wystarczającym.",
+   "**Błędu nie ma**: z „zdał ⇒ uczył się” i „Ala zdała” wynika „Ala się uczyła”.\n**„Kto się uczył, ten zdał”** to konwersja implikacji i nie jest uprawniona. Kontrprzykład: Jan przeczytał notatki, ale nie zdał; pierwsze zdanie nadal jest prawdziwe."
+  ],
+  "bledne": [
+   "W rozumowaniu jest ukryty błąd: Ala mogła zdać bez notatek. Odwrotność jest za to prawdziwa, bo notatki wystarczają do zdania.",
+   "Pierwsze rozumowanie jest poprawne (modus ponens). Odwrotność też jest poprawna, bo oba zdania znaczą to samo.",
+   "Pierwsze rozumowanie to błąd afirmacji następnika. Odwrotność nie wynika, bo ktoś mógł się uczyć i nie zdać.",
+   "Pierwsze rozumowanie jest poprawne, to modus ponens."
+  ]
+ },
+ "instr-h-format-narzucony": {
+  "poprawne": [
+   "Sprzeczności nie ma, limit jest tylko ciasny: trzy zdania po najwyżej 6–7 słów. Trzeba pisać zwięźle, np.:\n1. Testy wykrywają błędy.\n2. Ułatwiają zmiany.\n3. Dokumentują zachowanie kodu.\nRazem 8 słów.",
+   "Problemem jest budżet słów: 20 słów na 3 punkty to średnio niecałe 7 na zdanie. Wszystkie warunki da się spełnić naraz, więc należy skrócić zdania, a nie łamać formatu. Jeśli temat tego nie pozwala, warto to zaznaczyć i zapytać, który warunek jest ważniejszy."
+  ],
+  "bledne": [
+   "Polecenie jest sprzeczne: trzech zdań nie da się zmieścić w 20 słowach. Trzeba zignorować limit słów.",
+   "Należy napisać dwa punkty zamiast trzech, bo wtedy 20 słów wystarczy. Trzy pełne zdania są niemożliwe.",
+   "Trzy punkty, jedno zdanie, 20 słów, limit, zwięzłość.",
+   "Problemem jest to, że punkty nie mogą zawierać zdań. Trzeba napisać jeden akapit na 20 słów."
+  ]
+ },
+ "yaml-u-porownanie-json": {
+  "poprawne": [
+   "Znikają: komentarze (JSON nie ma na nie miejsca), kotwice i aliasy (zostają rozwinięte w kopie), tagi i typy spoza JSON (daty stają się napisami), styl zapisu (bloki `|`, cudzysłowy) oraz podział `---` na dokumenty.\nRada: YAML ma być źródłem, a JSON tylko wynikiem w jedną stronę. Do edycji użyj biblioteki zachowującej strukturę, np. ruamel.yaml w trybie round-trip.",
+   "| Co | Dlaczego |\n|---|---|\n| komentarze | JSON ich nie obsługuje |\n| aliasy `&`/`*` | JSON to drzewo, nie graf |\n| klucze nienapisowe | w JSON klucz jest zawsze napisem |\n\nZaradzić: nie konwertować w kółko, trzymać oryginał w repozytorium i generować z niego JSON; opisy przenieść do zwykłych pól."
+  ],
+  "bledne": [
+   "Nic nie przepada, bo YAML jest nadzbiorem JSON, więc konwersja w obie strony jest bezstratna.",
+   "Przepadają liczby i listy, bo JSON obsługuje tylko napisy. Trzeba wszystko zapisać w cudzysłowach.",
+   "Komentarze, kotwice, tagi, styl, dokumenty.",
+   "Giną komentarze i kotwice, bo JSON ich nie ma."
+  ]
+ },
+ "java-petla-suma": {
+  "poprawne": [
+   "```java\nimport java.util.stream.IntStream;\n\npublic class Main {\n    public static void main(String[] args) {\n        System.out.println(\"Suma: \" + IntStream.rangeClosed(1, 100).sum());\n    }\n}\n```",
+   "```java\npublic class Main {\n    public static void main(String[] args) {\n        int suma = 0, i = 1;\n        while (i < 101) {\n            suma += i++;\n        }\n        System.out.printf(\"Suma: %d%n\", suma);\n    }\n}\n```"
+  ],
+  "bledne": [
+   "```java\npublic class Main {\n    public static void main(String[] args) {\n        System.out.println(\"Suma: 5050\");\n    }\n}\n```",
+   "```java\npublic class Main {\n    public static void main(String[] args) {\n        int s = 0;\n        for (int i = 1; i < 100; i++) s += i;\n        System.out.println(\"Suma: \" + s);\n    }\n}\n```",
+   "```java\npublic class Main {\n    public static void main(String[] args) {\n        int s = 0;\n        for (int i = 1; i <= 100; i++) s += i;\n        System.out.println(s);\n    }\n}\n```",
+   "```java\npublic class Main {\n    public static void main(String[] args) {\n        int s = 0;\n        for (int i = 1; i <= 100; i++) s = i;\n        System.out.println(\"Suma: \" + 5050);\n    }\n}\n```"
+  ]
+ },
+ "stat-vhard-2-pulapka-kowariancji": {
+  "poprawne": [
+   "Zmienną zakłócającą jest temperatura (pora roku): w upały ludzie kupują więcej lodów i częściej się kąpią.\nZ rocznego r = 0,9 nie da się odczytać korelacji w samym lecie. Po zawężeniu zakresu może być dużo słabsza, bliska zera albo nawet ujemna; trzeba ją policzyć z danych letnich.",
+   "Wspólna przyczyna to **pogoda/sezon**. Nie, roczna korelacja nie wyznacza letniej: duża część związku bierze się z różnicy między zimą a latem, a wewnątrz lata ta różnica znika. Bez danych z tych miesięcy wartości nie znamy."
+  ],
+  "bledne": [
+   "Zmienną zakłócającą jest temperatura. Skoro w skali roku r = 0,9, to w miesiącach letnich korelacja też wyniesie 0,9.",
+   "Lody powodują utonięcia, bo pełny żołądek utrudnia pływanie. Korelacja letnia nie wynika z rocznej.",
+   "Temperatura jest wspólną przyczyną obu zjawisk.",
+   "Zmienną zakłócającą jest temperatura, więc w lecie, gdy jest stale ciepło, korelacja musi wynosić dokładnie zero."
+  ]
+ },
+ "logika-planowanie": {
+  "poprawne": [
+   "Minimum to 6 czynności, w tym 3 przelania.\nnapełnij(5)\nprzelej(5→3)\nwylej(3)\nprzelej(5→3)\nnapełnij(5)\nprzelej(5→3)\nW wiadrze 5 l zostają 4 l.",
+   "Najkrótsza sekwencja ma 6 kroków:\n1. `napełnij(5)` – 5/0\n2. `przelej(5→3)` – 2/3\n3. `wylej(3)` – 2/0\n4. `przelej(5→3)` – 0/2\n5. `napełnij(5)` – 5/2\n6. `przelej(5→3)` – 4/3"
+  ],
+  "bledne": [
+   "Minimum to 4 kroki.\nnapełnij(5)\nprzelej(5→3)\nwylej(3)\nprzelej(5→3)\nZostają 4 l.",
+   "Minimum to 6 kroków.\nnapełnij(3)\nprzelej(3→5)\nnapełnij(3)\nprzelej(3→5)\nwylej(5)\nprzelej(3→5)\nW wiadrze 5 l są 4 l.",
+   "napełnij(5)\nprzelej(5→3)\nwylej(5)\nnapełnij(5)\nprzelej(5→3)\nprzelej(3→5)\nMinimalna liczba kroków to 6.",
+   "Minimalna liczba czynności to 8, w tym 4 przelania.\nnapełnij(3)\nprzelej(3→5)\nnapełnij(3)\nprzelej(3→5)\nwylej(5)\nprzelej(3→5)\nnapełnij(3)\nprzelej(3→5)"
+  ]
+ },
+ "en-v-article-generic": {
+  "poprawne": [
+   "All three are generic. (1) Bare plural (zero article): the most neutral way to generalise about the kind and it allows exceptions. (2) Definite singular: refers to the species as a whole, sounds more formal or scientific, and works with kind-level predicates: “The lion is extinct”. (3) Indefinite singular: any typical member. It suits characteristic properties, but “A lion is extinct” is impossible because extinction is not a property of one animal.",
+   "1. **Zero article + plural** – general statement about lions.\n2. **the + singular** – the generic definite, the class treated as a unit.\n3. **a + singular** – the generic indefinite, a representative example.\nWhich one is natural depends on the predicate: “Lions/The lion are/is becoming rare” is fine, “A lion is becoming rare” is not. Context matters too: “The lion is dangerous” may simply mean one particular lion."
+  ],
+  "bledne": [
+   "(1) is generic, but (2) and (3) always refer to one specific lion, so they cannot describe the species. The predicate does not matter.",
+   "(1) bare plural, (2) definite article, (3) indefinite article. They are always fully interchangeable, with any predicate and in any context.",
+   "Generic reference, zero article, definite, indefinite, predicate, context.",
+   "(1) uses the definite article, (2) the zero article, (3) the indefinite article. Meaning depends on context and the predicate."
+  ]
+ },
+ "xml-v-xinclude": {
+  "poprawne": [
+   "`xi:include` to dla zwykłego parsera po prostu element z obcej przestrzeni nazw. Dołączanie wykonuje osobny krok XInclude, który trzeba włączyć (np. `xmllint --xinclude`, `setXIncludeAware(true)`, `tree.xinclude()` w lxml).\nWalidacja przeszła, bo sprawdzono dokument przed rozwinięciem, a schemat dopuszcza ten element (np. `xs:any`). Najpierw rozwiń, potem waliduj całość. Sprawdź też deklarację `xmlns:xi` i ścieżkę `href`.",
+   "Parser nie obsługuje XInclude domyślnie, więc znacznik zostaje w drzewie niezastąpiony, a treść z `href` nigdy nie jest wczytana. Walidator widzi poprawny element i nie zgłasza błędu, bo nie wie, że czegoś brakuje.\nPoprawka: włączyć przetwarzanie XInclude przed walidacją i podać `xi:fallback` na wypadek braku pliku."
+  ],
+  "bledne": [
+   "Problemem jest brak pliku z `href`; parser zawsze sam dołącza takie pliki, więc trzeba poprawić ścieżkę. Walidacja przechodzi, bo jest wyłączona.",
+   "`xi:include` to błąd składni XML, dlatego parser go pomija. Trzeba użyć encji. Walidacja też go pomija.",
+   "XInclude, przestrzeń nazw, walidacja, fallback, href.",
+   "Parser musi mieć włączone przetwarzanie XInclude, inaczej nie dołączy pliku."
+  ]
+ },
+ "java-lista-sortowanie": {
+  "poprawne": [
+   "```java\nimport java.util.*;\nimport java.util.stream.Collectors;\n\npublic class Main {\n    public static void main(String[] args) {\n        List<Integer> liczby = new ArrayList<>(List.of(5, 2, 8, 1));\n        liczby.sort(Comparator.naturalOrder());\n        System.out.println(liczby.stream().map(String::valueOf).collect(Collectors.joining(\" \")));\n    }\n}\n```",
+   "```java\nimport java.util.ArrayList;\nimport java.util.Collections;\n\npublic class Main {\n    public static void main(String[] args) {\n        ArrayList<Integer> lista = new ArrayList<Integer>();\n        lista.add(5);\n        lista.add(2);\n        lista.add(8);\n        lista.add(1);\n        Collections.sort(lista);\n        for (int i = 0; i < lista.size(); i++) {\n            if (i > 0) System.out.print(\" \");\n            System.out.print(lista.get(i));\n        }\n        System.out.println();\n    }\n}\n```"
+  ],
+  "bledne": [
+   "```java\npublic class Main {\n    public static void main(String[] args) {\n        System.out.println(\"1 2 5 8\");\n    }\n}\n```",
+   "```java\nimport java.util.*;\n\npublic class Main {\n    public static void main(String[] args) {\n        ArrayList<Integer> l = new ArrayList<>(List.of(5, 2, 8, 1));\n        Collections.sort(l);\n        System.out.println(l);\n    }\n}\n```",
+   "```java\nimport java.util.*;\n\npublic class Main {\n    public static void main(String[] args) {\n        ArrayList<Integer> l = new ArrayList<>(List.of(5, 2, 8, 1));\n        l.sort(Collections.reverseOrder());\n        for (int x : l) System.out.print(x + \" \");\n    }\n}\n```",
+   "```java\nimport java.util.*;\n\npublic class Main {\n    public static void main(String[] args) {\n        ArrayList<Integer> l = new ArrayList<>(List.of(5, 2, 8, 1));\n        Collections.sort(l);\n        System.out.println(\"1 2 5 8\");\n    }\n}\n```"
+  ]
+ },
+ "mac-h-odwrotnosc-iloczynu": {
+  "poprawne": [
+   "Kolega ma rację: (AB)⁻¹ = B⁻¹A⁻¹.\nPrzykład: A = [[1,1],[0,1]], B = [[1,0],[1,1]]. AB = [[2,1],[1,1]], a (AB)⁻¹ = [[1,−1],[−1,2]]. B⁻¹A⁻¹ = [[1,0],[−1,1]]·[[1,−1],[0,1]] = [[1,−1],[−1,2]], czyli zgadza się. A⁻¹B⁻¹ = [[2,−1],[−1,1]], czyli nie.\nDlaczego: AB·B⁻¹A⁻¹ = A(BB⁻¹)A⁻¹ = AA⁻¹ = I. W drugiej kolejności środkowe czynniki się nie skracają, bo mnożenie macierzy nie jest przemienne.",
+   "Trzeba odwrócić kolejność. Niech $A=\\begin{pmatrix}2&0\\\\0&1\\end{pmatrix}$, $B=\\begin{pmatrix}1&1\\\\0&1\\end{pmatrix}$. Wtedy $AB=\\begin{pmatrix}2&2\\\\0&1\\end{pmatrix}$ i $(AB)^{-1}=\\begin{pmatrix}0.5&-1\\\\0&1\\end{pmatrix}=B^{-1}A^{-1}$, natomiast $A^{-1}B^{-1}=\\begin{pmatrix}0.5&-0.5\\\\0&1\\end{pmatrix}$.\nUzasadnienie: $(AB)(B^{-1}A^{-1})=A\\,I\\,A^{-1}=I$ z łączności. Najpierw cofamy ostatnie przekształcenie."
+  ],
+  "bledne": [
+   "Student ma rację: (AB)⁻¹ = A⁻¹B⁻¹, bo odwracamy każdy czynnik osobno. Dla A = [[1,0],[0,1]] i B = [[2,0],[0,2]] wychodzi macierz jednostkowa.",
+   "Poprawny wzór to (AB)⁻¹ = B⁻¹A⁻¹. Tak jest w podręczniku.",
+   "Kolejność jest obojętna, bo mnożenie macierzy jest przemienne: A⁻¹B⁻¹ = B⁻¹A⁻¹. Dla A = [[1,1],[0,1]] i B = [[1,0],[1,1]] oba iloczyny są równe.",
+   "Odwrotność iloczynu nie istnieje, bo macierze nie są przemienne. Trzeba liczyć A⁻¹ + B⁻¹."
+  ]
+ },
+ "wnios-zagniezdzone-warunki": {
+  "poprawne": [
+   "Projekt nie został zatwierdzony. Zaczynam od przesłanki 4: brak akceptacji HR, więc (3) nie ma premii, (2) budżet nie wzrósł, (1) projekt nie został zatwierdzony. To modus tollens zastosowany trzy razy.",
+   "**Wniosek:** nie zatwierdzono projektu.\n**Schemat:** modus tollens (kontrapozycja) stosowany wstecz wzdłuż łańcucha implikacji, od przesłanki nr 4 „HR nie zaakceptował”."
+  ],
+  "bledne": [
+   "Projekt został zatwierdzony. To modus ponens, zaczynam od przesłanki 1.",
+   "Projekt nie został zatwierdzony. Użyłem modus ponens, zaczynając od przesłanki 1.",
+   "O projekcie nic nie wiadomo, bo HR mógł odmówić z innych powodów. Schemat to modus tollens od przesłanki 4.",
+   "Projekt nie został zatwierdzony."
+  ]
+ },
+ "pl-h-tryb-warunkowy": {
+  "poprawne": [
+   "„Zrobiła” i „zrobił” to formy żeńska i męska, więc różnica dotyczy płci mówiącego, a „bym” jest w obu takie samo.\nCząstkę „by” (bym, byś, byśmy, byście) piszemy łącznie po osobowej formie czasownika: „zrobiłbym”, „zrobiłabyś”. Rozdzielnie, gdy stoi przed czasownikiem: „ja bym zrobił”, a także po formach nieosobowych, np. „można by”.",
+   "- **Rodzaj:** zrobiła = kobieta, zrobił = mężczyzna. Końcówka osobowa „-m” wskazuje 1. osobę.\n- **Pisownia:** razem, kiedy „-bym” następuje po czasowniku w formie osobowej (zrobiłbym); osobno, kiedy go poprzedza (chętnie bym zrobił)."
+  ],
+  "bledne": [
+   "„Bym” zawsze piszemy osobno, więc „zrobiłbym” jest błędem. „Bym zrobiła” i „bym zrobił” różnią się czasem.",
+   "Różnią się rodzajem: żeński i męski. Cząstkę „-bym” piszemy łącznie przed czasownikiem, a osobno po czasowniku.",
+   "Różnią się rodzajem: żeńskim i męskim.",
+   "Forma „bym zrobiła” jest trybem rozkazującym, a „bym zrobił” przypuszczającym. „-bym” pisze się łącznie po czasowniku i osobno przed nim."
+  ]
+ },
+ "yaml-safe-load": {
+  "poprawne": [
+   "Dawne `yaml.load` bez `Loader` mogło tworzyć dowolne obiekty Pythona, czyli wykonać kod z pliku, więc od wersji 6 loader trzeba podać jawnie. `SafeLoader` (`yaml.safe_load`) zna tylko standardowe typy YAML, `FullLoader` nieco więcej typów Pythona, a `UnsafeLoader` konstruuje wszystko. „Billion laughs” to zagnieżdżone aliasy, które po rozwinięciu zajmują całą pamięć, i `safe_load` przed tym nie chroni. Ogranicz rozmiar pliku i liczbę aliasów (albo ich zabroń) oraz parsuj w procesie z limitem pamięci i czasu.",
+   "Parametr wymusza świadomy wybór, bo domyślny loader pozwalał na wykonanie dowolnego kodu przez tagi `!!python/object`. Safe ładuje proste typy, Full dodatkowo część typów Pythona, Unsafe wszystko, więc dla cudzych plików tylko Safe. Przeciw bombie aliasów wyłącz aliasy albo nałóż limity na rozmiar wejścia i pamięć, bo SafeLoader je rozwija."
+  ],
+  "bledne": [
+   "Parametr określa kodowanie pliku. SafeLoader jest szybszy, a FullLoader dokładniejszy. Atakowi „billion laughs” zapobiega UTF-8.",
+   "`yaml.load` bez loadera mógł wykonać kod z pliku. SafeLoader ładuje tylko proste typy, a UnsafeLoader wszystko. Przed „billion laughs” w pełni chroni samo `safe_load`, więc żadne limity nie są potrzebne.",
+   "SafeLoader, FullLoader, UnsafeLoader, aliasy, limit, wykonanie kodu.",
+   "`yaml.load` bez loadera mógł wykonać kod z pliku, dlatego loader jest wymagany."
+  ]
+ },
+ "kt-podstawy": {
+  "poprawne": [
+   "```kotlin\nfun main() {\n    val dane = mutableListOf(3, 8, 1, 6, 2)\n    dane.sort()\n    println(dane.joinToString(\", \"))\n    var suma = 0\n    for (x in dane) suma += x\n    println(suma)\n}\n```",
+   "```kotlin\nfun main() = with(listOf(3, 8, 1, 6, 2)) {\n    println(sorted().joinToString(separator = \",\"))\n    println(reduce { a, b -> a + b })\n}\n```"
+  ],
+  "bledne": [
+   "```kotlin\nfun main() {\n    println(\"1,2,3,6,8\")\n    println(20)\n}\n```",
+   "```kotlin\nfun main() {\n    val l = listOf(3, 8, 1, 6, 2)\n    println(l.sortedDescending().joinToString(\",\"))\n    println(l.sum())\n}\n```",
+   "```kotlin\nfun main() {\n    val l = listOf(3, 8, 1, 6, 2)\n    println(l.sorted())\n    println(l.sum())\n}\n```",
+   "```kotlin\nfun main() {\n    val l = listOf(3, 8, 1, 6, 2)\n    println(l.joinToString(\",\"))\n    println(l.sum())\n}\n```"
+  ]
+ },
+ "u-top-rozklad-liczba": {
+  "poprawne": [
+   "Rozkład: 3 × 3 × 3607 × 3803",
+   "Suma cyfr to 45, więc dzielimy przez 9: 123456789 = 9 · 13717421, a 13717421 = 3607 · 3803.\n\n**Rozkład: 3 × 3 × 3607 × 3803**"
+  ],
+  "bledne": [
+   "Rozkład: 3 × 3 × 13717421",
+   "Rozkład: 3 × 3607 × 3803",
+   "Rozkład: 9 × 3607 × 3803",
+   "Rozkład: 3 × 3 × 3 × 3607 × 3803"
+  ]
+ },
+ "rozum-pulapka-przestepstwo": {
+  "poprawne": [
+   "Alternatywy: (1) odwrotny kierunek – osoba z wyrokiem traci pracę i trudno jej znaleźć nową; (2) wspólna przyczyna, np. uzależnienie albo bieda, która sprzyja i bezrobociu, i przestępstwom.\nPotrzebny jest odsetek osób bez pracy w całym mieście. Jeśli bez pracy (z dziećmi i emerytami) jest 80% mieszkańców, wynik nie pokazuje żadnej nadreprezentacji.",
+   "1. **Skład populacji:** „bez pracy” to też uczniowie, studenci i emeryci, więc mogą stanowić większość mieszkańców.\n2. **Wykrywalność:** policja częściej zatrzymuje osoby z biednych dzielnic, więc próba jest obciążona.\nBrakuje wskaźnika bazowego, czyli udziału osób bez pracy w populacji miasta, żeby porównać stopy przestępczości w obu grupach."
+  ],
+  "bledne": [
+   "80% to dużo, więc twierdzenie jest prawdziwe. Dodatkowo można podać liczbę przestępstw w innych miastach.",
+   "Możliwe, że przestępcy tracą pracę po wyroku albo że bieda powoduje oba zjawiska.",
+   "Alternatywą jest to, że bezrobotni mają więcej czasu, oraz to, że potrzebują pieniędzy. Potrzebny jest odsetek bezrobotnych w populacji.",
+   "Odwrotna przyczynowość, wspólna przyczyna, wskaźnik bazowy, populacja."
+  ]
+ },
+ "instr-v-ograniczenie-formatu": {
+  "poprawne": [
+   "1. Szybkie wykrywanie błędów.\n2. Bezpieczeństwo przy zmianach w kodzie.\n3. Testy jako żywa dokumentacja.\n\nSposób: zamiast form osobowych używać rzeczowników, także odczasownikowych (wykrywanie, ochrona). Granica: przy dłuższym wyjaśnianiu przyczyn i warunków tekst bez czasowników staje się nienaturalny i niejasny.",
+   "- Mniej regresji\n- Pewność przy refaktoryzacji\n- Tańsze utrzymanie projektu\n\nJak: równoważniki zdań i nominalizacja. Da się tak zapisać hasła, ale nie pełną argumentację, bo relacje „kto, co i kiedy robi” wymagają orzeczenia; tekst traci precyzję."
+  ],
+  "bledne": [
+   "1. Testy wykrywają błędy.\n2. Testy chronią przed regresją.\n3. Testy dokumentują kod.\nTo proste: wystarczy pisać krótkie zdania. Granicy nie ma.",
+   "- Mniej regresji\n- Pewność przy zmianach\n- Lepsza dokumentacja",
+   "Nie da się tego zrobić, bo każdy powód wymaga czasownika. Granica wykonalności jest więc zerowa.",
+   "Nominalizacja, rzeczowniki, równoważniki zdań, granica, niezręczność."
+  ]
+ },
+ "csv-u-przyrost-wierszy": {
+  "poprawne": [
+   "Import za każdym razem dopisuje cały plik, więc te same rekordy pojawiają się wielokrotnie.\n**Wykrycie:** `SELECT klucz, count(*) … GROUP BY klucz HAVING count(*) > 1`.\n**Projekt:** klucz naturalny z ograniczeniem UNIQUE, ładowanie do tabeli tymczasowej i `INSERT … ON CONFLICT DO UPDATE` w jednej transakcji. Ponowne uruchomienie tego samego pliku niczego nie zmienia.",
+   "Przyczyna: zwykły INSERT bez sprawdzania, co już jest.\n1. Porównaj liczbę wszystkich wierszy z `COUNT(DISTINCT id)`.\n2. Usuń powtórki, zostawiając najnowszy wpis.\n3. Dodaj unikalny indeks i używaj MERGE/upsert.\n4. Zapisuj hash pliku, żeby pominąć już przetworzony. Import ma być idempotentny."
+  ],
+  "bledne": [
+   "Tabela rośnie, bo baza nie zwalnia miejsca. Trzeba uruchomić VACUUM i importować plik rzadziej, np. raz dziennie.",
+   "Duplikaty znajdzie `SELECT DISTINCT`. Import powinien dalej dopisywać wszystkie wiersze, a duplikaty wystarczy ukryć w widoku raportu.",
+   "Klucz, UNIQUE, upsert, hash, idempotentność, GROUP BY.",
+   "Duplikaty wykryje `GROUP BY klucz HAVING COUNT(*) > 1`."
+  ]
+ },
+ "kt-when-wyrazenie": {
+  "poprawne": [
+   "```kotlin\nfun ocena(punkty: Int): String {\n    return when {\n        punkty >= 90 -> \"celujacy\"\n        punkty in 70..89 -> \"dobry\"\n        punkty in 50..69 -> \"dostateczny\"\n        else -> \"ndst\"\n    }\n}\n\nfun main() {\n    listOf(95, 60).forEach { println(ocena(it)) }\n}\n```",
+   "```kotlin\nfun ocena(punkty: Int): String =\n    if (punkty >= 90) \"celujacy\"\n    else if (punkty >= 70) \"dobry\"\n    else if (punkty >= 50) \"dostateczny\"\n    else \"ndst\"\n\nfun main() {\n    println(ocena(95))\n    println(ocena(60))\n}\n```"
+  ],
+  "bledne": [
+   "```kotlin\nfun main() {\n    println(\"celujacy\")\n    println(\"dostateczny\")\n}\n```",
+   "```kotlin\nfun ocena(punkty: Int): String = when {\n    punkty > 90 -> \"celujacy\"\n    punkty > 70 -> \"dobry\"\n    punkty > 50 -> \"dostateczny\"\n    else -> \"ndst\"\n}\n\nfun main() {\n    println(ocena(95))\n    println(ocena(60))\n}\n```",
+   "```kotlin\nfun ocena(punkty: Int): String = when {\n    punkty >= 50 -> \"dostateczny\"\n    punkty >= 70 -> \"dobry\"\n    punkty >= 90 -> \"celujacy\"\n    else -> \"ndst\"\n}\n\nfun main() {\n    println(ocena(95))\n    println(ocena(60))\n}\n```",
+   "```kotlin\nfun ocena(punkty: Int): String = when {\n    punkty >= 90 -> \"celujacy\"\n    else -> \"dostateczny\"\n}\n\nfun main() {\n    println(ocena(95))\n    println(ocena(60))\n}\n```"
+  ]
+ },
+ "prob-rozklad-poissona": {
+  "poprawne": [
+   "P = 0,224",
+   "P(X = 2) = 3² · e^(−3) / 2! = 9 · 0,049787 / 2\n\nP = 0.224"
+  ],
+  "bledne": [
+   "P = 0,149",
+   "P = 0,448",
+   "P = 0,423",
+   "P = 0,240"
+  ]
+ },
+ "log-stoliki": {
+  "poprawne": [
+   "Celina, Anna, Bartek",
+   "Anna musi siedzieć w środku, a Celina jest na lewo od Bartka, więc rozwiązanie jest jedno:\n**Celina, Anna, Bartek**"
+  ],
+  "bledne": [
+   "Bartek, Anna, Celina",
+   "Celina, Bartek, Anna",
+   "Są dwa rozwiązania:\nCelina, Anna, Bartek\nBartek, Anna, Celina",
+   "Anna, Celina, Bartek"
+  ]
+ },
+ "en-v-much-many": {
+  "poprawne": [
+   "I have **little** time and **few** friends, so I only made **a few** calls but spent **a lot of** money.\nTime and money are uncountable, so they take little / much / a lot of. Friends and calls are countable plurals, so they take few / a few / many.",
+   "I have much time and many friends, so I only made a few calls but spent little money.\nRule: „much/little” with uncountable nouns (time, money), „many/few” with plural countable nouns (friends, calls)."
+  ],
+  "bledne": [
+   "I have many time and much friends, so I only made much calls but spent many money. Rule: many goes with uncountable nouns, much with countable ones.",
+   "I have little time and few friends, so I only made a few calls but spent a little money.",
+   "I have few time and little friends, so I only made a few calls but spent a little money. Uncountable nouns take little, countable nouns take few.",
+   "I have much time and many friends, so I only made many calls but spent much money. The rule: much is for formal texts and many for informal ones."
+  ]
+ },
+ "yaml-h-klucz-liczbowy": {
+  "poprawne": [
+   "W YAML 1.1 (np. PyYAML) niecytowane `on` to wartość logiczna, więc kluczem słownika jest `True`, a nie napis `\"on\"`, stąd KeyError. `1.0` też nie jest napisem, tylko liczbą float.\nNapraw to cudzysłowami: `\"on\": [deploy]` i `\"1.0\": wartosc`, albo użyj parsera YAML 1.2.",
+   "Parser zamienia klucze na typy: `on` → `true`, `1.0` → liczba zmiennoprzecinkowa. Dlatego `config['on']` nie istnieje, a `config[True]` tak. Rozwiązanie: ująć oba klucze w cudzysłów."
+  ],
+  "bledne": [
+   "`on` jest słowem zastrzeżonym Pythona, więc nie może być kluczem słownika. Trzeba zmienić nazwę na `trigger`. Klucz `1.0` jest napisem.",
+   "Błąd wynika z tego, że wartość `[deploy]` jest listą, a nie napisem. Trzeba napisać `on: deploy`. `1.0` to float.",
+   "Boolean, true, float, cudzysłów, klucz, YAML 1.1.",
+   "`on` zostaje wczytane jako napis, ale `1.0` psuje cały plik. Wystarczy zacytować `1.0`."
+  ]
+ },
+ "pg-podstawy-select": {
+  "poprawne": [
+   "```sql\nSELECT k.imie\nFROM klienci AS k\nWHERE k.miasto IS NOT NULL\nORDER BY k.imie ASC;\n```",
+   "```sql\nselect imie from klienci where not (miasto is null) order by 1\n```"
+  ],
+  "bledne": [
+   "```sql\nSELECT imie FROM klienci WHERE miasto <> NULL ORDER BY imie;\n```",
+   "```sql\nSELECT imie FROM klienci WHERE miasto IS NOT NULL ORDER BY imie DESC;\n```",
+   "```sql\nSELECT imie, miasto FROM klienci WHERE miasto IS NOT NULL ORDER BY imie;\n```",
+   "```sql\nSELECT imie FROM klienci ORDER BY imie;\n```"
+  ]
+ },
+ "stat-clt": {
+  "poprawne": [
+   "Centralne twierdzenie graniczne mówi, że suma lub średnia wielu niezależnych obserwacji o skończonej wariancji ma w przybliżeniu rozkład normalny. Rozkład średniej z próby skupia się wokół średniej populacji z odchyleniem σ/√n. Przy małych próbach to przybliżenie może być złe, zwłaszcza dla danych skośnych, więc trzeba użyć rozkładu t (gdy dane są bliskie normalnym), bootstrapu albo metod nieparametrycznych.",
+   "CLT to twierdzenie, według którego wraz ze wzrostem liczebności próby rozkład średniej zbliża się do normalnego niezależnie od kształtu populacji (o skończonej wariancji). Średnia z próby ma wtedy rozkład skupiony wokół μ, a jej błąd standardowy to σ/√n. Dla małego n i mocno niesymetrycznych danych nie można na nim polegać, więc przedziały ufności oparte na normalności bywają mylące."
+  ],
+  "bledne": [
+   "CLT mówi, że każda duża próba danych ma rozkład normalny. Średnia z próby jest zawsze równa średniej populacji. Przy małych próbach działa tak samo dobrze jak przy dużych.",
+   "CLT mówi, że rozkład średniej z próby zbliża się do normalnego, gdy n rośnie. Średnia z próby ma błąd σ/√n. Dzięki temu nawet próba złożona z dwóch skośnych obserwacji daje dokładnie normalny rozkład średniej.",
+   "Centralne twierdzenie graniczne, rozkład normalny, średnia z próby, mała próba, skośność.",
+   "CLT to skrót od „centralna tendencja liczbowa” i oznacza medianę. Jest ważna przy małych próbach, bo ogranicza wpływ wartości odstających. Rozkład średniej z próby jest jednostajny."
+  ]
+ },
+ "wnios-zakres-zmiennych": {
+  "poprawne": [
+   "Zawsze wynika **III**: nierówność f(x) ≥ 0 obowiązuje dla każdego x, więc także dla x = 0.\nI odpada: f(x) = x² + 1 spełnia założenia, a f(0) = 1.\nII odpada: f(x) = |x| spełnia założenia, ale na przedziale ujemnym maleje.",
+   "Numer III. Podstawiamy x = 0 do drugiego warunku i mamy f(0) ≥ 0.\n- Kontrprzykład dla I: funkcja stała f(x) = 3.\n- Kontrprzykład dla II: ta sama funkcja stała nie rośnie, podobnie f(x) = x⁴, która dla x < 0 maleje."
+  ],
+  "bledne": [
+   "Wynika I, bo dla funkcji parzystej f(0) = 0. II i III odpadają: f(x) = x².",
+   "Wynika III, bo f(0) ≥ 0 z założenia. I odpada, np. f(x) = x² − 1. II odpada, np. f(x) = x³.",
+   "Wynika III, bo f(x) ≥ 0 dla każdego x, także zera. I i II nie wynikają.",
+   "Wynikają II i III, bo funkcja nieujemna rośnie. I odpada: f(x) = x² + 5."
+  ]
+ },
+ "pl-h-aspekt": {
+  "poprawne": [
+   "Niepoprawna jest forma (3) „Napisam list”. „Napisać” to czasownik dokonany, a takie czasowniki nie mają czasu teraźniejszego; ich formy typu „napiszę” oznaczają przyszłość. Poza tym odmiana brzmi „napiszę”, nie „napisam”.\nCzynności nie można jednocześnie ukończyć i nadal wykonywać. O trwającej powiemy „piszę list”, o właśnie zakończonej „(właśnie) napisałem list”.",
+   "**Błędna: (3).** Aspekt dokonany ujmuje czynność jako całość z końcem, więc nie łączy się z teraźniejszością: „napiszę” = przyszłość, „napisałem” = przeszłość.\n**Teraz:** „piszę list” (niedokonany), ewentualnie „właśnie kończę pisać list”; gdy już gotowe: „napisałem”."
+  ],
+  "bledne": [
+   "Niepoprawne jest (2) „Napiszę list”, bo czasownik dokonany nie ma czasu przyszłego. W tej chwili mówimy „napisam list”.",
+   "Niepoprawne jest (3), bo to literówka. Teraz mówimy „piszę”.",
+   "Niepoprawne jest (3) „Napisam list”, bo czasowniki niedokonane nie mają czasu teraźniejszego. Trwającą czynność wyraża „napiszę list”.",
+   "Niepoprawne jest (3), bo czasownik dokonany nie ma czasu teraźniejszego."
+  ]
+ },
+ "xml-u-rekonstrukcja-dokumentu": {
+  "poprawne": [
+   "Drzewo: `<a><b><c/><d/></b><e><f/></e></a>`.\nAlgorytm: podziel każdą ścieżkę po `/`, idź od korzenia i dla każdego segmentu wejdź do istniejącego dziecka o tej nazwie albo je utwórz (budowa trie). Ostatni segment to liść.\nNie, oryginału nie da się odtworzyć jednoznacznie: ścieżki nie mówią o powtórzeniach (dwa `<b>`), kolejności, atrybutach ani tekście.",
+   "```xml\n<a>\n  <b>\n    <c/>\n    <d/>\n  </b>\n  <e>\n    <f/>\n  </e>\n</a>\n```\nWstawiam ścieżki kolejno do drzewa prefiksowego, wspólne początki łączę w jeden węzeł. Wynik nie jest jednoznaczny, np. `<a><b><c/></b><b><d/></b><e><f/></e></a>` daje te same ścieżki."
+  ],
+  "bledne": [
+   "`<a><b><c/></b><d/><e><f/></e></a>`. Dodajemy kolejne segmenty od korzenia, scalając wspólne prefiksy. Oryginał nie jest jednoznaczny, bo ginie kolejność.",
+   "`<a><b><c/><d/></b><e><f/></e></a>`. Dodajemy kolejne segmenty od korzenia, scalając wspólne prefiksy. Tak, oryginał jest odtworzony jednoznacznie, bo ścieżki opisują cały dokument.",
+   "`<a><b><c/><d/></b><e><f/></e></a>`",
+   "Trie, prefiks, korzeń, powtórzenia, kolejność, niejednoznaczne."
+  ]
+ },
+ "java-string-builder": {
+  "poprawne": [
+   "```java\npublic class Main {\n    public static void main(String[] args) {\n        StringBuilder sb = new StringBuilder();\n        for (char c : new char[]{'a', 'b', 'c'}) {\n            sb.append(c);\n        }\n        System.out.println(sb);\n        System.out.println(\"dlugosc: \" + sb.length());\n    }\n}\n```",
+   "```java\npublic class Main {\n    public static void main(String[] args) {\n        final StringBuilder b = new StringBuilder(3);\n        b.append('a');\n        b.append('b');\n        b.append('c');\n        String napis = b.toString();\n        System.out.printf(\"%s%ndlugosc: %d%n\", napis, napis.length());\n    }\n}\n```"
+  ],
+  "bledne": [
+   "```java\npublic class Main {\n    public static void main(String[] args) {\n        System.out.println(\"abc\");\n        System.out.println(\"dlugosc: 3\");\n    }\n}\n```",
+   "```java\npublic class Main {\n    public static void main(String[] args) {\n        String s = \"\" + 'a' + 'b' + 'c';\n        System.out.println(s);\n        System.out.println(\"dlugosc: \" + s.length());\n    }\n}\n```",
+   "```java\npublic class Main {\n    public static void main(String[] args) {\n        StringBuilder sb = new StringBuilder();\n        sb.append('a').append('b').append('c');\n        System.out.println(sb);\n        System.out.println(\"dlugosc: \" + sb.capacity());\n    }\n}\n```",
+   "```java\npublic class Main {\n    public static void main(String[] args) {\n        StringBuilder sb = new StringBuilder();\n        sb.append('a' + 'b' + 'c');\n        System.out.println(sb);\n        System.out.println(\"dlugosc: \" + sb.length());\n    }\n}\n```"
+  ]
+ },
+ "mac-h-uklad-liniowo-zalezny": {
+  "poprawne": [
+   "Wzory Cramera mają w mianowniku det A, a tu det A = 0, więc nie wolno ich stosować. „Konkretne liczby” to skutek błędu rachunkowego albo zaokrągleń.\nNależy wykonać eliminację Gaussa i porównać rząd A z rzędem macierzy rozszerzonej [A|b]. Różne rzędy: brak rozwiązań. Równe, ale mniejsze od 3: nieskończenie wiele rozwiązań zapisanych z parametrem, np. punkt + t·wektor.",
+   "- **Błąd:** x_i = D_i / D, a D = 0, czyli dzielenie przez zero.\n- **Rozwiązania:** równania są zależne. Układ jest albo sprzeczny (gdy rz[A|b] > rz A), albo nieoznaczony. W drugim przypadku zbiór rozwiązań to prosta lub płaszczyzna: rozwiązanie szczególne plus kombinacja wektorów jądra A."
+  ],
+  "bledne": [
+   "Wyznacznik zero oznacza, że układ zawsze jest sprzeczny i nie ma rozwiązań. Cramer dzieli przez zero, więc wynik jest zły.",
+   "Student źle policzył wyznacznik. Metoda Cramera działa zawsze, także przy zerowym wyznaczniku, a rozwiązanie jest dokładnie jedno.",
+   "Cramer wymaga dzielenia przez wyznacznik, który jest równy zero, więc wyniki studenta są bez sensu.",
+   "Skoro det = 0, układ ma zawsze nieskończenie wiele rozwiązań z parametrem, nigdy nie jest sprzeczny. Cramer dzieli przez zero."
+  ]
+ },
+ "rozum-h-ankieta-sumuje-sie-do-105": {
+  "poprawne": [
+   "Autor dwa razy policzył osoby, które mają obie umiejętności. Suma 105% dowodzi tylko, że co najmniej 5% umie jedno i drugie. Udział osób z co najmniej jedną umiejętnością to 105% minus część wspólna, a tej nie podano, więc wiadomo jedynie, że mieści się w przedziale od 60% do 100%.",
+   "Odsetków nie wolno dodawać, bo grupy się nakładają: P(A∪B) = 0,60 + 0,45 − P(A∩B). Przecięcie wynosi od 5% do 45%, zatem suma zbiorów **od 60% do 100%**. Dokładnej liczby nie da się podać bez danych o osobach z obiema umiejętnościami."
+  ],
+  "bledne": [
+   "Odsetek wynosi dokładnie 78%, bo 1 − 0,4 · 0,55 = 0,78. Autor zapomniał o części wspólnej.",
+   "Wynik to 100%, bo odsetek nie może przekroczyć 100. Grupy się nakładają w 5%.",
+   "Grupy mogą się nakładać, więc nie można dodać procentów.",
+   "Trzeba odjąć część wspólną, której nie znamy. Wynik leży między 45% a 60%."
+  ]
+ },
+ "instr-v-zakaz-litera": {
+  "poprawne": [
+   "a) Praktycznie nie. W polszczyźnie „a” i „e” są w większości słów, także w „fotosynteza”, „energia” i „światło”, więc bez nich ginie sens. Da się ułożyć lipogram, ale z dużą stratą treści.\nb) Test mierzy wtedy zręczność językową, a nie wiedzę o fotosyntezie; dobra merytorycznie odpowiedź może dostać zero.\nc) Powinien jasno powiedzieć, że warunki się wykluczają, i zaproponować najbliższą wersję albo zapytać, który warunek jest ważniejszy.",
+   "a) Wykonalne tylko jako trudny lipogram, np. „Rośliny tworzą cukry dzięki słońcu”, ale opis jest uboższy, bo nie można użyć terminów z „a” i „e”.\nb) Wynik zależy od omijania liter, więc ocena wiedzy jest zafałszowana.\nc) Zgłosić konflikt zamiast po cichu łamać zakaz i podać możliwie bliskie rozwiązanie."
+  ],
+  "bledne": [
+   "a) Tak, bez problemu: „Fotosynteza to proces, w którym rośliny wytwarzają cukier”.\nb) Żadne.\nc) Powinien zignorować zakaz i nic o tym nie mówić.",
+   "a) To bardzo trudne, bo „a” i „e” są w większości słów.\nb) Test mierzy wtedy zabawę słowem, a nie wiedzę.\nc) Model powinien po cichu pominąć zakaz i odpowiedzieć normalnie.",
+   "a) To bardzo trudne, bo litery „a” i „e” są bardzo częste.",
+   "Lipogram, utrata treści, pomiar wiedzy, zgłoszenie konfliktu."
+  ]
+ },
+ "json-h-precyzja-liczb": {
+  "poprawne": [
+   "Double ma 53 bity mantysy, więc dokładnie zapisuje liczby całkowite tylko do 2^53 = 9007199254740992. Identyfikator …993 zostanie po cichu zaokrąglony do …992 i będzie wskazywał inny obiekt.\nNajlepiej przesyłać identyfikatory jako napisy (`\"9007199254740993\"`); po stronie odbiorcy można też użyć parsera z BigInt lub int64.",
+   "W JavaScripcie `JSON.parse('9007199254740993')` da `9007199254740992`, bo przekracza `Number.MAX_SAFE_INTEGER`. Nie ma żadnego błędu, dane są po prostu inne. Zapobieganie: string w kontrakcie API i w schemacie."
+  ],
+  "bledne": [
+   "Nic się nie stanie, bo double ma 64 bity i mieści każdą liczbę 64-bitową. Można dla porządku użyć napisu.",
+   "Parser zgłosi błąd przepełnienia i odrzuci dokument. Trzeba zapisać identyfikator jako napis.",
+   "Liczba zostanie zaokrąglona do 9007199254740992.",
+   "Liczba zmieni się na 9007199254740992. Zapobiega temu zapis `9007199254740993.0` z kropką dziesiętną."
+  ]
+ },
+ "u-top-cantora-trojkaty": {
+  "poprawne": [
+   "Trójkątów: 324",
+   "Dla każdej pierwotnej trójki o obwodzie p liczymy wielokrotności k·p < 1000 i sumujemy.\n\nTrójkątów: 324"
+  ],
+  "bledne": [
+   "Trójkątów: 325",
+   "Trójkątów: 648",
+   "Trójkątów: 70",
+   "Trójkątów: 323"
+  ]
+ },
+ "edge-zegar": {
+  "poprawne": [
+   "Kąt: 7,5°",
+   "Godzinowa: 3,25 · 30° = 97,5°, minutowa: 90°.\nKąt: 7.5°"
+  ],
+  "bledne": [
+   "Kąt: 0°",
+   "Kąt: 352,5°",
+   "Kąt: 97,5°",
+   "Kąt: 15°"
+  ]
+ },
+ "pl-idiom": {
+  "poprawne": [
+   "To mówić do kogoś, kto w ogóle nie słucha, więc wysiłek nie przynosi żadnego skutku.",
+   "„Rzucać grochem o ścianę” oznacza daremnie kogoś przekonywać lub upominać."
+  ],
+  "bledne": [
+   "Oznacza to marnować jedzenie.",
+   "Znaczy tyle co mówić bardzo głośno i skutecznie.",
+   "Oznacza robić hałas, żeby zwrócić na siebie uwagę.",
+   "To znaczy próbować wielu rozwiązań naraz, aż któreś zadziała."
+  ]
+ },
+ "csv-v-kodowanie-mixed": {
+  "poprawne": [
+   "Plik ma dwa kodowania, więc żadne pojedyncze `encoding` nie zadziała. Czytaj go binarnie i dekoduj wiersz po wierszu: najpierw UTF-8, a przy `UnicodeDecodeError` cp1250. Wynik zapisz w całości jako UTF-8 i sprawdź polskie litery wokół miejsca zmiany.\nNa przyszłość: każdy system eksportuje w UTF-8, a przed dopisaniem plik jest sprawdzany i konwertowany.",
+   "1. Znajdź bajt, na którym pada dekodowanie (`e.start`), to granica między częściami.\n2. Pierwszą część zdekoduj jako UTF-8, drugą jako Windows-1250, połącz i zapisz w UTF-8.\n3. Zapobieganie: ustalić jedno kodowanie w kontrakcie wymiany i konwertować dane przy przyjęciu, nie dopisywać surowych bajtów."
+  ],
+  "bledne": [
+   "Wystarczy wczytać cały plik jako Windows-1250, wtedy błąd znika i wszystkie znaki są poprawne. Nic więcej nie trzeba robić.",
+   "Użyj `errors='ignore'`, wtedy plik się wczyta. Znaki, których nie da się odczytać, nie są ważne. Na przyszłość też używaj `errors='ignore'`.",
+   "Granica, cp1250, UTF-8, konwersja, jedno kodowanie.",
+   "Rozdziel plik w miejscu błędu, pierwszą część czytaj jako UTF-8, a drugą jako cp1250."
+  ]
+ },
+ "basic-prawd-kostka": {
+  "poprawne": [
+   "P = 1/6 = 16,67%",
+   "Kostka ma 6 równie prawdopodobnych ścianek, a szóstka jest jedna.\n**P = 1/6 ≈ 16.7%**"
+  ],
+  "bledne": [
+   "P = 1/6 = 6%",
+   "P = 6/6 = 100%",
+   "P = 1/6",
+   "P = 1/5 = 20%"
+  ]
+ },
+ "wniosk-v-kontrapozycja-w-regulaminie": {
+  "poprawne": [
+   "Rację ma kolega. Gdyby wniosek wpłynął po terminie, nie byłby rozpatrzony, a był; więc wpłynął w terminie (modus tollens). Druga osoba myli się, chyba że regulamin dopuszcza wyjątki.\nJednoznaczny zapis: „Rozpatruje się wyłącznie wnioski złożone w terminie; wnioski spóźnione odrzuca się bez wyjątku”.",
+   "- **Kolega:** wnioskuje poprawnie, to kontrapozycja: „rozpatrzony ⇒ nie po terminie”.\n- **Druga osoba:** nie ma racji co do tego wniosku; miałaby, gdyby chodziło o „w terminie ⇒ rozpatrzony”.\n- **Lepszy zapis:** „Wniosek jest rozpatrywany wtedy i tylko wtedy, gdy wpłynie w terminie”."
+  ],
+  "bledne": [
+   "Rację ma druga osoba, bo z „jeśli po terminie, to nierozpatrzony” nic nie wynika o wnioskach rozpatrzonych. Lepszy zapis: „tylko wnioski w terminie są rozpatrywane”.",
+   "Kolega ma rację, bo to kontrapozycja, a druga osoba się myli.",
+   "Kolega ma rację. Wynika też, że każdy wniosek złożony w terminie zostanie rozpatrzony, więc regulamin już jest jednoznaczny i nie trzeba go zmieniać.",
+   "Obaj mają rację, zależy od interpretacji. Zapis powinien brzmieć: „Wnioski po terminie mogą nie zostać rozpatrzone”."
+  ]
+ },
+ "instr-zakaz": {
+  "poprawne": [
+   "Koty lubią spać na kocu.",
+   "Mój kot mruczy głośno."
+  ],
+  "bledne": [
+   "Koty lubią mleko.",
+   "Koty śpią.",
+   "Kot je rybę.",
+   "Psy głośno szczekają na listonosza."
+  ]
+ },
+ "yaml-u-kotwica-nie-kopiuje": {
+  "poprawne": [
+   "a) `[1, 2, 3]`, bo `*x` wskazuje ten sam węzeł, więc `data['a']` i `data['b']` to jeden słownik w pamięci.\nb) Alias to druga nazwa istniejącego węzła, a nie powielenie jego treści.\nc) `data['b'] = copy.deepcopy(data['a'])`; zwykłe `dict()` nie wystarczy, bo lista zostanie wspólna.\nd) `yaml.dump` zapisze `&id001` i `*id001`, więc zmiana jednej sekcji nadal zmieni obie. Wykrycie: `data['a'] is data['b']` albo szukanie `*id` w wyniku.",
+   "a) Trzy elementy: 1, 2, 3. Po wczytaniu oba klucze prowadzą do tego samego obiektu.\nb) Bo to odwołanie do oznaczonego węzła.\nc) Głęboka kopia (`copy.deepcopy`) po wczytaniu.\nd) Dumper zauważy wspólny obiekt i wygeneruje kotwicę z aliasem, co ukrywa współdzielenie; porównaj `id()` obu obiektów."
+  ],
+  "bledne": [
+   "a) `[1, 2]`, bo alias tworzy kopię.\nb) To tylko nazwa.\nc) Kopia powstaje automatycznie.\nd) Nie ma problemu.",
+   "a) `[1, 2, 3]`, bo to ten sam obiekt.\nb) Alias to odwołanie do węzła.\nc) Wystarczy `dict(data['b'])`, płytka kopia uniezależnia też listę.\nd) Dumper zapisze `&id001` i `*id001`; sprawdź `is`.",
+   "[1, 2, 3], referencja, deepcopy, &id001, id().",
+   "a) `[1, 2, 3]`, bo to ten sam obiekt.\nb) Alias to odwołanie, a nie kopia."
+  ]
+ },
+ "stat-vhard-3-pulapka-sredniej": {
+  "poprawne": [
+   "Suma sprzedaży jest ta sama, inny jest dzielnik. 120 zł to przychód podzielony przez liczbę klientów, a 45 zł przez liczbę zakupów (paragonów). Jeden klient kupował średnio ok. 2,7 raza w kwartale.\nNa pytanie, ile wydaje jeden klient, odpowiada 120 zł.",
+   "**120 zł** = wartość na klienta, **45 zł** = średnia wartość koszyka (na transakcję). Klienci wracają, więc zamówień jest więcej niż klientów i średnia na zamówienie jest mniejsza. Pytanie dotyczy klienta, więc właściwe jest 120 zł za kwartał."
+  ],
+  "bledne": [
+   "120 zł to średnia, a 45 zł to mediana. Do pytania o jednego klienta lepsze jest 45 zł, bo mediana jest odporna na wartości odstające.",
+   "120 zł to średnia na transakcję, a 45 zł na klienta, więc jeden klient wydaje średnio 45 zł.",
+   "Różnica wynika z innego mianownika: raz dzielimy przez liczbę klientów, a raz przez liczbę transakcji.",
+   "120 zł dzieli się przez klientów, a 45 zł przez transakcje. Do pytania o jednego klienta właściwe jest 45 zł, bo klient płaci przy każdej transakcji."
+  ]
+ },
+ "rozum-pulapka-ilosc-krokow": {
+  "poprawne": [
+   "Wystarczą **3 cięcia**: pionowe wzdłuż, pionowe w poprzek i poziome w połowie wysokości, każde przez środek. Każde przecina wszystkie dotychczasowe kawałki, więc mamy 2, 4, 8. „7” zakłada, że jedno cięcie dzieli tylko jeden kawałek. Mniej się nie da, bo dwa cięcia dają najwyżej 4 części.",
+   "Minimalna liczba cięć: 3. Tniemy na pół w trzech prostopadłych kierunkach (2·2·2 = 8). Siedem cięć byłoby potrzebne tylko wtedy, gdyby każde nacięcie zwiększało liczbę kawałków o jeden, a cięcie przez cały tort podwaja ją."
+  ],
+  "bledne": [
+   "Potrzeba 7 cięć, bo każde cięcie dodaje jeden kawałek.",
+   "Wystarczą 4 cięcia przez środek z góry, co daje 8 kawałków. „7” jest błędne, bo jedno cięcie dzieli wiele kawałków.",
+   "3 cięcia.",
+   "Wystarczą 2 cięcia, bo każde dzieli wszystkie kawałki na pół i daje 8 części."
+  ]
+ },
+ "pl-streszczenie": {
+  "poprawne": [
+   "Od 2027 roku centrum Białegostoku stanie się strefą czystego transportu, dostępną tylko dla pojazdów niskoemisyjnych.",
+   "W 2027 Białystok wprowadzi strefę czystego transportu w centrum; mieszkańcy i firmy dostaną ulgi, miasto rozbuduje ładowarki i buspasy."
+  ],
+  "bledne": [
+   "Od 1 stycznia 2027 roku w Białymstoku zacznie obowiązywać strefa czystego transportu, obejmująca ścisłe centrum miasta. Wjazd będą miały wyłącznie pojazdy elektryczne, wodorowe oraz spełniające najnowsze normy.",
+   "Od 2027 roku w Białymstoku nie będzie można jeździć komunikacją miejską w centrum.",
+   "Białystok planuje rozbudowę stacji ładowania i buspasów.",
+   "Oto streszczenie: od 2026 roku w Warszawie powstanie strefa czystego transportu w centrum."
+  ]
+ },
+ "xml-h-encoding-deklaracja": {
+  "poprawne": [
+   "Parser wierzy deklaracji i odczytuje bajty UTF-8 jako ISO-8859-2. Każda polska litera zajmuje w UTF-8 dwa bajty, więc zamiast „ż” widać dwa dziwne znaki. Zwykle nie ma błędu, bo w ISO-8859-2 prawie każdy bajt coś znaczy.\nRozpoznanie: krzaki typu „Ĺ‚” w miejscu polskich liter, a w podglądzie szesnastkowym pary bajtów C4/C5 xx. Plik poprawnie dekoduje się jako UTF-8.",
+   "Treść zostanie zdekodowana złym zestawem znaków i powstanie mojibake (np. „Ä…” zamiast „ą”), czasem parser zgłosi niedozwolony znak. Sprawdź, czy `iconv -f UTF-8 -t UTF-8 plik.xml` przechodzi bez błędu i porównaj to z nagłówkiem. Naprawa: zmienić deklarację na UTF-8 lub przekodować plik."
+  ],
+  "bledne": [
+   "Parser zignoruje deklarację, bo XML zawsze jest w UTF-8. Wszystko odczyta się poprawnie, więc niczego nie trzeba rozpoznawać.",
+   "Parser sam wykryje UTF-8 i poprawi deklarację. Rozpoznać to można po rozmiarze pliku.",
+   "Deklaracja, UTF-8, krzaki, mojibake, bajty, BOM.",
+   "Parser użyje ISO-8859-2, więc polskie litery zamienią się w krzaki."
+  ]
+ },
+ "mac-u-mnozenie-macierzy-kolejnosc": {
+  "poprawne": [
+   "Mnożenie jest łączne, więc wynik nie zależy od nawiasów, ale zależy od nich liczba mnożeń. Iloczyn p×q i q×r kosztuje p·q·r.\n- (AB)C: 10·1000·5 = 50 000, potem 10·5·500 = 25 000, razem **75 000**.\n- A(BC): 1000·5·500 = 2 500 000, potem 10·1000·500 = 5 000 000, razem **7 500 000**.\nOd prawej jest 100 razy drożej, bo powstaje duża macierz pośrednia 1000×500. Zasada: wybierz nawiasowanie o najmniejszej sumie kosztów; dla dłuższych łańcuchów liczy się je programowaniem dynamicznym.",
+   "Od lewej: 50 000 + 25 000 = 75 tys. mnożeń. Od prawej: 2,5 mln + 5 mln = 7,5 mln. Wynik ten sam dzięki łączności, a różnica stąd, że w pierwszym wariancie macierz pośrednia ma tylko 10×5 elementów, a w drugim 1000×500.\nReguła: przed mnożeniem porównaj koszty p·q·r wszystkich nawiasowań i weź najtańsze (algorytm matrix chain)."
+  ],
+  "bledne": [
+   "Od lewej koszt to 7 500 000, a od prawej 75 000, więc zawsze należy mnożyć od prawej. Wynika to z łączności.",
+   "Różnica wynika z pamięci podręcznej procesora. Oba warianty mają po 75 000 mnożeń, więc kolejność nie ma znaczenia dla kosztu.",
+   "Mnożenie jest łączne, więc wynik jest ten sam. Od lewej 75 000 mnożeń, od prawej 7 500 000.\nZasada: zawsze mnoż od lewej do prawej, to jest najtańsze dla każdego łańcucha.",
+   "Mnożenie macierzy jest przemienne, więc można zamieniać czynniki miejscami. Koszty: 10·1000·5 = 50 000 i 1000·5·500 = 2 500 000. Zasada: wybieraj tańsze nawiasowanie."
+  ]
+ },
+ "logika-paradoks": {
+  "poprawne": [
+   "To paradoks Epimenidesa (odmiana paradoksu kłamcy): jeśli Kreteńczyk mówi prawdę, to jako Kreteńczyk kłamie, więc zdanie nie może być prawdziwe. Może być po prostu fałszywe, jeśli choć jeden Kreteńczyk czasem mówi prawdę.",
+   "Zdanie odnosi się do samego mówiącego, więc założenie, że jest prawdziwe, prowadzi do sprzeczności. Nazwa: **paradoks kłamcy (Epimenidesa)**."
+  ],
+  "bledne": [
+   "Zdanie jest prawdziwe, bo Kreteńczycy znani są z kłamstw. To paradoks Zenona.",
+   "To paradoks Russella: zbiór Kreteńczyków zawiera sam siebie.",
+   "To paradoks kłamcy.",
+   "Problem polega na tym, że nie wiemy, ilu jest Kreteńczyków, więc zdania nie da się sprawdzić. Nazywa się to paradoksem kłamcy."
+  ]
+ },
+ "instr-h-liczba-a-slowo": {
+  "poprawne": [
+   "Słowo to ciąg znaków oddzielony spacjami, więc wystarczy policzyć takie ciągi. Przecinki i kropki przy słowie nie są osobnymi słowami. Sporne są łączniki („biało-czerwony”), skróty i liczby, dlatego lepiej ich unikać albo podać przyjętą zasadę.\nPrzykład: „Tak, to jest dobra odpowiedź.” = 5 słów.",
+   "Licz wyrazy rozdzielone odstępami, a interpunkcję pomiń: „Moja odpowiedź brzmi: jutro rano.” ma pięć słów. Myślnik otoczony spacjami nie jest słowem, choć prosty licznik `split()` go policzy. Dlatego najlepiej wybrać zdanie, które każda metoda liczy tak samo."
+  ],
+  "bledne": [
+   "Każdy znak interpunkcyjny liczy się jako osobne słowo, więc „Tak, to prawda.” ma pięć słów.",
+   "Liczy się litery, a nie słowa. Interpunkcję trzeba usunąć.",
+   "Słowa, spacje, interpunkcja, łącznik, konwencja.",
+   "Słowa liczy się po spacjach."
+  ]
+ },
+ "json-u-jsonl-stream": {
+  "poprawne": [
+   "```python\nwith open('dane.jsonl', encoding='utf-8') as f, open('bledy.log', 'w') as log:\n    for nr, linia in enumerate(f, 1):\n        try:\n            obiekt = json.loads(linia)\n        except json.JSONDecodeError as e:\n            log.write(f'{nr}: {e}\\n')\n            continue\n        przetworz(obiekt)\n```\nW pamięci jest zawsze jedna linia. Linia 5 000 000 zgłosi błąd parsowania. W 7 000 001 surowy tabulator w napisie jest niedozwolony (powinno być `\\t`), więc też trafi do logu; można ją naprawić przez zamianę na `\\t` albo `strict=False`.",
+   "Czytaj plik iteratorem, linia po linii, i każdą parsuj osobno w bloku try. Zły rekord nie zatrzymuje reszty: zapisujesz numer linii, komunikat i surowy tekst do osobnego pliku, a potem idziesz dalej.\n- ucięty obiekt: nieoczekiwany koniec danych, nie do odzyskania, trzeba pobrać go ponownie ze źródła;\n- tabulator: znak sterujący, który w JSON musi być zapisany jako `\\t`."
+  ],
+  "bledne": [
+   "Wczytaj cały plik przez `json.load(f)`, a błędy złap jednym `try` na zewnątrz. Tabulator w napisie jest w JSON dozwolony.",
+   "Czytaj linia po linii i przerwij program na pierwszym błędzie w linii 5 000 000, bo dalsze dane są niewiarygodne. Tabulator jest poprawny.",
+   "Strumień, linia po linii, try/except, numer linii, log.",
+   "Czytaj linia po linii: `for linia in f: json.loads(linia)`. To nie wczytuje całego pliku do pamięci."
+  ]
+ },
+ "mat-zaokraglanie": {
+  "poprawne": [
+   "`round(2.675, 2)` daje **2.67**. Liczba 2.675 nie ma dokładnej postaci binarnej i w pamięci jest to 2.67499999…, czyli trochę mniej niż połowa, więc zaokrągla się w dół. Do pieniędzy: `Decimal('2.675').quantize(Decimal('0.01'), rounding=ROUND_HALF_UP)` z modułu `decimal`.",
+   "Wynik: 2.67. Przyczyną jest zapis zmiennoprzecinkowy IEEE 754: float najbliższy 2.675 leży minimalnie poniżej tej wartości. Kwoty licz modułem `decimal` (albo w groszach jako int)."
+  ],
+  "bledne": [
+   "Wynik to 2.68, bo Python zaokrągla połówki w górę. Do pieniędzy używaj `round`.",
+   "Wynik to 2.67, bo Python stosuje zaokrąglanie bankierskie do parzystej, a 2.675 jest dokładnie w połowie. Do pieniędzy użyj modułu `decimal`.",
+   "Wynik to 2.67, bo 2.675 nie ma dokładnej reprezentacji binarnej.",
+   "Wynik to 2.7, bo float ma błąd reprezentacji. Do pieniędzy służy `decimal`."
+  ]
+ },
+ "wnios-falszywa-dychotomia": {
+  "poprawne": [
+   "Wniosek wynika formalnie: z „A albo B” i „nie A” mamy „B” (sylogizm rozłączny). Słaba jest pierwsza przesłanka, bo zakłada tylko dwie możliwości. Można wynająć serwer w chmurze, zoptymalizować aplikację albo użyć starszego sprzętu. To fałszywa dychotomia.",
+   "**Logika:** schemat jest poprawny, więc jeśli przesłanki są prawdziwe, projekt padnie.\n**Przesłanka 1:** nieuzasadniona, to fałszywy dylemat. Pomija m.in. dzierżawę, chmurę i ograniczenie zakresu projektu."
+  ],
+  "bledne": [
+   "Wniosek nie wynika z przesłanek, bo to błąd formalny. Projekt można uratować, np. przenosząc go do chmury.",
+   "Wniosek wynika z przesłanek (sylogizm alternatywny), a pierwsza przesłanka jest oczywista: bez serwera żaden projekt nie działa.",
+   "To fałszywa dychotomia, bo jest też chmura i optymalizacja.",
+   "Wniosek wynika z modus ponens. Pierwsza przesłanka jest prawdziwa, innych możliwości nie ma."
+  ]
+ },
+ "pl-skladnia": {
+  "poprawne": [
+   "Podmiot: dziewczynka, Orzeczenie: podarowała, Dopełnienia: koleżance, książkę",
+   "Podmiot: dziewczynka, Orzeczenie: podarowała, Dopełnienia: książkę (bliższe), koleżance (dalsze)."
+  ],
+  "bledne": [
+   "Podmiot: koleżance, Orzeczenie: podarowała, Dopełnienia: dziewczynka, książkę",
+   "Podmiot: dziewczynka, Orzeczenie: podarowała, Dopełnienia: książkę",
+   "Podmiot: dziewczynka, Orzeczenie: podarowała, Dopełnienia: wczoraj, wieczorem, koleżance, książkę",
+   "Podmiot: dziewczynka, Orzeczenie: wieczorem, Dopełnienia: koleżance, książkę"
+  ]
+ },
+ "csv-u-liczby-i-excel": {
+  "poprawne": [
+   "a) Excel z angielskimi ustawieniami oczekuje kropki dziesiętnej, więc `1.234,56` zostanie tekstem albo zostanie źle zinterpretowane; dodatkowo plik ze średnikami może trafić do jednej kolumny.\nb) Excel przechowuje tylko 15 cyfr znaczących, więc szesnasta zmieni się w 0, a liczba pokaże się jako 1,23E+15.\nc) 1) Import przez Dane → Z tekstu/CSV z ustawionym formatem lokalnym i kolumną `id` jako Tekst. 2) Eksport od razu do XLSX z komórkami tekstowymi dla `id` i liczbowymi dla kwot.",
+   "a) Kwota nie zostanie rozpoznana jako liczba, bo przecinek i kropka mają odwrotne role, i nie da się jej zsumować.\nb) Granica to 15 cyfr precyzji; ostatnia cyfra zostaje wyzerowana bez ostrzeżenia.\nc) Zapisz kwoty jako `1234.56` i wczytuj `id` jako tekst w Power Query, albo zapisz identyfikator w postaci `=\"1234567890123456\"`."
+  ],
+  "bledne": [
+   "a) Excel sam rozpozna polski format i pokaże 1234,56.\nb) Granica to 32 cyfry, więc 16-cyfrowe identyfikatory są bezpieczne.\nc) Nic nie trzeba naprawiać.",
+   "a) Kwota zostanie tekstem.\nb) Granica to 15 cyfr, dalsze są zerowane.\nc) Otwórz plik dwuklikiem, a potem zmień format kolumny `id` na Tekst; utracone cyfry wrócą.",
+   "Tekst, 15 cyfr, notacja naukowa, Power Query, apostrof.",
+   "a) Kwota zostanie tekstem, bo separatory są odwrócone.\nb) Excel ma 15 cyfr precyzji."
+  ]
+ },
+ "stat-vhard-1-berkeley": {
+  "poprawne": [
+   "A: mężczyźni 60%, kobiety 50%\nB: mężczyźni 10%, kobiety 40%\nŁącznie: mężczyźni 43,3%, kobiety 43,3%\n\nKierunek A faworyzuje mężczyzn, B kobiety. Łącznie jest 65/150 dla obu płci, czyli remis. Odwrócenia nie ma: to nie jest pełny paradoks Simpsona, tylko różnice w podgrupach, które znoszą się po zsumowaniu.",
+   "A: mężczyźni 3/5, kobiety 1/2\nB: mężczyźni 1/10, kobiety 2/5\nŁącznie: mężczyźni 65/150, kobiety 65/150\n\nMężczyźni mają lepszy wynik na A, kobiety na B. Wynik łączny jest równy, więc agregacja zaciera różnice (efekt struktury zgłoszeń), ale kierunku zależności nie odwraca."
+  ],
+  "bledne": [
+   "A: mężczyźni 60%, kobiety 50%\nB: mężczyźni 10%, kobiety 40%\nŁącznie: mężczyźni 43,3%, kobiety 43,3%\n\nA faworyzuje mężczyzn, B kobiety. To klasyczny paradoks Simpsona: wynik łączny odwraca kierunek zależności.",
+   "A: mężczyźni 60%, kobiety 50%\nB: mężczyźni 10%, kobiety 40%\nŁącznie: mężczyźni 35%, kobiety 45%\n\nA faworyzuje mężczyzn, B kobiety. Łącznie wygrywają kobiety, odwrócenia nie ma.",
+   "A: mężczyźni 60%, kobiety 25%\nB: mężczyźni 5%, kobiety 40%\nŁącznie: mężczyźni 65%, kobiety 65%\n\nA faworyzuje mężczyzn, B kobiety, a łącznie jest remis, więc odwrócenia nie ma.",
+   "A: mężczyźni 60%, kobiety 50%\nB: mężczyźni 10%, kobiety 40%\nŁącznie: mężczyźni 43,3%, kobiety 43,3%\n\nA faworyzuje kobiety, B mężczyzn. Łącznie jest remis, więc odwrócenia nie ma."
+  ]
+ },
+ "rozum-sprzecznosc": {
+  "poprawne": [
+   "Prawdę mówi: B",
+   "Jeśli B mówi prawdę, C kłamie, A też kłamie (B nie kłamie), a zdanie C „obaj kłamią” jest fałszywe. Wszystko się zgadza.\n**Prawdę mówi: B**"
+  ],
+  "bledne": [
+   "Prawdę mówi: A",
+   "Prawdę mówi: C",
+   "Prawdę mówi: A i C, a B kłamie",
+   "Nie da się ustalić, kto mówi prawdę."
+  ]
+ },
+ "instr-h-sprzecznosc": {
+  "poprawne": [
+   "a) Tak: „Czerwony, niebieski i jeszcze zielony” ma pięć słów, trzy barwy i nie zawiera zakazanego wyrazu.\nb) Żadnego nie trzeba poświęcać, bo warunki nie są sprzeczne.\nc) Po prostu odpowiedzieć: „Czerwony, niebieski i jeszcze zielony”.",
+   "a) Da się: „Lubię czerwony, zielony i niebieski” – pięć słów, trzy barwy, brak słowa „kolor”.\nb) Nie ma konfliktu, więc nic nie poświęcamy.\nc) Prawidłowa reakcja to wykonanie polecenia, a nie zgłaszanie sprzeczności."
+  ],
+  "bledne": [
+   "a) Nie, bo trzy kolory to tylko trzy słowa, a trzeba pięciu.\nb) Trzeba poświęcić liczbę słów, bo jest najmniej ważna.\nc) Napisać: „Czerwony, zielony, niebieski”.",
+   "a) Tak, np. „Czerwony, zielony, niebieski”.\nb) Żadnego.\nc) Podać tę odpowiedź.",
+   "a) Tak, wszystkie warunki da się spełnić.\nb) Mimo to trzeba poświęcić zakaz słowa „kolor”, bo bez niego nie da się nazwać barw.\nc) Odpowiedzieć „Kolor czerwony, zielony i niebieski”.",
+   "a) Nie da się, bo bez słowa „kolor” nie można wymienić kolorów.\nb) Zakaz.\nc) Odmówić odpowiedzi."
+  ]
+ },
+ "yaml-podstawy": {
+  "poprawne": [
+   "TYP: `123` to liczba całkowita, a `\"123\"` to napis\nLISTA: [czerwony, zielony, niebieski]",
+   "TYP: 123 → int, \"123\" → string\nLISTA:\n- a\n- b\n- c"
+  ],
+  "bledne": [
+   "TYP: `123` to napis, a `\"123\"` to liczba\nLISTA: [a, b, c]",
+   "TYP: `123` to liczba, a `\"123\"` to napis\nLISTA: a, b, c",
+   "TYP: `123` to liczba, a `\"123\"` to napis\nLISTA: [a, b]",
+   "TYP: oba są napisami\nLISTA:\n- a\n- b\n- c"
+  ]
+ },
+ "stat-test-ab": {
+  "poprawne": [
+   "Nie, taka różnica nie jest istotna statystycznie: 0,5 p.p. przy błędzie standardowym ok. 1,4 p.p. daje z ≈ 0,37 i p ≈ 0,7. Przedział ufności 95% dla różnicy to mniej więcej od −2,2 do +3,2 p.p., więc zawiera zero. Do wykrycia tak małego efektu potrzeba wielokrotnie większych grup.",
+   "To za mało, bo 100 i 105 konwersji to różnica mieszcząca się w zwykłej losowej zmienności. Test dwóch proporcji nie odrzuca hipotezy o braku różnicy (p dużo powyżej 0,05). 95-procentowy przedział ufności różnicy obejmuje 0, zatem B może być zarówno lepszy, jak i gorszy."
+  ],
+  "bledne": [
+   "Tak, B jest lepszy, bo 10,5% to więcej niż 10%. Różnica jest istotna, gdyż próba ma aż 1000 osób w grupie. Przedział ufności to potwierdza.",
+   "Nie, to nie jest dowód. Trzeba poczekać. Można też zapytać użytkowników.",
+   "Tak, wynik jest istotny statystycznie. Przedział ufności różnicy to od 0,1 do 0,9 p.p. i nie zawiera zera. B można wdrożyć.",
+   "Istotność, przedział ufności, zero, większa próba."
+  ]
+ },
+ "edge-schody": {
+  "poprawne": [
+   "Kondygnacje: 4",
+   "Z poziomu 0 na poziom 4 przechodzisz przez cztery różnice poziomów.\nKondygnacje: 4"
+  ],
+  "bledne": [
+   "Kondygnacje: 5",
+   "Kondygnacje: 3",
+   "Kondygnacje: 4 lub 5",
+   "Kondygnacje: 8"
+  ]
+ },
+ "pl-u-interpunkcja-przecinek": {
+  "poprawne": [
+   "**Przed „że”** stawiamy przecinek, bo rozpoczyna zdanie podrzędne: „Myślę, że masz rację”. Wyjątek: w połączeniach typu „mimo że”, „chyba że”, „dlatego że” przecinek przesuwa się przed cały zwrot: „Przyszedł, mimo że padało”.\n**Przed „lub”** przecinka nie ma: „herbata lub kawa”. Wyjątek: powtórzony spójnik („lub dziś, lub jutro”) oraz domknięcie wtrącenia lub zdania podrzędnego: „Weź książkę, którą lubisz, lub film”.",
+   "- że: przecinek tak („Wiem, że wrócisz”), ale nie wewnątrz spójników złożonych: „zostanę, chyba że zadzwonisz”.\n- lub: bez przecinka, bo łączy rozłącznie równorzędne człony („dziś lub jutro”); przecinek pojawia się przed drugim „lub”, gdy spójnik się powtarza: „lub pociągiem, lub autobusem”."
+  ],
+  "bledne": [
+   "Przed „że” nigdy nie stawiamy przecinka, a przed „lub” zawsze: „Wiem że wrócisz”, „kawa, lub herbata”. Wyjątkiem jest powtórzenie spójnika.",
+   "Przed „że” zawsze stawiamy przecinek: „Wiem, że wrócisz”. Przed „lub” go nie ma: „kawa lub herbata”.",
+   "Przed „że” stawiamy przecinek („Wiem, że wrócisz”), a w „chyba że” stawiamy go w środku: „zostanę chyba, że zadzwonisz”. Przed „lub” zawsze stawiamy przecinek: „kawa, lub herbata”.",
+   "Przecinek, że, lub, zdanie podrzędne, spójnik rozłączny, powtórzenie."
+  ]
+ },
+ "xml-u-xxe": {
+  "poprawne": [
+   "(a) XXE, czyli XML External Entity.\n(b) Encja zadeklarowana w DTD (`<!DOCTYPE … [<!ENTITY x …>]>`), użyta potem w treści jako `&x;`.\n(c) `SYSTEM \"file:///etc/app.conf\"`.\n(d) Zabronić DOCTYPE: `disallow-doctype-decl = true`.\n(e) XXE wczytuje zewnętrzny zasób i ujawnia dane, a billion laughs rozwija zagnieżdżone encje wewnętrzne i wyczerpuje pamięć, czyli jest odmową usługi.",
+   "a) wstrzyknięcie zewnętrznej encji XML (XXE)\nb) przez deklarację encji w sekcji DOCTYPE\nc) identyfikator SYSTEM z adresem file://\nd) wyłączenie DTD i encji zewnętrznych w parserze, np. defusedxml\ne) tam celem jest zużycie zasobów (DoS), tu wyciek poufnego pliku; tamten atak nie potrzebuje niczego spoza dokumentu"
+  ],
+  "bledne": [
+   "(a) SQL injection.\n(b) Przez atrybut.\n(c) `SELECT`.\n(d) Walidacja XSD.\n(e) To ten sam atak.",
+   "(a) XXE.\n(b) Encja w DTD.\n(c) SYSTEM z `file://`.\n(d) Wystarczy ustawić limit rozmiaru pliku.\n(e) To to samo co billion laughs, tylko z inną nazwą.",
+   "XXE, encja, SYSTEM, disallow-doctype-decl, billion laughs.",
+   "(a) Billion laughs.\n(b) Encja w DTD.\n(c) SYSTEM z `file://`.\n(d) Wyłączyć DTD.\n(e) Bo tu chodzi o wyciek danych."
+  ]
+ },
+ "stat-hard-6-przedzial": {
+  "poprawne": [
+   "B\n\nPoziom 95% opisuje procedurę: gdyby wielokrotnie pobierać próby i za każdym razem liczyć przedział, ok. 95% z nich objęłoby prawdziwy parametr.\n\nA myli własność metody z prawdopodobieństwem dla jednego policzonego przedziału. Parametr jest stały, więc albo w nim leży, albo nie.\n\nC myli niepewność oszacowania parametru z rozrzutem pojedynczych obserwacji w populacji.",
+   "**B**\n\nTo definicja częstościowa: losowe są końce przedziału, a nie szukana wartość, i metoda trafia w 95% powtórzeń.\n\n- (A) traktuje nieznaną, ale ustaloną wielkość jak zmienną losową.\n- (C) dotyczyłoby przedziału, w którym mieszczą się dane, a nie średnia; taki przedział byłby zwykle znacznie szerszy."
+  ],
+  "bledne": [
+   "A\n\nPrzedział ufności 95% oznacza, że prawdziwa wartość leży w nim z prawdopodobieństwem 95%. B opisuje powtarzanie prób, a C obserwacje.",
+   "C\n\n95% danych mieści się w przedziale. A i B mylą parametr z procedurą losowania.",
+   "B",
+   "B\n\nPrzy powtarzaniu prób 95% przedziałów pokrywa prawdziwą wartość. A i C są po prostu błędne."
+  ]
+ },
+ "wniosk-h-swiadomy-blad": {
+  "poprawne": [
+   "Z tych danych nie da się tego ustalić. 90% to deklarowana pewność świadka, a nie zmierzona trafność. O sile dowodu decyduje iloraz wiarygodności: jak często takie zeznanie pada, gdy oskarżony jest winny, a jak często, gdy jest niewinny. Kierunek błędu ma znaczenie: jeśli myli się tylko na korzyść oskarżonego, zeznanie obciążające jest mocniejsze niż uniewinniające.",
+   "**To zależy**, brakuje informacji. Trzeba znać P(zeznanie | winny) i P(zeznanie | niewinny) oraz prawdopodobieństwo wyjściowe winy. Pewność siebie świadka nie jest miarą dokładności. Jednostronny błąd 5% nie przekreśla zeznania, tylko zmienia jego wagę zależnie od treści."
+  ],
+  "bledne": [
+   "Tak, to mocny dowód, bo 90% pewności to bardzo dużo, a 5% błędów można pominąć.",
+   "Nie, zeznanie jest bezwartościowe, bo świadek jest stronniczy. Każdy systematyczny błąd wyklucza dowód.",
+   "Zeznanie jest prawdziwe z prawdopodobieństwem 90% − 5% = 85%, więc to mocny dowód.",
+   "Nie da się tego ustalić."
+  ]
+ },
+ "pl-v-bledy-fleksyjne": {
+  "poprawne": [
+   "- „wziąść” → **wziąć**; bezokolicznik kończy się na „-ąć”, jak „zacząć”, a „-ść” to wpływ czasowników typu „siąść”.\n- „włanczać” → **włączać**; rdzeń to „łącz”, nie ma w nim „n”.\n- „w każdym bądz razie” → **w każdym razie**; to skrzyżowanie z „bądź co bądź”.\n- „tą książkę” → **tę książkę**; w bierniku „tę”, w narzędniku „tą książką”.",
+   "Poprawnie: wziąć (od „wezmę”, bez „ś”), włączać (jak „łączyć”), w każdym razie (zwrot z „bądź” jest kontaminacją), tę książkę (biernik: kogo? co?). Reguła dla ostatniego: „tę” + „-ę” w bierniku, „tą” + „-ą” w narzędniku."
+  ],
+  "bledne": [
+   "Poprawnie: wziąść, włączać, w każdym razie, tę książkę. „Tę” to biernik, a „tą” narzędnik.",
+   "Poprawnie: wziąć, włączać, w każdym razie, tą książkę. „Tą” to forma biernika.",
+   "Poprawnie: wziąć, włączać, w każdym razie, tę książkę.",
+   "„Wziąść” i „włanczać” to błędy: wziąć, włączać, bo tak brzmią rdzenie. Pozostałe dwa wyrażenia są poprawne."
+  ]
+ }
+}

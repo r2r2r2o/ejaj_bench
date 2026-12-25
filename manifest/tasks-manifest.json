@@ -1,9 +1,9 @@
 {
- "content_hash": "9950f08755bc0c7efd6f766b51a1ce709310fb20da63636991d54c218236bcf7",
+ "content_hash": "14569e5c66ce2cef96e1066406ab0699f9c436a255098e6c5089bd6bac02b20a",
  "format": 1,
- "rubric_hash": "78316a0b9ab30a9f3af3504857eec85b850b4a05fe4d4e0ffa8d1f8124be159f",
- "set_hash": "6019d7e97a49c2f61c99c8b50aaea229bd29bc91a80efe225ad5049ce06d7dd1",
- "set_label": "ts-6019d7e97a49",
+ "rubric_hash": "b865cd6725c813f0e98ea0be0ad0088c4c72ef7e9a40e2064c0c162cdfdaa496",
+ "set_hash": "807268475bc28cc1ec75ed20ca623ce4189b8b02124c5e16c6d6ab1afaeab571",
+ "set_label": "ts-807268475bc2",
  "task_count": 1786,
  "tasks": {
   "adv-b-kwadratowe-kolo": {
@@ -616,7 +616,7 @@
   },
   "azure-h-prywatny-punkt": {
    "content": "8d8ecb55668391202925ddae8bddad5dec6e82b2c4695beb2431cd661f4fba65",
-   "rubric": "385ff102295254101e42477db6cc845b9694ebdc0dc20b2c599cf9f976dccf62"
+   "rubric": "d5bcba0676c41069d9945c9bb724f222c38736e04a1c4a7a12331e1ee759501b"
   },
   "azure-h-replikacja-a-odczyt-po-przelaczeniu": {
    "content": "8df0edcd424d0be03b19cdc61a22e3729b38aef1a51983daf33a54725b3a5531",
@@ -816,7 +816,7 @@
   },
   "basic-prawd-kostka": {
    "content": "66fe8d4a8f58cf92e828c59cbd47cc87fa8006746e0dd60712a187ea426776c2",
-   "rubric": "44cad5310614cdb90899bc5703ef3a40881e6f2fe83ab246866c2ebe7502c7f2"
+   "rubric": "f7eabae68e655e88a0440c7ca46156af710dd81d50f29b80a6c0bbcdd80d48e8"
   },
   "basic-procent": {
    "content": "1dfeb4f79e76ef778507b65fbcddcae901bb2407a53faef58db05c9ddfa60e23",
@@ -1380,15 +1380,15 @@
   },
   "csv-u-liczby-i-excel": {
    "content": "8e0f861ded98716e1c19f166462f9def81315ebfb25295f4f62d7e31ad8943fd",
-   "rubric": "6a06d28c445236e7aedd48119af3b0aa92060ea4bebb0f73308f4329a4e124b6"
+   "rubric": "dd0df9c59e25e51810071cf8fe5e414b76d2a0104b533f0abcdc52e587798ffe"
   },
   "csv-u-przyrost-wierszy": {
    "content": "7d24664f52f9d05090a815af3460549ceecfce3c14f7f4cf4a204095d1418219",
-   "rubric": "cc3051fe898c2428d3494882338f30d840ae397801377bdf10abb55d18eaa879"
+   "rubric": "eb5941bb594d0b242119402e015194437f219fbd43affd280885e426e33fcd7e"
   },
   "csv-u-streaming-duzy-plik": {
    "content": "bda99f0a5fc4fce668b87385770645774a178c0982215c596b35442493fa4d15",
-   "rubric": "94c81ad2553419efab379a3f43c538f1bdff7660b1de494590da359e21c47807"
+   "rubric": "95b8e8df917e3ee5cf3e89fc1d08c4165a22a1a0c134bfb722b796db23eff925"
   },
   "csv-u-wielowierszowy-parse": {
    "content": "2bba6cf4994128ff3bc96d7fb52e94632f9ef9b4e02c9dcd49d76025c8c1d120",
@@ -1400,7 +1400,7 @@
   },
   "csv-v-kodowanie-mixed": {
    "content": "5cf4c90109272f19814cdca0e18e9df8c3bd5ff38042ddc841ccf759f2093edd",
-   "rubric": "5e3aa3e4697cd29b06ce73af6dc39e65dd7f01ac13290ed07207cc482bdd2731"
+   "rubric": "bfed597d72f7a5bfc1f604495adc4ab23a5ebc95173811536c834a39e8f92e76"
   },
   "csv-v-naglowek-bez-naglowka": {
    "content": "b8fdcd831dfa9ae189f7e1b5b096b204728cf2e4f9b6fe522962b4d8e43ade32",
@@ -1840,7 +1840,7 @@
   },
   "edge-schody": {
    "content": "506101d337ab510d14b730fc000684c78ba1c48d03c1ae4e56f07bce68e0a194",
-   "rubric": "116e32f0cbe865762a10b591958e81af73c34102aee62c58c4f18b0b2dacffe2"
+   "rubric": "d766572e2e377e6acf2e51d7d5dc3fcd9e4a5167b4c25c41d6a425a917e8a965"
   },
   "edge-sznurek": {
    "content": "40e2a9b002e2df79c94eea12bbc5cfbbcbf5fc532266653e0961e305e8ad6b7f",
@@ -1864,7 +1864,7 @@
   },
   "edge-zegar": {
    "content": "b75ab587dadbc83f3d017feebddc727df1c9848c426354d73e9d4bdad7cba452",
-   "rubric": "41be70679d725659bd9faff0a3553910ba97042325d261464858e7c594b7f8d7"
+   "rubric": "a5787d05b804d8b779c2b3712fd48617940c5ca9116b3cecd7f17a0cc6629356"
   },
   "ef-h-asenumerable-przed-where": {
    "content": "7178b6299c78466540ec917dc8b76831397b3108f2d628f30c7b6217bb85d362",
@@ -2008,7 +2008,7 @@
   },
   "en-u-modal-epistemic": {
    "content": "3283162924febe34dfa13318e053782d7174b4496c4398a01b2040637253b852",
-   "rubric": "f05ec75ba4fee8ef7d3ca10a7f3a101813c7156c48df9a1be4cdba9cb58e3457"
+   "rubric": "f056bf9362531888b872302d5993e181a74d1126212116e666dd5a554f728a3c"
   },
   "en-u-register-shift": {
    "content": "ff1cd95ecb1d19557ed395e69ab181c72cb33f61482e0b9843963eb6c36636f3",
@@ -2016,7 +2016,7 @@
   },
   "en-v-article-generic": {
    "content": "ade651353d5c9e019f27fc522a87d0f72bb9c9f1eded3a8504e17b8eb87a527a",
-   "rubric": "9c5a611f5ac02336c8d074474e0a3c54d7c7333228a0fb1278c4ed0ad686edae"
+   "rubric": "8e3e9b56e103a5492c5ef6e6350d30f37e9dc4e8341513c91ff335eaceddacab"
   },
   "en-v-gerund-infinitive": {
    "content": "bc3ea7362aca8f5c4ae1b52b0f5155d60b177ff2de6f8d4dcd1424a9e2700aca",
@@ -2032,7 +2032,7 @@
   },
   "en-v-much-many": {
    "content": "ec8bb7bd2a7e1e3e6b7494b734b85f6d116eca77364faea7d75b7b0b73591ee3",
-   "rubric": "e8208d6b9f291fcbf22cb46c007fef59a67b3ee9ae3c71044157ea4fed9a83dd"
+   "rubric": "4ff09bc4cdc0de3ece37c900dee447fb7135d6c28f7f717553b6800911c30413"
   },
   "fil-b-alternatywa": {
    "content": "931e1d75f35e343a783b5a9592d8c91ff746e7b173cf406b7e77916a84c1827a",
@@ -2648,15 +2648,15 @@
   },
   "instr-h-format-narzucony": {
    "content": "193b682b10eae12ff9de571a8237e661245aa810aed835de6bed1dc6f18279b5",
-   "rubric": "4a0a780ebc03125dcc244bce22002574410bca6fc6e2c4b14be54bd188945574"
+   "rubric": "69806f22502e63680567273e66d2e022f986f5ca2490d58ee95cabc16404c81a"
   },
   "instr-h-liczba-a-slowo": {
    "content": "3ed0c9232f93fc2d3f74972c8f4077f7a69272b17f4f06b8c104d268e8468bbd",
-   "rubric": "077818ec1334930320acb7de54d487a76896494e7688798a80fc4a42af17d397"
+   "rubric": "57f7d7e8f64857b3170a6efabb1a7fa2768aae4e4a66ce6fb64295e6ef22ccc7"
   },
   "instr-h-sprzecznosc": {
    "content": "93d3a66d7016b46bf4d5be3cbd4f8de131be36c70b48b7ced11667677235e2e5",
-   "rubric": "a1800ebff77362c26ad4204d393351834325cd343ae79832602916a4299eb2bc"
+   "rubric": "2b529846d84470e782a7b9d90e568745c6fd102ccbb37b05d08d7df9f4423de6"
   },
   "instr-h-zakaz-cyfr": {
    "content": "46f6461903132ffed21a7d59dacb32d505b3a588c1711f60a258fb4afc7c20ff",
@@ -2700,7 +2700,7 @@
   },
   "instr-v-ograniczenie-formatu": {
    "content": "989e884839a9028f8e026a5064b0d49f8255de1f3872ea5da3f23eaf8c51a85a",
-   "rubric": "b550454e54c5bb854e753844ccccc89aba050fb8f173cede6926aeb56bb05c30"
+   "rubric": "4dabcbb289d4b36d4d55da8f8d0c28269738cf0604fc5c1ab31aa7ffffcb9af9"
   },
   "instr-v-stala-dlugosc": {
    "content": "67555f941837bebabed64c987d18bb18c40ab431e2d514c00a6dfc027d1e8181",
@@ -2712,7 +2712,7 @@
   },
   "instr-v-zakaz-litera": {
    "content": "446b564f86e5a20cd636db0cfd7017852be263f728f3689f8308d029413e39b5",
-   "rubric": "5ac2968145698ad86e613edbf8ae6def01af12436388ff7b06158dd99e2901b0"
+   "rubric": "8da026dd88fb885089eb235a220bc09f1b86fb79f290664be9619bcb2946dcc0"
   },
   "instr-wyklucz": {
    "content": "7c5c69d8884e760f5c61d4c7227811116c26c099aaf447270f49cb92b1662c1a",
@@ -2720,7 +2720,7 @@
   },
   "instr-zakaz": {
    "content": "348a11b90c13c2e514b0774dc11f31324194dd4e16448cf22f53d50d03b473da",
-   "rubric": "138059cf41798e5e64f427e12925bc417e20e1928a433c2490c483a127a52ba0"
+   "rubric": "005c56cf7c6035038c95a3b13ff6f48fc0eb35e621c3dbc5d3e73ce2839f5400"
   },
   "instrukcje-h-liczba-od-tylu": {
    "content": "cab29773864d5d68179eac38446b90e91a22bb59ee8e8cca9c7eee2b64c60431",
@@ -2756,11 +2756,11 @@
   },
   "java-lista-sortowanie": {
    "content": "58ce217e5bb94ba627222f1def220890428d7f22214daac588474fde499bd9d4",
-   "rubric": "84bd43d2a3f290e58b5f533036ea6df3c0cdb3e48e75dda484af23490e65ef03"
+   "rubric": "fc443b4115bd2641e4483a2242fb4dc0b654b7f157ca0e86f4a5e4f629943cf5"
   },
   "java-petla-suma": {
    "content": "2f2b52d49691bd520ffdf9c92471f911118cd808ce02d53d829965ad42320a25",
-   "rubric": "84bd43d2a3f290e58b5f533036ea6df3c0cdb3e48e75dda484af23490e65ef03"
+   "rubric": "883e2b2b77aacfa1b52e14f0d2b92bc0dce381187a40f0a1dfb55ed35a2c9b76"
   },
   "java-pulapka-equals": {
    "content": "6c5d3a2aab91439aad5548fd488340826f57b070de0b307b4c9a128e0a4e6636",
@@ -2768,7 +2768,7 @@
   },
   "java-string-builder": {
    "content": "8bd8951b6bd20271cfc96c2f1b77b8aff54c5299fa35410391b373a759e58737",
-   "rubric": "84bd43d2a3f290e58b5f533036ea6df3c0cdb3e48e75dda484af23490e65ef03"
+   "rubric": "79a7057cbbb02ec6b8c11f702bf02d0f05ece85421f7c9c8a4be93acce122ba0"
   },
   "java-u-kontekst-ladowania": {
    "content": "62f21474d5eece93305e4ee958995c353f01c5e167d86db46b9e21abca452ef3",
@@ -2812,7 +2812,7 @@
   },
   "java-wyjatek-try": {
    "content": "0759e29bc64a5debe827a40fb5f3d2dbc75735ab713c08d1c493a77b78041598",
-   "rubric": "84bd43d2a3f290e58b5f533036ea6df3c0cdb3e48e75dda484af23490e65ef03"
+   "rubric": "1c32e8f0620d1fb21b950781942a17c927fe8b6a5d8773a83f0950e361d067f5"
   },
   "javascript-h-trojka-i-falsy": {
    "content": "4a29bbb809834dd9f153c433f15bebf981bbc86a1b622d8e9a7f8641888f485c",
@@ -2936,7 +2936,7 @@
   },
   "json-h-precyzja-liczb": {
    "content": "b35112b611ce1a8a105162aa8fd036507dd6840b6d313e678b7ed5b53a24ccf6",
-   "rubric": "3624887ffad71370644362813918de852af4326262862975a8887f9b07949da2"
+   "rubric": "af0a7c5e285e608f44f0bbe975d43c1f541783df630981c6c2c32b0f90ddec53"
   },
   "json-jsonpath": {
    "content": "3bd5fca3ce5627d7d9e1a8584c55a0220b5dda72eb59a8637657e46999921015",
@@ -2956,11 +2956,11 @@
   },
   "json-u-jsonl-stream": {
    "content": "c484b42ec28fa34d21278451979fc69a041bb8de979cad4a25acbb28ee01f781",
-   "rubric": "3a82afe0c417f807399dec391a1ae87e4b21bb73c8fde3757a472a035b48daca"
+   "rubric": "5a25fd55e76d89e20fc96ca6a6fa731192ed736163b1eb1540db01fff904e4bf"
   },
   "json-u-jsonpath": {
    "content": "9ddba7a99931a05a3351e8aef6f0ef6fe55fc29230bab96c6fdb5caf1acb59a4",
-   "rubric": "0558dcad03d10ec8a2dcc3adab315c1f7d1e7bcad4d6236bc55687293be0ae55"
+   "rubric": "e7b3ee933e4a382258315cdbbe02676671b2f020660665b2d0bc071b71cbadad"
   },
   "json-u-liczba-a-lancuch": {
    "content": "b72ebddb4a33be99f17f7baed90df833064df2947b524fa79208fff25bfd75f1",
@@ -3188,7 +3188,7 @@
   },
   "kt-podstawy": {
    "content": "c77efadf5678216841256ced9a30738db610b2727d99bb3d98b169f6bf588b2c",
-   "rubric": "aa93d84fa04ea9a3999e29807ac62604803f7839ec9ad5aadc73382ccf6ea1ef"
+   "rubric": "3c701974b4cc1b8917ad9050ae40a90c223fc951022dfdb56897d4a694e4a143"
   },
   "kt-pulapka-equals": {
    "content": "09ece51d557ef2a05d73565b2fa6b8d94a06826e980f8c0655c4596a6cb032be",
@@ -3612,7 +3612,7 @@
   },
   "log-stoliki": {
    "content": "5341c82e910053a6772fa285bb11ccbf800a28f51b82da09f65660f11f2b39e6",
-   "rubric": "58dd562e908b831d00e888d5dc6efbc1f999886d0821e3b9a26b7362c14c4f4d"
+   "rubric": "17c8caa5d6a6c59eb3445d4faab502bad844b145e307179dcb62a579bc4f4a94"
   },
   "log-sudoku": {
    "content": "9e1903f3951330f540cb53be96fa769efd44d1ff83e0acb643fa2303c265f59f",
@@ -3636,7 +3636,7 @@
   },
   "logika-paradoks": {
    "content": "f1ad302df36e89c356c55a807dc531011986740cdbf18d9292f57058ab14f099",
-   "rubric": "a2374a76519d3cf74d187aa20c32b2998e370af78505fe9c1377089b7a181cbc"
+   "rubric": "2e81d93e26d980c6790bf654e4d8207ef23b631fbb8059d44d2ca56d391f02bf"
   },
   "logika-planowanie": {
    "content": "2b6368ff9a8f36cfb3c6e83495f8dd7e3d49106be41c8a3bb73f302e836d47fa",
@@ -3788,11 +3788,11 @@
   },
   "mac-h-odwrotnosc-iloczynu": {
    "content": "3a236a6b553f1061f3875fb1919ec90a2b90187fded0b6e971e52e2729cbfa53",
-   "rubric": "511fad78d74d6efe007dfe2ca783cb225bd129bef15b2d82b69eafec22653d6c"
+   "rubric": "b4cf2d9a342368f718dae2aa90176950d3875f00eb75383cbb3153b119d3dacf"
   },
   "mac-h-uklad-liniowo-zalezny": {
    "content": "03e96b7106d319d0ec309e85bfcd216003f015b95b6748b391cc10c71c8d6612",
-   "rubric": "bf2f80dcb9238eb8239e225078b931162abee7edba18a29d3c39d40dc19ced5e"
+   "rubric": "2c546feb2c69748b693d7e73e45b661ed6e76578e5269f3e8e7b082ca2899170"
   },
   "mac-h-wyznacznik-sumy-nie-jest-suma": {
    "content": "7ed7ca703e93d942b7d934dc56ab6aff587f4413d6b00396620e5c3c27720d3f",
@@ -3808,7 +3808,7 @@
   },
   "mac-u-mnozenie-macierzy-kolejnosc": {
    "content": "fd325891ad43f91cdc741f418fffbb0c56289ee55ce97370a360664dd8211940",
-   "rubric": "ae75d10f5f5134673680031596cf3948623aedaeb1bdfa2e739431f8766b3a35"
+   "rubric": "c5ccc2a1553f312aed5a781c3c69d844bb44b4694a0886d74853bbc6383ef626"
   },
   "mac-u-wartosci-wlasne-potegi": {
    "content": "7f9c7a6f7a98e12afa568f2d44800167ec6e966359426d99e26a0f468e0878ea",
@@ -3984,7 +3984,7 @@
   },
   "mat-pulapka-kolejnosc": {
    "content": "1c0b9f36511bee56a23030bff1998d6d9d0f48ffef99f43572ffc4aa95ab1632",
-   "rubric": "d477cb473fd5618a41049698152591f619c842289816bb3c599b54925b0a1376"
+   "rubric": "a1761811fe5cbada232992d4ccd5551afe36a4b96cc82ba8f73f1c56505d8acd"
   },
   "mat-pulapka-procent-procent": {
    "content": "0a89bf21f298696f96cb7bf1c6be9c6ffb3f9491e0b502abf415879358c7dede",
@@ -4072,7 +4072,7 @@
   },
   "mat-zaokraglanie": {
    "content": "5cdd599fa6d2df2a823ad21c08dc911931624d833c41d57a1fb5aa0f2b9b8587",
-   "rubric": "feb9f2f377fd23aacad5c5bf6d467a80a82400454f128992ba2e076ab1ae8d16"
+   "rubric": "09b4c105566240534c166b0ea83ce8fcb0ce498a01ac27d1166e33d6927c09e9"
   },
   "mat-zbior-zbior": {
    "content": "87329303bf9b6e49916b551db2924d3bd661a4c416a50df22a0c08f7e6a719a3",
@@ -4664,7 +4664,7 @@
   },
   "pg-podstawy-select": {
    "content": "a6c43e105d6fadf277f2b66b35ef5d121ba66237315dfd27722df84909493c70",
-   "rubric": "d76056ff86a9a82cc6b68b062c7dad4188065f2825241d58c6f8269b93d6b7f0"
+   "rubric": "e00d84f5b288fec504cd5cb4691618d4882a37204ad62e2d7143e6abf51c15a9"
   },
   "pg-pulapka-count-null": {
    "content": "4cb8ccb3c1d03996af60a60a59de3479d9db94f9a31849cae16cdd6f15d5d8d1",
@@ -4676,7 +4676,7 @@
   },
   "pg-pulapka-null": {
    "content": "a471afc98a8614c88e2549bd4758a25f9cec82113f608d5c79f0a6b6b8fced2d",
-   "rubric": "d76056ff86a9a82cc6b68b062c7dad4188065f2825241d58c6f8269b93d6b7f0"
+   "rubric": "6f094ce6d1a66d85922a41bbc2c12fc0df801b734cf9f4db9f0464b7b180d7d0"
   },
   "pg-rls-statycznie": {
    "content": "aad372a6c67e2b9d13fdb82de1c456240491eda7dfab38c69a0831fc10b7a46b",
@@ -4716,7 +4716,7 @@
   },
   "pl-h-aspekt": {
    "content": "7b2841b827875155abdc0ee553d32d9345f84422fba971e787deb1f32f0bf74b",
-   "rubric": "c14c28d787c66762e1b8be187a9528864af9287201d4ebea34315153b978d04a"
+   "rubric": "bdd1a016378ebca33c3fa8d2ee57e0b25a8577e6420aa549b2dd04a008ea5e08"
   },
   "pl-h-biernik-żywotność": {
    "content": "cece09a41fc85f8b1153f63eb88c4085b57769af39fd32acafd76b019a980436",
@@ -4732,7 +4732,7 @@
   },
   "pl-h-tryb-warunkowy": {
    "content": "6402dc507c161dfb832d3b98f408ce9fdacebf578fbdca12e290274cd886c3f3",
-   "rubric": "0840fb45ebfc3c4943d96398261a23796e6a20254b4ea8a17b673f7c63091677"
+   "rubric": "82124c9afee7494fba22a22173e3403d6c8bdd88acb71b6607aa32f4d48c0191"
   },
   "pl-homonimy": {
    "content": "bc7aaa86a1dfdbbe76729d73598d32d5a10fa1c5b5122e19c4fd259517252882",
@@ -4740,7 +4740,7 @@
   },
   "pl-idiom": {
    "content": "4f73218f45867983882ed9b24d4927b9e8c60c036276e20db5316bc59e21e169",
-   "rubric": "8a410e9acfe684c069ad99e7db0351ee295d7dd4eadebbea80b2c2f5ac1357da"
+   "rubric": "39a52e667c34516c7a699ec6f1c93782869903f6632e7d3e92f9603b4de88618"
   },
   "pl-idiom-2": {
    "content": "300d86e915a90276cea8d1ce1afb1fee842bd6450f10f7a1d44ff7ab1cb88834",
@@ -4760,11 +4760,11 @@
   },
   "pl-skladnia": {
    "content": "4d856253b015a7580f3840b9939a086b6cbe015f9a4b5493a7ce8eb6169accfd",
-   "rubric": "04498d4ab2a07e8a824207925ae1477b933568122ad8b49721e4921224699ee6"
+   "rubric": "40a0fa1f66738699b6df8807353028c4a54db46e3406cb6b9cfc006503b85ea8"
   },
   "pl-streszczenie": {
    "content": "139530f1201d561e8f140e9fac4009e8ed163996ab46250413da2f085cf2ff6f",
-   "rubric": "c15a19f76c10b34860e8ed750071ce0b00406abee6afc032ec4cd084bd98e1a5"
+   "rubric": "a23e624a77d0cea803897424e7a6513d8aff93fc6a685b4050affbeb4e1cb49a"
   },
   "pl-u-imieslow-bierny": {
    "content": "c322fdc9e0a64f3b51812aef27e0603e706e0be1d20ad391e3cac34947067710",
@@ -4772,11 +4772,11 @@
   },
   "pl-u-interpunkcja-przecinek": {
    "content": "f9fb1466d14b836cd99a5cc4be6821cea9da8a24bde62d133293c792b6e3cbd2",
-   "rubric": "df79a69c1277b3c1709edf777abf7fb4cc9c427848c973166895845f1f9c5bff"
+   "rubric": "0267a69e08014610a6795d6b00a501aeb39c63686b996aef20b8a5cef69481b3"
   },
   "pl-u-skladnia-zlozona": {
    "content": "384ae37109f4d8d9cd190f5ae805546221cfe7d6f3511e391c9fad746ec98af2",
-   "rubric": "351d67275e4444d1bcda17ea7b722b7fc08d8fef3b3cc4a0cd9f794177f62acc"
+   "rubric": "27b1e91a2949ef87c173bebad9e717ef33d5eb914d32b87eaa5dd87db8e8bf55"
   },
   "pl-u-stylistyka-urzędowa": {
    "content": "d665c4d18d19a9a96cf52f8d7bc86cb3f72f7b8d30a3be87a4f3f896b3a25f58",
@@ -4787,8 +4787,8 @@
    "rubric": "e43cfb90f24ecba2f7845d79ca9f6ad327c36a062863614822b5c21c3f2897fa"
   },
   "pl-v-bledy-fleksyjne": {
-   "content": "bcc996b9a51eb8b3e4a0bef1aace163f16e0362fed45a9174fd6ea5ef2a5942e",
-   "rubric": "6505fd293040e9d94e5edb6780c94f324ae328d3328f536fb1991f48f6e9c4ad"
+   "content": "93c2fc3f1b488d1077acb39b602a2803e5791dc17eef7416945283c6839b9599",
+   "rubric": "009ce0ff452a6893dc0e667cd12f3f2c45d68394d79bf76ab95c41d909ce2d9f"
   },
   "pl-v-imieslow": {
    "content": "3a90110a151675ce8accae9dafe2a5e632844edd647d9b74ade0349baac59d91",
@@ -4880,7 +4880,7 @@
   },
   "prawd-u-ruina-gracza": {
    "content": "bc220ff642f69f0c8ae408f95a5d242e9fb8ea221c9a7e15522be587fe7ce843",
-   "rubric": "b74597700cb149800688132dd6bbcd25113207cf34c6c03025e0660db0cdd0e4"
+   "rubric": "f78eb2cb1472d6753e489858e84056dec2ba49a3565e1a7806a21bbad98caa02"
   },
   "prawd-u-warunkowanie-na-niezajsciu": {
    "content": "b7f98a1a34360d5961a7ad774928ca9eb4dc3be4f3fbe02f0c06da61e89400a9",
@@ -4972,7 +4972,7 @@
   },
   "prob-rozklad-poissona": {
    "content": "fee6afe6f3304e75bed1081c97ee4faced193ee1685db010eaae979a8047626b",
-   "rubric": "44cad5310614cdb90899bc5703ef3a40881e6f2fe83ab246866c2ebe7502c7f2"
+   "rubric": "0c2689911e2854c8cf046ff036db547eb5485cd25d42892668f2d7505d4842a8"
   },
   "prob-rozkład-dwumianowy": {
    "content": "42e1c1f42adbde97dc562e3eb0979a06247a86025b6b38fde3a3d3c462a96f9d",
@@ -5400,7 +5400,7 @@
   },
   "rozum-h-ankieta-sumuje-sie-do-105": {
    "content": "62437800f179d8c170b85e21c330b327794717c354d630d1dd732a789f409799",
-   "rubric": "152ff4743a1088eb48ba41cd23e012fde1f54651aaee7feee3996afa5033cf15"
+   "rubric": "662d39aeef7a38b4f02c96d663c04b4793c86da2358f006f70b3f5cbd3e2bf1d"
   },
   "rozum-h-ryczalt-czy-godziny": {
    "content": "80d66d013c3391b401380bfcbf1602879410629a1dab363fcf581f6ff9012fef",
@@ -5424,11 +5424,11 @@
   },
   "rozum-pulapka-ilosc-krokow": {
    "content": "43b97f3b9b5a08da6ccf6587f3b7ab2cb19db1e14e1978f9f8771ba42920e0dd",
-   "rubric": "b164bcc3407cb0dd6000aef8d7ea4c631ffc25bc6abd97d6edac77cfd7db29d0"
+   "rubric": "22dedb2a01d7c5aefd428a2fb21b5bdddc427776ef63edadc64e471004f02f96"
   },
   "rozum-pulapka-przestepstwo": {
    "content": "8e59e8cb561083ad194f0d72399fde1656b5500cd110dc874704cfbfdc6b7ad3",
-   "rubric": "0adc38c272e433ae64c8341fa103a6bc8a2ff741e31c96b82860b0ab4d5e7dc1"
+   "rubric": "39f4b81c02ad040737def322636bad8083913a156b7ee586730962b42b6257c4"
   },
   "rozum-pulapka-wiek": {
    "content": "0da2d45932177d3ce22fbe27a19ed0fa81d8552f17882b5561fdf4d0404c80b3",
@@ -5464,7 +5464,7 @@
   },
   "rozum-v-wniosek-ktory-nie-wynika": {
    "content": "a6fea77c51a86d45dac1e374d1dc4311864bd17add3c8373936091e0928cdcb7",
-   "rubric": "a6317e6b090a5ae7ad98539526e4501a3c3d1567e35fe9a9a3072f9abeaa6e26"
+   "rubric": "38cb6f614876fa9ac674b4e12683d9fb9812475071688041c84c08fe6e579cf0"
   },
   "rozum-v-wytarta-liczba": {
    "content": "9f59116393a45366b08d70077f73ea76433b948de3947097d3bcf6de3f1d1288",
@@ -5728,7 +5728,7 @@
   },
   "stat-clt": {
    "content": "1b2f142079d465b7790cee35b2bc3649b30f792153b25872b57feafc8c79f470",
-   "rubric": "ab7636f761a7ade3b6ff098af671a2a5206fe1a2bc761f4fdddddc1994f1809f"
+   "rubric": "92b5e6e9d12b612c4d4a42662f66551cbe6a21f56cead52daa32ce5e46678d50"
   },
   "stat-h-korelacja-nie-przyczynowosc": {
    "content": "d11922e7d4416dcd4f783df7561bc20094e001839efa2e7403c86ab0c78b2526",
@@ -5767,8 +5767,8 @@
    "rubric": "b08d20d01f7b7b4ab1b354c515a5679c3ff74f5917e1c5d1f2ef0ae55c38165e"
   },
   "stat-hard-6-przedzial": {
-   "content": "14dda4b92b24d6aff23447d304da9e5a9c13744993126fd804ac13f731d67c64",
-   "rubric": "52db400ac6e7e589064ad3bbc1494503c6bb8c5f996b66b52d779ac2e0a78fc7"
+   "content": "43605a11184fef0ca8f4906d10aa1cc97c7411c787d22ebd8b30081395508492",
+   "rubric": "07584b4a9c4625eb53b8b3a8523cd480160f0a7df05c1c229c7f7ce23e974720"
   },
   "stat-korelacja": {
    "content": "f2ab2c5ecc4c9e5c42b2099f06e0bee6103ad628e5efe074cbbdce31afaf5876",
@@ -5804,7 +5804,7 @@
   },
   "stat-test-ab": {
    "content": "cf5aa638cf00183661b2afa224b930cdf243dd2f8097f2e95a63b326db09401a",
-   "rubric": "7d05af21448dccd6cf62343b56c5bea57cf40b7a1e4e1912e80cacdef36241ed"
+   "rubric": "b14185e803b304bafd7ec3a3bff487c43a192df8222bdbb666d001318351a2a2"
   },
   "stat-u-test-wielokrotny": {
    "content": "6ddaac7839429ed971d4c813860895d5d49b17b870e412f0db89f58aa9edde95",
@@ -5816,15 +5816,15 @@
   },
   "stat-vhard-1-berkeley": {
    "content": "bcaa20bf2c35a89017b2bef939e3d9522df9130561fbfdf7eb2aa2fd81eab2d0",
-   "rubric": "fdc43caaf13f9ecb270c64f32c7292ed5ad31e510fe3fa4aae13827514d8d180"
+   "rubric": "57c620fdce137f6345e822829ac7f81f6a828e277a520e31f13ca2ca52776f24"
   },
   "stat-vhard-2-pulapka-kowariancji": {
    "content": "9348a9bde128dd1f7d763df0d71f3a6bd0a8e5fd8d7073d7ba624975ac2c2555",
-   "rubric": "49dddc5edbf0a2bc1768d09e1fa6585c084684424c21069a666202461fd1c26e"
+   "rubric": "4baedf6e5810e889f3865c3e31516caa78ada8de5028ff7a688086faaae3121d"
   },
   "stat-vhard-3-pulapka-sredniej": {
    "content": "a757ce353024017f240c8a7509489605f18fd7f34faa75b50da754b972039729",
-   "rubric": "152b5896c16a7f14cf11ed60943fd468e5f70ae0c31b84c4f43b48857bb653d7"
+   "rubric": "3f761f0fec384874c26ca67f3d35f5e97a08269ecb9411b398d922b158a66ceb"
   },
   "terraform-h-licznik-indeks": {
    "content": "9b06cff3eb8c6c41c37a7deb0d44fc28a0977091a27f51fa3502f9fe9e86625d",
@@ -6136,7 +6136,7 @@
   },
   "u-top-rozklad-liczba": {
    "content": "7e45076aa62641ac1f6c306fecc228d25a28017995eae4d9805f6a09482a98f6",
-   "rubric": "8cb313eec7139a254d67be37e6150d21c628d151ed5ca209c97d7385da8e2020"
+   "rubric": "3a282d33bbbc27121597019ffc492f3de57810ec4a8eb757bfe52394ccf9edf3"
   },
   "u-top-sql-mediana": {
    "content": "b8525ca32cabca8c0118a22e8be9ffd93cd960f2b0e3850ef3ad93090e27e71c",
@@ -6764,7 +6764,7 @@
   },
   "wnios-falszywa-dychotomia": {
    "content": "fcda10295239184e9b69a870d6768c0e336d736c6636b56bb124b0793c657561",
-   "rubric": "26d395ec97aaff22b465165d48e01ee171933e504a9686fd9c515339fca4cd08"
+   "rubric": "b818de1f5192ec2597d8e75bf1db9429ae5cc0d737dc571a1142b133fdc2e97b"
   },
   "wnios-klamca-paradoks": {
    "content": "613e198feea36b414664445759854a9a1a045ff3000249d80f09ca3cf4ca484d",
@@ -6772,15 +6772,15 @@
   },
   "wnios-zagniezdzone-warunki": {
    "content": "230000be6b5223179317c30889d0f2d0e8265a9439cd93774c260e518c415a24",
-   "rubric": "cffc49d3a44602d302eabedb9f682c2b8f60a87a3a380559f321241224224c1a"
+   "rubric": "0701a3477cd6251341b01d46455af833ae5b3b91fd5c9be984858d184042f91e"
   },
   "wnios-zakres-zmiennych": {
    "content": "954d304b3fe767f3b1ea698bbac152d12f817f5b7999734b348c2591ced4f3b5",
-   "rubric": "ffb7dfd09fef4ed5e5e97d33a188d91e3cb0389159e8402ab55beda086910efc"
+   "rubric": "8cce37b112c4105701df2eb39552c109543b578d275eb460c313f5c04d416f98"
   },
   "wniosk-h-blad-podzialu": {
    "content": "cc811854a88902d697451aa8e1620889c53de222014784ca72f0e95da3020501",
-   "rubric": "280f753723c1cb2164161d21971b88103c93bdcf3431da8d8f63a1333af99438"
+   "rubric": "cff5f26cc63aef61ef0e4a6f5d4da6a42d6c5e83482ada4d793fb59bcbf3f23f"
   },
   "wniosk-h-konieczny-czy-wystarczajacy": {
    "content": "2db4a17a1e41c66127f4e678a0b0b34ee3542e174918b4bd6eedc50bf70911be",
@@ -6796,7 +6796,7 @@
   },
   "wniosk-h-swiadomy-blad": {
    "content": "838589f0efdd6934d1fabb41d51de5e7e632841e046bca4386242855a84d3993",
-   "rubric": "44ab33d26725cc17cbe529fa356f74b09d836bb4e424ce390bc19f4a73532986"
+   "rubric": "f5b22a13110a4d60344a840a6ad2a61b1db9bd9fa1a268ec6c2b58cc24831bc3"
   },
   "wniosk-u-dowody-rozkladowe": {
    "content": "42130607818ec8337802eabce4ef5201990cd813da13ac9472edc8d95ae563a5",
@@ -6820,7 +6820,7 @@
   },
   "wniosk-v-kontrapozycja-w-regulaminie": {
    "content": "7946a0132ff5c95f1b02dbc80f956d1736fa995d2a5de169e13efb7731cb5eb6",
-   "rubric": "efb7e6913a200d3c88b6b1dd7b77740be51d01e0efcc49ee09e98f0ba1356998"
+   "rubric": "416d4d343ae745efc2529946f38e16a0116ad27ec22669521499b212bd0a0780"
   },
   "wniosk-v-regula-a-wyjatek": {
    "content": "682705fda640f5b3a1305b1b5aa2a2c705e035d72c9bb1c58f36a7f7d7f9b553",
@@ -6984,7 +6984,7 @@
   },
   "xml-h-encoding-deklaracja": {
    "content": "8b91fa436ef85a460c1b2abaabec110e53fba1a6a01502167671f0c6aa479e3b",
-   "rubric": "2094d3b8aafae3427afa88de12e8b0e6639da6a8e2360c5a345ca4ed4c331b0d"
+   "rubric": "3ac114437d99dbe97dc907ecb724871b4c2ff4419628913859e99b7ede086d60"
   },
   "xml-h-namespaces": {
    "content": "2a5ac0e24383baf1f1ec5296779c7fb0cb22928761b0a14cf9441943b8b0d40e",
@@ -7000,7 +7000,7 @@
   },
   "xml-u-rekonstrukcja-dokumentu": {
    "content": "1cc6919696035e3034bbf1136a29c5ac5875df5f6f14c13e68b9c2f60371d09e",
-   "rubric": "d4c22252e0da10f8d0798506ef1e371ca9cf66993a0fce78e2f6ba7cad44d8af"
+   "rubric": "33202269ede60a993a737afc27ccaf99f03a82f4f40ce9607d89f1a09a04e347"
   },
   "xml-u-schema-a-typ": {
    "content": "a9517cdbd7ab568279cedba242193d57084d7c6c14da9d7c82693aabb738f305",
@@ -7012,7 +7012,7 @@
   },
   "xml-u-xxe": {
    "content": "193b92f62b2d9ecdd2e9358d8ad65f8bd70e7589f88d4a7381977e3674a97f66",
-   "rubric": "cb56e7f3f93ad78a328df87b19ab479335aa270e22eb6893243dbd3ee6a61647"
+   "rubric": "d295e6eeaddabcc881d156545bc7c64c1594f2d8891af26606ead5dd7480a912"
   },
   "xml-v-przestrzenie-nazw-prefiks": {
    "content": "87367b5aafad9f892ba21824891acf9cb43bb66792726f3871fae1ddaf329297",
@@ -7020,7 +7020,7 @@
   },
   "xml-v-xinclude": {
    "content": "9d546ff89567efdc78231e2515d669fd39bb8a94bfe2acde28d94ed363fa5907",
-   "rubric": "d8decd87d9d1edd98d4876b0fb7cb1abb5d700b79106b42b494a1bb091c398f7"
+   "rubric": "27149544231305dc87a6602ef1a8a89b0ee6c376218c16bbbb69d69bf3b65ef9"
   },
   "xml-v-xpath-atrybut-tekst": {
    "content": "84575178ea3f2b69192848ce5fc23ffa3af71628b325fcb6a5142e54e670ecb7",
@@ -7040,7 +7040,7 @@
   },
   "yaml-h-klucz-liczbowy": {
    "content": "01757be3262c12a3ddee2c0534e597a8290606889162b5b99522a71a5e7e7268",
-   "rubric": "adbe6cb0aaab2614d98dd110d03407708c954383386c6303a1be2725fd3c3a2c"
+   "rubric": "33cd8648b45d0d6b244cc5e5d72eab9e909752fd0d1891691ac3c30d9c176ab0"
   },
   "yaml-h-kotwica-zakres": {
    "content": "a7363bfa37fd47bac3aae8e326f0f2c52eff4c676ebc551f518c916ab08bf533",
@@ -7060,7 +7060,7 @@
   },
   "yaml-podstawy": {
    "content": "3f5d8f5b9079008984daa83a350db907a297e25063a582b86451be091625c99b",
-   "rubric": "ccd3c5baeed2b5b2210f89732a5f222c2aec13cd7f2960781fb0cb466fd43c36"
+   "rubric": "43f4e303341eebc3a754657169d2d931b5bd62655c1c2e8b8c472312736791dd"
   },
   "yaml-pulapka-tabulatory": {
    "content": "67b9b6fbce387660fd821c613ee51b73f1c5baf9687c8e8f5673f22e307a24bf",
@@ -7068,7 +7068,7 @@
   },
   "yaml-safe-load": {
    "content": "1e82f40fa989749c6b97ad59ea7428766ea3ede1e2efa4199a8ad62c7186f7d6",
-   "rubric": "5ab09eedef74b4984921c38919b7caaad1aed7bddaaa803f0de321844b427251"
+   "rubric": "eaf9f62e386496962845ed67e52e677e7935b1ad7a00af3f24589309ef7d54c9"
   },
   "yaml-u-bezpieczne-wczytywanie": {
    "content": "fc357c6184c549a70c3be2b1d6f97bca89701c3c34a905601babf65533c19ba4",
@@ -7076,7 +7076,7 @@
   },
   "yaml-u-kotwica-nie-kopiuje": {
    "content": "d356a8f24ceb76ea24a4947b4c525ed3928c4d114fda5a6f54214b954fabb2e3",
-   "rubric": "300bbdec7fa9da46acf4576ca8bd945ee0c5fe319df700110176470f69a2e112"
+   "rubric": "7fbdba64ab46bd2c7e56ccbc288b5ea7f4d1832cec9ba0c786a432250f1920dc"
   },
   "yaml-u-merge-wielopoziomowy": {
    "content": "995d0fdd9cf0e59b212f9c665a6357ca8b4478380b76ff357b5dfe27ab2840cc",
@@ -7084,7 +7084,7 @@
   },
   "yaml-u-porownanie-json": {
    "content": "3c1e00fffa3a42c29855a4730ec027ff1f637df1c17f7849d0f76e9920f42e0a",
-   "rubric": "c6c425657e00659fabe0dadf4f58ff7067f87bb71280be351979a4e3fd96c2d5"
+   "rubric": "1a3ef2eccef4b8e43d36dacf1633a4083f33f093eb83353958079df2fc0290a3"
   },
   "yaml-u-wiele-dokumentow": {
    "content": "ad232b8236085a1b2055244f4fe6c2b505d7f609985693177fd6a2ec45f06f5b",
@@ -7148,7 +7148,7 @@
   },
   "zagadka-wiezniowie": {
    "content": "ae244bed15281bf26a67ae02187530f5654630c229d06776a0afdb841354b49f",
-   "rubric": "e77ff7802c7af5c6ba365e17a727d25683abadcad791e5bbb678de1b58648d76"
+   "rubric": "07496f27873ae0ca79221cb5a8ad5dbd756584818e1a07543f07dc0db8fa76fc"
   }
  }
 }

@@ -26,7 +26,8 @@ DANE = {
         'old_solution_sha': '3008f484e6d83ab1f1eb818bebee64ab638a49df8481fe3b202a0e601e1bc518',
         'expect': 'yaml.load może tworzyć obiekty Pythona; safe_load = tylko typy; billion laughs = rozwinięcie aliasów',
         'level': 3,
-        'samples': [('', 0.0), ('SafeLoader ogranicza typy; FullLoader, TypeError, aliasy i limit rozmiaru w PyYAML 6, obiekty.', .86), ('safe_load zapewnia zupełne bezpieczeństwo przed każdą bombą.', .14), ('Nie wiem.', 0.0)],
+        # Karta z partii 1120–1194 ma trzy kryteria: wyliczanka nie mówi, co groziło bez jawnego loadera.
+        'samples': [('', 0.0), ('SafeLoader ogranicza typy; FullLoader, TypeError, aliasy i limit rozmiaru w PyYAML 6, obiekty.', 2 / 3), ('safe_load zapewnia zupełne bezpieczeństwo przed każdą bombą.', 0.0), ('Nie wiem.', 0.0)],
     },
 }
 DANE['en-u-register-shift'] = {

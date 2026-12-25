@@ -22,9 +22,9 @@ Jak [reguła 8](rozszerzenie-core-v1-932-981.md#reguła-doboru-8), a Wykonanie b
 
 Reguły od 2 w górę nie sięgają do dziedzin reguły 1. Zostały w nich 104 wolne zadania (logika, polski, statystyka, CSV, YAML i inne); ich włączenie wymaga decyzji użytkownika.
 
-Siedem zadań uznano za bliskie duplikaty po porównaniu samych poleceń, przed odczytaniem odpowiedzi. To decyzje autora, do potwierdzenia przez użytkownika:
+Siedem zadań uznano za bliskie duplikaty po porównaniu samych poleceń, przed odczytaniem odpowiedzi. Po porównaniu pełnych poleceń i wzorców sześć zostaje wykluczonych, a jedno użytkownik zgodził się przywrócić:
 
-- `azure-h-prywatny-punkt` → `azure-h-private-endpoint-a-dns`: prywatny punkt końcowy i rozwiązywanie nazwy.
+- `azure-h-prywatny-punkt` → `azure-h-private-endpoint-a-dns` (karta 628): **przywrócone do następnej partii.** Tu trzeba samodzielnie wskazać prywatny punkt końcowy, a karta 628 podaje go w poleceniu i pyta tylko o DNS. Zadanie jest w `PIERWSZENSTWO`, więc w regule 11 idzie pierwsze w swojej grupie.
 - `ts-v-never-wyczerpanie` → `ts-h-wyczerpujaca-unia`: błąd kompilacji przy nieobsłużonym wariancie.
 - `grpc-v-deadline-propagacja` → `grpc-v-deadline-przez-posrednika`: termin gubiony przez usługę pośrednią.
 - `grpc-h-strumien-wolny-konsument` i `grpc-h-streaming-bez-backpressure` → `grpc-u-backpressure-strumien`: szybki serwer i wolny klient.
@@ -598,3 +598,5 @@ Karta 1109 nie prosi o program, więc przyjęty jest też fragment Kotlina bez `
 - **Manifest zadań:** ta partia zmienia 74 wpisy (bez `git-real-ignore`); etykieta `ts-2acc31d527a0`.
 - **TaskSpec v3:** `v3_migracja.py --check` zgodny dla 1786 zadań; `v3_audyt.py`: 5/5 kontroli, 0 błędów.
 - **Dobór i rdzeń:** `dobor_rozszerzenia_rdzenia.py --sprawdz`: 28/28 partii zgodnych; `rdzen_lista.py --check`: 74 kandydatów, 0 przyjętych.
+
+Ciąg dalszy: [karty 1120–1194](rozszerzenie-core-v1-1120-1194.md).

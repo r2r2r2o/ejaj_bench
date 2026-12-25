@@ -44261,7 +44261,7 @@
       "discrimination_a": 0.0,
       "domain": "polski",
       "execution_requirement": "none",
-      "expected_sha256": "91f76a2aa4e6f2fc",
+      "expected_sha256": "fc742e3b15c1d73b",
       "forbidden_in_prompt_sha256": "e3b0c44298fc1c14",
       "interface_version": "task-spec-v3",
       "key": "pl-v-bledy-fleksyjne",

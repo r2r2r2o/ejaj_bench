@@ -318,7 +318,8 @@ def _evaluate(task: Task, text: str, cs_compile: bool = False) -> tuple[float, s
             return 1.0, result["output"][:600]
 
         from .native_ext import ToolchainMissing as ExtMissing, run_postgres
-        from .tasks._internal.core_extension_1045_1119 import NATIVE_CHECKS as postgres_checks
+        from .tasks._internal import core_extension_1045_1119, core_extension_1120_1194
+        postgres_checks = core_extension_1045_1119.NATIVE_CHECKS | core_extension_1120_1194.NATIVE_CHECKS
 
         try:
             if details := postgres_checks.get(task.key):
@@ -333,7 +334,8 @@ def _evaluate(task: Task, text: str, cs_compile: bool = False) -> tuple[float, s
 
     if task.kind == "kotlin":
         from .native_ext import ToolchainMissing as ExtMissing, evaluate_kotlin
-        from .tasks._internal.core_extension_1045_1119 import NATIVE_CHECKS as kotlin_checks
+        from .tasks._internal import core_extension_1045_1119, core_extension_1120_1194
+        kotlin_checks = core_extension_1045_1119.NATIVE_CHECKS | core_extension_1120_1194.NATIVE_CHECKS
         code = extract_code(text, ("kotlin", "kt"))
         if not code.strip():
             return 0.0, "brak bloku kodu kotlin w odpowiedzi"
@@ -371,10 +373,11 @@ def _evaluate(task: Task, text: str, cs_compile: bool = False) -> tuple[float, s
         if not code.strip():
             return 0.0, f"brak bloku kodu {task.kind} w odpowiedzi"
         from .tasks._internal import (
-            core_extension_832_859, core_extension_860_909, core_extension_932_981, core_extension_982_1031, core_extension_1045_1119)
+            core_extension_832_859, core_extension_860_909, core_extension_932_981, core_extension_982_1031,
+            core_extension_1045_1119, core_extension_1120_1194)
         native_checks = (core_extension_832_859.NATIVE_CHECKS | core_extension_860_909.NATIVE_CHECKS
                          | core_extension_932_981.NATIVE_CHECKS | core_extension_982_1031.NATIVE_CHECKS
-                         | core_extension_1045_1119.NATIVE_CHECKS)
+                         | core_extension_1045_1119.NATIVE_CHECKS | core_extension_1120_1194.NATIVE_CHECKS)
         if details := native_checks.get(task.key):
             try:
                 return details[0](task, code)
