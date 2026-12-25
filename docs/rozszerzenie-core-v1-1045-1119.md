@@ -588,6 +588,8 @@ Karta 1109 nie prosi o program, więc przyjęty jest też fragment Kotlina bez `
 - Polecenia `az`, `aws`, `git blame` i `kill` są sprawdzane jako tekst, bez uruchamiania. Typów TypeScript nie kompilowano.
 - Zadanie 1047 miało jako wzorzec listę haseł; dostało pełną odpowiedź wzorcową. Polecenie się nie zmieniło.
 
+**Druga opinia (sędzia Qwen):** trzy karty tej partii mają niesłusznie pełną ocenę: `grpc-pulapka-http1` (1118), `azure-v-partycja-klucza` (1050) i `aws-u-lambda-cold-start` (1100). Szczegóły w [dokumencie 1120–1194](rozszerzenie-core-v1-1120-1194.md#sędzia-qwen-na-odpowiedziach-modelu).
+
 ## Sprawdzenia zbiorcze
 
 - **Pełny pytest** (`-m "not toolchain" -n 4 --dist loadscope`, WSL, klon na dysku Linuksa): 19 101 zaliczonych, 3 porażki, 120 pominiętych, 1 xfail.

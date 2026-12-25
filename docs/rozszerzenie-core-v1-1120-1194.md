@@ -619,6 +619,33 @@ Te same 469 tekstowych odpowiedzi z obu zestawów oceniły dwa modele przez Stra
 - Mistral odrzuca za dużo: czepia się szczegółów, dodatkowej linii obok formatu i poleceń cytowanych w zadaniu. Jako sędzia powtórzył też własny błąd z karty 1194.
 - Qwen znalazł błędy w dwóch „poprawnych” odpowiedziach kontrolnych karty 1162 („chlorofil” nie zawiera „a” ani „e”, a „słońce” zawiera „e”). Poprawiono je po pomiarze.
 - Sędzia nie wpływa na żadną ocenę w tej partii.
+
+### Sędzia Qwen na odpowiedziach modelu
+
+`tools/sedzia_llm.py` używa tej samej treści i parametrów co próba. Listę błędów bez pola `poprawna` czyta jako odrzucenie; na zapisanych odpowiedziach z próby daje to 266/268 odrzuconych błędnych zamiast 259/268, ale tę zasadę dodano po ich obejrzeniu. Narzędzie wymienia rozbieżności z obecnymi graderami i nie zmienia ocen.
+
+Sędzia `qwen4-35b-a3b-ultra` ocenił tekstowe odpowiedzi `mistral-5-nano` z partii 1045–1119 (74, bez dwóch uciętych rezerw) i 1120–1194 (86). Zgodził się z graderem w 132 ze 160. Autor przejrzał pozostałe 28:
+
+| Rozbieżność | Razem | Rację ma sędzia | Rację ma grader | Sporne |
+|---|---:|---:|---:|---:|
+| Pełna ocena, a sędzia odrzuca | 10 | 6 | 2 | 2 |
+| Niepełna ocena, a sędzia przyjmuje | 18 | 13 | 3 | 2 |
+
+**Niesłusznie pełne oceny (gradery jeszcze niepoprawione):**
+
+- `mac-h-uklad-liniowo-zalezny` (1160): układ z nieskończenie wieloma rozwiązaniami nazwany „oznaczonym”.
+- `pl-u-skladnia-zlozona` (1127): „czy” nazwane zaimkiem względnym.
+- `grpc-pulapka-http1` (1118): nieistniejący schemat `grpcpss://` zamiast `grpcs://`.
+- `azure-v-partycja-klucza` (1050): zapytania bez klucza partycjonowania mają trafiać głównie do jednego serwera, a trafiają do wszystkich.
+- `aws-u-lambda-cold-start` (1100): tworzenie ENI przy każdym zimnym starcie. Według dokumentacji AWS interfejs Hyperplane powstaje przy tworzeniu funkcji albo zmianie ustawień VPC.
+- `ts-h-satisfies` (rezerwa): `satisfies` z polami `number` i `string` ma zachować literały `3` i `'fast'`. TypeScript 5 (`tsc --strict`) wyprowadza `number` i `string`.
+
+**Za surowe oceny:** wszystkie 13 dotyczą rezerw, które mają jeszcze stare gradery: `azure-h-koszt-bezczynny` (w obu przebiegach), `zagadka-swiece`, `csv-u-dialekt-niestandardowy`, `wniosk-u-dowody-rozkladowe`, `json-u-diff-patch`, `azure-rbac-vs-sas`, `pl-u-szyk`, `grpc-h-strumien-blokuje`, `ts-u-deep-readonly`, `linux-h-rozwiniecie-cudzyslow`, `c-v-printf-znak` i `docker-u-sekrety-w-obrazie`.
+
+**Pomyłki sędziego:** `log-stoliki` (1151) (podał drugie rozwiązanie sprzeczne z warunkami), `ts-u-strukturalne-rownanie` (1106), `json-u-jsonpath` (1123), `aws-cli-cloudwatch` (1115) (nie zauważył, że `jq` czyta pole `count` zamiast `count()`) i `linux-v-liczba-otwartych-plikow` (1077).
+
+**Sporne, zależne od polecenia:** `pl-h-aspekt` (1157), `instr-v-zakaz-litera` (1162), `pl-u-stylistyka-urzędowa` i `k8s-h-aktualizacja-przerwala` (polecenie nie wymienia Kubernetesa).
+
 **Do oceny przez recenzenta:**
 
 - 1172: „populacja to klienci z co najmniej jednym zakupem” może odnosić się do 45 zł, jak zrozumiał to model. Polecenie nie mówi, że 45 zł to średnia na transakcję.

@@ -57,7 +57,7 @@ opisuje [Rozwój i weryfikacja](../README.md#rozwój-i-weryfikacja).
 
 ## E. Audyty bezpieczeństwa punktacji — nie w CI, ale zademonstrowane jako działające
 
-Nie są importowane przez testy ani wołane przez `gates.sh` (AST bramki obejmuje
+Poza `sedzia_llm.py` nie są importowane przez testy; żaden nie jest wołany przez `gates.sh` (AST bramki obejmuje
 tylko: `validate_tasks.py`, `audit_answers.py`, `tasks_version.py`,
 `audit_max_tokens.py`, `podnies_max_tokens.py`, `tools/__init__.py`).
 Sprawdzone na bieżącym rejestrze 2026-11-26 — wszystkie działają:
@@ -69,6 +69,7 @@ Sprawdzone na bieżącym rejestrze 2026-11-26 — wszystkie działają:
 | `audit_liczby.py` | czy `expected` (`number_is`) stoi w prompcie | 0 problemów (52 zadania liczbowe) |
 | `audit_klucze.py` | swoistość pojedynczych kluczy (zdania neutralne, inne zadania) | 0 kluczy zdolnych zaliczyć sam próg |
 | `audit_duplikaty.py` | powtórki klucza/promptu/rozwiązania (Jaccard) | 0 powt. kluczy/promptów; 40 par ≥ 0.55 (do ręcznej oceny) |
+| `sedzia_llm.py` | druga opinia innego modelu o odpowiedziach tekstowych; wymienia rozbieżności z graderami i nie zmienia ocen (`WYNIK.json --models-file M.yaml --sedzia NAZWA`) | rozbieżność to pozycja do sprawdzenia; skuteczność sędziów: [partia 1120–1194](../docs/rozszerzenie-core-v1-1120-1194.md) |
 | `audyt_kryteriow.py` | fałszywe pozytywy/negatywy na REALNYM przebiegu (`--run A.json [--run B.json]`) | działa; wymaga świeżego przebiegu — stary sample (2026-11-10) daje 0 trafień, bo 45/113 ocen zmieniło się po zaostrzeniu wzorców w rejestrze |
 
 Uwagi: `audyt_kryteriow.py` potrzebuje JSON-a z `models[].quality.tasks[]`
